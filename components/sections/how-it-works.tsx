@@ -9,7 +9,7 @@ const steps = [
     number: "02",
     icon: "💬",
     title: "Get an Instant Estimate",
-    description: "Receive an estimated offer range immediately — no signup required."
+    description: "Receive an estimated offer range immediately. No signup required."
   },
   {
     number: "03",
@@ -21,7 +21,7 @@ const steps = [
     number: "04",
     icon: "💰",
     title: "Get Paid Same Day",
-    description: "Choose your payment method — cash, Interac e-transfer, crypto, or cheque. Paid same day."
+    description: "Choose your payment method: cash, Interac e-transfer, crypto, or cheque. Paid same day."
   }
 ]
 

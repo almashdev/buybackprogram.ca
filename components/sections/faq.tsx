@@ -18,7 +18,7 @@ const faqs = [
   },
   {
     question: "Do you buy damaged or cracked phones?",
-    answer: "Yes. We buy devices in all conditions — cracked screens, water damage, and everything in between. The offer will reflect the condition, but we'll always make one."
+    answer: "Yes. We buy devices in all conditions: cracked screens, water damage, and everything in between. The offer will reflect the condition, but we'll always make one."
   },
   {
     question: "Can I sell multiple phones at once?",
@@ -26,7 +26,7 @@ const faqs = [
   },
   {
     question: "Do you serve areas outside Toronto?",
-    answer: "We serve the full GTA — Toronto, Mississauga, Brampton, North York, Scarborough, Markham, and surrounding areas. For other Ontario locations, we accept shipped devices."
+    answer: "We serve the full GTA: Toronto, Mississauga, Brampton, North York, Scarborough, Markham, and surrounding areas. For other Ontario locations, we accept shipped devices."
   },
   {
     question: "I'm a business — how does the bulk process work?",
