@@ -56,7 +56,7 @@ export function BusinessSalesSection() {
                   </div>
                   <div>
                     <span className="text-white font-medium">{benefit.title}</span>
-                    <span className="text-white/50"> — {benefit.description}</span>
+                    <span className="text-white/50">: {benefit.description}</span>
                   </div>
                 </div>
               ))}
