@@ -100,7 +100,7 @@ export function LeadFormSection() {
               <MessageCircle className="w-8 h-8" />
               <div>
                 <p className="font-semibold">Message us on WhatsApp</p>
-                <p className="text-white/80 text-sm">+1 (647) 575-3377 — Fast response</p>
+                <p className="text-white/80 text-sm">+1 (647) 575-3377 · Fast response</p>
               </div>
             </a>
           </div>

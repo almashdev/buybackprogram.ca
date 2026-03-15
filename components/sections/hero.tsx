@@ -30,7 +30,7 @@ export function HeroSection() {
             {/* Badge */}
             <div className="inline-flex items-center gap-2 border border-amber rounded-full px-4 py-1.5 w-fit">
               <span className="w-2 h-2 bg-amber rounded-full animate-pulse-dot" />
-              <span className="text-amber text-sm font-sans">Toronto & GTA — Same Day Payment</span>
+              <span className="text-amber text-sm font-sans">Toronto & GTA · Same Day Payment</span>
             </div>
 
             {/* Heading */}
@@ -42,7 +42,7 @@ export function HeroSection() {
 
             {/* Subtext */}
             <p className="text-white/65 text-lg max-w-[460px] leading-relaxed font-sans">
-              Fast, fair offers on used iPhones, Androids, iPads, and MacBooks. Drop off locally or ship. Cash in hand same day — no listings, no waiting.
+              Fast, fair offers on used iPhones, Androids, iPads, and MacBooks. Drop off locally or ship. Cash in hand same day. No listings, no waiting.
             </p>
 
             {/* CTA Buttons */}

@@ -19,7 +19,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: 'BuyBackProgram | Sell Your Phone, Get Paid Today | Toronto & GTA',
-  description: 'Fast, fair offers on used iPhones, Androids, iPads, and MacBooks. Drop off locally or ship. Cash in hand same day — no listings, no waiting. Toronto\'s trusted device buyback service.',
+  description: 'Fast, fair offers on used iPhones, Androids, iPads, and MacBooks. Drop off locally or ship. Cash in hand same day. No listings, no waiting. Toronto\'s trusted device buyback service.',
   keywords: 'sell phone Toronto, sell iPhone Toronto, sell MacBook Toronto, phone buyback, device trade-in, sell used phone, sell Samsung Toronto, sell iPad Toronto',
   openGraph: {
     title: 'BuyBackProgram | Sell Your Phone, Get Paid Today',

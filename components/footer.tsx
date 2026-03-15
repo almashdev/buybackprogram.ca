@@ -31,7 +31,7 @@ export function Footer() {
 
         {/* Copyright */}
         <p className="text-white/40 text-sm text-center">
-          {"© 2025 BuyBackProgram.ca — Toronto's trusted device buyback service."}
+          {"© 2025 BuyBackProgram.ca. Toronto's trusted device buyback service."}
         </p>
 
         {/* Links */}
