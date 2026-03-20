@@ -23,9 +23,46 @@ export function BusinessSalesSection() {
     deviceTypes: "",
     notes: ""
   })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    setError(null)
+    try {
+      const res = await fetch("https://almash.ca/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "buybackprogram",
+          name: formData.contactName,
+          email: formData.email,
+          phone: formData.phone,
+          inquiry: formData.deviceTypes,
+          form_data: {
+            companyName: formData.companyName,
+            deviceCount: formData.deviceCount,
+            notes: formData.notes
+          }
+        })
+      })
+      if (res.status === 201) {
+        setSubmitted(true)
+      } else {
+        const data = await res.json().catch(() => ({}))
+        setError(data.error || "Something went wrong. Please try again.")
+      }
+    } catch {
+      setError("Something went wrong. Please try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -89,110 +126,116 @@ export function BusinessSalesSection() {
               Request a Bulk Quote
             </h3>
 
-            <form
-              action="https://formspree.io/f/PLACEHOLDER"
-              method="POST"
-              className="space-y-5"
-            >
-              <input type="hidden" name="_replyto" value="sales@buybackprogram.ca" />
+            {submitted ? (
+              <div className="text-center py-8">
+                <p className="text-white font-semibold text-lg mb-2">Quote request received!</p>
+                <p className="text-white/60">We'll be in touch shortly to discuss your devices.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid md:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-sm font-medium text-white/70 mb-2">Company Name</label>
+                    <input
+                      type="text"
+                      name="companyName"
+                      value={formData.companyName}
+                      onChange={handleChange}
+                      required
+                      className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-white/70 mb-2">Contact Name</label>
+                    <input
+                      type="text"
+                      name="contactName"
+                      value={formData.contactName}
+                      onChange={handleChange}
+                      required
+                      className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber"
+                    />
+                  </div>
+                </div>
 
-              <div className="grid md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">Company Name</label>
+                  <label className="block text-sm font-medium text-white/70 mb-2">Email</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber"
+                  />
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-sm font-medium text-white/70 mb-2">Phone</label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      required
+                      className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-white/70 mb-2">Est. Number of Devices</label>
+                    <select
+                      name="deviceCount"
+                      value={formData.deviceCount}
+                      onChange={handleChange}
+                      required
+                      className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white focus:outline-none focus:ring-2 focus:ring-amber"
+                    >
+                      <option value="" className="bg-navy">Select range</option>
+                      {deviceCountOptions.map((count) => (
+                        <option key={count} value={count} className="bg-navy">{count}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-white/70 mb-2">Device Types</label>
                   <input
                     type="text"
-                    name="companyName"
-                    value={formData.companyName}
+                    name="deviceTypes"
+                    value={formData.deviceTypes}
                     onChange={handleChange}
+                    placeholder="e.g. iPhone 12s, Samsung S21s, iPads..."
                     required
                     className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">Contact Name</label>
-                  <input
-                    type="text"
-                    name="contactName"
-                    value={formData.contactName}
+                  <label className="block text-sm font-medium text-white/70 mb-2">Notes (optional)</label>
+                  <textarea
+                    name="notes"
+                    value={formData.notes}
                     onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber"
+                    rows={3}
+                    className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber resize-none"
                   />
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-sm font-medium text-white/70 mb-2">Email</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber"
-                />
-              </div>
+                {error && (
+                  <p className="text-red-400 text-sm">{error}</p>
+                )}
 
-              <div className="grid md:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">Phone</label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">Est. Number of Devices</label>
-                  <select
-                    name="deviceCount"
-                    value={formData.deviceCount}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white focus:outline-none focus:ring-2 focus:ring-amber"
-                  >
-                    <option value="" className="bg-navy">Select range</option>
-                    {deviceCountOptions.map((count) => (
-                      <option key={count} value={count} className="bg-navy">{count}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-white/70 mb-2">Device Types</label>
-                <input
-                  type="text"
-                  name="deviceTypes"
-                  value={formData.deviceTypes}
-                  onChange={handleChange}
-                  placeholder="e.g. iPhone 12s, Samsung S21s, iPads..."
-                  required
-                  className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-white/70 mb-2">Notes (optional)</label>
-                <textarea
-                  name="notes"
-                  value={formData.notes}
-                  onChange={handleChange}
-                  rows={3}
-                  className="w-full px-4 py-3 rounded-lg border border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber resize-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-amber text-navy font-semibold py-4 rounded-lg hover:bg-amber-light transition-colors"
-              >
-                Request Bulk Quote →
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full bg-amber text-navy font-semibold py-4 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? "Submitting…" : "Request Bulk Quote →"}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </div>
