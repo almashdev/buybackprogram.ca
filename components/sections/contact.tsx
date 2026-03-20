@@ -15,9 +15,42 @@ export function ContactSection() {
     email: "",
     message: ""
   })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    setError(null)
+    try {
+      const res = await fetch("https://almash.ca/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "buybackprogram",
+          name: formData.name,
+          email: formData.email,
+          phone: "",
+          inquiry: formData.message,
+          form_data: {}
+        })
+      })
+      if (res.status === 201) {
+        setSubmitted(true)
+      } else {
+        const data = await res.json().catch(() => ({}))
+        setError(data.error || "Something went wrong. Please try again.")
+      }
+    } catch {
+      setError("Something went wrong. Please try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -73,57 +106,63 @@ export function ContactSection() {
               Send a Message
             </h3>
 
-            <form
-              action="https://formspree.io/f/PLACEHOLDER"
-              method="POST"
-              className="space-y-5"
-            >
-              <input type="hidden" name="_replyto" value="sales@buybackprogram.ca" />
+            {submitted ? (
+              <div className="text-center py-8">
+                <p className="text-navy font-semibold text-lg mb-2">Message sent!</p>
+                <p className="text-grey-text">We'll get back to you as soon as possible.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid md:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-sm font-medium text-navy mb-2">Name</label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                      className="w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-navy mb-2">Email</label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      className="w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber"
+                    />
+                  </div>
+                </div>
 
-              <div className="grid md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-sm font-medium text-navy mb-2">Name</label>
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
+                  <label className="block text-sm font-medium text-navy mb-2">Message</label>
+                  <textarea
+                    name="message"
+                    value={formData.message}
                     onChange={handleChange}
+                    rows={4}
                     required
-                    className="w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber"
+                    className="w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber resize-none"
                   />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-navy mb-2">Email</label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber"
-                  />
-                </div>
-              </div>
 
-              <div>
-                <label className="block text-sm font-medium text-navy mb-2">Message</label>
-                <textarea
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  rows={4}
-                  required
-                  className="w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber resize-none"
-                />
-              </div>
+                {error && (
+                  <p className="text-red-500 text-sm">{error}</p>
+                )}
 
-              <button
-                type="submit"
-                className="w-full bg-amber text-navy font-semibold py-4 rounded-lg hover:bg-amber-light transition-colors"
-              >
-                Send Message
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full bg-amber text-navy font-semibold py-4 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? "Sending…" : "Send Message"}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </div>
