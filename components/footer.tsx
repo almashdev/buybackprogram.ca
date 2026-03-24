@@ -1,16 +1,18 @@
 "use client"
 
 const footerLinks = [
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "FAQ", href: "#faq" },
-  { label: "Contact", href: "#contact" }
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "FAQ", href: "/#faq" },
+  { label: "Contact", href: "/#contact" },
+  { label: "Blog", href: "/blog" }
 ]
 
 export function Footer() {
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault()
-    const element = document.querySelector(href)
+    if (!href.startsWith("/#")) return
+    const element = document.querySelector(href.slice(1))
     if (element) {
+      e.preventDefault()
       element.scrollIntoView({ behavior: "smooth" })
     }
   }
@@ -19,7 +21,7 @@ export function Footer() {
     <footer className="bg-navy py-8 px-8">
       <div className="max-w-[1100px] mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
         {/* Logo */}
-        <a href="#home" onClick={(e) => handleNavClick(e, "#home")} className="flex items-center gap-2">
+        <a href="/" className="flex items-center gap-2">
           <div className="w-8 h-8 bg-amber rounded-lg flex items-center justify-center">
             <span className="font-[var(--font-clash)] text-navy font-bold text-lg">B</span>
           </div>
