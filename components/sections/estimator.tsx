@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 
 const deviceModels: Record<string, string[]> = {
   iPhone: [
@@ -108,6 +108,14 @@ export function EstimatorSection() {
   const [condition, setCondition] = useState("")
   const [quantity, setQuantity] = useState("1")
   const [showResult, setShowResult] = useState(false)
+  const [apiPrices, setApiPrices] = useState<any[]>([])
+
+  useEffect(() => {
+    fetch("/api/pricing")
+      .then((r) => r.json())
+      .then(({ data }) => { if (data?.length) setApiPrices(data) })
+      .catch(() => {})
+  }, [])
 
   const progress = useMemo(() => {
     let steps = 0
@@ -121,11 +129,21 @@ export function EstimatorSection() {
 
   const calculateEstimate = () => {
     if (!model || !storage || !carrier || !condition) return null
-    
-    const basePrice = basePrices[model] || 180
-    const conditionMult = conditionMultipliers[condition] || 1
-    const storageMult = storageMultipliers[storage] || 1
-    const carrierMult = carrierMultipliers[carrier] || 1
+
+    // Try to find a matching entry from the API pricing table
+    const storageNum = parseInt(storage)
+    const apiMatch = apiPrices.find(
+      (p) =>
+        p.model === model &&
+        p.condition === condition &&
+        (p.storage_gb === storageNum || p.storage_gb === null) &&
+        (p.carrier === carrier || p.carrier === null || p.carrier === undefined)
+    ) ?? apiPrices.find((p) => p.model === model && p.condition === condition)
+
+    const basePrice = apiMatch ? Number(apiMatch.base_price_cad) : (basePrices[model] || 180)
+    const conditionMult = apiMatch ? 1 : (conditionMultipliers[condition] || 1)
+    const storageMult = apiMatch ? 1 : (storageMultipliers[storage] || 1)
+    const carrierMult = apiMatch ? 1 : (carrierMultipliers[carrier] || 1)
 
     const result = basePrice * conditionMult * storageMult * carrierMult
     const low = Math.round((result * 0.92) / 5) * 5
