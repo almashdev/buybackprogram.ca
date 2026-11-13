@@ -43,7 +43,9 @@ export async function proxy(req: NextRequest) {
   const { nonce } = applySecurity(out, { turnstile: true, upgrade: https });
   if (dev) out.set('Content-Security-Policy', (out.get('Content-Security-Policy') ?? '').replace("script-src ", "script-src 'unsafe-eval' "));
   const plain: Record<string, string> = Object.fromEntries(out.entries());
-  if (crossSiteWriteRefused(req.method, req.url, req.headers.get('origin'), req.headers.get('sec-fetch-site'), ['/api/webhooks/', '/api/tick', '/internal/', '/unsubscribe/'])) return crossSiteRefusal(plain);
+  // the address the visitor used (Caddy and server/entry.mjs pass it on), not the inner port the app listens on
+  const seen = (() => { const h = req.headers.get('x-forwarded-host') ?? req.headers.get('host'); const u = new URL(req.url); if (h && /^[a-z0-9.-]+(:\d+)?$/i.test(h)) u.host = h; return u.toString(); })();
+  if (crossSiteWriteRefused(req.method, seen, req.headers.get('origin'), req.headers.get('sec-fetch-site'), ['/api/webhooks/', '/api/tick', '/internal/', '/unsubscribe/'])) return crossSiteRefusal(plain);
   const s = shield(req.method, req.url, req.headers.get('user-agent'));
   if (s.kind !== 'pass') return shieldResponse(s, plain);
   const h = new Headers(req.headers);
@@ -54,7 +56,7 @@ export async function proxy(req: NextRequest) {
   const cookie = portal ? await staffCookie(req) : null;
   if (cookie?.includes('Max-Age=0')) {
     // the session ended: clear it and send the person to sign in again
-    const back = NextResponse.redirect(new URL(`/sso/start?next=${encodeURIComponent(url.pathname)}`, req.url));
+    const back = NextResponse.redirect(new URL(`/sso/start?next=${encodeURIComponent(url.pathname)}`, seen));
     back.headers.append('set-cookie', cookie);
     return back;
   }

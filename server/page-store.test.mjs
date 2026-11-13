@@ -1,0 +1,81 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { CRAWLER as KIT_CRAWLER } from '../packages/kit/src/security/bot-shield.ts';
+import { CRAWLER, Pace, PageStore, RenderGate, SingleFlight, cacheable, isCrawler, keyOf, plan, storable, swapNonce } from './page-store.mjs';
+
+test('only plain programmatic GETs without a session are kept', () => {
+  assert.equal(cacheable('GET', '/worth/iphone-13', ''), true);
+  assert.equal(cacheable('HEAD', '/sell/iphone-13/toronto', 'bb_consent=1'), true);
+  assert.equal(cacheable('GET', '/worth/iphone-13?sort=1', ''), false, 'a query string');
+  assert.equal(cacheable('POST', '/worth/iphone-13', ''), false);
+  assert.equal(cacheable('GET', '/staff', ''), false);
+  assert.equal(cacheable('GET', '/', ''), false);
+  assert.equal(cacheable('GET', '/worth/iphone-13', 'a=1; __Host-buyback_staff=x'), false, 'staff signed in');
+  assert.equal(cacheable('GET', '/worth/iphone-13', 'bb_seller=x'), false, 'seller signed in');
+});
+test('the crawler test is the kit bot shield one', () => {
+  assert.equal(CRAWLER.source, KIT_CRAWLER.source);
+  assert.equal(isCrawler('Mozilla/5.0 (compatible; Googlebot/2.1)'), true);
+  assert.equal(isCrawler('Mozilla/5.0 (iPhone) Safari/605'), false);
+});
+test('keys change with the build', () => assert.notEqual(keyOf('/worth/a', 'v1'), keyOf('/worth/a', 'v2')));
+test('only a public HTML 200 is stored', () => {
+  assert.equal(storable(200, { 'content-type': 'text/html; charset=utf-8' }), true);
+  assert.equal(storable(404, { 'content-type': 'text/html' }), false);
+  assert.equal(storable(200, { 'content-type': 'text/html', 'set-cookie': ['a=1'] }), false);
+  assert.equal(storable(200, { 'content-type': 'text/html', 'cache-control': 'private, no-store' }), false);
+  assert.equal(storable(200, { 'content-type': 'application/json' }), false);
+});
+test('a kept page gets a fresh nonce in every script and in the policy', () => {
+  const { html, csp } = swapNonce('<script nonce="AAAAAAAAAAAA">1</script><script nonce="AAAAAAAAAAAA" src="/x.js"></script>', "script-src 'self' 'nonce-AAAAAAAAAAAA'", 'BBBBBBBBBBBB');
+  assert.equal(html, '<script nonce="BBBBBBBBBBBB">1</script><script nonce="BBBBBBBBBBBB" src="/x.js"></script>');
+  assert.equal(csp, "script-src 'self' 'nonce-BBBBBBBBBBBB'");
+});
+test('the store keeps pages gzipped, reads them back and drops the least recently used past the cap', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-pages-'));
+  let t = 1_000;
+  const big = (n) => Array.from({ length: 400 }, (_, i) => `${n}-${i}-${(i * 2654435761) % 9973}`).join(' ');
+  const one = zlib.gzipSync(Buffer.from(big('a')), { level: 6 }).length, cap = Math.floor(one * 4.5);
+  const s = new PageStore({ dir, maxBytes: cap, now: () => t });
+  const put = (k) => { t += 10; s.put(k, { status: 200, headers: { 'content-type': 'text/html' }, html: big(k) }); };
+  put('a'); put('b'); put('c'); put('d');
+  t += 10; assert.equal(s.get('a').html, big('a'), 'a read refreshes a');
+  put('e');
+  assert.ok(s.bytes <= cap);
+  assert.equal(s.get('b'), null, 'b was used least recently');
+  assert.ok(s.get('a') && s.get('e'));
+  const again = new PageStore({ dir, maxBytes: cap, now: () => t });
+  assert.equal(again.get('e').html, big('e'), 'the index is rebuilt from disk');
+  t += 31 * 86400e3; assert.equal(again.get('e'), null, 'older than 30 days is gone');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+test('the render cap queues people and refuses crawlers when full', async () => {
+  const g = new RenderGate(2);
+  assert.ok(g.tryEnter() && g.tryEnter());
+  assert.equal(g.tryEnter(), false, 'a crawler is refused');
+  let got = false; const p = g.enter().then(() => { got = true; });
+  await Promise.resolve(); assert.equal(got, false, 'a person waits');
+  g.leave(); await p; assert.equal(got, true);
+  g.leave(); g.leave(); assert.equal(g.busy, 0);
+});
+test('crawlers get 60 renders a minute', () => {
+  let t = 0; const p = new Pace(60, () => t);
+  for (let i = 0; i < 60; i++) assert.ok(p.take());
+  assert.equal(p.take(), false);
+  t = 60_000; assert.ok(p.take());
+});
+test('one render per path at a time', async () => {
+  const f = new SingleFlight(); let n = 0;
+  const r = await Promise.all([f.run('k', async () => ++n), f.run('k', async () => ++n)]);
+  assert.deepEqual(r, [1, 1]);
+});
+test('fresh copies answer, older ones answer while refreshing, very old ones render', () => {
+  assert.equal(plan({ copy: null, freshMs: 600e3, swrMs: 86400e3 }), 'render');
+  assert.equal(plan({ copy: { ageMs: 1 }, freshMs: 600e3, swrMs: 86400e3 }), 'hit');
+  assert.equal(plan({ copy: { ageMs: 700e3 }, freshMs: 600e3, swrMs: 86400e3 }), 'stale-refresh');
+  assert.equal(plan({ copy: { ageMs: 90000e3 }, freshMs: 600e3, swrMs: 86400e3 }), 'render');
+});

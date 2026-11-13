@@ -7,6 +7,7 @@
 import postgres from 'postgres';
 import { signRequest } from '../packages/kit/src/internal/sign.ts';
 import { cookieName, newSession, seal } from '../packages/kit/src/sso/session.ts';
+import { nearDuplicates } from '../src/lib/seo/near-duplicate.ts';
 
 const BASE = (process.env.SMOKE_BASE ?? 'http://localhost:3000').replace(/\/$/, '');
 const e = process.env;
@@ -74,8 +75,10 @@ const worth = await get('/worth/iphone-13'); const wh = await worth.text();
 ok('a worth page answers 200 with its canonical, Product, Breadcrumb and FAQ markup', worth.status === 200 && /rel="canonical" href="[^"]*\/worth\/iphone-13"/.test(wh) && wh.includes('"@type":"Product"') && wh.includes('BreadcrumbList') && wh.includes('FAQPage'));
 ok('the worth page shows the table price', wh.includes(`$${Math.round(table / 100)}`));
 const place = await get('/sell/iphone-13/toronto'); const ph = await place.text();
-const confirmed = (await sql`select confirmed from app.carrier_days where province = 'ON'`)[0].confirmed;
+const confirmed = (await sql`select c.confirmed and p.population is not null and p.lat is not null as local from app.carrier_days c join app.place p on p.province = c.province where p.slug = 'toronto'`)[0].local;
 ok('a place page answers 200 and follows the gate', place.status === 200 && (confirmed ? /rel="canonical"/.test(ph) : /noindex/.test(ph) && !/rel="canonical"/.test(ph)));
+ok('a place page names its area from the kit place set', ph.includes('Toronto') && (await (await get('/sell/iphone-13/barrie')).text()).includes('Simcoe'));
+ok('an upper-tier place has no page', (await get('/business/simcoe')).status === 404);
 const syn = await get('/sell/13-pro-max/toronto');
 ok('a synonym address answers a permanent redirect in one hop', [301, 308].includes(syn.status) && (syn.headers.get('location') ?? '').endsWith('/sell/iphone-13-pro-max/toronto'), `${syn.status} ${syn.headers.get('location')}`);
 const nat = await get('/sell/iphone-13');
@@ -89,6 +92,25 @@ const sm = await (await get('/sitemap.xml')).text();
 ok('the sitemap lists gated pages only', sm.includes('/worth/iphone-13<') && !sm.includes('/staff') && !sm.includes('/worth/other<') && (confirmed || !sm.includes('/sell/')));
 ok('llms.txt is served', (await (await get('/llms.txt')).text()).startsWith('# BuyBack Program'));
 ok('the share image works', (await get('/og?title=Test')).status === 200);
+// the origin page store and the near-duplicate check (SEO_PAGES.md sections 2 and 3)
+if (e.SMOKE_ENTRY === '1') {
+  const a = await get('/worth/iphone-14'), b = await get('/worth/iphone-14');
+  const na = /nonce="([^"]+)"/.exec(await a.text())?.[1], nb = /nonce="([^"]+)"/.exec(await b.text())?.[1];
+  ok('a programmatic page is rendered once and then served from the page store', a.headers.get('x-page-cache') === 'miss' && b.headers.get('x-page-cache') === 'hit', `${a.headers.get('x-page-cache')} ${b.headers.get('x-page-cache')}`);
+  ok('a kept page gets a fresh nonce in the page and the policy', !!na && !!nb && na !== nb && (b.headers.get('content-security-policy') ?? '').includes(`'nonce-${nb}'`));
+  ok('the page store sends the edge cache rule', /s-maxage=86400/.test(b.headers.get('cache-control') ?? ''));
+  ok('a query string or a session skips the page store', !(await get('/worth/iphone-14?x=1')).headers.get('x-page-cache') && !(await get('/worth/iphone-14', { cookie: 'bb_seller=x' })).headers.get('x-page-cache'));
+  ok('a 404 is passed on and not kept', (await get('/worth/no-such-model-2')).status === 404 && (await get('/worth/no-such-model-2')).status === 404);
+}
+{
+  const urls = [...sm.matchAll(/<loc>[^<]*?(\/(?:worth|sell|business)\/[^<]+)<\/loc>/g)].map((m) => m[1]);
+  const pages = new Map();
+  for (const u of urls.slice(0, 120)) pages.set(u, await (await get(u)).text());
+  const dup = nearDuplicates(pages), pairs = (pages.size * (pages.size - 1)) / 2;
+  ok('indexable programmatic pages: near-duplicates (MinHash 0.5) under 1% of pairs', pages.size >= 10 && dup.length <= pairs * 0.01, `${pages.size} pages, ${dup.length} of ${pairs} pairs, e.g. ${dup.slice(0, 3).map((d) => `${d.a}~${d.b} ${d.similarity.toFixed(2)}`).join(', ')}`);
+  const twins = nearDuplicates(new Map([['/sell/iphone-13/toronto', ph], ['/sell/iphone-13/ottawa', await (await get('/sell/iphone-13/ottawa')).text()]]));
+  ok('place pages that differ only by name are near-duplicates and stay out of search until they carry place facts', confirmed || (twins.length === 1 && /noindex/.test(ph)));
+}
 const titles = new Map();
 for (const p of ['/', '/devices', '/business', '/business/toronto', '/blog', '/careers', '/privacy', '/terms', '/sign-in', '/worth/iphone-14', '/worth/ipad-mini-7']) {
   const r = await get(p); const t = await r.text(); const title = /<title>([^<]*)<\/title>/.exec(t)?.[1] ?? '';

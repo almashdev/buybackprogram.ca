@@ -73,6 +73,7 @@ export async function OfferPage(a: OfferArgs) {
       {d.place ? (
         <section aria-labelledby="local" className="mb-12"><h2 id="local" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-3">Selling from {d.place.name}</h2>
           <ul className="list-disc pl-6 text-grey-text space-y-2">
+            {d.place.area && d.place.area !== d.place.name ? <li>{d.place.name} is in {d.place.area}, Ontario. We buy by mail from anywhere in the province.</li> : null}
             <li>Mail it in: we email a prepaid label. A parcel from {d.place.name} usually takes {d.place.days_min} to {d.place.days_max} business days{d.place.carrier_confirmed ? '' : ' (an estimate)'}.</li>
             {s.dropoff_enabled ? <li>Drop-off: {s.dropoff_area_text}.</li> : null}
             <li>Paid by {s.payout_methods_text}, {s.payout_time_text}.</li>
