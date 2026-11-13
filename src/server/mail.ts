@@ -35,7 +35,7 @@ export async function renderEmail(code: string, vars: Record<string, unknown>, t
 const fake = new FakeSender();
 export const fakeOutbox = () => fake.sent;
 function senders(): { ses?: MailSender; resend?: MailSender } {
-  if (env.emailFake) return { ses: fake };
+  if (env.emailFake) return { ses: fake, resend: fake };
   const ses = sesConfig(env.raw);
   return { ...(ses ? { ses: sesSender(ses) } : {}), ...(env.resendKey ? { resend: resendSender(env.resendKey) } : {}) };
 }
@@ -50,7 +50,7 @@ export async function runMail(): Promise<{ rendered: number; sent: number; held:
     catch (e) { bad.push({ id: w.id, status: 'failed', error: `render: ${e instanceof Error ? e.message : 'error'}`.slice(0, 200) }); }
   }
   if (bad.length) await rpc('outbox_result', { p: bad });
-  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null }>; suppressed: string[]; sent_today: { ses: number; resend: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: 50 });
+  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null }>; suppressed: string[]; unsubscribed: string[]; resend_daily_cap: number; sent_today: { ses: number; resend: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: 50 });
   const s = senders();
   const offset = -new Date().getTimezoneOffset();
   const toronto = Math.round((new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' })).getTime() - new Date(new Date().toLocaleString('en-US', { timeZone: 'UTC' })).getTime()) / 60000);
@@ -60,9 +60,9 @@ export async function runMail(): Promise<{ rendered: number; sent: number; held:
   for (const r of due.rows) { const k = r.from ?? 'BuyBack Program <sales@buybackprogram.ca>'; (byFrom.get(k) ?? byFrom.set(k, []).get(k)!).push({ ...r, unsubscribeUrl: r.unsubscribeUrl ?? undefined, replyTo: r.replyTo ?? undefined }); }
   let sesUsed = due.sent_today.ses, resendUsed = due.sent_today.resend;
   for (const [from, rows] of byFrom) {
-    // marketing goes out on Resend only (owner rule); SES carries transactional and staff mail
-    const res = await runOutbox(rows, from, s, { now: Date.now(), suppressed: new Set(due.suppressed), sesUsedToday: sesUsed, sesDailyCap: due.daily_cap, sesEnabled: due.ses_enabled, sesMarketing: false,
-      resendUsedToday: resendUsed, resendDailyCap: 100, quiet: { from: due.quiet_from, until: due.quiet_until, offsetMinutes: toronto } });
+    // the category picks the provider (kit 0.1.2): transactional and staff mail through SES, marketing through Resend only
+    const res = await runOutbox(rows, from, s, { now: Date.now(), suppressed: new Set(due.suppressed), unsubscribed: new Set(due.unsubscribed), sesUsedToday: sesUsed, sesDailyCap: due.daily_cap, sesEnabled: due.ses_enabled,
+      resendUsedToday: resendUsed, resendDailyCap: due.resend_daily_cap, quiet: { from: due.quiet_from, until: due.quiet_until, offsetMinutes: toronto } });
     for (const o of res) if (o.status === 'sent') { if (o.provider === 'ses') sesUsed++; else resendUsed++; }
     out.push(...res);
   }

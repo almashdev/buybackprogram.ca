@@ -1,0 +1,117 @@
+'use server';
+import { headers } from 'next/headers';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { refusalMessage } from '@almash/kit/db';
+import { safeNext } from '@almash/kit/security';
+import { rpc } from '@/server/db';
+import { allowed, clientKey } from '@/server/forms';
+import { runMail } from '@/server/mail';
+import { checkPassword, closeSellerSession, getSeller, hashPassword, openSellerSession, passwordProblem } from '@/server/seller';
+
+export interface SellerState { ok: boolean; message: string }
+const TOKEN = /^[0-9a-f]{32,80}$/, UUID = /^[0-9a-f-]{36}$/;
+const str = (f: FormData, k: string, n = 300) => { const v = f.get(k); return typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null; };
+const mailSoon = () => after(() => runMail().catch(() => undefined));
+
+// Everything a seller does to a sale: accept and sign, decline, answer the final offer, write to us. The sale is found
+// from the private link or from the signed-in seller; the database checks it again and holds every rule.
+export async function sellerAct(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const action = String(f.get('_action'));
+  if (!['accept', 'decline', 'final_accept', 'final_decline', 'message'].includes(action)) return { ok: false, message: 'That action is not available.' };
+  const token = str(f, '_token', 80), id = str(f, '_id', 36);
+  const seller = token ? null : await getSeller();
+  if (token ? !TOKEN.test(token) : !seller || !id || !UUID.test(id)) return { ok: false, message: 'That sale was not found.' };
+  const who = await clientKey();
+  if (!(await allowed('seller', who.key, 40, '1 hour'))) return { ok: false, message: 'Too many tries from this connection. Wait a little, or call us.' };
+  const p: Record<string, unknown> = action === 'accept' ? {
+    name: str(f, 'name', 120), email: str(f, 'email', 200), route: str(f, 'route', 10), payout_method: str(f, 'payout_method', 20), payout_detail: str(f, 'payout_detail', 200),
+    address: { line1: str(f, 'line1', 120), line2: str(f, 'line2', 80), city: str(f, 'city', 80), province: str(f, 'province', 2), postal: str(f, 'postal', 8) },
+    declares: { owner: f.get('d_owner') === 'on', not_stolen: f.get('d_not_stolen') === 'on', signed_out: f.get('d_signed_out') === 'on', truthful: f.get('d_truthful') === 'on' },
+    ip_key: who.key, ua: who.ua
+  } : action === 'decline' ? { reason: str(f, 'reason') } : action === 'message' ? { body: str(f, 'body', 4000) } : {};
+  try { await rpc('seller_act', { p_token: token, p_seller: seller?.id ?? null, p_id: token ? null : id, p_action: action, p }); }
+  catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  mailSoon();
+  revalidatePath('/sale', 'layout'); revalidatePath('/account', 'layout');
+  return { ok: true, message: action === 'message' ? 'Sent. We reply by email.' : action === 'accept' ? 'Signed. Thank you.' : 'Saved.' };
+}
+
+/** Accept a valid quote at once from the request page: makes the offer and opens the signing page. */
+export async function acceptNow(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const token = str(f, '_token', 80);
+  if (!token || !TOKEN.test(token)) return { ok: false, message: 'That request was not found.' };
+  if (!(await allowed('seller', (await clientKey()).key, 40, '1 hour'))) return { ok: false, message: 'Too many tries from this connection. Wait a little, or call us.' };
+  let to: string;
+  try { to = (await rpc<{ token: string }>('accept_now', { p_lead_token: token })).token; } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  redirect(`/sale/${to}`);
+}
+
+export async function signIn(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const email = str(f, 'email', 200)?.toLowerCase() ?? '', pw = typeof f.get('password') === 'string' ? String(f.get('password')) : '';
+  const who = await clientKey();
+  if (!(await allowed('seller_sign_in', who.key, 10, '15 minutes')) || !(await allowed('seller_sign_in_to', email, 10, '15 minutes'))) return { ok: false, message: 'Too many tries. Wait 15 minutes, or use the emailed sign-in link.' };
+  const a = email ? await rpc<{ id: string; password_hash: string | null } | null>('seller_auth', { p_email: email }) : null;
+  if (!(await checkPassword(pw, a?.password_hash)) || !a) return { ok: false, message: 'That email address and password do not match. You can also get a sign-in link by email.' };
+  await openSellerSession(a.id, who.ua);
+  redirect(safeNext(str(f, 'next', 200), '/account'));
+}
+/** "Email me a sign-in link" and "I forgot my password". The answer is the same whether or not the address has an account. */
+export async function requestLink(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const email = str(f, 'email', 200)?.toLowerCase() ?? '';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return { ok: false, message: 'Enter your email address.' };
+  const who = await clientKey();
+  if (!(await allowed('seller_link', who.key, 5, '1 hour')) || !(await allowed('seller_link_to', email, 3, '1 hour'))) return { ok: false, message: 'A link was sent a moment ago. Check your inbox, or try again in an hour.' };
+  await rpc('seller_link_request', { p_email: email, p_purpose: f.get('purpose') === 'reset' ? 'reset' : 'sign_in' });
+  mailSoon();
+  return { ok: true, message: 'If that address has an account, a link is on its way. It works for 30 minutes.' };
+}
+/** The emailed link: sign in, or choose a password first (new account, reset). */
+export async function openLink(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const token = str(f, '_token', 80) ?? '', purpose = String(f.get('_purpose'));
+  if (!TOKEN.test(token) || !['sign_in', 'reset', 'set_password'].includes(purpose)) return { ok: false, message: 'That link is not valid.' };
+  const who = await clientKey();
+  if (!(await allowed('seller_link_use', who.key, 20, '1 hour'))) return { ok: false, message: 'Too many tries. Wait a little.' };
+  let hash: string | null = null;
+  if (purpose !== 'sign_in') {
+    const pw = typeof f.get('password') === 'string' ? String(f.get('password')) : '';
+    const problem = passwordProblem(pw);
+    if (problem) return { ok: false, message: problem };
+    hash = await hashPassword(pw);
+  }
+  const id = await rpc<string | null>('seller_link_use', { p_token: token, p_purpose: purpose });
+  if (!id) return { ok: false, message: 'That link has been used or has run out. Ask for a new one.' };
+  if (hash) { await rpc('seller_password_set', { p_seller: id, p_hash: hash, p_notice: purpose === 'reset' }); mailSoon(); }
+  await openSellerSession(id, who.ua);
+  redirect('/account');
+}
+export async function signOut(): Promise<void> { await closeSellerSession(); redirect('/account/sign-in'); }
+export async function saveProfile(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const s = await getSeller();
+  if (!s) return { ok: false, message: 'Sign in again.' };
+  try { await rpc('seller_profile_save', { p_seller: s.id, p: { payout_method: str(f, 'payout_method', 20), payout_detail: str(f, 'payout_detail', 200), phone: str(f, 'phone', 20) } }); }
+  catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  mailSoon(); revalidatePath('/account', 'layout');
+  return { ok: true, message: 'Saved.' };
+}
+export async function changePassword(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const s = await getSeller();
+  if (!s) return { ok: false, message: 'Sign in again.' };
+  const pw = typeof f.get('password') === 'string' ? String(f.get('password')) : '';
+  const problem = passwordProblem(pw);
+  if (problem) return { ok: false, message: problem };
+  const ua = (await headers()).get('user-agent');
+  await rpc('seller_password_set', { p_seller: s.id, p_hash: await hashPassword(pw), p_notice: true });
+  await openSellerSession(s.id, ua); mailSoon();
+  return { ok: true, message: 'Password changed. Other devices were signed out.' };
+}
+export async function acceptTerms(): Promise<void> { const s = await getSeller(); if (s) await rpc('seller_terms_accept', { p_seller: s.id }); revalidatePath('/account', 'layout'); }
+export async function deleteAccount(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const s = await getSeller();
+  if (!s) return { ok: false, message: 'Sign in again.' };
+  if (String(f.get('confirm') ?? '').trim().toLowerCase() !== 'delete') return { ok: false, message: 'Type the word delete to confirm.' };
+  try { await rpc('seller_delete', { p_seller: s.id }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  await closeSellerSession(); mailSoon();
+  redirect('/?account=deleted');
+}

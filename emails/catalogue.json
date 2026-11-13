@@ -1,14 +1,84 @@
 [
  {
+  "code": "account_deleted",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A seller deletes their account.",
+  "timing": "At once",
+  "subject": "Your BuyBack Program account is deleted",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name"
+  ]
+ },
+ {
+  "code": "account_password_reset",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A seller asks to choose a new password.",
+  "timing": "At once",
+  "subject": "Choose a new BuyBack Program password",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "link_token"
+  ]
+ },
+ {
+  "code": "account_security_notice",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A password or the payout details change.",
+  "timing": "At once",
+  "subject": "A change to your BuyBack Program account",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "what"
+  ]
+ },
+ {
   "code": "account_sign_in_link",
   "audience": "seller",
   "category": "transactional",
-  "trigger": "A seller asks for the link to their request page.",
+  "trigger": "A seller asks for a sign-in link.",
   "timing": "At once",
-  "subject": "Your link to your BuyBack Program request",
+  "subject": "Your BuyBack Program sign-in link",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
-   "request_token"
+   "link_token"
+  ]
+ },
+ {
+  "code": "bill_of_sale_ready",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Staff accept an offer for the seller, by phone or at the counter.",
+  "timing": "At once",
+  "subject": "Sign the bill of sale for your {{device_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "first_name",
+   "offer_price",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "bill_of_sale_signed",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "The seller signs the bill of sale.",
+  "timing": "At once",
+  "subject": "Signed: your sale {{sale_code}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "first_name",
+   "offer_price",
+   "payout_time",
+   "route_label",
+   "sale_code",
+   "sale_token",
+   "signed_at"
   ]
  },
  {
@@ -36,6 +106,223 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "first_name"
+  ]
+ },
+ {
+  "code": "device_dropoff_booked",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Staff book a drop-off time for an accepted sale.",
+  "timing": "At once",
+  "subject": "Your drop-off is booked: {{dropoff_time}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "dropoff_address",
+   "dropoff_time",
+   "sale_code",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "device_inspected_ok",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "The inspection confirms the offered price.",
+  "timing": "At once",
+  "subject": "Inspection done: {{final_price}} confirmed",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "final_price",
+   "payout_time",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "device_label_ready",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Intake record the prepaid label for an accepted sale.",
+  "timing": "At once",
+  "subject": "Your prepaid label for sale {{sale_code}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "carrier",
+   "sale_code",
+   "sale_token",
+   "tracking"
+  ]
+ },
+ {
+  "code": "device_received",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Intake scan a device in.",
+  "timing": "At once",
+  "subject": "We have your {{device_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "sale_code",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "device_return_started",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A seller declines the final offer, or a device cannot be bought.",
+  "timing": "At once",
+  "subject": "We are sending your {{device_name}} back",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "reason",
+   "return_days",
+   "sale_code",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "device_returned",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Intake ship a device back.",
+  "timing": "At once",
+  "subject": "Your {{device_name}} is on its way back",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "return_tracking",
+   "sale_code",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "final_offer_ready",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "The inspection finds a lower grade than the seller described.",
+  "timing": "At once",
+  "subject": "Your final offer for your {{device_name}}: {{final_price}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "answer_by",
+   "device_name",
+   "final_price",
+   "offer_price",
+   "payout_time",
+   "reason",
+   "return_days",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "final_offer_reminder",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A final offer has had no answer half way through its window.",
+  "timing": "Once",
+  "subject": "Your final offer of {{final_price}} is waiting",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "answer_by",
+   "device_name",
+   "final_price",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "offer_expired",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "An offer passes its last day without an answer.",
+  "timing": "At once",
+  "subject": "Your offer for your {{device_name}} has ended",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "offer_price",
+   "offer_valid_until"
+  ]
+ },
+ {
+  "code": "offer_ready",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Sales send the offer for a sell request.",
+  "timing": "At once",
+  "subject": "Your offer for your {{device_name}}: {{offer_price}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "first_name",
+   "offer_price",
+   "offer_valid_until",
+   "payout_time",
+   "route_label",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "offer_reminder",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "An offer is still open a set number of hours before its last day.",
+  "timing": "Once, before expiry (setting offer_reminder_hours)",
+  "subject": "Your {{offer_price}} offer ends {{offer_valid_until}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "offer_price",
+   "offer_valid_until",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "offer_withdrawn",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Staff cancel a sale before the device arrives.",
+  "timing": "At once",
+  "subject": "Your sale {{sale_code}} was cancelled",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "reason",
+   "sale_code"
+  ]
+ },
+ {
+  "code": "payout_failed",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A payout cannot be sent or comes back.",
+  "timing": "At once",
+  "subject": "We could not send your {{amount}} payout",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "sale_code"
+  ]
+ },
+ {
+  "code": "payout_sent",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Finance record a payout as sent.",
+  "timing": "At once",
+  "subject": "You have been paid {{amount}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "device_name",
+   "first_name",
+   "payout_method",
+   "reference",
+   "sale_code",
+   "sale_token"
   ]
  },
  {
@@ -74,6 +361,85 @@
    "request_token",
    "route_label",
    "storage"
+  ]
+ },
+ {
+  "code": "seller_account_created",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A seller accepts their first offer.",
+  "timing": "At once",
+  "subject": "Your BuyBack Program account",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "link_token"
+  ]
+ },
+ {
+  "code": "seller_identity_approved",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Finance approve an ID.",
+  "timing": "At once",
+  "subject": "Your ID is confirmed",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name"
+  ]
+ },
+ {
+  "code": "seller_identity_needed",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A seller signs and has no approved ID check.",
+  "timing": "At once",
+  "subject": "One more step: a photo of your ID",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "sale_token"
+  ]
+ },
+ {
+  "code": "seller_identity_rejected",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Finance reject an ID.",
+  "timing": "At once",
+  "subject": "We need a clearer photo of your ID",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "reason"
+  ]
+ },
+ {
+  "code": "seller_staff_message",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Staff write to the seller from the sale page.",
+  "timing": "At once",
+  "subject": "A message about your sale {{sale_code}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "message",
+   "sale_code",
+   "sale_token",
+   "staff_first_name"
+  ]
+ },
+ {
+  "code": "staff_approval_needed",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "Finance prepare a payout above the Finance limit, or an Admin records a correction.",
+  "timing": "At once",
+  "subject": "Approval needed: {{amount}} for {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "device_name",
+   "sale_code"
   ]
  },
  {
@@ -117,6 +483,94 @@
   ]
  },
  {
+  "code": "staff_digest_admin",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "The morning digest for Admin, sent only when something is waiting.",
+  "timing": "Daily at 7:45 a.m. Toronto time",
+  "subject": "Your Admin list for {{day}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "day",
+   "first_name",
+   "item_count",
+   "items"
+  ]
+ },
+ {
+  "code": "staff_digest_finance",
+  "audience": "staff_finance",
+  "category": "transactional",
+  "trigger": "The morning digest for Finance, sent only when something is waiting.",
+  "timing": "Daily at 7:45 a.m. Toronto time",
+  "subject": "Your Finance list for {{day}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "day",
+   "first_name",
+   "item_count",
+   "items"
+  ]
+ },
+ {
+  "code": "staff_digest_intake",
+  "audience": "staff_intake",
+  "category": "transactional",
+  "trigger": "The morning digest for Intake, sent only when something is waiting.",
+  "timing": "Daily at 7:45 a.m. Toronto time",
+  "subject": "Your Intake list for {{day}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "day",
+   "first_name",
+   "item_count",
+   "items"
+  ]
+ },
+ {
+  "code": "staff_digest_sales",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "The morning digest for Sales, sent only when something is waiting.",
+  "timing": "Daily at 7:45 a.m. Toronto time",
+  "subject": "Your Sales list for {{day}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "day",
+   "first_name",
+   "item_count",
+   "items"
+  ]
+ },
+ {
+  "code": "staff_final_offer_declined",
+  "audience": "staff_intake",
+  "category": "transactional",
+  "trigger": "A seller declines the final offer.",
+  "timing": "At once",
+  "subject": "Final offer declined: {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "final_price",
+   "return_days",
+   "sale_code",
+   "sale_id"
+  ]
+ },
+ {
+  "code": "staff_identity_review",
+  "audience": "staff_finance",
+  "category": "transactional",
+  "trigger": "A seller uploads an ID.",
+  "timing": "At once, at most once a day per seller",
+  "subject": "An ID is waiting for review",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "sale_code"
+  ]
+ },
+ {
   "code": "staff_job_failed",
   "audience": "staff_admin",
   "category": "transactional",
@@ -129,6 +583,82 @@
    "check_name",
    "detail",
    "since"
+  ]
+ },
+ {
+  "code": "staff_offer_accepted",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A seller accepts an offer and signs.",
+  "timing": "At once",
+  "subject": "Offer accepted: {{device_name}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "final_price",
+   "route_label",
+   "sale_code",
+   "sale_id"
+  ]
+ },
+ {
+  "code": "staff_offer_declined",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A seller declines an offer.",
+  "timing": "At once",
+  "subject": "Offer declined: {{device_name}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "final_price",
+   "reason",
+   "sale_code",
+   "sale_id"
+  ]
+ },
+ {
+  "code": "staff_payout_due",
+  "audience": "staff_finance",
+  "category": "transactional",
+  "trigger": "The final price of a sale is settled.",
+  "timing": "At once",
+  "subject": "Payout due: {{final_price}} for {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "final_price",
+   "payout_time",
+   "sale_code"
+  ]
+ },
+ {
+  "code": "staff_payout_late",
+  "audience": "staff_finance",
+  "category": "transactional",
+  "trigger": "A payout passes the promised time with nothing blocking it.",
+  "timing": "Once per payout",
+  "subject": "Late payout: {{amount}} for {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "device_name",
+   "final_price",
+   "payout_time",
+   "sale_code"
+  ]
+ },
+ {
+  "code": "staff_risk_hold",
+  "audience": "staff_finance",
+  "category": "transactional",
+  "trigger": "A device is flagged on its IMEI check, or a payout day does not match the bank.",
+  "timing": "At once",
+  "subject": "Hold: {{device_name}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "sale_code"
   ]
  },
  {
@@ -169,6 +699,21 @@
    "quote_price",
    "source",
    "waiting_minutes"
+  ]
+ },
+ {
+  "code": "staff_seller_message",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A seller writes from their sale page.",
+  "timing": "At once",
+  "subject": "A seller wrote about {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "final_price",
+   "sale_code",
+   "sale_id"
   ]
  },
  {

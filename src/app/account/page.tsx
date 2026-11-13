@@ -1,0 +1,35 @@
+import Link from 'next/link';
+import { Page } from '@/components/Chrome';
+import { acceptTerms, signOut } from '@/features/seller/actions';
+import { rpc } from '@/server/db';
+import { requireSeller } from '@/server/seller';
+import { dollars, longDate } from '@/server/site';
+
+interface Home { name: string | null; email: string; identity: string; paid_cents: number; payout_method: string | null;
+  sales: Array<{ id: string; code: string; title: string; status: string; offer_cents: number; final_cents: number | null; created_at: string }>; requests: Array<{ token: string; created_at: string; device: string | null }> }
+const STATUS: Record<string, string> = { offered: 'Offer waiting for you', accepted: 'Accepted', label_sent: 'Label sent', dropoff_booked: 'Drop-off booked', received: 'Received', inspected: 'Inspected, payout on its way', final_offer_sent: 'Final offer waiting for you',
+  final_offer_accepted: 'Payout on its way', paid_out: 'Paid', closed: 'Paid', declined: 'Declined', expired: 'Offer expired', return_due: 'Being sent back', returned: 'Sent back', cancelled: 'Cancelled', requested: 'Being prepared' };
+// The seller portal: every sale and request under this account, what needs the seller, and what has been paid.
+export default async function Account() {
+  const me = await requireSeller();
+  const h = await rpc<Home>('seller_home', { p_seller: me.id });
+  const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
+  return (
+    <Page title={`${me.first_name === 'there' ? 'Your' : `${me.first_name}, your`} account`} trail={[['Home', '/'], ['Your account']]}>
+      <div className="max-w-[760px] space-y-6">
+        {me.terms_due ? <form action={acceptTerms} className="rounded-lg border border-amber bg-amber/10 px-4 py-3 text-sm text-navy flex flex-wrap items-center gap-3"><span>Our <Link className="underline" href="/terms">terms of use</Link> have changed. Please read and accept them to carry on.</span><button className="bg-amber text-navy font-semibold px-4 py-2 rounded-lg">I accept the terms</button></form> : null}
+        {waiting.length ? <p className="rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy"><b>{waiting.length === 1 ? 'One sale is' : `${waiting.length} sales are`} waiting for your answer.</b></p> : null}
+        {h.identity === 'none' && h.sales.some((s) => !['declined', 'expired', 'cancelled', 'returned', 'offered'].includes(s.status)) ? <p className="rounded-lg bg-secondary px-4 py-3 text-sm text-navy">Your ID has not been checked yet. Open your sale to add a photo of it. Nothing is paid before that.</p> : null}
+        <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Your sales</h2>
+          {h.sales.length ? <ul className="space-y-3">{h.sales.map((s) => <li key={s.id}><Link href={`/account/sales/${s.id}`} className="block rounded-xl border border-border bg-card p-5 hover:border-amber">
+            <span className="flex flex-wrap justify-between gap-2"><span className="font-semibold text-navy">{s.title}</span><span className="font-semibold text-navy">{dollars(s.final_cents ?? s.offer_cents)}</span></span>
+            <span className="flex flex-wrap justify-between gap-2 text-sm text-grey-text mt-1"><span>{STATUS[s.status] ?? s.status}</span><span>{s.code}, {longDate(s.created_at)}</span></span></Link></li>)}</ul>
+            : <p className="text-grey-text">No sales yet. <Link className="underline" href="/#estimator">Get a quote</Link> to start one.</p>}</section>
+        {h.requests.length ? <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Requests waiting for our offer</h2><ul className="space-y-2">{h.requests.map((r) => <li key={r.token}><Link className="underline text-navy" href={`/my-request/${r.token}`}>{r.device ?? 'Your request'}, sent {longDate(r.created_at)}</Link></li>)}</ul></section> : null}
+        <p className="text-sm text-grey-text">Paid to you so far: <b className="text-navy">{dollars(h.paid_cents)}</b>. Signed in as {h.email}.</p>
+        <div className="flex flex-wrap gap-4 items-center"><Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
+          <form action={signOut}><button className="underline text-grey-text">Sign out</button></form></div>
+      </div>
+    </Page>
+  );
+}

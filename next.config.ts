@@ -15,7 +15,7 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: [{ key: 'x-almash-schema', value: SCHEMA_MARKER }, { key: 'x-almash-contract', value: 'v1' }] },
-      ...['/staff', '/admin', '/sso', '/my-request', '/unsubscribe', '/api', '/internal'].flatMap((p) => [{ source: p, headers: noindex }, { source: `${p}/:path*`, headers: noindex }]),
+      ...['/staff', '/admin', '/sso', '/my-request', '/sale', '/account', '/files', '/unsubscribe', '/api', '/internal'].flatMap((p) => [{ source: p, headers: noindex }, { source: `${p}/:path*`, headers: noindex }]),
       ...(process.env.APP_ENV === 'staging' ? [{ source: '/:path*', headers: noindex }] : [])
     ];
   },

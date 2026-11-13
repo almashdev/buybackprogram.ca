@@ -17,7 +17,7 @@ step "unit tests"; npm test 2>&1 | grep -E "^# (tests|pass|fail)"
 step "database suite"; KEEP=1 bash scripts/test-db.sh
 step "generated types"; DATABASE_URL="${BB_PGURL%/*}/buyback_test" node scripts/gen-types.mjs && git diff --exit-code src/lib/db/types.ts
 export DATABASE_URL="postgresql://bb_app@${BB_PGURL#*@}"; DATABASE_URL="${DATABASE_URL%/*}/buyback_test"
-export SMOKE_PGURL="${BB_PGURL%/*}/buyback_test" SESSION_SECRET=local-session-secret-local-session-0123 INTERNAL_KEY_ID=local INTERNAL_KEY_SECRET=local-secret-local-secret-local TICK_SECRET=local-tick EMAIL_PROVIDER=fake APP_ENV=ci NEXT_PUBLIC_APP_URL="http://localhost:$PORT"
+export SMOKE_PGURL="${BB_PGURL%/*}/buyback_test" SESSION_SECRET=local-session-secret-local-session-0123 INTERNAL_KEY_ID=local INTERNAL_KEY_SECRET=local-secret-local-secret-local TICK_SECRET=local-tick EMAIL_PROVIDER=fake TEXT_PROVIDER=fake CAREERS_FEED_URL=http://127.0.0.1:9 APP_ENV=ci NEXT_PUBLIC_APP_URL="http://localhost:$PORT"
 step "next build"; heavy npm run -s build
 cp -r .next/static .next/standalone/.next/static; cp -r public .next/standalone/public
 PORT=$PORT HOSTNAME=127.0.0.1 node .next/standalone/server.js > /tmp/bb-server.log 2>&1 & SERVER=$!

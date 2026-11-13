@@ -114,5 +114,5 @@ grant execute on function app.sale_public(text), app.seller_sale(uuid, uuid), ap
   app.seller_terms_accept(uuid), app.seller_delete(uuid), app.seller_link_request(text, text), app.seller_link_use(text, text), app.seller_link_peek(text, text), app.seller_auth(text), app.seller_password_set(uuid, text, boolean),
   app.seller_session_open(uuid, text, text), app.seller_session_get(text), app.seller_session_close(text), app.document_add(jsonb), app.document_open(uuid, uuid, uuid, text), app.documents_purge_take(integer), app.documents_purged(uuid[]),
   app.sales_tick(), app.digests_send(), app.data_health_run(), app.texts_due(integer), app.texts_result(jsonb), app.internal_orders(integer, timestamptz, text, jsonb), app.internal_money(date, date, boolean),
-  app.sale_id_for(text, uuid, uuid), app.payout_methods() to service_role;
+  app.sale_id_for(text, uuid, uuid), app.payout_methods(), app.agreement_copy(uuid) to service_role;
 update app.schema_marker set version = 18, applied_at = now();

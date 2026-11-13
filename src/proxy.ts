@@ -5,7 +5,7 @@ import { applySecurity, createShield, crossSiteRefusal, crossSiteWriteRefused, s
 
 // Before every page and route: the nonce CSP and security headers, the cross-site write guard (webhooks and the
 // internal API are signed and check their own signature), and the bot shield (crawlers get no portal pages).
-const shield = createShield({ portalSegments: ['admin', 'staff', 'sso', 'sign-in', 'my-request', 'unsubscribe'], queryViewPattern: /^\/(sell|worth|business)\// }).shield;
+const shield = createShield({ portalSegments: ['admin', 'staff', 'sso', 'sign-in', 'my-request', 'sale', 'account', 'files', 'unsubscribe'], queryViewPattern: /^\/(sell|worth|business)\// }).shield;
 const dev = process.env.NODE_ENV !== 'production';
 
 // The hub is asked every five minutes whether a staff session still stands (suspended, role changed). While the hub

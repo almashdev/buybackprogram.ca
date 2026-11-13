@@ -18,5 +18,11 @@ Nothing here has been done for you yet: no account was opened, no DNS was touche
 | 12 | Legal | Admin > Settings > Legal texts: click Approve on the privacy policy and the terms once the lawyer has reviewed them (shown as version 1 drafts until then) | Legal sign-off |
 | 13 | Bank | In the business bank account, set the e-Transfer sending limit for a day of payouts and add Finance staff as users | Release 2 payouts |
 | 14 | App stores | D-U-N-S, Apple Developer Program and Google Play Console for Almash Corp (skip any already done) | Release 2A apps |
+| 15 | Drop-off address | Admin > Settings > Offers, routes and returns: type the drop-off address (empty today, so a drop-off cannot be booked until it is set) | Release 2 drop-off |
+| 16 | Payout methods | Admin > Settings > Payout methods and limits: Interac e-Transfer is on. Cash at drop-off, crypto and cheque (the old site's other methods) are there and switched off. Switch one on only if you will really pay that way; the site copy follows the switches by itself | Release 2 payouts |
+| 17 | Finance limit | Same screen: the largest payout Finance may send without an Admin approval is $1,000. Change it if you want | Release 2 payouts |
+| 18 | Bill of sale | Admin > Settings > Legal texts: click Approve on the bill of sale once the lawyer has reviewed it (version 1 draft is in use until then) | Legal sign-off |
+| 19 | Prepaid labels | Open a Canada Post (or other carrier) business account so Intake can make prepaid labels. Staff paste the tracking number into the sale | Release 2 mail-in |
+| 20 | Server storage | Nothing to click: the deploy mounts `/data/buyback/files` for ID and device photos (`STORAGE_DIR`) | Release 2 files |
 
-Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14.
+Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19.

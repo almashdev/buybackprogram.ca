@@ -5,5 +5,10 @@ export const SAMPLES = {
   company_name: 'Example Dental Group', device_count: '26 to 50', device_types: 'iPhones, iPads',
   lead_summary: 'Sell request, phone and email given', intent_level: 'warm', source: 'google / organic', first_reply_minutes: '120', waiting_minutes: '10',
   check_name: 'Email outbox is moving', check_code: 'outbox_stale', detail: '3 emails have waited more than 15 minutes.', since: 'Nov 13, 3:05 p.m.',
+  sale_code: 'BB-7K3M9Q', sale_token: 'sample-sale-token', sale_id: '00000000-0000-4000-8000-000000000002', offer_price: '$305', final_price: '$260', offer_valid_until: 'November 20',
+  payout_time: 'within one business day of you accepting the final offer', tracking: '1234567890123456', carrier: 'Canada Post', dropoff_address: '100 Example Street, Toronto', dropoff_time: 'November 18, 2:30 pm',
+  reason: 'Scratches on the back glass, so the grade is Good.', return_tracking: 'RT123456789CA', return_days: '7', signed_at: 'November 14, 2026 at 3:05 pm', answer_by: 'November 27', amount: '$260',
+  payout_method: 'Interac e-Transfer', reference: '1234XY', message: 'Your label is on its way. Let me know if you have any questions.', staff_first_name: 'Dana', link_token: 'sample-link-token', what: 'Your payout details were changed',
+  day: 'November 14', item_count: '2', items: [{ label: 'Leads in the open pool', count: '3', url: 'https://buybackprogram.ca/staff/leads?scope=pool' }, { label: 'Offers that expire in two days', count: '1', url: 'https://buybackprogram.ca/staff/sales' }],
   unsubscribe_url: 'https://buybackprogram.ca/unsubscribe/sample',
 };
