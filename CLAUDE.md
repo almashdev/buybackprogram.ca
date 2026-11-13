@@ -1,3 +1,5 @@
+> **Claude Code project: start by reading docs/handoff/START_HERE.md and do everything in it. The owner may say only "go".**
+
 # BuyBack Program (buybackprogram.ca)
 
 Used phone, tablet and laptop buyback (iPhone, iPad, MacBook, Samsung, Google Pixel and other Android, as the existing estimator already prices). People (and businesses with fleets of devices) get an instant price estimate, turn it into a real offer, send or drop off the device, have it inspected, and get paid. The existing site (a Next.js app built with v0, repo `almashdev/buybackprogram.ca`) has the pages; this build upgrades it onto the Almash platform.
