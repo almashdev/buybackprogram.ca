@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { applyCheck, clearCookieHeader, cookieName, open, seal, setCookieHeader, standing, type CheckReply } from '@almash/kit/sso';
+import { signRequest } from '@almash/kit/internal';
 import { applySecurity, createShield, crossSiteRefusal, crossSiteWriteRefused, shieldResponse } from '@almash/kit/security';
 
 // Before every page and route: the nonce CSP and security headers, the cross-site write guard (webhooks and the
@@ -6,7 +8,35 @@ import { applySecurity, createShield, crossSiteRefusal, crossSiteWriteRefused, s
 const shield = createShield({ portalSegments: ['admin', 'staff', 'sso', 'sign-in', 'my-request', 'unsubscribe'], queryViewPattern: /^\/(sell|worth|business)\// }).shield;
 const dev = process.env.NODE_ENV !== 'production';
 
-export function proxy(req: NextRequest) {
+// The hub is asked every five minutes whether a staff session still stands (suspended, role changed). While the hub
+// cannot be reached the session keeps working for 30 minutes, then ends. The database check for a revoked session
+// or a suspended person runs on every request in src/server/staff.ts.
+const E = (k: string) => (process.env[k] ?? '').trim();
+async function hubCheck(sid: string, staffId: string): Promise<CheckReply | null> {
+  const base = E('HUB_INTERNAL_URL'), keyId = E('HUB_KEY_ID'), secret = E('HUB_KEY_SECRET');
+  if (!base || !keyId || !secret) return null;
+  const path = '/internal/v1/sso/check', body = JSON.stringify({ sid, staff_id: staffId, biz: 'buyback' });
+  try {
+    const r = await fetch(base.replace(/\/$/, '') + path, { method: 'POST', body, signal: AbortSignal.timeout(3000), headers: { 'content-type': 'application/json', ...signRequest({ keyId, secret, method: 'POST', pathAndQuery: path, body }) } });
+    return r.ok ? ((await r.json()) as CheckReply) : null;
+  } catch { return null; }
+}
+async function staffCookie(req: NextRequest): Promise<string | null> {
+  const secret = E('SESSION_SECRET');
+  const raw = req.cookies.get(cookieName('buyback'))?.value;
+  if (!secret || !raw) return null;
+  const s = await open(raw, secret).catch(() => null);
+  if (!s) return clearCookieHeader('buyback');
+  const st = standing(s, false);
+  if (st.state === 'ended') return clearCookieHeader('buyback');
+  if (st.state !== 'check') return null;
+  const reply = await hubCheck(s.sid, s.staff_id);
+  if (!reply) return standing(s, false, undefined, false).state === 'ended' ? clearCookieHeader('buyback') : null;
+  const next = applyCheck(s, reply);
+  return next ? setCookieHeader('buyback', await seal(next, secret)) : clearCookieHeader('buyback');
+}
+
+export async function proxy(req: NextRequest) {
   const url = req.nextUrl;
   const out = new Headers();
   const https = url.protocol === 'https:' || req.headers.get('x-forwarded-proto') === 'https';
@@ -20,8 +50,17 @@ export function proxy(req: NextRequest) {
   h.set('x-nonce', nonce);
   h.set('content-security-policy', out.get('Content-Security-Policy') ?? '');
   h.set('x-pathname', url.pathname);
+  const portal = /^\/(staff|admin)(\/|$)/.test(url.pathname);
+  const cookie = portal ? await staffCookie(req) : null;
+  if (cookie?.includes('Max-Age=0')) {
+    // the session ended: clear it and send the person to sign in again
+    const back = NextResponse.redirect(new URL(`/sso/start?next=${encodeURIComponent(url.pathname)}`, req.url));
+    back.headers.append('set-cookie', cookie);
+    return back;
+  }
   const res = NextResponse.next({ request: { headers: h } });
   for (const [k, v] of out) res.headers.set(k, v);
+  if (cookie) res.headers.append('set-cookie', cookie);
   return res;
 }
 export const config = { matcher: ['/((?!_next/static|_next/image|icon|apple-icon).*)'] };

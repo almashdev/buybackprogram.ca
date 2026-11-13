@@ -1,0 +1,81 @@
+'use client';
+import { useId, useRef, useState } from 'react';
+import Link from 'next/link';
+import Script from 'next/script';
+import { track, visitorId } from '@/features/track/Beacon';
+
+// One form for every public enquiry: sell request, bulk enquiry, contact, and "ask us" for a model with no price.
+// It lists what is missing beside the send button, keeps what was typed, and shows the server's refusal in plain words.
+export type LeadKind = 'sell' | 'bulk' | 'contact' | 'ask_us';
+export interface QuoteCarry { quote_id: string; model_name: string; storage: string; condition_label: string; price: string }
+const input = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber';
+const label = 'block text-sm font-medium text-navy mb-2';
+const HEARD = ['Google search', 'A friend or family member', 'Social media', 'An ad', 'I sold to you before', 'Other'];
+const BANDS = ['10 to 25', '26 to 50', '51 to 100', '101 to 250', 'More than 250'];
+
+export function LeadForm({ kind, quote, modelName, dropoff = true, siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '' }: { kind: LeadKind; quote?: QuoteCarry | null; modelName?: string; dropoff?: boolean; siteKey?: string }) {
+  const id = useId();
+  const form = useRef<HTMLFormElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [problems, setProblems] = useState<string[]>([]);
+  const [done, setDone] = useState<{ token: string } | null>(null);
+  const started = useRef(false);
+  const need = (f: FormData): string[] => {
+    const out: string[] = [];
+    const v = (k: string) => String(f.get(k) ?? '').trim();
+    if (!v('name')) out.push('Your name');
+    if (!v('email') && !v('phone')) out.push('An email address or a phone number');
+    if (kind === 'bulk' && !v('company')) out.push('Company name');
+    if ((kind === 'sell' || kind === 'ask_us') && !quote && !v('model_name')) out.push('Device model');
+    if (kind === 'contact' && !v('message')) out.push('Your message');
+    return out;
+  };
+  async function send(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const missing = need(f);
+    if (missing.length) { setProblems(missing.map((m) => `${m} is missing.`)); return; }
+    setBusy(true); setProblems([]);
+    const q = new URLSearchParams(location.search);
+    const utm: Record<string, string> = {};
+    for (const k of ['source', 'medium', 'campaign', 'term', 'content']) { const v = q.get(`utm_${k}`); if (v) utm[k] = v; }
+    const body = { ...Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v)])), kind, quote_id: quote?.quote_id, consent_marketing: f.get('consent_marketing') === 'on', turnstile: f.get('cf-turnstile-response'),
+      path: location.pathname, vid: visitorId(), referrer: document.referrer, utm, ...(quote ? { model_name: quote.model_name, storage: quote.storage, condition_label: quote.condition_label } : {}) };
+    try {
+      const r = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const j = (await r.json()) as { ok: boolean; token?: string; message?: string };
+      if (j.ok) { setDone({ token: j.token ?? '' }); track('step', { step: `${kind}_sent` }); }
+      else setProblems([j.message ?? 'That did not go through. Try again.']);
+    } catch { setProblems(['We could not reach the server. Check your connection and try again. What you typed is still here.']); }
+    setBusy(false);
+  }
+  if (done) return (
+    <div role="status" className="bg-navy rounded-xl p-8 text-center">
+      <p className="font-[var(--font-clash)] text-amber text-2xl font-bold mb-2">Thank you. We have it.</p>
+      <p className="text-white/70 text-sm mb-4">A confirmation is on its way to your email. A person replies soon.</p>
+      {done.token && kind !== 'contact' ? <a className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg" href={`/my-request/${done.token}`}>See your request</a> : null}
+    </div>
+  );
+  return (
+    <form ref={form} onSubmit={send} noValidate onFocus={() => { if (!started.current) { started.current = true; track('form_started', { type: kind }); } }} className="grid sm:grid-cols-2 gap-5">
+      {quote ? <p className="sm:col-span-2 rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy text-sm"><b>{quote.price}</b> for your {quote.model_name}, {quote.storage}, {quote.condition_label}. This quote is carried into your request.</p> : null}
+      <div><label className={label} htmlFor={`${id}n`}>Your name</label><input className={input} id={`${id}n`} name="name" autoComplete="name" maxLength={120} /></div>
+      {kind === 'bulk' ? <div><label className={label} htmlFor={`${id}c`}>Company name</label><input className={input} id={`${id}c`} name="company" autoComplete="organization" maxLength={160} /></div> : null}
+      <div><label className={label} htmlFor={`${id}e`}>Email address</label><input className={input} id={`${id}e`} name="email" type="email" autoComplete="email" maxLength={254} /></div>
+      <div><label className={label} htmlFor={`${id}p`}>Phone number</label><input className={input} id={`${id}p`} name="phone" type="tel" autoComplete="tel" maxLength={40} /></div>
+      {(kind === 'sell' || kind === 'ask_us') && !quote ? <div className="sm:col-span-2"><label className={label} htmlFor={`${id}m`}>Device model</label><input className={input} id={`${id}m`} name="model_name" defaultValue={modelName} placeholder="For example iPhone 13 Pro, 256GB" maxLength={80} /></div> : null}
+      {kind === 'sell' ? <div><label className={label} htmlFor={`${id}r`}>How will you send it?</label><select className={input} id={`${id}r`} name="route" defaultValue="mail"><option value="mail">Mail it in (prepaid label)</option>{dropoff ? <option value="dropoff">Drop it off</option> : null}</select></div> : null}
+      {kind === 'bulk' ? <><div><label className={label} htmlFor={`${id}dc`}>How many devices?</label><select className={input} id={`${id}dc`} name="device_count">{BANDS.map((b) => <option key={b}>{b}</option>)}</select></div>
+        <div className="sm:col-span-2"><label className={label} htmlFor={`${id}dt`}>Device types</label><input className={input} id={`${id}dt`} name="device_types" placeholder="For example iPhones and iPads" maxLength={200} /></div></> : null}
+      <div><label className={label} htmlFor={`${id}h`}>How did you hear about us?</label><select className={input} id={`${id}h`} name="heard_from" defaultValue=""><option value="">Choose one (optional)</option>{HEARD.map((h) => <option key={h}>{h}</option>)}</select></div>
+      <div className="sm:col-span-2"><label className={label} htmlFor={`${id}msg`}>{kind === 'contact' ? 'Your message' : 'Anything we should know? (optional)'}</label><textarea className={input} id={`${id}msg`} name="message" rows={3} maxLength={4000} /></div>
+      <div className="hidden" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+      <label className="sm:col-span-2 flex items-start gap-3 text-sm text-grey-text"><input type="checkbox" name="consent_marketing" className="mt-1" /><span>Send me BuyBack Program offers and price updates by email. You can unsubscribe in one click at any time.</span></label>
+      {siteKey ? <div className="sm:col-span-2"><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="lazyOnload" /><div className="cf-turnstile" data-sitekey={siteKey} /></div> : null}
+      <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4">
+        <button type="submit" disabled={busy} className="bg-amber text-navy font-semibold px-8 py-4 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60">{busy ? 'Sending' : kind === 'sell' ? 'Send my sell request' : kind === 'bulk' ? 'Request a bulk quote' : 'Send'}</button>
+        {problems.length ? <ul role="alert" className="text-sm text-destructive list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul> : <p className="text-xs text-grey-text">We reply by email or phone. See our <Link className="underline" href="/privacy">privacy policy</Link>.</p>}
+      </div>
+    </form>
+  );
+}

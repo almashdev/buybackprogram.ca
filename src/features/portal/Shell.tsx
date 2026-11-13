@@ -1,0 +1,28 @@
+import Link from 'next/link';
+import { ask, requireStaff } from '@/server/staff';
+import { Live } from './Act';
+
+// The one portal shell. Every role sees the pages its role may use; Admin sees everything, plus the Admin section.
+const SALES = [['/staff/leads', 'Leads'], ['/staff/quotes', 'Quotes'], ['/staff/prices', 'Price table'], ['/staff/visitors', 'Live visitors']] as const;
+const ALL = [['/staff/todos', 'To do'], ['/staff/alerts', 'Alerts'], ['/staff/activity', 'Activity']] as const;
+const ADMIN = [['/admin', 'Overview'], ['/admin/settings', 'Settings'], ['/admin/seo', 'Search'], ['/admin/health', 'Site health']] as const;
+export async function Shell({ children }: { children: React.ReactNode }) {
+  const me = await requireStaff();
+  const [who, t] = await Promise.all([ask<{ name: string; role: string }>('staff_read', 'whoami'), ask<{ alerts_unread: number; todos_open: number; leads: { pool: number } }>('staff_read', 'today')]);
+  const sales = me.role === 'admin' || me.role === 'sales';
+  return (
+    <div className="portal">
+      <nav className="pnav" aria-label="Portal">
+        <p className="pnav__brand">BuyBack<span>Program</span></p>
+        <Link href="/staff">Today</Link>
+        {sales ? SALES.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/leads' && t.leads.pool ? <span className="pnav__n">{t.leads.pool}</span> : null}</Link>) : null}
+        {ALL.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/alerts' && t.alerts_unread ? <span className="pnav__n">{t.alerts_unread}</span> : h === '/staff/todos' && t.todos_open ? <span className="pnav__n">{t.todos_open}</span> : null}</Link>)}
+        {me.role === 'admin' ? <><p className="pnav__sec">Admin</p>{ADMIN.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}</> : null}
+        <div className="pnav__who"><p>{who.name}</p><p>{who.role}</p><Link href="/staff/activity?bug=1" style={{ padding: 0, marginTop: '.5rem', textDecoration: 'underline' }}>Report a bug</Link>
+          <form action="/sso/logout" method="post"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></form></div>
+      </nav>
+      <main className="pmain">{children}</main>
+      <Live topics={['leads', 'todos', 'alerts', 'visitors', 'prices', 'activity']} />
+    </div>
+  );
+}

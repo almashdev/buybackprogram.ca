@@ -12,7 +12,7 @@ export async function clientKey(): Promise<{ ip: string | null; key: string | nu
   return { ip, key: await addressKey(ip, env.visitorSalt), ua: h.get('user-agent') };
 }
 /** True when the caller is inside the limit. Fails closed for writes when the database refuses. */
-export async function allowed(name: string, key: string | null, limit = LIMITS.visitorWrite.limit, window = LIMITS.visitorWrite.window): Promise<boolean> {
+export async function allowed(name: string, key: string | null, limit: number = LIMITS.visitorWrite.limit, window: string = LIMITS.visitorWrite.window): Promise<boolean> {
   try { return (await rpc<boolean>('rate_check', { p_key: `${name}:${key ?? 'unknown'}`, p_max: limit, p_window: window })) !== false; } catch { return false; }
 }
 

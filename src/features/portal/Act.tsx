@@ -1,0 +1,47 @@
+'use client';
+import { useActionState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { doorAction, importPrices, type ActState } from './actions';
+
+const START: ActState = { ok: false, message: '' };
+/** A staff form: hidden fields name the door call, children are the inputs. The answer shows beside the button. */
+export function ActForm({ call, name, hidden = {}, label, children, done, go, confirm, variant = 'ghost', inline }: { call: 'staff_do' | 'admin_do' | 'ops_do'; name: string; hidden?: Record<string, string>; label: string;
+  children?: React.ReactNode; done?: string; go?: string; confirm?: string; variant?: 'primary' | 'ghost' | 'danger'; inline?: boolean }) {
+  const [state, action, pending] = useActionState(doorAction, START);
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => { if (state.ok) ref.current?.reset(); }, [state]);
+  return (
+    <form ref={ref} action={action} className={inline ? 'pf pf--inline' : 'pf'} onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
+      <input type="hidden" name="_call" value={call} /><input type="hidden" name="_name" value={name} />
+      {done ? <input type="hidden" name="_done" value={done} /> : null}{go ? <input type="hidden" name="_go" value={go} /> : null}
+      {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+      {children}
+      <span className="pf__end"><button className={`pb pb--${variant}`} disabled={pending}>{pending ? 'Working' : label}</button>
+        {state.message ? <span role={state.ok ? 'status' : 'alert'} className={state.ok ? 'pf__ok' : 'pf__err'}>{state.message}</span> : null}</span>
+    </form>
+  );
+}
+export function ImportForm() {
+  const [state, action, pending] = useActionState(importPrices, START);
+  return (
+    <form action={action} className="pf">
+      <label className="pl" htmlFor="csv">Paste CSV (model, storage, condition, price)</label>
+      <textarea id="csv" name="csv" rows={5} className="pi" placeholder={'model,storage,condition,price\niphone-13,128GB,good,305'} />
+      <span className="pf__end"><button className="pb pb--ghost" disabled={pending}>{pending ? 'Importing' : 'Import prices'}</button>{state.message ? <span role={state.ok ? 'status' : 'alert'} className={state.ok ? 'pf__ok' : 'pf__err'}>{state.message}</span> : null}</span>
+    </form>
+  );
+}
+/** Reloads the page's data when one of its topics changed (new lead, claimed lead, new alert). Slower when the tab is hidden. */
+export function Live({ topics }: { topics: string[] }) {
+  const router = useRouter();
+  useEffect(() => {
+    let last = ''; let stop = false;
+    const run = async () => {
+      if (stop || document.hidden) return;
+      try { const r = await fetch(`/api/live?t=${topics.join(',')}`, { cache: 'no-store' }); if (!r.ok) return; const sig = await r.text(); if (last && sig !== last) router.refresh(); last = sig; } catch { /* next round */ }
+    };
+    void run(); const t = setInterval(run, 15_000);
+    return () => { stop = true; clearInterval(t); };
+  }, [router, topics]);
+  return null;
+}

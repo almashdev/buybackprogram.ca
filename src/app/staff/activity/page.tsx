@@ -1,0 +1,19 @@
+import Link from 'next/link';
+import { ActForm } from '@/features/portal/Act';
+import { Card, Head, Table, when } from '@/features/portal/ui';
+import { ask } from '@/server/staff';
+
+interface Act { id: number; at: string; kind: string; summary: string; url: string | null; actor: string; actor_name: string }
+export default async function Activity({ searchParams }: { searchParams: Promise<{ actor?: string; bug?: string }> }) {
+  const sp = await searchParams;
+  const actor = sp.actor && /^[0-9a-f-]{36}$/.test(sp.actor) ? sp.actor : undefined;
+  const rows = await ask<Act[]>('staff_read', 'activity_list', actor ? { actor } : {});
+  return (
+    <>
+      <Head title="Activity" purpose="What happened, newest first. Pick a person to see only their activity." />
+      {sp.bug ? <Card title="Report a bug"><ActForm call="staff_do" name="bug_report_add" hidden={{ path: '/staff' }} label="Send report" done="Thanks. An admin will see it under Site health."><label className="pl" htmlFor="bug">What went wrong, and on which page?</label><textarea id="bug" name="body" rows={3} className="pi" maxLength={4000} /></ActForm></Card> : null}
+      <Table caption="Activity" rows={rows} empty="No activity yet." cols={[{ head: 'When', cell: (a) => when(a.at) }, { head: 'What', cell: (a) => a.url ? <Link href={a.url}>{a.summary}</Link> : a.summary },
+        { head: 'Who', cell: (a) => /^[0-9a-f-]{36}$/.test(a.actor) ? <Link href={`/staff/activity?actor=${a.actor}`}>{a.actor_name}</Link> : a.actor_name }]} />
+    </>
+  );
+}
