@@ -1,9 +1,10 @@
 import { ActForm, ImportForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Table, Tabs, cad } from '@/features/portal/ui';
-import { ask, requireStaff } from '@/server/staff';
+import { ask, requireStaff, requireSales } from '@/server/staff';
 
 interface Row { id: string; model: string; model_name: string; type: string; storage: string; condition: string; price_cents: number; set_on: string; active: boolean; stale: boolean }
 export default async function Prices({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  await requireSales();
   const me = await requireStaff('/staff/prices');
   const type = /^[a-z-]{2,40}$/.test((await searchParams).type ?? '') ? (await searchParams).type! : 'iphone';
   const d = await ask<{ rows: Row[]; types: Array<{ id: string; name: string }>; max_age_days: number }>('staff_read', 'prices_list', { type });

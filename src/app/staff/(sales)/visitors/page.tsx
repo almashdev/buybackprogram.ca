@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Badge, Card, Head, Table, when } from '@/features/portal/ui';
-import { ask } from '@/server/staff';
+import { ask, requireSales } from '@/server/staff';
 
 interface V { sid: string; vid: string; first_at: string; last_at: string; landing: string | null; path?: string | null; referrer: string | null; utm: Record<string, string>; device: string | null; pages: number; score: number; level: 'cold' | 'warm' | 'hot'; lead_id?: string | null }
 const src = (v: V) => v.utm.source ? `${v.utm.source} / ${v.utm.medium ?? ''}` : v.referrer ? new URL(v.referrer, 'https://x.invalid').hostname : 'Direct';
@@ -8,6 +8,7 @@ const cols = [{ head: 'Last seen', cell: (v: V) => when(v.last_at) }, { head: 'S
   { head: 'Pages', num: true, cell: (v: V) => v.pages }, { head: 'Intent', cell: (v: V) => <Badge tone={v.level === 'hot' ? 'hot' : v.level === 'warm' ? 'warm' : 'muted'}>{v.level} {v.score}</Badge> },
   { head: '', cell: (v: V) => <>{v.lead_id ? <Link href={`/staff/leads/${v.lead_id}`}>Lead</Link> : null} <Link href={`/staff/visitors?vid=${v.vid}`}>History</Link></> }];
 export default async function Visitors({ searchParams }: { searchParams: Promise<{ vid?: string }> }) {
+  await requireSales();
   const vid = (await searchParams).vid;
   const [d, hist] = await Promise.all([ask<{ live: V[]; recent: V[]; today: number }>('staff_read', 'visitors_live'), vid && /^[A-Za-z0-9-]{8,64}$/.test(vid) ? ask<Array<{ at: string; kind: string; path: string; detail: Record<string, string> }>>('staff_read', 'visitor_history', { vid }) : null]);
   return (

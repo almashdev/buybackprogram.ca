@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { Badge, Head, Table, cad, when } from '@/features/portal/ui';
-import { ask } from '@/server/staff';
+import { ask, requireSales } from '@/server/staff';
 
 interface Q { id: string; created_at: string; model_name: string; storage: string; condition: string; carrier_locked: boolean; quantity: number; unit_price_cents: number; valid_until: string; lead_id: string | null; kept_email: boolean }
 export default async function Quotes() {
+  await requireSales();
   const rows = await ask<Q[]>('staff_read', 'quotes_list');
   return (
     <>

@@ -18,7 +18,7 @@ test('every email renders with the BuyBack theme', () => {
     assert.match(s.html, /#0F1B2D/, `${code}: navy`);
     assert.doesNotMatch(s.html + s.text + s.subject, OTHER_BRANDS, `${code}: another brand's name`);
     assert.doesNotMatch(s.html, OTHER_COLOURS, `${code}: another brand's colours`);
-    assert.doesNotMatch(s.html + s.text + s.subject, /[—–]/, `${code}: long dash`);
+    assert.doesNotMatch(s.html + s.text + s.subject, /[\u2014\u2013]/, `${code}: long dash`);
     assert.doesNotMatch(s.html + s.text, /\{\{/, `${code}: unfilled tag`);
     assert.ok(s.subject.length <= 70, `${code}: subject length`);
     assert.match(templates[code].from, /^BuyBack Program <[a-z]+@buybackprogram\.ca>$/, `${code}: sender`);

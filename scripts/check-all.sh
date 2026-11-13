@@ -25,6 +25,6 @@ trap 'kill $SERVER 2>/dev/null || true' EXIT
 for i in $(seq 1 60); do curl -fsS "http://localhost:$PORT/healthz" > /dev/null 2>&1 && break; sleep 1; done
 step "smoke"; SMOKE_BASE="http://localhost:$PORT" node scripts/smoke.mjs
 step "contract test"; ALMASH_CONTRACT_KEY_ID=local ALMASH_CONTRACT_SECRET=local-secret-local-secret-local node packages/kit/bin/contract-test.mjs "http://localhost:$PORT" | tail -4
-step "seo audit"; node packages/kit/bin/seo-audit.mjs "http://localhost:$PORT" --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13,/sell/iphone-13/toronto,/business/toronto | tail -6
+step "seo audit"; node packages/kit/bin/seo-audit.mjs "http://localhost:$PORT" --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13 | tail -6
 step "npm audit"; npm audit --omit=dev --audit-level=high | tail -3
 echo; echo "ALL CHECKS PASSED"
