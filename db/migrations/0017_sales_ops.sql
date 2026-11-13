@@ -71,6 +71,9 @@ create function app.seller_sale(p_seller uuid, p_id uuid) returns jsonb language
   select app.sale_view(s) from app.sale s where s.id = p_id and s.seller_id = p_seller $$;
 create function app.sale_id_for(p_token text, p_seller uuid, p_id uuid) returns uuid language sql stable security definer set search_path = app as $$
   select s.id from app.sale s where (p_token is not null and length(p_token) >= 32 and s.token = p_token) or (p_seller is not null and p_id is not null and s.id = p_id and s.seller_id = p_seller) limit 1 $$;
+-- The signed wording, for the certified copy (the caller has already resolved the sale from the link or the seller).
+create function app.agreement_copy(p_sale uuid) returns jsonb language sql stable security definer set search_path = app as $$
+  select jsonb_build_object('body', body, 'sha256', sha256, 'signer_name', signer_name, 'signed_at', signed_at) from app.agreement where sale_id = p_sale and kind in ('bill_of_sale', 'bulk_agreement') $$;
 -- Seller actions arrive with the private link or the signed-in seller; the sale is resolved here, never trusted from the form.
 create function app.seller_act(p_token text, p_seller uuid, p_id uuid, p_action text, p jsonb) returns jsonb
 language plpgsql security definer set search_path = app as $$
@@ -214,7 +217,7 @@ language sql stable security definer set search_path = app as $$
   select jsonb_build_object(
     'leads', (select coalesce(jsonb_agg(jsonb_build_object('id', o.id, 'kind', o.kind, 'status', o.status, 'created_at', o.created_at, 'device', o.device ->> 'model_name') order by o.created_at desc), '[]'::jsonb)
       from app.lead o where o.id <> l.id and ((l.email is not null and o.email = l.email) or (l.phone is not null and o.phone = l.phone))),
-    'sales', (select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'code', s.code, 'title', s.title, 'status', s.status, 'final_cents', coalesce(s.final_cents, s.offer_cents), 'created_at', s.created_at) order by s.created_at desc), '[]'::jsonb)
+    'sales', (select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'code', s.code, 'title', s.title, 'status', s.status, 'final_cents', coalesce(s.final_cents, s.offer_cents), 'created_at', s.created_at, 'lead', s.lead_id = l.id) order by s.created_at desc), '[]'::jsonb)
       from app.sale s where s.lead_id = l.id or (l.email is not null and (s.contact ->> 'email' = l.email or s.seller_id = (select id from app.seller where email = l.email)))),
     'consent', (select status || ' (' || basis || ')' from app.contact_consent where email = l.email and brand_id = 'buyback' and channel = 'email' order by at desc, id desc limit 1),
     'models', (select coalesce(jsonb_agg(jsonb_build_object('slug', m.slug, 'name', m.name) order by m.sort, m.name), '[]'::jsonb) from app.device_model m where m.active))

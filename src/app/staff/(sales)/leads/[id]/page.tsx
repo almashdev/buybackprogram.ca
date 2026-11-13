@@ -6,12 +6,14 @@ import { Badge, Card, Head, Kv, cad, when } from '@/features/portal/ui';
 import { ask, requireSales } from '@/server/staff';
 
 type Full = Lead & { message: string | null; quote: { unit_price_cents: number; quantity: number; valid_until: string; expired: boolean; carrier_locked: boolean } | null; notes: Array<{ id: string; body: string; kind: string; at: string; author: string | null }> };
+interface Person { leads: Array<{ id: string; kind: string; status: string; created_at: string; device: string | null }>; sales: Array<{ id: string; code: string; title: string; status: string; final_cents: number; created_at: string; lead?: boolean }>; consent: string | null; models: Array<{ slug: string; name: string }> }
 interface Script { kind: 'situation' | 'faq'; code: string; title: string; body: { steps?: string[]; a?: string } }
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
   await requireSales();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const [l, scripts] = await Promise.all([ask<Full | null>('staff_read', 'lead_get', { id }), ask<Script[]>('staff_read', 'call_scripts')]);
+  const [l, scripts, person] = await Promise.all([ask<Full | null>('staff_read', 'lead_get', { id }), ask<Script[]>('staff_read', 'call_scripts'), ask<Person | null>('staff_read', 'lead_person', { id })]);
+  const sale = person?.sales.find((x) => x.lead) ?? null;
   if (!l) notFound();
   const open = !['won', 'lost', 'spam'].includes(l.status);
   const full = l.phone && !l.phone.includes('•');
@@ -32,6 +34,16 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               ['Came from', [l.utm.source ? `${l.utm.source} / ${l.utm.medium ?? ''}` : null, l.referrer, l.heard_from ? `said: ${l.heard_from}` : null].filter(Boolean).join(' · ') || 'Direct'], ['Page', l.path],
               ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Visitor history', l.visitor ? <Link href={`/staff/visitors?vid=${l.visitor}`}>See what they looked at</Link> : null], ['Closed because', l.outcome_reason]]} />
           </Card>
+          {sale ? <Card title="Offer"><p className="pm">This request has its offer: <Link href={`/staff/sales/${sale.id}`}>{sale.code}, {cad(sale.final_cents)}, {sale.status.replace(/_/g, ' ')}</Link>.</p></Card>
+            : open && l.kind !== 'bulk' && l.kind !== 'contact' ? <Card title="Make the offer">
+              <p className="pm" style={{ marginBottom: '.5rem' }}>{l.quote && !l.quote.expired ? `The offer starts at the seller's quote of ${cad(l.quote.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One offer per request. It is saved as a draft; you send it from the sale page.</p>
+              <ActForm call="staff_do" name="offer_create" hidden={{ lead_id: id }} label="Make the offer" variant="primary" go="/staff/sales">
+                {!l.quote ? <><label className="pl" htmlFor="o-model">Model</label><select id="o-model" name="model" className="pi" defaultValue={l.device.model ?? ''}><option value="">Choose the model</option>{(person?.models ?? []).map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}</select>
+                  <label className="pl" htmlFor="o-storage">Storage (for example 128GB)</label><input id="o-storage" name="storage" className="pi" defaultValue={l.device.storage ?? ''} maxLength={8} />
+                  <label className="pl" htmlFor="o-cond">Condition</label><select id="o-cond" name="condition" className="pi" defaultValue={l.device.condition ?? 'good'}><option value="like-new">Like new</option><option value="good">Good</option><option value="fair">Fair</option><option value="broken">Broken or cracked</option></select></> : null}
+                <label className="pl" htmlFor="o-price">Price for each device in dollars (leave empty to use the quote or the table)</label><input id="o-price" name="$:unit_cents" className="pi" inputMode="decimal" style={{ width: '8rem' }} />
+                <label className="pm"><input type="checkbox" name="b:box" /> Original box included</label><label className="pm"><input type="checkbox" name="b:charger" /> Original charger included</label>
+              </ActForm></Card> : null}
           <Card title="Log a contact or a note">
             <ActForm call="staff_do" name="lead_note_add" hidden={{ id }} label="Save" done="Logged.">
               <label className="pl" htmlFor="kind">What was it?</label>
@@ -50,6 +62,11 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               <label className="pl" htmlFor="reason">Reason (needed for lost)</label><input id="reason" name="reason" className="pi" maxLength={300} />
             </ActForm>
           </Card> : null}
+          <Card title="The whole person">
+            {person && (person.leads.length || person.sales.length) ? <ul>{person.sales.map((x) => <li key={x.id} className="pm"><Link href={`/staff/sales/${x.id}`}>{x.code}</Link>: {x.title}, {x.status.replace(/_/g, ' ')}, {cad(x.final_cents)}</li>)}
+              {person.leads.map((x) => <li key={x.id} className="pm"><Link href={`/staff/leads/${x.id}`}>{KIND[x.kind] ?? x.kind}</Link>: {x.device ?? ''} {x.status}, {when(x.created_at)}</li>)}</ul> : <p className="pm">Nothing else under this email address or phone number.</p>}
+            {person?.consent ? <p className="pm" style={{ marginTop: '.4rem' }}>Marketing email: {person.consent}</p> : null}
+          </Card>
           <Card title="Call helper">
             <p className="pm" style={{ marginBottom: '.5rem' }}>Greet with your own name. Do not say a business name first.</p>
             {scripts.map((s) => <details key={s.code} style={{ padding: '.4rem 0', borderBottom: '1px solid var(--p-line)' }}><summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '.875rem' }}>{s.title}</summary>

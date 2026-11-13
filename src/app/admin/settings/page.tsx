@@ -3,7 +3,7 @@ import { Badge, Card, Head } from '@/features/portal/ui';
 import { ask, requireAdmin } from '@/server/staff';
 
 interface S { key: string; value: string | number | boolean; label: string; grp: string; is_public: boolean }
-const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers' };
+const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', sales: 'Offers, routes and returns', payout: 'Payout methods and limits', identity: 'ID checks and seller accounts', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers' };
 export default async function Settings() {
   await requireAdmin('/admin/settings');
   const [rows, legal] = await Promise.all([ask<S[]>('admin_read', 'settings_list'), ask<Array<{ code: string; version: number; title: string; status: string }>>('admin_read', 'legal_list')]);

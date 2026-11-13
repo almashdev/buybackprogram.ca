@@ -6,7 +6,7 @@ Owner rule (2026-11-13, final): no Vercel and no Cloudflare Workers. BuyBack run
 |---|---|
 | Website | Next.js standalone Node server in the `buyback-web` container, behind Caddy (`infra/Dockerfile`, `infra/site.caddy`), deployed with `almash deploy buyback` |
 | Database | Self-hosted Postgres on the same server, database `buyback`, numbered migrations in `db/migrations/`, schema marker, row-level security |
-| Files | The server's storage through the kit `storage` module (first used in release 2 for device and ID photos) |
+| Files | The server's storage through the kit `Store` shape: the mounted folder `/data/buyback/files` (`STORAGE_DIR`), or an S3-compatible bucket when `STORAGE_S3_*` is set. Served only by `/files/<id>` after a permission check in the database. ID images are deleted on schedule |
 | Scheduled work | The server's scheduler calls `POST /api/tick` every minute with `TICK_SECRET` |
 | Email | Amazon SES (transactional and staff), Resend (marketing). Never Cloudflare Email |
 | DNS and proxy | Cloudflare free plan: DNS, proxy and cache only |

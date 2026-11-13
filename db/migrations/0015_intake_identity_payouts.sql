@@ -144,7 +144,7 @@ begin
 end $$;
 create function app.dropoff_set(p jsonb) returns jsonb
 language plpgsql security definer set search_path = app as $$
-declare s app.sale; v_at timestamptz := (p ->> 'at')::timestamptz;
+declare s app.sale; v_at timestamptz := case when (p ->> 'at') ~ '(Z|[+-][0-9]{2}:?[0-9]{2})$' then (p ->> 'at')::timestamptz else (p ->> 'at')::timestamp at time zone 'America/Toronto' end;
 begin
   select * into s from app.sale where id = (p ->> 'id')::uuid for update;
   if s.id is null then raise exception 'That sale was not found.' using errcode = 'P0001'; end if;

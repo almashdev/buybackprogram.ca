@@ -2,7 +2,9 @@ import 'server-only';
 import { tick, type Job } from '@almash/kit/platform';
 import { env } from '@/lib/env';
 import { rpc } from './db';
+import { purgeFiles } from './files';
 import { runMail } from './mail';
+import { runTexts } from './texts';
 
 // IndexNow: changed, gated pages only. Nothing is sent until an Admin sets the key (Settings > Search).
 async function indexNow(): Promise<void> {
@@ -20,9 +22,14 @@ const TORONTO_OFFSET = () => Math.round((new Date(new Date().toLocaleString('en-
 export const JOBS: Job[] = [
   { name: 'outbox', run: () => runMail() },
   { name: 'leads', run: () => rpc('leads_tick') },
+  { name: 'sales', run: () => rpc('sales_tick') },
+  { name: 'texts', run: () => runTexts() },
   { name: 'site_checks', every: 5, run: () => rpc('site_checks_run') },
   { name: 'indexnow', every: 10, run: indexNow },
   { name: 'price_review', dailyAt: '08:00', run: () => rpc('price_review_todo') },
+  { name: 'digests', dailyAt: '07:45', run: () => rpc('digests_send') },
+  { name: 'data_health', dailyAt: '02:40', run: () => rpc('data_health_run') },
+  { name: 'files_purge', every: 60, run: () => purgeFiles() },
   { name: 'purge', dailyAt: '03:30', run: () => rpc('purge_small') }
 ];
 

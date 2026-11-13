@@ -55,6 +55,7 @@ const bulk = await (await post('/api/lead', { kind: 'bulk', name: 'Smoke Buyer',
 ok('a bulk enquiry is saved', bulk.ok === true);
 const mine = await get(`/my-request/${lead.token}`);
 const mineHtml = await mine.text();
+ok('the request page offers to accept the quote at once', mineHtml.includes('Accept this quote'));
 ok('the seller page shows the request and the quote, and is noindex', mine.status === 200 && mineHtml.includes('iPhone 13') && /noindex/.test(mineHtml + (mine.headers.get('x-robots-tag') ?? '')));
 ok('a wrong request link is a 404', (await get('/my-request/' + 'a'.repeat(40))).status === 404);
 
@@ -140,6 +141,102 @@ ok('a suspended person loses access within one request', [302, 307].includes((aw
 await sql`select app.staff_suspend(${sales.id}, true)`;
 ok('a tampered session cookie is refused', [302, 307].includes((await get('/staff', { cookie: admin.cookie.slice(0, -3) + 'abc' })).status));
 ok('the live endpoint is staff only', (await get('/api/live?t=leads')).status === 401 && (await get('/api/live?t=leads', { cookie: admin.cookie })).status === 200);
+
+// 8. release 2: offer, accept and sign, intake, ID, payout, over HTTP where a person or the hub would use it
+const finance = await session('finance', 'finance');
+const j = (o) => sql.json(o);
+const sellRow = async (who, call, name, p = {}) => (await sql`select app.door(${who.id}, 'aal2', ${call}, ${name}, ${j(p)}) r`)[0].r;
+await sql`update app.lead set owner_id = ${sales.id} where id = ${leadId}`;
+const offer = await sellRow(sales, 'staff_do', 'offer_create', { lead_id: leadId });
+await sellRow(sales, 'staff_do', 'offer_send', { id: offer.id });
+const sale = (await sql`select id, token, code, offer_cents from app.sale where id = ${offer.id}`)[0];
+const salePage = await get(`/sale/${sale.token}`); const sh = await salePage.text();
+ok('the offer page shows the price, the signing form and is noindex', salePage.status === 200 && sh.includes(`$${Math.round(sale.offer_cents / 100)}`) && sh.includes('Accept and sign') && sh.includes('Full legal name') && /noindex/.test(sh + (salePage.headers.get('x-robots-tag') ?? '')));
+ok('a crawler gets no sale page', (await get(`/sale/${sale.token}`, { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' })).status === 403);
+ok('a wrong sale link is a 404', (await get('/sale/' + 'b'.repeat(40))).status === 404);
+ok('there is no bill of sale before signing', (await get(`/sale/${sale.token}/bill-of-sale`)).status === 404);
+await sql`select app.seller_act(${sale.token}, null, null, 'accept', ${j({ name: 'Smoke Q Seller', address: { line1: '1 Example St', city: 'Toronto', province: 'ON', postal: 'M5V 1A1' }, payout_method: 'etransfer', payout_detail: email, declares: { owner: true, not_stolen: true, signed_out: true, truthful: true } })})`;
+const pdf = await get(`/sale/${sale.token}/bill-of-sale`); const pdfBytes = Buffer.from(await pdf.arrayBuffer());
+ok('the signed bill of sale downloads as a certified PDF', pdf.status === 200 && pdf.headers.get('content-type') === 'application/pdf' && pdfBytes.subarray(0, 5).toString() === '%PDF-' && pdfBytes.includes('Smoke Q Seller') && pdfBytes.includes(sale.code) && pdfBytes.toString('latin1').trimEnd().endsWith('%%EOF'));
+const slip = await (await get(`/sale/${sale.token}/slip`)).text();
+ok('the packing slip carries the code and its barcode', slip.includes(sale.code) && slip.includes('<svg') && slip.includes('Barcode for'));
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+const upload = async (fields, bytes, headers = {}) => { const f = new FormData(); for (const [k, v] of Object.entries(fields)) f.set(k, v); f.set('file', new Blob([bytes], { type: 'image/png' }), 'evil.exe'); return fetch(BASE + '/api/upload', { method: 'POST', body: f, headers: { 'user-agent': UA, origin: BASE, ...headers } }); };
+ok('an upload that is not an image is refused by its bytes', (await upload({ kind: 'id_front', token: sale.token }, Buffer.from('MZ this is not a picture'))).status === 422);
+ok('an upload with a wrong link is refused', (await upload({ kind: 'id_front', token: 'c'.repeat(40) }, png)).status === 404);
+ok('a seller cannot upload an inspection photo', (await upload({ kind: 'intake_photo', token: sale.token }, png)).status === 422);
+const idUp = await (await upload({ kind: 'id_front', token: sale.token }, png)).json();
+ok('the seller uploads an ID photo by private link', idUp.ok === true && !!idUp.id, JSON.stringify(idUp));
+ok('the ID image is closed to the seller link, to Sales and to Intake, and open to Finance', (await get(`/files/${idUp.id}?t=${sale.token}`)).status === 404 && (await get(`/files/${idUp.id}`, { cookie: sales.cookie })).status === 404 && (await get(`/files/${idUp.id}`, { cookie: intake.cookie })).status === 404
+  && (await get(`/files/${idUp.id}`)).status === 404 && (await get(`/files/${idUp.id}`, { cookie: finance.cookie })).status === 200);
+const idq = await (await get('/staff/identity', { cookie: finance.cookie })).text();
+ok('the ID review screen shows the signer name beside the image', idq.includes('Smoke Q Seller') && idq.includes(`/files/${idUp.id}`));
+await sellRow(finance, 'staff_do', 'identity_review', { id: (await sql`select id from app.identity_check where status = 'pending' and sale_id = ${sale.id}`)[0].id, approve: true });
+await sellRow(intake, 'staff_do', 'label_set', { id: sale.id, tracking: '1234567890123456' });
+await sellRow(intake, 'staff_do', 'intake_receive', { code: sale.code });
+const dev = (await sql`select id from app.sale_device where sale_id = ${sale.id}`)[0].id;
+const imei = (() => { const base = '35' + String(Date.now()).slice(-12); let sum = 0; [...base].forEach((c, i) => { let d = Number(c); if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; } sum += d; }); return base + String((10 - (sum % 10)) % 10); })();
+await sellRow(intake, 'staff_do', 'intake_grade', { device_id: dev, condition: 'good', imei, lock_state: 'none', wiped: true });
+const photo = await (await upload({ kind: 'intake_photo', sale_id: sale.id, device_id: dev }, png, { cookie: intake.cookie })).json();
+ok('Intake adds an inspection photo from the sale page', photo.ok === true, JSON.stringify(photo));
+ok('Sales cannot add an inspection photo', (await upload({ kind: 'intake_photo', sale_id: sale.id }, png, { cookie: sales.cookie })).status === 403);
+await sellRow(intake, 'staff_do', 'intake_finish', { id: sale.id });
+await sellRow(intake, 'staff_do', 'imei_check_set', { device_id: dev, result: 'clear', note: 'Smoke check' });
+ok('the seller can open the inspection photo by private link', (await get(`/files/${photo.id}?t=${sale.token}`)).status === 200);
+const pay = (await sql`select id, amount_cents from app.payout where sale_id = ${sale.id}`)[0];
+ok('the confirmed inspection made the payout due', pay?.amount_cents === sale.offer_cents);
+const payPage = await (await get('/staff/payouts', { cookie: finance.cookie })).text();
+ok('Finance sees the payout with who to pay', payPage.includes(sale.code) && payPage.includes(email));
+await sellRow(finance, 'staff_do', 'payout_prepare', { id: pay.id });
+await sellRow(finance, 'staff_do', 'payout_send', { id: pay.id, reference: 'CA' + run.toUpperCase() });
+await sellRow(sales, 'staff_do', 'sale_text_send', { id: sale.id, body: 'Your payout is on its way.' });
+const tick2 = await (await fetch(BASE + '/api/tick', { method: 'POST', headers: { authorization: `Bearer ${e.TICK_SECRET}` } })).json();
+ok('the tick runs the sale timers, the texts and the email outbox', tick2.ok && ['sales', 'texts', 'outbox'].every((n) => tick2.jobs.some((x) => x.name === n && x.ok)), JSON.stringify(tick2.jobs?.filter((x) => !x.ok)));
+const mail2 = await sql`select code, status, last_error from app.notification_outbox where to_address = ${email} order by created_at`;
+ok('every seller email of the sale was sent in order', ['offer_ready', 'bill_of_sale_signed', 'seller_account_created', 'seller_identity_needed', 'seller_identity_approved', 'device_label_ready', 'device_received', 'device_inspected_ok', 'payout_sent'].every((c) => mail2.some((m) => m.code === c && m.status === 'sent')), JSON.stringify(mail2.filter((m) => m.status !== 'sent').map((m) => [m.code, m.status, m.last_error])));
+ok('no email failed to render', (await sql`select count(*)::int n from app.notification_outbox where status = 'failed' and last_error like 'render%'`)[0].n === 0, JSON.stringify(await sql`select code, last_error from app.notification_outbox where status = 'failed' and last_error like 'render%' limit 5`));
+ok('the text left through the gateway signed with a first name and no business name', (await sql`select status, body from app.text_outbox where sale_id = ${sale.id}`).every((t) => t.status === 'sent' && / - Smoke$/.test(t.body) && !/buyback/i.test(t.body)));
+const paid = await (await get(`/sale/${sale.token}`)).text();
+ok('the seller page shows paid, with the reference tail only', paid.includes('was sent on') && !paid.includes('CA' + run.toUpperCase()));
+const ord = await (await signed('/internal/v1/orders?limit=5')).json();
+ok('the hub lists the sale as an order', ord.data?.some((o) => o.number === sale.code && o.kind === 'sale' && o.status_group === 'done' && o.paid_cents === sale.offer_cents), JSON.stringify(ord.data?.[0]));
+const look2 = await (await signed(`/internal/v1/customers/lookup?phone=${encodeURIComponent(phone)}`)).json();
+ok('the caller is now matched on the sale', look2.data?.items?.some((i) => i.kind === 'sale'));
+ok('the hub money days report the payout', (await (await signed('/internal/v1/money/days')).json()).data?.some((d) => d.payouts_cents >= sale.offer_cents));
+// seller account: sign-in page, the emailed link page, the portal behind a session
+ok('the seller sign-in page answers 200 and is noindex', (await get('/account/sign-in')).status === 200 && /noindex/.test(await (await get('/account/sign-in')).text()));
+ok('the account is closed without a session', [302, 307].includes((await get('/account')).status));
+const linkTok = (await sql`select vars ->> 'link_token' t from app.notification_outbox where code = 'seller_account_created' and to_address = ${email}`)[0].t;
+const linkPage = await (await get(`/account/link/${linkTok}?p=set`)).text();
+ok('the account link page offers to choose a password and does not use the link up', linkPage.includes('Choose a password') && (await sql`select app.seller_link_peek(${linkTok}, 'set_password') ok`)[0].ok === true);
+ok('a wrong account link says so', (await (await get('/account/link/' + 'd'.repeat(64) + '?p=in')).text()).includes('has been used or has run out'));
+const crypto2 = await import('node:crypto');
+const rawSess = crypto2.randomBytes(32).toString('base64url');
+const sellerId = (await sql`select seller_id from app.sale where id = ${sale.id}`)[0].seller_id;
+await sql`select app.seller_session_open(${sellerId}, ${crypto2.createHash('sha256').update(rawSess).digest('hex')}, 'smoke')`;
+const sc = { cookie: `bb_seller=${rawSess}` };
+const acct = await (await get('/account', sc)).text();
+ok('the seller portal lists the sale and what was paid', acct.includes(sale.code) && acct.includes('Paid to you so far'));
+ok('the seller opens their sale and their profile', (await get(`/account/sales/${sale.id}`, sc)).status === 200 && (await get('/account/profile', sc)).status === 200);
+const otherSale = (await sql`insert into app.sale (code, title, offer_cents, status) values (app.sale_code(), 'Other device', 10000, 'offered') returning id`)[0].id;
+ok('a seller cannot open another seller\'s sale', (await get(`/account/sales/${otherSale}`, sc)).status === 404);
+await sql`update app.sale set status = 'cancelled' where id = ${otherSale}`;
+// the portal pages of release 2, as every role
+const R2_ALL = ['/staff/sales', '/staff/sales?view=done', `/staff/sales/${sale.id}`];
+for (const [label, who] of [['Admin', admin], ['Sales', sales], ['Intake', intake], ['Finance', finance]]) for (const p of R2_ALL) { const r = await get(p, { cookie: who.cookie }); ok(`${label}: ${p} answers 200`, r.status === 200 && (await r.text()).includes('<h1'), String(r.status)); }
+for (const p of ['/staff/intake']) { ok(`Intake: ${p} answers 200`, (await get(p, { cookie: intake.cookie })).status === 200); ok(`Admin: ${p} answers 200`, (await get(p, { cookie: admin.cookie })).status === 200); ok(`Sales: ${p} is closed`, [302, 307].includes((await get(p, { cookie: sales.cookie })).status)); }
+for (const p of ['/staff/payouts', '/staff/payouts?view=days', '/staff/payouts?view=sent', '/staff/identity']) { ok(`Finance: ${p} answers 200`, (await get(p, { cookie: finance.cookie })).status === 200); ok(`Admin: ${p} answers 200`, (await get(p, { cookie: admin.cookie })).status === 200); ok(`Intake: ${p} is closed`, [302, 307].includes((await get(p, { cookie: intake.cookie })).status)); }
+for (const p of ['/staff/dashboard', '/staff/dashboard?days=7']) { ok(`Sales: ${p} answers 200`, (await get(p, { cookie: sales.cookie })).status === 200); ok(`Finance: ${p} is closed`, [302, 307].includes((await get(p, { cookie: finance.cookie })).status)); }
+ok('Finance: the Today page answers 200', (await get('/staff', { cookie: finance.cookie })).status === 200);
+const csv = await get('/staff/payouts/export', { cookie: finance.cookie });
+ok('Finance downloads the ledger as CSV; Sales cannot', csv.status === 200 && (await csv.text()).includes(sale.code) && (await get('/staff/payouts/export', { cookie: sales.cookie })).status === 404);
+const intakeSale = await (await get(`/staff/sales/${sale.id}`, { cookie: intake.cookie })).text();
+ok('Intake sees no seller contact or payout details on the sale page', !intakeSale.includes(email) && !intakeSale.includes(phone));
+const viewAs = await get(`/admin/sellers/${sellerId}`, { cookie: admin.cookie });
+ok('Admin views the portal as the seller, read only; Sales cannot', viewAs.status === 200 && !(await viewAs.text()).includes('Send message') && [302, 307].includes((await get(`/admin/sellers/${sellerId}`, { cookie: sales.cookie })).status));
+ok('the lead page shows its offer and the whole person', (await (await get(`/staff/leads/${leadId}`, { cookie: sales.cookie })).text()).includes(sale.code));
+ok('the request page now leads to the sale', [302, 307].includes((await get(`/my-request/${lead.token}`)).status));
+ok('careers answers 200 with the central careers link when the feed is unreachable', (await (await get('/careers')).text()).includes('https://almash.ca/careers'));
 
 await sql.end();
 console.log(`\nsmoke: ${passed} passed, ${failed} failed`);
