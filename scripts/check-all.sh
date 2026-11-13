@@ -20,10 +20,11 @@ export DATABASE_URL="postgresql://bb_app@${BB_PGURL#*@}"; DATABASE_URL="${DATABA
 export SMOKE_PGURL="${BB_PGURL%/*}/buyback_test" SESSION_SECRET=local-session-secret-local-session-0123 INTERNAL_KEY_ID=local INTERNAL_KEY_SECRET=local-secret-local-secret-local TICK_SECRET=local-tick EMAIL_PROVIDER=fake TEXT_PROVIDER=fake CAREERS_FEED_URL=http://127.0.0.1:9 APP_ENV=ci NEXT_PUBLIC_APP_URL="http://localhost:$PORT"
 step "next build"; heavy npm run -s build
 cp -r .next/static .next/standalone/.next/static; cp -r public .next/standalone/public
-PORT=$PORT HOSTNAME=127.0.0.1 node .next/standalone/server.js > /tmp/bb-server.log 2>&1 & SERVER=$!
-trap 'kill $SERVER 2>/dev/null || true' EXIT
+PAGES="$(mktemp -d)"
+PORT=$PORT HOSTNAME=127.0.0.1 PAGE_CACHE_DIR="$PAGES" node server/entry.mjs > "${SERVER_LOG:-/tmp/bb-server.log}" 2>&1 & SERVER=$!
+trap 'kill $SERVER 2>/dev/null || true; rm -rf "$PAGES"' EXIT
 for i in $(seq 1 60); do curl -fsS "http://localhost:$PORT/healthz" > /dev/null 2>&1 && break; sleep 1; done
-step "smoke"; SMOKE_BASE="http://localhost:$PORT" node scripts/smoke.mjs
+step "smoke"; SMOKE_ENTRY=1 SMOKE_BASE="http://localhost:$PORT" node scripts/smoke.mjs
 step "contract test"; ALMASH_CONTRACT_KEY_ID=local ALMASH_CONTRACT_SECRET=local-secret-local-secret-local node packages/kit/bin/contract-test.mjs "http://localhost:$PORT" | tail -4
 step "seo audit"; node packages/kit/bin/seo-audit.mjs "http://localhost:$PORT" --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13 | tail -6
 step "npm audit"; npm audit --omit=dev --audit-level=high | tail -3

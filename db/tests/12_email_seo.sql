@@ -28,7 +28,12 @@ select test.eq('a place page without a local signal is noindex', app.seo_page('s
 select test.eq('and still answers for people', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'status', 'ok');
 select test.eq('place pages are not in the sitemap yet', (select count(*) from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' like '/sell/%'), 0::bigint);
 select app.door(test.id('staff:admin'), 'aal2', 'admin_do', 'carrier_days_set', '{"province":"ON","days_min":1,"days_max":3,"confirmed":true}');
-select test.eq('confirmed carrier days are the local signal', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'true');
+select test.eq('confirmed carrier days alone are not enough: the place needs its facts', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'false');
+select test.ok('the reason names the missing place facts', app.seo_page('sell', 'iphone-15', 'toronto') -> 'reasons' ? 'no place facts yet (population and coordinates from a named source)');
+select test.ok('the kit place set is loaded: 444 places, upper tier without pages', (select count(*) from app.place) = 444 and not exists (select 1 from app.place where tier = 'upper' and active));
+-- test values only: real population and coordinates come from a named source (the 2021 census profile)
+update app.place set population = 1, lat = 43.65, lng = -79.38 where slug = 'toronto';
+select test.eq('confirmed carrier days and place facts make the local signal', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'true');
 select test.ok('then the top models appear by place in the sitemap', (select count(*) from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' = '/sell/iphone-15/toronto') = 1);
 update app.device_price dp set active = false from app.device_model m where m.id = dp.model_id and m.slug = 'iphone-15';
 select test.eq('pausing the offer makes the page noindex', app.seo_page('worth', 'iphone-15', null) ->> 'index', 'false');
