@@ -1,5 +1,3 @@
-import 'server-only';
-
 // A small PDF writer for the certified copy of a signed bill of sale: text pages in Helvetica, nothing else. It is here
 // because the copy must be byte-for-byte reproducible from the signed text, with no browser and no heavy library.
 const W = 612, H = 792, M = 64, SIZE = 10.5, LEAD = 15, MAX = 92;

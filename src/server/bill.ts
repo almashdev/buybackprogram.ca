@@ -1,7 +1,7 @@
 import 'server-only';
 import type { SaleData } from '@/features/seller/SaleView';
 import { rpc } from './db';
-import { textPdf } from './pdf';
+import { textPdf } from '@/lib/pdf';
 
 /** The certified copy of a signed bill of sale: the signed wording, then who signed, when, and the text's fingerprint. */
 export async function billOfSalePdf(saleId: string, s: SaleData): Promise<Response> {
