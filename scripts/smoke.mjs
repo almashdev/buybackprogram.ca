@@ -93,7 +93,7 @@ for (const p of ['/', '/devices', '/business', '/business/toronto', '/blog', '/c
   const r = await get(p); const t = await r.text(); const title = /<title>([^<]*)<\/title>/.exec(t)?.[1] ?? '';
   ok(`${p} answers 200 with one h1 and a title`, r.status === 200 && (t.match(/<h1[\s>]/g) ?? []).length === 1 && title.length >= 15, `${r.status} "${title}"`);
   ok(`${p} has a unique title`, !titles.has(title), titles.get(title)); titles.set(title, p);
-  ok(`${p} has no long dash in its copy`, !/[—–]/.test(t.replace(/<script[\s\S]*?<\/script>/g, '')));
+  ok(`${p} has no long dash in its copy`, !/[\u2014\u2013]/.test(t.replace(/<script[\s\S]*?<\/script>/g, '')));
 }
 
 // 5. first-party beacon and live visitors

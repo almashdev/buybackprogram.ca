@@ -35,3 +35,9 @@ export async function ask<T = Record<string, unknown>>(call: DoorCall, name: str
   const s = await requireStaff();
   return door<T>({ id: s.id, aal: s.aal }, call, name, params);
 }
+/** Leads, quotes, prices and visitors: Sales and Admin (the database enforces the same rule). */
+export async function requireSales(next = '/staff'): Promise<Staff> {
+  const s = await requireStaff(next);
+  if (s.role !== 'admin' && s.role !== 'sales') redirect('/staff');
+  return s;
+}
