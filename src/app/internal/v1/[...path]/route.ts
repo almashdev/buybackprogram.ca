@@ -7,7 +7,7 @@ import { hubKeys } from '@/server/hub';
 export const dynamic = 'force-dynamic';
 
 // The internal API v1 the Almash hub reads (spec section 7). The kit checks the signature, the actor and the rate
-// limit; the routes below are BuyBack's read models. The work item kind is "sale" (none before release 2).
+// limit; the routes below are BuyBack's read models. The work item kind is "sale"; money is payouts out to sellers.
 type Cur = { at: string; id: string };
 const list = (what: string, extra: (c: RouteContext) => Record<string, unknown> = () => ({})): Route => ({
   async handle(c) {
@@ -18,12 +18,14 @@ const list = (what: string, extra: (c: RouteContext) => Record<string, unknown> 
     return { data: p.rows, next_cursor: p.next };
   }
 });
-const money = { currency: 'CAD', gross_cents: 0, refunds_cents: 0, fees_cents: 0, net_cents: 0, payouts_cents: 0, outstanding_cents: 0, orders_count: 0, average_order_cents: 0, by_method: {} };
+const day = (v: string | null, fallback: Date): string => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : fallback.toISOString().slice(0, 10));
+const range = (c: RouteContext) => ({ p_from: day(c.url.searchParams.get('from'), new Date(Date.now() - 30 * 86400_000)), p_to: day(c.url.searchParams.get('to'), new Date()) });
+const ORDER_STATUSES = ['requested', 'offered', 'accepted', 'label_sent', 'dropoff_booked', 'received', 'inspected', 'final_offer_sent', 'final_offer_accepted', 'paid_out', 'closed', 'declined', 'expired', 'return_due', 'returned', 'cancelled'];
 const idem = { get: async (k: string) => (await rpc<unknown>('idem_get', { p_key: k })) ?? undefined, put: async (k: string, a: unknown, ttl: number) => { await rpc('idem_put', { p_key: k, p_answer: a as Record<string, unknown>, p_ttl: ttl }); } };
 
 const routes: Record<string, Route> = {
   'GET /health': { async handle() { const db = await rpc<{ db_schema: number }>('health_public'); return { data: healthPayload({ slug: SLUG, version: process.env.APP_VERSION ?? 'dev', schema: SCHEMA_MARKER, dbSchema: String(db.db_schema).padStart(4, '0') }) }; } },
-  'GET /meta': { async handle() { return { data: { biz: SLUG, name: 'BuyBack Program', roles: ['admin', 'sales', 'intake', 'finance'], order_kinds: ['sale'], lead_statuses: LEAD_STATUSES_V1, order_statuses: [], actions: REQUIRED_ACTIONS, metrics: ['leads_open', 'leads_unassigned', 'todos_open', 'alerts_open', 'quotes_today'] } }; } },
+  'GET /meta': { async handle() { return { data: { biz: SLUG, name: 'BuyBack Program', roles: ['admin', 'sales', 'intake', 'finance'], order_kinds: ['sale'], lead_statuses: LEAD_STATUSES_V1, order_statuses: ORDER_STATUSES, actions: REQUIRED_ACTIONS, metrics: ['leads_open', 'leads_unassigned', 'todos_open', 'alerts_open', 'orders_open', 'payouts_due', 'devices_to_inspect', 'quotes_today'] } }; } },
   'GET /changes': { async handle() {
     const [todos, alerts, activity, counts] = await Promise.all([
       rpc('internal_list', { p_what: 'todos', p_limit: 50, p_after_at: null, p_after_id: null, p: { status: 'open' } }), rpc('internal_list', { p_what: 'alerts', p_limit: 50, p_after_at: null, p_after_id: null, p: { open: '1' } }),
@@ -34,10 +36,16 @@ const routes: Record<string, Route> = {
   'GET /alerts': list('alerts', (c) => ({ open: c.url.searchParams.get('open') })),
   'GET /activity': list('activity'),
   'GET /leads': list('leads'),
-  'GET /orders': { async handle() { return { data: [], next_cursor: null }; } },
+  'GET /orders': { async handle(c) {
+    const cur = decodeCursor<Cur>(c.cursor);
+    const st = c.url.searchParams.get('status');
+    const rows = await rpc<Array<Record<string, unknown>>>('internal_orders', { p_limit: c.limit, p_after_at: cur?.at ?? null, p_after_id: cur?.id ?? null, p: { status: st && ORDER_STATUSES.includes(st) ? st : null } });
+    const p = page(rows, c.limit, (r): Cur => ({ at: String(r.placed_at), id: String(r.id) }));
+    return { data: p.rows, next_cursor: p.next };
+  } },
   'GET /staff': list('staff'),
-  'GET /money/summary': { actor: true, roles: ['admin', 'finance'], async handle() { return { data: money }; } },
-  'GET /money/days': { async handle() { return { data: [] }; } },
+  'GET /money/summary': { actor: true, roles: ['admin', 'finance'], async handle(c) { return { data: await rpc('internal_money', { ...range(c), p_by_day: false }) }; } },
+  'GET /money/days': { async handle(c) { return { data: await rpc('internal_money', { ...range(c), p_by_day: true }) }; } },
   'GET /customers/changes': list('customers'),
   // the shared phone line: "is this number one of yours?" (inventory 10b). E.164 only.
   'GET /customers/lookup': { async handle(c) {

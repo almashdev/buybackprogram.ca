@@ -1,0 +1,121 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ActForm } from '@/features/portal/Act';
+import { STATUS, StatusBadge, type SaleRow } from '@/features/portal/sales';
+import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
+import { Upload } from '@/features/seller/forms';
+import { ask, requireStaff } from '@/server/staff';
+
+interface Device { id: string; n: number; model_name: string; storage: string | null; quoted_condition: string; graded_condition: string | null; unit_cents: number; final_unit_cents: number | null; imei: string | null; serial: string | null; lock_state: string; wiped: boolean; note: string | null;
+  imei_check: 'pending' | 'clear' | 'flagged'; imei_check_note: string | null; graded_by: string | null; graded_at: string | null }
+type Full = SaleRow & { token: string; bonus_cents: number; offered_at: string | null; accepted_at: string | null; accepted_by: string | null; carrier: string | null; tracking: string | null; dropoff_at: string | null; inspected_at: string | null;
+  final_offer_reason: string | null; return_reason: string | null; return_due_by: string | null; return_tracking: string | null; paid_at: string | null; cancelled_reason: string | null; email: string | null; phone: string | null; address: Record<string, string | null> | null; seller_id: string | null;
+  payout_method: string | null; payout_detail: string | null; identity: string; signed: { at: string; name: string } | null; blockers: string[]; devices: Device[]; grades: Array<{ id: string; label: string; checklist: string[] }>;
+  documents: Array<{ id: string; kind: string; at: string; by_staff: boolean }>; payouts: Array<{ id: string; kind: string; amount_cents: number; status: string; method: string | null; sent_at: string | null; reference: string | null; needs_approval: boolean; fail_reason: string | null }>;
+  history: Array<{ to: string; at: string; by: string }>; notes: Array<{ id: string; body: string; at: string; author: string | null }>; messages: Array<{ id: string; sender: string; body: string; at: string; staff: string | null }>; texts: Array<{ body: string; at: string; status: string; by: string }>;
+  dropoff_address: string };
+const DOC: Record<string, string> = { id_front: 'ID (front)', id_back: 'ID (back)', device_photo: 'Seller photo', intake_photo: 'Inspection photo', label: 'Label', return_label: 'Return label', other: 'File' };
+// One sale, for every role. Each role sees the actions that are its own; the database enforces the same split.
+export default async function SalePage({ params }: { params: Promise<{ id: string }> }) {
+  const me = await requireStaff('/staff/sales');
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const s = await ask<Full | null>('staff_read', 'sale_get', { id });
+  if (!s) notFound();
+  const admin = me.role === 'admin', sales = admin || me.role === 'sales', intake = admin || me.role === 'intake', finance = admin || me.role === 'finance';
+  const pre = ['accepted', 'label_sent', 'dropoff_booked'].includes(s.status);
+  const cancellable = ['requested', 'offered', 'accepted', 'label_sent', 'dropoff_booked'].includes(s.status);
+  return (
+    <>
+      <Head title={`${s.code}: ${s.title}`} purpose={s.next ? `Next: ${s.next}.` : undefined}><StatusBadge s={s.status} />
+        {sales && ['requested', 'expired', 'declined'].includes(s.status) ? <ActForm call="staff_do" name="offer_send" hidden={{ id }} label={s.status === 'requested' ? 'Send the offer' : 'Reopen and send again'} variant="primary" done="Sent." /> : null}
+        {sales && ['requested', 'offered'].includes(s.status) ? <ActForm call="staff_do" name="offer_accept_staff" hidden={{ id }} label="Accepted by phone" confirm="Mark this offer as accepted for the seller? They get the link to sign the bill of sale." done="Accepted. The seller signs from the emailed link." /> : null}
+      </Head>
+      <div className="pgrid">
+        <div>
+          <Card title="Sale">
+            <Kv rows={[['Offer', `${cad(s.offer_cents)}${s.bonus_cents ? ` (includes ${cad(s.bonus_cents)} for accessories)` : ''}`], ['Final price', s.final_cents !== null ? cad(s.final_cents) : null], ['Seller', s.seller_name], ['Email', s.email], ['Phone', s.phone],
+              ['Address', s.address?.line1 ? [s.address.line1, s.address.city, s.address.province, s.address.postal].filter(Boolean).join(', ') : null], ['Route', s.route === 'dropoff' ? 'Drop-off' : s.route === 'pickup' ? 'Courier pickup' : 'Mail-in'],
+              ['Offer sent', when(s.offered_at)], ['Offer ends', s.status === 'offered' ? when(s.expires_at) : null], ['Accepted', s.accepted_at ? `${when(s.accepted_at)}${s.accepted_by === 'seller' ? ', online by the seller' : ', by staff'}` : null],
+              ['Bill of sale', s.signed ? <>Signed by {s.signed.name}, {when(s.signed.at)}. <a href={`/sale/${s.token}/bill-of-sale`}>Certified copy (PDF)</a></> : s.accepted_at ? <Badge tone="warm">not signed yet</Badge> : null],
+              ['ID check', s.accepted_at ? <Badge tone={s.identity === 'approved' ? 'ok' : s.identity === 'rejected' ? 'bad' : 'warm'}>{s.identity === 'none' ? 'no ID yet' : s.identity}</Badge> : null],
+              ['Label', s.tracking ? `${s.carrier}, ${s.tracking}` : null], ['Drop-off', when(s.dropoff_at)], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Final offer reason', s.final_offer_reason],
+              ['Return', s.return_reason ? `${s.return_reason}${s.return_due_by ? `, due ${s.return_due_by}` : ''}${s.return_tracking ? `, tracking ${s.return_tracking}` : ''}` : null], ['Paid', when(s.paid_at)], ['Cancelled because', s.cancelled_reason],
+              ['Payout method', s.payout_method], ['Payout details', s.payout_detail], ['Seller page', <a key="sp" href={`/sale/${s.token}`}>Open the seller's page</a>], ['Lead', s.lead_id && sales ? <Link href={`/staff/leads/${s.lead_id}`}>Open the lead</Link> : null],
+              ['Seller view', admin && s.seller_id ? <Link href={`/admin/sellers/${s.seller_id}`}>See the portal as this seller (read only)</Link> : null]]} />
+            {s.blockers.length && ['inspected', 'final_offer_accepted'].includes(s.status) ? <p className="pf__err" style={{ marginTop: '.75rem' }}>Before the payout: {s.blockers.join('. ')}.</p> : null}
+          </Card>
+
+          {intake && pre && s.signed ? <Card title="Get the device here">
+            <ActForm call="staff_do" name="label_set" hidden={{ id }} label="Save and email the label details" done="Sent to the seller.">
+              <label className="pl" htmlFor="l-car">Carrier</label><input id="l-car" name="carrier" className="pi" defaultValue={s.carrier ?? 'Canada Post'} maxLength={60} />
+              <label className="pl" htmlFor="l-tr">Tracking number of the prepaid label</label><input id="l-tr" name="tracking" className="pi" defaultValue={s.tracking ?? ''} maxLength={40} />
+            </ActForm>
+            <div style={{ marginTop: '.75rem' }}><Upload saleId={id} kind="label" button="Attach the label file (PDF or image)" /></div>
+            <hr style={{ margin: '1rem 0', borderColor: 'var(--p-line)' }} />
+            <ActForm call="staff_do" name="dropoff_set" hidden={{ id }} label="Book the drop-off and email the seller" done="Booked.">
+              <label className="pl" htmlFor="d-at">Drop-off time (Toronto)</label><input id="d-at" name="at" type="datetime-local" className="pi" />
+              <p className="pm">{s.dropoff_address ? `Address sent to the seller: ${s.dropoff_address}` : 'Set the drop-off address in Admin, Settings first.'}</p>
+            </ActForm>
+            <hr style={{ margin: '1rem 0', borderColor: 'var(--p-line)' }} />
+            <ActForm call="staff_do" name="intake_receive" hidden={{ id }} label="Receive it now (the device is here)" variant="primary" done="Received." />
+          </Card> : null}
+
+          {s.devices.length ? <Card title={s.status === 'received' ? 'Inspect and grade' : 'Devices'}>
+            {s.devices.map((d) => <div key={d.id} style={{ padding: '.6rem 0', borderBottom: '1px solid var(--p-line)' }}>
+              <p style={{ fontWeight: 600 }}>{s.devices.length > 1 ? `${d.n}. ` : ''}{d.model_name}{d.storage ? `, ${d.storage}` : ''} <span className="pm">described as {d.quoted_condition}, offered {cad(d.unit_cents)}</span></p>
+              {d.graded_at ? <p className="pm">Graded {d.graded_condition} by {d.graded_by}, {when(d.graded_at)}. {d.imei ? `IMEI ${d.imei}. ` : ''}{d.serial ? `Serial ${d.serial}. ` : ''}Lock: {d.lock_state.replace('_', ' ')}. {d.wiped ? 'Erased. ' : 'Not erased yet. '}{d.note ?? ''}
+                {' '}Price for this grade: {d.final_unit_cents === null ? 'no table price, enter the final offer below' : cad(d.final_unit_cents)}. <Badge tone={d.imei_check === 'clear' ? 'ok' : d.imei_check === 'flagged' ? 'bad' : 'warm'}>IMEI check {d.imei_check}</Badge> {d.imei_check_note ?? ''}</p> : null}
+              {intake && ['received', 'inspected'].includes(s.status) ? <details open={!d.graded_at} style={{ marginTop: '.5rem' }}><summary className="pl" style={{ cursor: 'pointer' }}>{d.graded_at ? 'Change the grade' : 'Grade this device'}</summary>
+                <ActForm call="staff_do" name="intake_grade" hidden={{ device_id: d.id }} label="Save the grade" done="Graded.">
+                  <label className="pl" htmlFor={`g-${d.id}`}>Grade against the checklist</label>
+                  <select id={`g-${d.id}`} name="condition" className="pi" defaultValue={d.graded_condition ?? d.quoted_condition}>{s.grades.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select>
+                  <details><summary className="pm" style={{ cursor: 'pointer' }}>Show the written checklist</summary>{s.grades.map((g) => <p key={g.id} className="pm"><b>{g.label}:</b> {g.checklist.join('; ')}</p>)}</details>
+                  <label className="pl" htmlFor={`i-${d.id}`}>IMEI (dial *#06#), 15 digits</label><input id={`i-${d.id}`} name="imei" className="pi" inputMode="numeric" defaultValue={d.imei ?? ''} maxLength={20} />
+                  <label className="pl" htmlFor={`s-${d.id}`}>Serial number (when there is no IMEI)</label><input id={`s-${d.id}`} name="serial" className="pi" defaultValue={d.serial ?? ''} maxLength={24} />
+                  <label className="pl" htmlFor={`k-${d.id}`}>Is it locked?</label><select id={`k-${d.id}`} name="lock_state" className="pi" defaultValue={d.lock_state === 'unknown' ? 'none' : d.lock_state}><option value="none">No lock</option><option value="activation_lock">Activation lock is on (cannot be bought)</option><option value="managed">Managed by a company or school (cannot be bought)</option><option value="passcode">Passcode set, cannot open (cannot be bought)</option></select>
+                  <label className="pm"><input type="checkbox" name="b:wiped" defaultChecked={d.wiped} /> Erased and signed out</label>
+                  <label className="pl" htmlFor={`n-${d.id}`}>What you found (the seller reads this)</label><input id={`n-${d.id}`} name="note" className="pi" defaultValue={d.note ?? ''} maxLength={500} />
+                </ActForm></details> : null}
+              {intake && d.graded_at && d.imei_check !== 'clear' && (d.imei_check !== 'flagged' || admin) ? <div style={{ marginTop: '.5rem' }}><ActForm call="staff_do" name="imei_check_set" hidden={{ device_id: d.id }} label="Record the IMEI check" inline done="Recorded.">
+                <label className="sr-only" htmlFor={`c-${d.id}`}>Result</label><select id={`c-${d.id}`} name="result" className="pi"><option value="clear">Clear: not blacklisted, not financed, no lock</option><option value="flagged">Flagged: hold the payout</option></select>
+                <label className="sr-only" htmlFor={`cn-${d.id}`}>Where it was checked</label><input id={`cn-${d.id}`} name="note" className="pi" placeholder="Where you checked it" maxLength={300} /></ActForm></div> : null}
+            </div>)}
+            {intake && s.status === 'received' ? <div style={{ marginTop: '1rem' }}>
+              <Upload saleId={id} kind="intake_photo" button="Add inspection photos" capture="environment" />
+              <p className="pm" style={{ margin: '.5rem 0' }}>{s.documents.filter((x) => x.kind === 'intake_photo').length} inspection photos saved. At least one is needed.</p>
+              <ActForm call="staff_do" name="intake_finish" hidden={{ id }} label="Finish the inspection" variant="primary" confirm="Finish the inspection? The seller is emailed the result." done="Done. The seller has been told.">
+                <label className="pl" htmlFor="f-reason">Reason, when the price is lower or the device cannot be bought (the seller reads this)</label><input id="f-reason" name="reason" className="pi" maxLength={500} />
+                <label className="pl" htmlFor="f-cents">Final offer in dollars (only when a grade has no table price{admin ? ', or to pay more' : ''})</label><input id="f-cents" name="$:final_cents" className="pi" inputMode="decimal" style={{ width: '8rem' }} />
+              </ActForm></div> : null}
+          </Card> : null}
+
+          {intake && s.status === 'return_due' ? <Card title="Send it back" warn>
+            <ActForm call="staff_do" name="return_ship" hidden={{ id }} label="Record the return and email the seller" done="Recorded.">
+              <label className="pl" htmlFor="r-tr">Return tracking number</label><input id="r-tr" name="tracking" className="pi" maxLength={40} />
+              <label className="pm"><input type="checkbox" name="b:handed_back" /> Handed back in person (no tracking number)</label>
+            </ActForm></Card> : null}
+
+          <Card title="Messages with the seller">
+            {s.messages.length ? <ul>{s.messages.map((m) => <li key={m.id} className="pm" style={{ padding: '.4rem 0', borderBottom: '1px solid var(--p-line)' }}><b>{m.sender === 'seller' ? 'Seller' : m.staff ?? 'Staff'}</b> {when(m.at)}<br />{m.body}</li>)}</ul> : <p className="pm">No messages yet.</p>}
+            {s.texts.length ? <ul>{s.texts.map((t) => <li key={t.at} className="pm" style={{ padding: '.4rem 0' }}><b>Text by {t.by}</b> {when(t.at)} <Badge tone={t.status === 'sent' ? 'ok' : t.status === 'failed' ? 'bad' : 'warm'}>{t.status}</Badge><br />{t.body}</li>)}</ul> : null}
+            {sales ? <><ActForm call="staff_do" name="sale_message_send" hidden={{ id }} label="Email the seller" done="Sent."><label className="pl" htmlFor="m-body">Message (sent in the BuyBack email design, saved here)</label><textarea id="m-body" name="body" rows={3} className="pi" maxLength={4000} /></ActForm>
+              <div style={{ marginTop: '.75rem' }}><ActForm call="staff_do" name="sale_text_send" hidden={{ id }} label="Text the seller" done="Queued."><label className="pl" htmlFor="t-body">Text (signed with your first name; do not name the business)</label><input id="t-body" name="body" className="pi" maxLength={400} /></ActForm></div></> : null}
+          </Card>
+        </div>
+        <div>
+          {finance && s.payouts.length ? <Card title="Payouts"><Table caption="Payouts" rows={s.payouts} cols={[{ head: 'Kind', cell: (y) => y.kind }, { head: 'Amount', num: true, cell: (y) => cad(y.amount_cents) }, { head: 'Status', cell: (y) => <>{y.status}{y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}</> }, { head: 'Reference', cell: (y) => y.reference ?? y.fail_reason ?? '' }]} />
+            <p className="pm" style={{ marginTop: '.5rem' }}><Link href="/staff/payouts">Open payouts</Link></p></Card> : null}
+          <Card title="Files">{s.documents.length ? <ul>{s.documents.map((d) => <li key={d.id} className="pm"><a href={`/files/${d.id}`} target="_blank" rel="noopener">{DOC[d.kind] ?? d.kind}</a>, {when(d.at)}</li>)}</ul> : <p className="pm">No files yet.</p>}</Card>
+          <Card title="Notes (staff only)">
+            <ActForm call="staff_do" name="sale_note_add" hidden={{ id }} label="Add note" done="Saved."><label className="sr-only" htmlFor="n-body">Note</label><textarea id="n-body" name="body" rows={2} className="pi" maxLength={2000} /></ActForm>
+            {s.notes.length ? <ul style={{ marginTop: '.5rem' }}>{s.notes.map((n) => <li key={n.id} className="pm" style={{ padding: '.3rem 0' }}><b>{n.author ?? 'Staff'}</b> {when(n.at)}<br />{n.body}</li>)}</ul> : null}
+          </Card>
+          <Card title="History"><ul>{s.history.map((h) => <li key={h.at + h.to} className="pm">{when(h.at)}: {STATUS[h.to] ?? h.to} ({h.by})</li>)}</ul></Card>
+          {sales && cancellable ? <Card title="Cancel"><ActForm call="staff_do" name="offer_withdraw" hidden={{ id }} label="Cancel this sale" variant="danger" confirm="Cancel this sale? The seller is told."><label className="pl" htmlFor="x-reason">Reason (the seller reads this)</label><input id="x-reason" name="reason" className="pi" maxLength={300} /></ActForm></Card> : null}
+          {admin ? <Card title="Correction after payout"><ActForm call="admin_do" name="payout_correct" hidden={{ sale_id: id }} label="Record a correction" done="Recorded. A second person approves it."><label className="pl" htmlFor="pc-a">Amount in dollars (minus for money to recover)</label><input id="pc-a" name="$:amount_cents" className="pi" style={{ width: '8rem' }} /><label className="pl" htmlFor="pc-n">Reason</label><input id="pc-n" name="note" className="pi" maxLength={300} /></ActForm></Card> : null}
+        </div>
+      </div>
+    </>
+  );
+}

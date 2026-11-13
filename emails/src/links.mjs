@@ -10,6 +10,18 @@ export const PATHS = {
   staff_leads: '/staff/leads',
   staff_lead: '/staff/leads/{{lead_id}}',
   staff_health: '/admin/health',
+  staff_home: '/staff',
+  sale: '/sale/{{sale_token}}',
+  account: '/account',
+  account_in: '/account/link/{{link_token}}?p=in',
+  account_reset: '/account/link/{{link_token}}?p=reset',
+  account_set: '/account/link/{{link_token}}?p=set',
+  staff_sale: '/staff/sales/{{sale_id}}',
+  staff_sales: '/staff/sales',
+  staff_payouts: '/staff/payouts',
+  staff_approvals: '/staff/payouts?view=approve',
+  staff_identity: '/staff/identity',
+  staff_intake: '/staff/intake',
 };
 export function url(name) {
   if (!Object.prototype.hasOwnProperty.call(PATHS, name)) throw new Error('Unknown link: ' + name + '. Add it to src/links.mjs.');

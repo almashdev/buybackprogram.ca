@@ -1,0 +1,25 @@
+import { Card, Head, Table, Tabs, Tiles, cad } from '@/features/portal/ui';
+import { ask, requireSales } from '@/server/staff';
+
+interface D { days: number; funnel: Record<string, number>; paid_cents: number; avg_first_reply_minutes: number | null; avg_days_to_payout: number | null; regrade_rate_pct: number | null;
+  by_person: Array<{ name: string; offers: number; accepted: number; paid_cents: number }>; by_source: Array<{ source: string; leads: number; accepted: number }> }
+const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : '');
+// The Sales dashboard: the funnel from quote to payout, how fast we are, and where sellers come from.
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  await requireSales('/staff/dashboard');
+  const days = [7, 30, 90].includes(Number((await searchParams).days)) ? Number((await searchParams).days) : 30;
+  const d = await ask<D>('staff_read', 'sales_dashboard', { days });
+  const f = d.funnel;
+  return (
+    <>
+      <Head title="Sales dashboard" purpose="From quote to payout: where sellers drop off, how fast we answer and pay, and which sources bring sales." />
+      <Tabs current={`/staff/dashboard?days=${days}`} items={[7, 30, 90].map((n) => [`/staff/dashboard?days=${n}`, `Last ${n} days`] as [string, string])} />
+      <Tiles items={[{ k: 'Quotes shown', v: f.quotes ?? 0 }, { k: 'Sell requests', v: `${f.leads ?? 0} ${pct(f.leads ?? 0, f.quotes ?? 0)}` }, { k: 'Offers sent', v: f.offers ?? 0 }, { k: 'Accepted', v: `${f.accepted ?? 0} ${pct(f.accepted ?? 0, f.offers ?? 0)}` }, { k: 'Received', v: f.received ?? 0 }, { k: 'Paid', v: f.paid ?? 0 },
+        { k: 'Paid to sellers', v: cad(d.paid_cents) }, { k: 'Offers expired', v: f.expired ?? 0, warn: (f.expired ?? 0) > 0 }, { k: 'Returned', v: f.returned ?? 0 }]} />
+      <Tiles items={[{ k: 'Average first reply', v: d.avg_first_reply_minutes === null ? 'No data yet' : `${d.avg_first_reply_minutes} min` }, { k: 'Average days from accepted to paid', v: d.avg_days_to_payout === null ? 'No data yet' : d.avg_days_to_payout },
+        { k: 'Graded differently from the description', v: d.regrade_rate_pct === null ? 'No data yet' : `${d.regrade_rate_pct}%` }]} />
+      <Card title="By person"><Table caption="By person" rows={d.by_person} empty="No offers in this period." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Offers', num: true, cell: (r) => r.offers }, { head: 'Accepted', num: true, cell: (r) => r.accepted }, { head: 'Paid out', num: true, cell: (r) => cad(r.paid_cents) }]} /></Card>
+      <Card title="By source"><Table caption="By source" rows={d.by_source} empty="No leads in this period." cols={[{ head: 'Source', cell: (r) => r.source }, { head: 'Leads', num: true, cell: (r) => r.leads }, { head: 'Accepted', num: true, cell: (r) => r.accepted }, { head: 'Rate', num: true, cell: (r) => pct(r.accepted, r.leads) }]} /></Card>
+    </>
+  );
+}

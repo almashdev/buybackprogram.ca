@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { leadCols, type Lead } from '@/features/portal/leads';
 import { ActForm } from '@/features/portal/Act';
-import { Card, Head, Table, Tiles } from '@/features/portal/ui';
+import { Card, Head, Table, Tiles, cad } from '@/features/portal/ui';
 import { ask, requireStaff } from '@/server/staff';
 
-interface Today { leads: { pool: number; mine: number; open: number; unanswered: number }; leads_today: number; quotes_today: number; todos_open: number; alerts_unread: number; visitors_live: number; checks_failing: number; newest: Lead[] }
+interface Today { leads: { pool: number; mine: number; open: number; unanswered: number }; leads_today: number; quotes_today: number; todos_open: number; alerts_unread: number; visitors_live: number; checks_failing: number; newest: Lead[]; sales: { offers: number; coming: number; bench: number; final_offers: number; returns: number; paid_7d: number }; payouts: { due: number; due_cents: number; to_approve: number; sent_7d_cents: number }; ids_pending: number }
 interface Todo { id: string; title: string; detail: string | null; due: string | null; priority: number; done_at: string | null; url: string | null }
 export default async function StaffToday() {
   const me = await requireStaff('/staff');
@@ -12,9 +12,15 @@ export default async function StaffToday() {
   const sales = me.role === 'admin' || me.role === 'sales';
   return (
     <>
-      <Head title="Today" purpose="What needs you now: unclaimed leads first, then your to-dos." />
-      <Tiles items={[{ k: 'Open pool', v: t.leads.pool, href: '/staff/leads?scope=pool', warn: t.leads.pool > 0 }, { k: 'My leads', v: t.leads.mine, href: '/staff/leads?scope=mine' }, { k: 'Reply overdue', v: t.leads.unanswered, href: '/staff/leads', warn: t.leads.unanswered > 0 },
-        { k: 'Leads today', v: t.leads_today }, { k: 'Quotes today', v: t.quotes_today, href: '/staff/quotes' }, { k: 'Visitors now', v: t.visitors_live, href: '/staff/visitors' }, { k: 'To-dos open', v: t.todos_open, href: '/staff/todos' }]} />
+      <Head title="Today" purpose="What needs you now, for your role: leads and offers for Sales, the bench for Intake, payouts and ID checks for Finance." />
+      {sales ? <Tiles items={[{ k: 'Open pool', v: t.leads.pool, href: '/staff/leads?scope=pool', warn: t.leads.pool > 0 }, { k: 'My leads', v: t.leads.mine, href: '/staff/leads?scope=mine' }, { k: 'Reply overdue', v: t.leads.unanswered, href: '/staff/leads', warn: t.leads.unanswered > 0 },
+        { k: 'Leads today', v: t.leads_today }, { k: 'Quotes today', v: t.quotes_today, href: '/staff/quotes' }, { k: 'Visitors now', v: t.visitors_live, href: '/staff/visitors' }, { k: 'To-dos open', v: t.todos_open, href: '/staff/todos' }]} /> : null}
+      <Tiles items={[
+        ...(sales ? [{ k: 'Offers out', v: t.sales.offers, href: '/staff/sales' }, { k: 'Final offers waiting', v: t.sales.final_offers, href: '/staff/sales?view=here' }] : []),
+        ...(me.role === 'admin' || me.role === 'intake' ? [{ k: 'On their way', v: t.sales.coming, href: '/staff/intake' }, { k: 'On the bench', v: t.sales.bench, href: '/staff/intake', warn: t.sales.bench > 0 }, { k: 'To send back', v: t.sales.returns, href: '/staff/intake', warn: t.sales.returns > 0 }] : []),
+        ...(me.role === 'admin' || me.role === 'finance' ? [{ k: 'Payouts to send', v: `${t.payouts.due} (${cad(t.payouts.due_cents)})`, href: '/staff/payouts', warn: t.payouts.due > 0 }, { k: 'IDs to review', v: t.ids_pending, href: '/staff/identity', warn: t.ids_pending > 0 }, { k: 'Paid in 7 days', v: cad(t.payouts.sent_7d_cents) }] : []),
+        ...(me.role === 'admin' ? [{ k: 'Payouts to approve', v: t.payouts.to_approve, href: '/staff/payouts?view=approve', warn: t.payouts.to_approve > 0 }] : []),
+        ...(!sales ? [{ k: 'To-dos open', v: t.todos_open, href: '/staff/todos' }] : [])]} />
       {sales ? <Card title="Newest leads"><Table caption="Newest leads" rows={t.newest} cols={leadCols} empty="No new leads. New requests appear here by themselves." /></Card> : null}
       <Card title="To do">
         <Table caption="Open to-dos" rows={todos.filter((x) => !x.done_at).slice(0, 10)} empty="Nothing to do right now." cols={[
