@@ -1,0 +1,204 @@
+[
+ {
+  "code": "account_sign_in_link",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A seller asks for the link to their request page.",
+  "timing": "At once",
+  "subject": "Your link to your BuyBack Program request",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "request_token"
+  ]
+ },
+ {
+  "code": "bulk_enquiry_received",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A business sends the bulk enquiry form.",
+  "timing": "At once",
+  "subject": "We got your bulk enquiry for {{company_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "company_name",
+   "device_count",
+   "device_types",
+   "first_name"
+  ]
+ },
+ {
+  "code": "contact_received",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A visitor sends the contact form.",
+  "timing": "At once",
+  "subject": "We got your message",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name"
+  ]
+ },
+ {
+  "code": "sell_continue_request",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A visitor saved a quote with an email address and did not finish the sell request.",
+  "timing": "One hour after the quote, once",
+  "subject": "Your quote for your {{device_name}} is saved",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "condition_label",
+   "device_name",
+   "has_quote",
+   "quote_price",
+   "quote_valid_until",
+   "request_token",
+   "storage"
+  ]
+ },
+ {
+  "code": "sell_request_received",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A visitor sends a sell request from the estimator or the offer form.",
+  "timing": "At once",
+  "subject": "We got your sell request for your {{device_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "condition_label",
+   "device_name",
+   "first_name",
+   "has_quote",
+   "quote_price",
+   "quote_valid_until",
+   "request_token",
+   "route_label",
+   "storage"
+  ]
+ },
+ {
+  "code": "staff_bulk_enquiry_new",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A bulk enquiry is saved.",
+  "timing": "At once",
+  "subject": "New bulk enquiry: {{company_name}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "company_name",
+   "device_count",
+   "device_name",
+   "first_reply_minutes",
+   "intent_level",
+   "lead_id",
+   "lead_summary",
+   "quote_price",
+   "source"
+  ]
+ },
+ {
+  "code": "staff_contact_new",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A contact form message is saved.",
+  "timing": "At once",
+  "subject": "New message from the contact form",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "company_name",
+   "device_count",
+   "device_name",
+   "first_reply_minutes",
+   "intent_level",
+   "lead_id",
+   "lead_summary",
+   "quote_price",
+   "source"
+  ]
+ },
+ {
+  "code": "staff_job_failed",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "A minute-tick job fails.",
+  "timing": "At once, at most once an hour per check",
+  "subject": "A scheduled job failed: {{check_name}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "check_code",
+   "check_name",
+   "detail",
+   "since"
+  ]
+ },
+ {
+  "code": "staff_sell_request_new",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A sell request is saved.",
+  "timing": "At once",
+  "subject": "New sell request: {{device_name}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "company_name",
+   "device_count",
+   "device_name",
+   "first_reply_minutes",
+   "intent_level",
+   "lead_id",
+   "lead_summary",
+   "quote_price",
+   "source"
+  ]
+ },
+ {
+  "code": "staff_sell_request_waiting",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A lead is unclaimed after the unassigned setting (minutes).",
+  "timing": "Once per lead",
+  "subject": "A lead is still unclaimed",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "company_name",
+   "device_count",
+   "device_name",
+   "intent_level",
+   "lead_id",
+   "lead_summary",
+   "quote_price",
+   "source",
+   "waiting_minutes"
+  ]
+ },
+ {
+  "code": "staff_site_alert",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "A site health check fails.",
+  "timing": "At once, at most once an hour per check",
+  "subject": "Site alert: {{check_name}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "check_code",
+   "check_name",
+   "detail",
+   "since"
+  ]
+ },
+ {
+  "code": "staff_site_recovered",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "A failing site health check passes again.",
+  "timing": "At once, at most once an hour per check",
+  "subject": "Recovered: {{check_name}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "check_code",
+   "check_name",
+   "detail",
+   "since"
+  ]
+ }
+]
