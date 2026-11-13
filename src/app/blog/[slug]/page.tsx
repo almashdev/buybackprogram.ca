@@ -1,123 +1,27 @@
-import type { Metadata } from "next"
-import { notFound } from "next/navigation"
-import Link from "next/link"
-import { BlogNav } from "@/components/blog-nav"
-import { Footer } from "@/components/footer"
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { article, pageMeta } from '@almash/kit/seo';
+import { JsonLd, Page } from '@/components/Chrome';
+import { sanitizeHtml } from '@/lib/sanitize';
+import { SITE } from '@/lib/site-seo';
+import { post } from '@/server/blog';
 
-interface Post {
-  id: string
-  title: string
-  slug: string
-  excerpt: string
-  content_html: string
-  featured_image_url: string | null
-  og_image: string | null
-  meta_description: string | null
-  published_at: string
-  post_url: string
+export const dynamic = 'force-dynamic';
+type P = { params: Promise<{ slug: string }> };
+const fit = (s: string, min: number, max: number, pad: string) => { const t = s.trim().slice(0, max); return t.length < min ? `${t}${pad}`.slice(0, max) : t; };
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const p = await post((await params).slug);
+  if (!p) return { title: 'Post not found', robots: { index: false } };
+  return pageMeta(SITE, { title: fit(p.title, 20, 60, ' | BuyBack Program Blog'), description: fit(p.meta_description ?? p.excerpt ?? p.title, 70, 160, '. Read the full guide on the BuyBack Program blog, with steps for selling a used device in Canada.'), path: `/blog/${p.slug}`, type: 'article', published: p.published_at }) as Metadata;
 }
-
-async function getPost(slug: string): Promise<Post | null> {
-  try {
-    const res = await fetch(
-      `https://almash.ca/api/blogs?source=buybackprogram&slug=${slug}`,
-      { next: { revalidate: 3600 } }
-    )
-    if (!res.ok) return null
-    const data = await res.json()
-    // API may return a single object or an array
-    return Array.isArray(data) ? (data[0] ?? null) : data
-  } catch {
-    return null
-  }
-}
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}): Promise<Metadata> {
-  const { slug } = await params
-  const post = await getPost(slug)
-  if (!post) return {}
-
-  return {
-    title: `${post.title} | BuyBackProgram Blog`,
-    description: post.meta_description ?? post.excerpt,
-    openGraph: {
-      title: post.title,
-      description: post.meta_description ?? post.excerpt,
-      ...(post.og_image ? { images: [{ url: post.og_image }] } : {}),
-      type: "article",
-    },
-    ...(post.og_image
-      ? { twitter: { card: "summary_large_image", images: [post.og_image] } }
-      : {}),
-  }
-}
-
-export default async function BlogPostPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}) {
-  const { slug } = await params
-  const post = await getPost(slug)
-  if (!post) notFound()
-
+export default async function BlogPost({ params }: P) {
+  const p = await post((await params).slug);
+  if (!p) notFound();
+  const trail = [['Home', '/'], ['Blog', '/blog'], [p.title]] as const;
   return (
-    <main>
-      <BlogNav />
-      <div className="pt-[68px] bg-background">
-        {/* Featured image */}
-        {post.featured_image_url && (
-          <div className="w-full max-h-[480px] overflow-hidden">
-            <img
-              src={post.featured_image_url}
-              alt={post.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        )}
-
-        <div className="max-w-[740px] mx-auto px-8 py-16">
-          {/* Back link */}
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-1.5 text-amber text-sm font-semibold mb-8 hover:text-amber-light transition-colors"
-          >
-            ← Back to Blog
-          </Link>
-
-          {/* Post header */}
-          <header className="mb-10">
-            <p className="text-grey-text text-sm mb-4">
-              {new Date(post.published_at).toLocaleDateString("en-CA", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </p>
-            <h1 className="font-[var(--font-clash)] text-navy text-3xl md:text-4xl font-semibold leading-tight mb-4">
-              {post.title}
-            </h1>
-            {post.excerpt && (
-              <p className="text-grey-text text-lg leading-relaxed">
-                {post.excerpt}
-              </p>
-            )}
-          </header>
-
-          <hr className="border-border mb-10" />
-
-          {/* Post body */}
-          <div
-            className="prose"
-            dangerouslySetInnerHTML={{ __html: post.content_html }}
-          />
-        </div>
-      </div>
-      <Footer />
-    </main>
-  )
+    <Page title={p.title} lead={p.excerpt} trail={trail}>
+      <article className="prose max-w-[760px]" dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.content_html ?? '') }} />
+      <JsonLd trail={trail} path={`/blog/${p.slug}`} nodes={[article(SITE, { headline: p.title, path: `/blog/${p.slug}`, description: p.excerpt, published: p.published_at, author: 'BuyBack Program' })]} />
+    </Page>
+  );
 }

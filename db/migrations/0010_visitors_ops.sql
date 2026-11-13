@@ -148,6 +148,11 @@ create function app.staff_list(p jsonb) returns jsonb
 language sql stable security definer set search_path = app as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'role', role, 'owner', owner, 'active', active, 'last_sign_in_at', last_sign_in_at) order by name), '[]'::jsonb) from app.staff $$;
 
+-- Live lists: a screen asks for the versions of the topics it shows and reloads when one moved.
+create function app.live_versions(p_topics text[]) returns jsonb
+language sql stable security definer set search_path = app as $$
+  select coalesce(jsonb_object_agg(topic, version), '{}'::jsonb) from app.live_topic where topic = any (p_topics) $$;
+
 -- ---------------------------------------------------------------- bug reports and client errors
 create table app.bug_report (
   id         uuid primary key default gen_random_uuid(),
@@ -317,6 +322,6 @@ begin
 end $$;
 revoke all on function app.track_batch(jsonb), app.visitor_score(jsonb), app.visitors_live(jsonb), app.visitor_history(jsonb), app.todos_list(jsonb), app.todo_add(jsonb), app.todo_close(jsonb), app.todo_snooze(jsonb),
   app.todo_assign(jsonb), app.alerts_list(jsonb), app.alerts_read(jsonb), app.activity_list(jsonb), app.staff_list(jsonb), app.bug_report_add(jsonb), app.client_error_log(jsonb), app.job_report(jsonb), app.site_checks_run(),
-  app.health_view(jsonb), app.health_public(), app.today(jsonb), app.quotes_list(jsonb), app.customer_lookup(text), app.missed_call(text), app.call_scripts(jsonb) from public, anon, authenticated;
-grant execute on function app.track_batch(jsonb), app.visitor_score(jsonb), app.client_error_log(jsonb), app.job_report(jsonb), app.site_checks_run(), app.health_public(), app.customer_lookup(text), app.missed_call(text) to service_role;
+  app.health_view(jsonb), app.health_public(), app.today(jsonb), app.quotes_list(jsonb), app.customer_lookup(text), app.missed_call(text), app.call_scripts(jsonb), app.live_versions(text[]) from public, anon, authenticated;
+grant execute on function app.track_batch(jsonb), app.visitor_score(jsonb), app.client_error_log(jsonb), app.job_report(jsonb), app.site_checks_run(), app.health_public(), app.customer_lookup(text), app.missed_call(text), app.live_versions(text[]) to service_role;
 update app.schema_marker set version = 10, applied_at = now();

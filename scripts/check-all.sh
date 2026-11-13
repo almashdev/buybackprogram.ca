@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# The release checks, in CI order, for a local run before a push (no GitHub needed):
+#   BB_PGURL=postgresql://postgres@127.0.0.1:55407/postgres WEB_PORT=3107 scripts/check-all.sh
+# Heavy steps take the shared build lock when HEAVY_LOCK names one.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+: "${BB_PGURL:?set BB_PGURL to a superuser URL of your own Postgres}"
+PORT="${WEB_PORT:-3107}"
+heavy() { if [ -n "${HEAVY_LOCK:-}" ]; then flock -o "$HEAVY_LOCK" nice -n 5 "$@"; else "$@"; fi; }
+step() { echo; echo "== $1"; }
+step "text check"; bash packages/kit/bin/check-text.sh
+step "emails current"; node emails/build.mjs --check
+step "lint"; heavy npm run -s lint
+step "types"; heavy npm run -s typecheck
+step "migration guard"; node packages/kit/bin/check-migrations.mjs
+step "unit tests"; npm test 2>&1 | grep -E "^# (tests|pass|fail)"
+step "database suite"; KEEP=1 bash scripts/test-db.sh
+step "generated types"; DATABASE_URL="${BB_PGURL%/*}/buyback_test" node scripts/gen-types.mjs && git diff --exit-code src/lib/db/types.ts
+export DATABASE_URL="postgresql://bb_app@${BB_PGURL#*@}"; DATABASE_URL="${DATABASE_URL%/*}/buyback_test"
+export SMOKE_PGURL="${BB_PGURL%/*}/buyback_test" SESSION_SECRET=local-session-secret-local-session-0123 INTERNAL_KEY_ID=local INTERNAL_KEY_SECRET=local-secret-local-secret-local TICK_SECRET=local-tick EMAIL_PROVIDER=fake APP_ENV=ci NEXT_PUBLIC_APP_URL="http://localhost:$PORT"
+step "next build"; heavy npm run -s build
+cp -r .next/static .next/standalone/.next/static; cp -r public .next/standalone/public
+PORT=$PORT HOSTNAME=127.0.0.1 node .next/standalone/server.js > /tmp/bb-server.log 2>&1 & SERVER=$!
+trap 'kill $SERVER 2>/dev/null || true' EXIT
+for i in $(seq 1 60); do curl -fsS "http://localhost:$PORT/healthz" > /dev/null 2>&1 && break; sleep 1; done
+step "smoke"; SMOKE_BASE="http://localhost:$PORT" node scripts/smoke.mjs
+step "contract test"; ALMASH_CONTRACT_KEY_ID=local ALMASH_CONTRACT_SECRET=local-secret-local-secret-local node packages/kit/bin/contract-test.mjs "http://localhost:$PORT" | tail -4
+step "seo audit"; node packages/kit/bin/seo-audit.mjs "http://localhost:$PORT" --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13,/sell/iphone-13/toronto,/business/toronto | tail -6
+step "npm audit"; npm audit --omit=dev --audit-level=high | tail -3
+echo; echo "ALL CHECKS PASSED"

@@ -1,0 +1,16 @@
+import Link from 'next/link';
+import { Badge, Head, Table, cad, when } from '@/features/portal/ui';
+import { ask } from '@/server/staff';
+
+interface Q { id: string; created_at: string; model_name: string; storage: string; condition: string; carrier_locked: boolean; quantity: number; unit_price_cents: number; valid_until: string; lead_id: string | null; kept_email: boolean }
+export default async function Quotes() {
+  const rows = await ask<Q[]>('staff_read', 'quotes_list');
+  return (
+    <>
+      <Head title="Quotes" purpose="Every quote the estimator has shown, newest first. A quote that became a request links to its lead." />
+      <Table caption="Quotes" rows={rows} empty="No quotes yet." cols={[{ head: 'Shown', cell: (q) => when(q.created_at) }, { head: 'Device', cell: (q) => `${q.model_name}, ${q.storage}, ${q.condition}${q.carrier_locked ? ', locked' : ''}` }, { head: 'Qty', num: true, cell: (q) => q.quantity },
+        { head: 'Quote', num: true, cell: (q) => cad(q.unit_price_cents) }, { head: 'Held until', cell: (q) => when(q.valid_until) },
+        { head: 'Outcome', cell: (q) => q.lead_id ? <Link href={`/staff/leads/${q.lead_id}`}>Sell request</Link> : q.kept_email ? <Badge tone="warm">saved by email</Badge> : <Badge>quote only</Badge> }]} />
+    </>
+  );
+}

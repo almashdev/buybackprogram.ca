@@ -2,6 +2,7 @@ import 'server-only';
 import postgres from 'postgres';
 import { cache } from 'react';
 import { createDoor, createRepo, sharedRead, type DoorCall, type Repo, type SqlClient } from '@almash/kit/db';
+import type { AppFunction } from '@/lib/db/types';
 import { env } from '@/lib/env';
 
 // The one database client. The web role reaches the database only through app.* functions (service_role grants).
@@ -18,7 +19,7 @@ const client: SqlClient = {
 export const repo: Repo = createRepo(client, { schema: 'app' });
 
 /** Call app.<fn> with named arguments and return its single value. */
-export const rpc = <T = unknown>(fn: string, args: Record<string, unknown> = {}): Promise<T> => repo.rpc<T>(fn, args);
+export const rpc = <T = unknown>(fn: AppFunction, args: Record<string, unknown> = {}): Promise<T> => repo.rpc<T>(fn, args);
 
 /** A site-wide public read: one call per instance per 5 minutes, the last good answer for a day when the database errors. */
 export const publicRead = <T>(key: string, load: () => Promise<T>): Promise<T> => sharedRead<T>(key, load);

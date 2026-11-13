@@ -1,7 +1,7 @@
 // BuyBack email layout: the CarmaCars layout (tables, dark mode, plain-text twin) re-skinned in navy and amber.
 // Shared layout: turns an email definition into an HTML template and a plain-text template.
 // Table-based, inline-styled, single column, 600px. Merge tags are left in place for the engine.
-import { BRAND, C, FONT, FONT_WORDMARK } from './brand.mjs';
+import { C, FONT, FONT_WORDMARK } from './brand.mjs';
 
 // The wordmark is text (no image to block): "BuyBack" then "Program" in amber, as on the site.
 const logo = (size, surface) =>
@@ -142,7 +142,6 @@ function blocksHtml(blocks) {
 }
 
 // ---------- plain-text blocks ----------
-const pad = (s, n) => (s.length >= n ? s + ' ' : s + ' '.repeat(n - s.length));
 const T = {
   p: (b) => inlineText(b.text),
   small: (b) => inlineText(b.text),

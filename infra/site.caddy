@@ -1,0 +1,44 @@
+# BuyBack site file (from the Almash infra/caddy/sites/biz.caddy.tmpl). Installed by `almash deploy buyback`.
+
+www.buybackprogram.ca {
+	redir https://buybackprogram.ca{uri} permanent
+}
+
+buybackprogram.ca {
+	import almash_common
+	request_body {
+		max_size 20MB
+	}
+	import almash_app buyback-web:3000
+	log {
+		output stdout
+		format console
+	}
+}
+
+# api-begin: the slim Supabase set, no Kong (D2). Left out for a business with no Auth, REST or Storage.
+api.buybackprogram.ca {
+	import almash_common
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 60MB
+	}
+	handle_path /auth/v1/* {
+		reverse_proxy buyback-auth:9999
+	}
+	handle_path /rest/v1/* {
+		reverse_proxy buyback-rest:3000
+	}
+	handle_path /storage/v1/* {
+		reverse_proxy buyback-storage:5000
+	}
+	handle {
+		respond 404
+	}
+	log {
+		output stdout
+		format console
+	}
+}
+# api-end
+

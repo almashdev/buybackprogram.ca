@@ -1,0 +1,42 @@
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Page } from '@/components/Chrome';
+import { rpc } from '@/server/db';
+import { dollars, longDate, siteFacts } from '@/server/site';
+
+export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'Your request | BuyBack Program', robots: { index: false, follow: false } };
+interface Quote { unit_price_cents: number; quantity: number; valid_until: string; expired: boolean; model_name: string; storage: string; condition_label: string }
+interface Req { kind: string; created_at: string; device: Record<string, string | undefined>; company: string | null; first_name: string; status: 'received' | 'replied' | 'accepted' | 'closed'; quote: Quote | null }
+const STATUS = { received: ['Received', 'We have your request. A person replies soon.'], replied: ['We replied', 'Check your email or phone for our message.'], accepted: ['Accepted', 'Your offer is accepted. We will be in touch with the next step.'], closed: ['Closed', 'This request is closed. Start a new quote any time.'] } as const;
+// The seller's own page, opened with the private link from the confirmation email. A saved quote opens here too.
+export default async function MyRequest({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  const s = await siteFacts();
+  const trail = [['Home', '/'], ['Your request']] as const;
+  if (/^quote-[0-9a-f-]{36}$/.test(token)) {
+    const q = await rpc<Quote | null>('quote_get', { p_id: token.slice(6) });
+    if (!q) notFound();
+    return <Page title="Your saved quote" trail={trail}><p className="text-2xl font-[var(--font-clash)] text-navy font-semibold">{dollars(q.unit_price_cents)} for your {q.model_name}, {q.storage}, {q.condition_label}</p>
+      <p className="text-grey-text mt-2 mb-6">{q.expired ? 'This quote has passed its last day. Get a fresh one in a few seconds.' : `Held until ${longDate(q.valid_until)}.`}</p>
+      <Link className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg" href="/#estimator">{q.expired ? 'Get a new quote' : 'Finish my sell request'}</Link></Page>;
+  }
+  if (!/^[0-9a-f]{32,80}$/.test(token)) notFound();
+  const r = await rpc<Req | null>('my_request', { p_token: token });
+  if (!r) notFound();
+  const [label, text] = STATUS[r.status];
+  return (
+    <Page title={r.first_name ? `${r.first_name}, here is your request` : 'Your request'} trail={trail}>
+      <div className="max-w-[640px] space-y-6">
+        <p className="rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy"><b>{label}.</b> {text}</p>
+        <dl className="grid grid-cols-[10rem_1fr] gap-y-3 text-sm"><dt className="text-grey-text">Sent on</dt><dd className="text-navy">{longDate(r.created_at)}</dd>
+          {r.company ? <><dt className="text-grey-text">Company</dt><dd className="text-navy">{r.company}</dd></> : null}
+          {r.device.model_name ? <><dt className="text-grey-text">Device</dt><dd className="text-navy">{[r.device.model_name, r.device.storage, r.device.condition_label].filter(Boolean).join(', ')}</dd></> : null}
+          {r.device.device_count ? <><dt className="text-grey-text">Devices</dt><dd className="text-navy">{r.device.device_count}</dd></> : null}
+          {r.quote ? <><dt className="text-grey-text">Your quote</dt><dd className="text-navy font-semibold">{dollars(r.quote.unit_price_cents)}{r.quote.quantity > 1 ? ' each' : ''}, held until {longDate(r.quote.valid_until)}</dd></> : null}</dl>
+        <p className="text-grey-text text-sm">Questions? Reply to our email{s.site_email ? <> or write to <a className="underline" href={`mailto:${s.site_email}`}>{s.site_email}</a></> : null}. We reply {s.reply_time_text}.</p>
+      </div>
+    </Page>
+  );
+}

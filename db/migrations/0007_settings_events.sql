@@ -2,6 +2,22 @@
 -- Ported from CarmaCars 0017_events_core, 0013_audit (the audit table itself is the kit's app.audit_log), and the
 -- site_settings and legal text tables. Changed: one key and value table instead of one wide row; no car fields.
 
+-- Gaps in the kit templates applied in 0001 to 0006, closed here: an index for every foreign key, and the audit trigger
+-- function taken away from browser roles (it is only ever run by the trigger).
+create index phone_thread_tagged_brand on app.phone_thread (tagged_brand);
+create index phone_call_thread on app.phone_call (thread_id);
+create index phone_call_answered_by on app.phone_call (answered_by);
+create index phone_call_matched_brand on app.phone_call (matched_brand);
+create index phone_message_sent_by on app.phone_message (sent_by);
+create index phone_note_thread on app.phone_note (thread_id);
+create index phone_note_brand on app.phone_note (brand_id);
+create index phone_note_author on app.phone_note (author);
+create index phone_note_from_call on app.phone_note (from_call);
+create index contact_consent_brand on app.contact_consent (brand_id);
+create index contact_consent_email on app.contact_consent (email, brand_id, channel, at desc);
+create index visitor_signal_brand on app.visitor_signal (brand_id);
+revoke all on function app.audit_log_no_change() from public, anon, authenticated;
+
 -- Settings: every price rule, limit and piece of wording an Admin may change. Never constants in code.
 create table app.setting (
   key        text primary key check (key ~ '^[a-z][a-z0-9_]{1,59}$'),
