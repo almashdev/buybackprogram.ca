@@ -3,11 +3,12 @@ import { notFound } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
 import { KIND, what, type Lead } from '@/features/portal/leads';
 import { Badge, Card, Head, Kv, cad, when } from '@/features/portal/ui';
-import { ask } from '@/server/staff';
+import { ask, requireSales } from '@/server/staff';
 
 type Full = Lead & { message: string | null; quote: { unit_price_cents: number; quantity: number; valid_until: string; expired: boolean; carrier_locked: boolean } | null; notes: Array<{ id: string; body: string; kind: string; at: string; author: string | null }> };
 interface Script { kind: 'situation' | 'faq'; code: string; title: string; body: { steps?: string[]; a?: string } }
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireSales();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [l, scripts] = await Promise.all([ask<Full | null>('staff_read', 'lead_get', { id }), ask<Script[]>('staff_read', 'call_scripts')]);

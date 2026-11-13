@@ -1,8 +1,9 @@
 import { leadCols, type Lead } from '@/features/portal/leads';
 import { Head, Table, Tabs } from '@/features/portal/ui';
-import { ask } from '@/server/staff';
+import { ask, requireSales } from '@/server/staff';
 
 export default async function Leads({ searchParams }: { searchParams: Promise<{ scope?: string }> }) {
+  await requireSales();
   const scope = ['pool', 'mine', 'open', 'closed'].includes((await searchParams).scope ?? '') ? (await searchParams).scope! : 'open';
   const d = await ask<{ rows: Lead[]; counts: { pool: number; mine: number; open: number } }>('staff_read', 'leads_list', { scope });
   return (

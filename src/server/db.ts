@@ -14,7 +14,12 @@ function pg(): Pg {
   return g.__bbPg;
 }
 const client: SqlClient = {
-  async query<T>(text: string, params: readonly unknown[] = []) { return (await pg().unsafe(text, [...params] as never[])) as unknown as T[]; }
+  async query<T>(text: string, params: readonly unknown[] = []) {
+    // The kit sends a jsonb argument as JSON text with a ::jsonb cast. This driver encodes jsonb parameters itself, so
+    // the text is parsed back here; otherwise the database would receive a JSON string instead of the object.
+    const args = params.map((v, i) => (typeof v === 'string' && text.includes(`$${i + 1}::jsonb`) ? (JSON.parse(v) as unknown) : v));
+    return (await pg().unsafe(text, args as never[])) as unknown as T[];
+  }
 };
 export const repo: Repo = createRepo(client, { schema: 'app' });
 

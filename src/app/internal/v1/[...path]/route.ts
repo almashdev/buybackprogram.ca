@@ -56,8 +56,11 @@ const routes: Record<string, Route> = {
     if (typeof b.staff_id === 'string' && /^[0-9a-f-]{36}$/.test(b.staff_id)) await rpc('staff_suspend', { p_staff: b.staff_id, p_active: false });
     return { data: { ok: true } };
   } },
-  'POST /actions': { actor: true, async handle(c) {
+  // the idempotency key is checked first (400), then the actor (401): an action always runs as a named person
+  'POST /actions': { async handle(c) {
     const b = (c.body ?? {}) as { action?: unknown; target?: unknown; params?: unknown };
+    if (!c.idempotencyKey) throw new ApiFailure(400, 'idempotency_key_required', 'Idempotency-Key header is required.');
+    if (!c.actor) throw new ApiFailure(401, 'actor_required', 'This call needs an actor.');
     const answer = await once(idem, c.idempotencyKey, async () => {
       if (typeof b.action !== 'string' || !(REQUIRED_ACTIONS as readonly string[]).includes(b.action)) throw new ApiFailure(400, 'unknown_action', 'That action is not available.');
       try { return await rpc('internal_action', { p_staff: c.actor!.staff_id, p_action: b.action, p_target: (b.target ?? {}) as Record<string, unknown>, p_params: (b.params ?? {}) as Record<string, unknown> }); }

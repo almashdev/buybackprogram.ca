@@ -13,7 +13,7 @@ test('copy names only the payout methods in settings, and no unverified promise'
   const all = [...howItWorks(facts), ...whyUs(facts)].map((x) => `${x.title} ${x.text}`).concat(faqs(facts).map((f) => `${f.question} ${f.answer}`), businessBenefits(facts)).join(' ');
   assert.doesNotMatch(all, /crypto|cheque|\bcash\b|same day|same-day|10,000|500\+/i);
   assert.match(all, /Interac e-Transfer/);
-  assert.doesNotMatch(all, /[—–]/);
+  assert.doesNotMatch(all, /[\u2014\u2013]/);
 });
 test('the FAQ keeps the eight questions of the existing site', () => assert.equal(faqs(facts).length, 8));
 
