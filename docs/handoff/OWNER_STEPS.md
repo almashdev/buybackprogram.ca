@@ -1,0 +1,22 @@
+# Owner steps for BuyBack (only the clicks a person must make)
+
+Nothing here has been done for you yet: no account was opened, no DNS was touched and no browser was used in this build. Each line is one action.
+
+| # | Step | The exact action | Needed for |
+|---|---|---|---|
+| 1 | GitHub | Connect the `almashdev/buybackprogram.ca` repository so the local repository can be pushed there | CI and deploy |
+| 2 | Domain | If `buybackprogram.ca` is not on Cloudflare yet: at the registrar, change the two nameservers to the ones Cloudflare shows (browser, 2 minutes) | Go-live |
+| 3 | Amazon SES | Only if not already done for another Almash brand: paste the AWS admin key once and submit the SES production access form | Sending email |
+| 4 | Resend | Paste the API key of the BuyBack Resend account (or create a free one) | Marketing email, fallback |
+| 5 | Hub | Open the hub, approve your own BuyBack Admin membership, and set the break-glass password and its authenticator code | Staff sign-in |
+| 6 | Phone number | Admin > Settings > Site facts: confirm "Public phone number" is the shared line (it is seeded with the number the old site showed) | Call and WhatsApp buttons |
+| 7 | Payout promises | Admin > Settings > Site facts: confirm "Payout methods" and "Payout time". The old site promised cash, crypto, cheque and same day; the new copy says Interac e-Transfer within one business day until you change it | Honest copy |
+| 8 | Prices | Staff > Price table: check the seeded prices (they are the old estimator's numbers), then click "These prices are current" for each device type. Repeat weekly; unconfirmed prices show as "ask us" after 14 days | Quotes and search pages |
+| 9 | Shipping days | Admin > Search: confirm the Ontario shipping days with the carrier and tick the box. Until then place pages stay out of search | Place pages in search |
+| 10 | Stats | Admin > Settings: enter the real "devices bought" and "sellers paid" counts if you want them on the home page (hidden while 0) | Home stats |
+| 11 | Search Console | After go-live: Admin > Search, connect Google Search Console with the Google account that owns the property | Search data |
+| 12 | Legal | Admin > Settings > Legal texts: click Approve on the privacy policy and the terms once the lawyer has reviewed them (shown as version 1 drafts until then) | Legal sign-off |
+| 13 | Bank | In the business bank account, set the e-Transfer sending limit for a day of payouts and add Finance staff as users | Release 2 payouts |
+| 14 | App stores | D-U-N-S, Apple Developer Program and Google Play Console for Almash Corp (skip any already done) | Release 2A apps |
+
+Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14.

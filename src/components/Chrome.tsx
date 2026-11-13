@@ -1,0 +1,85 @@
+import Link from 'next/link';
+import { headers } from 'next/headers';
+import { breadcrumbs, graph, jsonLdScript, organization, website, type Trail } from '@almash/kit/seo';
+import { SITE } from '@/lib/site-seo';
+import { phoneDisplay, siteFacts } from '@/server/site';
+
+const NAV = [['How it works', '/#how-it-works'], ['Get a quote', '/#estimator'], ['Devices we buy', '/devices'], ['Business sales', '/#business-sales'], ['FAQ', '/#faq'], ['Contact', '/#contact']] as const;
+
+export function Wordmark({ small }: { small?: boolean }) {
+  return (
+    <span className="flex items-center gap-2">
+      <span className={`${small ? 'w-8 h-8 text-lg' : 'w-9 h-9 text-xl'} bg-amber rounded-lg flex items-center justify-center font-[var(--font-clash)] text-navy font-bold`} aria-hidden="true">B</span>
+      <span className={`font-[var(--font-clash)] ${small ? 'text-base' : 'text-lg'} tracking-tight`}><span className="text-white">BuyBack</span><span className="text-amber">Program</span></span>
+    </span>
+  );
+}
+
+export function Navigation() {
+  return (
+    <nav aria-label="Main" className="fixed top-0 left-0 right-0 z-40 bg-navy/[0.97] backdrop-blur-[12px] border-b border-amber/15">
+      <div className="max-w-[1200px] mx-auto px-4 h-[68px] flex items-center justify-between">
+        <Link href="/" aria-label="BuyBack Program home"><Wordmark /></Link>
+        <div className="hidden lg:flex items-center gap-7">
+          {NAV.map(([l, h]) => <Link key={h} href={h} className="text-white/70 hover:text-amber transition-colors text-[0.875rem]">{l}</Link>)}
+          <Link href="/#get-offer" className="bg-amber text-navy font-semibold px-5 py-2 rounded-md hover:bg-amber-light transition-colors text-sm">Get an offer</Link>
+        </div>
+        <details className="lg:hidden relative">
+          <summary className="list-none text-white p-2 cursor-pointer font-semibold" aria-label="Menu">Menu</summary>
+          <div className="absolute right-0 top-full mt-3 w-64 bg-navy border border-amber/15 rounded-lg p-4 flex flex-col gap-3">
+            {NAV.map(([l, h]) => <Link key={h} href={h} className="text-white/80 hover:text-amber py-1 text-sm">{l}</Link>)}
+            <Link href="/#get-offer" className="bg-amber text-navy font-semibold px-5 py-2.5 rounded-md text-sm text-center">Get an offer</Link>
+          </div>
+        </details>
+      </div>
+    </nav>
+  );
+}
+
+export async function Footer() {
+  const s = await siteFacts();
+  const links = [['Devices we buy', '/devices'], ['Sell for a business', '/business'], ['How it works', '/#how-it-works'], ['FAQ', '/#faq'], ['Blog', '/blog'], ['Careers', '/careers'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms']] as const;
+  return (
+    <footer className="bg-navy py-10 px-6">
+      <div className="max-w-[1100px] mx-auto flex flex-col gap-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <Link href="/" aria-label="BuyBack Program home"><Wordmark small /></Link>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">{links.map(([l, h]) => <li key={h}><Link href={h} className="text-white/60 hover:text-amber transition-colors text-sm">{l}</Link></li>)}</ul>
+        </div>
+        <p className="text-white/50 text-sm">{`© ${new Date().getFullYear()} BuyBack Program. Device buyback for ${s.site_area}, and by mail across Canada.`}{s.site_phone ? <> <a className="underline" href={`tel:${s.site_phone}`}>{phoneDisplay(s.site_phone)}</a></> : null}</p>
+      </div>
+    </footer>
+  );
+}
+
+/** Organization and WebSite on every page, the page's own nodes, and breadcrumbs on inner pages. */
+export async function JsonLd({ nodes = [], trail, path }: { nodes?: Array<Record<string, unknown> | null>; trail?: Trail; path?: string }) {
+  const s = await siteFacts();
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const g = graph([organization(SITE, { email: s.site_email || undefined, phone: s.site_phone || undefined, description: 'BuyBack Program buys used phones, tablets and laptops in Canada.' }), website(SITE), ...nodes, trail && path ? breadcrumbs(SITE, trail, path) : null]);
+  return <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: jsonLdScript(g) }} />;
+}
+
+export function Crumbs({ trail }: { trail: Trail }) {
+  return (
+    <nav aria-label="Breadcrumb" className="text-sm text-white/60 mb-4"><ol className="flex flex-wrap gap-2">
+      {trail.map(([name, href], i) => <li key={name} className="flex gap-2">{href ? <Link className="hover:text-amber underline" href={href}>{name}</Link> : <span aria-current="page" className="text-white/90">{name}</span>}{i < trail.length - 1 ? <span aria-hidden="true">/</span> : null}</li>)}
+    </ol></nav>
+  );
+}
+
+/** The shell of an inner public page: nav, a navy header with breadcrumbs and the one h1, the body, the footer. */
+export function Page({ title, lead, trail, children }: { title: string; lead?: string; trail: Trail; children: React.ReactNode }) {
+  return (
+    <>
+      <Navigation />
+      <main>
+        <header className="bg-navy pt-[108px] pb-12 px-6 relative overflow-hidden"><div className="absolute inset-0 grid-texture" aria-hidden="true" />
+          <div className="relative max-w-[1100px] mx-auto"><Crumbs trail={trail} /><h1 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold">{title}</h1>{lead ? <p className="text-white/70 text-lg mt-3 max-w-2xl">{lead}</p> : null}</div>
+        </header>
+        <div className="max-w-[1100px] mx-auto px-6 py-12">{children}</div>
+      </main>
+      <Footer />
+    </>
+  );
+}

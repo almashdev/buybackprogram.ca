@@ -1,0 +1,20 @@
+import { leadCols, type Lead } from '@/features/portal/leads';
+import { Card, Head, Table, Tiles } from '@/features/portal/ui';
+import { ask, requireAdmin } from '@/server/staff';
+
+interface Today { leads: { pool: number; open: number; unanswered: number }; leads_today: number; leads_7d: number; quotes_today: number; quotes_7d: number; todos_open: number; visitors_live: number; checks_failing: number; by_source: Array<{ source: string; leads: number; won: number }>; newest: Lead[] }
+export default async function AdminOverview() {
+  await requireAdmin();
+  const [t, staff] = await Promise.all([ask<Today>('staff_read', 'today'), ask<Array<{ id: string; name: string; role: string; active: boolean; last_sign_in_at: string | null }>>('admin_read', 'staff_list')]);
+  return (
+    <>
+      <Head title="Overview" purpose="The business at a glance: quotes, leads, where they come from, and whether the site is healthy." />
+      <Tiles items={[{ k: 'Quotes, 7 days', v: t.quotes_7d, href: '/staff/quotes' }, { k: 'Leads, 7 days', v: t.leads_7d, href: '/staff/leads' }, { k: 'Quote to lead', v: t.quotes_7d ? `${Math.round((t.leads_7d / t.quotes_7d) * 100)}%` : 'n/a' }, { k: 'Open pool', v: t.leads.pool, warn: t.leads.pool > 0, href: '/staff/leads?scope=pool' },
+        { k: 'Reply overdue', v: t.leads.unanswered, warn: t.leads.unanswered > 0 }, { k: 'Site checks failing', v: t.checks_failing, warn: t.checks_failing > 0, href: '/admin/health' }]} />
+      <Card title="Leads by source, 30 days"><Table caption="Leads by source" rows={t.by_source} empty="No leads yet." cols={[{ head: 'Source', cell: (s) => s.source }, { head: 'Leads', num: true, cell: (s) => s.leads }, { head: 'Won', num: true, cell: (s) => s.won }]} /></Card>
+      <Card title="Newest leads"><Table caption="Newest leads" rows={t.newest} cols={leadCols} empty="No new leads." /></Card>
+      <Card title="Staff"><p className="pm" style={{ marginBottom: '.5rem' }}>People are added, given roles and suspended in the Almash hub. A suspended person loses access here on their next click.</p>
+        <Table caption="Staff" rows={staff} empty="Nobody has signed in yet." cols={[{ head: 'Name', cell: (s) => s.name }, { head: 'Role', cell: (s) => s.role }, { head: 'Active', cell: (s) => s.active ? 'Yes' : 'Suspended' }, { head: 'Last sign-in', cell: (s) => s.last_sign_in_at?.slice(0, 10) ?? '' }]} /></Card>
+    </>
+  );
+}

@@ -1,0 +1,61 @@
+# BuyBack Program knowledge base
+
+Seed for every new session. Read this, then `CLAUDE.md`, then the release notes of the last release.
+
+## What the business is
+
+BuyBack Program (buybackprogram.ca) buys used phones, tablets and laptops in Canada. A seller gets an instant quote from a price table, sends a sell request, mails the device in or drops it off, has it inspected and is paid. Businesses sell many devices at once through the bulk desk.
+
+## Stack and hosting
+
+- Next.js 16 (App Router), TypeScript, Node 22, `output: 'standalone'`, one container on the Almash server behind Caddy. Cloudflare is DNS and proxy only. No Vercel, no Cloudflare Workers (owner rule, 2026-11-13). See `docs/hosting/README.md`.
+- Postgres: own database `buyback`, roles `bb_*`. The web role is a member of `service_role` and reaches the database only through `app.*` functions. It has no table access. Staff calls go through `app.door`.
+- `@almash/kit` is vendored in `packages/kit` (see `packages/kit/VENDORED_FROM`) and used as `@almash/kit/<module>`.
+- Email: Amazon SES for transactional and staff mail, Resend for marketing. Every email is built from `emails/` in the BuyBack theme.
+- Scheduled work: the server's scheduler calls `POST /api/tick` every minute with `TICK_SECRET`.
+
+## Roles
+
+Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with two-step sign-in). Sellers have no account until release 2; they use the private link `/my-request/<token>`.
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Public pages | `src/app/page.tsx`, `src/app/{devices,business,worth,sell,blog,careers,privacy,terms}` |
+| Programmatic pages | `src/features/seo/` (one database read: `app.seo_page`), gate in `db/migrations/0011_seo_pages.sql` |
+| Estimator and forms | `src/features/home/Estimator.tsx`, `src/features/forms/LeadForm.tsx`, `/api/quote`, `/api/lead` |
+| First-party analytics | `src/features/track/Beacon.tsx`, `/api/t` |
+| Staff portal | `src/app/staff`, `src/app/admin`, `src/features/portal/` |
+| Hub contract | `src/app/internal/v1/[...path]/route.ts`, `src/app/sso/*` |
+| Server modules | `src/server/` (db, staff, site, mail, tick, forms, hub) |
+| Database | `db/migrations/0001` to `0013`, tests in `db/tests/` |
+| Emails | `emails/src/emails/*.mjs`, built into `src/emails/templates.generated.json` |
+| Checks | `scripts/check-all.sh` (the CI order, locally), `scripts/smoke.mjs`, `.github/workflows/ci.yml` |
+
+## Settings
+
+Admin > Settings holds every promise and rule: site facts (phone, email, service area, reply time, payout time and methods), pricing rules (carrier-lock multiplier, quote days, price review window, bulk threshold), lead timers, email caps, search switches, bulk terms, the careers feed. Code holds no price and no promise.
+
+## What the existing site did, and what became of it
+
+The site before this build is described in `docs/handoff/EXISTING.md` (every route, form, data source and problem). Confirmed unchanged at import (commit `bb1d8a7`).
+
+| Existing | Release 1 status |
+|---|---|
+| `/`, `/blog`, `/blog/[slug]` and the anchors `#estimator`, `#how-it-works`, `#get-offer`, `#business-sales`, `#faq`, `#contact` | Kept. Same addresses. |
+| Estimator with hard-coded prices | Kept look and steps. Reads the price table; the range became one frozen quote. |
+| Lead, business and contact forms posting to the Almash site | Replaced with local capture, a lead, emails, a bot check and consent. |
+| Vercel Analytics | Removed. First-party beacon. |
+| Blog HTML injected as received | Cleaned with an allow-list before it is shown. |
+| "10,000+ phones bought", "500+ happy sellers", four testimonials | Removed. Stats return from real counts (settings); reviews return when real ones exist. |
+| Cash, crypto, cheque and same-day promises | Copy names only the methods in settings (Interac e-Transfer by default). |
+| Unused shadcn components, placeholder images, `ignoreBuildErrors` | Removed. |
+
+Tables, buckets, scheduled jobs and Vercel features the old app used: none (no database, no storage, no cron, only Vercel Analytics and Vercel hosting). Cutover is therefore a DNS change with nothing to migrate.
+
+## Release log
+
+| Release | State | Notes |
+|---|---|---|
+| R1 | Built and checked locally | `docs/releases/r1.md` |

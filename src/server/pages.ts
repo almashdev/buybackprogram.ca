@@ -1,0 +1,15 @@
+import 'server-only';
+import { publicRead, rpc } from './db';
+
+// The fixed public pages (always indexable) and the gated programmatic pages from the database. One list feeds the
+// sitemap, llms.txt and the page-list tests.
+export const FIXED_PAGES: Array<{ path: string; name: string; note: string }> = [
+  { path: '/', name: 'Home and instant quote', note: 'The estimator: pick a model, storage and condition and see the current quote.' },
+  { path: '/devices', name: 'Devices we buy', note: 'Every model we buy, with a link to its current offer, and how we grade condition.' },
+  { path: '/business', name: 'Business and bulk sales', note: 'One quote, collection and payment for a company selling many devices.' },
+  { path: '/blog', name: 'Blog', note: 'Guides on selling used devices.' },
+  { path: '/careers', name: 'Careers', note: 'Open roles.' },
+  { path: '/privacy', name: 'Privacy policy', note: 'What we collect and why.' },
+  { path: '/terms', name: 'Terms of use', note: 'How quotes and offers work.' }
+];
+export const gatedPages = (): Promise<Array<{ path: string; lastmod: string | null }>> => publicRead('seo_sitemap', () => rpc<Array<{ path: string; lastmod: string | null }>>('seo_sitemap')).catch(() => []);
