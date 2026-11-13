@@ -1,0 +1,34 @@
+import 'server-only';
+import { tick, type Job } from '@almash/kit/platform';
+import { env } from '@/lib/env';
+import { rpc } from './db';
+import { runMail } from './mail';
+
+// IndexNow: changed, gated pages only. Nothing is sent until an Admin sets the key (Settings > Search).
+async function indexNow(): Promise<void> {
+  const q = await rpc<{ key: string; paths: string[] }>('indexnow_take', { p_limit: 100 });
+  if (!q.key || !q.paths.length) return;
+  const host = new URL(env.appUrl).host;
+  const r = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, signal: AbortSignal.timeout(8000),
+    body: JSON.stringify({ host, key: q.key, keyLocation: `${env.appUrl}/indexnow-key.txt`, urlList: q.paths.map((p) => env.appUrl + p) }) });
+  if (r.status === 429 || r.status >= 500) throw new Error(`indexnow ${r.status}`);
+  await rpc('indexnow_done', { p: { paths: q.paths, status: r.status } });
+}
+
+const TORONTO_OFFSET = () => Math.round((new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' })).getTime() - new Date(new Date().toLocaleString('en-US', { timeZone: 'UTC' })).getTime()) / 60000);
+
+export const JOBS: Job[] = [
+  { name: 'outbox', run: () => runMail() },
+  { name: 'leads', run: () => rpc('leads_tick') },
+  { name: 'site_checks', every: 5, run: () => rpc('site_checks_run') },
+  { name: 'indexnow', every: 10, run: indexNow },
+  { name: 'price_review', dailyAt: '08:00', run: () => rpc('price_review_todo') },
+  { name: 'purge', dailyAt: '03:30', run: () => rpc('purge_small') }
+];
+
+/** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert. */
+export async function runTick(now = new Date()) {
+  const results = await tick(JOBS, now, TORONTO_OFFSET());
+  if (results.length) await rpc('job_report', { p: results.map((r) => ({ name: r.name, ok: r.ok, error: r.error ?? null, ms: r.ms })) }).catch(() => undefined);
+  return results;
+}
