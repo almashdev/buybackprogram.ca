@@ -1,0 +1,43 @@
+[
+  {
+    "id": "r2",
+    "title": "Release 2: offer to payout",
+    "date": "2026-11-13",
+    "summary": "Built 2026-11-13. Checked locally (no GitHub connection and no server yet, so no CI run and no deploy). Schema marker 0020.",
+    "points": [
+      "Every new email (37 types) is in the BuyBack theme; the preview test fails on another brand's name or colours.",
+      "Payouts go out by Interac e-Transfer, recorded in the payout ledger. No card payments come in, so no Stripe account is needed.",
+      "Texts to a seller go through the hub's gateway signed with the staff member's name (the shared phone line). This repo holds no phone provider key.",
+      "No reviews or testimonials were written. Home stats come from real sales only.",
+      "Hosting stays the Almash server (Node standalone behind Caddy, Cloudflare DNS and proxy only).",
+      "One offer per request. Sales turns a sell request into one offer (the frozen quote while valid, else the table price), sends it, and it holds for the quote days. Reminder before it ends; an offer..."
+    ]
+  },
+  {
+    "id": "r2-1",
+    "title": "Release 2.1: follow-ups from the reference platform's release 44",
+    "date": "2026-11-13",
+    "summary": "Built 2026-11-13. Checked locally (no GitHub connection and no server yet). Schema marker 0021. Change record: docs/changes/2026-11-13-r2-1-r44-port.md.",
+    "points": [
+      "Call on a claimed lead opens the call in the Almash hub: it goes out from the shared number and you greet with your own name. Your own number is never used.",
+      "Sales: you see the leads you hold and the open pool; a lead someone else holds is theirs.",
+      "On a phone, the portal menu is a Menu button that opens over the page and always closes (Esc too).",
+      "Admin still sees every lead. The hub's lead list shows a Sales person only their own leads and the pool.",
+      "Kit 0.1.4: calls are placed by the hub only; this site holds no phone keys."
+    ]
+  },
+  {
+    "id": "r1",
+    "title": "Release 1: the existing site on the Almash platform, estimator to quote to lead",
+    "date": "2026-11-13",
+    "summary": "Built 2026-11-13. Checked locally with scripts/check-all.sh (no GitHub connection and no server yet, so no CI run and no deploy). Schema marker 0013.",
+    "points": [
+      "Hosting (2026-11-13, final): no Vercel and no Cloudflare Workers. The site is a Next.js standalone server for the BuyBack container on the Almash server behind Caddy; Cloudflare is DNS and proxy...",
+      "Every email is in the BuyBack theme (navy and amber, \"BuyBackProgram\" wordmark, senders on buybackprogram.ca). A test fails if another brand's name or colours appear.",
+      "Shared phone line: no greeting or text names the business, callers are matched through /internal/v1/customers/lookup, a missed call from an unknown number makes a call-back to-do. No per-person...",
+      "Careers: /careers shows only BuyBack's roles from the central feed and every Apply button opens the central application. No pay figures and no applicant data here.",
+      "No reviews or testimonials were written. The four unsourced testimonials and the \"10,000+\" and \"500+\" stats of the old site are removed.",
+      "Same site, new base. Same addresses and anchors, same look and copy, now reading settings. Old v0 leftovers, unused components and ignoreBuildErrors are gone."
+    ]
+  }
+]

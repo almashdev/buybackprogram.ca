@@ -1,0 +1,19 @@
+{
+  "portal": "seller",
+  "title": "Seller guide",
+  "blurb": "Get a price, send your device and get paid.",
+  "audience": [
+    "public"
+  ],
+  "sort": 12,
+  "sections": [
+    {
+      "slug": "getting-started",
+      "kind": "start",
+      "title": "Getting started",
+      "blurb": "",
+      "body_md": "This guide is being written. Its chapters will show here.",
+      "html": "<p class=\"gd-p\">This guide is being written. Its chapters will show here.</p>"
+    }
+  ]
+}
