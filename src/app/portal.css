@@ -34,3 +34,13 @@
 .pb--primary { background: var(--p-amber); border-color: var(--p-amber); } .pb--danger { border-color: var(--p-bad); color: var(--p-bad); } .pb:disabled { opacity: .6; }
 .pgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
 @media (max-width: 860px) { .portal { grid-template-columns: 1fr; } .pnav { flex-direction: row; flex-wrap: wrap; align-items: center; } .pnav__sec, .pnav__who { display: none; } .pnav__brand { padding: 0 .5rem 0 0; } .pgrid { grid-template-columns: 1fr; } .pkv > div { grid-template-columns: 1fr; gap: 0; } }
+
+/* r44 port: on a phone the portal menu is a Menu button; open, it covers the page with the button kept at the top, so a
+   long menu scrolls and still closes (Esc closes it too). */
+.pmenu__toggle { display: none; }
+@media (max-width: 860px) {
+  .pmenu__toggle { display: inline-flex; margin-left: auto; position: sticky; top: 0; z-index: 1; padding: .55rem .9rem; min-height: 44px; border-radius: 6px; border: 1px solid rgba(255,255,255,.4); background: var(--p-navy); color: #fff; font-weight: 700; }
+  .pmenu > :not(.pmenu__toggle):not(.pnav__brand) { display: none; }
+  .pmenu.is-open { position: fixed; inset: 0; z-index: 48; overflow-y: auto; overscroll-behavior: contain; flex-direction: column; flex-wrap: nowrap; align-items: stretch; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+  .pmenu.is-open > a { display: flex; } .pmenu.is-open > p, .pmenu.is-open > div { display: block; }
+}
