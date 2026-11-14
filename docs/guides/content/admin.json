@@ -1,0 +1,19 @@
+{
+  "portal": "admin",
+  "title": "BuyBack Program admin guide",
+  "blurb": "Settings, search and site health.",
+  "audience": [
+    "admin"
+  ],
+  "sort": 2,
+  "sections": [
+    {
+      "slug": "getting-started",
+      "kind": "start",
+      "title": "Getting started",
+      "blurb": "",
+      "body_md": "This guide is being written. Its chapters will show here.",
+      "html": "<p class=\"gd-p\">This guide is being written. Its chapters will show here.</p>"
+    }
+  ]
+}
