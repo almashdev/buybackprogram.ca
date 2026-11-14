@@ -44,3 +44,18 @@
   .pmenu.is-open { position: fixed; inset: 0; z-index: 48; overflow-y: auto; overscroll-behavior: contain; flex-direction: column; flex-wrap: nowrap; align-items: stretch; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
   .pmenu.is-open > a { display: flex; } .pmenu.is-open > p, .pmenu.is-open > div { display: block; }
 }
+
+/* release 46 port: the phone net. At 375 and 320 px every panel (the open menu, the learn screens, a form row) stays
+   inside the screen and its safe area, a long word or link wraps instead of running past the side, and a button's label
+   wraps inside its button. The top row (brand and Menu) wraps instead of pushing Menu off the side. */
+html, body { overflow-x: clip; }
+.pb { white-space: normal; overflow-wrap: anywhere; max-width: 100%; text-align: center; }
+.pf__end, .pf--inline { flex-wrap: wrap; min-width: 0; }
+.pmain, .pcard, .pkv dd, .pf, .pm { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .pnav { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
+  .pnav__brand { min-width: 0; overflow-wrap: anywhere; }
+  .pmenu.is-open { padding-top: max(1.25rem, env(safe-area-inset-top, 0px)); padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
+  .pmenu.is-open a { overflow-wrap: anywhere; }
+  dialog, [role="dialog"] { max-width: calc(100vw - 1rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); overflow-wrap: anywhere; }
+}

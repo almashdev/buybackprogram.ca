@@ -26,7 +26,7 @@ export function Navigation() {
         </div>
         <details className="lg:hidden relative">
           <summary className="list-none text-white p-2 cursor-pointer font-semibold" aria-label="Menu">Menu</summary>
-          <div className="absolute right-0 top-full mt-3 w-64 bg-navy border border-amber/15 rounded-lg p-4 flex flex-col gap-3">
+          <div className="absolute right-0 top-full mt-3 w-64 max-w-[calc(100vw-2rem)] bg-navy border border-amber/15 rounded-lg p-4 flex flex-col gap-3">
             {NAV.map(([l, h]) => <Link key={h} href={h} className="text-white/80 hover:text-amber py-1 text-sm">{l}</Link>)}
             <Link href="/#get-offer" className="bg-amber text-navy font-semibold px-5 py-2.5 rounded-md text-sm text-center">Get an offer</Link>
           </div>

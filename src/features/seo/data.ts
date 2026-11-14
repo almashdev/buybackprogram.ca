@@ -8,7 +8,7 @@ export interface SeoPage {
   model: { slug: string; name: string; brand: string | null; type: string; type_name: string; synonyms: string[] } | null;
   prices: PriceRow[]; updated_on: string | null; one_price_cents: number | null; top_price_cents: number | null; low_price_cents: number | null;
   history: { changes: number; min_cents: number | null; max_cents: number | null } | null;
-  place: { slug: string; name: string; province: string; area: string; tier: 'single' | 'lower' | 'upper'; population: number | null; days_min: number; days_max: number; carrier_confirmed: boolean } | null;
+  place: { slug: string; name: string; province: string; area: string; tier: 'single' | 'lower' | 'upper'; population: number | null; days_min: number; days_max: number; carrier_confirmed: boolean; sellers_paid?: number } | null;
   related: Array<{ slug: string; name: string }>; places: Array<{ slug: string; name: string }>;
 }
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;

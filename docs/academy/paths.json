@@ -1,17 +1,59 @@
 {
   "paths": [
     {
-      "code": "all_staff",
-      "title": "Everyone",
-      "blurb": "",
+      "code": "admin",
+      "title": "Admin",
+      "blurb": "Run the portal: settings, approvals, search and training.",
       "roles": [
-        "admin",
-        "sales",
-        "intake",
+        "admin"
+      ],
+      "sections": [
+        "portal-basics",
+        "privacy-and-the-line",
+        "admin-settings",
+        "admin-oversight"
+      ]
+    },
+    {
+      "code": "sales",
+      "title": "Sales",
+      "blurb": "From a new lead to a signed offer.",
+      "roles": [
+        "sales"
+      ],
+      "sections": [
+        "portal-basics",
+        "privacy-and-the-line",
+        "sales-leads",
+        "sales-offers-prices"
+      ]
+    },
+    {
+      "code": "intake",
+      "title": "Intake",
+      "blurb": "Receive, inspect and send back devices.",
+      "roles": [
+        "intake"
+      ],
+      "sections": [
+        "portal-basics",
+        "privacy-and-the-line",
+        "intake-receive",
+        "intake-inspect"
+      ]
+    },
+    {
+      "code": "finance",
+      "title": "Finance",
+      "blurb": "Check IDs and pay sellers on time.",
+      "roles": [
         "finance"
       ],
       "sections": [
-        "getting-started"
+        "portal-basics",
+        "privacy-and-the-line",
+        "finance-id",
+        "finance-payouts"
       ]
     }
   ]

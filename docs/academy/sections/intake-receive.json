@@ -1,0 +1,81 @@
+{
+  "slug": "intake-receive",
+  "title": "Receiving devices",
+  "blurb": "Every device is received by its code.",
+  "lessons": [
+    {
+      "title": "Receive by code",
+      "scenes": [
+        {
+          "caption": "Open Intake. Type or scan the sale code from the packing slip and press Receive."
+        },
+        {
+          "caption": "The seller gets an email that the device arrived."
+        }
+      ]
+    },
+    {
+      "title": "Returns",
+      "scenes": [
+        {
+          "caption": "A device the seller wants back is listed under To send back."
+        },
+        {
+          "caption": "Ship it, then press Record the return and email the seller."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "How do you receive a device?",
+      "options": [
+        "By the seller name in an email",
+        "By its sale code on the Intake page",
+        "By opening any sale"
+      ],
+      "answer": 1,
+      "explain": "The code on the packing slip links the box to its sale."
+    },
+    {
+      "prompt": "What happens for the seller when you receive their device?",
+      "options": [
+        "They get an email that it arrived",
+        "They are paid at once",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "Receiving moves the sale on and tells the seller."
+    },
+    {
+      "prompt": "A box arrives with no packing slip. What do you do first?",
+      "options": [
+        "Send it back",
+        "Throw away the box",
+        "Find the sale by the seller name on Sales"
+      ],
+      "answer": 2,
+      "explain": "Match it, then receive it from the sale page."
+    },
+    {
+      "prompt": "The seller declined the final offer. Where does the device go?",
+      "options": [
+        "Back on the bench",
+        "To send back",
+        "To payouts"
+      ],
+      "answer": 1,
+      "explain": "Declined devices are returned at no cost to the seller."
+    },
+    {
+      "prompt": "After you ship a return, what do you press?",
+      "options": [
+        "Finish the inspection",
+        "Record the return and email the seller",
+        "Receive"
+      ],
+      "answer": 1,
+      "explain": "It records the return and tells the seller."
+    }
+  ]
+}

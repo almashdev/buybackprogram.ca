@@ -1,0 +1,84 @@
+{
+  "slug": "intake-inspect",
+  "title": "Inspecting and grading",
+  "blurb": "Grade, IMEI check, photos, finish.",
+  "lessons": [
+    {
+      "title": "Grade it",
+      "scenes": [
+        {
+          "caption": "Grade the device, type the IMEI, set the lock state and confirm the wipe, then press Save the grade.",
+          "points": [
+            "Screen",
+            "Body",
+            "Battery",
+            "Functions"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Check and finish",
+      "scenes": [
+        {
+          "caption": "Record the IMEI check result with Record the IMEI check, and add photos of the device."
+        },
+        {
+          "caption": "Press Finish the inspection. A matching grade makes the payout due; a different grade sends the seller a final offer."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What must be set before you save a grade?",
+      "options": [
+        "The grade, IMEI, lock state and wipe",
+        "Only the grade",
+        "The payout amount"
+      ],
+      "answer": 0,
+      "explain": "Each of these is checked before a device is bought."
+    },
+    {
+      "prompt": "The grade you find is lower than the seller said. What happens when you finish?",
+      "options": [
+        "The sale is cancelled",
+        "The payout is sent anyway",
+        "The seller gets a final offer to accept or decline"
+      ],
+      "answer": 2,
+      "explain": "A revised offer goes out; the seller decides."
+    },
+    {
+      "prompt": "The grade matches the quote. What happens when you finish?",
+      "options": [
+        "The payout becomes due for Finance",
+        "The device is returned",
+        "Sales make a new offer"
+      ],
+      "answer": 0,
+      "explain": "A match moves the sale to payout."
+    },
+    {
+      "prompt": "Where do the inspection photos go?",
+      "options": [
+        "In your phone gallery",
+        "On the sale page, and the seller can open them by their link",
+        "In an email"
+      ],
+      "answer": 1,
+      "explain": "Photos are evidence kept with the sale."
+    },
+    {
+      "prompt": "A device is still locked to an account. What do you record?",
+      "options": [
+        "The lock state on the grade",
+        "Nothing, finish anyway",
+        "A different IMEI"
+      ],
+      "answer": 0,
+      "explain": "A locked device cannot be bought as it is."
+    }
+  ]
+}

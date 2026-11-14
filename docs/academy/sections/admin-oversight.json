@@ -1,0 +1,91 @@
+{
+  "slug": "admin-oversight",
+  "title": "Search, health and training",
+  "blurb": "Keep the site healthy and the team trained.",
+  "lessons": [
+    {
+      "title": "Search and health",
+      "scenes": [
+        {
+          "caption": "Search shows the sitemap count, shipping days by province and redirects."
+        },
+        {
+          "caption": "Site health lists failing checks, jobs, browser errors and bug reports. Press Check now after a fix."
+        }
+      ]
+    },
+    {
+      "title": "Academy setup",
+      "scenes": [
+        {
+          "caption": "Set the pass mark and the gate, edit lessons and questions, and see everyone progress.",
+          "points": [
+            "Gate off by default"
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "When is a sell page for a place indexed?",
+      "options": [
+        "Always",
+        "After sellers from that place are paid and its province days are confirmed",
+        "Never"
+      ],
+      "answer": 1,
+      "explain": "A place page needs facts of its own before it enters search."
+    },
+    {
+      "prompt": "A check is red on Site health. You fixed it. What next?",
+      "options": [
+        "Wait a week",
+        "Press Check now",
+        "Redeploy"
+      ],
+      "answer": 1,
+      "explain": "It runs the checks again at once."
+    },
+    {
+      "prompt": "What does turning the academy gate on do?",
+      "options": [
+        "Staff who have not passed can open only the academy and the guide",
+        "Admins are locked out",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "Admins are never gated."
+    },
+    {
+      "prompt": "You edit a question in Academy setup. What happens to later content updates?",
+      "options": [
+        "It is overwritten",
+        "Your edit is kept, the section shows Edited here",
+        "The question is deleted"
+      ],
+      "answer": 1,
+      "explain": "Edits made in the portal are kept."
+    },
+    {
+      "prompt": "How do you move an old address to a new page?",
+      "options": [
+        "Rename the page",
+        "Email the developer",
+        "Add a redirect on Search"
+      ],
+      "answer": 2,
+      "explain": "Redirects answer in one hop."
+    },
+    {
+      "prompt": "You showed a lead phone to a salesperson, then the lead went to someone else. What happens?",
+      "options": [
+        "Both keep seeing it",
+        "The lead is closed",
+        "The first person view is hidden by itself"
+      ],
+      "answer": 2,
+      "explain": "An unlock never carries to a new holder, and every show and hide is audited."
+    }
+  ]
+}

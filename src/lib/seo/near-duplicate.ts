@@ -2,10 +2,11 @@
 // 0.5 or more are near-duplicates; an indexable page must stay below that against every sibling. Used by the smoke
 // over the live sitemap and by the unit test. No imports, so the smoke script loads it as it is.
 const HASHES = 128, SHINGLE = 5;
-/** Visible words of an HTML page's main content (scripts, styles, navigation, header and footer left out). */
+/** Visible words of an HTML page's main content (scripts, styles, navigation, header, footer and asides such as the
+ *  quote tool left out: a tool that is the same on every page is not the page's content). */
 export function pageWords(html: string): string[] {
   const main = /<main[\s\S]*?<\/main>/i.exec(html)?.[0] ?? html;
-  return main.replace(/<(script|style|nav|header|footer)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ')
+  return main.replace(/<(script|style|nav|header|footer|aside)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ')
     .toLowerCase().split(/[^a-z0-9$.]+/).filter(Boolean);
 }
 function fnv(s: string, seed: number): number {

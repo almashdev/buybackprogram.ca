@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { CRAWLER as KIT_CRAWLER } from '../packages/kit/src/security/bot-shield.ts';
-import { CRAWLER, Pace, PageStore, RenderGate, SingleFlight, cacheable, isCrawler, keyOf, plan, storable, swapNonce } from './page-store.mjs';
+import { CRAWLER, PROGRAMMATIC, SESSION_COOKIE, Pace, PageStore, RenderGate, SingleFlight, cacheable, isCrawler, keyOf, plan, storable, swapNonce } from './page-store.mjs';
 
 test('only plain programmatic GETs without a session are kept', () => {
   assert.equal(cacheable('GET', '/worth/iphone-13', ''), true);
@@ -19,6 +19,9 @@ test('only plain programmatic GETs without a session are kept', () => {
 });
 test('the crawler test is the kit bot shield one', () => {
   assert.equal(CRAWLER.source, KIT_CRAWLER.source);
+  // the proxy marks public pages with the same two rules the entry uses
+  const proxy = fs.readFileSync(new URL('../src/proxy.ts', import.meta.url), 'utf8');
+  assert.ok(proxy.includes(`const PROGRAMMATIC = /${PROGRAMMATIC.source}/;`) && proxy.includes(`const SESSION_COOKIE = /${SESSION_COOKIE.source}/;`));
   assert.equal(isCrawler('Mozilla/5.0 (compatible; Googlebot/2.1)'), true);
   assert.equal(isCrawler('Mozilla/5.0 (iPhone) Safari/605'), false);
 });
@@ -29,6 +32,8 @@ test('only a public HTML 200 is stored', () => {
   assert.equal(storable(200, { 'content-type': 'text/html', 'set-cookie': ['a=1'] }), false);
   assert.equal(storable(200, { 'content-type': 'text/html', 'cache-control': 'private, no-store' }), false);
   assert.equal(storable(200, { 'content-type': 'application/json' }), false);
+  assert.equal(storable(200, { 'content-type': 'text/html', 'cache-control': 'private, no-cache, no-store', 'x-page-public': '1' }), true);
+  assert.equal(storable(200, { 'content-type': 'text/html', 'cache-control': 'private, no-store', 'x-page-public': '1', 'set-cookie': ['a=1'] }), false);
 });
 test('a kept page gets a fresh nonce in every script and in the policy', () => {
   const { html, csp } = swapNonce('<script nonce="AAAAAAAAAAAA">1</script><script nonce="AAAAAAAAAAAA" src="/x.js"></script>', "script-src 'self' 'nonce-AAAAAAAAAAAA'", 'BBBBBBBBBBBB');

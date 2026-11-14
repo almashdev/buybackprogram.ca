@@ -1,0 +1,89 @@
+{
+  "slug": "portal-basics",
+  "title": "The portal in five minutes",
+  "blurb": "Sign in, find your pages, keep your list short.",
+  "lessons": [
+    {
+      "title": "Signing in and Today",
+      "scenes": [
+        {
+          "caption": "You sign in through the Almash hub with your own account and two-step sign-in.",
+          "points": [
+            "Never share your sign-in",
+            "The hub decides your role"
+          ]
+        },
+        {
+          "caption": "Today shows the newest leads and your open to-dos. A number beside a menu item means work waits there."
+        }
+      ]
+    },
+    {
+      "title": "To-dos, alerts and bugs",
+      "scenes": [
+        {
+          "caption": "Press Done when a to-do is finished, or Tomorrow to move it."
+        },
+        {
+          "caption": "Report a bug on the Activity page, with what you pressed and what you saw.",
+          "points": [
+            "One bug per report",
+            "Say which page"
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Where do you sign in to the portal?",
+      "options": [
+        "With a shared team password",
+        "With your personal email only",
+        "Through the Almash hub"
+      ],
+      "answer": 2,
+      "explain": "Staff sign in through the hub with their own account and two-step sign-in."
+    },
+    {
+      "prompt": "What does a number beside a menu item mean?",
+      "options": [
+        "The page is new",
+        "The page is broken",
+        "Work is waiting on that page"
+      ],
+      "answer": 2,
+      "explain": "The number counts what waits for you there, such as pool leads or due payouts."
+    },
+    {
+      "prompt": "A to-do cannot be done today. What do you press?",
+      "options": [
+        "Done",
+        "Nothing, leave it",
+        "Tomorrow"
+      ],
+      "answer": 2,
+      "explain": "Tomorrow moves it to the next day so your list stays honest."
+    },
+    {
+      "prompt": "Where do you report a bug?",
+      "options": [
+        "In a text to a colleague",
+        "On the public contact form",
+        "On the Activity page, under Report a bug"
+      ],
+      "answer": 2,
+      "explain": "Bug reports go to the Admins with the page and your notes."
+    },
+    {
+      "prompt": "A page shows an error once. What is the first thing to try?",
+      "options": [
+        "Sign out of the hub",
+        "Reload the page once",
+        "Clear every setting"
+      ],
+      "answer": 1,
+      "explain": "A reload fixes a page left open across a new version. If it stays, report it."
+    }
+  ]
+}

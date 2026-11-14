@@ -75,7 +75,8 @@ const worth = await get('/worth/iphone-13'); const wh = await worth.text();
 ok('a worth page answers 200 with its canonical, Product, Breadcrumb and FAQ markup', worth.status === 200 && /rel="canonical" href="[^"]*\/worth\/iphone-13"/.test(wh) && wh.includes('"@type":"Product"') && wh.includes('BreadcrumbList') && wh.includes('FAQPage'));
 ok('the worth page shows the table price', wh.includes(`$${Math.round(table / 100)}`));
 const place = await get('/sell/iphone-13/toronto'); const ph = await place.text();
-const confirmed = (await sql`select c.confirmed and p.population is not null and p.lat is not null as local from app.carrier_days c join app.place p on p.province = c.province where p.slug = 'toronto'`)[0].local;
+// the place gate's own answer (carrier days confirmed, place facts, sellers paid from the place: migration 0024)
+const confirmed = (await sql`select (app.seo_page('sell', 'iphone-13', 'toronto') ->> 'index')::boolean as local`)[0].local;
 ok('a place page answers 200 and follows the gate', place.status === 200 && (confirmed ? /rel="canonical"/.test(ph) : /noindex/.test(ph) && !/rel="canonical"/.test(ph)));
 ok('a place page names its area from the kit place set', ph.includes('Toronto') && (await (await get('/sell/iphone-13/barrie')).text()).includes('Simcoe'));
 ok('an upper-tier place has no page', (await get('/business/simcoe')).status === 404);
@@ -141,7 +142,7 @@ ok('the hub can revoke a session', (await signed('/internal/v1/staff/revoke', 'P
 // 7. the portal, crawled as every role with a signed session
 const session = async (label, role) => {
   const id = (await sql`select md5(${'smoke:' + label})::uuid id`)[0].id;
-  await sql`select app.staff_sign_in(${sql.json({ id, email: `${label}@example.test`, name: `Smoke ${label}`, role, sid: `smoke-${label}` })})`;
+  await sql`select app.staff_sign_in(${sql.json({ id, email: `smoke-${label}@example.test`, name: `Smoke ${label}`, role, sid: `smoke-${label}` })})`;
   const now = Math.floor(Date.now() / 1000);
   return { id, cookie: `${cookieName('buyback')}=${await seal(newSession({ sid: `smoke-${label}-${run}`, sub: id, role, functions: [], aal: 'aal2', sfa: now, mv: 1 }), e.SESSION_SECRET)}` };
 };

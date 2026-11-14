@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { gateAllows } from '@almash/kit/learn';
 import { learn, LEARN } from '@/features/learn/server';
 import { ask, requireStaff } from '@/server/staff';
+import { settle } from '@/lib/settle';
 import { Live } from './Act';
 import { PortalMenu } from './PortalMenu';
 
@@ -18,7 +19,8 @@ export async function Shell({ children }: { children: React.ReactNode }) {
   // the academy gate (off unless an Admin turns it on): until their path is passed, only the academy and the guide open
   const path = (await headers()).get('x-pathname') ?? '/staff';
   if (!gateAllows(path, LEARN) && (await learn.gate(me.id).catch(() => null))?.blocked) redirect(LEARN.academy);
-  const [who, t] = await Promise.all([ask<{ name: string; role: string }>('staff_read', 'whoami'), ask<{ alerts_unread: number; todos_open: number; leads: { pool: number }; sales: { bench: number; returns: number }; payouts: { due: number }; ids_pending: number }>('staff_read', 'today')]);
+  const [who, t] = await Promise.all([ask<{ name: string; role: string }>('staff_read', 'whoami'), settle(ask<{ alerts_unread: number; todos_open: number; leads: { pool: number }; sales: { bench: number; returns: number }; payouts: { due: number }; ids_pending: number }>('staff_read', 'today'),
+    { alerts_unread: 0, todos_open: 0, leads: { pool: 0 }, sales: { bench: 0, returns: 0 }, payouts: { due: 0 }, ids_pending: 0 }, 'menu counts')]);
   const sales = me.role === 'admin' || me.role === 'sales';
   return (
     <div className="portal">
