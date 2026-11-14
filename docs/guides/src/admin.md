@@ -1,9 +1,112 @@
 ---
 title: BuyBack Program admin guide
-blurb: Settings, search and site health.
+blurb: Settings, payout approvals, search pages, site health and the academy.
 audience: admin
 sort: 2
 ---
 ## Getting started {#getting-started}
 > kind: start
-This guide is being written. Its chapters will show here.
+> blurb: What the Admin section adds to the staff portal.
+
+As an Admin you see every staff page plus the Admin section at the bottom of the menu. Everything in the staff guide applies to you too.
+
+1. Open **Overview** for leads by source over 30 days, the newest leads and the staff list.
+2. Open **Settings** to change wording, limits and switches without a deploy.
+3. Open **Site health** when an alert says a check is failing.
+4. Open **Academy setup** to see who has passed their training.
+
+| Admin page | What it is for |
+| --- | --- |
+| **Overview** | The day at a glance and who is on staff |
+| **Settings** | Every setting by group, and the legal texts |
+| **Search** | Search Console, shipping days by province, redirects |
+| **Site health** | Checks, data health, scheduled jobs, browser errors and bug reports |
+| **Academy setup** | Pass mark, the gate, lessons, questions and progress |
+| **Investor deck** | The deck and the investor updates |
+
+## Change a setting {#settings}
+> blurb: Limits, promises and switches.
+
+1. Open **Settings**. Settings are listed by group (email, payout, search, bulk and more).
+2. Change the value and press **Save** on that row. The change is in the audit log with the old and the new value.
+3. A setting keeps its kind: a number stays a number, a switch stays on or off.
+
+| Setting you will use most | What it changes |
+| --- | --- |
+| Largest payout Finance may send without an Admin approval | Payouts above it wait for your **Approve** |
+| Pay by Interac e-Transfer | The main payout method, on by default |
+| Pay in cash, crypto or by cheque | Methods the old site offered, off by default |
+| Payout-time promise shown in copy | The promise sellers read on every page |
+| Marketing quiet hours | When marketing email waits; sale emails always go |
+
+> Watch out: payout methods you switch on appear on the public pages and in emails at once.
+
+## Approve a payout {#approve}
+> blurb: Payouts above the Finance limit.
+
+1. Open **Payouts**. Payouts waiting for you are under To approve.
+2. Check the sale, the amount and who will be paid.
+3. Press **Approve**. Finance can then send it and press **Mark as sent**.
+
+> Important: you cannot approve a payout you prepared yourself. Another Admin must do it.
+
+## Approve the legal texts {#legal}
+> blurb: Privacy and terms.
+
+1. Open **Settings** and scroll to Legal texts.
+2. Read the new version and press **Approve**. The public pages show the approved version only.
+
+## Search pages {#search}
+> blurb: Shipping days, redirects and what is in the sitemap.
+
+1. Open **Search**. The top shows how many pages are in the sitemap and how many models have a current price.
+2. Under Shipping days by province, set the days and tick confirmed once the carrier days are real, then press **Save**.
+3. To move an address, fill Redirects and press **Add redirect**.
+
+> Good to know: a sell page for a place is indexed only after sellers from that place have been paid. Until then it still helps a visitor but stays out of search.
+
+## Site health {#health}
+> blurb: When something fails.
+
+1. Open **Site health**. Failing checks are at the top.
+2. Press **Check now** to run the checks again after a fix.
+3. Scheduled jobs shows the last run of each job. A job that keeps failing raises an alert.
+4. Browser errors and Bug reports list what staff and visitors met. Each bug report has its notes and page.
+
+## Show a lead's phone to a salesperson {#phone}
+> blurb: One lead, one person, audited.
+
+Sales see a seller's number in full only on a lead they hold. When a salesperson needs the number of a lead they do not hold, they press **Ask an Admin to show the number** and you get a to-do.
+
+1. Open the lead. Under Who sees the phone, each Sales person has a button that says Show the phone to and their name.
+2. Add a reason if you like, then press the button for that person. They get an alert, and their ask is done.
+3. To take it back, press **Hide it again** beside their name.
+4. When the lead goes to someone else, every other person's view is hidden by itself.
+
+> Note: every show and hide is in the audit log.
+
+## View a seller's account {#view-as}
+> blurb: See what the seller sees, read only.
+
+1. From a sale, open the seller.
+2. The page shows the seller's portal as they see it. You cannot send anything from it, and the view is in the audit log.
+
+## The academy and the gate {#academy}
+> blurb: Training for every role.
+
+1. Open **Academy setup**. Each person's progress is listed by path.
+2. Change the pass mark (50% to 100%) or turn the gate on. With the gate on, staff who have not passed their path can open only the academy and the guide.
+3. Edit a lesson or a question here if it is wrong. The section is then marked **Edited here** and keeps your edit.
+
+## If something goes wrong {#problems}
+> kind: reference
+> blurb: Admin problems and fixes.
+
+| Problem | What to do |
+| --- | --- |
+| Finance says a payout is stuck | It is above the limit. Open **Payouts** and press **Approve**, or raise the limit in **Settings**. |
+| A seller sees a payout method you do not offer | Switch it off in **Settings**. |
+| The sitemap has no sell pages | Expected until sellers from a place are paid and the province's shipping days are confirmed. |
+| A check stays red on **Site health** | Fix the cause, then press **Check now**. If it is a bug, write it under **Report a bug**. |
+| Emails stop going out | Look at Scheduled jobs on **Site health** and the email settings. Sale emails never wait for quiet hours. |
+| A staff member is locked out | Their access comes from the hub. Restore it there, then ask them to sign in again. |

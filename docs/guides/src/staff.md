@@ -1,9 +1,150 @@
 ---
 title: BuyBack Program staff guide
-blurb: How to do each task in the portal.
+blurb: Your menu, your queue and how to do each task, from a new lead to a paid seller.
 audience: staff
 sort: 1
 ---
 ## Getting started {#getting-started}
 > kind: start
-This guide is being written. Its chapters will show here.
+> blurb: Sign in, find your pages and know where your work waits.
+
+You sign in through the Almash hub with your own account. The portal shows only the pages your role uses: Sales work leads and offers, Intake receives and inspects devices, Finance checks IDs and pays sellers. An Admin sees everything.
+
+1. Open the portal and sign in at the hub when it asks. You land on **Today**.
+2. **Today** lists the newest leads and your open to-dos. A number beside a menu item means work is waiting there.
+3. On a phone, the menu sits behind the **Menu** button at the top. It closes when you pick a page or press Esc.
+4. Read this guide once, then pass your sections in the **Academy**.
+
+| Menu item | Who uses it | What it is for |
+| --- | --- | --- |
+| **Leads** | Sales | Sell requests, bulk enquiries and contact messages |
+| **Quotes** | Sales | Every quote a visitor saw on the estimator |
+| **Price table** | Sales | The offer for each model, storage and condition |
+| **Live visitors** | Sales | Who is on the site now and what they looked at |
+| **Dashboard** | Sales | Leads by source and the sales funnel |
+| **Sales** | Everyone | Every sale from offer to payout |
+| **Intake** | Intake | Devices to receive, inspect and send back |
+| **Payouts** | Finance | Payouts to check, approve and send |
+| **ID checks** | Finance | Seller ID photos to review |
+| **To do** | Everyone | Your to-dos, done or moved to tomorrow |
+| **Alerts** | Everyone | What changed that you should know |
+| **Activity** | Everyone | Recent events and **Report a bug** |
+
+> Good to know: the shared phone line rings everyone. Answer with your own name and the business name. Never give out a personal number.
+
+## Work a new lead {#new-lead}
+> blurb: Claim it, call first, then make the offer.
+
+A lead is a sell request, a bulk enquiry or a contact message. Until someone claims it, it sits in the open pool and the phone number shows masked.
+
+1. Open **Leads**. New leads in the open pool are at the top.
+2. Open the lead and press **Claim this lead**. It is yours now and the full number shows.
+3. If you are about to phone, press **Hold: I am on a call** so a colleague does not call at the same time.
+4. Press **Call**. The call opens in the Almash hub and goes out from the shared number.
+5. After the call, write what happened under **Log a contact or a note** and press **Save**.
+6. If you cannot work it, press **Release to the pool** so someone else picks it up.
+
+> Tip: a seller who left a phone number gets a call first. The lead page says so until the first reply is logged.
+
+> Watch out: you see the full number only on a lead you hold. If you need a number on a lead you do not hold, press **Ask an Admin to show the number**. An Admin gets a to-do, and you get an alert when the number is shown to you.
+
+## Make and send an offer {#offer}
+> blurb: One offer per request, from the quote or the price table.
+
+1. On the lead, find **Make the offer**. If the seller has a quote, the offer starts at that price. Otherwise choose the model, storage and condition.
+2. Leave the price empty to use the quote or the table, or type a price for each device.
+3. Tick the box and charger lines if they come with the device.
+4. Press **Make the offer**. A draft sale opens on **Sales**.
+5. On the sale page, check the details and send it. The seller gets an email with a private link to accept and sign.
+6. If the seller accepts on the phone, press **Accepted by phone**. They still sign the bill of sale from the emailed link.
+
+| Status you see | What it means |
+| --- | --- |
+| Draft offer | Saved, not sent yet |
+| Offer sent | The seller has the link |
+| Accepted | The seller signed the bill of sale |
+| Label sent | The prepaid label details went out |
+| Received | The device is here |
+| Inspected | Intake finished the inspection |
+| Paid out | Finance sent the money |
+
+## Keep the price table current {#prices}
+> blurb: Every quote, offer and search page reads this one table.
+
+1. Open **Price table**. Rows waiting for a review are listed under Review needed.
+2. Change a price and press **Set**. The date of the change is saved with it.
+3. If the prices on screen are still right, press **These prices are current**.
+4. To change many rows at once, paste rows under **Import prices** and press **Import prices**. A bad row is named and nothing is changed until every row is right.
+5. To buy a new model, fill **Add a model** and press **Save model**.
+
+> Watch out: a model with no current price shows "Ask us" to sellers and drops out of search. Keep the table reviewed.
+
+## Receive and inspect a device {#intake}
+> blurb: For Intake: receive by code, grade, check the IMEI, finish.
+
+1. Open **Intake**. Type or scan the sale code from the packing slip under Receive a device and press **Receive**.
+2. Open the sale. Grade the device, type the IMEI, set the lock state and confirm the data is wiped, then press **Save the grade**.
+3. Add photos of the device from the sale page.
+4. Run the IMEI check and record the result with **Record the IMEI check**.
+5. Press **Finish the inspection**. If the grade matches the quote, the payout becomes due. If not, the seller gets a final offer to accept.
+6. A device the seller wants back goes under To send back. Ship it, then press **Record the return and email the seller**.
+
+> Note: Intake never sees the seller's contact or payout details on the sale page. That is on purpose.
+
+## Check an ID {#identity}
+> blurb: For Finance: match the signer to the ID photo.
+
+1. Open **ID checks**. Each row shows the name signed on the bill of sale beside the ID photo.
+2. If the name and the photo match, press **Approve: the name matches**.
+3. If the photo is unclear or the name is different, press **Reject and ask again**. The seller gets an email asking for a clearer photo.
+
+> Watch out: ID images open only for Finance and Admin. Never download or forward them.
+
+## Pay a seller {#payouts}
+> blurb: For Finance: check, approve when needed, send, record.
+
+1. Open **Payouts**. Due payouts show who to pay and how.
+2. Check the amount and the payout details, then press **Checked: ready to send**.
+3. A payout above the Finance limit waits for an Admin. An Admin who did not prepare it presses **Approve**.
+4. Send the Interac e-Transfer from the business bank account.
+5. Type the bank reference and press **Mark as sent**. The seller gets an email and their page shows paid.
+6. If the bank returns the money, press **It came back** and contact the seller.
+7. At the end of the day, open the Days view, type the bank total and press **Save** to reconcile. **Download the ledger (CSV)** gives the full list.
+
+> Important: nobody approves a payout they prepared themselves.
+
+## Walk-in sales {#walk-in}
+> blurb: A seller at the counter.
+
+1. Open **Sales** and fill the Walk-in sale form.
+2. Press **Start the sale**. The sale opens with its own code and the same steps as a mailed device: sign, receive, inspect, pay.
+
+## Talk to the seller {#messages}
+> blurb: Email and text from the sale page.
+
+1. On the sale page, find Messages with the seller.
+2. Write your message and press **Email the seller** or **Text the seller**.
+3. Texts are signed with your first name and never name the business.
+4. Staff-only notes go under Notes and **Add note**.
+
+## Your to-dos, alerts and bug reports {#todos}
+> blurb: Keep your list short.
+
+1. **To do** lists your open to-dos. Press **Done** when it is finished or **Tomorrow** to move it.
+2. Add your own with **Add**.
+3. **Alerts** shows what changed. Press **Mark all read** when you have seen them.
+4. Something broken? Open **Activity**, describe it under **Report a bug** and press **Send report**.
+
+## If something goes wrong {#problems}
+> kind: reference
+> blurb: Common problems and what to do.
+
+| Problem | What to do |
+| --- | --- |
+| The phone number shows dots | You do not hold the lead. Press **Claim this lead**, or press **Ask an Admin to show the number**. |
+| A colleague is already calling | The lead says held for a colleague on a call. Wait, or pick another lead. |
+| The estimator says Ask us for a model | The model has no current price. Set one on **Price table**. |
+| **Mark as sent** refuses the payout | It is above the Finance limit and needs an Admin's **Approve** first. |
+| A device arrived with no code | Match it by the seller's name on **Sales**, then receive it from the sale page. |
+| The seller did not get an email | Check their address on the sale page and send again with **Email the seller**. |
+| A page shows an error | Reload the page once. If it stays, use **Report a bug** on **Activity**. |

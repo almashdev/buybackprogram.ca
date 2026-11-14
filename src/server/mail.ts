@@ -40,9 +40,22 @@ function senders(): { ses?: MailSender; resend?: MailSender } {
   return { ...(ses ? { ses: sesSender(ses) } : {}), ...(env.resendKey ? { resend: resendSender(env.resendKey) } : {}) };
 }
 
-/** The outbox run of the minute tick: render what is waiting in the brand theme, then send what is due. */
+const BATCH = 50, ROUNDS = 8;
+/** The outbox run of the minute tick: render what is waiting in the brand theme, then send what is due. A backlog
+ *  (a busy hour, a provider outage) is worked through in batches of 50 within the same tick, up to 400 emails, so a
+ *  seller's email never waits behind older ones for the next minute. */
 export async function runMail(): Promise<{ rendered: number; sent: number; held: number; failed: number }> {
-  const waiting = await rpc<Array<{ id: string; code: string; vars: Record<string, unknown>; to: string }>>('outbox_unrendered', { p_limit: 50 });
+  const total = { rendered: 0, sent: 0, held: 0, failed: 0 };
+  for (let round = 0; round < ROUNDS; round++) {
+    const r = await mailRound();
+    total.rendered += r.rendered; total.sent += r.sent; total.held += r.held; total.failed += r.failed;
+    if (r.waiting < BATCH && r.due - r.held < BATCH) break;
+  }
+  return total;
+}
+
+async function mailRound(): Promise<{ rendered: number; sent: number; held: number; failed: number; waiting: number; due: number }> {
+  const waiting = await rpc<Array<{ id: string; code: string; vars: Record<string, unknown>; to: string }>>('outbox_unrendered', { p_limit: BATCH });
   let rendered = 0;
   const bad: Array<Record<string, unknown>> = [];
   for (const w of waiting) {
@@ -50,7 +63,7 @@ export async function runMail(): Promise<{ rendered: number; sent: number; held:
     catch (e) { bad.push({ id: w.id, status: 'failed', error: `render: ${e instanceof Error ? e.message : 'error'}`.slice(0, 200) }); }
   }
   if (bad.length) await rpc('outbox_result', { p: bad });
-  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null }>; suppressed: string[]; unsubscribed: string[]; resend_daily_cap: number; sent_today: { ses: number; resend: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: 50 });
+  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null }>; suppressed: string[]; unsubscribed: string[]; resend_daily_cap: number; sent_today: { ses: number; resend: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: BATCH });
   const s = senders();
   const offset = -new Date().getTimezoneOffset();
   const toronto = Math.round((new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' })).getTime() - new Date(new Date().toLocaleString('en-US', { timeZone: 'UTC' })).getTime()) / 60000);
@@ -70,5 +83,6 @@ export async function runMail(): Promise<{ rendered: number; sent: number; held:
     : o.status === 'retry' ? { id: o.id, status: 'retry', error: o.error, retry_in_ms: Math.max(60_000, o.retryAt - Date.now()) }
     : o.status === 'failed' ? { id: o.id, status: 'failed', error: o.error } : { id: o.id, status: 'suppressed' });
   if (results.length) await rpc('outbox_result', { p: results });
-  return { rendered, sent: out.filter((o) => o.status === 'sent').length, held: out.filter((o) => o.status === 'held').length, failed: out.filter((o) => o.status === 'failed').length + bad.length };
+  return { rendered, sent: out.filter((o) => o.status === 'sent').length, held: out.filter((o) => o.status === 'held').length, failed: out.filter((o) => o.status === 'failed').length + bad.length,
+    waiting: waiting.length, due: due.rows.length };
 }

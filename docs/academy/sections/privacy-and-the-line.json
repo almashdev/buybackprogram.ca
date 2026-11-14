@@ -1,0 +1,99 @@
+{
+  "slug": "privacy-and-the-line",
+  "title": "Sellers, privacy and the shared line",
+  "blurb": "How we answer and what we never share.",
+  "lessons": [
+    {
+      "title": "The shared phone line",
+      "scenes": [
+        {
+          "caption": "The line rings everyone. Answer with your own name.",
+          "points": [
+            "Your name only",
+            "Calls go out from the shared number"
+          ]
+        },
+        {
+          "caption": "Texts to sellers are signed with your first name and never name the business."
+        }
+      ]
+    },
+    {
+      "title": "Seller privacy",
+      "scenes": [
+        {
+          "caption": "Phone numbers show in full only to the person who holds the lead, and to Admin and Finance."
+        },
+        {
+          "caption": "ID photos open only for Finance and Admin. Intake never sees contact or payout details.",
+          "points": [
+            "Never download an ID",
+            "Never forward a seller detail"
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "How do you answer the shared line?",
+      "options": [
+        "With the business name and a number",
+        "With the owner name",
+        "With your own name"
+      ],
+      "answer": 2,
+      "explain": "Staff greet with their own name only; the line is shared."
+    },
+    {
+      "prompt": "Which number does a call to a seller go out from?",
+      "options": [
+        "The shared number, through the hub",
+        "Your own mobile",
+        "A number you pick"
+      ],
+      "answer": 0,
+      "explain": "Calls are placed by the hub from the shared line. Your own number is never used."
+    },
+    {
+      "prompt": "How is a text to a seller signed?",
+      "options": [
+        "With the business name",
+        "With your first name, no business name",
+        "It is not signed"
+      ],
+      "answer": 1,
+      "explain": "Texts carry a first name only; a text naming the business is refused."
+    },
+    {
+      "prompt": "Who can open a seller ID photo?",
+      "options": [
+        "Finance and Admin",
+        "Everyone on staff",
+        "Sales who hold the lead"
+      ],
+      "answer": 0,
+      "explain": "ID images are the most private file we keep."
+    },
+    {
+      "prompt": "What does Intake see on a sale page?",
+      "options": [
+        "The device, not the seller contact or payout details",
+        "Everything",
+        "Only the payout"
+      ],
+      "answer": 0,
+      "explain": "Intake needs the device and its code, nothing more."
+    },
+    {
+      "prompt": "A seller asks you to email their ID to them. What do you do?",
+      "options": [
+        "Forward it",
+        "Text it",
+        "Explain we cannot send it and they can see their sale page"
+      ],
+      "answer": 2,
+      "explain": "ID images never leave the portal."
+    }
+  ]
+}

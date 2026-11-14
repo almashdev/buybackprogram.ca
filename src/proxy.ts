@@ -7,6 +7,9 @@ import { applySecurity, createShield, crossSiteRefusal, crossSiteWriteRefused, s
 // internal API are signed and check their own signature), and the bot shield (crawlers get no portal pages).
 const shield = createShield({ portalSegments: ['admin', 'staff', 'sso', 'sign-in', 'my-request', 'sale', 'account', 'files', 'unsubscribe'], queryViewPattern: /^\/(sell|worth|business)\// }).shield;
 const dev = process.env.NODE_ENV !== 'production';
+// the same rules as server/page-store.mjs (PROGRAMMATIC, SESSION_COOKIE); its unit test keeps them equal
+const PROGRAMMATIC = /^\/(sell|worth|business)\/[a-z0-9][a-z0-9/-]{0,200}$/;
+const SESSION_COOKIE = /(?:^|;\s*)(?:__Host-)?(?:bb_seller|buyback_staff|bb_break_glass)=/;
 
 // The hub is asked every five minutes whether a staff session still stands (suspended, role changed). While the hub
 // cannot be reached the session keeps working for 30 minutes, then ends. The database check for a revoked session
@@ -63,6 +66,8 @@ export async function proxy(req: NextRequest) {
   const res = NextResponse.next({ request: { headers: h } });
   for (const [k, v] of out) res.headers.set(k, v);
   if (cookie) res.headers.append('set-cookie', cookie);
+  // a public programmatic page (same for everyone): the Node entry may keep it in the page store (server/page-store.mjs)
+  if (req.method === 'GET' && !url.search && PROGRAMMATIC.test(url.pathname) && !SESSION_COOKIE.test(req.headers.get('cookie') ?? '')) res.headers.set('x-page-public', '1');
   return res;
 }
 export const config = { matcher: ['/((?!_next/static|_next/image|icon|apple-icon).*)'] };

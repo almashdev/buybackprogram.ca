@@ -106,7 +106,7 @@ async function programmatic(req, res) {
   if (!done || done.refused) return busy(res, done?.refused ?? 30);
   if (storable(done.status, done.headers)) return send(req, res, done, 'miss');
   // a 404, a redirect or a page that sets a cookie: passed on as the app gave it, never kept
-  const h = {}; for (const [k, v] of Object.entries(done.headers)) if (!HOP.has(k) && k !== 'content-length') h[k] = v;
+  const h = {}; for (const [k, v] of Object.entries(done.headers)) if (!HOP.has(k) && k !== 'content-length' && k !== 'x-page-public') h[k] = v;
   res.writeHead(done.status, h); res.end(req.method === 'HEAD' ? undefined : done.html);
 }
 

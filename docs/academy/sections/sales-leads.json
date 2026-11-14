@@ -1,0 +1,104 @@
+{
+  "slug": "sales-leads",
+  "title": "Working leads",
+  "blurb": "Claim, call first, log it, release what you cannot work.",
+  "lessons": [
+    {
+      "title": "Claim and hold",
+      "scenes": [
+        {
+          "caption": "Open Leads. Press Claim this lead to make it yours and see the full number."
+        },
+        {
+          "caption": "Before you dial, press Hold: I am on a call so nobody calls at the same time."
+        }
+      ]
+    },
+    {
+      "title": "Log and release",
+      "scenes": [
+        {
+          "caption": "After every contact, log it under Log a contact or a note and press Save.",
+          "points": [
+            "Call, email, text or note"
+          ]
+        },
+        {
+          "caption": "Cannot work it? Press Release to the pool."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "A lead shows the phone with dots. Why?",
+      "options": [
+        "The seller gave no number",
+        "The number is wrong",
+        "You do not hold the lead"
+      ],
+      "answer": 2,
+      "explain": "Sales see the full number only on a lead they hold."
+    },
+    {
+      "prompt": "What do you press before you dial a seller?",
+      "options": [
+        "Hold: I am on a call",
+        "Release to the pool",
+        "Update status"
+      ],
+      "answer": 0,
+      "explain": "The hold tells colleagues the lead is on a call now."
+    },
+    {
+      "prompt": "A seller left a phone number and an email. How do you reply first?",
+      "options": [
+        "Call first",
+        "Email only",
+        "Wait for them"
+      ],
+      "answer": 0,
+      "explain": "The lead page says call first while no reply is logged."
+    },
+    {
+      "prompt": "You cannot work a lead you claimed. What do you do?",
+      "options": [
+        "Leave it claimed",
+        "Press Release to the pool",
+        "Delete it"
+      ],
+      "answer": 1,
+      "explain": "Released leads go back to the pool for a colleague."
+    },
+    {
+      "prompt": "Where do you see what a visitor looked at before sending the form?",
+      "options": [
+        "In the price table",
+        "See what they looked at, on the lead",
+        "Nowhere"
+      ],
+      "answer": 1,
+      "explain": "The visitor history link opens their visit on Live visitors."
+    },
+    {
+      "prompt": "What happens when you press Call?",
+      "options": [
+        "Your phone dials from your number",
+        "The call opens in the Almash hub",
+        "An email goes out"
+      ],
+      "answer": 1,
+      "explain": "All calls go through the hub on the shared line."
+    },
+    {
+      "prompt": "You need the number of a pool lead without claiming it. What do you press?",
+      "options": [
+        "Claim this lead",
+        "Ask an Admin to show the number",
+        "Release to the pool"
+      ],
+      "answer": 1,
+      "explain": "An Admin gets one to-do and you get an alert when the number is shown to you."
+    }
+  ]
+}

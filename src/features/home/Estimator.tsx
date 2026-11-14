@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Catalogue } from '@/server/site';
 import { LeadForm, type QuoteCarry } from '@/features/forms/LeadForm';
 import { track, visitorId } from '@/features/track/Beacon';
+import { dayMonth } from '@/lib/dates';
 
 // The instant estimator (same steps and progress bar as before). It reads models from the price table and asks the
 // server for the quote, so the number shown is the price-table price, frozen and held for the days shown.
@@ -73,7 +74,7 @@ export function Estimator({ cat, dropoff, preset }: { cat: Catalogue; dropoff: b
         <div className="mt-6 bg-navy rounded-xl p-8 text-center animate-fade-up" role="status">
           <p className="text-white/60 text-xs uppercase tracking-wider mb-2">Your quote</p>
           <p className="font-[var(--font-clash)] text-amber text-4xl md:text-5xl font-bold mb-3">{price}{qty !== '1' ? <span className="text-lg text-white/70"> each</span> : null}</p>
-          <p className="text-white/70 text-sm mb-6">Held until {quote.valid_until ? new Date(quote.valid_until).toLocaleDateString('en-CA', { month: 'long', day: 'numeric' }) : ''}. We confirm the final offer when we inspect the device.</p>
+          <p className="text-white/70 text-sm mb-6">Held until {quote.valid_until ? dayMonth(quote.valid_until) : ''}. We confirm the final offer when we inspect the device.</p>
           {!claim ? <button type="button" onClick={() => { setClaim(true); track('cta_click', { via: 'claim_offer' }); }} className="bg-amber text-navy font-semibold px-8 py-3 rounded-lg hover:bg-amber-light transition-colors">Claim this offer</button> : null}
           {!claim && !kept ? <form className="mt-5 flex flex-col sm:flex-row gap-2 justify-center" onSubmit={async (e) => { e.preventDefault(); const email = String(new FormData(e.currentTarget).get('email') ?? ''); const r = await fetch('/api/quote/keep', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ quote_id: quote.quote_id, email }) }); if (r.ok) setKept(true); else setError('That email address does not look right.'); }}>
             <label className="sr-only" htmlFor="est-keep">Email address</label><input id="est-keep" name="email" type="email" required placeholder="Email me this quote" className="px-4 py-2 rounded-lg text-navy bg-white" /><button className="px-4 py-2 rounded-lg border border-white/40 text-white font-semibold">Save</button></form> : null}

@@ -10,7 +10,7 @@ type Full = Lead & { message: string | null; quote: { unit_price_cents: number; 
 interface Person { leads: Array<{ id: string; kind: string; status: string; created_at: string; device: string | null }>; sales: Array<{ id: string; code: string; title: string; status: string; final_cents: number; created_at: string; lead?: boolean }>; consent: string | null; models: Array<{ slug: string; name: string }> }
 interface Script { kind: 'situation' | 'faq'; code: string; title: string; body: { steps?: string[]; a?: string } }
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireSales();
+  const me = await requireSales();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [l, scripts, person] = await Promise.all([ask<Full | null>('staff_read', 'lead_get', { id }), ask<Script[]>('staff_read', 'call_scripts'), ask<Person | null>('staff_read', 'lead_person', { id })]);
@@ -29,7 +29,9 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         <div>
           <Card title="Request">
             <Kv rows={[['Received', when(l.created_at)], ['Status', <>{l.status} {l.held_by_other ? <Badge tone="warm">held for a colleague on a call</Badge> : null}</>], ['Held by', l.owner_name ?? 'Open pool'], ['Next step', l.next_step],
-              ['Phone', l.phone ? <>{l.phone} {full ? <><CallButton id={l.id} /></> : <span className="pm">Claim the lead to see the number</span>}</> : null], ['Email', l.email],
+              ['Phone', l.phone ? <>{l.phone} {full ? <><CallButton id={l.id} /></> : <span className="pm">Claim the lead to see the number</span>}</> : null],
+              ['', !full && l.phone && me.role === 'sales' ? (l.phone_ask_open ? <span className="pm">You asked an Admin to show the number.</span>
+                : <ActForm call="staff_do" name="lead_phone_ask" hidden={{ id }} label="Ask an Admin to show the number" done="An Admin has a to-do to show it to you." inline />) : null], ['Email', l.email],
               ['Device', what(l)], ['Quote', l.quote ? `${cad(l.quote.unit_price_cents)}${l.quote.quantity > 1 ? ` each, ${l.quote.quantity} devices` : ''}, held until ${when(l.quote.valid_until)}${l.quote.carrier_locked ? ', carrier locked' : ''}` : null],
               ['Route', l.device.route === 'dropoff' ? 'Drop-off' : l.device.route === 'mail' ? 'Mail-in' : null], ['Message', l.message], ['Intent', `${l.intent_level} (${l.intent_score})`],
               ['Came from', [l.utm.source ? `${l.utm.source} / ${l.utm.medium ?? ''}` : null, l.referrer, l.heard_from ? `said: ${l.heard_from}` : null].filter(Boolean).join(' · ') || 'Direct'], ['Page', l.path],
@@ -56,6 +58,15 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           <Card title="History">{l.notes.length ? <ul>{l.notes.map((n) => <li key={n.id} className="pm" style={{ padding: '.4rem 0', borderBottom: '1px solid var(--p-line)' }}><b>{n.kind}</b> {when(n.at)} {n.author ? `by ${n.author}` : ''}<br />{n.body}</li>)}</ul> : <p className="pm">No contact logged yet.</p>}</Card>
         </div>
         <div>
+          {me.role === 'admin' && l.phone && l.phone_people ? <Card title="Who sees the phone">
+            <p className="pm" style={{ marginBottom: '.5rem' }}>Sales see a number in full only on a lead they hold. Show it to one person here; it is hidden again by itself when the lead goes to someone else.</p>
+            {(l.phone_unlocks ?? []).map((u) => <div key={u.staff_id} className="pm" style={{ marginBottom: '.5rem' }}>Shown to {u.name} since {when(u.since)}{u.by ? ` by ${u.by}` : ''}{u.reason ? `: ${u.reason}` : ''}
+              <ActForm call="admin_do" name="lead_phone_hide" hidden={{ id, to: u.staff_id }} label="Hide it again" done="Hidden." inline /></div>)}
+            {l.phone_people.filter((p) => !(l.phone_unlocks ?? []).some((u) => u.staff_id === p.id)).map((p) => (
+              <ActForm key={p.id} call="admin_do" name="lead_phone_unlock" hidden={{ id, to: p.id }} label={`Show the phone to ${p.name}`} done="Shown." inline>
+                <label className="pl" htmlFor={`why-${p.id}`}>Reason (optional)</label><input id={`why-${p.id}`} name="reason" className="pi" maxLength={300} />
+              </ActForm>))}
+          </Card> : null}
           {open ? <Card title="Status">
             <ActForm call="staff_do" name="lead_set_status" hidden={{ id }} label="Update status">
               <label className="pl" htmlFor="status">Status</label>

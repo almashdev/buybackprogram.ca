@@ -11,7 +11,7 @@ export function ActForm({ call, name, hidden = {}, label, children, done, go, co
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state.ok) ref.current?.reset(); }, [state]);
   return (
-    <form ref={ref} action={action} className={inline ? 'pf pf--inline' : 'pf'} onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
+    <form ref={ref} action={action} className={inline ? 'pf pf--inline' : 'pf'} translate={name.startsWith('payout') ? 'no' : undefined} onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
       <input type="hidden" name="_call" value={call} /><input type="hidden" name="_name" value={name} />
       {done ? <input type="hidden" name="_done" value={done} /> : null}{go ? <input type="hidden" name="_go" value={go} /> : null}
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}

@@ -11,7 +11,7 @@ export default async function Profile() {
     <Page title="Payout details and password" trail={[['Home', '/'], ['Your account', '/account'], ['Profile']]}>
       <div className="max-w-[520px] space-y-10">
         <section><h2 className="font-[var(--font-clash)] text-navy text-lg font-semibold mb-3">How you are paid</h2>
-          <SellerForm use="saveProfile" button="Save payout details">
+          <SellerForm use="saveProfile" button="Save payout details" money>
             <div><label className={label} htmlFor="pm">Payout method</label><select id="pm" name="payout_method" className={input} defaultValue={h.payout_method ?? h.methods[0]?.id}>{h.methods.map((m) => <option key={m.id} value={m.id}>{m.label.charAt(0).toUpperCase() + m.label.slice(1)}</option>)}</select></div>
             <div><label className={label} htmlFor="pd">Email address for an e-Transfer (or the wallet address for crypto)</label><input id="pd" name="payout_detail" className={input} defaultValue={h.payout_method === 'cheque' ? '' : h.payout_detail ?? ''} maxLength={160} /></div>
             <div><label className={label} htmlFor="ph">Mobile number (optional, for a text when your device arrives)</label><input id="ph" name="phone" className={input} defaultValue={h.phone ?? ''} maxLength={20} autoComplete="tel" /></div>

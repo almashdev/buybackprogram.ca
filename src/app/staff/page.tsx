@@ -3,16 +3,21 @@ import { leadCols, type Lead } from '@/features/portal/leads';
 import { ActForm } from '@/features/portal/Act';
 import { Card, Head, Table, Tiles, cad } from '@/features/portal/ui';
 import { ask, requireStaff } from '@/server/staff';
+import { settle, settled } from '@/lib/settle';
 
 interface Today { leads: { pool: number; mine: number; open: number; unanswered: number }; leads_today: number; quotes_today: number; todos_open: number; alerts_unread: number; visitors_live: number; checks_failing: number; newest: Lead[]; sales: { offers: number; coming: number; bench: number; final_offers: number; returns: number; paid_7d: number }; payouts: { due: number; due_cents: number; to_approve: number; sent_7d_cents: number }; ids_pending: number }
+const EMPTY: Today = { leads: { pool: 0, mine: 0, open: 0, unanswered: 0 }, leads_today: 0, quotes_today: 0, todos_open: 0, alerts_unread: 0, visitors_live: 0, checks_failing: 0, newest: [], sales: { offers: 0, coming: 0, bench: 0, final_offers: 0, returns: 0, paid_7d: 0 }, payouts: { due: 0, due_cents: 0, to_approve: 0, sent_7d_cents: 0 }, ids_pending: 0 };
 interface Todo { id: string; title: string; detail: string | null; due: string | null; priority: number; done_at: string | null; url: string | null }
 export default async function StaffToday() {
   const me = await requireStaff('/staff');
-  const [t, todos] = await Promise.all([ask<Today>('staff_read', 'today'), ask<Todo[]>('staff_read', 'todos_list')]);
+  // each section reads on its own: one failed read leaves a note in its place, not a broken page (release 46 port)
+  const [today, todos] = await Promise.all([settled(ask<Today>('staff_read', 'today'), 'today'), settle(ask<Todo[]>('staff_read', 'todos_list'), [] as Todo[], 'todos')]);
+  const t = today.value ?? EMPTY;
   const sales = me.role === 'admin' || me.role === 'sales';
   return (
     <>
       <Head title="Today" purpose="What needs you now, for your role: leads and offers for Sales, the bench for Intake, payouts and ID checks for Finance." />
+      {today.ok ? null : <p className="pm" role="alert">The counts could not load just now. Reload the page in a moment; the rest of the portal works.</p>}
       {sales ? <Tiles items={[{ k: 'Open pool', v: t.leads.pool, href: '/staff/leads?scope=pool', warn: t.leads.pool > 0 }, { k: 'My leads', v: t.leads.mine, href: '/staff/leads?scope=mine' }, { k: 'Reply overdue', v: t.leads.unanswered, href: '/staff/leads', warn: t.leads.unanswered > 0 },
         { k: 'Leads today', v: t.leads_today }, { k: 'Quotes today', v: t.quotes_today, href: '/staff/quotes' }, { k: 'Visitors now', v: t.visitors_live, href: '/staff/visitors' }, { k: 'To-dos open', v: t.todos_open, href: '/staff/todos' }]} /> : null}
       <Tiles items={[

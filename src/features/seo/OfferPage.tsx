@@ -11,6 +11,8 @@ import { seoPage, type SeoPage } from './data';
 // The "what is it worth" and "sell a model in a place" pages. Every number comes from the price table or a setting;
 // a missing fact drops its sentence. A page below the quality gate is still useful to a person but is not indexed.
 export interface OfferArgs { family: 'worth' | 'sell'; model: string; place?: string; storage?: string; condition?: string }
+/** "a" or "an" before a model name (an iPad, an iPhone, a Galaxy, an 11th gen). */
+const an = (name: string) => (/^(i[A-Z]|[aeiouAEIOU]|8|11|18)/.test(name) ? 'an' : 'a');
 const pathOf = (a: OfferArgs) => a.family === 'worth' ? `/worth/${a.model}${a.storage ? `/${a.storage}/${a.condition}` : ''}` : `/sell/${a.model}/${a.place}`;
 async function load(a: OfferArgs): Promise<SeoPage> {
   const d = await seoPage(a.family, a.model, a.place ?? null, a.storage ?? null, a.condition ?? null);
@@ -37,12 +39,13 @@ export async function offerMetadata(a: OfferArgs): Promise<Metadata> {
 
 function faqFor(a: OfferArgs, d: SeoPage, s: SiteFacts) {
   const name = d.model!.name; const out: Array<{ question: string; answer: string }> = [];
-  if (d.top_price_cents) out.push({ question: `How much is a used ${name} worth?`, answer: `Our current offer for a ${name} is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition. The price table was last set on ${longDate(d.updated_on)}.` });
+  if (d.top_price_cents) out.push({ question: `How much is a used ${name} worth?`, answer: `Our current offer for ${an(name)} ${name} is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition. The price table was last set on ${longDate(d.updated_on)}.` });
+  const top = d.prices.reduce<SeoPage['prices'][number] | null>((b, p) => (!b || p.price_cents > b.price_cents ? p : b), null);
+  if (top) out.push({ question: `What is the most you pay for ${an(name)} ${name}?`, answer: `${dollars(top.price_cents)}, for the ${top.storage} in ${top.label.toLowerCase()} condition, set on ${longDate(top.set_on)}.` });
   const broken = d.prices.filter((p) => p.condition === 'broken');
   if (broken.length) out.push({ question: `Do you buy a broken or cracked ${name}?`, answer: `Yes. Our current offer for a broken or cracked ${name} is ${dollars(Math.min(...broken.map((p) => p.price_cents)))} to ${dollars(Math.max(...broken.map((p) => p.price_cents)))} by storage.` });
-  out.push({ question: `How long is a ${name} quote held?`, answer: `A quote is held for ${s.quote_valid_days} days. We confirm the final offer when we inspect the device.` });
   if (a.place && d.place) out.push({ question: `How do I send my ${name} from ${d.place.name}?`, answer: `Mail it with the prepaid label we email you. A parcel from ${d.place.name} usually takes ${d.place.days_min} to ${d.place.days_max} business days to reach us.` });
-  out.push({ question: `How am I paid for my ${name}?`, answer: `By ${s.payout_methods_text}, ${s.payout_time_text}.` });
+  void s;
   return out;
 }
 
@@ -56,10 +59,15 @@ export async function OfferPage(a: OfferArgs) {
   const dataFaqs = qa.filter((q) => /\$\d/.test(q.answer) || /\d+ (to|days)/.test(q.answer));
   return (
     <Page title={w.title} trail={trail} lead={d.top_price_cents ? `Current offer: ${w.one ? dollars(w.one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined}>
-      {d.prices.length ? (
+      {d.prices.length && a.place ? (
+        <section aria-labelledby="prices" className="mb-12">
+          <h2 id="prices" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">What we pay for {an(m.name)} {m.name}</h2>
+          <p className="text-grey-text">From {dollars(d.low_price_cents)} to {dollars(d.top_price_cents)}, by storage and condition, the same offer wherever you mail it from. <Link className="underline text-navy" href={`/worth/${m.slug}`}>See the {m.name} price table</Link>.</p>
+        </section>
+      ) : d.prices.length ? (
         <section aria-labelledby="prices" className="mb-12">
           <h2 id="prices" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">{m.name} offer by storage and condition</h2>
-          <p className="text-grey-text mb-5">These are the prices we pay today for an unlocked {m.name}. A carrier-locked device is offered a little less. {m.synonyms.length ? `Also searched as: ${m.synonyms.join(', ')}.` : ''}</p>
+          <p className="text-grey-text mb-5">These are the prices we pay today for an unlocked {m.name}. A carrier-locked device is offered a little less. {m.synonyms.length ? `Also searched as: ${m.synonyms.join(', ')}. ` : ''}<Link className="underline text-navy" href="/devices#conditions">How we grade condition</Link>.</p>
           <div className="overflow-x-auto"><table className="w-full text-left border border-border rounded-lg text-sm">
             <caption className="sr-only">{m.name} offer prices in Canadian dollars</caption>
             <thead className="bg-secondary text-navy"><tr><th scope="col" className="p-3">Storage</th>{conds.map((c) => <th scope="col" key={c.id} className="p-3">{c.label}</th>)}</tr></thead>
@@ -77,15 +85,12 @@ export async function OfferPage(a: OfferArgs) {
             <li>Mail it in: we email a prepaid label. A parcel from {d.place.name} usually takes {d.place.days_min} to {d.place.days_max} business days{d.place.carrier_confirmed ? '' : ' (an estimate)'}.</li>
             {s.dropoff_enabled ? <li>Drop-off: {s.dropoff_area_text}.</li> : null}
             <li>Paid by {s.payout_methods_text}, {s.payout_time_text}.</li>
+            {d.place.sellers_paid && d.place.sellers_paid >= 3 ? <li>We paid {d.place.sellers_paid} sellers from {d.place.name} in the last 12 months.</li> : null}
           </ul></section>
       ) : null}
 
-      <section aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Get your {m.name} quote</h2>
-        <Estimator cat={cat} dropoff={s.dropoff_enabled} preset={{ type: m.type, model: m.slug }} /></section>
-
-      <section aria-labelledby="grades" className="mb-12"><h2 id="grades" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">How we grade condition</h2>
-        <div className="grid sm:grid-cols-2 gap-5">{cat.conditions.map((c) => <div key={c.id} className="border border-border rounded-xl p-5"><h3 className="font-semibold text-navy mb-1">{c.label}</h3><p className="text-sm text-grey-text mb-2">{c.summary}</p><ul className="list-disc pl-5 text-sm text-grey-text space-y-1">{c.checklist.map((x) => <li key={x}>{x}</li>)}</ul></div>)}</div>
-        <p className="text-grey-text text-sm mt-4">If the grade we find differs from your answers, we send a revised offer. You can accept it or have the device returned at no cost.</p></section>
+      <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Get your {m.name} quote</h2>
+        <Estimator cat={cat} dropoff={s.dropoff_enabled} preset={{ type: m.type, model: m.slug }} /></aside>
 
       <section aria-labelledby="faq" className="mb-12 max-w-[760px]"><h2 id="faq" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">{m.name} questions</h2>
         <dl className="space-y-4">{qa.map((q) => <div key={q.question}><dt className="font-semibold text-navy">{q.question}</dt><dd className="text-grey-text">{q.answer}</dd></div>)}</dl></section>
