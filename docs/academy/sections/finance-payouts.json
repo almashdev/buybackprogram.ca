@@ -1,0 +1,94 @@
+{
+  "slug": "finance-payouts",
+  "title": "Paying sellers",
+  "blurb": "Check, approve, send, record, reconcile.",
+  "lessons": [
+    {
+      "title": "Send a payout",
+      "scenes": [
+        {
+          "caption": "Check the amount and details, press Checked: ready to send."
+        },
+        {
+          "caption": "Send the e-Transfer from the business bank account, type the reference and press Mark as sent.",
+          "points": [
+            "Interac e-Transfer by default"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits and the day",
+      "scenes": [
+        {
+          "caption": "A payout above the Finance limit waits for an Admin who did not prepare it."
+        },
+        {
+          "caption": "At the end of the day, type the bank total in Days and press Save to reconcile."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What do you press after checking a payout?",
+      "options": [
+        "Checked: ready to send",
+        "Mark as sent",
+        "It came back"
+      ],
+      "answer": 0,
+      "explain": "This prepares the payout and checks the limit."
+    },
+    {
+      "prompt": "A payout is above the Finance limit. Who approves it?",
+      "options": [
+        "An Admin who did not prepare it",
+        "You",
+        "The seller"
+      ],
+      "answer": 0,
+      "explain": "Nobody approves their own payout."
+    },
+    {
+      "prompt": "When do you press Mark as sent?",
+      "options": [
+        "Before you send it",
+        "Never",
+        "After the bank sent the transfer, with its reference"
+      ],
+      "answer": 2,
+      "explain": "The reference proves the payment."
+    },
+    {
+      "prompt": "The bank returned a transfer. What do you press?",
+      "options": [
+        "Mark as sent",
+        "It came back",
+        "Approve"
+      ],
+      "answer": 1,
+      "explain": "It reopens the payout and you contact the seller."
+    },
+    {
+      "prompt": "How do you reconcile a day?",
+      "options": [
+        "Count the emails",
+        "Ask Sales",
+        "Type the bank total under Days and press Save"
+      ],
+      "answer": 2,
+      "explain": "The ledger total and the bank total must match."
+    },
+    {
+      "prompt": "How are sellers paid by default?",
+      "options": [
+        "Cash",
+        "Crypto",
+        "Interac e-Transfer"
+      ],
+      "answer": 2,
+      "explain": "Other methods are settings that stay off unless an Admin turns them on."
+    }
+  ]
+}

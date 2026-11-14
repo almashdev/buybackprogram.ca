@@ -15,12 +15,13 @@ function Hidden({ t, action }: { t?: Target; action?: string }) {
   return <>{action ? <input type="hidden" name="_action" value={action} /> : null}{t?.token ? <input type="hidden" name="_token" value={t.token} /> : null}{t?.id ? <input type="hidden" name="_id" value={t.id} /> : null}</>;
 }
 /** A seller form: one of the server actions, optional sale target, inputs as children. The answer shows by the button. */
-export function SellerForm({ use, action, target, hidden = {}, button, children, quiet, confirm }: { use: keyof typeof ACTIONS; action?: string; target?: Target; hidden?: Record<string, string>; button: string; children?: React.ReactNode; quiet?: boolean; confirm?: string }) {
+export function SellerForm({ use, action, target, hidden = {}, button, children, quiet, confirm, money }: { use: keyof typeof ACTIONS; action?: string; target?: Target; hidden?: Record<string, string>; button: string; children?: React.ReactNode; quiet?: boolean; confirm?: string; money?: boolean }) {
   const [state, run, pending] = useActionState(ACTIONS[use], START);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state.ok) ref.current?.reset(); }, [state]);
   return (
-    <form ref={ref} action={run} className="space-y-4" onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
+    // money: a payout form is never machine-translated (a translator rewrites the fields and React loses them, release 46)
+    <form ref={ref} action={run} className="space-y-4" translate={money ? 'no' : undefined} onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
       <Hidden t={target} action={action} />{Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
       <div className="flex flex-wrap items-center gap-3"><button className={quiet ? ghost : primary} disabled={pending}>{pending ? 'Working' : button}</button><Msg s={state} /></div>
@@ -50,7 +51,7 @@ export function AcceptForm({ target, price, methods, route, dropoff, email, bill
     if (out.length) e.preventDefault();
   }
   return (
-    <form action={run} onSubmit={check} className="space-y-5" noValidate>
+    <form action={run} onSubmit={check} className="space-y-5" noValidate translate="no">
       <Hidden t={target} action="accept" />
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2"><label className={label} htmlFor="a-name">Full legal name (this is your signature)</label><input id="a-name" name="name" className={input} autoComplete="name" maxLength={120} /></div>

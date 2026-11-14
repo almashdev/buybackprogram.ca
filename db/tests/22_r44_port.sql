@@ -20,3 +20,21 @@ select test.eq('the holder''s Call reads the number on the server', app.door(tes
 select test.ok('the hub list for a Sales actor leaves out other people''s leads',
   not exists (select 1 from jsonb_array_elements(app.internal_list('leads', 100, null, null, jsonb_build_object('only_owner', test.id('staff:r44sam')))) x where x ->> 'name' = 'Hal Held')
   and exists (select 1 from jsonb_array_elements(app.internal_list('leads', 100, null, null, jsonb_build_object('only_owner', test.id('staff:r44sam')))) x where x ->> 'name' = 'Pat Pool'));
+-- Release 46 port (0025): an Admin shows a lead's phone to one salesperson, audited, hidden again or on reassignment;
+-- Sales ask for it with one Admin to-do per lead.
+create temp table r46 as select app.lead_capture(jsonb_build_object('kind', 'contact', 'name', 'Una Lock', 'email', 'una-' || gen_random_uuid() || '@example.test', 'phone', '+15550107777', 'message', 'Call me')) ->> 'id' as id;
+select test.ok('a pool lead shows Sales a masked number', app.door(test.id('staff:r44sam'), 'aal2', 'staff_read', 'lead_get', jsonb_build_object('id', (select id from r46))) ->> 'phone' like '%•••%');
+select app.door(test.id('staff:r44sam'), 'aal2', 'staff_do', 'lead_phone_ask', jsonb_build_object('id', (select id from r46)));
+select app.door(test.id('staff:r44sam'), 'aal2', 'staff_do', 'lead_phone_ask', jsonb_build_object('id', (select id from r46)));
+select test.eq('asking twice makes one Admin to-do', (select count(*) from app.todo where source = 'lead_phone_ask:' || (select id from r46) || ':' || test.id('staff:r44sam') and done_at is null and role = 'admin'), 1::bigint);
+select test.throws('Sales cannot show a number', format($$select app.door(test.id('staff:r44sam'), 'aal2', 'admin_do', 'lead_phone_unlock', '{"id":"%s","to":"%s"}')$$, (select id from r46), test.id('staff:r44sam')), 'administrators');
+select app.door(test.id('staff:r44admin'), 'aal2', 'admin_do', 'lead_phone_unlock', jsonb_build_object('id', (select id from r46), 'to', test.id('staff:r44sam'), 'reason', 'Seller asked for a call back'));
+select test.eq('the unlocked person sees the full number', app.door(test.id('staff:r44sam'), 'aal2', 'staff_read', 'lead_get', jsonb_build_object('id', (select id from r46))) ->> 'phone', '+15550107777');
+select test.ok('another salesperson still sees it masked', app.door(test.id('staff:r44sol'), 'aal2', 'staff_read', 'lead_get', jsonb_build_object('id', (select id from r46))) ->> 'phone' like '%•••%');
+select test.ok('the ask is done, the person has an alert and the unlock is audited', not exists (select 1 from app.todo where source like 'lead_phone_ask:%' and done_at is null)
+  and exists (select 1 from app.alert where staff_id = test.id('staff:r44sam') and code = 'lead_phone_shown') and exists (select 1 from app.audit_log where action = 'lead_phone_unlock'));
+select app.door(test.id('staff:r44admin'), 'aal2', 'admin_do', 'lead_phone_hide', jsonb_build_object('id', (select id from r46), 'to', test.id('staff:r44sam')));
+select test.ok('Hide it again masks it and is audited', app.door(test.id('staff:r44sam'), 'aal2', 'staff_read', 'lead_get', jsonb_build_object('id', (select id from r46))) ->> 'phone' like '%•••%' and exists (select 1 from app.audit_log where action = 'lead_phone_hide'));
+select app.door(test.id('staff:r44admin'), 'aal2', 'admin_do', 'lead_phone_unlock', jsonb_build_object('id', (select id from r46), 'to', test.id('staff:r44sam')));
+select app.door(test.id('staff:r44sol'), 'aal2', 'staff_do', 'lead_claim', jsonb_build_object('id', (select id from r46)));
+select test.ok('the unlock is hidden by itself when the lead goes to someone else', exists (select 1 from app.lead_phone_unlock where lead_id = (select id from r46)::uuid and hidden_why = 'reassigned') and not app.phone_unlocked_for(test.id('staff:r44sam'), (select id from r46)::uuid));

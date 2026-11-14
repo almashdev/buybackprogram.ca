@@ -1,7 +1,8 @@
+import { shortWhen } from '@/lib/dates';
 import Link from 'next/link';
 
 // Portal building blocks (one set for Admin and every staff role; tokens in src/app/portal.css).
-export const when = (iso: string | null | undefined): string => (iso ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso)) : '');
+export const when = (iso: string | null | undefined): string => shortWhen(iso);
 export const cad = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `$${Math.round(cents / 100).toLocaleString('en-CA')}`);
 export function Head({ title, purpose, children }: { title: string; purpose?: string; children?: React.ReactNode }) {
   return <header className="ph"><div><h1>{title}</h1>{purpose ? <p className="pm">{purpose}</p> : null}</div>{children ? <div className="ph__acts">{children}</div> : null}</header>;

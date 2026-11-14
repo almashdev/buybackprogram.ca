@@ -11,7 +11,7 @@ export const PROGRAMMATIC = /^\/(sell|worth|business)\/[a-z0-9][a-z0-9/-]{0,200}
 /** Same as the kit's bot shield CRAWLER (packages/kit/src/security/bot-shield.ts); a unit test keeps them equal. */
 export const CRAWLER = /bot\b|bot\/|crawler|spider|slurp/i;
 /** A visitor with one of these cookies may see something personal: never cached, never served from the store. */
-const SESSION_COOKIE = /(?:^|;\s*)(?:__Host-)?(?:bb_seller|buyback_staff|bb_break_glass)=/;
+export const SESSION_COOKIE = /(?:^|;\s*)(?:__Host-)?(?:bb_seller|buyback_staff|bb_break_glass)=/;
 /** What the origin tells Cloudflare and browsers (1 day at the edge, 7 days stale while it refreshes). */
 export const PROGRAMMATIC_CC = 'public, max-age=600, s-maxage=86400, stale-while-revalidate=604800';
 
@@ -27,9 +27,14 @@ export const isCrawler = (ua) => !!ua && CRAWLER.test(ua);
 export const keyOf = (pathname, epoch) => createHash('sha256').update(`${epoch}\n${pathname}`).digest('hex');
 
 /** A stored page's response may be stored only when it is a plain public HTML 200. */
+// Next.js answers every dynamic page with `private, no-store`, so the app marks a public programmatic page with
+// `x-page-public: 1` (src/proxy.ts, only for a plain GET with no query and no session cookie). That mark is the
+// app's own word that the page is the same for everyone; without it the cache-control rule decides.
+export const PUBLIC_MARK = 'x-page-public';
 export function storable(status, headers) {
   const type = String(headers['content-type'] ?? '');
-  return status === 200 && !headers['set-cookie'] && type.startsWith('text/html') && !/no-store|private/.test(String(headers['cache-control'] ?? ''));
+  const open = headers[PUBLIC_MARK] === '1' || !/no-store|private/.test(String(headers['cache-control'] ?? ''));
+  return status === 200 && !headers['set-cookie'] && type.startsWith('text/html') && open;
 }
 
 const NONCE_ATTR = /nonce="([A-Za-z0-9+/=_-]{8,})"/;

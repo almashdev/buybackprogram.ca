@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { dollars, longDate } from '@/server/site';
+import { longWhen } from '@/lib/dates';
 import { AcceptForm, SellerForm, Upload, input, label, type Method, type Target } from './forms';
 
 export interface SaleData {
@@ -15,7 +16,7 @@ const STEPS = [['offered', 'Offer'], ['accepted', 'Accepted'], ['shipping', 'On 
 const AT: Record<string, number> = { requested: 0, offered: 0, accepted: 1, label_sent: 2, dropoff_booked: 2, received: 3, inspected: 4, final_offer_sent: 4, final_offer_accepted: 4, paid_out: 5, closed: 5 };
 const box = 'rounded-xl border border-border bg-card p-6';
 const h2 = 'font-[var(--font-clash)] text-navy text-xl font-semibold mb-3';
-const when = (iso: string | null) => (iso ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso)) : '');
+const when = (iso: string | null) => longWhen(iso);
 
 // One sale as its seller sees it: by private link, in the account, in the app, and (read only) for an Admin's view-as.
 export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: SaleData; target: Target; dropoffOffered: boolean; readOnly?: boolean; account?: boolean }) {

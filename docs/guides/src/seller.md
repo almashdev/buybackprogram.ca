@@ -6,4 +6,66 @@ sort: 12
 ---
 ## Getting started {#getting-started}
 > kind: start
-This guide is being written. Its chapters will show here.
+> blurb: How selling to BuyBack Program works.
+
+:::flow
+Get a quote | Choose your device, storage, carrier lock and condition on the estimator.
+Accept the offer | Sign the bill of sale from the link we email you.
+Send it | Mail it with the prepaid label, or drop it off.
+Inspection | We check the device against your answers.
+Get paid | By Interac e-Transfer once the final offer is settled.
+:::
+
+1. Open the estimator and pick your device type, model, storage, carrier lock and condition.
+2. Press **Get my quote**. The price is held for a number of days.
+3. Leave your name and email or phone. We reply with your offer.
+
+> Tip: ten or more devices? Choose 10 or more and send the business form instead. A person replies with a bulk offer.
+
+## Accept and sign your offer {#accept}
+> blurb: Your private link.
+
+1. Open the link in our email. It shows the offer and the bill of sale.
+2. Type your full legal name, your address and how you want to be paid.
+3. Tick the four declarations and press **Accept and sign**.
+4. You can download the signed bill of sale as a PDF at any time from the same link.
+5. Not for you? Press **This offer is not for me**, or **Decline the offer**.
+
+## Send your device {#send}
+> blurb: Pack it well and use the code.
+
+1. Before you send it: back up, sign out of your account, turn off Find My or the lock, and take out the SIM.
+2. Print the packing slip from your sale page and put it in the box. It carries your sale code.
+3. Mail it with the prepaid label we email you.
+
+## Your ID {#id}
+> blurb: Why we ask and how to upload it.
+
+We check that the person who signed is the person who sold. Upload a clear photo of your ID from your sale page. Only our Finance team can open it.
+
+## Inspection and the final offer {#inspection}
+> blurb: If the grade differs.
+
+1. We inspect your device when it arrives and email you.
+2. If it matches your answers, your payout is on its way.
+3. If the grade is different, you get a final offer. Accept it, or press **Decline and send it back to me** and we return it at no cost.
+
+## Your account {#account}
+> blurb: Every sale in one place.
+
+1. Your first sale creates an account. Use the emailed link to choose a password.
+2. Your account lists your sales and what you have been paid.
+3. Change your payout details with **Save payout details** and your password with **Save password**.
+4. Press **Sell another device** to start a new quote.
+
+## If something goes wrong {#problems}
+> kind: reference
+> blurb: Quick answers.
+
+| Problem | What to do |
+| --- | --- |
+| The offer link says it has passed its last day | Press **Get a new quote** and start again. |
+| Your account link has been used or has run out | Press **Get a new link**. |
+| We asked for a clearer ID photo | Upload a new photo from your sale page in good light. |
+| Your model shows Ask us | Send the form. A person replies with an offer. |
+| You have not heard from us | Reply to any of our emails or use the contact form. |

@@ -3,6 +3,7 @@ import { Badge, cad, when } from './ui';
 
 export interface Lead {
   id: string; created_at: string; kind: string; status: string; name: string | null; phone: string | null; email: string | null; has_phone: boolean; has_email: boolean;
+  phone_unlocked?: boolean; phone_ask_open?: boolean; phone_unlocks?: Array<{ staff_id: string; name: string; since: string; by: string | null; reason: string | null }> | null; phone_people?: Array<{ id: string; name: string }> | null;
   device: Record<string, string | undefined>; company: string | null; value_cents: number | null; intent_score: number; intent_level: 'cold' | 'warm' | 'hot'; source: string; utm: Record<string, string>; referrer: string | null; heard_from: string | null;
   owner_id: string | null; owner_name: string | null; mine: boolean; claimed_at: string | null; first_reply_due_at: string | null; first_reply_at: string | null; last_contact_at: string | null; next_step: string | null;
   hold_until: string | null; held_by_other: boolean; outcome_reason: string | null; visitor: string | null; path: string | null;

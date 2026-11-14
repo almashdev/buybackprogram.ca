@@ -1,0 +1,94 @@
+{
+  "slug": "sales-offers-prices",
+  "title": "Offers and the price table",
+  "blurb": "One offer per request, one table for every price.",
+  "lessons": [
+    {
+      "title": "Making the offer",
+      "scenes": [
+        {
+          "caption": "On the lead, Make the offer starts from the seller quote, or the price table when there is no quote."
+        },
+        {
+          "caption": "The offer is saved as a draft. You send it from the sale page; the seller signs from the emailed link.",
+          "points": [
+            "Accepted by phone still needs the signed bill of sale"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The price table",
+      "scenes": [
+        {
+          "caption": "Every quote, offer and search page reads the price table."
+        },
+        {
+          "caption": "Set a price, or press These prices are current after a review. Use Import prices for many rows."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "How many offers can one sell request have?",
+      "options": [
+        "Three",
+        "One",
+        "As many as you like"
+      ],
+      "answer": 1,
+      "explain": "One offer per request keeps the seller and the ledger clear."
+    },
+    {
+      "prompt": "Where does an offer price come from when the seller has no quote?",
+      "options": [
+        "Your best guess",
+        "The last sale",
+        "The price table for the model, storage and condition"
+      ],
+      "answer": 2,
+      "explain": "Leave the price empty and the table decides."
+    },
+    {
+      "prompt": "The seller accepts on the phone. What still has to happen?",
+      "options": [
+        "They sign the bill of sale from the emailed link",
+        "Nothing",
+        "Finance pays at once"
+      ],
+      "answer": 0,
+      "explain": "Accepted by phone records it; the signature still comes from the seller."
+    },
+    {
+      "prompt": "A model has no current price. What do sellers see?",
+      "options": [
+        "Ask us, and the model leaves search",
+        "The old price",
+        "A zero"
+      ],
+      "answer": 0,
+      "explain": "Keep the table reviewed so every model has a current price."
+    },
+    {
+      "prompt": "The prices are still right after a review. What do you press?",
+      "options": [
+        "Set on every row",
+        "Nothing",
+        "These prices are current"
+      ],
+      "answer": 2,
+      "explain": "It records the review date without changing prices."
+    },
+    {
+      "prompt": "An import has one bad row. What happens?",
+      "options": [
+        "The good rows are saved",
+        "Nothing is changed and the bad row is named",
+        "The bad row is skipped"
+      ],
+      "answer": 1,
+      "explain": "The import is all or nothing."
+    }
+  ]
+}

@@ -11,9 +11,57 @@
       "slug": "getting-started",
       "kind": "start",
       "title": "Getting started",
-      "blurb": "",
-      "body_md": "This guide is being written. Its chapters will show here.",
-      "html": "<p class=\"gd-p\">This guide is being written. Its chapters will show here.</p>"
+      "blurb": "How selling to BuyBack Program works.",
+      "body_md": ":::flow\nGet a quote | Choose your device, storage, carrier lock and condition on the estimator.\nAccept the offer | Sign the bill of sale from the link we email you.\nSend it | Mail it with the prepaid label, or drop it off.\nInspection | We check the device against your answers.\nGet paid | By Interac e-Transfer once the final offer is settled.\n:::\n\n1. Open the estimator and pick your device type, model, storage, carrier lock and condition.\n2. Press **Get my quote**. The price is held for a number of days.\n3. Leave your name and email or phone. We reply with your offer.\n\n> Tip: ten or more devices? Choose 10 or more and send the business form instead. A person replies with a bulk offer.",
+      "html": "<ol class=\"gd-flow\"><li><b>1</b><span>Get a quote</span><em>Choose your device, storage, carrier lock and condition on the estimator.</em></li><li><b>2</b><span>Accept the offer</span><em>Sign the bill of sale from the link we email you.</em></li><li><b>3</b><span>Send it</span><em>Mail it with the prepaid label, or drop it off.</em></li><li><b>4</b><span>Inspection</span><em>We check the device against your answers.</em></li><li><b>5</b><span>Get paid</span><em>By Interac e-Transfer once the final offer is settled.</em></li></ol><div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open the estimator and pick your device type, model, storage, carrier lock and condition.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Get my quote</b>. The price is held for a number of days.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Leave your name and email or phone. We reply with your offer.</div></li></ol></div><aside class=\"gd-box\"><span class=\"gd-lbl\">Tip</span><div>ten or more devices? Choose 10 or more and send the business form instead. A person replies with a bulk offer.</div></aside>"
+    },
+    {
+      "slug": "accept",
+      "kind": "chapter",
+      "title": "Accept and sign your offer",
+      "blurb": "Your private link.",
+      "body_md": "1. Open the link in our email. It shows the offer and the bill of sale.\n2. Type your full legal name, your address and how you want to be paid.\n3. Tick the four declarations and press **Accept and sign**.\n4. You can download the signed bill of sale as a PDF at any time from the same link.\n5. Not for you? Press **This offer is not for me**, or **Decline the offer**.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open the link in our email. It shows the offer and the bill of sale.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Type your full legal name, your address and how you want to be paid.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Tick the four declarations and press <b class=\"gd-ui\">Accept and sign</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">You can download the signed bill of sale as a PDF at any time from the same link.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">5</span><div class=\"gd-t\">Not for you? Press <b class=\"gd-ui\">This offer is not for me</b>, or <b class=\"gd-ui\">Decline the offer</b>.</div></li></ol></div>"
+    },
+    {
+      "slug": "send",
+      "kind": "chapter",
+      "title": "Send your device",
+      "blurb": "Pack it well and use the code.",
+      "body_md": "1. Before you send it: back up, sign out of your account, turn off Find My or the lock, and take out the SIM.\n2. Print the packing slip from your sale page and put it in the box. It carries your sale code.\n3. Mail it with the prepaid label we email you.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Before you send it: back up, sign out of your account, turn off Find My or the lock, and take out the SIM.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Print the packing slip from your sale page and put it in the box. It carries your sale code.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Mail it with the prepaid label we email you.</div></li></ol></div>"
+    },
+    {
+      "slug": "id",
+      "kind": "chapter",
+      "title": "Your ID",
+      "blurb": "Why we ask and how to upload it.",
+      "body_md": "We check that the person who signed is the person who sold. Upload a clear photo of your ID from your sale page. Only our Finance team can open it.",
+      "html": "<p class=\"gd-p\">We check that the person who signed is the person who sold. Upload a clear photo of your ID from your sale page. Only our Finance team can open it.</p>"
+    },
+    {
+      "slug": "inspection",
+      "kind": "chapter",
+      "title": "Inspection and the final offer",
+      "blurb": "If the grade differs.",
+      "body_md": "1. We inspect your device when it arrives and email you.\n2. If it matches your answers, your payout is on its way.\n3. If the grade is different, you get a final offer. Accept it, or press **Decline and send it back to me** and we return it at no cost.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">We inspect your device when it arrives and email you.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">If it matches your answers, your payout is on its way.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">If the grade is different, you get a final offer. Accept it, or press <b class=\"gd-ui\">Decline and send it back to me</b> and we return it at no cost.</div></li></ol></div>"
+    },
+    {
+      "slug": "account",
+      "kind": "chapter",
+      "title": "Your account",
+      "blurb": "Every sale in one place.",
+      "body_md": "1. Your first sale creates an account. Use the emailed link to choose a password.\n2. Your account lists your sales and what you have been paid.\n3. Change your payout details with **Save payout details** and your password with **Save password**.\n4. Press **Sell another device** to start a new quote.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Your first sale creates an account. Use the emailed link to choose a password.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Your account lists your sales and what you have been paid.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Change your payout details with <b class=\"gd-ui\">Save payout details</b> and your password with <b class=\"gd-ui\">Save password</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Sell another device</b> to start a new quote.</div></li></ol></div>"
+    },
+    {
+      "slug": "problems",
+      "kind": "reference",
+      "title": "If something goes wrong",
+      "blurb": "Quick answers.",
+      "body_md": "| Problem | What to do |\n| --- | --- |\n| The offer link says it has passed its last day | Press **Get a new quote** and start again. |\n| Your account link has been used or has run out | Press **Get a new link**. |\n| We asked for a clearer ID photo | Upload a new photo from your sale page in good light. |\n| Your model shows Ask us | Send the form. A person replies with an offer. |\n| You have not heard from us | Reply to any of our emails or use the contact form. |",
+      "html": "<div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">Problem</th><th scope=\"col\">What to do</th></tr></thead><tbody><tr><td>The offer link says it has passed its last day</td><td>Press <b class=\"gd-ui\">Get a new quote</b> and start again.</td></tr><tr><td>Your account link has been used or has run out</td><td>Press <b class=\"gd-ui\">Get a new link</b>.</td></tr><tr><td>We asked for a clearer ID photo</td><td>Upload a new photo from your sale page in good light.</td></tr><tr><td>Your model shows Ask us</td><td>Send the form. A person replies with an offer.</td></tr><tr><td>You have not heard from us</td><td>Reply to any of our emails or use the contact form.</td></tr></tbody></table></div>"
     }
   ]
 }

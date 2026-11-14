@@ -1,7 +1,7 @@
 {
   "portal": "admin",
   "title": "BuyBack Program admin guide",
-  "blurb": "Settings, search and site health.",
+  "blurb": "Settings, payout approvals, search pages, site health and the academy.",
   "audience": [
     "admin"
   ],
@@ -11,9 +11,81 @@
       "slug": "getting-started",
       "kind": "start",
       "title": "Getting started",
-      "blurb": "",
-      "body_md": "This guide is being written. Its chapters will show here.",
-      "html": "<p class=\"gd-p\">This guide is being written. Its chapters will show here.</p>"
+      "blurb": "What the Admin section adds to the staff portal.",
+      "body_md": "As an Admin you see every staff page plus the Admin section at the bottom of the menu. Everything in the staff guide applies to you too.\n\n1. Open **Overview** for leads by source over 30 days, the newest leads and the staff list.\n2. Open **Settings** to change wording, limits and switches without a deploy.\n3. Open **Site health** when an alert says a check is failing.\n4. Open **Academy setup** to see who has passed their training.\n\n| Admin page | What it is for |\n| --- | --- |\n| **Overview** | The day at a glance and who is on staff |\n| **Settings** | Every setting by group, and the legal texts |\n| **Search** | Search Console, shipping days by province, redirects |\n| **Site health** | Checks, data health, scheduled jobs, browser errors and bug reports |\n| **Academy setup** | Pass mark, the gate, lessons, questions and progress |\n| **Investor deck** | The deck and the investor updates |",
+      "html": "<p class=\"gd-p\">As an Admin you see every staff page plus the Admin section at the bottom of the menu. Everything in the staff guide applies to you too.</p><div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Overview</b> for leads by source over 30 days, the newest leads and the staff list.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Settings</b> to change wording, limits and switches without a deploy.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Site health</b> when an alert says a check is failing.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Academy setup</b> to see who has passed their training.</div></li></ol></div><div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">Admin page</th><th scope=\"col\">What it is for</th></tr></thead><tbody><tr><td><b class=\"gd-ui\">Overview</b></td><td>The day at a glance and who is on staff</td></tr><tr><td><b class=\"gd-ui\">Settings</b></td><td>Every setting by group, and the legal texts</td></tr><tr><td><b class=\"gd-ui\">Search</b></td><td>Search Console, shipping days by province, redirects</td></tr><tr><td><b class=\"gd-ui\">Site health</b></td><td>Checks, data health, scheduled jobs, browser errors and bug reports</td></tr><tr><td><b class=\"gd-ui\">Academy setup</b></td><td>Pass mark, the gate, lessons, questions and progress</td></tr><tr><td><b class=\"gd-ui\">Investor deck</b></td><td>The deck and the investor updates</td></tr></tbody></table></div>"
+    },
+    {
+      "slug": "settings",
+      "kind": "chapter",
+      "title": "Change a setting",
+      "blurb": "Limits, promises and switches.",
+      "body_md": "1. Open **Settings**. Settings are listed by group (email, payout, search, bulk and more).\n2. Change the value and press **Save** on that row. The change is in the audit log with the old and the new value.\n3. A setting keeps its kind: a number stays a number, a switch stays on or off.\n\n| Setting you will use most | What it changes |\n| --- | --- |\n| Largest payout Finance may send without an Admin approval | Payouts above it wait for your **Approve** |\n| Pay by Interac e-Transfer | The main payout method, on by default |\n| Pay in cash, crypto or by cheque | Methods the old site offered, off by default |\n| Payout-time promise shown in copy | The promise sellers read on every page |\n| Marketing quiet hours | When marketing email waits; sale emails always go |\n\n> Watch out: payout methods you switch on appear on the public pages and in emails at once.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Settings</b>. Settings are listed by group (email, payout, search, bulk and more).</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Change the value and press <b class=\"gd-ui\">Save</b> on that row. The change is in the audit log with the old and the new value.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">A setting keeps its kind: a number stays a number, a switch stays on or off.</div></li></ol></div><div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">Setting you will use most</th><th scope=\"col\">What it changes</th></tr></thead><tbody><tr><td>Largest payout Finance may send without an Admin approval</td><td>Payouts above it wait for your <b class=\"gd-ui\">Approve</b></td></tr><tr><td>Pay by Interac e-Transfer</td><td>The main payout method, on by default</td></tr><tr><td>Pay in cash, crypto or by cheque</td><td>Methods the old site offered, off by default</td></tr><tr><td>Payout-time promise shown in copy</td><td>The promise sellers read on every page</td></tr><tr><td>Marketing quiet hours</td><td>When marketing email waits; sale emails always go</td></tr></tbody></table></div><aside class=\"gd-box gd-box--warn\"><span class=\"gd-lbl\">Watch out</span><div>payout methods you switch on appear on the public pages and in emails at once.</div></aside>"
+    },
+    {
+      "slug": "approve",
+      "kind": "chapter",
+      "title": "Approve a payout",
+      "blurb": "Payouts above the Finance limit.",
+      "body_md": "1. Open **Payouts**. Payouts waiting for you are under To approve.\n2. Check the sale, the amount and who will be paid.\n3. Press **Approve**. Finance can then send it and press **Mark as sent**.\n\n> Important: you cannot approve a payout you prepared yourself. Another Admin must do it.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Payouts</b>. Payouts waiting for you are under To approve.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Check the sale, the amount and who will be paid.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Approve</b>. Finance can then send it and press <b class=\"gd-ui\">Mark as sent</b>.</div></li></ol></div><aside class=\"gd-box gd-box--warn\"><span class=\"gd-lbl\">Important</span><div>you cannot approve a payout you prepared yourself. Another Admin must do it.</div></aside>"
+    },
+    {
+      "slug": "legal",
+      "kind": "chapter",
+      "title": "Approve the legal texts",
+      "blurb": "Privacy and terms.",
+      "body_md": "1. Open **Settings** and scroll to Legal texts.\n2. Read the new version and press **Approve**. The public pages show the approved version only.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Settings</b> and scroll to Legal texts.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Read the new version and press <b class=\"gd-ui\">Approve</b>. The public pages show the approved version only.</div></li></ol></div>"
+    },
+    {
+      "slug": "search",
+      "kind": "chapter",
+      "title": "Search pages",
+      "blurb": "Shipping days, redirects and what is in the sitemap.",
+      "body_md": "1. Open **Search**. The top shows how many pages are in the sitemap and how many models have a current price.\n2. Under Shipping days by province, set the days and tick confirmed once the carrier days are real, then press **Save**.\n3. To move an address, fill Redirects and press **Add redirect**.\n\n> Good to know: a sell page for a place is indexed only after sellers from that place have been paid. Until then it still helps a visitor but stays out of search.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Search</b>. The top shows how many pages are in the sitemap and how many models have a current price.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Under Shipping days by province, set the days and tick confirmed once the carrier days are real, then press <b class=\"gd-ui\">Save</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">To move an address, fill Redirects and press <b class=\"gd-ui\">Add redirect</b>.</div></li></ol></div><aside class=\"gd-box\"><span class=\"gd-lbl\">Good to know</span><div>a sell page for a place is indexed only after sellers from that place have been paid. Until then it still helps a visitor but stays out of search.</div></aside>"
+    },
+    {
+      "slug": "health",
+      "kind": "chapter",
+      "title": "Site health",
+      "blurb": "When something fails.",
+      "body_md": "1. Open **Site health**. Failing checks are at the top.\n2. Press **Check now** to run the checks again after a fix.\n3. Scheduled jobs shows the last run of each job. A job that keeps failing raises an alert.\n4. Browser errors and Bug reports list what staff and visitors met. Each bug report has its notes and page.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Site health</b>. Failing checks are at the top.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Check now</b> to run the checks again after a fix.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Scheduled jobs shows the last run of each job. A job that keeps failing raises an alert.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Browser errors and Bug reports list what staff and visitors met. Each bug report has its notes and page.</div></li></ol></div>"
+    },
+    {
+      "slug": "phone",
+      "kind": "chapter",
+      "title": "Show a lead's phone to a salesperson",
+      "blurb": "One lead, one person, audited.",
+      "body_md": "Sales see a seller's number in full only on a lead they hold. When a salesperson needs the number of a lead they do not hold, they press **Ask an Admin to show the number** and you get a to-do.\n\n1. Open the lead. Under Who sees the phone, each Sales person has a button that says Show the phone to and their name.\n2. Add a reason if you like, then press the button for that person. They get an alert, and their ask is done.\n3. To take it back, press **Hide it again** beside their name.\n4. When the lead goes to someone else, every other person's view is hidden by itself.\n\n> Note: every show and hide is in the audit log.",
+      "html": "<p class=\"gd-p\">Sales see a seller&#39;s number in full only on a lead they hold. When a salesperson needs the number of a lead they do not hold, they press <b class=\"gd-ui\">Ask an Admin to show the number</b> and you get a to-do.</p><div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open the lead. Under Who sees the phone, each Sales person has a button that says Show the phone to and their name.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Add a reason if you like, then press the button for that person. They get an alert, and their ask is done.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">To take it back, press <b class=\"gd-ui\">Hide it again</b> beside their name.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">When the lead goes to someone else, every other person&#39;s view is hidden by itself.</div></li></ol></div><aside class=\"gd-box\"><span class=\"gd-lbl\">Note</span><div>every show and hide is in the audit log.</div></aside>"
+    },
+    {
+      "slug": "view-as",
+      "kind": "chapter",
+      "title": "View a seller's account",
+      "blurb": "See what the seller sees, read only.",
+      "body_md": "1. From a sale, open the seller.\n2. The page shows the seller's portal as they see it. You cannot send anything from it, and the view is in the audit log.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">From a sale, open the seller.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">The page shows the seller&#39;s portal as they see it. You cannot send anything from it, and the view is in the audit log.</div></li></ol></div>"
+    },
+    {
+      "slug": "academy",
+      "kind": "chapter",
+      "title": "The academy and the gate",
+      "blurb": "Training for every role.",
+      "body_md": "1. Open **Academy setup**. Each person's progress is listed by path.\n2. Change the pass mark (50% to 100%) or turn the gate on. With the gate on, staff who have not passed their path can open only the academy and the guide.\n3. Edit a lesson or a question here if it is wrong. The section is then marked **Edited here** and keeps your edit.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Academy setup</b>. Each person&#39;s progress is listed by path.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Change the pass mark (50% to 100%) or turn the gate on. With the gate on, staff who have not passed their path can open only the academy and the guide.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Edit a lesson or a question here if it is wrong. The section is then marked <b class=\"gd-ui\">Edited here</b> and keeps your edit.</div></li></ol></div>"
+    },
+    {
+      "slug": "problems",
+      "kind": "reference",
+      "title": "If something goes wrong",
+      "blurb": "Admin problems and fixes.",
+      "body_md": "| Problem | What to do |\n| --- | --- |\n| Finance says a payout is stuck | It is above the limit. Open **Payouts** and press **Approve**, or raise the limit in **Settings**. |\n| A seller sees a payout method you do not offer | Switch it off in **Settings**. |\n| The sitemap has no sell pages | Expected until sellers from a place are paid and the province's shipping days are confirmed. |\n| A check stays red on **Site health** | Fix the cause, then press **Check now**. If it is a bug, write it under **Report a bug**. |\n| Emails stop going out | Look at Scheduled jobs on **Site health** and the email settings. Sale emails never wait for quiet hours. |\n| A staff member is locked out | Their access comes from the hub. Restore it there, then ask them to sign in again. |",
+      "html": "<div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">Problem</th><th scope=\"col\">What to do</th></tr></thead><tbody><tr><td>Finance says a payout is stuck</td><td>It is above the limit. Open <b class=\"gd-ui\">Payouts</b> and press <b class=\"gd-ui\">Approve</b>, or raise the limit in <b class=\"gd-ui\">Settings</b>.</td></tr><tr><td>A seller sees a payout method you do not offer</td><td>Switch it off in <b class=\"gd-ui\">Settings</b>.</td></tr><tr><td>The sitemap has no sell pages</td><td>Expected until sellers from a place are paid and the province&#39;s shipping days are confirmed.</td></tr><tr><td>A check stays red on <b class=\"gd-ui\">Site health</b></td><td>Fix the cause, then press <b class=\"gd-ui\">Check now</b>. If it is a bug, write it under <b class=\"gd-ui\">Report a bug</b>.</td></tr><tr><td>Emails stop going out</td><td>Look at Scheduled jobs on <b class=\"gd-ui\">Site health</b> and the email settings. Sale emails never wait for quiet hours.</td></tr><tr><td>A staff member is locked out</td><td>Their access comes from the hub. Restore it there, then ask them to sign in again.</td></tr></tbody></table></div>"
     }
   ]
 }

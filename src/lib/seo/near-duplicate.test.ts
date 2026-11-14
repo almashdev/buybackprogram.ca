@@ -17,3 +17,6 @@ test('a page that only swaps a place name is a near-duplicate', () => {
 test('only the main content counts', () => {
   assert.deepEqual(pageWords('<header>menu</header><main><p>Hello <b>there</b></p><script>x()</script></main><footer>f</footer>'), ['hello', 'there']);
 });
+test('a tool beside the content (an aside, such as the quote form) does not count', () => {
+  assert.deepEqual(pageWords('<main><p>Offer</p><aside><h2>Get a quote</h2><select><option>iPhone 13</option></select></aside></main>'), ['offer']);
+});

@@ -1,0 +1,81 @@
+{
+  "slug": "admin-settings",
+  "title": "Settings and approvals",
+  "blurb": "Change the business without a deploy.",
+  "lessons": [
+    {
+      "title": "Settings",
+      "scenes": [
+        {
+          "caption": "Settings are grouped. Change a value and press Save; the old and new values go to the audit log."
+        },
+        {
+          "caption": "Payout methods you switch on show to sellers at once."
+        }
+      ]
+    },
+    {
+      "title": "Approvals",
+      "scenes": [
+        {
+          "caption": "Approve payouts above the Finance limit that you did not prepare."
+        },
+        {
+          "caption": "Approve new legal texts; sellers see only the approved version."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Where is a setting change recorded?",
+      "options": [
+        "Nowhere",
+        "The audit log, with old and new values",
+        "In an email"
+      ],
+      "answer": 1,
+      "explain": "Every Admin write is audited."
+    },
+    {
+      "prompt": "You switch on cheque payouts. When do sellers see it?",
+      "options": [
+        "After a deploy",
+        "Next month",
+        "At once, on pages and emails"
+      ],
+      "answer": 2,
+      "explain": "Settings are read live."
+    },
+    {
+      "prompt": "Can you approve a payout you prepared?",
+      "options": [
+        "Yes",
+        "No, another Admin must",
+        "Only if small"
+      ],
+      "answer": 1,
+      "explain": "No self-approval, ever."
+    },
+    {
+      "prompt": "What does the Finance limit setting control?",
+      "options": [
+        "The price table",
+        "The quiet hours",
+        "Which payouts need an Admin approval"
+      ],
+      "answer": 2,
+      "explain": "Above it, a payout waits for Approve."
+    },
+    {
+      "prompt": "A marketing email is due at night. What happens?",
+      "options": [
+        "It goes at once",
+        "It waits for the end of quiet hours",
+        "It is deleted"
+      ],
+      "answer": 1,
+      "explain": "Quiet hours apply to marketing only; sale emails always go."
+    }
+  ]
+}
