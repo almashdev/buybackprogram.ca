@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
+import { CallButton } from '@/features/portal/CallButton';
 import { KIND, what, type Lead } from '@/features/portal/leads';
 import { Badge, Card, Head, Kv, cad, when } from '@/features/portal/ui';
 import { ask, requireSales } from '@/server/staff';
@@ -28,7 +29,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         <div>
           <Card title="Request">
             <Kv rows={[['Received', when(l.created_at)], ['Status', <>{l.status} {l.held_by_other ? <Badge tone="warm">held for a colleague on a call</Badge> : null}</>], ['Held by', l.owner_name ?? 'Open pool'], ['Next step', l.next_step],
-              ['Phone', l.phone ? <>{l.phone} {full ? <><a className="pb" href={`tel:${l.phone}`}>Call</a> <a className="pb" href={`sms:${l.phone}`}>Text</a></> : <span className="pm">Claim the lead to see the number</span>}</> : null], ['Email', l.email],
+              ['Phone', l.phone ? <>{l.phone} {full ? <><CallButton id={l.id} /></> : <span className="pm">Claim the lead to see the number</span>}</> : null], ['Email', l.email],
               ['Device', what(l)], ['Quote', l.quote ? `${cad(l.quote.unit_price_cents)}${l.quote.quantity > 1 ? ` each, ${l.quote.quantity} devices` : ''}, held until ${when(l.quote.valid_until)}${l.quote.carrier_locked ? ', carrier locked' : ''}` : null],
               ['Route', l.device.route === 'dropoff' ? 'Drop-off' : l.device.route === 'mail' ? 'Mail-in' : null], ['Message', l.message], ['Intent', `${l.intent_level} (${l.intent_score})`],
               ['Came from', [l.utm.source ? `${l.utm.source} / ${l.utm.medium ?? ''}` : null, l.referrer, l.heard_from ? `said: ${l.heard_from}` : null].filter(Boolean).join(' · ') || 'Direct'], ['Page', l.path],

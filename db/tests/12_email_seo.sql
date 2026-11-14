@@ -46,4 +46,5 @@ select test.eq('an unknown place is not found', app.seo_page('sell', 'iphone-13'
 select test.eq('a single storage and condition page is noindex', app.seo_page('worth', 'iphone-13', null, '128GB', 'good') ->> 'index', 'false');
 update app.carrier_days set region_on = false where province = 'ON';
 select test.eq('a switched-off region is not found', app.seo_page('sell', 'iphone-13', 'toronto') ->> 'status', 'not_found');
+update app.carrier_days set region_on = true where province = 'ON';  -- back on: the smoke run uses this database
 select test.throws('a redirect cannot point at itself', format($$select app.door(%L, 'aal2', 'admin_do', 'redirect_save', '{"from":"/a","to":"/a"}')$$, test.id('staff:admin')), 'cannot point at itself');

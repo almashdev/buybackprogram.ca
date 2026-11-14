@@ -138,6 +138,21 @@ What changes: the IMEI check calls a provider adapter with a fake (blacklist, fi
 
 Acceptance: 1. A device flagged by the IMEI check cannot be paid out until Admin clears it with a reason. 2. ID images and flagged-device data purge on schedule. 3. A Samsung model added by data entry gets an estimator entry, a price row and pages with no code change. 4. The security audit checklist is green and filed in `docs/audit/`.
 
+## Release 44 port (reference platform releases 43 and 44, 2026-11-13)
+
+| Piece | From | BuyBack change | Status |
+|---|---|---|---|
+| Calls in the browser on the shared line | `2790_r44_browser_calls` | The hub places every call (kit 0.1.4 `voice`); Call on a claimed lead asks the hub (`requestHubCall`); no `tel:` links | Done (R2.1, 0021) |
+| Sales reads only their own leads | `2790` restrictive policies | Own leads plus the claimable pool, never another person's; hub list the same | Done (R2.1, 0021) |
+| Phone menu stays closable when long | `GroupNav.tsx`, `admin.css` | Menu button on phones, overlay, Esc closes | Done (R2.1) |
+| Payment capture asks the processor first | `s/portal/payment.ts` | No card capture at BuyBack (payouts only); kit has it if cards are added | Not needed now |
+| AI auto-reply waits when staff reply | `2814`, r43 | With chat and AI answers | R3 |
+| Listing photos to one standard (Gemini, from originals only; never an image service that edits photos) | `2780` | Device photos taken at intake, if they are ever shown publicly | R4 |
+| Missing check-in and check-out list | `2815` | The intake bench already lists devices waiting inspection | Not needed |
+| Owner statements, rental history, availability, insurer documents, booking totals | r44 | No owners, rentals or insurers | Not needed |
+| Hiring defaults, the welcome, staff terms by country | `2791`, `2820` | Central in the hub | Not here (hub) |
+
+
 ## Full row list by release
 
 Generated from the inventory: every row for this business, its release, the CarmaCars files the row cites, and what changes here.

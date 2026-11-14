@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ask, requireStaff } from '@/server/staff';
 import { Live } from './Act';
+import { PortalMenu } from './PortalMenu';
 
 // The one portal shell. Every role sees the pages its role may use; Admin sees everything, plus the Admin section.
 const SALES = [['/staff/leads', 'Leads'], ['/staff/quotes', 'Quotes'], ['/staff/prices', 'Price table'], ['/staff/visitors', 'Live visitors'], ['/staff/dashboard', 'Dashboard']] as const;
@@ -14,7 +15,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
   const sales = me.role === 'admin' || me.role === 'sales';
   return (
     <div className="portal">
-      <nav className="pnav" aria-label="Portal">
+      <PortalMenu className="pnav">
         <p className="pnav__brand">BuyBack<span>Program</span></p>
         <Link href="/staff">Today</Link>
         {sales ? SALES.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/leads' && t.leads.pool ? <span className="pnav__n">{t.leads.pool}</span> : null}</Link>) : null}
@@ -25,7 +26,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         {me.role === 'admin' ? <><p className="pnav__sec">Admin</p>{ADMIN.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}</> : null}
         <div className="pnav__who"><p>{who.name}</p><p>{who.role}</p><Link href="/staff/activity?bug=1" style={{ padding: 0, marginTop: '.5rem', textDecoration: 'underline' }}>Report a bug</Link>
           <form action="/sso/logout" method="post"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></form></div>
-      </nav>
+      </PortalMenu>
       <main className="pmain">{children}</main>
       <Live topics={['leads', 'todos', 'alerts', 'visitors', 'prices', 'activity', 'sales', 'intake', 'payouts', 'identity']} />
     </div>
