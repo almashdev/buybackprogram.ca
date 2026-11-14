@@ -147,9 +147,9 @@ const session = async (label, role) => {
 };
 const admin = await session('admin', 'admin'), sales = await session('sales', 'sales'), intake = await session('intake', 'intake');
 const leadId = (await sql`select id from app.lead where email = ${email}`)[0].id;
-const ALL = ['/staff', '/staff/todos', '/staff/alerts', '/staff/activity'];
+const ALL = ['/staff', '/staff/todos', '/staff/alerts', '/staff/activity', '/staff/guide', '/staff/academy'];
 const SALES = ['/staff/leads', '/staff/leads?scope=pool', `/staff/leads/${leadId}`, '/staff/prices', '/staff/prices?type=ipad', '/staff/quotes', '/staff/visitors', `/staff/visitors?vid=${vid}`];
-const ADMIN = ['/admin', '/admin/settings', '/admin/health', '/admin/seo'];
+const ADMIN = ['/admin', '/admin/settings', '/admin/health', '/admin/seo', '/admin/academy', '/admin/deck'];
 for (const p of [...ALL, ...SALES, ...ADMIN]) { const r = await get(p, { cookie: admin.cookie }); const t = await r.text(); ok(`Admin: ${p} answers 200`, r.status === 200 && t.includes('<h1'), String(r.status)); ok(`Admin: ${p} is noindex`, /noindex/.test((r.headers.get('x-robots-tag') ?? '') + t)); }
 for (const p of [...ALL, ...SALES]) ok(`Sales: ${p} answers 200`, (await get(p, { cookie: sales.cookie })).status === 200);
 for (const p of ADMIN) ok(`Sales: ${p} is closed`, [302, 307].includes((await get(p, { cookie: sales.cookie })).status));

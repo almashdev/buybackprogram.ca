@@ -1,4 +1,8 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { gateAllows } from '@almash/kit/learn';
+import { learn, LEARN } from '@/features/learn/server';
 import { ask, requireStaff } from '@/server/staff';
 import { Live } from './Act';
 import { PortalMenu } from './PortalMenu';
@@ -7,10 +11,13 @@ import { PortalMenu } from './PortalMenu';
 const SALES = [['/staff/leads', 'Leads'], ['/staff/quotes', 'Quotes'], ['/staff/prices', 'Price table'], ['/staff/visitors', 'Live visitors'], ['/staff/dashboard', 'Dashboard']] as const;
 const INTAKE = [['/staff/intake', 'Intake']] as const;
 const FINANCE = [['/staff/payouts', 'Payouts'], ['/staff/identity', 'ID checks']] as const;
-const ALL = [['/staff/todos', 'To do'], ['/staff/alerts', 'Alerts'], ['/staff/activity', 'Activity']] as const;
-const ADMIN = [['/admin', 'Overview'], ['/admin/settings', 'Settings'], ['/admin/seo', 'Search'], ['/admin/health', 'Site health']] as const;
+const ALL = [['/staff/todos', 'To do'], ['/staff/alerts', 'Alerts'], ['/staff/activity', 'Activity'], ['/staff/guide', 'Guide'], ['/staff/academy', 'Academy']] as const;
+const ADMIN = [['/admin', 'Overview'], ['/admin/settings', 'Settings'], ['/admin/seo', 'Search'], ['/admin/health', 'Site health'], ['/admin/academy', 'Academy setup'], ['/admin/deck', 'Investor deck']] as const;
 export async function Shell({ children }: { children: React.ReactNode }) {
   const me = await requireStaff();
+  // the academy gate (off unless an Admin turns it on): until their path is passed, only the academy and the guide open
+  const path = (await headers()).get('x-pathname') ?? '/staff';
+  if (!gateAllows(path, LEARN) && (await learn.gate(me.id).catch(() => null))?.blocked) redirect(LEARN.academy);
   const [who, t] = await Promise.all([ask<{ name: string; role: string }>('staff_read', 'whoami'), ask<{ alerts_unread: number; todos_open: number; leads: { pool: number }; sales: { bench: number; returns: number }; payouts: { due: number }; ids_pending: number }>('staff_read', 'today')]);
   const sales = me.role === 'admin' || me.role === 'sales';
   return (

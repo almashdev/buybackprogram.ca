@@ -17,6 +17,9 @@
     "db:types": "node scripts/gen-types.mjs",
     "emails:build": "node emails/build.mjs",
     "check:text": "bash packages/kit/bin/check-text.sh",
+    "learn:build": "node --experimental-strip-types --no-warnings packages/kit/bin/learn.mjs build",
+    "learn:migration": "node --experimental-strip-types --no-warnings packages/kit/bin/learn.mjs migration",
+    "learn:check": "node --experimental-strip-types --no-warnings packages/kit/bin/learn.mjs check",
     "check:migrations": "node packages/kit/bin/check-migrations.mjs",
     "smoke": "node scripts/smoke.mjs",
     "check": "bash scripts/check-all.sh"
