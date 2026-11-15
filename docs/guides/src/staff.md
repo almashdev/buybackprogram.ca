@@ -226,3 +226,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. Under a quote, a visitor can leave a mobile number and ask for a call. It arrives in the lead pool with the next step set to call back and the quote attached.
 2. Call from the lead with the hub's call button, greet them with your own name, and record what was agreed as a note.
+
+## Industry and device type pages {#industry-pages}
+> blurb: Where business enquiries from search come from.
+
+1. Search pages now cover each device type in a town (for example every iPhone we buy in one place) and each kind of business (for example a dental clinic's iPads).
+2. Their forms send the usual sell request or bulk enquiry, so the lead looks the same as any other. The page it came from is on the lead.

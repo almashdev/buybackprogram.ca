@@ -10,6 +10,7 @@ import { runImeiChecks } from './risk';
 import { runUsage } from './usage';
 import { runMeta } from './meta';
 import { runIntent } from './intent';
+import { runOutsideReviews, runSeoDrafts, runSocial } from './growth-jobs';
 
 // IndexNow: changed, gated pages only. Nothing is sent until an Admin sets the key (Settings > Search).
 async function indexNow(): Promise<void> {
@@ -43,7 +44,10 @@ export const JOBS: Job[] = [
   { name: 'retention', dailyAt: '03:45', run: () => rpc('retention_run') },
   { name: 'usage', every: 10, run: () => runUsage() },
   { name: 'meta', run: () => runMeta() },
-  { name: 'intent', every: 5, run: () => runIntent() }
+  { name: 'intent', every: 5, run: () => runIntent() },
+  { name: 'outside_reviews', dailyAt: '06:20', run: () => runOutsideReviews() },
+  { name: 'social', every: 5, run: () => runSocial() },
+  { name: 'seo_drafts', every: 15, run: () => runSeoDrafts() }
 ];
 
 /** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert. */

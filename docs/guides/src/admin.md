@@ -160,3 +160,16 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 2. The call-back box under a quote and its daily limit per connection are in **Settings**, leads.
 3. Street suggestions in the address form need the address provider key (owner step 33) and stop at the daily cap on **Usage**; the province and town still fill from the postal code.
 4. Sign-in emails always go out: other mail stops the set reserve short of the daily email limit (**Settings**, email).
+
+## Social posts and outside reviews {#social}
+> blurb: Scheduling posts, and reviews left somewhere other than our form.
+
+1. On **Growth**, write a post, add a link to our site, choose where and when, and press **Schedule the post**. A post for Instagram needs a picture link. **Cancel** stops a scheduled post.
+2. Reviews from the business profile arrive every morning, published as written, and are matched to the paid seller when the name and date fit. A 1 or 2 star review alerts Sales at once.
+3. For a review left anywhere else, open **Reviews and bonus codes**, fill in **Add a review from elsewhere** exactly as written, with its link, and press **Add the review**.
+
+## Page openings {#openings}
+> blurb: The first paragraph of each model page.
+
+1. On **Search**, press **Draft openings for model pages without one**. Within 15 minutes each draft waits under **Page openings**.
+2. Read it against the price table, change any word, and press **Approve**; or press **Reject**. Only approved openings show on a page.

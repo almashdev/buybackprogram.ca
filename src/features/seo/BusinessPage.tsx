@@ -7,7 +7,7 @@ import { LeadForm } from '@/features/forms/LeadForm';
 import { businessBenefits } from '@/features/home/content';
 import { SITE } from '@/lib/site-seo';
 import { siteFacts } from '@/server/site';
-import { seoPage } from './data';
+import { industries, seoPage } from './data';
 
 // Business and bulk sales: the national page, and one page per place. Bulk terms come from settings; nothing is invented.
 async function load(place?: string) {
@@ -23,7 +23,7 @@ export async function businessMetadata(place?: string): Promise<Metadata> {
     description: `One quote, one collection and one payment for your company's used phones, tablets and laptops${where}. Every device is wiped and listed on your statement.` }) as Metadata;
 }
 export async function BusinessPage({ place }: { place?: string }) {
-  const [d, s] = await Promise.all([load(place), siteFacts()]);
+  const [d, s, inds] = await Promise.all([load(place), siteFacts(), place ? Promise.resolve([]) : industries()]);
   const p = d?.place;
   const trail = [['Home', '/'], ...(p ? [['Business sales', '/business'] as const, [p.name] as const] : [['Business sales'] as const])] as Array<readonly [string, string?]>;
   const path = p ? `/business/${p.slug}` : '/business';
@@ -41,6 +41,9 @@ export async function BusinessPage({ place }: { place?: string }) {
         </div>
         <div className="bg-secondary rounded-2xl border border-border p-6 sm:p-8 h-fit"><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-4">Request a bulk quote</h2><LeadForm kind="bulk" /></div>
       </div>
+      {inds.length ? <section aria-labelledby="industries" className="mt-12"><h2 id="industries" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">By business</h2>
+        <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{inds.map((i) => <li key={i.slug} className="border border-border rounded-xl p-4"><p className="font-semibold text-navy mb-1">{i.plural.replace(/\b[a-z]/g, (c) => c.toUpperCase())}</p><p className="text-sm text-grey-text mb-2">{i.uses}</p>
+          <p className="text-sm">{i.types.map((t, n) => <span key={t.id}>{n ? ', ' : ''}<Link className="underline" href={`/business/sell-${t.id}/${i.slug}`}>{t.plural}</Link></span>)}</p></li>)}</ul></section> : null}
       <JsonLd trail={trail} path={path} nodes={[service(SITE, { name: 'Bulk device buyback for businesses', path, serviceType: 'Bulk used device buyback', areaServed: p ? [p.name] : ['Canada'] })]} />
     </Page>
   );

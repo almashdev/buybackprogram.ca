@@ -30,3 +30,18 @@ export async function metaSend(channel: Channel, to: string, body: string): Prom
   const r = await fetch(url, { method: 'POST', signal: AbortSignal.timeout(10_000), headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
   if (!r.ok) throw new Error(`meta ${r.status}${r.status >= 400 && r.status < 500 && r.status !== 429 ? ' final' : ''}`);
 }
+
+/** A post on the Facebook page (with a link) and, when it has a picture, on Instagram. Fake without the page keys. */
+export async function pagePost(p: { body: string; link: string | null; image_url: string | null; channels: string[] }): Promise<Record<string, string>> {
+  const token = e('META_PAGE_TOKEN'), page = e('META_PAGE_ID'), ig = e('INSTAGRAM_ACCOUNT_ID');
+  const out: Record<string, string> = {};
+  if (!token || !page) { for (const c of p.channels) out[c] = 'fake'; return out; }
+  const post = async (url: string, body: Record<string, string>) => { const r = await fetch(url, { method: 'POST', signal: AbortSignal.timeout(15_000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, access_token: token }) });
+    const j = (await r.json().catch(() => ({}))) as { id?: string; error?: { message?: string } }; if (!r.ok || !j.id) throw new Error(`meta post ${r.status}`); return j.id; };
+  if (p.channels.includes('facebook')) out.facebook = await post(`${GRAPH}/${page}/feed`, { message: p.body, ...(p.link ? { link: p.link } : {}) });
+  if (p.channels.includes('instagram') && ig && p.image_url) {
+    const media = await post(`${GRAPH}/${ig}/media`, { image_url: p.image_url, caption: p.link ? `${p.body}\n\n${p.link}` : p.body });
+    out.instagram = await post(`${GRAPH}/${ig}/media_publish`, { creation_id: media });
+  }
+  return out;
+}

@@ -7,7 +7,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 
 /** The programmatic families: generated on demand from one database read, so they are the pages worth keeping. */
-export const PROGRAMMATIC = /^\/(sell|worth|business)\/[a-z0-9][a-z0-9/-]{0,200}$/;
+export const PROGRAMMATIC = /^\/(sell|worth|business|sell-[a-z]+(?:-[a-z]+)?)\/[a-z0-9][a-z0-9/-]{0,200}$/;
 /** Same as the kit's bot shield CRAWLER (packages/kit/src/security/bot-shield.ts); a unit test keeps them equal. */
 export const CRAWLER = /bot\b|bot\/|crawler|spider|slurp/i;
 /** A visitor with one of these cookies may see something personal: never cached, never served from the store. */
