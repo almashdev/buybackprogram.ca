@@ -113,7 +113,7 @@ if (e.SMOKE_ENTRY === '1') {
   ok('place pages that differ only by name are near-duplicates and stay out of search until they carry place facts', confirmed || (twins.length === 1 && /noindex/.test(ph)));
 }
 const titles = new Map();
-for (const p of ['/', '/devices', '/business', '/business/toronto', '/blog', '/careers', '/privacy', '/terms', '/sign-in', '/worth/iphone-14', '/worth/ipad-mini-7']) {
+for (const p of ['/', '/devices', '/business', '/business/toronto', '/blog', '/careers', '/privacy', '/terms', '/about', '/faq', '/contact', '/sign-in', '/worth/iphone-14', '/worth/ipad-mini-7']) {
   const r = await get(p); const t = await r.text(); const title = /<title>([^<]*)<\/title>/.exec(t)?.[1] ?? '';
   ok(`${p} answers 200 with one h1 and a title`, r.status === 200 && (t.match(/<h1[\s>]/g) ?? []).length === 1 && title.length >= 15, `${r.status} "${title}"`);
   ok(`${p} has a unique title`, !titles.has(title), titles.get(title)); titles.set(title, p);

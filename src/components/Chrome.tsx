@@ -4,7 +4,7 @@ import { breadcrumbs, graph, jsonLdScript, organization, website, type Trail } f
 import { SITE } from '@/lib/site-seo';
 import { phoneDisplay, siteFacts } from '@/server/site';
 
-const NAV = [['How it works', '/#how-it-works'], ['Get a quote', '/#estimator'], ['Devices we buy', '/devices'], ['Business sales', '/#business-sales'], ['FAQ', '/#faq'], ['Contact', '/#contact']] as const;
+const NAV = [['How it works', '/#how-it-works'], ['Get a quote', '/#estimator'], ['Devices we buy', '/devices'], ['Business sales', '/#business-sales'], ['FAQ', '/faq'], ['Contact', '/contact']] as const;
 
 export function Wordmark({ small }: { small?: boolean }) {
   return (
@@ -38,7 +38,7 @@ export function Navigation() {
 
 export async function Footer() {
   const s = await siteFacts();
-  const links = [['Devices we buy', '/devices'], ['Sell for a business', '/business'], ['How it works', '/#how-it-works'], ['FAQ', '/#faq'], ['Blog', '/blog'], ['Careers', '/careers'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms']] as const;
+  const links = [['Devices we buy', '/devices'], ['Sell for a business', '/business'], ['How it works', '/#how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Blog', '/blog'], ['Careers', '/careers'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms']] as const;
   return (
     <footer className="bg-navy py-10 px-6">
       <div className="max-w-[1100px] mx-auto flex flex-col gap-6">
