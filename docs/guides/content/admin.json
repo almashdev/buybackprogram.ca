@@ -134,6 +134,22 @@
       "blurb": "Switches for the parts added in release 3, part 5.",
       "body_md": "1. Messenger, Instagram and WhatsApp messages arrive in Chats once the app keys are on the server (owner step 32). Switch them off in **Settings**, chat.\n2. The call-back box under a quote and its daily limit per connection are in **Settings**, leads.\n3. Street suggestions in the address form need the address provider key (owner step 33) and stop at the daily cap on **Usage**; the province and town still fill from the postal code.\n4. Sign-in emails always go out: other mail stops the set reserve short of the daily email limit (**Settings**, email).",
       "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Messenger, Instagram and WhatsApp messages arrive in Chats once the app keys are on the server (owner step 32). Switch them off in <b class=\"gd-ui\">Settings</b>, chat.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">The call-back box under a quote and its daily limit per connection are in <b class=\"gd-ui\">Settings</b>, leads.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Street suggestions in the address form need the address provider key (owner step 33) and stop at the daily cap on <b class=\"gd-ui\">Usage</b>; the province and town still fill from the postal code.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Sign-in emails always go out: other mail stops the set reserve short of the daily email limit (<b class=\"gd-ui\">Settings</b>, email).</div></li></ol></div>"
+    },
+    {
+      "slug": "social",
+      "kind": "chapter",
+      "title": "Social posts and outside reviews",
+      "blurb": "Scheduling posts, and reviews left somewhere other than our form.",
+      "body_md": "1. On **Growth**, write a post, add a link to our site, choose where and when, and press **Schedule the post**. A post for Instagram needs a picture link. **Cancel** stops a scheduled post.\n2. Reviews from the business profile arrive every morning, published as written, and are matched to the paid seller when the name and date fit. A 1 or 2 star review alerts Sales at once.\n3. For a review left anywhere else, open **Reviews and bonus codes**, fill in **Add a review from elsewhere** exactly as written, with its link, and press **Add the review**.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">On <b class=\"gd-ui\">Growth</b>, write a post, add a link to our site, choose where and when, and press <b class=\"gd-ui\">Schedule the post</b>. A post for Instagram needs a picture link. <b class=\"gd-ui\">Cancel</b> stops a scheduled post.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Reviews from the business profile arrive every morning, published as written, and are matched to the paid seller when the name and date fit. A 1 or 2 star review alerts Sales at once.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">For a review left anywhere else, open <b class=\"gd-ui\">Reviews and bonus codes</b>, fill in <b class=\"gd-ui\">Add a review from elsewhere</b> exactly as written, with its link, and press <b class=\"gd-ui\">Add the review</b>.</div></li></ol></div>"
+    },
+    {
+      "slug": "openings",
+      "kind": "chapter",
+      "title": "Page openings",
+      "blurb": "The first paragraph of each model page.",
+      "body_md": "1. On **Search**, press **Draft openings for model pages without one**. Within 15 minutes each draft waits under **Page openings**.\n2. Read it against the price table, change any word, and press **Approve**; or press **Reject**. Only approved openings show on a page.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">On <b class=\"gd-ui\">Search</b>, press <b class=\"gd-ui\">Draft openings for model pages without one</b>. Within 15 minutes each draft waits under <b class=\"gd-ui\">Page openings</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Read it against the price table, change any word, and press <b class=\"gd-ui\">Approve</b>; or press <b class=\"gd-ui\">Reject</b>. Only approved openings show on a page.</div></li></ol></div>"
     }
   ]
 }

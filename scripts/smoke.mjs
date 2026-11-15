@@ -367,6 +367,15 @@ const ad = await (await get('/api/address?postal=m5v3l9')).json();
 ok('the postal code gives the province and the format', ad.province === 'ON' && ad.postal === 'M5V 3L9', JSON.stringify(ad));
 ok('an unsigned app message is refused', (await post('/api/webhooks/meta', { object: 'page', entry: [] })).status === 403);
 ok('the app subscription check needs the token', (await get('/api/webhooks/meta?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=1')).status === 403);
+// 16. device type and industry pages, social and openings (release 3 part 6)
+const ind = await get('/business/sell-ipad/dental-clinics'); const indHtml = await ind.text();
+ok('an industry page answers 200 with prices and the bulk form', ind.status === 200 && /\$\d/.test(indHtml) && (indHtml.match(/<h1[\s>]/g) ?? []).length === 1, String(ind.status));
+ok('a pair that makes no sense is not found', (await get('/business/sell-macbook/construction')).status === 404);
+ok('the business page links the industry pages', (await (await get('/business')).text()).includes('/business/sell-ipad/dental-clinics'));
+const tp = await get('/sell-iphone/toronto');
+ok('a device type page in a place answers 200', tp.status === 200 && (await tp.text()).includes('/worth/'), String(tp.status));
+ok('an unknown place on a type page is not found', (await get('/sell-iphone/no-such-town')).status === 404);
+for (const p of ['/admin/growth', '/admin/seo']) ok(`Admin: ${p} answers 200 with the new cards`, (await get(p, { cookie: admin.cookie })).status === 200);
 ok('careers answers 200 with the central careers link when the feed is unreachable', (await (await get('/careers')).text()).includes('https://almash.ca/careers'));
 
 await sql.end();

@@ -6,11 +6,17 @@ import { howto, howtos } from '@/server/howto';
 interface Seo { sitemap_urls: number; models_priced: number; models_total: number; places: number; carrier: Array<{ province: string; days_min: number; days_max: number; confirmed: boolean; region_on: boolean }>; indexnow: { waiting: number; sent_24h: number }; gsc_connected: boolean | null; redirects: Array<{ from: string; to: string }> }
 export default async function SeoAdmin() {
   await requireAdmin('/admin/seo');
-  const d = await ask<Seo>('admin_read', 'seo_admin');
+  const [d, drafts] = await Promise.all([ask<Seo>('admin_read', 'seo_admin'), ask<{ waiting: Array<{ id: string; kind: string; target: string; body: string; source: string }>; queued: number; models_without: number }>('admin_read', 'seo_drafts_list')]);
   return (
     <>
       <Head title="Search" purpose="Which pages search engines may index. A page is listed only with a current offer price; a place page also needs a local signal. Switches are in Settings, Search." />
       <Tiles items={[{ k: 'Pages in the sitemap', v: d.sitemap_urls }, { k: 'Models with a current price', v: `${d.models_priced} of ${d.models_total}`, warn: d.models_priced < d.models_total }, { k: 'Places loaded', v: d.places }, { k: 'IndexNow waiting', v: d.indexnow.waiting }, { k: 'IndexNow sent, 24 hours', v: d.indexnow.sent_24h }]} />
+      <Card title="Page openings"><p className="pm" style={{ marginBottom: '.5rem' }}>An opening paragraph for each model page, written from our own prices and terms. The assistant drafts it inside its daily allowance (or it is put together from the figures); nothing shows on a page until you approve it. {drafts.models_without} model pages have no opening; {drafts.queued} are being written.</p>
+        <ActForm call="admin_do" name="seo_draft_queue" label="Draft openings for model pages without one" done="Queued. Drafts appear here within 15 minutes." />
+        <Table caption="Openings waiting for you" rows={drafts.waiting} empty="Nothing waiting." cols={[{ head: 'Page', cell: (x) => x.kind === 'model_intro' ? `/worth/${x.target}` : x.target },
+          { head: 'Opening', cell: (x) => <ActForm call="admin_do" name="seo_draft_decide" hidden={{ id: x.id, 'b:approve': 'true' }} label="Approve" done="On the page.">
+            <label className="sr-only" htmlFor={`sd-${x.id}`}>Opening</label><textarea id={`sd-${x.id}`} name="body" className="pi" rows={3} maxLength={700} defaultValue={x.body} /></ActForm> },
+          { head: '', cell: (x) => <ActForm call="admin_do" name="seo_draft_decide" hidden={{ id: x.id, 'b:approve': 'false' }} label="Reject" inline done="Rejected." /> }]} /></Card>
       <Card title="Search Console">{d.gsc_connected ? <Badge tone="ok">connected</Badge> : <p className="pm">Not connected yet. The connection needs the Google account that owns the property; the daily sync and the striking-distance list start once it is connected.</p>}</Card>
       <Card title="Shipping days by province" warn={d.carrier.some((c) => !c.confirmed)}>
         <p className="pm" style={{ marginBottom: '.5rem' }}>Place pages show these days. Until a person confirms them against the carrier, place pages stay out of search (they still work for visitors and say "an estimate").</p>
