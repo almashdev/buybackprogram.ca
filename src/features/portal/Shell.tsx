@@ -7,13 +7,14 @@ import { ask, requireStaff } from '@/server/staff';
 import { settle } from '@/lib/settle';
 import { Live } from './Act';
 import { PortalMenu } from './PortalMenu';
+import { Assistant } from '@/features/assistant/Assistant';
 
 // The one portal shell. Every role sees the pages its role may use; Admin sees everything, plus the Admin section.
-const SALES = [['/staff/leads', 'Leads'], ['/staff/business', 'Business'], ['/staff/chats', 'Chats'], ['/staff/reviews', 'Reviews'], ['/staff/quotes', 'Quotes'], ['/staff/prices', 'Price table'], ['/staff/visitors', 'Live visitors'], ['/staff/live-map', 'Live map'], ['/staff/dashboard', 'Dashboard']] as const;
+const SALES = [['/staff/leads', 'Leads'], ['/staff/business', 'Business'], ['/staff/chats', 'Chats'], ['/staff/reviews', 'Reviews'], ['/staff/quotes', 'Quotes'], ['/staff/prices', 'Price table'], ['/staff/visitors', 'Live visitors'], ['/staff/live-map', 'Live map'], ['/staff/commissions', 'Commissions'], ['/staff/dashboard', 'Dashboard']] as const;
 const INTAKE = [['/staff/intake', 'Intake']] as const;
-const FINANCE = [['/staff/payouts', 'Payouts'], ['/staff/identity', 'ID checks'], ['/staff/risk', 'Risk']] as const;
-const ALL = [['/staff/todos', 'To do'], ['/staff/alerts', 'Alerts'], ['/staff/activity', 'Activity'], ['/staff/guide', 'Guide'], ['/staff/academy', 'Academy'], ['/staff/connect', 'Connect an assistant']] as const;
-const ADMIN = [['/admin', 'Overview'], ['/admin/settings', 'Settings'], ['/admin/seo', 'Search'], ['/admin/health', 'Site health'], ['/admin/usage', 'Usage'], ['/admin/api', 'API and connector'], ['/admin/growth', 'Growth'], ['/admin/academy', 'Academy setup'], ['/admin/deck', 'Investor deck']] as const;
+const FINANCE = [['/staff/payouts', 'Payouts'], ['/staff/identity', 'ID checks'], ['/staff/risk', 'Risk'], ['/staff/money', 'Money']] as const;
+const ALL = [['/staff/todos', 'To do'], ['/staff/alerts', 'Alerts'], ['/staff/activity', 'Activity'], ['/staff/guide', 'Guide'], ['/staff/academy', 'Academy'], ['/staff/scorecard', 'Scorecard'], ['/staff/connect', 'Connect an assistant']] as const;
+const ADMIN = [['/admin', 'Overview'], ['/admin/settings', 'Settings'], ['/admin/seo', 'Search'], ['/admin/health', 'Site health'], ['/admin/usage', 'Usage'], ['/admin/kpis', 'KPIs'], ['/admin/api', 'API and connector'], ['/admin/growth', 'Growth'], ['/admin/academy', 'Academy setup'], ['/admin/deck', 'Investor deck']] as const;
 export async function Shell({ children }: { children: React.ReactNode }) {
   const me = await requireStaff();
   // the academy gate (off unless an Admin turns it on): until their path is passed, only the academy and the guide open
@@ -40,6 +41,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
           <form action="/sso/logout" method="post"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></form></div>
       </PortalMenu>
       <main className="pmain">{usage.length ? <div className="pc pc--warn" role="status">{usage.map((u) => <p key={u.text} className="pm"><Link href="/admin/usage">{u.text}</Link></p>)}</div> : null}{children}</main>
+      <Assistant />
       <Live topics={['leads', 'todos', 'alerts', 'visitors', 'prices', 'activity', 'sales', 'intake', 'payouts', 'identity', 'chats', 'reviews', 'risk']} />
     </div>
   );

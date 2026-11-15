@@ -174,6 +174,38 @@
       "blurb": "Where business enquiries from search come from.",
       "body_md": "1. Search pages now cover each device type in a town (for example every iPhone we buy in one place) and each kind of business (for example a dental clinic's iPads).\n2. Their forms send the usual sell request or bulk enquiry, so the lead looks the same as any other. The page it came from is on the lead.",
       "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Search pages now cover each device type in a town (for example every iPhone we buy in one place) and each kind of business (for example a dental clinic&#39;s iPads).</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Their forms send the usual sell request or bulk enquiry, so the lead looks the same as any other. The page it came from is on the lead.</div></li></ol></div>"
+    },
+    {
+      "slug": "assistant",
+      "kind": "chapter",
+      "title": "Ask the assistant",
+      "blurb": "Quick answers from this guide, on every page.",
+      "body_md": "1. Press **Ask the assistant** in the corner of any page and type your question in a few words.\n2. It answers from the guide for your role, with a link to the full section. It reads; it never changes anything.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Ask the assistant</b> in the corner of any page and type your question in a few words.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">It answers from the guide for your role, with a link to the full section. It reads; it never changes anything.</div></li></ol></div>"
+    },
+    {
+      "slug": "scorecard",
+      "kind": "chapter",
+      "title": "Your scorecard",
+      "blurb": "Your measures this month, and where you work today.",
+      "body_md": "1. Open **Scorecard**. Each measure for your role shows this month's figure and the team's target.\n2. The figures count from what you record: a call or an email belongs in a note on the lead, a grade on the device, a payout marked sent.\n3. Choose where you work today (office, remote or off) and press **Save**.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Scorecard</b>. Each measure for your role shows this month&#39;s figure and the team&#39;s target.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">The figures count from what you record: a call or an email belongs in a note on the lead, a grade on the device, a payout marked sent.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Choose where you work today (office, remote or off) and press <b class=\"gd-ui\">Save</b>.</div></li></ol></div>"
+    },
+    {
+      "slug": "commissions",
+      "kind": "chapter",
+      "title": "Commissions",
+      "blurb": "For Sales: what you earn on the sales you own.",
+      "body_md": "1. Open **Commissions**. Every paid device on a sale you own counts; the more devices in the month, the higher the amount for all of them (the tiers are listed on the page).\n2. A payout corrected down after it was sent takes the same share back, shown on its line.\n3. When an Admin locks the month you get your statement by email.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Commissions</b>. Every paid device on a sale you own counts; the more devices in the month, the higher the amount for all of them (the tiers are listed on the page).</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">A payout corrected down after it was sent takes the same share back, shown on its line.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">When an Admin locks the month you get your statement by email.</div></li></ol></div>"
+    },
+    {
+      "slug": "money",
+      "kind": "chapter",
+      "title": "Money",
+      "blurb": "For Finance: expenses and the monthly statement.",
+      "body_md": "1. Open **Money**. Add each expense with the date paid, the category, the amount and who was paid, then press **Add the expense**.\n2. The statement shows money in and out by ledger account for the month. **Statement CSV**, **Expenses CSV** and **Statement PDF** are for the bookkeeper.\n3. Last month's statement is drafted on the 1st; once an Admin finalises it, that month takes no more changes.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Money</b>. Add each expense with the date paid, the category, the amount and who was paid, then press <b class=\"gd-ui\">Add the expense</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">The statement shows money in and out by ledger account for the month. <b class=\"gd-ui\">Statement CSV</b>, <b class=\"gd-ui\">Expenses CSV</b> and <b class=\"gd-ui\">Statement PDF</b> are for the bookkeeper.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Last month&#39;s statement is drafted on the 1st; once an Admin finalises it, that month takes no more changes.</div></li></ol></div>"
     }
   ]
 }

@@ -173,3 +173,10 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 
 1. On **Search**, press **Draft openings for model pages without one**. Within 15 minutes each draft waits under **Page openings**.
 2. Read it against the price table, change any word, and press **Approve**; or press **Reject**. Only approved openings show on a page.
+
+## KPIs, commissions and the statement {#kpis}
+> blurb: Targets, locking commissions and finalising a month.
+
+1. Open **KPIs** to see each person's scorecard this month. Change a target on its row and press **Save**.
+2. On **Commissions**, set the amount per device for each tier, and after a month ends press **Lock the month and send statements**.
+3. On **Money**, check the draft for last month (you get an email and a To do on the 1st), add any missing expense, then press **Finalise this month**.
