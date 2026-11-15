@@ -318,6 +318,20 @@ const won = await (await post('/api/game', { action: 'claim', token: play.token,
 ok('game: claiming sends a code and makes a lead', won.ok === true && /^[A-Z0-9]{8}$/.test(won.code) && (await sql`select count(*)::int n from app.lead where email = ${`game-${run}@example.test`} and kind = 'game'`)[0].n === 1);
 ok('review: a sale that is not paid has no review page', (await get(`/sale/${bulkSale.token}/review`)).status === 404);
 ok('partner: an unknown partner page is not found', (await get('/partner/' + 'b'.repeat(64))).status === 404);
+// 12. search pages (release 3): guides, comparisons, site search, the web app manifest
+const gl = await get('/guides'); const glHtml = await gl.text();
+ok('guides: the list answers 200 and links each guide', gl.status === 200 && glHtml.includes('/guides/find-imei-number'));
+const gp = await get('/guides/find-imei-number'); const gpHtml = await gp.text();
+ok('guides: a guide answers 200 with one h1 and its models', gp.status === 200 && (gpHtml.match(/<h1/g) ?? []).length === 1 && gpHtml.includes('/worth/'));
+ok('guides: an unknown guide is not found', (await get('/guides/no-such-guide')).status === 404);
+const cp = await get('/compare/sell-vs-trade-in/iphone-14'); const cpHtml = await cp.text();
+ok('compare: the page answers 200 with our prices, the not-affiliated line and FAQ data', cp.status === 200 && /\$\d/.test(cpHtml) && cpHtml.includes('not affiliated') && cpHtml.includes('FAQPage'), String(cp.status));
+ok('compare: an unknown way is not found', (await get('/compare/sell-vs-pawn-shop/iphone-14')).status === 404);
+ok('compare: the model page links its comparisons', (await (await get('/worth/iphone-14')).text()).includes('/compare/sell-vs-trade-in/iphone-14'));
+const sr = await (await get('/search?q=iphone%2014')).text();
+ok('search: finds the model page and the result page is not indexed', sr.includes('/worth/iphone-14') && /noindex/.test(sr));
+const mf = await get('/manifest.webmanifest');
+ok('the web app manifest is served', mf.status === 200 && (await mf.json()).short_name === 'BuyBack');
 ok('careers answers 200 with the central careers link when the feed is unreachable', (await (await get('/careers')).text()).includes('https://almash.ca/careers'));
 
 await sql.end();

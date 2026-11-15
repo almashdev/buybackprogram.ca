@@ -122,3 +122,10 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 3. Write a campaign, choose who gets it and press **Save as a draft**, then **Send**. Only people who may get marketing email receive it, each with a one-click unsubscribe, at the daily pace in Settings.
 4. The assistant's daily allowance is in Settings, chat. At the allowance it pauses and every chat goes to Sales until the next day.
 
+
+## Guides and comparison pages {#search-pages}
+> blurb: The search pages added in release 3.
+
+1. Open **Search**. Under **Guides**, open a guide, change the words and press **Save the guide**. Check the steps on a current phone first: menu names change with software updates.
+2. Comparison pages (selling to us against a trade-in or a private sale) are made for every model with a current price. They state our own prices and terms only. Switch the family off in Settings, search, if you ever need to.
+3. Site search finds models by name and by what people call them; add a name people use to the model's other names in the price table.
