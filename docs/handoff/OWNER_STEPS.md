@@ -28,5 +28,10 @@ Nothing here has been done for you yet: no account was opened, no DNS was touche
 | 22 | Firebase | Create the Firebase project BuyBack Program, add both apps, upload the APNs key, and put the service account JSON in the server env file as `FCM_SERVICE_ACCOUNT` (`docs/apps/publish.md` section 3). Until then phone alerts wait in their queue | Release 2A alerts |
 | 23 | App links | Put the Apple Team ID in `APP_APPLE_TEAM_ID` and the Play signing fingerprints in `APP_ANDROID_CERT_SHA256` in the server env file | Links open the app |
 | 24 | Texts for urgent notices | Nothing to click: on by default (Admin > Settings > Sales: "Text the seller as well as emailing, for urgent notices only", 3 a day). Texts leave through the hub once the shared line is connected there | Release 2A texts |
+| 25 | Bulk agreement | Admin > Settings > Legal texts: click Approve on the bulk sale agreement once the lawyer has reviewed it (version 1 draft is in use until then) | Release 3 bulk deals |
+| 26 | Google review link | Admin > Settings > reviews: paste the link to leave a Google review for the business (empty hides the button) | Release 3 reviews |
+| 27 | Device check provider | Choose an IMEI check provider and put `IMEI_PROVIDER=http`, `IMEI_CHECK_URL` and `IMEI_CHECK_KEY` in the server env file. Until then Intake records each check by hand | Release 4 holds |
+| 28 | Chat assistant | Optional: put `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in the server env file so the assistant words FAQ answers. Without it, FAQ answers come word for word and prices still come from the price table | Release 3 chat |
+| 29 | Release 3 and 4 defaults | Read "Defaults to confirm" in `docs/releases/r3.md` and `r4.md`; each is a setting | Honest copy |
 
-Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19, 21, 22.
+Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19, 21, 22, 27.

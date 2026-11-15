@@ -1,5 +1,31 @@
 [
   {
+    "id": "r4",
+    "title": "Release 4 (part 1): device check provider, risk panel and data retention",
+    "date": "2026-11-15",
+    "summary": "Built 2026-11-15 (migrations 0038, 0039). Checked locally (no CI run and no deploy). Change record: docs/changes/2026-11-15-r4-risk-retention.md.",
+    "points": [
+      "Every recorded IMEI is checked by the device check provider when one is connected (adapter with a fake; owner step 27). A flagged device is held: nothing is paid until an Admin lifts the hold with...",
+      "Risk for Finance and Admin: holds, devices waiting for their check, holds lifted in the last 30 days.",
+      "Retention: a device we did not buy loses its IMEI, serial, notes and photos after 6 months (your default, confirm); closed chats and unclaimed game plays after 13 months. Bought devices keep their...",
+      "Every seller email links the guides; every staff email links the staff guide."
+    ]
+  },
+  {
+    "id": "r3",
+    "title": "Release 3: bulk business deals, reviews, games, partners, campaigns, live chat and search pages",
+    "date": "2026-11-15",
+    "summary": "companies can now sell a whole fleet in one deal with one statement, every paid seller is asked for a review that we publish as written, visitors can win a bonus on their sale, and the chat answers what a device is worth from our own price table, day and night.",
+    "points": [
+      "Business sales: send the business form, then your device list. One offer for the whole list, signed on one page with your role, collection by courier from 25 devices, one payment and one statement...",
+      "Reviews: a few days after you are paid we ask how it went (one reminder at most). Reviews are published as written, with your first name and initial.",
+      "Bonus codes and the prize game: win or receive a code and it is added to your offer by itself. Your codes are listed in your account.",
+      "Chat with us on every page: today's price for your model from the price table; a person answers anything else here or by email.",
+      "Guides to get a device ready to sell, pages comparing selling to us with a trade-in or a private sale, and site search.",
+      "Sales: Business (every company enquiry and bulk deal), the device list on a bulk deal (flagged lines are never guessed), Chats, Reviews (publish or hide with a reason) and Bonus codes."
+    ]
+  },
+  {
     "id": "r2a",
     "title": "Release 2A: the iOS and Android apps, and every update by email, in the account, by app alert and (when urgent) by text",
     "date": "2026-11-15",

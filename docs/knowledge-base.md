@@ -29,7 +29,12 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | Staff portal | `src/app/staff`, `src/app/admin`, `src/features/portal/` |
 | Hub contract | `src/app/internal/v1/[...path]/route.ts`, `src/app/sso/*` |
 | Server modules | `src/server/` (db, staff, site, mail, tick, forms, hub) |
-| Database | `db/migrations/0001` to `0013`, tests in `db/tests/` |
+| Database | `db/migrations/0001` to `0039`, tests in `db/tests/` |
+| Bulk deals (R3) | `db/migrations/0031_bulk_deals.sql`, `src/features/bulk/BulkCard.tsx`, `/staff/business`, statement `src/server/statement.ts`, `/sale/<token>/statement` |
+| Growth (R3) | `0033_growth.sql`: reviews, bonus codes, prize game (`src/features/games`, `/api/game`), partners (`/partner/<token>`), campaigns; `/staff/reviews`, `/admin/growth` |
+| Chat and AI (R3) | `0034_chat_ai.sql`, `src/server/chat.ts`, `/api/chat`, `src/features/chat`, model adapter `src/integrations/llm` (fake by default), `/staff/chats` |
+| Search pages (R3) | `0036_seo_r3.sql`: `app.howto` guides (`/guides`), comparisons (`/compare`), site search (`/search`) |
+| Risk and retention (R4) | `0038_risk_retention.sql`, device check adapter `src/integrations/imei`, `/staff/risk`, nightly `retention_run` |
 | Emails | `emails/src/emails/*.mjs`, built into `src/emails/templates.generated.json` |
 | Checks | `scripts/check-all.sh` (the CI order, locally), `scripts/smoke.mjs`, `.github/workflows/ci.yml` |
 
@@ -59,3 +64,6 @@ Tables, buckets, scheduled jobs and Vercel features the old app used: none (no d
 | Release | State | Notes |
 |---|---|---|
 | R1 | Built and checked locally | `docs/releases/r1.md` |
+| R2, R2A | Built and checked locally | `docs/releases/r2*.md`, `r2a.md` |
+| R3 | Built in three parts, checked locally (rows still open listed in the notes) | `docs/releases/r3.md` |
+| R4 | Part 1 built and checked locally; the rest open | `docs/releases/r4.md` |
