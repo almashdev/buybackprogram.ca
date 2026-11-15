@@ -332,6 +332,9 @@ const sr = await (await get('/search?q=iphone%2014')).text();
 ok('search: finds the model page and the result page is not indexed', sr.includes('/worth/iphone-14') && /noindex/.test(sr));
 const mf = await get('/manifest.webmanifest');
 ok('the web app manifest is served', mf.status === 200 && (await mf.json()).short_name === 'BuyBack');
+// 13. risk (release 4): the risk panel for Finance and Admin only
+for (const [who, c] of [['Admin', admin], ['Finance', finance]]) ok(`${who}: /staff/risk answers 200`, (await get('/staff/risk', { cookie: c.cookie })).status === 200);
+ok('Sales: /staff/risk is closed', [302, 307].includes((await get('/staff/risk', { cookie: sales.cookie })).status));
 ok('careers answers 200 with the central careers link when the feed is unreachable', (await (await get('/careers')).text()).includes('https://almash.ca/careers'));
 
 await sql.end();
