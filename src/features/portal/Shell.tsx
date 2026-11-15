@@ -8,6 +8,7 @@ import { settle } from '@/lib/settle';
 import { Live } from './Act';
 import { PortalMenu } from './PortalMenu';
 import { Assistant } from '@/features/assistant/Assistant';
+import { Stuck } from '@/features/help/Stuck';
 
 // The one portal shell. Every role sees the pages its role may use; Admin sees everything, plus the Admin section.
 const SALES = [['/staff/leads', 'Leads'], ['/staff/business', 'Business'], ['/staff/chats', 'Chats'], ['/staff/reviews', 'Reviews'], ['/staff/quotes', 'Quotes'], ['/staff/prices', 'Price table'], ['/staff/visitors', 'Live visitors'], ['/staff/live-map', 'Live map'], ['/staff/commissions', 'Commissions'], ['/staff/dashboard', 'Dashboard']] as const;
@@ -24,6 +25,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
     { alerts_unread: 0, todos_open: 0, leads: { pool: 0 }, sales: { bench: 0, returns: 0 }, payouts: { due: 0 }, ids_pending: 0 }, 'menu counts')]);
   const sales = me.role === 'admin' || me.role === 'sales';
   // Admin only: a service at its warning share or past it, in money where it costs money (usage guard)
+  const stuck = await settle(ask<{ on: boolean; idle_minutes: number; errors: number }>('staff_read', 'stuck_settings'), { on: false, idle_minutes: 4, errors: 2 }, 'stuck help');
   const usage = me.role === 'admin' ? await settle(ask<Array<{ level: string; text: string }>>('admin_read', 'usage_banner'), [], 'usage banner') : [];
   return (
     <div className="portal">
@@ -42,6 +44,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       </PortalMenu>
       <main className="pmain">{usage.length ? <div className="pc pc--warn" role="status">{usage.map((u) => <p key={u.text} className="pm"><Link href="/admin/usage">{u.text}</Link></p>)}</div> : null}{children}</main>
       <Assistant />
+      <Stuck on={stuck.on} idleMinutes={stuck.idle_minutes} errors={stuck.errors} />
       <Live topics={['leads', 'todos', 'alerts', 'visitors', 'prices', 'activity', 'sales', 'intake', 'payouts', 'identity', 'chats', 'reviews', 'risk']} />
     </div>
   );

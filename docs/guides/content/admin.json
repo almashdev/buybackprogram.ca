@@ -158,6 +158,14 @@
       "blurb": "Targets, locking commissions and finalising a month.",
       "body_md": "1. Open **KPIs** to see each person's scorecard this month. Change a target on its row and press **Save**.\n2. On **Commissions**, set the amount per device for each tier, and after a month ends press **Lock the month and send statements**.\n3. On **Money**, check the draft for last month (you get an email and a To do on the 1st), add any missing expense, then press **Finalise this month**.",
       "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">KPIs</b> to see each person&#39;s scorecard this month. Change a target on its row and press <b class=\"gd-ui\">Save</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">On <b class=\"gd-ui\">Commissions</b>, set the amount per device for each tier, and after a month ends press <b class=\"gd-ui\">Lock the month and send statements</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">On <b class=\"gd-ui\">Money</b>, check the draft for last month (you get an email and a To do on the 1st), add any missing expense, then press <b class=\"gd-ui\">Finalise this month</b>.</div></li></ol></div>"
+    },
+    {
+      "slug": "stuck-admin",
+      "kind": "chapter",
+      "title": "Stuck help and storage",
+      "blurb": "Thresholds for the help panel, and the nightly trim.",
+      "body_md": "1. The help panel's timing (minutes on a page, refused tries) is in **Settings**, staff.\n2. Each night old rows nobody reads again are trimmed: the text of emails sent more than 13 months ago (who got what stays), used sign-in codes, assistant previews and old error reports. The run is in the audit log.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">The help panel&#39;s timing (minutes on a page, refused tries) is in <b class=\"gd-ui\">Settings</b>, staff.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Each night old rows nobody reads again are trimmed: the text of emails sent more than 13 months ago (who got what stays), used sign-in codes, assistant previews and old error reports. The run is in the audit log.</div></li></ol></div>"
     }
   ]
 }

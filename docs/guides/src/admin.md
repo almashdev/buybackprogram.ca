@@ -180,3 +180,9 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 1. Open **KPIs** to see each person's scorecard this month. Change a target on its row and press **Save**.
 2. On **Commissions**, set the amount per device for each tier, and after a month ends press **Lock the month and send statements**.
 3. On **Money**, check the draft for last month (you get an email and a To do on the 1st), add any missing expense, then press **Finalise this month**.
+
+## Stuck help and storage {#stuck-admin}
+> blurb: Thresholds for the help panel, and the nightly trim.
+
+1. The help panel's timing (minutes on a page, refused tries) is in **Settings**, staff.
+2. Each night old rows nobody reads again are trimmed: the text of emails sent more than 13 months ago (who got what stays), used sign-in codes, assistant previews and old error reports. The run is in the audit log.
