@@ -113,6 +113,16 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 > Important: nobody approves a payout they prepared themselves.
 
+## Holds on the risk panel {#risk}
+> blurb: For Finance and Admin: a flagged device is never paid until it is cleared.
+
+1. Every recorded IMEI is checked for a blacklist, a payment plan and an activation lock, by the device check provider when one is connected, or by Intake by hand.
+2. A flagged device raises an urgent alert and shows on **Risk**. Nothing on that sale can be paid.
+3. Call the seller and ask for proof (a paid-off statement, a police report withdrawn). Only an Admin lifts the hold, from **Record the IMEI check** on the sale, with the reason. The reason is kept on the device and in the audit log.
+4. When the hold cannot be lifted, return the device or follow the police's instructions; never pay for it.
+
+> Note: a device we did not buy loses its IMEI, serial, notes and photos after the months set in Settings, risk.
+
 ## Walk-in sales {#walk-in}
 > blurb: A seller at the counter.
 

@@ -4,6 +4,8 @@ export const PATHS = {
   home: '/',
   terms: '/terms',
   privacy: '/privacy',
+  guides: '/guides',
+  staff_guide: '/staff/guide',
   estimator: '/#estimator',
   business: '/#business-sales',
   my_request: '/my-request/{{request_token}}',
