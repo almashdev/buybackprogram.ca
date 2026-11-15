@@ -19,3 +19,6 @@ Only decisions that block building. Each has a recommended default; the build pr
 
 6. **Which developer account publishes the BuyBack apps?**
    Default: Almash Corp's Apple Developer Program (organization) and Google Play Console accounts, shared by the Almash brands; the App Store then shows Almash Corp's legal name as the seller. If the owner wants BuyBack under its own company, a separate account is enrolled instead (one D-U-N-S number and US$99 a year more).
+
+7. **Card checkout for the resale shop?**
+   An earlier GitHub branch sold shop devices by Stripe Checkout with shipping orders. Default: buyers ask to buy through the lead form and Sales arrange payment and hand-over; online card checkout is added once the shop's returns and warranty policy, HST on sales and a Stripe account for BuyBack are set.

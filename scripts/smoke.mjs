@@ -113,7 +113,7 @@ if (e.SMOKE_ENTRY === '1') {
   ok('place pages that differ only by name are near-duplicates and stay out of search until they carry place facts', confirmed || (twins.length === 1 && /noindex/.test(ph)));
 }
 const titles = new Map();
-for (const p of ['/', '/devices', '/business', '/business/toronto', '/blog', '/careers', '/privacy', '/terms', '/about', '/faq', '/contact', '/sign-in', '/worth/iphone-14', '/worth/ipad-mini-7']) {
+for (const p of ['/', '/devices', '/shop', '/business', '/business/toronto', '/blog', '/careers', '/privacy', '/terms', '/about', '/faq', '/contact', '/sign-in', '/worth/iphone-14', '/worth/ipad-mini-7']) {
   const r = await get(p); const t = await r.text(); const title = /<title>([^<]*)<\/title>/.exec(t)?.[1] ?? '';
   ok(`${p} answers 200 with one h1 and a title`, r.status === 200 && (t.match(/<h1[\s>]/g) ?? []).length === 1 && title.length >= 15, `${r.status} "${title}"`);
   ok(`${p} has a unique title`, !titles.has(title), titles.get(title)); titles.set(title, p);
@@ -259,6 +259,27 @@ const viewAs = await get(`/admin/sellers/${sellerId}`, { cookie: admin.cookie })
 ok('Admin views the portal as the seller, read only; Sales cannot', viewAs.status === 200 && !(await viewAs.text()).includes('Send message') && [302, 307].includes((await get(`/admin/sellers/${sellerId}`, { cookie: sales.cookie })).status));
 ok('the lead page shows its offer and the whole person', (await (await get(`/staff/leads/${leadId}`, { cookie: sales.cookie })).text()).includes(sale.code));
 ok('the request page now leads to the sale', [302, 307].includes((await get(`/my-request/${lead.token}`)).status));
+// 9. the resale shop: staff list a device with a photo, the public shop shows it, a buyer asks for it, sold leaves the shop
+for (const [who, c] of [['Admin', admin], ['Sales', sales], ['Intake', intake]]) ok(`${who}: /staff/shop answers 200`, (await get('/staff/shop', { cookie: c.cookie })).status === 200);
+const shopNew = (await sql`select app.door(${sales.id}, 'aal2', 'staff_do', 'resale_save', ${sql.json({ title: 'iPhone 12', storage: '64GB', condition: 'good', colour: 'Black', price_cents: 32000 })}) r`)[0].r;
+const PNG1 = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
+const shopUp = (bytes, cookie) => { const fd = new FormData(); fd.set('item_id', shopNew.id); fd.set('file', new File([bytes], 'p.png', { type: 'image/png' })); return fetch(BASE + '/api/shop-photo', { method: 'POST', body: fd, headers: { 'user-agent': UA, origin: BASE, ...(cookie ? { cookie } : {}) } }); };
+ok('shop: no sign-in, no photo', (await shopUp(PNG1, '')).status === 401);
+ok('shop: a script named .png is refused', (await shopUp(new TextEncoder().encode('<script>alert(1)</script>'), sales.cookie)).status === 422);
+ok('shop: Sales add a photo', (await shopUp(PNG1, sales.cookie)).status === 201 && (await sql`select count(*)::int n from app.resale_photo where item_id = ${shopNew.id}`)[0].n === 1);
+await sql`select app.door(${sales.id}, 'aal2', 'staff_do', 'resale_status', ${sql.json({ id: shopNew.id, to: 'listed' })})`;
+const shopUrl = `/shop/${shopNew.number.toLowerCase()}`;
+const shopPage = await get(shopUrl); const shopHtml = await shopPage.text();
+ok('shop: the device page shows the price, the form and Product data', shopPage.status === 200 && shopHtml.includes('$320') && shopHtml.includes('Ask to buy this device') && /"@type":"Product"/.test(shopHtml), String(shopPage.status));
+ok('shop: the shop lists it', (await (await get('/shop')).text()).includes(shopUrl));
+ok('shop: the sitemap lists it', (await (await get('/sitemap.xml')).text()).includes(shopUrl) && new RegExp(`rel="canonical" href="[^"]*${shopUrl}"`).test(shopHtml));
+const photoId = (await sql`select id from app.resale_photo where item_id = ${shopNew.id}`)[0].id;
+const pub = await get(`/shop-photo/${photoId}`);
+ok('shop: the photo is public while listed', pub.status === 200 && pub.headers.get('content-type') === 'image/png' && pub.headers.get('x-content-type-options') === 'nosniff');
+const buy = await post('/api/lead', { kind: 'buy', item: shopNew.number, name: 'Bo Buyer', email: `buy-${run}@example.test`, model_name: 'Something else' });
+ok('shop: a buyer asks to buy and Sales get a lead priced from the shop', buy.status === 201 && (await sql`select value_cents from app.lead where email = ${`buy-${run}@example.test`} and kind = 'buy'`)[0]?.value_cents === 32000, String(buy.status));
+await sql`select app.door(${sales.id}, 'aal2', 'staff_do', 'resale_status', ${sql.json({ id: shopNew.id, to: 'sold' })})`;
+ok('shop: a sold device leaves the shop and its photo is private', (await get(shopUrl)).status === 404 && (await get(`/shop-photo/${photoId}`)).status === 404 && (await get(`/shop-photo/${photoId}`, { cookie: sales.cookie })).status === 200);
 ok('careers answers 200 with the central careers link when the feed is unreachable', (await (await get('/careers')).text()).includes('https://almash.ca/careers'));
 
 await sql.end();

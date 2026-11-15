@@ -1,0 +1,52 @@
+import 'server-only';
+import { checkUpload, RULES, storageKey } from '@almash/kit/security';
+import { refusalMessage } from '@almash/kit/db';
+import { rpc } from './db';
+import { store } from './files';
+import { ask } from './staff';
+
+// The resale shop (ported from the earlier resale branch): public reads are fresh on every view, so a sold device
+// leaves the shop at once. Photos: the type is read from the bytes (JPEG or PNG), the key is built here, the database
+// (door, Sales, Intake and Admin) records it, and a photo is public only while its device is listed or reserved.
+
+export interface ShopItem {
+  number: string; title: string; storage: string | null; condition: string; condition_label: string; condition_summary: string; colour: string | null;
+  description: string | null; price_cents: number; status: 'listed' | 'reserved'; updated_at: string; photos: string[];
+}
+export const shopList = (): Promise<ShopItem[]> => rpc<ShopItem[]>('shop_list').catch(() => []);
+/** One device by its number. Addresses are lowercase (`/shop/s1001`, the kit's canonical rule); the number is S1001. */
+export const shopItem = (n: string): Promise<ShopItem | null> => (/^s[0-9]{4,8}$/i.test(n) ? rpc<ShopItem | null>('shop_item', { p_number: n.toUpperCase() }) : Promise.resolve(null));
+export const shopPath = (number: string): string => `/shop/${number.toLowerCase()}`;
+
+export async function addShopPhoto(itemId: string, file: File): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (!/^[0-9a-f-]{36}$/.test(itemId)) return { ok: false, message: 'That device was not found.' };
+  if (file.size > RULES.photo.maxBytes) return { ok: false, message: `The file is larger than ${Math.round(RULES.photo.maxBytes / 1024 / 1024)} MB.` };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const c = checkUpload(bytes, RULES.photo);
+  if (!c.ok) return c;
+  const key = storageKey('resale', c.ext);
+  await store().put(key, bytes, c.contentType);
+  try {
+    await ask('staff_do', 'resale_photo_add', { item_id: itemId, key, content_type: c.contentType, bytes: bytes.length });
+    return { ok: true };
+  } catch (e) { await store().delete(key).catch(() => undefined); return { ok: false, message: refusalMessage(e) }; }
+}
+
+export async function removeShopPhoto(photoId: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    const r = await ask<{ key: string }>('staff_do', 'resale_photo_remove', { id: photoId });
+    await store().delete(r.key).catch(() => undefined);
+    return { ok: true };
+  } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+}
+
+/** One photo: public while its device is in the shop (cached briefly), staff always (private). */
+export async function shopPhotoResponse(id: string, staffId: string | null): Promise<Response> {
+  const none = new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+  if (!/^[0-9a-f-]{36}$/.test(id)) return none;
+  const d = await rpc<{ key: string; content_type: string; public: boolean } | null>('shop_photo', { p_id: id, p_staff: staffId }).catch(() => null);
+  const file = d ? await store().get(d.key) : null;
+  if (!d || !file) return none;
+  return new Response(file.body as BodyInit, { headers: { 'content-type': d.content_type, 'content-length': String(file.body.length), 'content-disposition': 'inline',
+    'x-content-type-options': 'nosniff', 'cache-control': d.public ? 'public, max-age=300' : 'private, no-store' } });
+}
