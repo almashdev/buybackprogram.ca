@@ -58,6 +58,16 @@ We check that the person who signed is the person who sold. Upload a clear photo
 3. Change your payout details with **Save payout details** and your password with **Save password**.
 4. Press **Sell another device** to start a new quote.
 
+## Updates, texts and the app {#updates}
+> blurb: How we keep you posted.
+
+1. We email you at every step of a sale. The same update is saved in your account: press **All updates** to read them, newest first.
+2. When something needs your answer soon (an offer about to end, a final offer, an ID photo, a payout that could not be sent, a security change), we also send a short text to the mobile number in your payout details. Reply STOP and we only email.
+3. On a phone, the BuyBack Program app sends the same updates as alerts. Open **Payout details and password** in the app and press **Turn alerts on**, then choose the topics you want.
+4. In the app you can also turn on **App lock** so it asks for Face ID or your fingerprint, and take device and ID photos with the camera right on your sale page.
+
+> Tip: change your mobile number under **Payout details and password**. A text only ever comes from our shared number and never asks for a password.
+
 ## If something goes wrong {#problems}
 > kind: reference
 > blurb: Quick answers.

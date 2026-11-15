@@ -5,6 +5,7 @@ import { rpc } from './db';
 import { purgeFiles } from './files';
 import { runMail } from './mail';
 import { runTexts } from './texts';
+import { runPush } from './push';
 
 // IndexNow: changed, gated pages only. Nothing is sent until an Admin sets the key (Settings > Search).
 async function indexNow(): Promise<void> {
@@ -24,6 +25,7 @@ export const JOBS: Job[] = [
   { name: 'leads', run: () => rpc('leads_tick') },
   { name: 'sales', run: () => rpc('sales_tick') },
   { name: 'texts', run: () => runTexts() },
+  { name: 'push', run: () => runPush() },
   { name: 'site_checks', every: 5, run: () => rpc('site_checks_run') },
   { name: 'indexnow', every: 10, run: indexNow },
   { name: 'price_review', dailyAt: '08:00', run: () => rpc('price_review_todo') },

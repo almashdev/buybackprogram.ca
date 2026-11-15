@@ -24,5 +24,9 @@ Nothing here has been done for you yet: no account was opened, no DNS was touche
 | 18 | Bill of sale | Admin > Settings > Legal texts: click Approve on the bill of sale once the lawyer has reviewed it (version 1 draft is in use until then) | Legal sign-off |
 | 19 | Prepaid labels | Open a Canada Post (or other carrier) business account so Intake can make prepaid labels. Staff paste the tracking number into the sale | Release 2 mail-in |
 | 20 | Server storage | Nothing to click: the deploy mounts `/data/buyback/files` for ID and device photos (`STORAGE_DIR`) | Release 2 files |
+| 21 | Store apps | In App Store Connect create the app **BuyBack Program** (`ca.buybackprogram.app`) and in Play Console **BuyBack Program: sell phones**, then add the keys as GitHub secrets: the list is in `docs/apps/publish.md` sections 1, 2 and 4 | Release 2A apps |
+| 22 | Firebase | Create the Firebase project BuyBack Program, add both apps, upload the APNs key, and put the service account JSON in the server env file as `FCM_SERVICE_ACCOUNT` (`docs/apps/publish.md` section 3). Until then phone alerts wait in their queue | Release 2A alerts |
+| 23 | App links | Put the Apple Team ID in `APP_APPLE_TEAM_ID` and the Play signing fingerprints in `APP_ANDROID_CERT_SHA256` in the server env file | Links open the app |
+| 24 | Texts for urgent notices | Nothing to click: on by default (Admin > Settings > Sales: "Text the seller as well as emailing, for urgent notices only", 3 a day). Texts leave through the hub once the shared line is connected there | Release 2A texts |
 
-Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19.
+Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19, 21, 22.
