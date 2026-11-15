@@ -29,6 +29,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         <Link href="/staff">Today</Link>
         {sales ? SALES.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/leads' && t.leads.pool ? <span className="pnav__n">{t.leads.pool}</span> : null}</Link>) : null}
         <Link href="/staff/sales">Sales</Link>
+        {me.role === 'admin' || me.role === 'sales' || me.role === 'intake' ? <Link href="/staff/shop">Shop</Link> : null}
         {me.role === 'admin' || me.role === 'intake' ? INTAKE.map(([h, l]) => <Link key={h} href={h}>{l}{t.sales.bench + t.sales.returns ? <span className="pnav__n">{t.sales.bench + t.sales.returns}</span> : null}</Link>) : null}
         {me.role === 'admin' || me.role === 'finance' ? FINANCE.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/payouts' && t.payouts.due ? <span className="pnav__n">{t.payouts.due}</span> : h === '/staff/identity' && t.ids_pending ? <span className="pnav__n">{t.ids_pending}</span> : null}</Link>) : null}
         {ALL.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/alerts' && t.alerts_unread ? <span className="pnav__n">{t.alerts_unread}</span> : h === '/staff/todos' && t.todos_open ? <span className="pnav__n">{t.todos_open}</span> : null}</Link>)}

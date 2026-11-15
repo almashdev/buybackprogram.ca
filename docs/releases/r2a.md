@@ -21,3 +21,6 @@ Text, learn, emails, lint, types, migration guard, unit 51, store app, DB suite,
 
 ## Waiting for the owner
 Apple Developer and Google Play accounts, the Firebase project and its key: `docs/apps/publish.md`, listed in `docs/handoff/OWNER_STEPS.md`. Until the Firebase key is set, phone alerts wait in their queue and nothing else changes.
+
+## Earlier work kept: the resale shop (0030)
+The earlier GitHub branch `claude/update-contact-info-7Wnbx` was read item by item (EXISTING.md, side branch section). Everything it had is in this build already except the resale shop, now ported: Staff, Shop for Sales, Intake and Admin (bought devices once paid out, wiped and IMEI clear, or added by hand; photos; draft, listed, reserved, sold), the public shop at `/shop`, and "Ask to buy" as a lead for Sales. Card checkout is an open question (OPEN_QUESTIONS 7).

@@ -77,3 +77,19 @@ The estimator result is not saved and not carried into the lead form; the visito
 | Brand tokens, fonts, wordmark, favicons | Unsanitised blog HTML: sanitise, or move posts into the repo's guides |
 | Device list incl. Android brands; GTA town list as the place-set seed | Unverified stats and testimonials |
 | WhatsApp, call and email buttons (wired to the shared line) | `ignoreBuildErrors`, unoptimised images, placeholder assets, unused deps |
+
+## Side branch claude/update-contact-info-7Wnbx
+
+Read 2026-11-15 (one commit `ae0e0e6`, "Build full backend and portal system for BuyBackProgram.ca", never merged into `main`). It adds a Supabase backend (`supabase/migrations/001..003`), a seller `/account`, an `/admin` portal, a resale shop with Stripe Checkout and API routes to the old v0 site. Item by item against `almash-rebuild`:
+
+| Item on the branch | Decision |
+|---|---|
+| `bbp_clients` with a B2B flag and the Admin B2B toggle | Already in almash-rebuild: `app.seller`, business sellers and bulk leads with company (sale kind `bulk`). |
+| `bbp_pricing_multipliers` + Admin pricing table, estimator reading `/api/pricing` | Already in almash-rebuild: `app.device_price` price table, Staff, Price table with import and review, the estimator and every quote read it. |
+| `bbp_submissions` + `bbp_submission_devices` (IMEI, photos, auto, admin and final price), multi-device submit form, seller submission page with quote accept or decline | Already in almash-rebuild: sell requests, `app.sale` and `app.sale_device` (IMEI, serial, grading, final price), seller account and sale pages, offer acceptance with the bill of sale, device photos. |
+| Admin submissions, quote and payout routes, `bbp_payouts` | Already in almash-rebuild: Staff Sales, Intake, Payouts (ledger, ID and IMEI gates, approval limits). |
+| `bbp_resale_inventory` + Admin resale pages, public `/shop`, `/shop/<id>` with photos and specifications | **Ported now** (`0030_resale_shop`): Staff, Shop (Sales, Intake, Admin), public `/shop` and `/shop/<number>`, photos, a bought device listed only after payout, wipe and a clear IMEI check. |
+| Buy now with Stripe Checkout, `bbp_resale_orders` with shipping address, tracking and ship button, success page | Not ported now: a request to buy is a lead (kind `buy`) and Sales arrange payment and hand-over. Card checkout waits for the returns policy, HST and a Stripe account (OPEN_QUESTIONS 7). |
+| "Free shipping across Canada" on the device page | Not ported: not a set policy (Competition Act). |
+| Admin password login cookie, service-key Supabase reads from pages, `.env` names | Not worth porting: replaced by hub SSO with two-step sign-in and the door. No secrets were in the branch. |
+| Estimator change to read the API price table | Already in almash-rebuild (server-side quote from the price table). |

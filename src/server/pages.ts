@@ -6,6 +6,7 @@ import { publicRead, rpc } from './db';
 export const FIXED_PAGES: Array<{ path: string; name: string; note: string }> = [
   { path: '/', name: 'Home and instant quote', note: 'The estimator: pick a model, storage and condition and see the current quote.' },
   { path: '/devices', name: 'Devices we buy', note: 'Every model we buy, with a link to its current offer, and how we grade condition.' },
+  { path: '/shop', name: 'Shop used devices', note: 'Inspected, wiped and IMEI checked devices for sale, with photos and a price.' },
   { path: '/business', name: 'Business and bulk sales', note: 'One quote, collection and payment for a company selling many devices.' },
   { path: '/about', name: 'About', note: 'Who buys your device, how we inspect and wipe it, and how we pay.' },
   { path: '/faq', name: 'Questions and answers', note: 'Quotes, offers, inspection, payment and what we buy.' },
