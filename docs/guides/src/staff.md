@@ -232,3 +232,30 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. Search pages now cover each device type in a town (for example every iPhone we buy in one place) and each kind of business (for example a dental clinic's iPads).
 2. Their forms send the usual sell request or bulk enquiry, so the lead looks the same as any other. The page it came from is on the lead.
+
+## Ask the assistant {#assistant}
+> blurb: Quick answers from this guide, on every page.
+
+1. Press **Ask the assistant** in the corner of any page and type your question in a few words.
+2. It answers from the guide for your role, with a link to the full section. It reads; it never changes anything.
+
+## Your scorecard {#scorecard}
+> blurb: Your measures this month, and where you work today.
+
+1. Open **Scorecard**. Each measure for your role shows this month's figure and the team's target.
+2. The figures count from what you record: a call or an email belongs in a note on the lead, a grade on the device, a payout marked sent.
+3. Choose where you work today (office, remote or off) and press **Save**.
+
+## Commissions {#commissions}
+> blurb: For Sales: what you earn on the sales you own.
+
+1. Open **Commissions**. Every paid device on a sale you own counts; the more devices in the month, the higher the amount for all of them (the tiers are listed on the page).
+2. A payout corrected down after it was sent takes the same share back, shown on its line.
+3. When an Admin locks the month you get your statement by email.
+
+## Money {#money}
+> blurb: For Finance: expenses and the monthly statement.
+
+1. Open **Money**. Add each expense with the date paid, the category, the amount and who was paid, then press **Add the expense**.
+2. The statement shows money in and out by ledger account for the month. **Statement CSV**, **Expenses CSV** and **Statement PDF** are for the bookkeeper.
+3. Last month's statement is drafted on the 1st; once an Admin finalises it, that month takes no more changes.

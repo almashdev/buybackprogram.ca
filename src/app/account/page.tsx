@@ -31,7 +31,7 @@ export default async function Account() {
         {codes.length ? <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Your bonus codes</h2><ul className="space-y-2">{codes.map((c) => <li key={c.code} className="rounded-lg border border-amber bg-amber/10 px-4 py-3 text-sm text-navy">
           <b>{c.code}</b>: {dollars(c.cents)} extra on your next sale{c.min_sale_cents ? ` of ${dollars(c.min_sale_cents)} or more` : ''}, good until {longDate(c.expires_at)}. It is added to your offer by itself.</li>)}</ul></section> : null}
         <p className="text-sm text-grey-text">Paid to you so far: <b className="text-navy">{dollars(h.paid_cents)}</b>. Signed in as {h.email}.</p>
-        <div className="flex flex-wrap gap-4 items-center"><Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/account/updates">All updates</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
+        <div className="flex flex-wrap gap-4 items-center"><Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/account/updates">All updates</Link><Link className="underline text-navy" href="/account/rewards">Rewards</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
           <form action={signOut}><button className="underline text-grey-text">Sign out</button></form></div>
       </div>
     </Page>

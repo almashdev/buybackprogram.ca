@@ -103,3 +103,10 @@ We check that the person who signed is the person who sold. Upload a clear photo
 1. On the sign-in page press **Continue with Google** to use your Google account. If the address is already on an account, you are signed in to it; if not, an account is made for you.
 2. Or use **Text me a code**: type the mobile number on your account and enter the six digits from the text. The code works for a few minutes and only once.
 3. Two accounts by mistake? Write to us from either address and we join them into one. Both addresses then sign you in.
+
+## Rewards {#rewards}
+> blurb: Tiers and bonuses for sellers who come back.
+
+1. Open **Rewards** from your account. Your tier comes from the devices you sold us in the last two years: Gold from 3, Platinum from 6, Diamond from 12.
+2. Platinum and Diamond sellers get a bonus code on their birthday and in the holiday season, by email. Diamond bonuses are double.
+3. Save your birthday once (month and day only) with **Save my birthday**. A code is added to your next offer by itself when you use the same email address.

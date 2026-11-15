@@ -376,6 +376,19 @@ const tp = await get('/sell-iphone/toronto');
 ok('a device type page in a place answers 200', tp.status === 200 && (await tp.text()).includes('/worth/'), String(tp.status));
 ok('an unknown place on a type page is not found', (await get('/sell-iphone/no-such-town')).status === 404);
 for (const p of ['/admin/growth', '/admin/seo']) ok(`Admin: ${p} answers 200 with the new cards`, (await get(p, { cookie: admin.cookie })).status === 200);
+// 17. staff money and rewards (release 4 part 2)
+for (const [who, c] of [['Admin', admin], ['Sales', sales], ['Intake', intake], ['Finance', finance]]) ok(`${who}: /staff/scorecard answers 200`, (await get('/staff/scorecard', { cookie: c.cookie })).status === 200);
+for (const [who, c] of [['Admin', admin], ['Sales', sales]]) ok(`${who}: /staff/commissions answers 200`, (await get('/staff/commissions', { cookie: c.cookie })).status === 200);
+ok('Intake: /staff/commissions is closed', [302, 307].includes((await get('/staff/commissions', { cookie: intake.cookie })).status));
+for (const [who, c] of [['Admin', admin], ['Finance', finance]]) ok(`${who}: /staff/money answers 200`, (await get('/staff/money', { cookie: c.cookie })).status === 200);
+ok('Sales: /staff/money is closed', [302, 307].includes((await get('/staff/money', { cookie: sales.cookie })).status));
+const mon = new Date(); const mkey = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-01`;
+const mcsv = await get(`/staff/money/export?month=${mkey}`, { cookie: finance.cookie });
+ok('Finance downloads the statement CSV; Sales cannot', mcsv.status === 200 && (await mcsv.text()).startsWith('account,line') && (await get(`/staff/money/export?month=${mkey}`, { cookie: sales.cookie })).status === 404);
+const mpdf = await get(`/staff/money/pdf?month=${mkey}`, { cookie: finance.cookie });
+ok('the statement PDF is a PDF', mpdf.status === 200 && (await mpdf.text()).startsWith('%PDF'));
+ok('Admin: /admin/kpis answers 200', (await get('/admin/kpis', { cookie: admin.cookie })).status === 200);
+ok('the assistant button is on staff pages', (await (await get('/staff', { cookie: sales.cookie })).text()).includes('Ask the assistant'));
 ok('careers answers 200 with the central careers link when the feed is unreachable', (await (await get('/careers')).text()).includes('https://almash.ca/careers'));
 
 await sql.end();
