@@ -32,6 +32,10 @@ Nothing here has been done for you yet: no account was opened, no DNS was touche
 | 26 | Google review link | Admin > Settings > reviews: paste the link to leave a Google review for the business (empty hides the button) | Release 3 reviews |
 | 27 | Device check provider | Choose an IMEI check provider and put `IMEI_PROVIDER=http`, `IMEI_CHECK_URL` and `IMEI_CHECK_KEY` in the server env file. Until then Intake records each check by hand | Release 4 holds |
 | 28 | Chat assistant | Optional: put `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in the server env file so the assistant words FAQ answers. Without it, FAQ answers come word for word and prices still come from the price table | Release 3 chat |
+| 30 | Google sign-in for sellers | Nothing new to click if the Almash Google Cloud OAuth client exists (step 5): Claude adds the redirect `https://buybackprogram.ca/account/sign-in/google/callback` and puts `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the server env file. Until then the button is hidden | Release 3 part 4 |
+| 31 | Inbound email | Cloudflare dashboard > buybackprogram.ca > Email > Email Routing: click Enable (one click; Claude adds the records and the worker from `infra/cloudflare/email-forwarder`, with the secret and the team inbox address) | Release 3 part 4 |
+| 32 | Messenger, Instagram and WhatsApp | Sign in to Meta Business when Claude asks, so it can create the app, connect the BuyBack page, Instagram account and WhatsApp number, and put the keys in the server env file (browser) | Release 3 part 5 |
+| 33 | Street address suggestions | Nothing to click if the Maps key exists (step 5): Claude restricts it to the Places API and puts `GOOGLE_MAPS_KEY` in the server env file. The daily cap is on Admin > Usage | Release 3 part 5 |
 | 29 | Release 3 and 4 defaults | Read "Defaults to confirm" in `docs/releases/r3.md` and `r4.md`; each is a setting | Honest copy |
 
-Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19, 21, 22, 27.
+Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19, 21, 22, 27, 31, 32.

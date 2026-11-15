@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { Catalogue } from '@/server/site';
 import { LeadForm, type QuoteCarry } from '@/features/forms/LeadForm';
+import { PhoneBox } from '@/features/phone-box/PhoneBox';
 import { track, visitorId } from '@/features/track/Beacon';
 import { dayMonth } from '@/lib/dates';
 
@@ -12,7 +13,7 @@ const field = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-nav
 const chip = (on: boolean) => `px-4 py-3 rounded-lg border text-sm font-medium transition-all ${on ? 'border-amber bg-amber/10 text-navy' : 'border-border bg-card text-grey-text hover:border-amber/50'}`;
 const QTY = [['1', 1], ['2 to 5', 2], ['6 to 9', 6]] as const;
 
-export function Estimator({ cat, dropoff, preset }: { cat: Catalogue; dropoff: boolean; preset?: { type: string; model: string } }) {
+export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Catalogue; dropoff: boolean; preset?: { type: string; model: string }; phoneBox?: boolean }) {
   const [type, setType] = useState(preset?.type ?? '');
   const [model, setModel] = useState(preset?.model ?? '');
   const [storage, setStorage] = useState('');
@@ -79,6 +80,7 @@ export function Estimator({ cat, dropoff, preset }: { cat: Catalogue; dropoff: b
           {!claim && !kept ? <form className="mt-5 flex flex-col sm:flex-row gap-2 justify-center" onSubmit={async (e) => { e.preventDefault(); const email = String(new FormData(e.currentTarget).get('email') ?? ''); const r = await fetch('/api/quote/keep', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ quote_id: quote.quote_id, email }) }); if (r.ok) setKept(true); else setError('That email address does not look right.'); }}>
             <label className="sr-only" htmlFor="est-keep">Email address</label><input id="est-keep" name="email" type="email" required placeholder="Email me this quote" className="px-4 py-2 rounded-lg text-navy bg-white" /><button className="px-4 py-2 rounded-lg border border-white/40 text-white font-semibold">Save</button></form> : null}
           {kept ? <p className="text-white/70 text-sm mt-4">Saved. We will email you the quote.</p> : null}
+          {!claim && phoneBox ? <PhoneBox quoteId={quote.quote_id} /> : null}
         </div>
       ) : null}
       {quote?.ask_us ? <div className="mt-6 rounded-xl border border-amber bg-amber/5 p-6" role="status"><p className="font-semibold text-navy mb-1">Ask us for this one</p><p className="text-sm text-grey-text mb-4">We do not have a current price online for this device. Send it to us and a person replies with an offer.</p><LeadForm kind="ask_us" modelName={[m?.name, storage].filter(Boolean).join(', ')} dropoff={dropoff} /></div> : null}

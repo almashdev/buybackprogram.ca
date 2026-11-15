@@ -11,12 +11,16 @@ interface Todo { id: string; title: string; detail: string | null; due: string |
 export default async function StaffToday() {
   const me = await requireStaff('/staff');
   // each section reads on its own: one failed read leaves a note in its place, not a broken page (release 46 port)
-  const [today, todos] = await Promise.all([settled(ask<Today>('staff_read', 'today'), 'today'), settle(ask<Todo[]>('staff_read', 'todos_list'), [] as Todo[], 'todos')]);
+  const [today, todos, hi] = await Promise.all([settled(ask<Today>('staff_read', 'today'), 'today'), settle(ask<Todo[]>('staff_read', 'todos_list'), [] as Todo[], 'todos'),
+    settle(ask<{ name: string; set: boolean; part: string } | null>('staff_read', 'greeting'), null, 'greeting')]);
   const t = today.value ?? EMPTY;
   const sales = me.role === 'admin' || me.role === 'sales';
   return (
     <>
-      <Head title="Today" purpose="What needs you now, for your role: leads and offers for Sales, the bench for Intake, payouts and ID checks for Finance." />
+      <Head title="Today" purpose={`${hi ? `${hi.part}, ${hi.name}. ` : ''}What needs you now, for your role: leads and offers for Sales, the bench for Intake, payouts and ID checks for Finance.`}>
+        <details><summary className="pm">{hi?.set ? 'Change the name we greet you by' : 'Choose the name we greet you by'}</summary>
+          <ActForm call="staff_do" name="greeting_set" label="Save" inline done="Saved."><label className="sr-only" htmlFor="gr-n">Name to greet you by</label><input id="gr-n" name="greeting_name" className="pi" maxLength={40} defaultValue={hi?.name ?? ''} /></ActForm></details>
+      </Head>
       {today.ok ? null : <p className="pm" role="alert">The counts could not load just now. Reload the page in a moment; the rest of the portal works.</p>}
       {sales ? <Tiles items={[{ k: 'Open pool', v: t.leads.pool, href: '/staff/leads?scope=pool', warn: t.leads.pool > 0 }, { k: 'My leads', v: t.leads.mine, href: '/staff/leads?scope=mine' }, { k: 'Reply overdue', v: t.leads.unanswered, href: '/staff/leads', warn: t.leads.unanswered > 0 },
         { k: 'Leads today', v: t.leads_today }, { k: 'Quotes today', v: t.quotes_today, href: '/staff/quotes' }, { k: 'Visitors now', v: t.visitors_live, href: '/staff/visitors' }, { k: 'To-dos open', v: t.todos_open, href: '/staff/todos' }]} /> : null}

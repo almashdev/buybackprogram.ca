@@ -27,6 +27,9 @@ export async function POST(req: Request) {
   const utm = b.utm && typeof b.utm === 'object' ? Object.fromEntries(Object.entries(b.utm as Record<string, unknown>).filter(([k, v]) => /^(source|medium|campaign|term|content)$/.test(k) && typeof v === 'string').map(([k, v]) => [k, String(v).slice(0, 80)])) : {};
   try {
     const r = await rpc<{ level?: string; events?: Array<{ k: string; at: number }> }>('track_batch', { p: { sid: b.sid, vid, device: str(b.device, 20), ref: str(b.ref, 300), landing: str(b.landing, 500), utm, end: b.end === '1' ? '1' : '0', events } });
+    // the city Cloudflare reports (visitor location headers), rounded in the database; never the address
+    const city = req.headers.get('cf-ipcity'), lat = req.headers.get('cf-iplatitude'), lng = req.headers.get('cf-iplongitude');
+    if ((city || lat) && events.some((e) => e.k === 'page_view')) await rpc('visitor_place', { p: { sid: b.sid, city: city?.slice(0, 80) ?? null, region: req.headers.get('cf-region-code')?.slice(0, 10) ?? null, country: req.headers.get('cf-ipcountry'), lat, lng } });
     if (r.events) {
       const s = intentScore(r.events as SignalEvent[], Date.now(), DEFAULT_WEIGHTS);
       if (s.level !== r.level) await rpc('visitor_score', { p: { sid: b.sid, score: s.score, level: s.level } });

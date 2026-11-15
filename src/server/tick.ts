@@ -7,6 +7,9 @@ import { runMail } from './mail';
 import { runTexts } from './texts';
 import { runPush } from './push';
 import { runImeiChecks } from './risk';
+import { runUsage } from './usage';
+import { runMeta } from './meta';
+import { runIntent } from './intent';
 
 // IndexNow: changed, gated pages only. Nothing is sent until an Admin sets the key (Settings > Search).
 async function indexNow(): Promise<void> {
@@ -37,7 +40,10 @@ export const JOBS: Job[] = [
   { name: 'growth', dailyAt: '10:15', run: () => rpc('growth_tick') },
   { name: 'chats', every: 15, run: () => rpc('chats_tick') },
   { name: 'imei', every: 5, run: () => runImeiChecks() },
-  { name: 'retention', dailyAt: '03:45', run: () => rpc('retention_run') }
+  { name: 'retention', dailyAt: '03:45', run: () => rpc('retention_run') },
+  { name: 'usage', every: 10, run: () => runUsage() },
+  { name: 'meta', run: () => runMeta() },
+  { name: 'intent', every: 5, run: () => runIntent() }
 ];
 
 /** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert. */
