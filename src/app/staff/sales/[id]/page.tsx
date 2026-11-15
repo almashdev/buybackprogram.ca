@@ -84,7 +84,8 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
                 </ActForm></details> : null}
               {intake && d.graded_at && d.imei_check !== 'clear' && (d.imei_check !== 'flagged' || admin) ? <div style={{ marginTop: '.5rem' }}><ActForm call="staff_do" name="imei_check_set" hidden={{ device_id: d.id }} label="Record the IMEI check" inline done="Recorded.">
                 <label className="sr-only" htmlFor={`c-${d.id}`}>Result</label><select id={`c-${d.id}`} name="result" className="pi"><option value="clear">Clear: not blacklisted, not financed, no lock</option><option value="flagged">Flagged: hold the payout</option></select>
-                <label className="sr-only" htmlFor={`cn-${d.id}`}>Where it was checked</label><input id={`cn-${d.id}`} name="note" className="pi" placeholder="Where you checked it" maxLength={300} /></ActForm></div> : null}
+                <label className="sr-only" htmlFor={`cn-${d.id}`}>Where it was checked</label><input id={`cn-${d.id}`} name="note" className="pi" placeholder="Where you checked it" maxLength={300} />
+                {d.imei_check === 'flagged' ? <><label className="sr-only" htmlFor={`cr-${d.id}`}>Why the hold can be lifted</label><input id={`cr-${d.id}`} name="reason" className="pi" placeholder="Why the hold can be lifted (kept in the audit log)" maxLength={300} /></> : null}</ActForm></div> : null}
             </div>)}
             {intake && s.status === 'received' ? <div style={{ marginTop: '1rem' }}>
               <Upload saleId={id} kind="intake_photo" button="Add inspection photos" capture="environment" />

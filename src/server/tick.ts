@@ -6,6 +6,7 @@ import { purgeFiles } from './files';
 import { runMail } from './mail';
 import { runTexts } from './texts';
 import { runPush } from './push';
+import { runImeiChecks } from './risk';
 
 // IndexNow: changed, gated pages only. Nothing is sent until an Admin sets the key (Settings > Search).
 async function indexNow(): Promise<void> {
@@ -34,7 +35,9 @@ export const JOBS: Job[] = [
   { name: 'files_purge', every: 60, run: () => purgeFiles() },
   { name: 'purge', dailyAt: '03:30', run: () => rpc('purge_small') },
   { name: 'growth', dailyAt: '10:15', run: () => rpc('growth_tick') },
-  { name: 'chats', every: 15, run: () => rpc('chats_tick') }
+  { name: 'chats', every: 15, run: () => rpc('chats_tick') },
+  { name: 'imei', every: 5, run: () => runImeiChecks() },
+  { name: 'retention', dailyAt: '03:45', run: () => rpc('retention_run') }
 ];
 
 /** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert. */
