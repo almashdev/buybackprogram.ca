@@ -503,6 +503,36 @@
   ]
  },
  {
+  "code": "rewards_bonus",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A Platinum or Diamond seller's birthday, or the holiday season day (rewards).",
+  "timing": "Daily job",
+  "subject": "A {{bonus}} bonus for you, {{first_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "bonus",
+   "bonus_code",
+   "code_valid_until",
+   "first_name",
+   "reason_text"
+  ]
+ },
+ {
+  "code": "rewards_tier_up",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A seller reaches a higher rewards tier by devices sold in two years.",
+  "timing": "Daily job",
+  "subject": "You reached {{tier_label}} at BuyBack Program",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "perk_text",
+   "tier_label"
+  ]
+ },
+ {
   "code": "sell_continue_request",
   "audience": "seller",
   "category": "transactional",
@@ -665,6 +695,37 @@
    "chat_id",
    "first_line",
    "why"
+  ]
+ },
+ {
+  "code": "staff_commission_statement",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "An Admin locks a month of commissions. One to each person with commission that month.",
+  "timing": "At once",
+  "subject": "Your commission for {{month_label}}: {{amount}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "devices",
+   "first_name",
+   "has_taken_back",
+   "month_label",
+   "per_device",
+   "taken_back"
+  ]
+ },
+ {
+  "code": "staff_company_statement_ready",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "The monthly job drafts last month's company statement.",
+  "timing": "Monthly job",
+  "subject": "The {{month_label}} statement draft is ready",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "month",
+   "month_label"
   ]
  },
  {
