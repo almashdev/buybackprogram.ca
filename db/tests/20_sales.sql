@@ -159,7 +159,7 @@ select test.eq('switching methods on changes the copy by itself', app.public_sit
 -- texts, digests, data health, the hub
 select test.throws('a text never names the business', format($$select pg_temp.door('sales', 'staff_do', 'sale_text_send', '{"id":"%s","body":"Hi from BuyBack, your label is ready"}')$$, (select id from app.sale where token = (select t from s4t))), 'business name out');
 select pg_temp.door('sales', 'staff_do', 'sale_text_send', jsonb_build_object('id', (select id from app.sale where token = (select t from s4t)), 'body', 'Your device arrived today.'));
-select test.ok('a text is queued for the hub gateway, signed with the sender''s first name', (select body like 'Your device arrived today. - %' and staff_name <> '' from app.text_outbox) and jsonb_array_length(app.texts_due(10)) = 1);
+select test.ok('a text is queued for the hub gateway, signed with the sender''s first name', (select body like 'Your device arrived today. - %' and staff_name <> '' from app.text_outbox where code is null) and jsonb_array_length(app.texts_due(50)) = (select count(*) from app.text_outbox where status = 'queued'));
 select test.ok('the morning digest goes to staff with work waiting, once a day', app.digests_send() > 0 and app.digests_send() >= 0 and (select count(*) from app.notification_outbox where code like 'staff_digest_%') = (select count(distinct to_address) from app.notification_outbox where code like 'staff_digest_%'));
 update app.sale set received_at = now() - interval '3 days' where token = (select t from s4t);
 select app.data_health_run();

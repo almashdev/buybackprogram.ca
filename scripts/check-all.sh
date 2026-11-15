@@ -15,6 +15,7 @@ step "lint"; heavy npm run -s lint
 step "types"; heavy npm run -s typecheck
 step "migration guard"; node packages/kit/bin/check-migrations.mjs
 step "unit tests"; npm test 2>&1 | grep -E "^# (tests|pass|fail)"
+step "store app"; node apps/buyback/scripts/check-app.mjs
 step "database suite"; KEEP=1 bash scripts/test-db.sh
 step "generated types"; DATABASE_URL="${BB_PGURL%/*}/buyback_test" node scripts/gen-types.mjs && git diff --exit-code src/lib/db/types.ts
 export DATABASE_URL="postgresql://bb_app@${BB_PGURL#*@}"; DATABASE_URL="${DATABASE_URL%/*}/buyback_test"

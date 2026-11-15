@@ -38,6 +38,9 @@ As an Admin you see every staff page plus the Admin section at the bottom of the
 | Pay in cash, crypto or by cheque | Methods the old site offered, off by default |
 | Payout-time promise shown in copy | The promise sellers read on every page |
 | Marketing quiet hours | When marketing email waits; sale emails always go |
+| Text the seller as well as emailing, for urgent notices only | Sends a short text for an offer about to end, a final offer, an ID or payout problem and a security change; every other update is email and in-app only |
+| Most automatic texts one seller gets in a day | A cap on automatic texts per number, so nobody gets more than this in a day |
+| Days a seller's in-app updates are kept | Older updates are deleted in the nightly purge |
 
 > Watch out: payout methods you switch on appear on the public pages and in emails at once.
 

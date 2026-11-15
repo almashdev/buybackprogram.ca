@@ -5,6 +5,7 @@ import { StaleBuildListener } from '@/lib/client-error/Recover';
 import { ORIGIN } from '@/lib/site-seo';
 import './globals.css';
 import { DomGuard } from '@/lib/client-error/DomGuard'
+import { AppShellMount } from '@/features/app-shell/AppShellMount'
 import { searchVerification } from '@almash/kit/seo'
 
 // The brand faces are served from this site (SIL Open Font License files in ./fonts): no call to a font host, at build or in the browser.
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <Beacon />
         <StaleBuildListener />
+        <AppShellMount />
       </body>
     </html>
   );
