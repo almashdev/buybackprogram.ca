@@ -132,6 +132,25 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 > Watch out: a bulk deal needs the minimum number of devices in Settings. For fewer, make a normal offer.
 
+## Answer chats {#chats}
+> blurb: For Sales: the chat button on every public page.
+
+1. Open **Chats**. Waiting chats come first and raise an urgent alert and a to-do.
+2. The assistant answers prices from the price table and common questions from our FAQ. It never makes up a price. Anything else, or a visitor who asks for a person, waits for you.
+3. Open the chat, type your reply and press **Reply**. It shows in the visitor's chat window at once. From then on the assistant stays quiet in that chat.
+4. A visitor who types an email address becomes a lead. Reply by email from the lead if they have left the page.
+5. Press **Close the chat** when you are done. A visitor who gave an email gets the transcript.
+
+## Reviews and bonus codes {#reviews}
+> blurb: Publish what sellers write; make a code to say thank you.
+
+1. Sellers are asked for a review a few days after their payout, with one reminder. Not when the device was repriced down or the payout failed.
+2. Open **Reviews**. Press **Publish as written** for every honest review, high or low. Never edit the words.
+3. Hide a review only for abuse, private details or a review of the wrong business. Press **Hide** and give the reason; it is kept in the audit log.
+4. Under **Bonus codes**, make a code to add money to a seller's offer: the amount, the smallest sale, one person or many, and how long it lasts. The code is added when the offer is made, by the email address or the code typed on the request.
+
+> Note: star ratings appear in search results only once enough reviews are published (Settings, reviews).
+
 ## Talk to the seller {#messages}
 > blurb: Email and text from the sale page.
 

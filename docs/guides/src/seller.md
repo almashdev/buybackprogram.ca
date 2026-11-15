@@ -68,6 +68,13 @@ We check that the person who signed is the person who sold. Upload a clear photo
 3. Change your payout details with **Save payout details** and your password with **Save password**.
 4. Press **Sell another device** to start a new quote.
 
+## Bonus codes, chat and reviews {#extras}
+> blurb: Extra money on your sale, quick answers and your say.
+
+1. Won a bonus in the game, or got a code from us? Type it on your sell request, or use the same email address: the bonus is added to your offer by itself. Your codes are listed in your account.
+2. Press **Chat with us** on any page. Ask what your device is worth and you get today's price from our price table. A person answers anything else, here or by email.
+3. A few days after you are paid we ask how it went. Your review is published as written, with your first name and initial.
+
 ## Updates, texts and the app {#updates}
 > blurb: How we keep you posted.
 

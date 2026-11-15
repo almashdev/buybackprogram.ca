@@ -72,6 +72,7 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
           {s.status === 'received' ? <li>Inspection is next, usually within one business day. You get an email either way.</li> : null}
           {s.status === 'inspected' || s.status === 'final_offer_accepted' ? <li><b>The price is settled: {dollars(s.final_cents)}.</b> Your payout goes out {s.payout_time || 'shortly'}.</li> : null}
           {s.payout?.status === 'sent' ? <li><b>{dollars(s.payout.amount_cents)} was sent on {when(s.payout.sent_at)}.</b> Reference ending {s.payout.reference}.</li> : null}
+          {s.payout?.status === 'sent' && !readOnly ? <li>How did it go? <Link className="underline" href={`${base}/review`}>Leave a review</Link>. It takes a minute.</li> : null}
           {s.payout?.status === 'failed' ? <li className="text-destructive">The payout could not be sent. Check your payout details{account ? <> in <Link className="underline" href="/account/profile">your profile</Link></> : ' by signing in to your account'}, then we send it again.</li> : null}
           {bulk && s.statement ? <li><b>Your statement:</b> every device, its final price and its erasure record. <a className="underline" href={`${base}/statement`}>Download the statement (PDF)</a></li> : null}
           <li>Signed by {s.signed.name}{s.signer_title ? `, ${s.signer_title}` : ''} on {when(s.signed.at)}. <a className="underline" href={`${base}/bill-of-sale`}>Download the signed {bulk ? 'bulk sale agreement' : 'bill of sale'} (PDF)</a></li>
