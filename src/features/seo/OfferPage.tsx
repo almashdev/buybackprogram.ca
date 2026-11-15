@@ -7,6 +7,7 @@ import { Estimator } from '@/features/home/Estimator';
 import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars, longDate, siteFacts, type SiteFacts } from '@/server/site';
 import { seoPage, type SeoPage } from './data';
+import { ShareButton } from '@/features/app-shell/ShareButton';
 
 // The "what is it worth" and "sell a model in a place" pages. Every number comes from the price table or a setting;
 // a missing fact drops its sentence. A page below the quality gate is still useful to a person but is not indexed.
@@ -59,6 +60,7 @@ export async function OfferPage(a: OfferArgs) {
   const dataFaqs = qa.filter((q) => /\$\d/.test(q.answer) || /\d+ (to|days)/.test(q.answer));
   return (
     <Page title={w.title} trail={trail} lead={d.top_price_cents ? `Current offer: ${w.one ? dollars(w.one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined}>
+      <div className="mb-6"><ShareButton title={w.title} path={path} /></div>
       {d.prices.length && a.place ? (
         <section aria-labelledby="prices" className="mb-12">
           <h2 id="prices" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">What we pay for {an(m.name)} {m.name}</h2>

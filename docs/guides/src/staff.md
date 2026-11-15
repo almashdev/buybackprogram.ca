@@ -134,6 +134,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 2. Add your own with **Add**.
 3. **Alerts** shows what changed. Press **Mark all read** when you have seen them.
 4. Something broken? Open **Activity**, describe it under **Report a bug** and press **Send report**.
+5. In the BuyBack Program app, open **Alerts** and press **Turn alerts on** to get every alert that is not a digest on your phone. Choose the topics: new leads, sales, hot visitors, urgent alerts. Press **Send a test alert** to check it works.
+6. Sellers get their updates the same way: by email always, in their account, as an app alert, and by text only for urgent ones. A seller who asks "did you text me?" can read the same words under **All updates** in their account.
 
 ## If something goes wrong {#problems}
 > kind: reference

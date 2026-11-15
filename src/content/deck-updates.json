@@ -1,5 +1,19 @@
 [
   {
+    "id": "r2a",
+    "title": "Release 2A: the iOS and Android apps, and every update by email, in the account, by app alert and (when urgent) by text",
+    "date": "2026-11-15",
+    "summary": "BuyBack Program now has its own iPhone and Android app, ready for the stores, and every seller update reaches people where they look: email, their account, the app and, when it cannot wait, a text.",
+    "points": [
+      "Every update we email is also saved in your account under All updates, newest first, with a count of the new ones.",
+      "A short text when something needs your answer soon: an offer about to end, a final offer, an ID photo, a payout that could not be sent, a security change. At most three a day. Reply STOP and we...",
+      "The BuyBack Program app for iPhone and Android: alerts for offers, your sale, payouts and messages (you choose which), device and ID photos with the phone's camera, Face ID or fingerprint unlock,...",
+      "Every alert that is not a digest also reaches your phone in the app. Choose the topics: new leads, sales, hot visitors, urgent alerts. Sales, Intake, Finance and Admin all have it on Alerts;...",
+      "Admin, Settings: texting for urgent notices is a switch (on), with the daily cap per seller and how long in-app updates are kept.",
+      "The site's icon is BuyBack's own mark (the old site carried the website builder's logo)."
+    ]
+  },
+  {
     "id": "r2",
     "title": "Release 2: offer to payout",
     "date": "2026-11-13",
@@ -11,6 +25,17 @@
       "No reviews or testimonials were written. Home stats come from real sales only.",
       "Hosting stays the Almash server (Node standalone behind Caddy, Cloudflare DNS and proxy only).",
       "One offer per request. Sales turns a sell request into one offer (the frozen quote while valid, else the table price), sends it, and it holds for the quote days. Reminder before it ends; an offer..."
+    ]
+  },
+  {
+    "id": "r2-3",
+    "title": "Release 2.3: About, FAQ and Contact pages, kit 0.1.7",
+    "date": "2026-11-15",
+    "summary": "Built 2026-11-15. Schema marker 0026 (unchanged). Change record: docs/changes/2026-11-15-r2-3-pages-kit-017.md.",
+    "points": [
+      "About, FAQ and Contact pages, in the navigation, the footer and the sitemap.",
+      "No crawler is restricted in robots.txt or at the door; the Search Console and Bing verification slot is ready.",
+      "Pages keep working while the browser translates them."
     ]
   },
   {

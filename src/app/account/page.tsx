@@ -12,12 +12,13 @@ const STATUS: Record<string, string> = { offered: 'Offer waiting for you', accep
 // The seller portal: every sale and request under this account, what needs the seller, and what has been paid.
 export default async function Account() {
   const me = await requireSeller();
-  const h = await rpc<Home>('seller_home', { p_seller: me.id });
+  const [h, n] = await Promise.all([rpc<Home>('seller_home', { p_seller: me.id }), rpc<{ unread: number }>('seller_notices', { p_seller: me.id, p_limit: 1 })]);
   const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
   return (
     <Page title={`${me.first_name === 'there' ? 'Your' : `${me.first_name}, your`} account`} trail={[['Home', '/'], ['Your account']]}>
       <div className="max-w-[760px] space-y-6">
         {me.terms_due ? <form action={acceptTerms} className="rounded-lg border border-amber bg-amber/10 px-4 py-3 text-sm text-navy flex flex-wrap items-center gap-3"><span>Our <Link className="underline" href="/terms">terms of use</Link> have changed. Please read and accept them to carry on.</span><button className="bg-amber text-navy font-semibold px-4 py-2 rounded-lg">I accept the terms</button></form> : null}
+        {n.unread ? <p className="rounded-lg border border-border bg-card px-4 py-3 text-navy"><Link className="underline font-semibold" href="/account/updates">{n.unread === 1 ? 'You have one new update' : `You have ${n.unread} new updates`}</Link></p> : null}
         {waiting.length ? <p className="rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy"><b>{waiting.length === 1 ? 'One sale is' : `${waiting.length} sales are`} waiting for your answer.</b></p> : null}
         {h.identity === 'none' && h.sales.some((s) => !['declined', 'expired', 'cancelled', 'returned', 'offered'].includes(s.status)) ? <p className="rounded-lg bg-secondary px-4 py-3 text-sm text-navy">Your ID has not been checked yet. Open your sale to add a photo of it. Nothing is paid before that.</p> : null}
         <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Your sales</h2>
@@ -27,7 +28,7 @@ export default async function Account() {
             : <p className="text-grey-text">No sales yet. <Link className="underline" href="/#estimator">Get a quote</Link> to start one.</p>}</section>
         {h.requests.length ? <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Requests waiting for our offer</h2><ul className="space-y-2">{h.requests.map((r) => <li key={r.token}><Link className="underline text-navy" href={`/my-request/${r.token}`}>{r.device ?? 'Your request'}, sent {longDate(r.created_at)}</Link></li>)}</ul></section> : null}
         <p className="text-sm text-grey-text">Paid to you so far: <b className="text-navy">{dollars(h.paid_cents)}</b>. Signed in as {h.email}.</p>
-        <div className="flex flex-wrap gap-4 items-center"><Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
+        <div className="flex flex-wrap gap-4 items-center"><Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/account/updates">All updates</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
           <form action={signOut}><button className="underline text-grey-text">Sign out</button></form></div>
       </div>
     </Page>
