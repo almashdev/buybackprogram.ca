@@ -259,3 +259,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 1. Open **Money**. Add each expense with the date paid, the category, the amount and who was paid, then press **Add the expense**.
 2. The statement shows money in and out by ledger account for the month. **Statement CSV**, **Expenses CSV** and **Statement PDF** are for the bookkeeper.
 3. Last month's statement is drafted on the 1st; once an Admin finalises it, that month takes no more changes.
+
+## Stuck on a page {#stuck}
+> blurb: The help that appears when a task is not going through.
+
+1. If you have been on a page with a form started for a few minutes, or a form refused you twice, a small panel offers **Open the guide** and **Report a bug**.
+2. A bug report takes the page with it, so describe only what you expected to happen. Press **No thanks** to close the panel on that page.

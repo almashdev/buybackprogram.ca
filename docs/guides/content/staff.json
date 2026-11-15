@@ -206,6 +206,14 @@
       "blurb": "For Finance: expenses and the monthly statement.",
       "body_md": "1. Open **Money**. Add each expense with the date paid, the category, the amount and who was paid, then press **Add the expense**.\n2. The statement shows money in and out by ledger account for the month. **Statement CSV**, **Expenses CSV** and **Statement PDF** are for the bookkeeper.\n3. Last month's statement is drafted on the 1st; once an Admin finalises it, that month takes no more changes.",
       "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Money</b>. Add each expense with the date paid, the category, the amount and who was paid, then press <b class=\"gd-ui\">Add the expense</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">The statement shows money in and out by ledger account for the month. <b class=\"gd-ui\">Statement CSV</b>, <b class=\"gd-ui\">Expenses CSV</b> and <b class=\"gd-ui\">Statement PDF</b> are for the bookkeeper.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Last month&#39;s statement is drafted on the 1st; once an Admin finalises it, that month takes no more changes.</div></li></ol></div>"
+    },
+    {
+      "slug": "stuck",
+      "kind": "chapter",
+      "title": "Stuck on a page",
+      "blurb": "The help that appears when a task is not going through.",
+      "body_md": "1. If you have been on a page with a form started for a few minutes, or a form refused you twice, a small panel offers **Open the guide** and **Report a bug**.\n2. A bug report takes the page with it, so describe only what you expected to happen. Press **No thanks** to close the panel on that page.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">If you have been on a page with a form started for a few minutes, or a form refused you twice, a small panel offers <b class=\"gd-ui\">Open the guide</b> and <b class=\"gd-ui\">Report a bug</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">A bug report takes the page with it, so describe only what you expected to happen. Press <b class=\"gd-ui\">No thanks</b> to close the panel on that page.</div></li></ol></div>"
     }
   ]
 }
