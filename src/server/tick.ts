@@ -49,7 +49,8 @@ export const JOBS: Job[] = [
   { name: 'social', every: 5, run: () => runSocial() },
   { name: 'seo_drafts', every: 15, run: () => runSeoDrafts() },
   { name: 'statement', dailyAt: '06:05', run: () => rpc('statement_draft_job') },
-  { name: 'rewards', dailyAt: '09:10', run: () => rpc('rewards_tick') }
+  { name: 'rewards', dailyAt: '09:10', run: () => rpc('rewards_tick') },
+  { name: 'trim', dailyAt: '03:55', run: () => rpc('trim_storage') }
 ];
 
 /** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert. */

@@ -8,7 +8,9 @@
       "Every recorded IMEI is checked by the device check provider when one is connected (adapter with a fake; owner step 27). A flagged device is held: nothing is paid until an Admin lifts the hold with...",
       "Risk for Finance and Admin: holds, devices waiting for their check, holds lifted in the last 30 days.",
       "Retention: a device we did not buy loses its IMEI, serial, notes and photos after 6 months (your default, confirm); closed chats and unclaimed game plays after 13 months. Bought devices keep their...",
-      "Every seller email links the guides; every staff email links the staff guide."
+      "Every seller email links the guides; every staff email links the staff guide.",
+      "Sales: Commissions by paid device with monthly tiers; corrections take back the same share; a statement by email when Admin locks the month.",
+      "Every role: Scorecard with the role's measures against targets, the working mode of the day, and Ask the assistant on every page."
     ]
   },
   {

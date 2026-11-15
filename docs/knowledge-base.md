@@ -65,5 +65,7 @@ Tables, buckets, scheduled jobs and Vercel features the old app used: none (no d
 |---|---|---|
 | R1 | Built and checked locally | `docs/releases/r1.md` |
 | R2, R2A | Built and checked locally | `docs/releases/r2*.md`, `r2a.md` |
-| R3 | Built in three parts, checked locally (rows still open listed in the notes) | `docs/releases/r3.md` |
-| R4 | Part 1 built and checked locally; the rest open | `docs/releases/r4.md` |
+| R3 | Built in six parts (0031 to 0044), checked locally; rows still open are marked in the plan | `docs/releases/r3.md` |
+| R4 | Parts 1 to 3 built (0038, 0039, 0045 to 0048), checked locally; rows still open are marked in the plan | `docs/releases/r4.md` |
+
+New in R3 parts 4 to 6 and R4 parts 2 and 3: staff and Admin calls are rows in `app.door_route` (no door rewrite); outside services each have an adapter with a fake in `src/integrations/` (google, meta, maps, llm); jobs are listed in `src/server/tick.ts`.
