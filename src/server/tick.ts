@@ -32,7 +32,9 @@ export const JOBS: Job[] = [
   { name: 'digests', dailyAt: '07:45', run: () => rpc('digests_send') },
   { name: 'data_health', dailyAt: '02:40', run: () => rpc('data_health_run') },
   { name: 'files_purge', every: 60, run: () => purgeFiles() },
-  { name: 'purge', dailyAt: '03:30', run: () => rpc('purge_small') }
+  { name: 'purge', dailyAt: '03:30', run: () => rpc('purge_small') },
+  { name: 'growth', dailyAt: '10:15', run: () => rpc('growth_tick') },
+  { name: 'chats', every: 15, run: () => rpc('chats_tick') }
 ];
 
 /** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert. */

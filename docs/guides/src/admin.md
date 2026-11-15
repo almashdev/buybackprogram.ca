@@ -113,3 +113,12 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 | A check stays red on **Site health** | Fix the cause, then press **Check now**. If it is a bug, write it under **Report a bug**. |
 | Emails stop going out | Look at Scheduled jobs on **Site health** and the email settings. Sale emails never wait for quiet hours. |
 | A staff member is locked out | Their access comes from the hub. Restore it there, then ask them to sign in again. |
+
+## Growth {#growth}
+> blurb: The prize game, partners, campaigns and the assistant.
+
+1. Open **Growth**. The prize game draws each prize in the database by its weight; change the bonus, the smallest sale and the weight on each row and press **Save**. Switch the game off in Settings, games.
+2. Add a referral partner with their name, link name and commission per paid device. Send them the page link from the list; they see their requests and earnings, never a seller's details. Press **Mark paid** with the payment reference when you pay them.
+3. Write a campaign, choose who gets it and press **Save as a draft**, then **Send**. Only people who may get marketing email receive it, each with a one-click unsubscribe, at the daily pace in Settings.
+4. The assistant's daily allowance is in Settings, chat. At the allowance it pauses and every chat goes to Sales until the next day.
+

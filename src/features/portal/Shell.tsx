@@ -9,11 +9,11 @@ import { Live } from './Act';
 import { PortalMenu } from './PortalMenu';
 
 // The one portal shell. Every role sees the pages its role may use; Admin sees everything, plus the Admin section.
-const SALES = [['/staff/leads', 'Leads'], ['/staff/business', 'Business'], ['/staff/quotes', 'Quotes'], ['/staff/prices', 'Price table'], ['/staff/visitors', 'Live visitors'], ['/staff/dashboard', 'Dashboard']] as const;
+const SALES = [['/staff/leads', 'Leads'], ['/staff/business', 'Business'], ['/staff/chats', 'Chats'], ['/staff/reviews', 'Reviews'], ['/staff/quotes', 'Quotes'], ['/staff/prices', 'Price table'], ['/staff/visitors', 'Live visitors'], ['/staff/dashboard', 'Dashboard']] as const;
 const INTAKE = [['/staff/intake', 'Intake']] as const;
 const FINANCE = [['/staff/payouts', 'Payouts'], ['/staff/identity', 'ID checks']] as const;
 const ALL = [['/staff/todos', 'To do'], ['/staff/alerts', 'Alerts'], ['/staff/activity', 'Activity'], ['/staff/guide', 'Guide'], ['/staff/academy', 'Academy']] as const;
-const ADMIN = [['/admin', 'Overview'], ['/admin/settings', 'Settings'], ['/admin/seo', 'Search'], ['/admin/health', 'Site health'], ['/admin/academy', 'Academy setup'], ['/admin/deck', 'Investor deck']] as const;
+const ADMIN = [['/admin', 'Overview'], ['/admin/settings', 'Settings'], ['/admin/seo', 'Search'], ['/admin/health', 'Site health'], ['/admin/growth', 'Growth'], ['/admin/academy', 'Academy setup'], ['/admin/deck', 'Investor deck']] as const;
 export async function Shell({ children }: { children: React.ReactNode }) {
   const me = await requireStaff();
   // the academy gate (off unless an Admin turns it on): until their path is passed, only the academy and the guide open
@@ -38,7 +38,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
           <form action="/sso/logout" method="post"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></form></div>
       </PortalMenu>
       <main className="pmain">{children}</main>
-      <Live topics={['leads', 'todos', 'alerts', 'visitors', 'prices', 'activity', 'sales', 'intake', 'payouts', 'identity']} />
+      <Live topics={['leads', 'todos', 'alerts', 'visitors', 'prices', 'activity', 'sales', 'intake', 'payouts', 'identity', 'chats', 'reviews']} />
     </div>
   );
 }

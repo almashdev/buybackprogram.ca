@@ -297,6 +297,27 @@ ok('bulk: the offer goes for the whole list', bulkSale.status === 'offered' && b
 const bulkPub = await (await get(`/sale/${bulkSale.token}`)).text();
 ok('bulk: the company page asks for the signer\'s role and shows the grouped list', bulkPub.includes('Your role at Example Clinic') && bulkPub.includes('12 x iPhone 13 128GB (Good)'));
 ok('bulk: there is no statement before inspection', (await get(`/sale/${bulkSale.token}/statement`)).status === 404);
+// 11. growth (release 3): staff and admin pages by role, the chat answers a price from the table, the game, reviews, partners
+for (const [who, c] of [['Admin', admin], ['Sales', sales]]) for (const p of ['/staff/chats', '/staff/reviews']) ok(`${who}: ${p} answers 200`, (await get(p, { cookie: c.cookie })).status === 200);
+for (const p of ['/staff/chats', '/staff/reviews']) ok(`Intake: ${p} is closed`, [302, 307].includes((await get(p, { cookie: intake.cookie })).status));
+ok('Admin: /admin/growth answers 200; Sales cannot', (await get('/admin/growth', { cookie: admin.cookie })).status === 200 && [302, 307].includes((await get('/admin/growth', { cookie: sales.cookie })).status));
+const chatCfg = await (await get('/api/chat')).json();
+ok('chat: the public chat is on with its greeting', chatCfg.on === true && chatCfg.greeting.length > 10);
+const chat1 = await post('/api/chat', { body: 'What do you pay for an iPhone 14?', visitor: 'smoke-visitor-1234' });
+const chatTok = (await chat1.json()).token;
+const chatView = await (await get(`/api/chat?t=${chatTok}`)).json();
+ok('chat: a price question is answered from the price table', chat1.status === 200 && chatView.messages.some((m) => m.sender === 'bot' && /\$\d/.test(m.body)));
+await post('/api/chat', { token: chatTok, body: 'Can you fix the hinge on my garden gate?', visitor: 'smoke-visitor-1234' });
+ok('chat: a question outside the FAQ waits for a person', (await (await get(`/api/chat?t=${chatTok}`)).json()).status === 'waiting');
+ok('chat: an unknown chat is not found', (await get('/api/chat?t=' + 'a'.repeat(64))).status === 404);
+const gcfg = await (await get('/api/game')).json();
+ok('game: the config carries no prize', gcfg.on === true && !JSON.stringify(gcfg).includes('cents'));
+const play = await (await post('/api/game', { action: 'start', visitor: 'smoke-visitor-game-1' })).json();
+ok('game: the database draws a prize under a token', play.ok === true && /^[0-9a-f]{64}$/.test(play.token) && play.prize.label.includes('extra'));
+const won = await (await post('/api/game', { action: 'claim', token: play.token, email: `game-${run}@example.test`, first_name: 'Gia' })).json();
+ok('game: claiming sends a code and makes a lead', won.ok === true && /^[A-Z0-9]{8}$/.test(won.code) && (await sql`select count(*)::int n from app.lead where email = ${`game-${run}@example.test`} and kind = 'game'`)[0].n === 1);
+ok('review: a sale that is not paid has no review page', (await get(`/sale/${bulkSale.token}/review`)).status === 404);
+ok('partner: an unknown partner page is not found', (await get('/partner/' + 'b'.repeat(64))).status === 404);
 ok('careers answers 200 with the central careers link when the feed is unreachable', (await (await get('/careers')).text()).includes('https://almash.ca/careers'));
 
 await sql.end();

@@ -7,6 +7,7 @@ import { Estimator } from '@/features/home/Estimator';
 import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars, longDate, siteFacts, type SiteFacts } from '@/server/site';
 import { seoPage, type SeoPage } from './data';
+import { publicReviews } from '@/server/reviews';
 import { ShareButton } from '@/features/app-shell/ShareButton';
 
 // The "what is it worth" and "sell a model in a place" pages. Every number comes from the price table or a setting;
@@ -51,7 +52,7 @@ function faqFor(a: OfferArgs, d: SeoPage, s: SiteFacts) {
 }
 
 export async function OfferPage(a: OfferArgs) {
-  const [d, s, cat] = await Promise.all([load(a), siteFacts(), catalogue()]);
+  const [d, s, cat, rv] = await Promise.all([load(a), siteFacts(), catalogue(), publicReviews(a.model, 6)]);
   const m = d.model!; const w = words(a, d); const path = pathOf(a);
   const trail = [['Home', '/'], ['Devices we buy', '/devices'], ...(a.place || a.storage ? [[m.name, `/worth/${m.slug}`] as const] : []), [a.place ? d.place!.name : w.one ? `${w.one.storage}, ${w.one.label}` : m.name]] as Array<readonly [string, string?]>;
   const storages = [...new Set(d.prices.map((p) => p.storage))];
@@ -97,13 +98,18 @@ export async function OfferPage(a: OfferArgs) {
       <section aria-labelledby="faq" className="mb-12 max-w-[760px]"><h2 id="faq" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">{m.name} questions</h2>
         <dl className="space-y-4">{qa.map((q) => <div key={q.question}><dt className="font-semibold text-navy">{q.question}</dt><dd className="text-grey-text">{q.answer}</dd></div>)}</dl></section>
 
+      {rv.rows.length ? <section aria-labelledby="reviews" className="mb-12 max-w-[760px]"><h2 id="reviews" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-1">What sellers say</h2>
+        <p className="text-sm text-grey-text mb-4">Written by people we paid, published as written. {rv.average !== null ? `${rv.average} out of 5 from ${rv.count} reviews.` : ''}</p>
+        <ul className="space-y-4">{rv.rows.map((r) => <li key={r.name + r.date} className="rounded-xl border border-border bg-card p-4"><p className="text-amber" aria-label={`${r.rating} out of 5 stars`}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</p>
+          <p className="text-navy mt-1">{r.body}</p><p className="text-xs text-grey-text mt-2">{r.name}{r.province ? `, ${r.province}` : ''}{r.model ? `, sold a ${r.model}` : ''}</p></li>)}</ul></section> : null}
+
       <nav aria-labelledby="related" className="border-t border-border pt-8"><h2 id="related" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Related {m.type_name} offers</h2>
         <ul className="flex flex-wrap gap-3">{d.related.map((r) => <li key={r.slug}><Link className="inline-flex px-4 py-2 rounded-full border border-border text-navy text-sm hover:border-amber" href={`/worth/${r.slug}`}>What is my {r.name} worth?</Link></li>)}
           {a.place || a.storage ? <li><Link className="inline-flex px-4 py-2 rounded-full border border-border text-navy text-sm hover:border-amber" href={`/worth/${m.slug}`}>{m.name} price table</Link></li> : null}
           {d.places.map((p) => <li key={p.slug}><Link className="inline-flex px-4 py-2 rounded-full border border-border text-navy text-sm hover:border-amber" href={`/sell/${m.slug}/${p.slug}`}>Sell my {m.name} in {p.name}</Link></li>)}</ul></nav>
 
       <JsonLd trail={trail} path={path} nodes={[
-        d.top_price_cents ? product(SITE, { name: `Used ${m.name}`, path, brand: m.brand ?? undefined, description: w.description, priceCents: w.one?.price_cents ?? d.top_price_cents, currency: 'CAD', inStock: true }) : null,
+        d.top_price_cents ? product(SITE, { name: `Used ${m.name}`, path, brand: m.brand ?? undefined, description: w.description, priceCents: w.one?.price_cents ?? d.top_price_cents, currency: 'CAD', inStock: true, rating: rv.average !== null ? { average: rv.average, count: rv.count } : undefined }) : null,
         dataFaqs.length >= 3 ? faqLd(qa) : null]} />
     </Page>
   );

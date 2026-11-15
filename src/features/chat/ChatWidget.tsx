@@ -1,0 +1,67 @@
+'use client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { track, visitorId } from '@/features/track/Beacon';
+
+// The public chat. Prices are answered from the price table by the database; other questions are answered from our
+// FAQ, and anything else goes to a person, who replies here or by email. The chat is kept on this device by its token.
+interface Msg { id: number; sender: 'visitor' | 'bot' | 'staff'; body: string; name: string | null }
+const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private mode */ } };
+
+export default function ChatWidget() {
+  const [on, setOn] = useState(false);
+  const [greeting, setGreeting] = useState('');
+  const [open, setOpen] = useState(false);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [status, setStatus] = useState<'open' | 'waiting' | 'closed'>('open');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => { void fetch('/api/chat').then((r) => r.json()).then((c: { on: boolean; greeting: string }) => { setOn(c.on); setGreeting(c.greeting); }).catch(() => undefined); }, []);
+  const load = useCallback(async () => {
+    const t = read('bb_chat'); if (!t) return;
+    const r = await fetch(`/api/chat?t=${t}`, { cache: 'no-store' }).catch(() => null);
+    if (!r || r.status === 404) { write('bb_chat', null); setMsgs([]); return; }
+    const v = (await r.json()) as { status: 'open' | 'waiting' | 'closed'; messages: Msg[] };
+    if (v.status === 'closed') { write('bb_chat', null); }
+    setStatus(v.status); setMsgs(v.messages);
+  }, []);
+  useEffect(() => { if (!open) return; const first = setTimeout(() => void load(), 0); const i = setInterval(() => { if (!document.hidden) void load(); }, 5000); return () => { clearTimeout(first); clearInterval(i); }; }, [open, load]);
+  useEffect(() => { list.current?.lastElementChild?.scrollIntoView({ block: 'end' }); }, [msgs]);
+  async function send(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = e.currentTarget; const body = String(new FormData(f).get('body') ?? '').trim();
+    if (!body) return;
+    setBusy(true); setErr('');
+    const r = (await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: read('bb_chat'), body, visitor: visitorId(), path: location.pathname }) })
+      .then((x) => x.json()).catch(() => ({ ok: false, message: 'We could not reach the chat. Check your connection.' }))) as { ok: boolean; token?: string; message?: string };
+    setBusy(false);
+    if (!r.ok || !r.token) { setErr(r.message ?? 'That did not go through.'); return; }
+    if (!read('bb_chat')) track('step', { step: 'chat_started' });
+    write('bb_chat', r.token); f.reset(); await load();
+  }
+  if (!on) return null;
+  return (
+    <div className="fixed right-4 bottom-4 z-50 print:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+      {open ? (
+        <section role="dialog" aria-label="Chat with us" className="w-[min(360px,calc(100vw-32px))] h-[min(520px,75vh)] bg-card rounded-xl shadow-2xl border border-border flex flex-col">
+          <header className="flex items-center justify-between bg-navy text-white rounded-t-xl px-4 py-3">
+            <p className="font-semibold">Ask us anything</p>
+            <button type="button" className="min-w-11 min-h-11 text-xl" aria-label="Close the chat" onClick={() => setOpen(false)}>×</button>
+          </header>
+          <ol ref={list} className="flex-1 overflow-y-auto p-3 space-y-2 text-sm" aria-live="polite">
+            <li className="bg-secondary text-navy rounded-lg px-3 py-2 mr-8">{greeting || 'Hi. Ask me what your device is worth, or anything about selling it.'}</li>
+            {msgs.map((m) => <li key={m.id} className={`rounded-lg px-3 py-2 whitespace-pre-wrap ${m.sender === 'visitor' ? 'bg-amber/20 text-navy ml-8' : 'bg-secondary text-navy mr-8'}`}>{m.sender === 'staff' && m.name ? <b className="block text-xs mb-1">{m.name}</b> : null}{m.body}</li>)}
+            {status === 'waiting' ? <li className="text-xs text-grey-text text-center">A person on our team will reply here or by email.</li> : null}
+          </ol>
+          <form onSubmit={send} className="border-t border-border p-2 flex gap-2">
+            <label htmlFor="chat-body" className="sr-only">Your message</label>
+            <input id="chat-body" name="body" maxLength={1000} autoComplete="off" placeholder="For example: iPhone 13, 128GB, good" className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-border text-navy" />
+            <button className="bg-amber text-navy font-semibold px-4 rounded-lg min-h-11" disabled={busy}>{busy ? '...' : 'Send'}</button>
+          </form>
+          {err ? <p role="alert" className="text-xs text-destructive px-3 pb-2">{err}</p> : null}
+        </section>
+      ) : <button type="button" onClick={() => setOpen(true)} className="bg-navy text-white font-semibold px-5 py-3 rounded-full shadow-lg min-h-11">Chat with us</button>}
+    </div>
+  );
+}

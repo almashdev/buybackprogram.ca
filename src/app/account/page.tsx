@@ -12,7 +12,8 @@ const STATUS: Record<string, string> = { offered: 'Offer waiting for you', accep
 // The seller portal: every sale and request under this account, what needs the seller, and what has been paid.
 export default async function Account() {
   const me = await requireSeller();
-  const [h, n] = await Promise.all([rpc<Home>('seller_home', { p_seller: me.id }), rpc<{ unread: number }>('seller_notices', { p_seller: me.id, p_limit: 1 })]);
+  const [h, n, codes] = await Promise.all([rpc<Home>('seller_home', { p_seller: me.id }), rpc<{ unread: number }>('seller_notices', { p_seller: me.id, p_limit: 1 }),
+    rpc<Array<{ code: string; cents: number; label: string | null; min_sale_cents: number; expires_at: string }>>('seller_bonus_codes', { p_seller: me.id }).catch(() => [])]);
   const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
   return (
     <Page title={`${me.first_name === 'there' ? 'Your' : `${me.first_name}, your`} account`} trail={[['Home', '/'], ['Your account']]}>
@@ -27,6 +28,8 @@ export default async function Account() {
             <span className="flex flex-wrap justify-between gap-2 text-sm text-grey-text mt-1"><span>{STATUS[s.status] ?? s.status}</span><span>{s.code}, {longDate(s.created_at)}</span></span></Link></li>)}</ul>
             : <p className="text-grey-text">No sales yet. <Link className="underline" href="/#estimator">Get a quote</Link> to start one.</p>}</section>
         {h.requests.length ? <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Requests waiting for our offer</h2><ul className="space-y-2">{h.requests.map((r) => <li key={r.token}><Link className="underline text-navy" href={`/my-request/${r.token}`}>{r.device ?? 'Your request'}, sent {longDate(r.created_at)}</Link></li>)}</ul></section> : null}
+        {codes.length ? <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Your bonus codes</h2><ul className="space-y-2">{codes.map((c) => <li key={c.code} className="rounded-lg border border-amber bg-amber/10 px-4 py-3 text-sm text-navy">
+          <b>{c.code}</b>: {dollars(c.cents)} extra on your next sale{c.min_sale_cents ? ` of ${dollars(c.min_sale_cents)} or more` : ''}, good until {longDate(c.expires_at)}. It is added to your offer by itself.</li>)}</ul></section> : null}
         <p className="text-sm text-grey-text">Paid to you so far: <b className="text-navy">{dollars(h.paid_cents)}</b>. Signed in as {h.email}.</p>
         <div className="flex flex-wrap gap-4 items-center"><Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/account/updates">All updates</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
           <form action={signOut}><button className="underline text-grey-text">Sign out</button></form></div>

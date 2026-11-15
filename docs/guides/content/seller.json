@@ -64,6 +64,14 @@
       "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Your first sale creates an account. Use the emailed link to choose a password.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Your account lists your sales and what you have been paid.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Change your payout details with <b class=\"gd-ui\">Save payout details</b> and your password with <b class=\"gd-ui\">Save password</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Sell another device</b> to start a new quote.</div></li></ol></div>"
     },
     {
+      "slug": "extras",
+      "kind": "chapter",
+      "title": "Bonus codes, chat and reviews",
+      "blurb": "Extra money on your sale, quick answers and your say.",
+      "body_md": "1. Won a bonus in the game, or got a code from us? Type it on your sell request, or use the same email address: the bonus is added to your offer by itself. Your codes are listed in your account.\n2. Press **Chat with us** on any page. Ask what your device is worth and you get today's price from our price table. A person answers anything else, here or by email.\n3. A few days after you are paid we ask how it went. Your review is published as written, with your first name and initial.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Won a bonus in the game, or got a code from us? Type it on your sell request, or use the same email address: the bonus is added to your offer by itself. Your codes are listed in your account.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Chat with us</b> on any page. Ask what your device is worth and you get today&#39;s price from our price table. A person answers anything else, here or by email.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">A few days after you are paid we ask how it went. Your review is published as written, with your first name and initial.</div></li></ol></div>"
+    },
+    {
       "slug": "updates",
       "kind": "chapter",
       "title": "Updates, texts and the app",
