@@ -105,6 +105,8 @@ export async function OfferPage(a: OfferArgs) {
 
       <nav aria-labelledby="related" className="border-t border-border pt-8"><h2 id="related" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Related {m.type_name} offers</h2>
         <ul className="flex flex-wrap gap-3">{d.related.map((r) => <li key={r.slug}><Link className="inline-flex px-4 py-2 rounded-full border border-border text-navy text-sm hover:border-amber" href={`/worth/${r.slug}`}>What is my {r.name} worth?</Link></li>)}
+          {!a.place && !a.storage && d.top_price_cents ? <><li><Link className="inline-flex px-4 py-2 rounded-full border border-border text-navy text-sm hover:border-amber" href={`/compare/sell-vs-trade-in/${m.slug}`}>{m.name}: sell or trade it in?</Link></li>
+            <li><Link className="inline-flex px-4 py-2 rounded-full border border-border text-navy text-sm hover:border-amber" href={`/compare/sell-vs-private-sale/${m.slug}`}>{m.name}: sell to us or sell it yourself?</Link></li></> : null}
           {a.place || a.storage ? <li><Link className="inline-flex px-4 py-2 rounded-full border border-border text-navy text-sm hover:border-amber" href={`/worth/${m.slug}`}>{m.name} price table</Link></li> : null}
           {d.places.map((p) => <li key={p.slug}><Link className="inline-flex px-4 py-2 rounded-full border border-border text-navy text-sm hover:border-amber" href={`/sell/${m.slug}/${p.slug}`}>Sell my {m.name} in {p.name}</Link></li>)}</ul></nav>
 

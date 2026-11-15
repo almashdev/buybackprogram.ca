@@ -1,6 +1,7 @@
 import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Table, Tiles } from '@/features/portal/ui';
 import { ask, requireAdmin } from '@/server/staff';
+import { howto, howtos } from '@/server/howto';
 
 interface Seo { sitemap_urls: number; models_priced: number; models_total: number; places: number; carrier: Array<{ province: string; days_min: number; days_max: number; confirmed: boolean; region_on: boolean }>; indexnow: { waiting: number; sent_24h: number }; gsc_connected: boolean | null; redirects: Array<{ from: string; to: string }> }
 export default async function SeoAdmin() {
@@ -20,6 +21,21 @@ export default async function SeoAdmin() {
       </Card>
       <Card title="Redirects"><Table caption="Redirects" rows={d.redirects} empty="No redirects. Add one when an address moves." cols={[{ head: 'From', cell: (r) => r.from }, { head: 'To', cell: (r) => r.to }]} />
         <ActForm call="admin_do" name="redirect_save" label="Add redirect" inline done="Saved."><label className="pl" htmlFor="r-from">From</label><input id="r-from" name="from" className="pi" placeholder="/old-page" /><label className="pl" htmlFor="r-to">To</label><input id="r-to" name="to" className="pi" placeholder="/devices" /></ActForm></Card>
+      <GuidesCard />
     </>
   );
+}
+
+/** The how-to guides (BB8): each is hand-written and checked on the current software; edit the words here. */
+async function GuidesCard() {
+  const list = await howtos();
+  const full = await Promise.all(list.map((g) => howto(g.slug)));
+  return <Card title="Guides"><p className="pm" style={{ marginBottom: '.5rem' }}>Title 20 to 60 characters, summary 70 to 160, text 400 or more (## for a heading, 1. for a step, **bold** for a button name). Saving dates the guide today and tells search engines.</p>
+    {full.map((g) => g ? <details key={g.slug} style={{ borderTop: '1px solid var(--p-line)', padding: '.5rem 0' }}><summary className="pl" style={{ cursor: 'pointer' }}>{g.title}</summary>
+      <ActForm call="admin_do" name="howto_save" hidden={{ slug: g.slug }} label="Save the guide" done="Saved.">
+        <label className="pl" htmlFor={`gt-${g.slug}`}>Title</label><input id={`gt-${g.slug}`} name="title" className="pi" defaultValue={g.title} maxLength={60} />
+        <label className="pl" htmlFor={`gs-${g.slug}`}>Summary</label><input id={`gs-${g.slug}`} name="summary" className="pi" defaultValue={g.summary} maxLength={160} />
+        <label className="pl" htmlFor={`gm-${g.slug}`}>Minutes it takes</label><input id={`gm-${g.slug}`} name="minutes" className="pi" defaultValue={String(g.minutes)} style={{ width: '6rem' }} />
+        <label className="pl" htmlFor={`gb-${g.slug}`}>Text</label><textarea id={`gb-${g.slug}`} name="body_md" rows={12} className="pi" defaultValue={g.body_md} />
+      </ActForm></details> : null)}</Card>;
 }
