@@ -12,6 +12,7 @@ export const PATHS = {
   staff_health: '/admin/health',
   staff_home: '/staff',
   sale: '/sale/{{sale_token}}',
+  sale_statement: '/sale/{{sale_token}}/statement',
   account: '/account',
   account_in: '/account/link/{{link_token}}?p=in',
   account_reset: '/account/link/{{link_token}}?p=reset',

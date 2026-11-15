@@ -26,7 +26,7 @@ export async function sellerAct(_prev: SellerState, f: FormData): Promise<Seller
   const who = await clientKey();
   if (!(await allowed('seller', who.key, 40, '1 hour'))) return { ok: false, message: 'Too many tries from this connection. Wait a little, or call us.' };
   const p: Record<string, unknown> = action === 'accept' ? {
-    name: str(f, 'name', 120), email: str(f, 'email', 200), route: str(f, 'route', 10), payout_method: str(f, 'payout_method', 20), payout_detail: str(f, 'payout_detail', 200),
+    name: str(f, 'name', 120), signer_title: str(f, 'signer_title', 80), email: str(f, 'email', 200), route: str(f, 'route', 10), payout_method: str(f, 'payout_method', 20), payout_detail: str(f, 'payout_detail', 200),
     address: { line1: str(f, 'line1', 120), line2: str(f, 'line2', 80), city: str(f, 'city', 80), province: str(f, 'province', 2), postal: str(f, 'postal', 8) },
     declares: { owner: f.get('d_owner') === 'on', not_stolen: f.get('d_not_stolen') === 'on', signed_out: f.get('d_signed_out') === 'on', truthful: f.get('d_truthful') === 'on' },
     ip_key: who.key, ua: who.ua

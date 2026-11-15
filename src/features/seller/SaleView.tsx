@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { dollars, longDate } from '@/server/site';
 import { longWhen } from '@/lib/dates';
+import type { Statement } from '@/features/bulk/BulkCard';
 import { AcceptForm, SellerForm, Upload, input, label, type Method, type Target } from './forms';
 
 export interface SaleData {
@@ -9,7 +10,8 @@ export interface SaleData {
   received_at: string | null; inspected_at: string | null; final_offer_reason: string | null; final_offer_at: string | null; return_reason: string | null; return_tracking: string | null; returned_at: string | null; paid_at: string | null;
   first_name: string; email: string | null; has_account: boolean; signed: { at: string; name: string; sha256: string } | null; identity: 'none' | 'pending' | 'approved' | 'rejected'; identity_reason: string | null; id_required: boolean;
   payout: { status: string; amount_cents: number; method: string | null; sent_at: string | null; reference: string | null } | null; payout_method: string | null; methods: Method[]; payout_time: string; return_days: number; bill_text: string | null;
-  devices: Array<{ n: number; model_name: string; storage: string | null; quoted: string; graded: string | null; unit_cents: number; final_unit_cents: number | null; note: string | null; lock_state: string }>;
+  devices: Array<{ n: number; model_name: string; storage: string | null; quoted: string; graded: string | null; unit_cents: number; final_unit_cents: number | null; note: string | null; lock_state: string; missing?: boolean; wiped?: boolean }>;
+  company?: string | null; statement?: Statement | null; signer_title?: string | null;
   photos: Array<{ id: string; kind: string }>; messages: Array<{ id: string; sender: 'staff' | 'seller'; body: string; at: string; staff: string }>;
 }
 const STEPS = [['offered', 'Offer'], ['accepted', 'Accepted'], ['shipping', 'On its way'], ['received', 'Received'], ['inspected', 'Inspected'], ['paid_out', 'Paid']] as const;
@@ -17,6 +19,9 @@ const AT: Record<string, number> = { requested: 0, offered: 0, accepted: 1, labe
 const box = 'rounded-xl border border-border bg-card p-6';
 const h2 = 'font-[var(--font-clash)] text-navy text-xl font-semibold mb-3';
 const when = (iso: string | null) => longWhen(iso);
+/** A bulk list in one line: "30 x iPhone 13 128GB (Good); 10 x ..." */
+const grouped = (ds: SaleData['devices']) => Object.entries(ds.reduce<Record<string, number>>((a, d) => { const k = `${d.model_name}${d.storage ? ` ${d.storage}` : ''} (${d.quoted})`; a[k] = (a[k] ?? 0) + 1; return a; }, {}))
+  .sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} x ${k}`).join('; ');
 
 // One sale as its seller sees it: by private link, in the account, in the app, and (read only) for an Admin's view-as.
 export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: SaleData; target: Target; dropoffOffered: boolean; readOnly?: boolean; account?: boolean }) {
@@ -25,6 +30,7 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
   const step = AT[s.status] ?? 0;
   const canSign = !readOnly && !s.signed && !s.expired && ['offered', 'accepted'].includes(s.status);
   const q = target.token ? `?t=${target.token}` : '';
+  const bulk = s.kind === 'bulk';
   const needId = s.id_required && s.signed && (s.identity === 'none' || s.identity === 'rejected') && !ended && s.status !== 'paid_out' && s.status !== 'closed';
   return (
     <div className="max-w-[760px] space-y-6">
@@ -38,10 +44,10 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
       {canSign ? <section className={box}>
         <p className="text-xs uppercase tracking-wider text-grey-text mb-1">Our offer</p>
         <p className="font-[var(--font-clash)] text-navy text-4xl font-bold">{dollars(s.offer_cents)}</p>
-        <p className="text-grey-text text-sm mt-1 mb-2">{s.devices.map((d) => [d.model_name, d.storage, d.quoted].filter(Boolean).join(', ')).join('; ')}.{s.bonus_cents ? ` Includes ${dollars(s.bonus_cents)} for the accessories.` : ''}{s.expires_at && s.status === 'offered' ? ` Held until ${longDate(s.expires_at)}.` : ''}</p>
+        <p className="text-grey-text text-sm mt-1 mb-2">{bulk ? `${s.devices.length} devices: ${grouped(s.devices)}` : s.devices.map((d) => [d.model_name, d.storage, d.quoted].filter(Boolean).join(', ')).join('; ')}.{s.bonus_cents ? ` Includes ${dollars(s.bonus_cents)} for the accessories.` : ''}{s.expires_at && s.status === 'offered' ? ` Held until ${longDate(s.expires_at)}.` : ''}</p>
         <p className="text-grey-text text-sm mb-5">The offer is based on the condition you described. We confirm it when we inspect the device. If the condition differs you get a revised offer, which you can accept, or decline and have the device sent back free.</p>
         <h2 className={h2}>{s.status === 'accepted' ? 'Sign the bill of sale' : 'Accept and sign'}</h2>
-        <AcceptForm target={target} price={dollars(s.offer_cents)} methods={s.methods} route={s.route} dropoff={dropoffOffered} email={s.email} billText={s.bill_text ?? ''} />
+        <AcceptForm target={target} bulk={bulk} company={s.company ?? null} price={dollars(s.offer_cents)} methods={s.methods} route={s.route} dropoff={dropoffOffered} email={s.email} billText={s.bill_text ?? ''} />
         {s.status === 'offered' ? <details className="mt-6 text-sm"><summary className="cursor-pointer text-grey-text underline">This offer is not for me</summary><div className="mt-3"><SellerForm use="act" action="decline" target={target} button="Decline the offer" quiet><label className={label} htmlFor="dec-reason">Tell us why (optional)</label><input id="dec-reason" name="reason" className={input} maxLength={300} /></SellerForm></div></details> : null}
       </section> : null}
 
@@ -49,7 +55,8 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
         <h2 className={h2}>Your final offer: {dollars(s.final_cents)}</h2>
         <p className="text-grey-text mb-2">We inspected your device and its condition differs from what was described. The first offer was {dollars(s.offer_cents)}.</p>
         <p className="text-navy mb-4"><b>What we found:</b> {s.final_offer_reason}</p>
-        {s.devices.some((d) => d.graded) ? <ul className="text-sm text-grey-text mb-4 list-disc pl-5">{s.devices.map((d) => <li key={d.n}>{d.model_name}: described as {d.quoted}, graded {d.graded ?? d.quoted}{d.note ? ` (${d.note})` : ''}</li>)}</ul> : null}
+        {s.devices.some((d) => d.graded || d.missing) ? <ul className="text-sm text-grey-text mb-4 list-disc pl-5">{s.devices.filter((d) => !bulk || d.missing || (d.final_unit_cents ?? d.unit_cents) < d.unit_cents).map((d) => <li key={d.n}>{bulk ? `${d.n}. ` : ''}{d.model_name}: {d.missing ? 'not in the shipment' : <>described as {d.quoted}, graded {d.graded ?? d.quoted}{d.note ? ` (${d.note})` : ''}</>}</li>)}</ul> : null}
+        {bulk ? <p className="text-sm mb-4"><a className="underline text-navy" href={`${base}/statement`}>Every device on the list, with its price (PDF)</a></p> : null}
         {s.photos.filter((p) => p.kind === 'intake_photo').length ? <div className="flex flex-wrap gap-3 mb-5">{s.photos.filter((p) => p.kind === 'intake_photo').map((p, i) => <a key={p.id} href={`/files/${p.id}${q}`} className="underline text-sm text-navy">Inspection photo {i + 1}</a>)}</div> : null}
         {!readOnly ? <div className="flex flex-wrap gap-4 items-start"><SellerForm use="act" action="final_accept" target={target} button={`Accept ${dollars(s.final_cents)}`} />
           <SellerForm use="act" action="final_decline" target={target} button="Decline and send it back to me" quiet confirm="Decline the final offer? We send your device back at no cost." /></div> : null}
@@ -58,7 +65,7 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
 
       {s.signed && !ended ? <section className={box}><h2 className={h2}>{step >= 5 ? 'Paid' : step >= 3 ? 'We have your device' : 'What happens next'}</h2>
         <ul className="space-y-3 text-sm text-navy">
-          {s.status === 'accepted' ? <li>{s.route === 'dropoff' ? 'We will email you a drop-off time and the address.' : 'We are preparing your prepaid label. It arrives by email, usually the same business day.'}</li> : null}
+          {s.status === 'accepted' ? <li>{s.route === 'dropoff' ? 'We will email you a drop-off time and the address.' : s.route === 'pickup' ? 'We will email you to book the courier pickup from your office. Keep the devices together, each with its charger if you have it.' : 'We are preparing your prepaid label. It arrives by email, usually the same business day.'}</li> : null}
           {s.status === 'label_sent' ? <li><b>Your prepaid label is ready.</b> Carrier: {s.carrier}. Tracking number: {s.tracking}. Print the <Link className="underline" href={`${base}/slip`}>packing slip</Link>, put it in the box and hand the parcel to the carrier.</li> : null}
           {s.status === 'dropoff_booked' ? <li><b>Drop-off booked for {when(s.dropoff_at)}.</b> {s.dropoff_address ? `Address: ${s.dropoff_address}. ` : ''}Bring the device and a piece of government photo ID. Show the <Link className="underline" href={`${base}/slip`}>packing slip</Link> on your phone.</li> : null}
           {step >= 3 && s.received_at ? <li>Received on {when(s.received_at)}.</li> : null}
@@ -66,7 +73,8 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
           {s.status === 'inspected' || s.status === 'final_offer_accepted' ? <li><b>The price is settled: {dollars(s.final_cents)}.</b> Your payout goes out {s.payout_time || 'shortly'}.</li> : null}
           {s.payout?.status === 'sent' ? <li><b>{dollars(s.payout.amount_cents)} was sent on {when(s.payout.sent_at)}.</b> Reference ending {s.payout.reference}.</li> : null}
           {s.payout?.status === 'failed' ? <li className="text-destructive">The payout could not be sent. Check your payout details{account ? <> in <Link className="underline" href="/account/profile">your profile</Link></> : ' by signing in to your account'}, then we send it again.</li> : null}
-          <li>Signed by {s.signed.name} on {when(s.signed.at)}. <a className="underline" href={`${base}/bill-of-sale`}>Download the signed bill of sale (PDF)</a></li>
+          {bulk && s.statement ? <li><b>Your statement:</b> every device, its final price and its erasure record. <a className="underline" href={`${base}/statement`}>Download the statement (PDF)</a></li> : null}
+          <li>Signed by {s.signed.name}{s.signer_title ? `, ${s.signer_title}` : ''} on {when(s.signed.at)}. <a className="underline" href={`${base}/bill-of-sale`}>Download the signed {bulk ? 'bulk sale agreement' : 'bill of sale'} (PDF)</a></li>
         </ul></section> : null}
 
       {needId && !readOnly ? <section className={`${box} border-amber`}><h2 className={h2}>{s.identity === 'rejected' ? 'We need a clearer photo of your ID' : 'Add a photo of your ID'}</h2>

@@ -280,6 +280,23 @@ const buy = await post('/api/lead', { kind: 'buy', item: shopNew.number, name: '
 ok('shop: a buyer asks to buy and Sales get a lead priced from the shop', buy.status === 201 && (await sql`select value_cents from app.lead where email = ${`buy-${run}@example.test`} and kind = 'buy'`)[0]?.value_cents === 32000, String(buy.status));
 await sql`select app.door(${sales.id}, 'aal2', 'staff_do', 'resale_status', ${sql.json({ id: shopNew.id, to: 'sold' })})`;
 ok('shop: a sold device leaves the shop and its photo is private', (await get(shopUrl)).status === 404 && (await get(`/shop-photo/${photoId}`)).status === 404 && (await get(`/shop-photo/${photoId}`, { cookie: sales.cookie })).status === 200);
+// 10. bulk deals (release 3): the business inbox for Sales, a bulk deal priced from a pasted list, the company's page and statement
+for (const [who, c] of [['Admin', admin], ['Sales', sales]]) ok(`${who}: /staff/business answers 200`, (await get('/staff/business', { cookie: c.cookie })).status === 200);
+ok('Intake: /staff/business is closed', [302, 307].includes((await get('/staff/business', { cookie: intake.cookie })).status));
+const bulkLead = await post('/api/lead', { kind: 'bulk', name: 'Pat Office', email: `bulkdeal-${run}@example.test`, company: 'Example Clinic', device_count: '26 to 50', device_types: 'iPhones' });
+const bulkLeadId = (await sql`select id from app.lead where email = ${`bulkdeal-${run}@example.test`} and kind = 'bulk'`)[0]?.id;
+ok('bulk: the business form makes a bulk lead', bulkLead.status === 201 && !!bulkLeadId, String(bulkLead.status));
+const bulkId = (await sql`select app.door(${sales.id}, 'aal2', 'staff_do', 'bulk_deal_create', ${sql.json({ lead_id: bulkLeadId })}) r`)[0].r.id;
+await sql`select app.door(${sales.id}, 'aal2', 'staff_do', 'bulk_lines_import', ${sql.json({ id: bulkId, text: 'iPhone 13, 128GB, Good, 12\nPhone 99, 64GB, good, 1' })})`;
+const bulkPage = await (await get(`/staff/sales/${bulkId}`, { cookie: sales.cookie })).text();
+ok('bulk: the deal page shows the list and the flagged line', bulkPage.includes('Device list') && bulkPage.includes('Model not in the price table'));
+await sql`select app.door(${sales.id}, 'aal2', 'staff_do', 'bulk_line_set', ${sql.json({ id: (await sql`select id from app.bulk_line where sale_id = ${bulkId} and problem is not null`)[0].id, remove: true })})`;
+await sql`select app.door(${sales.id}, 'aal2', 'staff_do', 'offer_send', ${sql.json({ id: bulkId })})`;
+const bulkSale = (await sql`select token, status, quantity from app.sale where id = ${bulkId}`)[0];
+ok('bulk: the offer goes for the whole list', bulkSale.status === 'offered' && bulkSale.quantity === 12);
+const bulkPub = await (await get(`/sale/${bulkSale.token}`)).text();
+ok('bulk: the company page asks for the signer\'s role and shows the grouped list', bulkPub.includes('Your role at Example Clinic') && bulkPub.includes('12 x iPhone 13 128GB (Good)'));
+ok('bulk: there is no statement before inspection', (await get(`/sale/${bulkSale.token}/statement`)).status === 404);
 ok('careers answers 200 with the central careers link when the feed is unreachable', (await (await get('/careers')).text()).includes('https://almash.ca/careers'));
 
 await sql.end();

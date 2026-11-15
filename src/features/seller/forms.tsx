@@ -32,7 +32,7 @@ export function SellerForm({ use, action, target, hidden = {}, button, children,
 const PROVINCES = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'NT', 'YT', 'NU'];
 export interface Method { id: string; label: string; detail_label: string | null }
 // Accept and sign on one page. It lists what is missing beside the button and keeps what was typed.
-export function AcceptForm({ target, price, methods, route, dropoff, email, billText }: { target: Target; price: string; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; billText: string }) {
+export function AcceptForm({ target, bulk, company, price, methods, route, dropoff, email, billText }: { target: Target; bulk?: boolean; company?: string | null; price: string; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; billText: string }) {
   const [state, run, pending] = useActionState(sellerAct, START);
   const [missing, setMissing] = useState<string[]>([]);
   const [method, setMethod] = useState(methods[0]?.id ?? '');
@@ -41,6 +41,7 @@ export function AcceptForm({ target, price, methods, route, dropoff, email, bill
   function check(e: React.FormEvent<HTMLFormElement>) {
     const f = new FormData(e.currentTarget); const v = (k: string) => String(f.get(k) ?? '').trim(); const out: string[] = [];
     if (v('name').split(/\s+/).length < 2) out.push('Your full legal name');
+    if (bulk && v('signer_title').length < 2) out.push('Your role at the company');
     if (!v('line1')) out.push('Street address');
     if (!v('city')) out.push('City');
     if (!/^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/.test(v('postal'))) out.push('Postal code');
@@ -55,25 +56,26 @@ export function AcceptForm({ target, price, methods, route, dropoff, email, bill
       <Hidden t={target} action="accept" />
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2"><label className={label} htmlFor="a-name">Full legal name (this is your signature)</label><input id="a-name" name="name" className={input} autoComplete="name" maxLength={120} /></div>
+        {bulk ? <div className="sm:col-span-2"><label className={label} htmlFor="a-title">{`Your role at ${company ?? 'the company'} (for example Office manager or IT lead)`}</label><input id="a-title" name="signer_title" className={input} autoComplete="organization-title" maxLength={80} /></div> : null}
         {!email ? <div className="sm:col-span-2"><label className={label} htmlFor="a-email">Email address</label><input id="a-email" name="email" type="email" className={input} autoComplete="email" /></div> : null}
-        <div className="sm:col-span-2"><label className={label} htmlFor="a-line1">Street address</label><input id="a-line1" name="line1" className={input} autoComplete="address-line1" maxLength={120} /></div>
+        <div className="sm:col-span-2"><label className={label} htmlFor="a-line1">{bulk ? 'Company street address' : 'Street address'}</label><input id="a-line1" name="line1" className={input} autoComplete="address-line1" maxLength={120} /></div>
         <div><label className={label} htmlFor="a-city">City</label><input id="a-city" name="city" className={input} autoComplete="address-level2" maxLength={80} /></div>
         <div className="grid grid-cols-2 gap-3"><div><label className={label} htmlFor="a-prov">Province</label><select id="a-prov" name="province" className={input} defaultValue="ON" autoComplete="address-level1">{PROVINCES.map((p) => <option key={p}>{p}</option>)}</select></div>
           <div><label className={label} htmlFor="a-postal">Postal code</label><input id="a-postal" name="postal" className={input} autoComplete="postal-code" maxLength={7} /></div></div>
       </div>
-      {dropoff ? <fieldset><legend className={label}>How you will get it to us</legend><div className="flex flex-wrap gap-4 text-sm text-navy">
+      {bulk ? <input type="hidden" name="route" value="" /> : dropoff ? <fieldset><legend className={label}>How you will get it to us</legend><div className="flex flex-wrap gap-4 text-sm text-navy">
         <label className="flex items-center gap-2"><input type="radio" name="route" value="mail" checked={way === 'mail'} onChange={() => setWay('mail')} /> Mail it in with our prepaid label</label>
         <label className="flex items-center gap-2"><input type="radio" name="route" value="dropoff" checked={way === 'dropoff'} onChange={() => setWay('dropoff')} /> Drop it off</label></div></fieldset> : <input type="hidden" name="route" value="mail" />}
       <div className="grid sm:grid-cols-2 gap-4">
         <div><label className={label} htmlFor="a-method">How you want to be paid</label><select id="a-method" name="payout_method" className={input} value={method} onChange={(e) => setMethod(e.target.value)}>{methods.map((x) => <option key={x.id} value={x.id}>{x.label.charAt(0).toUpperCase() + x.label.slice(1)}</option>)}</select></div>
         {m?.detail_label ? <div><label className={label} htmlFor="a-detail">{m.detail_label}</label><input id="a-detail" name="payout_detail" className={input} defaultValue={m.id === 'etransfer' ? email ?? '' : ''} maxLength={160} /></div> : null}
       </div>
-      <details className="rounded-lg border border-border p-4"><summary className="cursor-pointer font-semibold text-navy text-sm">Read the bill of sale</summary><pre className="whitespace-pre-wrap text-xs text-grey-text mt-3 font-sans">{billText}</pre></details>
+      <details className="rounded-lg border border-border p-4"><summary className="cursor-pointer font-semibold text-navy text-sm">{bulk ? 'Read the bulk sale agreement' : 'Read the bill of sale'}</summary><pre className="whitespace-pre-wrap text-xs text-grey-text mt-3 font-sans">{billText}</pre></details>
       <fieldset className="space-y-2 text-sm text-navy"><legend className={label}>I declare that</legend>
-        <label className="flex gap-2"><input type="checkbox" name="d_owner" className="mt-1" /> I own this device, or have the right to sell it, and nobody else has a claim on it (no loan, lease or payment plan).</label>
-        <label className="flex gap-2"><input type="checkbox" name="d_not_stolen" className="mt-1" /> It is not reported lost or stolen.</label>
-        <label className="flex gap-2"><input type="checkbox" name="d_signed_out" className="mt-1" /> I have signed out of my accounts, switched off any activation lock and erased it, or I will before I send it.</label>
-        <label className="flex gap-2"><input type="checkbox" name="d_truthful" className="mt-1" /> What I told you about the device is true, and I accept the bill of sale above.</label>
+        <label className="flex gap-2"><input type="checkbox" name="d_owner" className="mt-1" /> {bulk ? 'The company owns these devices, or has the right to sell them, and none is under a loan, lease or financing plan. I have the authority to sell them for the company.' : 'I own this device, or have the right to sell it, and nobody else has a claim on it (no loan, lease or payment plan).'}</label>
+        <label className="flex gap-2"><input type="checkbox" name="d_not_stolen" className="mt-1" /> {bulk ? 'None is reported lost or stolen.' : 'It is not reported lost or stolen.'}</label>
+        <label className="flex gap-2"><input type="checkbox" name="d_signed_out" className="mt-1" /> {bulk ? 'Each device will be removed from every account and from company device management, with activation lock off and erased, before it is collected.' : 'I have signed out of my accounts, switched off any activation lock and erased it, or I will before I send it.'}</label>
+        <label className="flex gap-2"><input type="checkbox" name="d_truthful" className="mt-1" /> {bulk ? 'The device list is true, and I accept the bulk sale agreement above for the company.' : 'What I told you about the device is true, and I accept the bill of sale above.'}</label>
       </fieldset>
       <div className="flex flex-wrap items-center gap-4"><button className={primary} disabled={pending}>{pending ? 'Signing' : `Accept ${price} and sign`}</button>
         <div>{missing.length ? <ul role="alert" className="text-sm text-destructive">{missing.map((x) => <li key={x}>{x} is missing.</li>)}</ul> : <Msg s={state} />}</div></div>
