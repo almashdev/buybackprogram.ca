@@ -30,7 +30,7 @@ You sign in through the Almash hub with your own account. The portal shows only 
 | **Alerts** | Everyone | What changed that you should know |
 | **Activity** | Everyone | Recent events and **Report a bug** |
 
-> Good to know: the shared phone line rings everyone. Answer with your own name and the business name. Never give out a personal number.
+> Good to know: the shared phone line rings everyone. Answer with your own name only, never a business name. Never give out a personal number.
 
 ## Work a new lead {#new-lead}
 > blurb: Claim it, call first, then make the offer.
@@ -118,6 +118,19 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. Open **Sales** and fill the Walk-in sale form.
 2. Press **Start the sale**. The sale opens with its own code and the same steps as a mailed device: sign, receive, inspect, pay.
+
+## Bulk business deals {#bulk}
+> blurb: For Sales: one company, one device list, one offer, one statement.
+
+1. Open **Business** for every company that asked to sell a fleet. Open the enquiry and press **Start the bulk deal**.
+2. On the deal, paste the company's device list in **Device list** and press **Read the list**. One line per model, storage and condition, with a quantity. Copy it straight from their spreadsheet.
+3. Each line is priced from the price table, with the bulk change from Settings. A line we cannot price is flagged: press **Fix** to correct the model, storage or condition, or **Remove this line**.
+4. When nothing is flagged, press **Send the offer**. The company gets one price for the whole list. From the courier pickup threshold in Settings the deal is collected by courier; below it, by prepaid labels.
+5. The company's signer accepts on one page with their name and role. The deal then follows the normal steps: collect, receive, inspect, pay.
+6. Intake: when the shipment is short, press **Not in the shipment** on each device that is missing. It is paid nothing and named on the statement. Grade the rest as usual.
+7. After the payout the company gets its statement by email: every device, offered and paid, the reason for any change and the erasure record. **Open the statement (PDF)** on the deal shows the same.
+
+> Watch out: a bulk deal needs the minimum number of devices in Settings. For fewer, make a normal offer.
 
 ## Talk to the seller {#messages}
 > blurb: Email and text from the sale page.
