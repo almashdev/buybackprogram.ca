@@ -2,7 +2,7 @@
 export const SAMPLES = {
   first_name: 'Sam', device_name: 'iPhone 13', storage: '128GB', condition_label: 'Good', route_label: 'Mail it in (prepaid label)',
   has_quote: true, quote_price: '$305', quote_valid_until: 'November 20', request_token: 'sample-token', lead_id: '00000000-0000-4000-8000-000000000001',
-  company_name: 'Example Dental Group', device_count: '26 to 50', device_types: 'iPhones, iPads',
+  company_name: 'Example Dental Group', missing_count: '1', device_count: '26 to 50', device_types: 'iPhones, iPads',
   lead_summary: 'Sell request, phone and email given', intent_level: 'warm', source: 'google / organic', first_reply_minutes: '120', waiting_minutes: '10',
   check_name: 'Email outbox is moving', check_code: 'outbox_stale', detail: '3 emails have waited more than 15 minutes.', since: 'Nov 13, 3:05 p.m.',
   sale_code: 'BB-7K3M9Q', sale_token: 'sample-sale-token', sale_id: '00000000-0000-4000-8000-000000000002', offer_price: '$305', final_price: '$260', offer_valid_until: 'November 20',

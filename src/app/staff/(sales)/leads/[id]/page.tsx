@@ -38,7 +38,11 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Visitor history', l.visitor ? <Link href={`/staff/visitors?vid=${l.visitor}`}>See what they looked at</Link> : null], ['Closed because', l.outcome_reason]]} />
           </Card>
           {sale ? <Card title="Offer"><p className="pm">This request has its offer: <Link href={`/staff/sales/${sale.id}`}>{sale.code}, {cad(sale.final_cents)}, {sale.status.replace(/_/g, ' ')}</Link>.</p></Card>
-            : open && l.kind !== 'bulk' && l.kind !== 'contact' ? <Card title="Make the offer">
+            : open && l.kind === 'bulk' ? <Card title="Start the bulk deal">
+              <p className="pm" style={{ marginBottom: '.5rem' }}>Turns this enquiry into one bulk sale for {l.company ?? 'the company'}. On the sale page you paste their device list, check the flagged lines and send one offer for the lot.</p>
+              <ActForm call="staff_do" name="bulk_deal_create" hidden={{ lead_id: id }} label="Start the bulk deal" variant="primary" done="Started. Open it from the Offer card above." />
+            </Card>
+            : open && l.kind !== 'contact' ? <Card title="Make the offer">
               <p className="pm" style={{ marginBottom: '.5rem' }}>{l.quote && !l.quote.expired ? `The offer starts at the seller's quote of ${cad(l.quote.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One offer per request. It is saved as a draft; you send it from the sale page.</p>
               <ActForm call="staff_do" name="offer_create" hidden={{ lead_id: id }} label="Make the offer" variant="primary" go="/staff/sales">
                 {!l.quote ? <><label className="pl" htmlFor="o-model">Model</label><select id="o-model" name="model" className="pi" defaultValue={l.device.model ?? ''}><option value="">Choose the model</option>{(person?.models ?? []).map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}</select>

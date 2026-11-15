@@ -4,10 +4,11 @@ import { ActForm } from '@/features/portal/Act';
 import { STATUS, StatusBadge, type SaleRow } from '@/features/portal/sales';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
 import { Upload } from '@/features/seller/forms';
+import { BulkCard } from '@/features/bulk/BulkCard';
 import { ask, requireStaff } from '@/server/staff';
 
 interface Device { id: string; n: number; model_name: string; storage: string | null; quoted_condition: string; graded_condition: string | null; unit_cents: number; final_unit_cents: number | null; imei: string | null; serial: string | null; lock_state: string; wiped: boolean; note: string | null;
-  imei_check: 'pending' | 'clear' | 'flagged'; imei_check_note: string | null; graded_by: string | null; graded_at: string | null }
+  imei_check: 'pending' | 'clear' | 'flagged'; imei_check_note: string | null; missing: boolean; graded_by: string | null; graded_at: string | null }
 type Full = SaleRow & { token: string; bonus_cents: number; offered_at: string | null; accepted_at: string | null; accepted_by: string | null; carrier: string | null; tracking: string | null; dropoff_at: string | null; inspected_at: string | null;
   final_offer_reason: string | null; return_reason: string | null; return_due_by: string | null; return_tracking: string | null; paid_at: string | null; cancelled_reason: string | null; email: string | null; phone: string | null; address: Record<string, string | null> | null; seller_id: string | null;
   payout_method: string | null; payout_detail: string | null; identity: string; signed: { at: string; name: string } | null; blockers: string[]; devices: Device[]; grades: Array<{ id: string; label: string; checklist: string[] }>;
@@ -46,6 +47,8 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
             {s.blockers.length && ['inspected', 'final_offer_accepted'].includes(s.status) ? <p className="pf__err" style={{ marginTop: '.75rem' }}>Before the payout: {s.blockers.join('. ')}.</p> : null}
           </Card>
 
+          {s.kind === 'bulk' && (sales || intake) ? <BulkCard id={id} status={s.status} token={s.token} admin={admin} /> : null}
+
           {intake && pre && s.signed ? <Card title="Get the device here">
             <ActForm call="staff_do" name="label_set" hidden={{ id }} label="Save and email the label details" done="Sent to the seller.">
               <label className="pl" htmlFor="l-car">Carrier</label><input id="l-car" name="carrier" className="pi" defaultValue={s.carrier ?? 'Canada Post'} maxLength={60} />
@@ -63,10 +66,12 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
 
           {s.devices.length ? <Card title={s.status === 'received' ? 'Inspect and grade' : 'Devices'}>
             {s.devices.map((d) => <div key={d.id} style={{ padding: '.6rem 0', borderBottom: '1px solid var(--p-line)' }}>
-              <p style={{ fontWeight: 600 }}>{s.devices.length > 1 ? `${d.n}. ` : ''}{d.model_name}{d.storage ? `, ${d.storage}` : ''} <span className="pm">described as {d.quoted_condition}, offered {cad(d.unit_cents)}</span></p>
-              {d.graded_at ? <p className="pm">Graded {d.graded_condition} by {d.graded_by}, {when(d.graded_at)}. {d.imei ? `IMEI ${d.imei}. ` : ''}{d.serial ? `Serial ${d.serial}. ` : ''}Lock: {d.lock_state.replace('_', ' ')}. {d.wiped ? 'Erased. ' : 'Not erased yet. '}{d.note ?? ''}
+              <p style={{ fontWeight: 600 }}>{s.devices.length > 1 ? `${d.n}. ` : ''}{d.model_name}{d.storage ? `, ${d.storage}` : ''} <span className="pm">described as {d.quoted_condition}, offered {cad(d.unit_cents)}</span>{d.missing ? <> <Badge tone="bad">not in the shipment</Badge></> : null}</p>
+              {d.graded_at && !d.missing ? <p className="pm">Graded {d.graded_condition} by {d.graded_by}, {when(d.graded_at)}. {d.imei ? `IMEI ${d.imei}. ` : ''}{d.serial ? `Serial ${d.serial}. ` : ''}Lock: {d.lock_state.replace('_', ' ')}. {d.wiped ? 'Erased. ' : 'Not erased yet. '}{d.note ?? ''}
                 {' '}Price for this grade: {d.final_unit_cents === null ? 'no table price, enter the final offer below' : cad(d.final_unit_cents)}. <Badge tone={d.imei_check === 'clear' ? 'ok' : d.imei_check === 'flagged' ? 'bad' : 'warm'}>IMEI check {d.imei_check}</Badge> {d.imei_check_note ?? ''}</p> : null}
-              {intake && ['received', 'inspected'].includes(s.status) ? <details open={!d.graded_at} style={{ marginTop: '.5rem' }}><summary className="pl" style={{ cursor: 'pointer' }}>{d.graded_at ? 'Change the grade' : 'Grade this device'}</summary>
+              {intake && s.kind === 'bulk' && ['received', 'inspected'].includes(s.status) ? <div style={{ marginTop: '.4rem' }}><ActForm call="staff_do" name="intake_missing" hidden={{ device_id: d.id, missing: d.missing ? 'false' : 'true' }} inline
+                label={d.missing ? 'It turned up: clear missing' : 'Not in the shipment'} done="Saved." /></div> : null}
+              {intake && !d.missing && ['received', 'inspected'].includes(s.status) ? <details open={!d.graded_at} style={{ marginTop: '.5rem' }}><summary className="pl" style={{ cursor: 'pointer' }}>{d.graded_at ? 'Change the grade' : 'Grade this device'}</summary>
                 <ActForm call="staff_do" name="intake_grade" hidden={{ device_id: d.id }} label="Save the grade" done="Graded.">
                   <label className="pl" htmlFor={`g-${d.id}`}>Grade against the checklist</label>
                   <select id={`g-${d.id}`} name="condition" className="pi" defaultValue={d.graded_condition ?? d.quoted_condition}>{s.grades.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</select>

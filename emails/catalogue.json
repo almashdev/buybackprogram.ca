@@ -97,6 +97,43 @@
   ]
  },
  {
+  "code": "bulk_offer_ready",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Sales send the bulk offer for a company device list.",
+  "timing": "At once",
+  "subject": "Your offer for {{device_count}} devices: {{offer_price}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "company_name",
+   "device_count",
+   "first_name",
+   "offer_price",
+   "offer_valid_until",
+   "payout_time",
+   "route_label",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "bulk_statement_ready",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Finance send the payout for a bulk deal.",
+  "timing": "At once",
+  "subject": "Statement for sale {{sale_code}}: {{amount}} paid",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "company_name",
+   "device_count",
+   "first_name",
+   "missing_count",
+   "sale_code",
+   "sale_token"
+  ]
+ },
+ {
   "code": "contact_received",
   "audience": "seller",
   "category": "transactional",

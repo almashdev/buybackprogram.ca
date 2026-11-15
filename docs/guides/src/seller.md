@@ -31,6 +31,16 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 4. You can download the signed bill of sale as a PDF at any time from the same link.
 5. Not for you? Press **This offer is not for me**, or **Decline the offer**.
 
+## Selling as a business {#business}
+> blurb: Many devices, one offer and one statement.
+
+1. Send the business form with your company, roughly how many devices and which types. We reply with the next step.
+2. Send us your device list: model, storage, condition and quantity, as a spreadsheet or pasted in an email.
+3. We email one offer for the whole list. Open it, type your name and your role at the company, tick the declarations and press **Accept and sign**.
+4. We collect the devices: by courier from larger lists, by prepaid labels for smaller ones. Remove each device from your accounts and from company device management before it leaves.
+5. We count and inspect every device. If something differs from the list you get one final offer for the lot, which you can accept or decline.
+6. After we pay you, the statement arrives by email and stays in your account: every device, its final price and the date we erased it.
+
 ## Send your device {#send}
 > blurb: Pack it well and use the code.
 
