@@ -48,6 +48,19 @@
   ]
  },
  {
+  "code": "accounts_merged",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "An Admin joins two accounts of the same person into one. Sent to both addresses.",
+  "timing": "At once",
+  "subject": "Your BuyBack Program accounts are now one",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "other_email"
+  ]
+ },
+ {
   "code": "bill_of_sale_ready",
   "audience": "seller",
   "category": "transactional",
@@ -593,6 +606,20 @@
   ]
  },
  {
+  "code": "staff_api_access",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "Someone makes an API key or connects an assistant.",
+  "timing": "At once",
+  "subject": "New connection: {{key_label}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "key_label",
+   "scope_label",
+   "staff_first_name"
+  ]
+ },
+ {
   "code": "staff_approval_needed",
   "audience": "staff_admin",
   "category": "transactional",
@@ -761,6 +788,20 @@
    "check_name",
    "detail",
    "since"
+  ]
+ },
+ {
+  "code": "staff_lead_email",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A person with an open lead emails one of our addresses.",
+  "timing": "At once",
+  "subject": "{{first_name}} replied by email",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "first_line",
+   "first_name",
+   "lead_id"
   ]
  },
  {
@@ -937,6 +978,25 @@
    "check_name",
    "detail",
    "since"
+  ]
+ },
+ {
+  "code": "staff_usage_alert",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "A service reaches its warning share or its limit for the day (usage guard). Once a day for each.",
+  "timing": "At once",
+  "subject": "Usage: {{service_label}} at {{pct}}% today",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "at_limit",
+   "has_money",
+   "limit_text",
+   "money_text",
+   "pct",
+   "service_label",
+   "used_text",
+   "what_happens"
   ]
  }
 ]

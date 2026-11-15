@@ -6,7 +6,7 @@ import { KIND, what, type Lead } from '@/features/portal/leads';
 import { Badge, Card, Head, Kv, cad, when } from '@/features/portal/ui';
 import { ask, requireSales } from '@/server/staff';
 
-type Full = Lead & { message: string | null; quote: { unit_price_cents: number; quantity: number; valid_until: string; expired: boolean; carrier_locked: boolean } | null; notes: Array<{ id: string; body: string; kind: string; at: string; author: string | null }> };
+type Full = Lead & { message: string | null; ai_intent?: { readiness: string; deadline: boolean; devices: number; summary: string | null; source: string } | null; models_seen?: Array<{ slug: string; name: string; views: number }>; quote: { unit_price_cents: number; quantity: number; valid_until: string; expired: boolean; carrier_locked: boolean } | null; notes: Array<{ id: string; body: string; kind: string; at: string; author: string | null }> };
 interface Person { leads: Array<{ id: string; kind: string; status: string; created_at: string; device: string | null }>; sales: Array<{ id: string; code: string; title: string; status: string; final_cents: number; created_at: string; lead?: boolean }>; consent: string | null; models: Array<{ slug: string; name: string }> }
 interface Script { kind: 'situation' | 'faq'; code: string; title: string; body: { steps?: string[]; a?: string } }
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
@@ -33,7 +33,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               ['', !full && l.phone && me.role === 'sales' ? (l.phone_ask_open ? <span className="pm">You asked an Admin to show the number.</span>
                 : <ActForm call="staff_do" name="lead_phone_ask" hidden={{ id }} label="Ask an Admin to show the number" done="An Admin has a to-do to show it to you." inline />) : null], ['Email', l.email],
               ['Device', what(l)], ['Quote', l.quote ? `${cad(l.quote.unit_price_cents)}${l.quote.quantity > 1 ? ` each, ${l.quote.quantity} devices` : ''}, held until ${when(l.quote.valid_until)}${l.quote.carrier_locked ? ', carrier locked' : ''}` : null],
-              ['Route', l.device.route === 'dropoff' ? 'Drop-off' : l.device.route === 'mail' ? 'Mail-in' : null], ['Message', l.message], ['Intent', `${l.intent_level} (${l.intent_score})`],
+              ['Route', l.device.route === 'dropoff' ? 'Drop-off' : l.device.route === 'mail' ? 'Mail-in' : null], ['Message', l.message], ['Intent', `${l.intent_level} (${l.intent_score})${l.ai_intent ? `. Read from their words: ${l.ai_intent.summary || l.ai_intent.readiness}` : ''}`], ['Looked at', (l.models_seen ?? []).map((m) => `${m.name} (${m.views})`).join(', ') || null],
               ['Came from', [l.utm.source ? `${l.utm.source} / ${l.utm.medium ?? ''}` : null, l.referrer, l.heard_from ? `said: ${l.heard_from}` : null].filter(Boolean).join(' · ') || 'Direct'], ['Page', l.path],
               ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Visitor history', l.visitor ? <Link href={`/staff/visitors?vid=${l.visitor}`}>See what they looked at</Link> : null], ['Closed because', l.outcome_reason]]} />
           </Card>

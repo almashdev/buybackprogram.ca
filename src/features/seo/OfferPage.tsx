@@ -93,7 +93,7 @@ export async function OfferPage(a: OfferArgs) {
       ) : null}
 
       <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Get your {m.name} quote</h2>
-        <Estimator cat={cat} dropoff={s.dropoff_enabled} preset={{ type: m.type, model: m.slug }} /></aside>
+        <Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug }} /></aside>
 
       <section aria-labelledby="faq" className="mb-12 max-w-[760px]"><h2 id="faq" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">{m.name} questions</h2>
         <dl className="space-y-4">{qa.map((q) => <div key={q.question}><dt className="font-semibold text-navy">{q.question}</dt><dd className="text-grey-text">{q.answer}</dd></div>)}</dl></section>

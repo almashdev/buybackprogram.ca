@@ -11,4 +11,6 @@ export const SAMPLES = {
   payout_method: 'Interac e-Transfer', reference: '1234XY', message: 'Your label is on its way. Let me know if you have any questions.', staff_first_name: 'Dana', link_token: 'sample-link-token', what: 'Your payout details were changed',
   day: 'November 14', item_count: '2', items: [{ label: 'Leads in the open pool', count: '3', url: 'https://buybackprogram.ca/staff/leads?scope=pool' }, { label: 'Offers that expire in two days', count: '1', url: 'https://buybackprogram.ca/staff/sales' }],
   unsubscribe_url: 'https://buybackprogram.ca/unsubscribe/sample',
+  other_email: 'robin.old@example.test', service_label: 'Texts sent', used_text: '170 texts', limit_text: '200 texts', pct: '85', money_text: '$2.55', has_money: true, at_limit: false,
+  what_happens: 'Nothing stops; this is a heads up.', key_label: 'Weekly report sheet', scope_label: 'read only',
 };

@@ -1,13 +1,16 @@
 'use server';
+import { randomInt } from 'node:crypto';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { refusalMessage } from '@almash/kit/db';
+import { e164 } from '@almash/kit/comms';
 import { safeNext } from '@almash/kit/security';
 import { rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
 import { runMail } from '@/server/mail';
+import { runTexts } from '@/server/texts';
 import { checkPassword, closeSellerSession, getSeller, hashPassword, openSellerSession, passwordProblem } from '@/server/seller';
 
 export interface SellerState { ok: boolean; message: string }
@@ -114,4 +117,26 @@ export async function deleteAccount(_prev: SellerState, f: FormData): Promise<Se
   try { await rpc('seller_delete', { p_seller: s.id }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
   await closeSellerSession(); mailSoon();
   redirect('/?account=deleted');
+}
+
+/** Sign-in by text: a six-digit code to the mobile on the account. The answer is the same whether or not the number has one. */
+export async function phoneCodeStart(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const phone = e164(str(f, 'phone', 24) ?? '');
+  if (!phone) return { ok: false, message: 'Enter the mobile number on your account, with the area code.' };
+  const who = await clientKey();
+  if (!(await allowed('seller_code', who.key, 6, '1 hour'))) return { ok: false, message: 'Too many codes from this connection. Wait an hour, or use your email address.' };
+  try { await rpc('phone_code_start', { p_phone: phone, p_code: String(randomInt(0, 1_000_000)).padStart(6, '0') }); }
+  catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  after(() => runTexts().catch(() => undefined));
+  return { ok: true, message: 'If that number is on an account, a code is on its way. Enter it below.' };
+}
+export async function phoneCodeVerify(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const phone = e164(str(f, 'phone', 24) ?? ''), code = (str(f, 'code', 12) ?? '').replace(/\D/g, '');
+  if (!phone || code.length !== 6) return { ok: false, message: 'Enter your mobile number and the six digits from the text.' };
+  const who = await clientKey();
+  if (!(await allowed('seller_code_try', who.key, 20, '1 hour'))) return { ok: false, message: 'Too many tries. Wait a little, or use your email address.' };
+  let id: string;
+  try { id = await rpc<string>('phone_code_verify', { p_phone: phone, p_code: code }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  await openSellerSession(id, who.ua);
+  redirect(safeNext(str(f, 'next', 200), '/account'));
 }

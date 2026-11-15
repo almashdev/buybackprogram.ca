@@ -96,3 +96,10 @@ We check that the person who signed is the person who sold. Upload a clear photo
 | We asked for a clearer ID photo | Upload a new photo from your sale page in good light. |
 | Your model shows Ask us | Send the form. A person replies with an offer. |
 | You have not heard from us | Reply to any of our emails or use the contact form. |
+
+## Other ways to sign in {#sign-in-ways}
+> blurb: Google, or a code by text.
+
+1. On the sign-in page press **Continue with Google** to use your Google account. If the address is already on an account, you are signed in to it; if not, an account is made for you.
+2. Or use **Text me a code**: type the mobile number on your account and enter the six digits from the text. The code works for a few minutes and only once.
+3. Two accounts by mistake? Write to us from either address and we join them into one. Both addresses then sign you in.

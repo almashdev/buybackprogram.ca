@@ -1,12 +1,13 @@
 import Link from 'next/link';
+import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Table, when } from '@/features/portal/ui';
 import { ask, requireSales } from '@/server/staff';
 
-interface V { sid: string; vid: string; first_at: string; last_at: string; landing: string | null; path?: string | null; referrer: string | null; utm: Record<string, string>; device: string | null; pages: number; score: number; level: 'cold' | 'warm' | 'hot'; lead_id?: string | null }
+interface V { sid: string; vid: string; first_at: string; last_at: string; landing: string | null; path?: string | null; referrer: string | null; utm: Record<string, string>; device: string | null; pages: number; score: number; level: 'cold' | 'warm' | 'hot'; lead_id?: string | null; city?: string | null; models?: Array<{ slug: string; name: string }>; lead_open?: boolean | null }
 const src = (v: V) => v.utm.source ? `${v.utm.source} / ${v.utm.medium ?? ''}` : v.referrer ? new URL(v.referrer, 'https://x.invalid').hostname : 'Direct';
-const cols = [{ head: 'Last seen', cell: (v: V) => when(v.last_at) }, { head: 'Source', cell: src }, { head: 'Landing', cell: (v: V) => v.landing ?? '' }, { head: 'Now on', cell: (v: V) => v.path ?? '' }, { head: 'Device', cell: (v: V) => v.device ?? '' },
+const cols = [{ head: 'Last seen', cell: (v: V) => when(v.last_at) }, { head: 'Source', cell: src }, { head: 'Landing', cell: (v: V) => v.landing ?? '' }, { head: 'Now on', cell: (v: V) => v.path ?? '' }, { head: 'Device', cell: (v: V) => [v.device, v.city].filter(Boolean).join(', ') }, { head: 'Looked at', cell: (v: V) => (v.models ?? []).map((m) => m.name).join(', ') },
   { head: 'Pages', num: true, cell: (v: V) => v.pages }, { head: 'Intent', cell: (v: V) => <Badge tone={v.level === 'hot' ? 'hot' : v.level === 'warm' ? 'warm' : 'muted'}>{v.level} {v.score}</Badge> },
-  { head: '', cell: (v: V) => <>{v.lead_id ? <Link href={`/staff/leads/${v.lead_id}`}>Lead</Link> : null} <Link href={`/staff/visitors?vid=${v.vid}`}>History</Link></> }];
+  { head: '', cell: (v: V) => <>{v.lead_id && v.lead_open ? <ActForm call="staff_do" name="lead_claim" hidden={{ id: v.lead_id }} label="Take the lead" inline go={`/staff/leads/${v.lead_id}`} /> : v.lead_id ? <Link href={`/staff/leads/${v.lead_id}`}>Lead</Link> : null} <Link href={`/staff/visitors?vid=${v.vid}`}>History</Link></> }];
 export default async function Visitors({ searchParams }: { searchParams: Promise<{ vid?: string }> }) {
   await requireSales();
   const vid = (await searchParams).vid;

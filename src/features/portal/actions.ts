@@ -19,11 +19,14 @@ export async function doorAction(_prev: ActState, f: FormData): Promise<ActState
     else if (k.startsWith('j:')) { try { p[k.slice(2)] = JSON.parse(v); } catch { return { ok: false, message: 'That value is not valid.' }; } }
     else p[k] = v;
   }
-  try { await ask(call, name, p); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  let out: Record<string, unknown>;
+  try { out = await ask(call, name, p); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
   revalidatePath('/staff', 'layout'); revalidatePath('/admin', 'layout');
   const go = f.get('_go');
   if (typeof go === 'string' && go.startsWith('/')) redirect(go);
-  return { ok: true, message: String(f.get('_done') ?? 'Saved.') };
+  // _show: one value of the answer to show once beside the button (a new API key)
+  const show = f.get('_show'), shown = typeof show === 'string' && out && typeof out[show] === 'string' ? ` ${out[show] as string}` : '';
+  return { ok: true, message: String(f.get('_done') ?? 'Saved.') + shown };
 }
 
 // Price import: pasted CSV with a header row of model, storage, condition, price. All rows or none.

@@ -50,7 +50,7 @@ export default async function Home() {
 
         <section id="estimator" className="bg-secondary py-20 px-4 sm:px-8"><div className="max-w-[720px] mx-auto">
           <div className="text-center mb-10"><span className={eyebrow}>Instant quote</span><h2 className={`${h2} mb-4`}>What is your device worth?</h2><p className="text-grey-text max-w-lg mx-auto">Enter your device details and see a real quote in seconds. No commitment.</p></div>
-          <Estimator cat={cat} dropoff={s.dropoff_enabled} />
+          <Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} />
           <ul className="flex flex-wrap justify-center gap-3 mt-8">{[...cat.types.map((t) => [t.plural, `/devices#${t.id}`]), ['Damaged devices', '/devices#conditions'], ['Bulk and business', '/business']].map(([l, h]) => <li key={l}><Link href={h!} className="inline-flex px-4 py-2 rounded-full border border-amber bg-amber/5 text-navy text-sm">{l}</Link></li>)}</ul>
         </div></section>
 

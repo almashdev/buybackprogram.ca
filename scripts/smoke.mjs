@@ -335,6 +335,38 @@ ok('the web app manifest is served', mf.status === 200 && (await mf.json()).shor
 // 13. risk (release 4): the risk panel for Finance and Admin only
 for (const [who, c] of [['Admin', admin], ['Finance', finance]]) ok(`${who}: /staff/risk answers 200`, (await get('/staff/risk', { cookie: c.cookie })).status === 200);
 ok('Sales: /staff/risk is closed', [302, 307].includes((await get('/staff/risk', { cookie: sales.cookie })).status));
+// 14. access and usage (release 3 part 4): usage and API pages, the connector, OAuth metadata, inbound email, sign-in ways
+ok('Admin: /admin/usage and /admin/api answer 200; Sales cannot', (await get('/admin/usage', { cookie: admin.cookie })).status === 200 && (await get('/admin/api', { cookie: admin.cookie })).status === 200 && [302, 307].includes((await get('/admin/usage', { cookie: sales.cookie })).status));
+for (const [who, c] of [['Admin', admin], ['Sales', sales], ['Intake', intake], ['Finance', finance]]) ok(`${who}: /staff/connect answers 200`, (await get('/staff/connect', { cookie: c.cookie })).status === 200);
+const mcpNo = await post('/api/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' });
+ok('the connector asks for sign-in with the resource metadata', mcpNo.status === 401 && (mcpNo.headers.get('www-authenticate') ?? '').includes('oauth-protected-resource'));
+const asMeta = await (await get('/.well-known/oauth-authorization-server')).json();
+ok('OAuth metadata names PKCE S256 and the token address', asMeta.code_challenge_methods_supported?.includes('S256') && asMeta.token_endpoint?.endsWith('/api/oauth/token'));
+const reg = await (await post('/api/oauth/register', { client_name: 'Smoke assistant', redirect_uris: ['https://assistant.example.test/cb'] })).json();
+ok('an assistant can register', typeof reg.client_id === 'string' && reg.client_id.length > 10, JSON.stringify(reg));
+ok('the connect page asks a visitor to sign in first', [302, 307].includes((await get(`/oauth/authorize?client_id=${reg.client_id}&response_type=code`)).status));
+const tok = (await sql`select (app.api_token_new(${(await sql`select id from app.staff where active and role = 'sales' limit 1`)[0].id}::uuid, 'Smoke key', 'write', null, null)) ->> 'token' t`)[0].t;
+const mcp = (body) => post('/api/mcp', body, { authorization: `Bearer ${tok}` });
+const tl = await (await mcp({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).json();
+ok('the connector lists its tools for Sales, not the Admin-only ones', tl.result?.tools?.some((t) => t.name === 'leads_list') && !tl.result.tools.some((t) => t.name === 'usage'));
+const pv = await (await mcp({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'todo_add', arguments: { title: 'Smoke To do from the connector' } } })).json();
+const pid = /preview_id: "([0-9a-f-]{36})"/.exec(pv.result?.content?.[0]?.text ?? '')?.[1];
+ok('a change is previewed first and nothing is made', !!pid && (await sql`select count(*)::int n from app.todo where title = 'Smoke To do from the connector'`)[0].n === 0);
+await mcp({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'todo_add', arguments: { title: 'Smoke To do from the connector', confirm: true, preview_id: pid } } });
+ok('and made on the confirming call', (await sql`select count(*)::int n from app.todo where title = 'Smoke To do from the connector'`)[0].n === 1);
+ok('an unsigned inbound email is refused', (await post('/api/inbound/email', { from: 'x@example.test', text: 'hi' })).status === 403);
+const si = await (await get('/account/sign-in')).text();
+ok('the sign-in page offers a code by text', si.includes('Text me a code'));
+// 15. visitors and messaging (release 3 part 5)
+for (const [who, c] of [['Admin', admin], ['Sales', sales]]) ok(`${who}: /staff/live-map answers 200`, (await get('/staff/live-map', { cookie: c.cookie })).status === 200);
+ok('Intake: /staff/live-map is closed', [302, 307].includes((await get('/staff/live-map', { cookie: intake.cookie })).status));
+const pbPhone = `+1555011${String(Date.now()).slice(-4)}`;
+const pb = await post('/api/phone-box', { phone: pbPhone, quote_id: q.quote_id, path: '/worth/iphone-13' });
+ok('the phone number box makes a call-back lead', pb.status === 201 && (await sql`select count(*)::int n from app.lead where phone = ${pbPhone} and form = 'callback'`)[0].n === 1, String(pb.status));
+const ad = await (await get('/api/address?postal=m5v3l9')).json();
+ok('the postal code gives the province and the format', ad.province === 'ON' && ad.postal === 'M5V 3L9', JSON.stringify(ad));
+ok('an unsigned app message is refused', (await post('/api/webhooks/meta', { object: 'page', entry: [] })).status === 403);
+ok('the app subscription check needs the token', (await get('/api/webhooks/meta?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=1')).status === 403);
 ok('careers answers 200 with the central careers link when the feed is unreachable', (await (await get('/careers')).text()).includes('https://almash.ca/careers'));
 
 await sql.end();

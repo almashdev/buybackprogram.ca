@@ -192,3 +192,37 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 | A device arrived with no code | Match it by the seller's name on **Sales**, then receive it from the sale page. |
 | The seller did not get an email | Check their address on the sale page and send again with **Email the seller**. |
 | A page shows an error | Reload the page once. If it stays, use **Report a bug** on **Activity**. |
+
+## Connect an assistant {#connect}
+> blurb: Let an assistant such as Claude read your work and help with notes and messages.
+
+1. Open **Connect an assistant** and copy the connector address.
+2. In the assistant, add a custom connector with that address. It opens our sign-in page: choose read only, or read and change, and press **Allow**.
+3. The assistant has exactly your access. Before it changes anything (a note, a status, a To do, a message, a price) it shows you what it will do and waits for your yes.
+4. Press **Turn off** next to it any time. Payouts and holds always stay in the portal.
+
+## Emails from sellers and leads {#inbound}
+> blurb: Where an email to one of our addresses ends up.
+
+1. A seller who answers one of our emails lands on their open sale as a message, with a To do to answer, like a message from their account.
+2. Someone with an open lead lands on the lead as a note, and Sales gets an alert.
+3. Anyone else becomes a new contact request in the lead pool. Every email is also kept in the team inbox.
+
+## Live map {#live-map}
+> blurb: Who is on the site now, roughly where, and what they looked at.
+
+1. Open **Live map**. Each dot is a visitor's city as their connection reports it, never an address. Amber is hot, yellow is warm.
+2. The list under the map shows the models each visitor looked at. When a visitor already has a lead nobody holds, press **Take the lead** to hold it and open it.
+3. The same button is on **Live visitors**. Call or write within the first reply target, as for any lead.
+
+## Messages from Messenger, Instagram and WhatsApp {#apps}
+> blurb: App messages land in Chats beside the website chat.
+
+1. A price question gets today's table price at once, sent back through the same app. Anything else waits for a person in **Chats**, with an alert and a To do.
+2. Answer in the chat as usual; the answer goes back through their app. The apps allow answers within 24 hours of the person's last message. After that, ask them to write again, or use email or the phone.
+
+## Call-back requests {#callback}
+> blurb: People who asked us to call them after a quote.
+
+1. Under a quote, a visitor can leave a mobile number and ask for a call. It arrives in the lead pool with the next step set to call back and the quote attached.
+2. Call from the lead with the hub's call button, greet them with your own name, and record what was agreed as a note.

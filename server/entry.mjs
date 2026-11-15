@@ -28,6 +28,11 @@ const FRESH_MS = num('PAGE_CACHE_FRESH_S', 600) * 1000, SWR_MS = num('PAGE_CACHE
 const store = ON ? new PageStore({ dir: process.env.PAGE_CACHE_DIR || '/data/page-cache', maxBytes: num('PAGE_CACHE_MAX_MB', 2048) * 1024 ** 2 }) : null;
 const gate = new RenderGate(num('RENDER_CAP', 2)), pace = new Pace(num('CRAWLER_PAGES_PER_MIN', 60)), flight = new SingleFlight();
 const log = (m) => console.log(`[entry] ${m}`);
+// Usage guard: while the app's usage job has left the flag file (server load past its limit), a kept copy up to 7 days
+// old is served as it is, with no new render. Checked at most every 30 seconds.
+const DEGRADE = path.join(process.env.PAGE_CACHE_DIR || '/data/page-cache', '.degrade');
+let degraded = { at: 0, on: false };
+const isDegraded = () => { const now = Date.now(); if (now - degraded.at > 30_000) degraded = { at: now, on: fs.existsSync(DEGRADE) }; return degraded.on; };
 
 // ------------------------------------------------------------------ the app on the inner port
 const child = spawn(process.execPath, [SERVER], { env: { ...process.env, PORT: String(INNER), HOSTNAME: '127.0.0.1' }, stdio: 'inherit' });
@@ -93,7 +98,7 @@ const busy = (res, s) => { res.writeHead(503, { 'retry-after': String(s), 'conte
 async function programmatic(req, res) {
   const key = keyOf(req.url, EPOCH), crawler = isCrawler(req.headers['user-agent']);
   const copy = store.get(key);
-  const step = plan({ copy, freshMs: FRESH_MS, swrMs: SWR_MS });
+  const step = plan({ copy, freshMs: isDegraded() ? STALE_MS : FRESH_MS, swrMs: SWR_MS });
   if (step === 'hit') return send(req, res, copy, 'hit');
   if (step === 'stale-refresh') { send(req, res, copy, 'revalidate'); if (!crawler || pace.take()) void renderAndKeep(req, key, false); return; }
   if (crawler && !pace.take()) return copy && copy.ageMs <= STALE_MS ? send(req, res, copy, 'stale') : busy(res, 60);

@@ -126,6 +126,46 @@
       "blurb": "Common problems and what to do.",
       "body_md": "| Problem | What to do |\n| --- | --- |\n| The phone number shows dots | You do not hold the lead. Press **Claim this lead**, or press **Ask an Admin to show the number**. |\n| A colleague is already calling | The lead says held for a colleague on a call. Wait, or pick another lead. |\n| The estimator says Ask us for a model | The model has no current price. Set one on **Price table**. |\n| **Mark as sent** refuses the payout | It is above the Finance limit and needs an Admin's **Approve** first. |\n| A device arrived with no code | Match it by the seller's name on **Sales**, then receive it from the sale page. |\n| The seller did not get an email | Check their address on the sale page and send again with **Email the seller**. |\n| A page shows an error | Reload the page once. If it stays, use **Report a bug** on **Activity**. |",
       "html": "<div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">Problem</th><th scope=\"col\">What to do</th></tr></thead><tbody><tr><td>The phone number shows dots</td><td>You do not hold the lead. Press <b class=\"gd-ui\">Claim this lead</b>, or press <b class=\"gd-ui\">Ask an Admin to show the number</b>.</td></tr><tr><td>A colleague is already calling</td><td>The lead says held for a colleague on a call. Wait, or pick another lead.</td></tr><tr><td>The estimator says Ask us for a model</td><td>The model has no current price. Set one on <b class=\"gd-ui\">Price table</b>.</td></tr><tr><td><b class=\"gd-ui\">Mark as sent</b> refuses the payout</td><td>It is above the Finance limit and needs an Admin&#39;s <b class=\"gd-ui\">Approve</b> first.</td></tr><tr><td>A device arrived with no code</td><td>Match it by the seller&#39;s name on <b class=\"gd-ui\">Sales</b>, then receive it from the sale page.</td></tr><tr><td>The seller did not get an email</td><td>Check their address on the sale page and send again with <b class=\"gd-ui\">Email the seller</b>.</td></tr><tr><td>A page shows an error</td><td>Reload the page once. If it stays, use <b class=\"gd-ui\">Report a bug</b> on <b class=\"gd-ui\">Activity</b>.</td></tr></tbody></table></div>"
+    },
+    {
+      "slug": "connect",
+      "kind": "chapter",
+      "title": "Connect an assistant",
+      "blurb": "Let an assistant such as Claude read your work and help with notes and messages.",
+      "body_md": "1. Open **Connect an assistant** and copy the connector address.\n2. In the assistant, add a custom connector with that address. It opens our sign-in page: choose read only, or read and change, and press **Allow**.\n3. The assistant has exactly your access. Before it changes anything (a note, a status, a To do, a message, a price) it shows you what it will do and waits for your yes.\n4. Press **Turn off** next to it any time. Payouts and holds always stay in the portal.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Connect an assistant</b> and copy the connector address.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">In the assistant, add a custom connector with that address. It opens our sign-in page: choose read only, or read and change, and press <b class=\"gd-ui\">Allow</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">The assistant has exactly your access. Before it changes anything (a note, a status, a To do, a message, a price) it shows you what it will do and waits for your yes.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Turn off</b> next to it any time. Payouts and holds always stay in the portal.</div></li></ol></div>"
+    },
+    {
+      "slug": "inbound",
+      "kind": "chapter",
+      "title": "Emails from sellers and leads",
+      "blurb": "Where an email to one of our addresses ends up.",
+      "body_md": "1. A seller who answers one of our emails lands on their open sale as a message, with a To do to answer, like a message from their account.\n2. Someone with an open lead lands on the lead as a note, and Sales gets an alert.\n3. Anyone else becomes a new contact request in the lead pool. Every email is also kept in the team inbox.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">A seller who answers one of our emails lands on their open sale as a message, with a To do to answer, like a message from their account.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Someone with an open lead lands on the lead as a note, and Sales gets an alert.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Anyone else becomes a new contact request in the lead pool. Every email is also kept in the team inbox.</div></li></ol></div>"
+    },
+    {
+      "slug": "live-map",
+      "kind": "chapter",
+      "title": "Live map",
+      "blurb": "Who is on the site now, roughly where, and what they looked at.",
+      "body_md": "1. Open **Live map**. Each dot is a visitor's city as their connection reports it, never an address. Amber is hot, yellow is warm.\n2. The list under the map shows the models each visitor looked at. When a visitor already has a lead nobody holds, press **Take the lead** to hold it and open it.\n3. The same button is on **Live visitors**. Call or write within the first reply target, as for any lead.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Live map</b>. Each dot is a visitor&#39;s city as their connection reports it, never an address. Amber is hot, yellow is warm.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">The list under the map shows the models each visitor looked at. When a visitor already has a lead nobody holds, press <b class=\"gd-ui\">Take the lead</b> to hold it and open it.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">The same button is on <b class=\"gd-ui\">Live visitors</b>. Call or write within the first reply target, as for any lead.</div></li></ol></div>"
+    },
+    {
+      "slug": "apps",
+      "kind": "chapter",
+      "title": "Messages from Messenger, Instagram and WhatsApp",
+      "blurb": "App messages land in Chats beside the website chat.",
+      "body_md": "1. A price question gets today's table price at once, sent back through the same app. Anything else waits for a person in **Chats**, with an alert and a To do.\n2. Answer in the chat as usual; the answer goes back through their app. The apps allow answers within 24 hours of the person's last message. After that, ask them to write again, or use email or the phone.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">A price question gets today&#39;s table price at once, sent back through the same app. Anything else waits for a person in <b class=\"gd-ui\">Chats</b>, with an alert and a To do.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Answer in the chat as usual; the answer goes back through their app. The apps allow answers within 24 hours of the person&#39;s last message. After that, ask them to write again, or use email or the phone.</div></li></ol></div>"
+    },
+    {
+      "slug": "callback",
+      "kind": "chapter",
+      "title": "Call-back requests",
+      "blurb": "People who asked us to call them after a quote.",
+      "body_md": "1. Under a quote, a visitor can leave a mobile number and ask for a call. It arrives in the lead pool with the next step set to call back and the quote attached.\n2. Call from the lead with the hub's call button, greet them with your own name, and record what was agreed as a note.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Under a quote, a visitor can leave a mobile number and ask for a call. It arrives in the lead pool with the next step set to call back and the quote attached.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Call from the lead with the hub&#39;s call button, greet them with your own name, and record what was agreed as a note.</div></li></ol></div>"
     }
   ]
 }
