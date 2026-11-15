@@ -1,14 +1,15 @@
 'use client';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { acceptNow, changePassword, deleteAccount, requestLink, saveProfile, sellerAct, signIn, openLink, type SellerState } from './actions';
+import { StreetInput, usePostalFill } from '@/features/forms/AddressFill';
+import { acceptNow, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, requestLink, saveProfile, sellerAct, signIn, openLink, type SellerState } from './actions';
 
 const START: SellerState = { ok: false, message: '' };
 export const input = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber';
 export const label = 'block text-sm font-medium text-navy mb-1.5';
 const primary = 'bg-amber text-navy font-semibold px-6 py-3 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60';
 const ghost = 'border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg disabled:opacity-60';
-const ACTIONS = { act: sellerAct, acceptNow, signIn, requestLink, openLink, saveProfile, changePassword, deleteAccount } as const;
+const ACTIONS = { act: sellerAct, acceptNow, signIn, requestLink, openLink, saveProfile, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify } as const;
 export interface Target { token?: string; id?: string }
 const Msg = ({ s }: { s: SellerState }) => (s.message ? <p role={s.ok ? 'status' : 'alert'} className={`text-sm ${s.ok ? 'text-emerald-700' : 'text-destructive'}`}>{s.message}</p> : null);
 function Hidden({ t, action }: { t?: Target; action?: string }) {
@@ -36,6 +37,7 @@ export function AcceptForm({ target, bulk, company, price, methods, route, dropo
   const [state, run, pending] = useActionState(sellerAct, START);
   const [missing, setMissing] = useState<string[]>([]);
   const [method, setMethod] = useState(methods[0]?.id ?? '');
+  const postalFill = usePostalFill();
   const [way, setWay] = useState(route === 'dropoff' && dropoff ? 'dropoff' : 'mail');
   const m = methods.find((x) => x.id === method);
   function check(e: React.FormEvent<HTMLFormElement>) {
@@ -58,10 +60,10 @@ export function AcceptForm({ target, bulk, company, price, methods, route, dropo
         <div className="sm:col-span-2"><label className={label} htmlFor="a-name">Full legal name (this is your signature)</label><input id="a-name" name="name" className={input} autoComplete="name" maxLength={120} /></div>
         {bulk ? <div className="sm:col-span-2"><label className={label} htmlFor="a-title">{`Your role at ${company ?? 'the company'} (for example Office manager or IT lead)`}</label><input id="a-title" name="signer_title" className={input} autoComplete="organization-title" maxLength={80} /></div> : null}
         {!email ? <div className="sm:col-span-2"><label className={label} htmlFor="a-email">Email address</label><input id="a-email" name="email" type="email" className={input} autoComplete="email" /></div> : null}
-        <div className="sm:col-span-2"><label className={label} htmlFor="a-line1">{bulk ? 'Company street address' : 'Street address'}</label><input id="a-line1" name="line1" className={input} autoComplete="address-line1" maxLength={120} /></div>
+        <div className="sm:col-span-2"><label className={label} htmlFor="a-line1">{bulk ? 'Company street address' : 'Street address'}</label><StreetInput id="a-line1" className={input} maxLength={120} /></div>
         <div><label className={label} htmlFor="a-city">City</label><input id="a-city" name="city" className={input} autoComplete="address-level2" maxLength={80} /></div>
         <div className="grid grid-cols-2 gap-3"><div><label className={label} htmlFor="a-prov">Province</label><select id="a-prov" name="province" className={input} defaultValue="ON" autoComplete="address-level1">{PROVINCES.map((p) => <option key={p}>{p}</option>)}</select></div>
-          <div><label className={label} htmlFor="a-postal">Postal code</label><input id="a-postal" name="postal" className={input} autoComplete="postal-code" maxLength={7} /></div></div>
+          <div><label className={label} htmlFor="a-postal">Postal code</label><input id="a-postal" name="postal" className={input} autoComplete="postal-code" maxLength={7} onBlur={postalFill} /></div></div>
       </div>
       {bulk ? <input type="hidden" name="route" value="" /> : dropoff ? <fieldset><legend className={label}>How you will get it to us</legend><div className="flex flex-wrap gap-4 text-sm text-navy">
         <label className="flex items-center gap-2"><input type="radio" name="route" value="mail" checked={way === 'mail'} onChange={() => setWay('mail')} /> Mail it in with our prepaid label</label>

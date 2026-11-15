@@ -3,14 +3,14 @@ import { Badge, Card, Head } from '@/features/portal/ui';
 import { ask, requireAdmin } from '@/server/staff';
 
 interface S { key: string; value: string | number | boolean; label: string; grp: string; is_public: boolean }
-const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', sales: 'Offers, routes and returns', payout: 'Payout methods and limits', identity: 'ID checks and seller accounts', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers' };
+const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', sales: 'Offers, routes and returns', payout: 'Payout methods and limits', identity: 'ID checks and seller accounts', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers', chat: 'Chat and the assistant', reviews: 'Reviews', games: 'Prize game', partners: 'Referral partners', shop: 'Shop', risk: 'Risk and data retention', usage: 'Usage guard', access: 'Sign-in and API access' };
 export default async function Settings() {
   await requireAdmin('/admin/settings');
   const [rows, legal] = await Promise.all([ask<S[]>('admin_read', 'settings_list'), ask<Array<{ code: string; version: number; title: string; status: string }>>('admin_read', 'legal_list')]);
   return (
     <>
       <Head title="Settings" purpose="Every price rule, limit and promise the site shows. A change takes effect within five minutes and is recorded in the audit log." />
-      {Object.entries(GROUPS).map(([g, title]) => (
+      {[...Object.entries(GROUPS), ...[...new Set(rows.map((r) => r.grp))].filter((g) => !(g in GROUPS)).map((g): [string, string] => [g, g.charAt(0).toUpperCase() + g.slice(1)])].map(([g, title]) => (
         <Card key={g} title={title}>
           {rows.filter((r) => r.grp === g).map((r) => (
             <div key={r.key} style={{ padding: '.5rem 0', borderBottom: '1px solid var(--p-line)' }}>

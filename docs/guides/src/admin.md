@@ -129,3 +129,34 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 1. Open **Search**. Under **Guides**, open a guide, change the words and press **Save the guide**. Check the steps on a current phone first: menu names change with software updates.
 2. Comparison pages (selling to us against a trade-in or a private sale) are made for every model with a current price. They state our own prices and terms only. Switch the family off in Settings, search, if you ever need to.
 3. Site search finds models by name and by what people call them; add a name people use to the model's other names in the price table.
+
+## Usage and its limits {#usage}
+> blurb: What each paid service used today, what it costs, and the alerts.
+
+1. Open **Usage**. Each row is one service today: emails, texts, the assistant, address lookups, the database size, the server disk and the server load, with its daily limit and the cost so far.
+2. You get an alert and an email when a service reaches its warning share, and once more at the limit. A yellow note at the top of every Admin page says the same thing, in money where it costs money.
+3. At the limit, address lookups pause until midnight (forms then fill the city and province from the postal code). When the server load is past its limit, the search pages serve their saved copy until it drops. Everything else only alerts.
+4. Change a warning share or a limit on the row and press **Save**. The email limit and the assistant's allowance are set in **Settings**.
+
+## Join two accounts of one seller {#merge}
+> blurb: When one person has two accounts.
+
+1. Open a sale and press **See the portal as this seller (read only)**. Under **Join another account into this one**, type the other account's email address and why they are the same person, then press **Join the accounts**.
+2. Their sales, ID check, payouts and updates move to this account. Both addresses get an email, and both sign in to this account from now on.
+3. Only join when the person asked or you confirmed both addresses with them. It cannot be undone from the portal.
+
+## API and connector {#api}
+> blurb: Connect an assistant such as Claude, or give a script a key.
+
+1. Open **API and connector**. The connector address is at the top; anyone on the team adds it to their assistant and approves it on our sign-in page.
+2. To give a script or a report sheet a key, type a name, choose what it may do and press **Make the key**. Copy the key at once: it is shown only once.
+3. Every connection acts as one person with their role. Changes are previewed first and done only when the person confirms, and payouts and holds are never offered. Every Admin gets an email when something new connects.
+4. Press **Turn off** on a row to stop it at once. Switch all access off in **Settings**, sign-in and API access.
+
+## Messaging apps, call backs and addresses {#apps-admin}
+> blurb: Switches for the parts added in release 3, part 5.
+
+1. Messenger, Instagram and WhatsApp messages arrive in Chats once the app keys are on the server (owner step 32). Switch them off in **Settings**, chat.
+2. The call-back box under a quote and its daily limit per connection are in **Settings**, leads.
+3. Street suggestions in the address form need the address provider key (owner step 33) and stop at the daily cap on **Usage**; the province and town still fill from the postal code.
+4. Sign-in emails always go out: other mail stops the set reserve short of the daily email limit (**Settings**, email).

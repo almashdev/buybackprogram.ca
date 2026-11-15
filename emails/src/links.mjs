@@ -29,6 +29,9 @@ export const PATHS = {
   staff_approvals: '/staff/payouts?view=approve',
   staff_identity: '/staff/identity',
   staff_intake: '/staff/intake',
+  admin_usage: '/admin/usage',
+  admin_api: '/admin/api',
+  account_sign_in: '/account/sign-in',
 };
 export function url(name) {
   if (!Object.prototype.hasOwnProperty.call(PATHS, name)) throw new Error('Unknown link: ' + name + '. Add it to src/links.mjs.');

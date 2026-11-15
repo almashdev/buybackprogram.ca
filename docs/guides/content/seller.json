@@ -86,6 +86,14 @@
       "blurb": "Quick answers.",
       "body_md": "| Problem | What to do |\n| --- | --- |\n| The offer link says it has passed its last day | Press **Get a new quote** and start again. |\n| Your account link has been used or has run out | Press **Get a new link**. |\n| We asked for a clearer ID photo | Upload a new photo from your sale page in good light. |\n| Your model shows Ask us | Send the form. A person replies with an offer. |\n| You have not heard from us | Reply to any of our emails or use the contact form. |",
       "html": "<div class=\"gd-tablewrap\"><table class=\"gd-table\"><thead><tr><th scope=\"col\">Problem</th><th scope=\"col\">What to do</th></tr></thead><tbody><tr><td>The offer link says it has passed its last day</td><td>Press <b class=\"gd-ui\">Get a new quote</b> and start again.</td></tr><tr><td>Your account link has been used or has run out</td><td>Press <b class=\"gd-ui\">Get a new link</b>.</td></tr><tr><td>We asked for a clearer ID photo</td><td>Upload a new photo from your sale page in good light.</td></tr><tr><td>Your model shows Ask us</td><td>Send the form. A person replies with an offer.</td></tr><tr><td>You have not heard from us</td><td>Reply to any of our emails or use the contact form.</td></tr></tbody></table></div>"
+    },
+    {
+      "slug": "sign-in-ways",
+      "kind": "chapter",
+      "title": "Other ways to sign in",
+      "blurb": "Google, or a code by text.",
+      "body_md": "1. On the sign-in page press **Continue with Google** to use your Google account. If the address is already on an account, you are signed in to it; if not, an account is made for you.\n2. Or use **Text me a code**: type the mobile number on your account and enter the six digits from the text. The code works for a few minutes and only once.\n3. Two accounts by mistake? Write to us from either address and we join them into one. Both addresses then sign you in.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">On the sign-in page press <b class=\"gd-ui\">Continue with Google</b> to use your Google account. If the address is already on an account, you are signed in to it; if not, an account is made for you.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Or use <b class=\"gd-ui\">Text me a code</b>: type the mobile number on your account and enter the six digits from the text. The code works for a few minutes and only once.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Two accounts by mistake? Write to us from either address and we join them into one. Both addresses then sign you in.</div></li></ol></div>"
     }
   ]
 }
