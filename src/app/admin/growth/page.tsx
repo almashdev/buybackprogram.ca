@@ -6,14 +6,15 @@ import { ask, requireAdmin } from '@/server/staff';
 interface Prize { id: string; label: string; short: string; cents: number; min_sale_cents: number; weight: number; active: boolean; odds_pct: number | null }
 interface Partner { id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; active: boolean; token: string; leads: number; sales_paid: number; owed_cents: number; paid_cents: number }
 interface Campaign { id: string; subject: string; audience: string; status: string; created_at: string; sent_at: string | null; queued: number; sent: number }
+interface Post { id: string; body: string; link: string | null; channels: string[]; publish_at: string; status: string; error: string | null }
 interface Usage { today: Array<{ feature: string; calls: number; cents: number; refused: number; paused: boolean }>; days: Array<{ day: string; feature: string; cents: number }>; cap_cents: number; enabled: boolean }
 const AUD: Record<string, string> = { all: 'Everyone who agreed to email', sellers: 'Sellers with an account', leads_no_sale: 'People who asked but did not sell' };
 
 // Growth, for Admin: the prize game, referral partners, email campaigns and the assistant's daily allowance.
 export default async function Growth() {
   await requireAdmin('/admin/growth');
-  const [g, partners, c, ai] = await Promise.all([ask<{ prizes: Prize[]; stats: { plays_30d: number; claims_30d: number; codes_used: number; bonus_paid_cents: number } }>('admin_read', 'games_admin'),
-    ask<Partner[]>('admin_read', 'partners_list'), ask<{ rows: Campaign[]; reach: Record<string, number>; per_day: number }>('admin_read', 'campaigns_list'), ask<Usage>('admin_read', 'ai_usage')]);
+  const [g, partners, c, ai, social] = await Promise.all([ask<{ prizes: Prize[]; stats: { plays_30d: number; claims_30d: number; codes_used: number; bonus_paid_cents: number } }>('admin_read', 'games_admin'),
+    ask<Partner[]>('admin_read', 'partners_list'), ask<{ rows: Campaign[]; reach: Record<string, number>; per_day: number }>('admin_read', 'campaigns_list'), ask<Usage>('admin_read', 'ai_usage'), ask<{ rows: Post[]; per_day: number; on: boolean }>('admin_read', 'social_list')]);
   return (
     <>
       <Head title="Growth" purpose="The prize game, referral partners, campaigns and the assistant. Every amount here is paid on top of a sale, never instead of one." />
@@ -25,6 +26,18 @@ export default async function Growth() {
             <label className="sr-only" htmlFor={`gp-m-${p.id}`}>Smallest sale in dollars</label><input id={`gp-m-${p.id}`} name="$:min_sale_cents" className="pi" defaultValue={String(p.min_sale_cents / 100)} style={{ width: '6rem' }} />
             <label className="sr-only" htmlFor={`gp-w-${p.id}`}>Weight</label><input id={`gp-w-${p.id}`} name="weight" className="pi" defaultValue={String(p.weight)} style={{ width: '5rem' }} /></ActForm> }]} />
         <p className="pm">Columns of the form: bonus in dollars, smallest sale in dollars, weight.</p></Card>
+
+      <Card title="Social posts"><p className="pm" style={{ marginBottom: '.5rem' }}>Write a post, choose the time and it goes to the Facebook page and, with a picture, to Instagram. Up to {social.per_day} a day; switch posting off in Settings, growth. Plain words, no long dashes, our own prices only.</p>
+        <ActForm call="admin_do" name="social_save" label="Schedule the post" done="Scheduled.">
+          <label className="pl" htmlFor="sp-b">Post</label><textarea id="sp-b" name="body" className="pi" rows={3} maxLength={2000} required placeholder="Prices for the iPhone 14 went up this week. See yours in a minute." />
+          <label className="pl" htmlFor="sp-l">Link on our site (optional)</label><input id="sp-l" name="link" className="pi" placeholder="https://buybackprogram.ca/worth/iphone-14" />
+          <label className="pl" htmlFor="sp-i">Picture link (needed for Instagram)</label><input id="sp-i" name="image_url" className="pi" placeholder="https://" />
+          <label className="pl" htmlFor="sp-c">Where</label><select id="sp-c" name="j:channels" className="pi" defaultValue='["facebook"]'><option value='["facebook"]'>Facebook</option><option value='["facebook","instagram"]'>Facebook and Instagram</option><option value='["instagram"]'>Instagram</option></select>
+          <label className="pl" htmlFor="sp-t">When (Toronto time)</label><input id="sp-t" name="publish_at" type="datetime-local" className="pi" required />
+        </ActForm>
+        <Table caption="Social posts" rows={social.rows} empty="No posts yet." cols={[{ head: 'Post', cell: (p) => p.body.slice(0, 140) }, { head: 'Where', cell: (p) => p.channels.join(', ') }, { head: 'When', cell: (p) => when(p.publish_at) },
+          { head: 'State', cell: (p) => <Badge tone={p.status === 'posted' ? 'ok' : p.status === 'failed' ? 'bad' : 'muted'}>{p.status}</Badge> },
+          { head: '', cell: (p) => p.status === 'scheduled' ? <ActForm call="admin_do" name="social_cancel" hidden={{ id: p.id }} label="Cancel" inline done="Cancelled." /> : p.error ?? null }]} /></Card>
 
       <Card title="Referral partners"><p className="pm" style={{ marginBottom: '.5rem' }}>Off until you add one. A partner shares their link; a request that arrives through it within 30 days is tied to them, and each paid sale earns their commission per device. They see their own page by private link, with no seller details.</p>
         <ActForm call="admin_do" name="partner_save" label="Add or update a partner" done="Saved.">

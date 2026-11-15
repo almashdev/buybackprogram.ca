@@ -62,6 +62,7 @@ export async function OfferPage(a: OfferArgs) {
   return (
     <Page title={w.title} trail={trail} lead={d.top_price_cents ? `Current offer: ${w.one ? dollars(w.one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined}>
       <div className="mb-6"><ShareButton title={w.title} path={path} /></div>
+      {m.intro && !a.place && !a.storage ? <p className="text-lg text-grey-text mb-8 max-w-[720px]">{m.intro}</p> : null}
       {d.prices.length && a.place ? (
         <section aria-labelledby="prices" className="mb-12">
           <h2 id="prices" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">What we pay for {an(m.name)} {m.name}</h2>
@@ -88,6 +89,7 @@ export async function OfferPage(a: OfferArgs) {
             <li>Mail it in: we email a prepaid label. A parcel from {d.place.name} usually takes {d.place.days_min} to {d.place.days_max} business days{d.place.carrier_confirmed ? '' : ' (an estimate)'}.</li>
             {s.dropoff_enabled ? <li>Drop-off: {s.dropoff_area_text}.</li> : null}
             <li>Paid by {s.payout_methods_text}, {s.payout_time_text}.</li>
+            <li><Link className="underline" href={`/sell-${m.type}/${d.place.slug}`}>Every {m.type_name} model we buy in {d.place.name}</Link>, with today&apos;s top prices.</li>
             {d.place.sellers_paid && d.place.sellers_paid >= 3 ? <li>We paid {d.place.sellers_paid} sellers from {d.place.name} in the last 12 months.</li> : null}
           </ul></section>
       ) : null}
