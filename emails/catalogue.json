@@ -134,6 +134,54 @@
   ]
  },
  {
+  "code": "chat_transcript",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A chat closes and the visitor left an email address in it.",
+  "timing": "When the chat closes",
+  "subject": "Your chat with BuyBack Program",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "lines"
+  ]
+ },
+ {
+  "code": "comeback_1m",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "A month after a quote that did not become a sale, when the person may get marketing email. The last one.",
+  "timing": "Daily job",
+  "subject": "Your {{device_name}} is worth {{quote_price}} today",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "condition_label",
+   "device_name",
+   "first_name",
+   "model_slug",
+   "quote_price",
+   "storage",
+   "unsubscribe_url"
+  ]
+ },
+ {
+  "code": "comeback_1w",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "A week after a quote that did not become a sale, when the person may get marketing email.",
+  "timing": "Daily job",
+  "subject": "Still have your {{device_name}}?",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "condition_label",
+   "device_name",
+   "first_name",
+   "model_slug",
+   "quote_price",
+   "storage",
+   "unsubscribe_url"
+  ]
+ },
+ {
   "code": "contact_received",
   "audience": "seller",
   "category": "transactional",
@@ -271,6 +319,57 @@
   ]
  },
  {
+  "code": "game_code",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A visitor claims the prize they won in the game.",
+  "timing": "At once",
+  "subject": "Your prize: {{prize_label}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "bonus_code",
+   "code_valid_until",
+   "first_name",
+   "has_min_sale",
+   "min_sale",
+   "prize_label"
+  ]
+ },
+ {
+  "code": "game_code_reminder",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "A prize code three days from its last day, not used yet, when the person agreed to marketing email. Once.",
+  "timing": "Daily job",
+  "subject": "Your prize code ends {{code_valid_until}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "bonus_code",
+   "code_valid_until",
+   "prize_label",
+   "unsubscribe_url"
+  ]
+ },
+ {
+  "code": "marketing_campaign",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "An Admin sends a campaign to everyone who may get marketing email, paced by the daily cap.",
+  "timing": "Queued, paced by day",
+  "subject": "{{subject}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "button_label",
+   "button_url",
+   "first_name",
+   "has_button",
+   "heading",
+   "message",
+   "subject",
+   "unsubscribe_url"
+  ]
+ },
+ {
   "code": "offer_expired",
   "audience": "seller",
   "category": "transactional",
@@ -359,6 +458,34 @@
    "payout_method",
    "reference",
    "sale_code",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "review_reminder",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A week (setting) after the review request, when no review came. Once only.",
+  "timing": "Daily job",
+  "subject": "A minute for a review of your sale?",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "sale_code",
+   "sale_token"
+  ]
+ },
+ {
+  "code": "review_request",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Some days after a seller is paid (setting), once, unless the sale was repriced down or the seller wrote to us lately.",
+  "timing": "Daily job",
+  "subject": "How did selling your {{device_name}} go?",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "first_name",
    "sale_token"
   ]
  },
@@ -497,6 +624,20 @@
    "lead_summary",
    "quote_price",
    "source"
+  ]
+ },
+ {
+  "code": "staff_chat_waiting",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A chat needs a person: no table price, a question the FAQ does not cover, or the visitor asked for one.",
+  "timing": "At once",
+  "subject": "A chat is waiting for a person",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "chat_id",
+   "first_line",
+   "why"
   ]
  },
  {
@@ -682,6 +823,21 @@
    "device_name",
    "final_price",
    "payout_time",
+   "sale_code"
+  ]
+ },
+ {
+  "code": "staff_review_received",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A seller leaves a review. Urgent tier for 1 or 2 stars.",
+  "timing": "At once",
+  "subject": "New {{rating}} star review: {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "rating",
+   "review_text",
    "sale_code"
   ]
  },

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { Beacon } from '@/features/track/Beacon';
+import { PublicExtras } from '@/features/chat/PublicExtras';
 import { StaleBuildListener } from '@/lib/client-error/Recover';
 import { ORIGIN } from '@/lib/site-seo';
 import './globals.css';
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="font-sans antialiased">
         {children}
         <Beacon />
+        <PublicExtras />
         <StaleBuildListener />
         <AppShellMount />
       </body>

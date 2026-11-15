@@ -10,6 +10,14 @@ const uuid = () => crypto.randomUUID();
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 export const visitorId = (): string => { let v = read('bb_vid'); if (!v) { v = uuid(); write('bb_vid', v); } return v; };
+/** A referral partner's link (?ref=<name>) is remembered on this device for 30 days and sent with a request. */
+export function partnerRef(): string {
+  try { const q = new URLSearchParams(location.search).get('ref'); if (q && /^[a-z0-9-]{3,40}$/i.test(q)) write('bb_ref', JSON.stringify({ v: q.toLowerCase(), at: Date.now() }));
+    const r = JSON.parse(read('bb_ref') ?? 'null') as { v: string; at: number } | null; return r && Date.now() - r.at < 30 * 864e5 ? r.v : ''; } catch { return ''; }
+}
+/** A prize code won in the game on this device. */
+export const savedBonus = (): string => read('bb_bonus') ?? '';
+export const saveBonus = (code: string) => write('bb_bonus', code);
 let queue: Ev[] = [];
 let sid = '';
 function flush(end = false) {
@@ -39,7 +47,7 @@ export function Beacon() {
     addEventListener('pagehide', bye); addEventListener('error', err);
     return () => { removeEventListener('pagehide', bye); removeEventListener('error', err); };
   }, []);
-  useEffect(() => { track('page_view'); }, [path]);
+  useEffect(() => { track('page_view'); partnerRef(); }, [path]);
   if (!undecided || chosen) return null;
   const choose = (v: string) => { write('bb_consent', v); setChosen(true); };
   return (

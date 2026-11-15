@@ -1,8 +1,8 @@
 'use client';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
-import { track, visitorId } from '@/features/track/Beacon';
+import { partnerRef, savedBonus, track, visitorId } from '@/features/track/Beacon';
 
 // One form for every public enquiry: sell request, bulk enquiry, contact, "ask us" for a model with no price, and a
 // request to buy a device from the shop (item: its shop number; the device and price come from the shop row).
@@ -21,6 +21,8 @@ export function LeadForm({ kind, quote, modelName, item, dropoff = true, siteKey
   const [problems, setProblems] = useState<string[]>([]);
   const [done, setDone] = useState<{ token: string } | null>(null);
   const started = useRef(false);
+  // a prize code won in the game on this device fills the bonus field
+  useEffect(() => { const el = form.current?.elements.namedItem('bonus_code'); if (el instanceof HTMLInputElement && !el.value) el.value = savedBonus(); }, []);
   const need = (f: FormData): string[] => {
     const out: string[] = [];
     const v = (k: string) => String(f.get(k) ?? '').trim();
@@ -40,6 +42,7 @@ export function LeadForm({ kind, quote, modelName, item, dropoff = true, siteKey
     const q = new URLSearchParams(location.search);
     const utm: Record<string, string> = {};
     for (const k of ['source', 'medium', 'campaign', 'term', 'content']) { const v = q.get(`utm_${k}`); if (v) utm[k] = v; }
+    const ref = partnerRef(); if (ref) utm.ref = ref;
     const body = { ...Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v)])), kind, item, quote_id: quote?.quote_id, consent_marketing: f.get('consent_marketing') === 'on', turnstile: f.get('cf-turnstile-response'),
       path: location.pathname, vid: visitorId(), referrer: document.referrer, utm, ...(quote ? { model_name: quote.model_name, storage: quote.storage, condition_label: quote.condition_label } : {}) };
     try {
@@ -65,6 +68,7 @@ export function LeadForm({ kind, quote, modelName, item, dropoff = true, siteKey
       <div><label className={label} htmlFor={`${id}e`}>Email address</label><input className={input} id={`${id}e`} name="email" type="email" autoComplete="email" maxLength={254} /></div>
       <div><label className={label} htmlFor={`${id}p`}>Phone number</label><input className={input} id={`${id}p`} name="phone" type="tel" autoComplete="tel" maxLength={40} /></div>
       {(kind === 'sell' || kind === 'ask_us') && !quote ? <div className="sm:col-span-2"><label className={label} htmlFor={`${id}m`}>Device model</label><input className={input} id={`${id}m`} name="model_name" defaultValue={modelName} placeholder="For example iPhone 13 Pro, 256GB" maxLength={80} /></div> : null}
+      {kind === 'sell' ? <div><label className={label} htmlFor={`${id}b`}>Bonus code (optional)</label><input className={input} id={`${id}b`} name="bonus_code" autoCapitalize="characters" maxLength={16} /></div> : null}
       {kind === 'sell' ? <div><label className={label} htmlFor={`${id}r`}>How will you send it?</label><select className={input} id={`${id}r`} name="route" defaultValue="mail"><option value="mail">Mail it in (prepaid label)</option>{dropoff ? <option value="dropoff">Drop it off</option> : null}</select></div> : null}
       {kind === 'bulk' ? <><div><label className={label} htmlFor={`${id}dc`}>How many devices?</label><select className={input} id={`${id}dc`} name="device_count">{BANDS.map((b) => <option key={b}>{b}</option>)}</select></div>
         <div className="sm:col-span-2"><label className={label} htmlFor={`${id}dt`}>Device types</label><input className={input} id={`${id}dt`} name="device_types" placeholder="For example iPhones and iPads" maxLength={200} /></div></> : null}
