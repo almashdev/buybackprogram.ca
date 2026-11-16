@@ -158,7 +158,7 @@ Acceptance: 1. A device flagged by the IMEI check cannot be paid out until Admin
 | Piece | BuyBack decision | Status |
 |---|---|---|
 | Tips (10, 15, 20 percent or custom; cash and e-Transfer tips; 50/50 split with Admin override) | Not built: BuyBack has no staff service step. Sellers are paid by us, devices arrive by mail or a drop-off counter, and bulk pickups are made by outside courier companies, so no staff member serves a customer who could tip | Does not apply |
-| Local accounting (no Xero or QuickBooks) | Ported from the Ajar ledger and its CleanGuys port | See release 4 part 6 |
+| Local accounting (no Xero or QuickBooks) | Ported from the Ajar ledger and its CleanGuys port: chart of accounts, balanced entries never changed, the idempotent sweep for every money event, reports, GST/HST return, payouts owed, manual and reversing entries, month close, CSV and PDF, the monthly Finance email and the backfill | Done (R4 0052, 0053) |
 | Deposits by other methods doubled | BuyBack takes no deposits | Does not apply |
 
 ## Full row list by release

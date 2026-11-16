@@ -34,6 +34,7 @@ export const PATHS = {
   account_sign_in: '/account/sign-in',
   staff_commissions: '/staff/commissions',
   staff_money: '/staff/money?month={{month}}',
+  staff_accounting: '/staff/accounting?view=pl',
   account_rewards: '/account/rewards',
 };
 export function url(name) {

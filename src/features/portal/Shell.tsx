@@ -13,7 +13,7 @@ import { Stuck } from '@/features/help/Stuck';
 // The one portal shell. Every role sees the pages its role may use; Admin sees everything, plus the Admin section.
 const SALES = [['/staff/leads', 'Leads'], ['/staff/business', 'Business'], ['/staff/chats', 'Chats'], ['/staff/reviews', 'Reviews'], ['/staff/quotes', 'Quotes'], ['/staff/prices', 'Price table'], ['/staff/visitors', 'Live visitors'], ['/staff/live-map', 'Live map'], ['/staff/commissions', 'Commissions'], ['/staff/dashboard', 'Dashboard']] as const;
 const INTAKE = [['/staff/intake', 'Intake']] as const;
-const FINANCE = [['/staff/payouts', 'Payouts'], ['/staff/identity', 'ID checks'], ['/staff/risk', 'Risk'], ['/staff/money', 'Money'], ['/staff/model', 'Finance model']] as const;
+const FINANCE = [['/staff/payouts', 'Payouts'], ['/staff/identity', 'ID checks'], ['/staff/risk', 'Risk'], ['/staff/money', 'Money'], ['/staff/accounting', 'Accounting'], ['/staff/model', 'Finance model']] as const;
 const ALL = [['/staff/todos', 'To do'], ['/staff/alerts', 'Alerts'], ['/staff/activity', 'Activity'], ['/staff/guide', 'Guide'], ['/staff/academy', 'Academy'], ['/staff/scorecard', 'Scorecard'], ['/staff/connect', 'Connect an assistant']] as const;
 const ADMIN = [['/admin', 'Overview'], ['/admin/settings', 'Settings'], ['/admin/seo', 'Search'], ['/admin/health', 'Site health'], ['/admin/usage', 'Usage'], ['/admin/kpis', 'KPIs'], ['/admin/api', 'API and connector'], ['/admin/growth', 'Growth'], ['/admin/marketing', 'Marketing'], ['/admin/guides', 'Guides and languages'], ['/admin/academy', 'Academy setup'], ['/admin/deck', 'Investor deck']] as const;
 export async function Shell({ children }: { children: React.ReactNode }) {
