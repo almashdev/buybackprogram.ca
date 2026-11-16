@@ -11,6 +11,7 @@ import { runUsage } from './usage';
 import { runMeta } from './meta';
 import { runIntent } from './intent';
 import { runOutsideReviews, runSeoDrafts, runSocial } from './growth-jobs';
+import { runAds, runCrm, runDriveImports, runFrIntros, runGuideRewrites, runMarketingPhotos, runPhotoEdits, runVideos, runVision } from './media-jobs';
 
 // IndexNow: changed, gated pages only. Nothing is sent until an Admin sets the key (Settings > Search).
 async function indexNow(): Promise<void> {
@@ -50,7 +51,19 @@ export const JOBS: Job[] = [
   { name: 'seo_drafts', every: 15, run: () => runSeoDrafts() },
   { name: 'statement', dailyAt: '06:05', run: () => rpc('statement_draft_job') },
   { name: 'rewards', dailyAt: '09:10', run: () => rpc('rewards_tick') },
-  { name: 'trim', dailyAt: '03:55', run: () => rpc('trim_storage') }
+  { name: 'trim', dailyAt: '03:55', run: () => rpc('trim_storage') },
+  { name: 'site_calls', run: () => rpc('site_calls_tick') },
+  { name: 'photo_edits', every: 5, run: () => runPhotoEdits() },
+  { name: 'marketing_photos', every: 10, run: () => runMarketingPhotos() },
+  { name: 'drive_imports', every: 10, run: () => runDriveImports() },
+  { name: 'videos', every: 10, run: () => runVideos() },
+  { name: 'vision', every: 5, run: () => runVision() },
+  { name: 'ads', dailyAt: '05:40', run: () => runAds() },
+  { name: 'crm', every: 10, run: () => runCrm() },
+  { name: 'guide_rewrites', every: 15, run: () => runGuideRewrites() },
+  { name: 'fr_intros', every: 15, run: () => runFrIntros() },
+  { name: 'guides_upkeep', dailyAt: '04:10', run: () => rpc('guides_upkeep_tick') },
+  { name: 'finance_actuals', dailyAt: '06:15', run: () => rpc('finance_actuals_job') }
 ];
 
 /** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert. */

@@ -10,7 +10,7 @@ export async function runOutsideReviews(): Promise<{ new: number }> {
 }
 /** Every 5 minutes: the next social post that is due, inside the daily limit. */
 export async function runSocial(): Promise<{ posted: number }> {
-  const due = await rpc<Array<{ id: string; body: string; link: string | null; image_url: string | null; channels: string[] }>>('social_due');
+  const due = await rpc<Array<{ id: string; body: string; link: string | null; image_url: string | null; video_url: string | null; channels: string[] }>>('social_due');
   for (const p of due) {
     try { await rpc('social_result', { p: { id: p.id, ok: true, result: await pagePost(p) } }); }
     catch (e) { await rpc('social_result', { p: { id: p.id, ok: false, error: e instanceof Error ? e.message : 'error' } }); }

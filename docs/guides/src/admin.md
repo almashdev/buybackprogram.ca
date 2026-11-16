@@ -186,3 +186,25 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 
 1. The help panel's timing (minutes on a page, refused tries) is in **Settings**, staff.
 2. Each night old rows nobody reads again are trimmed: the text of emails sent more than 13 months ago (who got what stays), used sign-in codes, assistant previews and old error reports. The run is in the audit log.
+
+## Marketing {#marketing}
+> blurb: Events, short videos, marketing photos, ads, directories and feeds.
+
+1. **Events**: fill in the trade-in day and press **Save the event (as a draft)**, then **Publish**. It shows on /events until it ends.
+2. **Short videos**: choose a model and a length and press **Make the video**. The script uses today's prices. Once it is rendered, press **Schedule**: it takes the next free slot (Settings, media) and posts with the social posts.
+3. **Marketing photos**: choose a model and a scene and press **Make the photo**, or paste a shared Google Drive folder link and press **Import the folder**. Press **see it**, then **Approve** or **Reject**. Approved photos have a public link for posts.
+4. **Advertising**: save a campaign, then press **Start**. Each ad links with its own tag, so its leads are counted. The daily job pauses a campaign that costs too much per lead and stops all of them at the daily cap; it drafts a campaign when a model's top price rises. Nothing is spent until the ad account keys are set.
+5. **Directories and listings**: sign up on each with the answers shown, then set the state and our listing link and press **Save**. **Add a feed** gives a partner site a price feed link of its own; **Turn off** stops it.
+
+## Guides and languages {#guide-upkeep}
+> blurb: Guide rewrites, screenshots, French openings and the CRM sync.
+
+1. **Guide rewrites**: choose a section and press **Ask for a rewrite**. Read the draft, then press **Approve** to put it live or **Reject**. The weekly upkeep also picks the two longest sections on Mondays.
+2. **Guide screenshots**: after each release every page a guide shows is due again. A failure retries after an hour, six hours and a day, then waits with a To do. Press **Clear the queue and try them all again** once the page is fixed.
+3. **French model openings**: the assistant translates each approved English opening. Correct it if needed and press **Approve** to show it on the French page.
+4. **Partner CRM**: leads go to the CRM once its key is set on the server; the card shows how many are synced and failing.
+
+## Finance model {#finance-model}
+> blurb: The assumptions behind the forecast.
+
+1. Open **Finance model** in the staff menu. Change an assumption and press **Save**; the forecast updates at once. Every change is in the audit log.

@@ -7,7 +7,7 @@ import { businessBenefits, faqs, howItWorks, whyUs } from './content.ts';
 
 const facts = { site_name: 'BuyBack Program', site_email: 'sales@example.test', site_phone: '+15550100100', site_whatsapp: '', site_area: 'Toronto and the GTA', company_address: '', reply_time_text: 'within 2 hours',
   payout_time_text: 'within one business day of you accepting the final offer', payout_methods_text: 'Interac e-Transfer', stats_devices_bought: 0, stats_sellers_paid: 0, dropoff_enabled: true, dropoff_area_text: 'Ontario',
-  quote_valid_days: 7, bulk_threshold: 10, careers_apply_url: '', bulk_min_devices: 10, bulk_pickup_min_devices: 25, phone_box_on: true };
+  quote_valid_days: 7, bulk_threshold: 10, careers_apply_url: '', bulk_min_devices: 10, bulk_pickup_min_devices: 25, phone_box_on: true, lang_fr_on: true, events_on: true, site_call_on: true };
 
 test('copy names only the payout methods in settings, and no unverified promise', () => {
   const all = [...howItWorks(facts), ...whyUs(facts)].map((x) => `${x.title} ${x.text}`).concat(faqs(facts).map((f) => `${f.question} ${f.answer}`), businessBenefits(facts)).join(' ');

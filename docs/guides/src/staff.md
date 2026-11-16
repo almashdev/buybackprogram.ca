@@ -265,3 +265,23 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. If you have been on a page with a form started for a few minutes, or a form refused you twice, a small panel offers **Open the guide** and **Report a bug**.
 2. A bug report takes the page with it, so describe only what you expected to happen. Press **No thanks** to close the panel on that page.
+
+## Call me now {#call-now}
+> blurb: For Sales: a visitor who asked to be called right away.
+
+1. Under a quote a visitor can press **Call me now**. Every salesperson gets an urgent alert that opens the lead.
+2. Open the lead and press **Call**. The call is yours and the lead is claimed for you. Greet with your own name.
+3. If nobody presses **Call** in time (Settings, phone), it becomes a call-back with a To do.
+
+## Photo touch-ups and readings {#touch-ups}
+> blurb: For Intake and Finance: what the photos say, and cleaner shop photos.
+
+1. On a sale, **What the photos say** shows what was read from the photos: the IMEI, serial or model on a device photo, and the name, birth date and expiry on an ID photo (Finance only). It also says when the name or the IMEI matches. Compare it with the photo; a reading never approves anything.
+2. For the shop, choose a touch-up beside an original photo (**Plain background**, **Fix the light** or **Straighten**) and press **Touch up**. Open **after**, then press **Approve** or **Reject**. The device and its marks are never changed, and the original is kept.
+
+## Finance model {#finance-model}
+> blurb: For Finance: the forecast and each month's real figures.
+
+1. Open **Finance model**. The forecast runs 24 months from the assumptions; an Admin changes them.
+2. On the 2nd of each month last month's real figures are taken from the statement and shown in brackets beside the forecast.
+3. **Forecast CSV**, **Actuals CSV** and **Assumptions CSV** download each sheet.

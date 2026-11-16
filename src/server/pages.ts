@@ -15,6 +15,8 @@ export const FIXED_PAGES: Array<{ path: string; name: string; note: string }> = 
   { path: '/contact', name: 'Contact', note: 'Send the team a message, call or WhatsApp.' },
   { path: '/blog', name: 'Blog', note: 'Guides on selling used devices.' },
   { path: '/careers', name: 'Careers', note: 'Open roles.' },
+  { path: '/events', name: 'Events', note: 'Trade-in days where a person checks, wipes and buys your devices.' },
+  { path: '/fr', name: 'En français', note: 'Vendre un téléphone, une tablette ou un portable usagé, en français.' },
   { path: '/privacy', name: 'Privacy policy', note: 'What we collect and why.' },
   { path: '/terms', name: 'Terms of use', note: 'How quotes and offers work.' }
 ];

@@ -36,6 +36,7 @@ Nothing here has been done for you yet: no account was opened, no DNS was touche
 | 31 | Inbound email | Cloudflare dashboard > buybackprogram.ca > Email > Email Routing: click Enable (one click; Claude adds the records and the worker from `infra/cloudflare/email-forwarder`, with the secret and the team inbox address) | Release 3 part 4 |
 | 32 | Messenger, Instagram and WhatsApp | Sign in to Meta Business when Claude asks, so it can create the app, connect the BuyBack page, Instagram account and WhatsApp number, and put the keys in the server env file (browser) | Release 3 part 5 |
 | 33 | Street address suggestions | Nothing to click if the Maps key exists (step 5): Claude restricts it to the Places API and puts `GOOGLE_MAPS_KEY` in the server env file. The daily cap is on Admin > Usage | Release 3 part 5 |
+| 34 | Media, ads and CRM keys | Nothing works differently until these are set; each is optional. Claude puts them in the server env file when you give access: `GEMINI_API_KEY` (touch-ups, scene photos, photo reading), `VIDEO_RENDER_URL` and `VIDEO_RENDER_KEY` (short videos), `GOOGLE_DRIVE_KEY` (Drive import, restricted to the Drive API), the ad account tokens and bridges (`GOOGLE_ADS_*`, `META_ADS_*`), `CRM_API_KEY` (HubSpot private app). Sign in to each service when Claude asks (browser) | Release 4 parts 4 and 5 |
 | 29 | Release 3 and 4 defaults | Read "Defaults to confirm" in `docs/releases/r3.md` and `r4.md`; each is a setting | Honest copy |
 
-Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19, 21, 22, 27, 31, 32.
+Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19, 21, 22, 27, 31, 32, 34.
