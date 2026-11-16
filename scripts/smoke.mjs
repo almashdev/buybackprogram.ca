@@ -391,6 +391,35 @@ ok('Admin: /admin/kpis answers 200', (await get('/admin/kpis', { cookie: admin.c
 ok('the assistant button is on staff pages', (await (await get('/staff', { cookie: sales.cookie })).text()).includes('Ask the assistant'));
 ok('careers answers 200 with the central careers link when the feed is unreachable', (await (await get('/careers')).text()).includes('https://almash.ca/careers'));
 
+// 18. marketing, media and depth (release 4 parts 4 and 5)
+const cnPhone = `+1555012${String(Date.now()).slice(-4)}`;
+const cn = await post('/api/call-now', { phone: cnPhone, quote_id: q.quote_id, path: '/worth/iphone-13' });
+ok('Call me now makes a call-now lead and rings Sales', cn.status === 201 && (await sql`select count(*)::int n from app.lead l join app.site_call c on c.lead_id = l.id where l.phone = ${cnPhone} and l.form = 'call_now'`)[0].n === 1, String(cn.status));
+const frHome = await get('/fr'); const frHtml = await frHome.text();
+ok('the French home answers 200 in French with hreflang both ways', frHome.status === 200 && frHtml.includes('lang="fr-CA"') && /hrefLang="en-CA"|hreflang="en-CA"/i.test(frHtml) && /hreflang="fr-CA"/i.test(await (await get('/')).text()));
+const frModel = await get('/fr/valeur/iphone-13'); const frmHtml = await frModel.text();
+ok('a French model page shows table prices and points back to the English page', frModel.status === 200 && /\d+ \$/.test(frmHtml.replace(/ | /g, ' ')) && /hreflang="en-CA"[^>]*worth\/iphone-13|worth\/iphone-13[^>]*hreflang="en-CA"/i.test(frmHtml), String(frModel.status));
+ok('the English model page names its French twin', /hreflang="fr-CA"[^>]*fr\/valeur\/iphone-13|fr\/valeur\/iphone-13[^>]*hreflang="fr-CA"/i.test(await (await get('/worth/iphone-13')).text()));
+ok('an unknown French model page is not found', (await get('/fr/valeur/no-such-model')).status === 404);
+ok('the events page answers 200', (await get('/events')).status === 200);
+const evSlug = `smoke-day-${run}`;
+await sql`insert into app.marketing_event (slug, title, summary, starts_at, ends_at, place_name, address, town, status) values (${evSlug}, 'Smoke trade-in day', 'Bring your old phones and get paid after a quick check by a person.', now() + interval '2 days', now() + interval '2 days 6 hours', 'Community hall', '1 Example Street', 'Toronto', 'published')`;
+const ev = await get(`/events/${evSlug}`); const evHtml = await ev.text();
+ok('a published event has its page with Event data', ev.status === 200 && evHtml.includes('"@type":"Event"'), String(ev.status));
+ok('a draft or unknown event is not found', (await get('/events/no-such-event')).status === 404);
+const feedTok = (await sql`insert into app.listing_channel (name) values ('Smoke feed') returning token`)[0].token;
+const feed = await get(`/api/feeds/${feedTok}`);
+ok('a price feed by its token lists models with prices', feed.status === 200 && ((await feed.json()).models ?? []).length > 0);
+ok('an unknown feed token is not found', (await get('/api/feeds/0123456789abcdef0123456789abcdef')).status === 404);
+for (const p of ['/admin/marketing', '/admin/guides']) { ok(`Admin: ${p} answers 200`, (await get(p, { cookie: admin.cookie })).status === 200); ok(`Sales: ${p} is closed`, [302, 307].includes((await get(p, { cookie: sales.cookie })).status)); }
+for (const [who, c] of [['Admin', admin], ['Finance', finance]]) ok(`${who}: /staff/model answers 200`, (await get('/staff/model', { cookie: c.cookie })).status === 200);
+ok('Sales: /staff/model is closed', [302, 307].includes((await get('/staff/model', { cookie: sales.cookie })).status));
+const fcsv = await get('/staff/model/export?sheet=forecast', { cookie: finance.cookie });
+ok('Finance downloads the forecast sheet; Sales cannot', fcsv.status === 200 && (await fcsv.text()).startsWith('month,devices') && (await get('/staff/model/export', { cookie: sales.cookie })).status === 404);
+ok('a marketing photo that is not approved is not served', (await get('/media/00000000-0000-0000-0000-000000000000')).status === 404);
+ok('a touch-up result is not served to Sales', (await get('/staff/photo-edit/00000000-0000-0000-0000-000000000000', { cookie: sales.cookie })).status === 404);
+ok('the sitemap lists the French model pages', (await (await get('/sitemap.xml')).text()).includes('/fr/valeur/iphone-13<'));
+
 await sql.end();
 console.log(`\nsmoke: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -34,9 +34,11 @@ const words = (a: OfferArgs, d: SeoPage) => {
   return { title, description, one };
 };
 export async function offerMetadata(a: OfferArgs): Promise<Metadata> {
-  const d = await load(a);
+  const [d, s] = await Promise.all([load(a), siteFacts()]);
   const w = words(a, d);
-  return pageMeta(SITE, { title: w.title.length > 60 ? w.title.slice(0, 57) + '...' : w.title, description: w.description.slice(0, 160), path: pathOf(a), noindex: !d.index }) as Metadata;
+  // the model's value page has a French twin (/fr/valeur/<model>); hreflang both ways
+  const fr = a.family === 'worth' && !a.storage && s.lang_fr_on ? { 'fr-CA': `/fr/valeur/${d.model!.slug}` } : undefined;
+  return pageMeta(SITE, { title: w.title.length > 60 ? w.title.slice(0, 57) + '...' : w.title, description: w.description.slice(0, 160), path: pathOf(a), noindex: !d.index, languages: fr }) as Metadata;
 }
 
 function faqFor(a: OfferArgs, d: SeoPage, s: SiteFacts) {

@@ -13,6 +13,7 @@ export async function callLead(_: { message: string }, fd: FormData): Promise<{ 
   if (!/^[0-9a-f-]{36}$/.test(id)) return { message: 'Nothing to call.' };
   let t: { phone: string; name: string | null; about: { kind: string; id: string } };
   try { t = await ask('staff_read', 'lead_call_target', { id }); } catch (e) { return { message: e instanceof Error ? e.message.replace(/^.*?ERROR:\s*/, '') : 'That did not work.' }; }
+  await ask('staff_do', 'site_call_take', { lead_id: id }).catch(() => undefined); // a waiting Call me now request is now this person's
   const k = env.hubKey;
   const r = await requestHubCall(env.hubInternalUrl && k.id && k.secret ? { base: env.hubInternalUrl, keyId: k.id, secret: k.secret } : null, { to: t.phone, staffId: s.id, about: t.about, name: t.name });
   if (!r.ok) return { message: r.message };

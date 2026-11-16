@@ -11,8 +11,9 @@ import { rpc } from '@/server/db';
 import { catalogue, dollars, phoneDisplay, siteFacts } from '@/server/site';
 
 export const dynamic = 'force-dynamic';
-export function generateMetadata(): Metadata {
-  return pageMeta(SITE, { title: 'Sell Your Phone, Tablet or Laptop | BuyBack Program', rawTitle: true, path: '/',
+export async function generateMetadata(): Promise<Metadata> {
+  const fr = (await siteFacts()).lang_fr_on ? { 'fr-CA': '/fr' } : undefined;
+  return pageMeta(SITE, { title: 'Sell Your Phone, Tablet or Laptop | BuyBack Program', rawTitle: true, path: '/', languages: fr,
     description: 'Get an instant quote for your used iPhone, Android phone, iPad or MacBook. Mail it in or drop it off, and get paid after a quick inspection.' }) as Metadata;
 }
 const ICONS = [Zap, BadgeDollarSign, Hammer, MapPin, Lock, PackageCheck];

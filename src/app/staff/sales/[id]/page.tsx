@@ -5,6 +5,7 @@ import { STATUS, StatusBadge, type SaleRow } from '@/features/portal/sales';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
 import { Upload } from '@/features/seller/forms';
 import { BulkCard } from '@/features/bulk/BulkCard';
+import { SaleMedia } from '@/features/media/SaleMedia';
 import { ask, requireStaff } from '@/server/staff';
 
 interface Device { id: string; n: number; model_name: string; storage: string | null; quoted_condition: string; graded_condition: string | null; unit_cents: number; final_unit_cents: number | null; imei: string | null; serial: string | null; lock_state: string; wiped: boolean; note: string | null;
@@ -113,6 +114,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           {finance && s.payouts.length ? <Card title="Payouts"><Table caption="Payouts" rows={s.payouts} cols={[{ head: 'Kind', cell: (y) => y.kind }, { head: 'Amount', num: true, cell: (y) => cad(y.amount_cents) }, { head: 'Status', cell: (y) => <>{y.status}{y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}</> }, { head: 'Reference', cell: (y) => y.reference ?? y.fail_reason ?? '' }]} />
             <p className="pm" style={{ marginTop: '.5rem' }}><Link href="/staff/payouts">Open payouts</Link></p></Card> : null}
           <Card title="Files">{s.documents.length ? <ul>{s.documents.map((d) => <li key={d.id} className="pm"><a href={`/files/${d.id}`} target="_blank" rel="noopener">{DOC[d.kind] ?? d.kind}</a>, {when(d.at)}</li>)}</ul> : <p className="pm">No files yet.</p>}</Card>
+          {intake || finance ? <SaleMedia saleId={id} photos={s.documents} intake={intake} /> : null}
           <Card title="Notes (staff only)">
             <ActForm call="staff_do" name="sale_note_add" hidden={{ id }} label="Add note" done="Saved."><label className="sr-only" htmlFor="n-body">Note</label><textarea id="n-body" name="body" rows={2} className="pi" maxLength={2000} /></ActForm>
             {s.notes.length ? <ul style={{ marginTop: '.5rem' }}>{s.notes.map((n) => <li key={n.id} className="pm" style={{ padding: '.3rem 0' }}><b>{n.author ?? 'Staff'}</b> {when(n.at)}<br />{n.body}</li>)}</ul> : null}

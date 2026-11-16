@@ -214,6 +214,30 @@
       "blurb": "The help that appears when a task is not going through.",
       "body_md": "1. If you have been on a page with a form started for a few minutes, or a form refused you twice, a small panel offers **Open the guide** and **Report a bug**.\n2. A bug report takes the page with it, so describe only what you expected to happen. Press **No thanks** to close the panel on that page.",
       "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">If you have been on a page with a form started for a few minutes, or a form refused you twice, a small panel offers <b class=\"gd-ui\">Open the guide</b> and <b class=\"gd-ui\">Report a bug</b>.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">A bug report takes the page with it, so describe only what you expected to happen. Press <b class=\"gd-ui\">No thanks</b> to close the panel on that page.</div></li></ol></div>"
+    },
+    {
+      "slug": "call-now",
+      "kind": "chapter",
+      "title": "Call me now",
+      "blurb": "For Sales: a visitor who asked to be called right away.",
+      "body_md": "1. Under a quote a visitor can press **Call me now**. Every salesperson gets an urgent alert that opens the lead.\n2. Open the lead and press **Call**. The call is yours and the lead is claimed for you. Greet with your own name.\n3. If nobody presses **Call** in time (Settings, phone), it becomes a call-back with a To do.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Under a quote a visitor can press <b class=\"gd-ui\">Call me now</b>. Every salesperson gets an urgent alert that opens the lead.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">Open the lead and press <b class=\"gd-ui\">Call</b>. The call is yours and the lead is claimed for you. Greet with your own name.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">If nobody presses <b class=\"gd-ui\">Call</b> in time (Settings, phone), it becomes a call-back with a To do.</div></li></ol></div>"
+    },
+    {
+      "slug": "touch-ups",
+      "kind": "chapter",
+      "title": "Photo touch-ups and readings",
+      "blurb": "For Intake and Finance: what the photos say, and cleaner shop photos.",
+      "body_md": "1. On a sale, **What the photos say** shows what was read from the photos: the IMEI, serial or model on a device photo, and the name, birth date and expiry on an ID photo (Finance only). It also says when the name or the IMEI matches. Compare it with the photo; a reading never approves anything.\n2. For the shop, choose a touch-up beside an original photo (**Plain background**, **Fix the light** or **Straighten**) and press **Touch up**. Open **after**, then press **Approve** or **Reject**. The device and its marks are never changed, and the original is kept.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">On a sale, <b class=\"gd-ui\">What the photos say</b> shows what was read from the photos: the IMEI, serial or model on a device photo, and the name, birth date and expiry on an ID photo (Finance only). It also says when the name or the IMEI matches. Compare it with the photo; a reading never approves anything.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">For the shop, choose a touch-up beside an original photo (<b class=\"gd-ui\">Plain background</b>, <b class=\"gd-ui\">Fix the light</b> or <b class=\"gd-ui\">Straighten</b>) and press <b class=\"gd-ui\">Touch up</b>. Open <b class=\"gd-ui\">after</b>, then press <b class=\"gd-ui\">Approve</b> or <b class=\"gd-ui\">Reject</b>. The device and its marks are never changed, and the original is kept.</div></li></ol></div>"
+    },
+    {
+      "slug": "finance-model",
+      "kind": "chapter",
+      "title": "Finance model",
+      "blurb": "For Finance: the forecast and each month's real figures.",
+      "body_md": "1. Open **Finance model**. The forecast runs 24 months from the assumptions; an Admin changes them.\n2. On the 2nd of each month last month's real figures are taken from the statement and shown in brackets beside the forecast.\n3. **Forecast CSV**, **Actuals CSV** and **Assumptions CSV** download each sheet.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Finance model</b>. The forecast runs 24 months from the assumptions; an Admin changes them.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">On the 2nd of each month last month&#39;s real figures are taken from the statement and shown in brackets beside the forecast.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\"><b class=\"gd-ui\">Forecast CSV</b>, <b class=\"gd-ui\">Actuals CSV</b> and <b class=\"gd-ui\">Assumptions CSV</b> download each sheet.</div></li></ol></div>"
     }
   ]
 }
