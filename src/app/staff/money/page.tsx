@@ -16,7 +16,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
   const label = new Date(`${month}T12:00:00`).toLocaleDateString('en-CA', { month: 'long', year: 'numeric' });
   return (
     <>
-      <Head title="Money" purpose="Money in and out by ledger account for a month, and the expenses behind it. Last month's statement is drafted on the 1st; an Admin finalises it, and a final month takes no more changes.">
+      <Head title="Money" purpose="Money in and out by ledger account for a month, and the expenses behind it (each is posted to the books at once; the GST/HST on a bill is an input tax credit). Last month's statement is drafted on the 1st; an Admin finalises it, and a final month takes no more changes.">
         <a className="pb" href={`/staff/money/export?month=${month}`}>Statement CSV</a> <a className="pb" href={`/staff/money/export?month=${month}&what=expenses`}>Expenses CSV</a> <a className="pb" href={`/staff/money/pdf?month=${month}`}>Statement PDF</a></Head>
       <Card title={`${label}: ${d.status === 'live' ? 'so far' : d.status}`}>
         <Table caption="Company statement" rows={d.statement.lines} cols={[{ head: 'Account', cell: (l) => l.gl }, { head: 'Line', cell: (l) => l.label }, { head: 'Items', num: true, cell: (l) => l.count }, { head: 'In', num: true, cell: (l) => l.side === 'in' ? cad(l.cents) : '' }, { head: 'Out', num: true, cell: (l) => l.side === 'out' ? cad(l.cents) : '' }]} />
@@ -28,7 +28,9 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
         {d.status !== 'final' ? <ActForm call="staff_do" name="expense_add" label="Add the expense" done="Added.">
           <label className="pl" htmlFor="ex-d">Date paid</label><input id="ex-d" name="spent_on" type="date" className="pi" required />
           <label className="pl" htmlFor="ex-c">Category</label><select id="ex-c" name="category" className="pi">{d.categories.map((c) => <option key={c.slug} value={c.slug}>{c.label}</option>)}</select>
-          <label className="pl" htmlFor="ex-a">Amount in dollars</label><input id="ex-a" name="$:amount_cents" className="pi" inputMode="decimal" required style={{ width: '8rem' }} />
+          <label className="pl" htmlFor="ex-a">Total paid in dollars, tax included</label><input id="ex-a" name="$:amount_cents" className="pi" inputMode="decimal" required style={{ width: '8rem' }} />
+          <label className="pl" htmlFor="ex-t">GST/HST on the bill (optional)</label><input id="ex-t" name="$:tax_cents" className="pi" inputMode="decimal" style={{ width: '8rem' }} />
+          <label className="pl" htmlFor="ex-p">Paid from</label><select id="ex-p" name="paid_from" className="pi"><option value="1010">Bank account</option><option value="1020">Cash</option></select>
           <label className="pl" htmlFor="ex-v">Paid to</label><input id="ex-v" name="vendor" className="pi" maxLength={120} required />
           <label className="pl" htmlFor="ex-n">Note (optional)</label><input id="ex-n" name="note" className="pi" maxLength={300} /></ActForm> : null}
         <Table caption="Expenses" rows={d.expenses} empty="No expenses this month." cols={[{ head: 'Date', cell: (e) => e.spent_on }, { head: 'Category', cell: (e) => `${e.category} (${e.gl})` }, { head: 'Paid to', cell: (e) => e.vendor + (e.note ? `: ${e.note}` : '') }, { head: 'Amount', num: true, cell: (e) => cad(e.amount_cents) },

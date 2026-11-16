@@ -420,6 +420,18 @@ ok('a marketing photo that is not approved is not served', (await get('/media/00
 ok('a touch-up result is not served to Sales', (await get('/staff/photo-edit/00000000-0000-0000-0000-000000000000', { cookie: sales.cookie })).status === 404);
 ok('the sitemap lists the French model pages', (await (await get('/sitemap.xml')).text()).includes('/fr/valeur/iphone-13<'));
 
+// 19. the books (release 4 part 6)
+for (const [who, c] of [['Admin', admin], ['Finance', finance]]) for (const v of ['tb', 'pl', 'bs', 'gl', 'tax', 'payouts', 'journal']) ok(`${who}: /staff/accounting?view=${v} answers 200`, (await get(`/staff/accounting?view=${v}`, { cookie: c.cookie })).status === 200);
+for (const [who, c] of [['Sales', sales], ['Intake', intake]]) ok(`${who}: /staff/accounting is closed`, [302, 307].includes((await get('/staff/accounting', { cookie: c.cookie })).status));
+await sql`select app.ledger_tick()`;
+const tb = await get('/staff/accounting/export?view=tb&format=csv', { cookie: finance.cookie }); const tbText = await tb.text();
+const tot = tbText.split('\n').find((l) => l.startsWith(',Total,')) ?? '';
+ok('the trial balance CSV balances', tb.status === 200 && tot.split(',')[2] === tot.split(',')[3], tot);
+const lpdf = await get('/staff/accounting/export?view=tax&format=pdf', { cookie: finance.cookie });
+ok('the GST/HST return PDF is a PDF', lpdf.status === 200 && (await lpdf.text()).startsWith('%PDF'));
+ok('Sales cannot download the books', (await get('/staff/accounting/export?view=tb', { cookie: sales.cookie })).status === 404);
+ok('every paid payout is in the books', (await sql`select count(*)::int n from app.payout y where y.kind = 'payout' and y.status = 'sent' and not exists (select 1 from app.journal j where j.source_key = 'payout_sent:' || y.id)`)[0].n === 0);
+
 await sql.end();
 console.log(`\nsmoke: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

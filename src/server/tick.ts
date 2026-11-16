@@ -63,7 +63,8 @@ export const JOBS: Job[] = [
   { name: 'guide_rewrites', every: 15, run: () => runGuideRewrites() },
   { name: 'fr_intros', every: 15, run: () => runFrIntros() },
   { name: 'guides_upkeep', dailyAt: '04:10', run: () => rpc('guides_upkeep_tick') },
-  { name: 'finance_actuals', dailyAt: '06:15', run: () => rpc('finance_actuals_job') }
+  { name: 'finance_actuals', dailyAt: '06:15', run: () => rpc('finance_actuals_job') },
+  { name: 'ledger', every: 5, run: () => rpc('ledger_tick') }
 ];
 
 /** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert. */

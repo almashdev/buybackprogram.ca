@@ -285,3 +285,12 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 1. Open **Finance model**. The forecast runs 24 months from the assumptions; an Admin changes them.
 2. On the 2nd of each month last month's real figures are taken from the statement and shown in brackets beside the forecast.
 3. **Forecast CSV**, **Actuals CSV** and **Assumptions CSV** download each sheet.
+
+## Accounting {#accounting}
+> blurb: For Finance: the books, the GST/HST return and the month close.
+
+1. Open **Accounting**. Every payout, e-Transfer fee, correction, shop sale, commission and expense is posted by itself within five minutes. Choose a view: **Trial balance**, **Profit and loss**, **Balance sheet**, **General ledger**, **GST/HST return**, **Payouts owed** or **Manual entries**, set the dates and press **Show**.
+2. **Download CSV** and **Download PDF** give the accountant exactly what you see. The **GST/HST return** shows the CRA lines (101 to 109) for the dates chosen.
+3. Expenses are added on **Money** with the GST/HST on the bill and how they were paid.
+4. For anything else (a GST/HST remittance, an opening balance, a device written off), open **Manual entries**, fill in the lines so debits equal credits, and press **Post the entry**. Entries are never changed: give the entry number and press **Reverse it**.
+5. When the bank statement matches, choose a day in the month and press **Close the month**. Only an Admin can **Reopen** it. On the 1st you get the month's books by email.

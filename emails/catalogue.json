@@ -866,6 +866,23 @@
   ]
  },
  {
+  "code": "staff_ledger_statement",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "On the 1st, the books post last month and send Finance the result.",
+  "timing": "Monthly job",
+  "subject": "The books for {{month_label}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "expenses",
+   "income",
+   "month_label",
+   "net",
+   "net_tax",
+   "owed"
+  ]
+ },
+ {
   "code": "staff_offer_accepted",
   "audience": "staff_sales",
   "category": "transactional",
