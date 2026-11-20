@@ -7,6 +7,8 @@ import { after } from 'next/server';
 import { refusalMessage } from '@almash/kit/db';
 import { e164 } from '@almash/kit/comms';
 import { safeNext } from '@almash/kit/security';
+import { emailForm } from '@/lib/request-safety';
+import { MAX_PASSWORD } from '@/lib/password';
 import { rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
 import { runMail } from '@/server/mail';
@@ -22,7 +24,7 @@ const mailSoon = () => after(() => runMail().catch(() => undefined));
 // from the private link or from the signed-in seller; the database checks it again and holds every rule.
 export async function sellerAct(_prev: SellerState, f: FormData): Promise<SellerState> {
   const action = String(f.get('_action'));
-  if (!['accept', 'decline', 'final_accept', 'final_decline', 'message', 'tip'].includes(action)) return { ok: false, message: 'That action is not available.' };
+  if (!['accept', 'decline', 'final_accept', 'final_decline', 'message', 'tip', 'test_start'].includes(action)) return { ok: false, message: 'That action is not available.' };
   const token = str(f, '_token', 80), id = str(f, '_id', 36);
   const seller = token ? null : await getSeller();
   if (token ? !TOKEN.test(token) : !seller || !id || !UUID.test(id)) return { ok: false, message: 'That sale was not found.' };
@@ -33,13 +35,15 @@ export async function sellerAct(_prev: SellerState, f: FormData): Promise<Seller
     address: { line1: str(f, 'line1', 120), line2: str(f, 'line2', 80), city: str(f, 'city', 80), province: str(f, 'province', 2), postal: str(f, 'postal', 8) },
     declares: { owner: f.get('d_owner') === 'on', not_stolen: f.get('d_not_stolen') === 'on', signed_out: f.get('d_signed_out') === 'on', truthful: f.get('d_truthful') === 'on' },
     ip_key: who.key, ua: who.ua
-  } : action === 'decline' ? { reason: str(f, 'reason') } : action === 'message' ? { body: str(f, 'body', 4000) }
+  } : action === 'final_accept' ? { name: str(f, 'name', 120), declares: { seen: f.get('d_seen') === 'on' }, ip_key: who.key, ua: who.ua }
+    : action === 'test_start' ? { n: Number(str(f, 'n', 2) ?? 1) || 1 }
+    : action === 'decline' ? { reason: str(f, 'reason') } : action === 'message' ? { body: str(f, 'body', 4000) }
     : action === 'tip' ? { cents: str(f, 'dollars', 12) ? Math.round(Number(str(f, 'dollars', 12)!.replace(/[$,\s]/g, '')) * 100) : Number(str(f, 'cents', 12)) } : {};
   try { await rpc('seller_act', { p_token: token, p_seller: seller?.id ?? null, p_id: token ? null : id, p_action: action, p }); }
   catch (e) { return { ok: false, message: refusalMessage(e) }; }
   mailSoon();
   revalidatePath('/sale', 'layout'); revalidatePath('/account', 'layout');
-  return { ok: true, message: action === 'message' ? 'Sent. We reply by email.' : action === 'accept' ? 'Signed. Thank you.' : action === 'tip' ? 'Thank you. The team will see it.' : 'Saved.' };
+  return { ok: true, message: action === 'message' ? 'Sent. We reply by email.' : action === 'accept' ? 'Signed. Thank you.' : action === 'tip' ? 'Thank you. The team will see it.' : action === 'test_start' ? 'Your test code is ready.' : action === 'final_accept' ? 'Signed. Thank you.' : 'Saved.' };
 }
 
 /** Accept a valid quote at once from the request page: makes the offer and opens the signing page. */
@@ -53,18 +57,19 @@ export async function acceptNow(_prev: SellerState, f: FormData): Promise<Seller
 }
 
 export async function signIn(_prev: SellerState, f: FormData): Promise<SellerState> {
-  const email = str(f, 'email', 200)?.toLowerCase() ?? '', pw = typeof f.get('password') === 'string' ? String(f.get('password')) : '';
+  const email = emailForm(str(f, 'email', 254)), pw = typeof f.get('password') === 'string' ? String(f.get('password')) : '';
   const who = await clientKey();
   if (!(await allowed('seller_sign_in', who.key, 10, '15 minutes')) || !(await allowed('seller_sign_in_to', email, 10, '15 minutes'))) return { ok: false, message: 'Too many tries. Wait 15 minutes, or use the emailed sign-in link.' };
-  const a = email ? await rpc<{ id: string; password_hash: string | null } | null>('seller_auth', { p_email: email }) : null;
+  // a password longer than any we accept is never hashed (the hash is slow by design, so length is capped first)
+  const a = email && pw.length <= MAX_PASSWORD ? await rpc<{ id: string; password_hash: string | null } | null>('seller_auth', { p_email: email }) : null;
   if (!(await checkPassword(pw, a?.password_hash)) || !a) return { ok: false, message: 'That email address and password do not match. You can also get a sign-in link by email.' };
   await openSellerSession(a.id, who.ua);
   redirect(safeNext(str(f, 'next', 200), '/account'));
 }
 /** "Email me a sign-in link" and "I forgot my password". The answer is the same whether or not the address has an account. */
 export async function requestLink(_prev: SellerState, f: FormData): Promise<SellerState> {
-  const email = str(f, 'email', 200)?.toLowerCase() ?? '';
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return { ok: false, message: 'Enter your email address.' };
+  const email = emailForm(str(f, 'email', 254));
+  if (!email) return { ok: false, message: 'Enter your email address.' };
   const who = await clientKey();
   if (!(await allowed('seller_link', who.key, 5, '1 hour')) || !(await allowed('seller_link_to', email, 3, '1 hour'))) return { ok: false, message: 'A link was sent a moment ago. Check your inbox, or try again in an hour.' };
   await rpc('seller_link_request', { p_email: email, p_purpose: f.get('purpose') === 'reset' ? 'reset' : 'sign_in' });
@@ -135,9 +140,11 @@ export async function phoneCodeVerify(_prev: SellerState, f: FormData): Promise<
   const phone = e164(str(f, 'phone', 24) ?? ''), code = (str(f, 'code', 12) ?? '').replace(/\D/g, '');
   if (!phone || code.length !== 6) return { ok: false, message: 'Enter your mobile number and the six digits from the text.' };
   const who = await clientKey();
-  if (!(await allowed('seller_code_try', who.key, 20, '1 hour'))) return { ok: false, message: 'Too many tries. Wait a little, or use your email address.' };
-  let id: string;
-  try { id = await rpc<string>('phone_code_verify', { p_phone: phone, p_code: code }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  // limited per connection and per number: a code is six digits, so guesses are counted wherever they come from
+  if (!(await allowed('seller_code_try', who.key, 20, '1 hour')) || !(await allowed('seller_code_try_to', phone, 10, '1 hour'))) return { ok: false, message: 'Too many tries. Wait a little, or use your email address.' };
+  let id: string | null;
+  try { id = await rpc<string | null>('phone_code_verify', { p_phone: phone, p_code: code }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  if (!id) return { ok: false, message: 'That code is not right. Check the text and try again.' };
   await openSellerSession(id, who.ua);
   redirect(safeNext(str(f, 'next', 200), '/account'));
 }

@@ -1,7 +1,9 @@
 import { addressKey } from '@almash/kit/security';
 import { DEFAULT_KINDS, DEFAULT_WEIGHTS, intentScore, isBot, type SignalEvent } from '@almash/kit/track';
 import { env } from '@/lib/env';
+import { clientIp } from '@/lib/request-safety';
 import { rpc } from '@/server/db';
+import { allowed } from '@/server/forms';
 
 // First-party beacon: page views and a short list of named actions. Nothing a visitor types, no third party.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -14,7 +16,9 @@ export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try { b = JSON.parse(text) as Record<string, unknown>; } catch { return new Response(null, { status: 204 }); }
   if (typeof b.sid !== 'string' || !UUID.test(b.sid) || typeof b.vid !== 'string' || !UUID.test(b.vid)) return new Response(null, { status: 204 });
-  const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+  const ip = clientIp((n) => req.headers.get(n), env.appEnv === 'production');
+  // a beacon is small and frequent, never endless: past the limit it is dropped without a word
+  if (!(await allowed('beacon', await addressKey(ip, env.visitorSalt), 900, '1 hour'))) return new Response(null, { status: 204 });
   // without analytics consent the visitor key is the salted daily address hash: no cookie id is stored
   const vid = b.consent === 'analytics' ? b.vid : `d-${(await addressKey(ip, env.visitorSalt)) ?? 'unknown'}`;
   const str = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : undefined);

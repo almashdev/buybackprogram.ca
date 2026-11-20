@@ -75,6 +75,10 @@ jobs:
           curl -fsSI http://localhost:3000/sign-in | grep -i '^content-security-policy'
           ALMASH_CONTRACT_KEY_ID=ci ALMASH_CONTRACT_SECRET=ci-secret-ci-secret-ci-secret node packages/kit/bin/contract-test.mjs http://localhost:3000
           SMOKE_BASE=http://localhost:3000 npm run smoke
+      # 7b. browser end-to-end: the seller self-test with fake sensors, and the layout of every device test screen at
+      #     320, 375, 768, 1280 and 1440 wide (the runner's own Chrome over the DevTools protocol, nothing to install)
+      - name: Self-test e2e
+        run: SMOKE_BASE=http://localhost:3000 node --experimental-strip-types --no-warnings tests/e2e/self-test.mjs
       # SEO: fails on a missing title, description, canonical or JSON-LD, or a noindex leak (kit/src/ci/seo-check.yml explains each check)
       - name: SEO audit
         run: node packages/kit/bin/seo-audit.mjs http://localhost:3000 --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13

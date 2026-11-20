@@ -12,7 +12,7 @@ interface Bulk { lines: BulkLine[]; devices: number; total_cents: number; flagge
 const COND: Record<string, string> = { 'like-new': 'Like new', good: 'Good', fair: 'Fair', broken: 'Broken' };
 
 // The bulk desk on a bulk sale: paste the company's list, fix flagged lines, see the total; after inspection, the statement.
-export async function BulkCard({ id, status, token, admin }: { id: string; status: string; token: string; admin: boolean }) {
+export async function BulkCard({ id, status, token, admin }: { id: string; status: string; token: string | null; admin: boolean }) {
   const b = await ask<Bulk | null>('staff_read', 'bulk_get', { id });
   if (!b) return null;
   const editable = ['requested', 'expired', 'declined'].includes(status);
@@ -50,7 +50,7 @@ export async function BulkCard({ id, status, token, admin }: { id: string; statu
         <Kv rows={[['Offered', cad(b.statement.offered_cents)], ['Final', cad(b.statement.final_cents)], ['Paid', b.statement.paid_cents ? `${cad(b.statement.paid_cents)}, ${when(b.statement.paid_at)}` : 'not yet'],
           ['Repriced', b.statement.lowered ? `${b.statement.lowered} devices` : 'none'], ['Not in the shipment', b.statement.missing ? `${b.statement.missing} devices` : 'none'], ['Erased', `${b.statement.wiped} of ${b.statement.devices.length - b.statement.missing}`],
           ['Signed by', b.statement.signer ? `${b.statement.signer}${b.statement.signer_title ? `, ${b.statement.signer_title}` : ''}` : null]]} />
-        <p className="pm" style={{ marginTop: '.5rem' }}><a href={`/sale/${token}/statement`} target="_blank" rel="noopener">Open the statement (PDF)</a>. The company gets it by email once the payout is sent.</p>
+        {token ? <p className="pm" style={{ marginTop: '.5rem' }}><a href={`/sale/${token}/statement`} target="_blank" rel="noopener">Open the statement (PDF)</a>. The company gets it by email once the payout is sent.</p> : null}
       </Card> : null}
     </>
   );

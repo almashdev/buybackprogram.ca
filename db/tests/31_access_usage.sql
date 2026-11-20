@@ -51,7 +51,8 @@ select test.ok('a number with no account gets no text, and the answer is the sam
 select app.phone_code_start('+15550100123', '481516');
 select test.ok('the code goes by text with no business name', exists (select 1 from app.text_outbox where to_phone = '+15550100123' and body like 'Your sign-in code is 481516%' and body !~* 'buyback'));
 select test.ok('only the hash of the code is kept', not exists (select 1 from app.seller_phone_code where code_hash like '%481516%'));
-select test.throws('a wrong code is refused', $$select app.phone_code_verify('+15550100123', '000000')$$, 'not right');
+select test.ok('a wrong code is refused', app.phone_code_verify('+15550100123', '000000') is null);
+select test.ok('and counted', (select tries = 1 from app.seller_phone_code where phone = '+15550100123' and used_at is null));
 select test.ok('the right code signs in to the account', app.phone_code_verify('+15550100123', '481516') = test.id('au-keep'));
 select test.throws('a code works once', $$select app.phone_code_verify('+15550100123', '481516')$$, 'expired');
 select app.phone_code_start('+15550100123', '111111'); select app.phone_code_start('+15550100123', '222222');

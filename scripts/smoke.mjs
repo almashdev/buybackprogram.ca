@@ -4,6 +4,7 @@
 // the seller's page, search pages and the gate, robots and sitemap, the security layer, the internal API, and every
 // portal page as Admin, Sales and Intake with a signed session.
 //   SMOKE_BASE=http://localhost:3107 DATABASE_URL=... SESSION_SECRET=... INTERNAL_KEY_ID=... INTERNAL_KEY_SECRET=... TICK_SECRET=... node scripts/smoke.mjs
+import net from 'node:net';
 import postgres from 'postgres';
 import { signRequest } from '../packages/kit/src/internal/sign.ts';
 import { cookieName, newSession, seal } from '../packages/kit/src/sso/session.ts';
@@ -199,11 +200,14 @@ await sellRow(intake, 'staff_do', 'label_set', { id: sale.id, tracking: '1234567
 await sellRow(intake, 'staff_do', 'intake_receive', { code: sale.code });
 const dev = (await sql`select id from app.sale_device where sale_id = ${sale.id}`)[0].id;
 const imei = (() => { const base = '35' + String(Date.now()).slice(-12); let sum = 0; [...base].forEach((c, i) => { let d = Number(c); if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; } sum += d; }); return base + String((10 - (sum % 10)) % 10); })();
+// this sale is graded with the short grade form (the rule for laptops and bulk lists); section 21 walks the device test
+await sql`update app.setting set value = 'false' where key = 'device_test_required'`;
 await sellRow(intake, 'staff_do', 'intake_grade', { device_id: dev, condition: 'good', imei, lock_state: 'none', wiped: true });
 const photo = await (await upload({ kind: 'intake_photo', sale_id: sale.id, device_id: dev }, png, { cookie: intake.cookie })).json();
 ok('Intake adds an inspection photo from the sale page', photo.ok === true, JSON.stringify(photo));
 ok('Sales cannot add an inspection photo', (await upload({ kind: 'intake_photo', sale_id: sale.id }, png, { cookie: sales.cookie })).status === 403);
 await sellRow(intake, 'staff_do', 'intake_finish', { id: sale.id });
+await sql`update app.setting set value = 'true' where key = 'device_test_required'`;
 await sellRow(intake, 'staff_do', 'imei_check_set', { device_id: dev, result: 'clear', note: 'Smoke check' });
 ok('the seller can open the inspection photo by private link', (await get(`/files/${photo.id}?t=${sale.token}`)).status === 200);
 const pay = (await sql`select id, amount_cents from app.payout where sale_id = ${sale.id}`)[0];
@@ -441,6 +445,55 @@ const homeHtml = await (await get('/')).text();
 ok('the home page carries the drawn hero mark, the pause control and the route progress bar', homeHtml.includes('data-testid="hero-mark"') && homeHtml.includes('data-testid="motion-pause"') && homeHtml.includes('data-testid="route-progress"'));
 const todayHtml = await (await get('/staff', { cookie: sales.cookie })).text();
 ok('Today shows the Work chats step to staff who have not joined', todayHtml.includes('Join the work chats'));
+
+// 21. device tests (release 5 part 2): the self-test link, its API, the staff device test and who may open it
+const dtSeller = (await sql`insert into app.seller (email, name) values (${`smoke-dt-${run}@example.test`}, 'Smoke Tester') returning id`)[0].id;
+const dtSale = (await sql`insert into app.sale (code, title, offer_cents, status, seller_id, expires_at, offered_at, contact) values (${'BB-T' + run.toUpperCase().slice(-5).padStart(5, '0')}, 'iPhone 13, 128GB', 30500, 'label_sent', ${dtSeller}, now() + interval '5 days', now(), ${sql.json({ name: 'Smoke Tester', email: `smoke-dt-${run}@example.test` })}) returning id, token`)[0];
+const dtDev = (await sql`insert into app.sale_device (sale_id, n, model_id, model_name, storage, quoted_condition, unit_cents) values (${dtSale.id}, 1, (select id from app.device_model where slug = 'iphone-13'), 'iPhone 13', '128GB', 'good', 30500) returning id`)[0].id;
+const dtTok = (await sql`select app.seller_act(${dtSale.token}, null, null, 'test_start', '{}'::jsonb) ->> 'token' t`)[0].t;
+const dtPage = await get(`/test/${dtTok}`); const dtHtml = await dtPage.text();
+ok('the self-test page opens by its link, is not indexed, and names no person', dtPage.status === 200 && /noindex/.test(dtHtml) && dtHtml.includes('Test this iPhone 13') && !dtHtml.includes('Smoke Tester') && !dtHtml.includes(dtSale.token));
+ok('a wrong or malformed self-test link answers 404', (await get('/test/00000000000000000000000000000000')).status === 404 && (await get('/test/nope')).status === 404);
+ok('a crawler gets no self-test page, and robots closes /test', (await get(`/test/${dtTok}`, { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' })).status === 403 && /Disallow: \/test/.test(await (await get('/robots.txt')).text()));
+ok('a self-test answer from another site is refused', (await post('/api/device-test', { token: dtTok, item: 'speaker', outcome: 'pass' }, { origin: 'https://evil.example.test', 'sec-fetch-site': 'cross-site' })).status === 403);
+ok('a self-test answer with a wrong link is refused', (await post('/api/device-test', { token: 'f'.repeat(32), item: 'speaker', outcome: 'pass' })).status === 422 && (await post('/api/device-test', { token: '../x', item: 'speaker', outcome: 'pass' })).status === 404);
+ok('a self-test answer is saved; a skip without its reason and a staff check are refused', (await post('/api/device-test', { token: dtTok, item: 'speaker', outcome: 'fail', value: { lat: 43.6, note: '<script>' } })).status === 200
+  && (await post('/api/device-test', { token: dtTok, item: 'gps', outcome: 'skipped' })).status === 422 && (await post('/api/device-test', { token: dtTok, item: 'id_imei', outcome: 'pass' })).status === 422
+  && (await sql`select value from app.checklist_result x join app.checklist_run r on r.id = x.run_id where r.token = ${dtTok} and x.item_key = 'speaker'`)[0].value.lat === undefined);
+const shot = async (bytes, token = dtTok) => { const f = new FormData(); f.set('token', token); f.set('item', 'imei_shot'); f.set('file', new Blob([bytes], { type: 'image/png' }), 'shot.png'); return fetch(BASE + '/api/device-test/shot', { method: 'POST', body: f, headers: { 'user-agent': UA, origin: BASE } }); };
+ok('a self-test screenshot that is not an image is refused, and so is a wrong link', (await shot(new TextEncoder().encode('<html><script>alert(1)</script></html>'))).status === 422 && (await shot(png, 'e'.repeat(32))).status === 404);
+const shotOk = await shot(png);
+ok('a self-test screenshot is saved as a file of that sale and read', shotOk.status === 201 && (await sql`select count(*)::int n from app.document where sale_id = ${dtSale.id} and kind = 'test_shot' and by_staff is null`)[0].n === 1);
+const dtSalePage = await (await get(`/sale/${dtSale.token}`)).text();
+ok('the sale page carries the QR code for the open test', dtSalePage.includes('data-testid="test-qr"') && dtSalePage.includes(`/test/${dtTok}`));
+await sql`update app.sale set status = 'received', received_at = now() where id = ${dtSale.id}`;
+ok('Intake and Admin open the device test; Sales and Finance are sent away; no session, no page', (await get(`/staff/sales/${dtSale.id}/test/${dtDev}`, { cookie: intake.cookie })).status === 200 && (await get(`/staff/sales/${dtSale.id}/test/${dtDev}`, { cookie: admin.cookie })).status === 200
+  && [302, 307].includes((await get(`/staff/sales/${dtSale.id}/test/${dtDev}`, { cookie: sales.cookie })).status) && [302, 307].includes((await get(`/staff/sales/${dtSale.id}/test/${dtDev}`, { cookie: finance.cookie })).status)
+  && [302, 307].includes((await get(`/staff/sales/${dtSale.id}/test/${dtDev}`)).status));
+ok('a device of another sale is not shown under this sale', (await get(`/staff/sales/${sale.id}/test/${dtDev}`, { cookie: intake.cookie })).status === 404);
+await sellRow(intake, 'staff_do', 'intake_test_start', { device_id: dtDev });
+ok('the open device test lists its checks, with the seller\'s own result beside the speaker check', await (async () => { const h = await (await get(`/staff/sales/${dtSale.id}/test/${dtDev}`, { cookie: intake.cookie })).text(); return h.includes('data-testid="staff-checklist"') && h.includes('IMEI (dial *#06#)') && h.includes('must pass to buy'); })());
+ok('the grade form is closed for a phone', await sellRow(intake, 'staff_do', 'intake_grade', { device_id: dtDev, condition: 'good', imei, lock_state: 'none' }).then(() => false, (e) => /device test/.test(e.message)));
+
+// 22. the security audit of 2026-11-20 (docs/security/AUDIT-2026-11-20.md): the checks that need the running site
+await sql`update app.setting set value = '6' where key = 'api_calls_per_minute'`;
+await sql`delete from app.rate_limit_hits where key like 'api:%'`;
+const batch = (n) => mcp(Array.from({ length: n }, (_, i) => ({ jsonrpc: '2.0', id: i + 1, method: 'tools/call', params: { name: 'today', arguments: {} } })));
+const b1 = await batch(3); await sql`delete from app.rate_limit_hits where key like 'api:%'`; const b2 = await batch(20);
+ok('the connector limit counts each call of a batch, not each request', b1.status === 200 && b2.status === 429, `${b1.status} ${b2.status}`);
+await sql`update app.setting set value = '60' where key = 'api_calls_per_minute'`;
+await sql`delete from app.rate_limit_hits where key like 'api:%'`;
+const rawRequest = (text) => new Promise((res) => { const u = new URL(BASE); const s = net.connect(Number(u.port || 80), u.hostname, () => s.write(text)); let buf = ''; s.on('data', (c) => { buf += c; }); s.on('end', () => res(buf)); s.on('error', () => res(buf)); setTimeout(() => { s.destroy(); res(buf); }, 4000); });
+const smuggle = await rawRequest(`POST /api/lead HTTP/1.1\r\nHost: ${new URL(BASE).host}\r\nContent-Type: application/json\r\nContent-Length: 4\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n0\r\n\r\nGET /staff HTTP/1.1\r\nHost: x\r\n\r\n`);
+ok('a request with both a length and chunked encoding is refused, never passed on', /^HTTP\/1\.1 400/.test(smuggle) && !/HTTP\/1\.1 (200|30\d)/.test(smuggle.slice(12)), smuggle.slice(0, 60));
+await get('/worth/iphone-13', { 'x-forwarded-host': 'evil.example.test', 'x-forwarded-proto': 'http' });
+const kept = await (await get('/worth/iphone-13')).text();
+ok('a forged host header never lands in a kept page', !kept.includes('evil.example.test'));
+const beaconOk = await post('/api/t', { sid: crypto.randomUUID(), vid: crypto.randomUUID(), events: [{ k: 'page_view', p: '/' }] });
+ok('the beacon still answers, inside its hourly limit', beaconOk.status === 204);
+ok('the client error log caps what it reads before it masks it', (await post('/api/client-error', { message: 'a@'.repeat(200_000), stack: '1 '.repeat(200_000) })).status === 204);
+ok('Intake does not get the seller\'s private link on the sale page', !(await (await get(`/staff/sales/${dtSale.id}`, { cookie: intake.cookie })).text()).includes(dtSale.token)
+  && (await (await get(`/staff/sales/${dtSale.id}`, { cookie: sales.cookie })).text()).includes(dtSale.token));
 
 await sql.end();
 console.log(`\nsmoke: ${passed} passed, ${failed} failed`);

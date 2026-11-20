@@ -48,6 +48,19 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 2. Print the packing slip from your sale page and put it in the box. It carries your sale code.
 3. Mail it with the prepaid label we email you.
 
+## Test your phone before you send it {#self-test}
+> blurb: Eight minutes on the phone you are selling.
+
+1. On your sale page press **Get the test code**. A QR code appears.
+2. Scan the code with the phone you are selling. If you are reading the page on that phone, press **Open the test here**.
+3. Press **Start the tests**. The page checks the screen, sound, cameras, sensors, connections, charging and battery, one test at a time. It asks for the camera, the microphone and location as it goes. Only how exact the location fix is gets saved, never where you are.
+4. Some phones cannot run every test in the browser. The page then asks you a plain question instead.
+5. A test you cannot do is skipped with **Skip this test** and a reason. Skipped and failed tests show on your sale page.
+6. For the battery and the IMEI, add a screenshot when asked (the Battery Health screen, and the screen after dialling *#06#).
+7. Press **Send my results**. Your sale page shows them, and we email you a copy of the totals.
+
+> Note: We run the same tests when the phone arrives. A test that fails there can change the offer, and you see each result and photo before you decide.
+
 ## Your ID {#id}
 > blurb: Why we ask and how to upload it.
 
@@ -58,7 +71,8 @@ We check that the person who signed is the person who sold. Upload a clear photo
 
 1. We inspect your device when it arrives and email you.
 2. If it matches your answers, your payout is on its way.
-3. If the grade is different, you get a final offer. Accept it, or press **Decline and send it back to me** and we return it at no cost.
+3. If the grade is different, you get a final offer. **What our tests found** on your sale page shows every result, with the failed and skipped ones first and a photo of each mark we found.
+4. To accept, read **What you are signing**, type your full legal name, tick the box and press the Sign and accept button. We pay you after you sign. Or press **Decline and send it back to me** and we return it at no cost.
 
 ## Your account {#account}
 > blurb: Every sale in one place.

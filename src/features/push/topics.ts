@@ -4,7 +4,7 @@ export const CUSTOMER_TOPICS = ['offers', 'sale', 'payouts', 'messages'] as cons
 export const STAFF_TOPICS = ['leads', 'sales', 'visitors', 'alerts'] as const;
 const CUSTOMER: Record<string, [string, string]> = {
   offers: ['Offers', 'Your offer is ready, about to end, or a final offer needs your answer.'],
-  sale: ['Your sale', 'Your label is ready, we received your device, or your ID check moved on.'],
+  sale: ['Your sale', 'Your label is ready, we received your device, your phone test results are in, or your ID check moved on.'],
   payouts: ['Payouts', 'Money sent to you, or a payout that needs new details.'],
   messages: ['Messages and account', 'A message from our team, or a security change on your account.']
 };
