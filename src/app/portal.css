@@ -21,8 +21,9 @@
 .pg { display: inline-block; border-radius: 999px; padding: .1rem .6rem; font-size: .75rem; font-weight: 600; background: var(--p-wash); color: var(--p-mid); }
 .pg--hot { background: #FEE2E2; color: #991B1B; } .pg--warm { background: #FEF3C7; color: #92400E; } .pg--ok { background: #D1FAE5; color: #065F46; } .pg--bad { background: #FEE2E2; color: #991B1B; }
 .ptabs { display: flex; gap: .25rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.ptabs a { padding: .45rem .9rem; border-radius: 999px; text-decoration: none; font-size: .875rem; border: 1px solid var(--p-line); background: #fff; }
-.ptabs a[aria-current="page"] { background: var(--p-navy); color: #fff; border-color: var(--p-navy); } .ptabs__n { margin-left: .4rem; font-weight: 700; }
+.ptabs a, .ptabs button { padding: .45rem .9rem; border-radius: 999px; text-decoration: none; font-size: .875rem; border: 1px solid var(--p-line); background: #fff; color: inherit; cursor: pointer; }
+/* a tab is a link between pages, or a button between the sections of one page (the device test) */
+.ptabs a[aria-current="page"], .ptabs button[aria-current="page"] { background: var(--p-navy); color: #fff; border-color: var(--p-navy); } .ptabs__n { margin-left: .4rem; font-weight: 700; }
 .pscroll { overflow-x: auto; } .ptable { width: 100%; border-collapse: collapse; font-size: .875rem; }
 .ptable th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--p-mid); padding: .5rem .6rem; border-bottom: 2px solid var(--p-navy); white-space: nowrap; }
 .ptable td { padding: .6rem; border-bottom: 1px solid var(--p-line); vertical-align: top; } .ptable .num { text-align: right; font-variant-numeric: tabular-nums; }

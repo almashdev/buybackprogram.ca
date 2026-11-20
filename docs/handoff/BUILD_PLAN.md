@@ -936,13 +936,13 @@ Rows covered: 1132. R1 296, R2 303, R3 135, R4 73, Hub 68, Infra 11, Skip 246. S
 
 | Inventory row (section) | Mark | CarmaCars files to open | What to build or change here | Status |
 |---|---|---|---|---|
-| Audits as records (2) | Y | `docs/audit/`, mig `0034_audit_fixes`, `0035_launch_audit`, `0079_audit_fixes`, `0104_audit3_fixes` | Take as is; rename CarmaCars nouns. | Open (R4): needs the Fable security audit run |
+| Audits as records (2) | Y | `docs/audit/`, mig `0034_audit_fixes`, `0035_launch_audit`, `0079_audit_fixes`, `0104_audit3_fixes` | Take as is; rename CarmaCars nouns. | Done (R5 part 2): `docs/security/AUDIT-2026-11-20.md`, fixes in mig `0057_security_audit`, DB test `40_security_audit.sql` |
 | Google Maps daily caps (3) | Y | mig `0113_maps_daily_cap`, `i/maps/{budget,address-book}.ts` | Take as is; rename CarmaCars nouns. | Done (R3, 0040 usage guard and 0041 maps_take) |
 | CPU and storage trimming (3) | Y | mig `0076_cpu_and_storage`, `docs/sql/2026-10-21-audit-compaction.sql` | Take as is; rename CarmaCars nouns. | Done (R4, 0047) |
 | Google Maps SKU caps as settings (3) | Y | mig `0113_maps_daily_cap`, `2120_r36x_ca_addresses`, `l/forms/` | Take as is; rename CarmaCars nouns. | Done (R3, 0040: one lookup cap on Usage) |
 | Email day limit wording from settings (3) | Y | mig `0869`, `0900`, `f/usage` (`cfEmailSentence`) | Take as is; rename CarmaCars nouns. | Done (R3, 0040: limit read from email_daily_cap) |
 | Data retention purge (4) | A (job photos) | `api/jobs/purge`, mig `0071_coverage_proof`, `0121_retention_auto_services` | Adapt: job photos. | Done (R4, 0038 risk and retention) |
-| Security audit release (5) | Y | mig `1600_r35sec_hardening`, `ch/11-11-r35-security-audit.md` | Take as is; rename CarmaCars nouns. | Open (R4): owner rule, the audit runs on the Fable model; checklist not filed yet |
+| Security audit release (5) | Y | mig `1600_r35sec_hardening`, `ch/11-11-r35-security-audit.md` | Take as is; rename CarmaCars nouns. | Done (R5 part 2): run on the Fable model on 2026-11-20; findings, fixes and the 20 item checklist filed in `docs/security/AUDIT-2026-11-20.md` |
 | Native app links (6) | Y | `api/app-links/{apple,android}` | Take as is; rename CarmaCars nouns. | Exists (R2A) |
 | Address autofill (8) | Y | `f/addresses`, `api/address`, `api/address/place`, `wf/addresses.yml`, `web/scripts/addresses/load.mjs`, mig `2120_r36x_ca_addresses` | Take as is; rename CarmaCars nouns. | Done (R3, 0041) |
 | Guide/guides links in emails (9) | A | mig `0681_licence_link_emails` | Adapt: same engine, BuyBack nouns and rules. Here: email groups are seller, offer, payout, business seller and staff. | Done (R4, 0038 risk and retention): every email footer |

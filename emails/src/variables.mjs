@@ -1,5 +1,6 @@
 // Sample values for every merge variable, used by the build (preview) and the tests. example.test data only.
 export const SAMPLES = {
+  passed: '24', failed: '1', skipped: '2', signer_name: 'Sam Example', record: 'a1b2c3d4e5f6', differences: 'Bottom speaker: the seller\'s test passed, ours failed.',
   text_body: 'Your prepaid label is on its way by email. - Sam', retry_minutes: '30', days: '5', days_left: '2', staff_name: 'Sam Example', sections_left: '3', dispute_number: 'DP-101', dispute_id: '00000000-0000-4000-8000-000000000009', respond_by: 'November 24',
   first_name: 'Sam', device_name: 'iPhone 13', storage: '128GB', condition_label: 'Good', route_label: 'Mail it in (prepaid label)',
   has_quote: true, quote_price: '$305', quote_valid_until: 'November 20', request_token: 'sample-token', lead_id: '00000000-0000-4000-8000-000000000001',

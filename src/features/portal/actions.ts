@@ -2,6 +2,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { DOOR_CALLS, refusalMessage, type DoorCall } from '@almash/kit/db';
+import { safeKey } from '@/lib/request-safety';
 import { ask } from '@/server/staff';
 
 export interface ActState { ok: boolean; message: string }
@@ -12,7 +13,7 @@ export async function doorAction(_prev: ActState, f: FormData): Promise<ActState
   if (!DOOR_CALLS.includes(call) || !call.endsWith('_do') || !/^[a-z_]{2,40}$/.test(name)) return { ok: false, message: 'That action is not available.' };
   const p: Record<string, unknown> = {};
   for (const [k, v] of f.entries()) {
-    if (k.startsWith('_') || k.startsWith('$ACTION') || typeof v !== 'string') continue;
+    if (k.startsWith('_') || k.startsWith('$ACTION') || typeof v !== 'string' || !safeKey(k.replace(/^[nbj$]:/, ''))) continue;
     if (k.startsWith('n:')) { if (v.trim() !== '') { const n = Number(v); if (!Number.isInteger(n)) return { ok: false, message: `${k.slice(2).replace(/_/g, ' ')} must be a whole number.` }; p[k.slice(2)] = n; } }
     else if (k.startsWith('b:')) p[k.slice(2)] = v === 'true' || v === 'on';
     else if (k.startsWith('$:')) { if (v.trim() === '') continue; const n = Number(v.replace(/[$,\s]/g, '')); if (!Number.isFinite(n)) return { ok: false, message: 'Enter the price in dollars.' }; p[k.slice(2)] = Math.round(n * 100); }

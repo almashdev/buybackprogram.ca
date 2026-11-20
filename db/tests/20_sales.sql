@@ -1,6 +1,8 @@
 -- Release 2: one offer per request, acceptance with the bill of sale, expiry back to a lead, intake and the final
 -- offer, the ID and IMEI gates on a payout, approval limits with no self-approval, the day's ledger, the seller's own view.
 select test.suite('sales');
+-- these sales are graded with the short grade form; the device test has its own suite (39)
+update app.setting set value = 'false' where key = 'device_test_required';
 update app.device_price set set_on = current_date, active = true where true; update app.device_model set active = true where slug = 'iphone-15';
 select test.mk_staff('fin', 'finance'); select test.mk_staff('fin2', 'finance'); select test.mk_staff('admin2', 'admin');
 create function pg_temp.door(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
@@ -76,7 +78,7 @@ select pg_temp.door('admin2', 'staff_do', 'intake_finish', jsonb_build_object('i
 select test.ok('the override is in the audit log', exists (select 1 from app.audit_log where action = 'deduction_evidence_override' and subject = (select code from app.sale where id = (select id from sale1))));
 select test.ok('a grade lower than quoted creates a final offer and final_offer_ready', (select status = 'final_offer_sent' and final_cents < offer_cents from app.sale where id = (select id from sale1)) and exists (select 1 from app.notification_outbox where code = 'final_offer_ready' and to_address = 'one@example.test'));
 select test.eq('no payout exists before the seller answers', (select count(*) from app.payout where sale_id = (select id from sale1)), 0::bigint);
-select app.seller_act((select token from sale1), null, null, 'final_accept', '{}');
+select app.seller_act((select token from sale1), null, null, 'final_accept', '{"name": "Test Seller", "declares": {"seen": true}}');
 select test.ok('accepting the final offer creates a payout due for that amount', (select status = 'due' and amount_cents = (select final_cents from app.sale where id = (select id from sale1)) from app.payout where sale_id = (select id from sale1)) and exists (select 1 from app.notification_outbox where code = 'staff_payout_due'));
 
 -- the gates: ID approved and IMEI clear before any payout
@@ -178,3 +180,4 @@ select test.ok('the hub can note a sale', (app.internal_action(test.id('staff:sa
 select test.ok('an Admin can view a seller''s portal as the seller sees it', (pg_temp.door('admin', 'admin_read', 'seller_view', jsonb_build_object('seller_id', (select seller_id from app.sale where id = (select id from sale1)))) #>> '{home,email}') = 'one@example.test');
 select test.ok('view-as is audited', exists (select 1 from app.audit_log where action = 'view_as_seller'));
 select test.ok('the dashboard counts the funnel', (pg_temp.door('sales', 'staff_read', 'sales_dashboard') #>> '{funnel,paid}')::integer = 1);
+update app.setting set value = 'true' where key = 'device_test_required';

@@ -4,11 +4,12 @@ import { addressKey, LIMITS, verifyTurnstile } from '@almash/kit/security';
 import { cleanLead, dedupeKey } from '@almash/kit/track';
 import { refusalMessage } from '@almash/kit/db';
 import { env } from '@/lib/env';
+import { clientIp } from '@/lib/request-safety';
 import { rpc } from './db';
 
 export async function clientKey(): Promise<{ ip: string | null; key: string | null; ua: string | null }> {
   const h = await headers();
-  const ip = h.get('cf-connecting-ip') ?? h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+  const ip = clientIp((n) => h.get(n), env.appEnv === 'production');
   return { ip, key: await addressKey(ip, env.visitorSalt), ua: h.get('user-agent') };
 }
 /** True when the caller is inside the limit. Fails closed for writes when the database refuses. */
