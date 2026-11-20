@@ -71,4 +71,13 @@ Variables `DEPLOY_HOST`, `PUBLIC_HOST`, `TURNSTILE_SITE_KEY` (public, for nothin
 
 ## Production build and smoke test on a fresh database
 
-Run 2026-11-20 on this machine: a new empty Postgres database, every migration (0001 to 0055), `next build` with `APP_ENV=production`, the standalone server behind `server/entry.mjs`, then the smoke checks below. Result: see the release report and `docs/releases/r5.md`.
+Run 2026-11-20 on this machine: a new empty Postgres database, every migration (0001 to 0055), `next build` with `APP_ENV=production`, the standalone server behind `server/entry.mjs`, then these checks. All passed.
+
+- `/api/health`: schema 0055, database 0055, state match; every response carries `x-almash-schema: 0055` and a nonce CSP.
+- Public pages answer 200: home, `/worth/iphone-13`, `/sell-iphone/toronto`, `/devices`, `/business`, `/faq`, `/contact`, `/shop`, `/careers`, `/fr`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/og`; an unknown address answers 404.
+- Private pages redirect with 307: `/staff`, `/admin`, `/staff/disputes` and `/staff-restore` to the hub sign-in, `/account` to the seller sign-in; `/sso/start` sends to `hub.almash.ca/sso/authorize`.
+- The home page carries the drawn hero mark, the pause control, the route progress bar and the bot-check site key read at run time.
+- `POST /api/tick` refuses without the secret (401) and runs every due job with it.
+- A contact form posted to `/api/lead` makes the lead (source recorded) and queues the confirmation email, which waits for the SES keys (step 4).
+
+The full release check before the push (`acabbd9`) also passed: DB suite (r48 port 56 of 56), smoke 385 of 385, contract 72, SEO audit 319 pages with 0 problems, npm audit clean.
