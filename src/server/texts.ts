@@ -4,12 +4,13 @@ import { rpc } from './db';
 import { hubPost } from './hub';
 
 // Texts about an open sale leave only through the hub's gateway on the shared line (this app holds no phone key and
-// sets no caller ID). Each is signed with the sender's first name and never names the business.
+// sets no caller ID). Each is signed with the sender's first name and never names the business. A text that cannot go
+// falls back to email, and one that waited too long is dropped (release 5, app.texts_due and app.texts_result).
 const g = globalThis as unknown as { __bbFakeTexts?: Array<{ to: string; body: string }> };
 export const fakeTexts = () => (g.__bbFakeTexts ??= []);
 export async function runTexts(): Promise<{ sent: number; failed: number }> {
   const due = await rpc<Array<{ id: string; to: string; body: string; staff_id: string | null }>>('texts_due', { p_limit: 20 });
-  const out: Array<{ id: string; ok: boolean; error?: string; final?: boolean }> = [];
+  const out: Array<{ id: string; ok: boolean; error?: string; final?: boolean; paused?: boolean }> = [];
   for (const t of due) {
     try {
       if (env.raw('TEXT_PROVIDER') === 'fake') fakeTexts().push({ to: t.to, body: t.body });

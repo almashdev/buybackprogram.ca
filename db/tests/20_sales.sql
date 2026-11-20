@@ -69,8 +69,11 @@ select test.eq('a lower grade is priced from the table at that grade', (select f
   (select dp.price_cents from app.device_price dp join app.device_model m on m.id = dp.model_id where m.slug = 'iphone-15' and dp.storage = '128GB' and dp.condition = 'good'));
 select test.throws('finishing needs an inspection photo', format($$select pg_temp.door('intake', 'staff_do', 'intake_finish', '{"id":"%s","reason":"Scratches"}')$$, (select id from sale1)), 'inspection photo');
 select app.document_add(jsonb_build_object('kind', 'intake_photo', 'sale_id', (select id from sale1), 'key', 'intake/2026/11/a.jpg', 'content_type', 'image/jpeg', 'bytes', 1000, 'sha256', 'x', 'staff_id', test.id('staff:intake')));
-select test.throws('a lower final offer needs its reason', format($$select pg_temp.door('intake', 'staff_do', 'intake_finish', '{"id":"%s"}')$$, (select id from sale1)), 'why the final offer is lower');
-select pg_temp.door('intake', 'staff_do', 'intake_finish', jsonb_build_object('id', (select id from sale1), 'reason', 'Scratches on the back glass, so the grade is Good.'));
+select test.throws('a lower price needs its evidence (release 5)', format($$select pg_temp.door('intake', 'staff_do', 'intake_finish', '{"id":"%s","reason":"Scratches"}')$$, (select id from sale1)), 'Attach the evidence');
+-- this sale keeps its IMEI check pending for the payout gates below, so an Admin goes ahead with a written reason
+select test.throws('a lower final offer needs its reason', format($$select pg_temp.door('admin2', 'staff_do', 'intake_finish', '{"id":"%s","evidence_override":"Photos kept on the bench camera for this test"}')$$, (select id from sale1)), 'why the final offer is lower');
+select pg_temp.door('admin2', 'staff_do', 'intake_finish', jsonb_build_object('id', (select id from sale1), 'reason', 'Scratches on the back glass, so the grade is Good.', 'evidence_override', 'Photos kept on the bench camera for this test'));
+select test.ok('the override is in the audit log', exists (select 1 from app.audit_log where action = 'deduction_evidence_override' and subject = (select code from app.sale where id = (select id from sale1))));
 select test.ok('a grade lower than quoted creates a final offer and final_offer_ready', (select status = 'final_offer_sent' and final_cents < offer_cents from app.sale where id = (select id from sale1)) and exists (select 1 from app.notification_outbox where code = 'final_offer_ready' and to_address = 'one@example.test'));
 select test.eq('no payout exists before the seller answers', (select count(*) from app.payout where sale_id = (select id from sale1)), 0::bigint);
 select app.seller_act((select token from sale1), null, null, 'final_accept', '{}');
@@ -116,7 +119,9 @@ select test.ok('the home stats now come from real sales', (app.public_site() ->>
 select app.seller_act((select t from s3t), null, null, 'accept', jsonb_build_object('name', 'Tia Three', 'address', '{"line1":"3 Example St","city":"Ottawa","province":"ON","postal":"K1A0B1"}'::jsonb, 'payout_method', 'etransfer', 'payout_detail', 'three@example.test', 'declares', '{"owner":true,"not_stolen":true,"signed_out":true,"truthful":true}'::jsonb));
 create temp table sale3 as select * from app.sale where token = (select t from s3t);
 select pg_temp.door('intake', 'staff_do', 'intake_receive', jsonb_build_object('code', (select code from sale3)));
-select pg_temp.door('intake', 'staff_do', 'intake_grade', jsonb_build_object('device_id', (select id from app.sale_device where sale_id = (select id from sale3)), 'condition', 'broken', 'serial', 'f2lxk0abcd', 'lock_state', 'none'));
+select pg_temp.door('intake', 'staff_do', 'intake_grade', jsonb_build_object('device_id', (select id from app.sale_device where sale_id = (select id from sale3)), 'condition', 'broken', 'serial', 'f2lxk0abcd', 'lock_state', 'none', 'note', 'The screen is cracked across.'));
+select pg_temp.door('intake', 'staff_do', 'imei_check_set', jsonb_build_object('device_id', (select id from app.sale_device where sale_id = (select id from sale3)), 'result', 'clear', 'note', 'Checked on the national blacklist site'));
+select app.document_add(jsonb_build_object('kind', 'intake_photo', 'sale_id', (select id from sale3), 'key', 'intake/2026/11/b2.jpg', 'content_type', 'image/jpeg', 'bytes', 1000, 'sha256', 'z2', 'staff_id', test.id('staff:intake')));
 select app.document_add(jsonb_build_object('kind', 'intake_photo', 'sale_id', (select id from sale3), 'key', 'intake/2026/11/b.jpg', 'content_type', 'image/jpeg', 'bytes', 1000, 'sha256', 'z', 'staff_id', test.id('staff:intake')));
 select pg_temp.door('intake', 'staff_do', 'intake_finish', jsonb_build_object('id', (select id from sale3), 'reason', 'The screen is cracked.'));
 select app.seller_act((select t from s3t), null, null, 'final_decline', '{}');
@@ -159,6 +164,8 @@ select test.eq('switching methods on changes the copy by itself', app.public_sit
 -- texts, digests, data health, the hub
 select test.throws('a text never names the business', format($$select pg_temp.door('sales', 'staff_do', 'sale_text_send', '{"id":"%s","body":"Hi from BuyBack, your label is ready"}')$$, (select id from app.sale where token = (select t from s4t))), 'business name out');
 select pg_temp.door('sales', 'staff_do', 'sale_text_send', jsonb_build_object('id', (select id from app.sale where token = (select t from s4t)), 'body', 'Your device arrived today.'));
+-- release 5: texts about a sale that moved on are dropped before texts are taken
+select app.texts_tidy();
 select test.ok('a text is queued for the hub gateway, signed with the sender''s first name', (select body like 'Your device arrived today. - %' and staff_name <> '' from app.text_outbox where code is null) and jsonb_array_length(app.texts_due(50)) = (select count(*) from app.text_outbox where status = 'queued'));
 select test.ok('the morning digest goes to staff with work waiting, once a day', app.digests_send() > 0 and app.digests_send() >= 0 and (select count(*) from app.notification_outbox where code like 'staff_digest_%') = (select count(distinct to_address) from app.notification_outbox where code like 'staff_digest_%'));
 update app.sale set received_at = now() - interval '3 days' where token = (select t from s4t);

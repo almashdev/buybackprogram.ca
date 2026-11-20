@@ -9,11 +9,15 @@ import { ask, requireSales } from '@/server/staff';
 type Full = Lead & { message: string | null; ai_intent?: { readiness: string; deadline: boolean; devices: number; summary: string | null; source: string } | null; models_seen?: Array<{ slug: string; name: string; views: number }>; quote: { unit_price_cents: number; quantity: number; valid_until: string; expired: boolean; carrier_locked: boolean } | null; notes: Array<{ id: string; body: string; kind: string; at: string; author: string | null }> };
 interface Person { leads: Array<{ id: string; kind: string; status: string; created_at: string; device: string | null }>; sales: Array<{ id: string; code: string; title: string; status: string; final_cents: number; created_at: string; lead?: boolean }>; consent: string | null; models: Array<{ slug: string; name: string }> }
 interface Script { kind: 'situation' | 'faq'; code: string; title: string; body: { steps?: string[]; a?: string } }
+// Where the lead came from and the same person's other open leads (ported from CarmaCars release 48)
+interface Source { source_channel: string | null; search_terms: string | null; landing_path: string | null; referrer: string | null; merged_into: string | null;
+  duplicate_of: { id: string; name: string | null; created_at: string; status: string } | null; repeats: Array<{ id: string; name: string | null; created_at: string; status: string }> }
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireSales();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const [l, scripts, person] = await Promise.all([ask<Full | null>('staff_read', 'lead_get', { id }), ask<Script[]>('staff_read', 'call_scripts'), ask<Person | null>('staff_read', 'lead_person', { id })]);
+  const [l, scripts, person, src] = await Promise.all([ask<Full | null>('staff_read', 'lead_get', { id }), ask<Script[]>('staff_read', 'call_scripts'), ask<Person | null>('staff_read', 'lead_person', { id }),
+    ask<Source | null>('staff_read', 'lead_extras', { id }).catch(() => null)]);
   const sale = person?.sales.find((x) => x.lead) ?? null;
   if (!l) notFound();
   const open = !['won', 'lost', 'spam'].includes(l.status);
@@ -51,6 +55,14 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
                 <label className="pl" htmlFor="o-price">Price for each device in dollars (leave empty to use the quote or the table)</label><input id="o-price" name="$:unit_cents" className="pi" inputMode="decimal" style={{ width: '8rem' }} />
                 <label className="pm"><input type="checkbox" name="b:box" /> Original box included</label><label className="pm"><input type="checkbox" name="b:charger" /> Original charger included</label>
               </ActForm></Card> : null}
+          {src ? <Card title="Where they came from">
+            <Kv rows={[['Source', src.source_channel ?? 'Direct'], ['Search words', src.search_terms ?? 'not sent by the search engine'], ['Landing page', src.landing_path ? <a key="lp" href={src.landing_path} target="_blank" rel="noopener">{src.landing_path}</a> : null], ['Came from', src.referrer]]} />
+            {src.merged_into ? <p className="pm" style={{ marginTop: '.5rem' }}>Merged into <Link href={`/staff/leads/${src.merged_into}`}>the other lead</Link>.</p> : null}
+            {[...(src.duplicate_of ? [src.duplicate_of] : []), ...src.repeats].map((o) => <div key={o.id} style={{ marginTop: '.6rem' }}>
+              <p className="pm"><Badge tone="warm">same person</Badge> <Link href={`/staff/leads/${o.id}`}>{o.name ?? 'Lead'} of {when(o.created_at)}</Link> ({o.status})</p>
+              <ActForm call="staff_do" name="lead_merge" hidden={{ keep: src.duplicate_of && o.id === src.duplicate_of.id ? o.id : id, drop: src.duplicate_of && o.id === src.duplicate_of.id ? id : o.id }} label="Merge them into one lead" inline confirm="Merge these two leads? Notes and any sale move to the older one." done="Merged." />
+            </div>)}
+          </Card> : null}
           <Card title="Log a contact or a note">
             <ActForm call="staff_do" name="lead_note_add" hidden={{ id }} label="Save" done="Logged.">
               <label className="pl" htmlFor="kind">What was it?</label>

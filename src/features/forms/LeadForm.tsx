@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
 import { partnerRef, savedBonus, track, visitorId } from '@/features/track/Beacon';
@@ -14,13 +14,19 @@ const label = 'block text-sm font-medium text-navy mb-2';
 const HEARD = ['Google search', 'A friend or family member', 'Social media', 'An ad', 'I sold to you before', 'Other'];
 const BANDS = ['10 to 25', '26 to 50', '51 to 100', '101 to 250', 'More than 250'];
 
-export function LeadForm({ kind, quote, modelName, item, dropoff = true, siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '' }: { kind: LeadKind; quote?: QuoteCarry | null; modelName?: string; item?: string; dropoff?: boolean; siteKey?: string }) {
+const noSubscribe = () => () => undefined;
+const readSiteKey = () => document.querySelector('meta[name="bb-turnstile"]')?.getAttribute('content') ?? '';
+export function LeadForm({ kind, quote, modelName, item, dropoff = true, siteKey: siteKeyProp = '' }: { kind: LeadKind; quote?: QuoteCarry | null; modelName?: string; item?: string; dropoff?: boolean; siteKey?: string }) {
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const [done, setDone] = useState<{ token: string } | null>(null);
   const started = useRef(false);
+  // The bot check's site key is read at run time from the page (src/lib/client-error/DomGuard.tsx), not baked into the
+  // build: the production image is built once in CI without it (go-live check, release 5).
+  const pageKey = useSyncExternalStore(noSubscribe, readSiteKey, () => '');
+  const siteKey = siteKeyProp || pageKey;
   // a prize code won in the game on this device fills the bonus field
   useEffect(() => { const el = form.current?.elements.namedItem('bonus_code'); if (el instanceof HTMLInputElement && !el.value) el.value = savedBonus(); }, []);
   const need = (f: FormData): string[] => {

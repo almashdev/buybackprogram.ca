@@ -208,3 +208,11 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 > blurb: The assumptions behind the forecast.
 
 1. Open **Finance model** in the staff menu. Change an assumption and press **Save**; the forecast updates at once. Every change is in the audit log.
+
+## Staff access, texts and evidence {#staff-access}
+> blurb: For Admin: suspended staff, paused texts, academy reminders and evidence overrides.
+
+1. Open **Staff access**. A staff account not used for 5 days in a row is suspended (Admins never are); the person sees only the restore page. When they ask, you get an alert: press **Restore access** and they are emailed. The days are in Settings (staff_inactive_days).
+2. Academy reminders go by themselves on days 1, 2 and 4 without progress (Settings, academy_nudge_days). The Work chats step shows the WhatsApp invite links set in Settings (whatsapp_team_group_url, whatsapp_sales_group_url); until they are set, staff see that the link is on its way.
+3. When the shared line is out of text credits, texts pause and sellers get emails instead; you get one alert a day. Nothing late is ever sent: a text waiting over 2 hours is dropped.
+4. A price change needs its evidence before the inspection can finish. Only an Admin can go ahead without it, writing why in the field under **Finish the inspection**; the reason is kept in the audit log.

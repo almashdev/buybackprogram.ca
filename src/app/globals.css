@@ -208,3 +208,7 @@ details > summary::-webkit-details-marker { display: none; }
    before the first paint) */
 html:not([data-shell="app"]) .app-only { display: none !important; }
 html[data-shell="app"] .web-only { display: none !important; }
+
+/* The home hero's mark (src/features/home/HeroMark.tsx): the arrow's circle draws and stays; the B traces, then fills. */
+.bb-mark__arc { stroke-dasharray: 1; stroke-dashoffset: 0; }
+html[data-mo-draw="play"] .bb-mark__arc { stroke-dashoffset: 1; animation: mo-draw var(--mo-draw-ms, 1300ms) var(--mo-ease) forwards; }

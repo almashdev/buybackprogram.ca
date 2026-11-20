@@ -636,6 +636,31 @@
   ]
  },
  {
+  "code": "staff_academy_nudge",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A staff member's academy path is not finished and nothing moved for a day or more.",
+  "timing": "Days 1, 2 and 4 without progress",
+  "subject": "Your academy: {{sections_left}} sections to go",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "sections_left"
+  ]
+ },
+ {
+  "code": "staff_access_restored",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "An Admin restored a suspended staff account.",
+  "timing": "At once",
+  "subject": "Your access is back",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "first_name"
+  ]
+ },
+ {
   "code": "staff_api_access",
   "audience": "staff_admin",
   "category": "transactional",
@@ -809,6 +834,21 @@
   ]
  },
  {
+  "code": "staff_dispute_due",
+  "audience": "staff_finance",
+  "category": "transactional",
+  "trigger": "A dispute answer is due soon.",
+  "timing": "Once, days before the date",
+  "subject": "Dispute {{dispute_number}}: answer by {{respond_by}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "dispute_id",
+   "dispute_number",
+   "respond_by"
+  ]
+ },
+ {
   "code": "staff_final_offer_declined",
   "audience": "staff_intake",
   "category": "transactional",
@@ -834,6 +874,20 @@
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
    "sale_code"
+  ]
+ },
+ {
+  "code": "staff_inactive_warning",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A staff member has not used the portal for a few days.",
+  "timing": "Once, on the warning day",
+  "subject": "Open the portal to keep your access",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "days",
+   "days_left",
+   "first_name"
   ]
  },
  {
@@ -880,6 +934,19 @@
    "net",
    "net_tax",
    "owed"
+  ]
+ },
+ {
+  "code": "staff_member_suspended",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "A staff account was suspended after days without the portal.",
+  "timing": "At once",
+  "subject": "{{staff_name}} was suspended",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "days",
+   "staff_name"
   ]
  },
  {
@@ -943,6 +1010,18 @@
    "final_price",
    "payout_time",
    "sale_code"
+  ]
+ },
+ {
+  "code": "staff_restore_requested",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "A suspended staff member asked for access back.",
+  "timing": "At once, once a day at most",
+  "subject": "{{staff_name}} asks for access back",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "staff_name"
   ]
  },
  {
@@ -1059,6 +1138,32 @@
   ]
  },
  {
+  "code": "staff_suspended",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A staff account was suspended after days without the portal.",
+  "timing": "At once",
+  "subject": "You no longer have access",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "days",
+   "first_name"
+  ]
+ },
+ {
+  "code": "staff_texts_not_sending",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "The shared line refused a text for lack of credits: texts pause and sellers get emails instead.",
+  "timing": "Once a day at most",
+  "subject": "Texts are paused: sellers get emails instead",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "reason",
+   "retry_minutes"
+  ]
+ },
+ {
   "code": "staff_usage_alert",
   "audience": "staff_admin",
   "category": "transactional",
@@ -1075,6 +1180,20 @@
    "service_label",
    "used_text",
    "what_happens"
+  ]
+ },
+ {
+  "code": "text_fell_back",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A text to the seller could not be sent (the line refused it or was out of credits).",
+  "timing": "At once, instead of the text",
+  "subject": "A message about your sale {{sale_code}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "sale_code",
+   "sale_token",
+   "text_body"
   ]
  }
 ]
