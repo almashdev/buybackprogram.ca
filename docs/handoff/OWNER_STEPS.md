@@ -39,4 +39,6 @@ Nothing here has been done for you yet: no account was opened, no DNS was touche
 | 34 | Media, ads and CRM keys | Nothing works differently until these are set; each is optional. Claude puts them in the server env file when you give access: `GEMINI_API_KEY` (touch-ups, scene photos, photo reading), `VIDEO_RENDER_URL` and `VIDEO_RENDER_KEY` (short videos), `GOOGLE_DRIVE_KEY` (Drive import, restricted to the Drive API), the ad account tokens and bridges (`GOOGLE_ADS_*`, `META_ADS_*`), `CRM_API_KEY` (HubSpot private app). Sign in to each service when Claude asks (browser) | Release 4 parts 4 and 5 |
 | 29 | Release 3 and 4 defaults | Read "Defaults to confirm" in `docs/releases/r3.md` and `r4.md`; each is a setting | Honest copy |
 
+The go-live order, every env var and what is still missing: `docs/handoff/GO_LIVE.md`.
+
 Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19, 21, 22, 27, 31, 32, 34.

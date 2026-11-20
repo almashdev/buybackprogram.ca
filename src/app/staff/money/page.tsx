@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Head, Table, cad } from '@/features/portal/ui';
+import { Badge, Card, Head, Table, cad, when } from '@/features/portal/ui';
+import { settle } from '@/lib/settle';
 import { ask, requireStaff } from '@/server/staff';
 
 export interface Line { gl: string; label: string; side: 'in' | 'out'; cents: number; count: number }
@@ -12,7 +13,8 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
   const me = await requireStaff('/staff/money');
   if (me.role !== 'admin' && me.role !== 'finance') redirect('/staff');
   const q = await searchParams, month = /^\d{4}-\d{2}-01$/.test(q.month ?? '') ? q.month! : monthOf(new Date());
-  const d = await ask<V>('staff_read', 'money_view', { month });
+  const [d, tips] = await Promise.all([ask<V>('staff_read', 'money_view', { month }),
+    settle(ask<{ people: Array<{ name: string; cents: number; n: number }>; rows: Array<{ code: string; cents: number; at: string; shares: Array<{ name: string; cents: number }> | null }> }>('staff_read', 'tips_report'), { people: [], rows: [] }, 'tips')]);
   const label = new Date(`${month}T12:00:00`).toLocaleDateString('en-CA', { month: 'long', year: 'numeric' });
   return (
     <>
@@ -35,6 +37,11 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
           <label className="pl" htmlFor="ex-n">Note (optional)</label><input id="ex-n" name="note" className="pi" maxLength={300} /></ActForm> : null}
         <Table caption="Expenses" rows={d.expenses} empty="No expenses this month." cols={[{ head: 'Date', cell: (e) => e.spent_on }, { head: 'Category', cell: (e) => `${e.category} (${e.gl})` }, { head: 'Paid to', cell: (e) => e.vendor + (e.note ? `: ${e.note}` : '') }, { head: 'Amount', num: true, cell: (e) => cad(e.amount_cents) },
           { head: '', cell: (e) => d.status !== 'final' ? <ActForm call="staff_do" name="expense_remove" hidden={{ id: e.id }} label="Remove" inline confirm="Remove this expense?" done="Removed." /> : null }]} /></Card>
+      <Card title="Tips from sellers">
+        <p className="pm" style={{ marginBottom: '.5rem' }}>Taken from the seller's payout and owed to staff (Tips payable, 2220), paid with pay.</p>
+        <Table caption="Tips by person" rows={tips.people} empty="No tips yet." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Tips', num: true, cell: (r) => r.n }, { head: 'Total', num: true, cell: (r) => cad(r.cents) }]} />
+        {tips.rows.length ? <Table caption="Latest tips" rows={tips.rows.slice(0, 20)} cols={[{ head: 'Sale', cell: (r) => r.code }, { head: 'Tip', num: true, cell: (r) => cad(r.cents) }, { head: 'Split', cell: (r) => (r.shares ?? []).map((x) => `${x.name} ${cad(x.cents)}`).join(', ') }, { head: 'When', cell: (r) => when(r.at) }]} /> : null}
+      </Card>
     </>
   );
 }

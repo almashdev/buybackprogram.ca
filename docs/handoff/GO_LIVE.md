@@ -1,0 +1,74 @@
+# BuyBack go-live
+
+What it takes to put buybackprogram.ca live on the Almash server, in order. Only the clicks a person must make are listed as owner steps; everything else Claude does by API once the sign-in exists. Checked 2026-11-20 against branch `almash-rebuild` (schema 0055). Nothing has been deployed and no DNS was changed.
+
+State today: the build is complete for releases 1 to 5 (part 1); the full check passes locally (types, lint, unit, DB suite, build, smoke, contract, SEO audit, npm audit). No account is open yet: Cloudflare, AWS, Google and Meta were signed out on 2026-11-15 (`account-setup` notes), so no key exists and the server env file has not been written.
+
+## Owner clicks, in order
+
+| # | Area | Exactly what to click | Browser or laptop on | Unblocks |
+|---|---|---|---|---|
+| 1 | Domain and DNS | Sign in to Cloudflare in the CarmaCars Chrome profile when Claude asks. If `buybackprogram.ca` is not a Cloudflare zone yet: at the registrar, replace the two nameservers with the two Cloudflare shows (2 minutes). Claude then makes every record by API: `@` and `www` and `api` A or CNAME (proxied) to the Almash server, SES DKIM (3 CNAMEs), `mail` MX and SPF, `_dmarc`, Resend records, Search Console TXT; SSL Full (strict); the Turnstile widget | Yes | Everything below |
+| 2 | Hosting | Open hub.almash.ca, approve your own BuyBack Admin membership, set the BuyBack break-glass password and its authenticator code. In GitHub (repo settings > Environments > production) confirm the `DEPLOY_HOST` variable is the Almash server's IP (not the CarmaCars server) when Claude asks; Claude adds `PUBLIC_HOST`, `DEPLOY_SSH_KEY` and `TURNSTILE_SITE_KEY` | Yes | Staff sign-in, deploys |
+| 3 | Payment account | No card payments come in, so no Stripe account. In the BuyBack business bank account: set the Interac e-Transfer daily sending limit high enough for a day of payouts and add each Finance person as a user with their own login | Yes | Seller payouts |
+| 4 | Email domain | Sign in to AWS when Claude asks (skip if the Almash admin key was already pasted for another brand) and click Submit on the SES production access form (Canada Central). Paste the API key of the BuyBack Resend account, or create a free one | Yes | Every email |
+| 5 | Google keys | Sign in to Google when Claude asks so it can make the OAuth client (seller Google sign-in, Search Console, Business Profile) and the Maps key; add a card if Google asks for billing for Maps (daily caps keep it near zero). After go-live: Admin > Search, **Connect Google Search Console**; create or claim the Business Profile and verify it (video or postcard) | Yes | Google sign-in, search data, reviews |
+| 6 | Meta keys | Sign in to Meta Business when Claude asks so it can make the app and connect the BuyBack Facebook page, Instagram account and WhatsApp number | Yes | Messenger, Instagram, WhatsApp chats, social posts |
+| 7 | After the first deploy | In Admin > Settings: approve the privacy policy, terms, bill of sale and bulk agreement once the lawyer has read them; type the drop-off address; confirm payout methods and payout time; paste the two WhatsApp group invite links (`whatsapp_team_group_url`, `whatsapp_sales_group_url`). In Staff > Price table press **These prices are current** for each device type | No (any browser) | Honest copy, drop-offs, onboarding |
+| 8 | Optional keys | Gemini (photo touch-ups and reading), the video service, Drive, ad accounts, HubSpot, an IMEI check provider, the Anthropic key for the assistant: each feature waits quietly on its fake until its key is in the env file (`OWNER_STEPS.md` steps 27, 28, 34) | Some | Those features only |
+| 9 | Apps (separate track) | D-U-N-S, Apple Developer and Google Play for the non-CarmaCars developer account, Firebase project BuyBack Program (`docs/apps/publish.md`) | Yes | Store apps, phone alerts |
+
+Then Claude: writes `/opt/almash/env/buyback.env` from the list below, runs `almash db create buyback` and the migrations, registers `buyback` on the hub (role map, service keys, shared line), runs the CI `deploy` job from `main`, checks `/api/health` (schema 0055), points DNS at the server, submits the sitemap and posts the update.
+
+## Environment variables of the production build
+
+Server env file `/opt/almash/env/buyback.env` (names in `.env.example`). Status: **every value is missing today**, because the file has not been written; the column says what each one waits for.
+
+### Required (the site or its jobs fail without them)
+
+| Variable | What it is | Waits for |
+|---|---|---|
+| `DATABASE_URL` | `bb_app` role on the server's Postgres, database `buyback` | Claude: `almash db create buyback` |
+| `NEXT_PUBLIC_APP_URL` | `https://buybackprogram.ca` | Nothing (value known) |
+| `APP_ENV` | `production` | Nothing |
+| `SESSION_SECRET` | 32+ random characters | Claude: `almash secret new` |
+| `HUB_INTERNAL_URL`, `HUB_PUBLIC_URL`, `HUB_ISSUER` | The hub on the private network and its public address | Hub live on the server |
+| `INTERNAL_KEY_ID`, `INTERNAL_KEY_SECRET` | Key the hub signs its calls to BuyBack with | Step 2, hub registration |
+| `HUB_KEY_ID`, `HUB_KEY_SECRET` | Key BuyBack signs its calls to the hub with (texts, sign-in) | Step 2 |
+| `HUB_NUMBER_ID` | The hub's id of the shared line (`shared`) | Hub comms set up |
+| `TICK_SECRET` | The minute scheduler's key | Claude: `almash secret new` |
+| `VISITOR_SALT`, `UNSUBSCRIBE_SECRET` | Random | Claude: `almash secret new` |
+| `TURNSTILE_SECRET`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Bot check on public forms (the site key is read at run time) | Step 1 |
+| `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY`, `AWS_SES_REGION` (`ca-central-1`), `AWS_SES_CONFIGURATION_SET`, `SES_SNS_TOPIC_ARN` | Sending and bounce handling | Step 4 |
+| `RESEND_API_KEY` | Marketing email and the fallback sender | Step 4 |
+| `STORAGE_DIR` (`/data/buyback/files`) or `STORAGE_S3_*` | ID and device photos | Nothing (folder mounted by the deploy) |
+| `PAGE_CACHE_DIR` (`/data/page-cache`), `DATA_DIR` (`/data`) | Page store and the disk figure | Nothing (defaults) |
+| `BREAK_GLASS` (`off`) | Local Admin sign-in only when the hub is down | Nothing |
+
+### Optional (each feature runs on its fake, or hides its button, until set)
+
+| Variable | Feature | Waits for |
+|---|---|---|
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Seller sign-in with Google | Step 5 |
+| `GOOGLE_MAPS_KEY` | Street address suggestions | Step 5 |
+| `GBP_ACCOUNT_ID`, `GBP_LOCATION_ID`, `GBP_REFRESH_TOKEN` | Google reviews sync | Step 5 (profile verified) |
+| `META_APP_SECRET`, `META_VERIFY_TOKEN`, `META_PAGE_TOKEN`, `META_PAGE_ID`, `INSTAGRAM_ACCOUNT_ID`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` | Messenger, Instagram and WhatsApp chats and posts | Step 6 |
+| `INBOUND_EMAIL_SECRET` | Emails to our addresses land on the sale or lead | Step 1 (Email Routing enabled) |
+| `FCM_SERVICE_ACCOUNT`, `APP_APPLE_TEAM_ID`, `APP_ANDROID_CERT_SHA256` | Phone alerts and app links | Step 9 |
+| `CAREERS_FEED_URL` | Careers page roles (default almash.ca) | Nothing |
+| `LLM_PROVIDER`, `ANTHROPIC_API_KEY` | Assistant wording, intent reading, drafts | Step 8 |
+| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL`, `GEMINI_VISION_MODEL` | Photo touch-ups, scenes, photo reading | Step 8 |
+| `VIDEO_RENDER_URL`, `VIDEO_RENDER_KEY` | Short videos | Step 8 |
+| `GOOGLE_DRIVE_KEY` | Drive photo import | Step 8 |
+| `GOOGLE_ADS_TOKEN`, `GOOGLE_ADS_BRIDGE_URL`, `META_ADS_TOKEN`, `META_ADS_BRIDGE_URL` | Ad automation | Step 8 |
+| `CRM_API_KEY` | Partner CRM sync | Step 8 |
+| `IMEI_PROVIDER`, `IMEI_CHECK_URL`, `IMEI_CHECK_KEY` | Automatic IMEI blacklist and finance check (Intake records it by hand until then) | Step 8 |
+| `INTERNAL_KEY_ID_NEXT`, `INTERNAL_KEY_SECRET_NEXT` | Only during a key rotation | Nothing |
+
+### GitHub (repo `almashdev/buybackprogram.ca`, environment `production`)
+
+Variables `DEPLOY_HOST`, `PUBLIC_HOST`, `TURNSTILE_SITE_KEY` (public, for nothing at build time: the form reads it at run time), `APP_APPLE_TEAM_ID`; secret `DEPLOY_SSH_KEY`. The app secrets (`ANDROID_*`, `ASC_*`, `FIREBASE_*`, `PLAY_SERVICE_ACCOUNT_JSON`) only for the apps workflow.
+
+## Production build and smoke test on a fresh database
+
+Run 2026-11-20 on this machine: a new empty Postgres database, every migration (0001 to 0055), `next build` with `APP_ENV=production`, the standalone server behind `server/entry.mjs`, then the smoke checks below. Result: see the release report and `docs/releases/r5.md`.

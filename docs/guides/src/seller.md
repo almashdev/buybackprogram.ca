@@ -110,3 +110,10 @@ We check that the person who signed is the person who sold. Upload a clear photo
 1. Open **Rewards** from your account. Your tier comes from the devices you sold us in the last two years: Gold from 3, Platinum from 6, Diamond from 12.
 2. Platinum and Diamond sellers get a bonus code on their birthday and in the holiday season, by email. Diamond bonuses are double.
 3. Save your birthday once (month and day only) with **Save my birthday**. A code is added to your next offer by itself when you use the same email address.
+
+## Tip the team {#tip}
+> blurb: An optional thank-you from your payout.
+
+1. While your payout is being prepared, your sale page shows **Leave a tip for the team (optional)**. Choose 5, 10 or 15 percent, or type an amount, and press **Leave the tip**.
+2. The tip comes out of that payout and goes to the people who handled your sale. No tip is expected, and your price never depends on it.
+3. If a text from us cannot reach you, we email you the same message instead.

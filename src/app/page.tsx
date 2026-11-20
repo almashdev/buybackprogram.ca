@@ -4,6 +4,7 @@ import { BadgeDollarSign, Building2, Hammer, Lock, MapPin, PackageCheck, Smartph
 import { faq as faqLd, pageMeta, service } from '@almash/kit/seo';
 import { Footer, JsonLd, Navigation } from '@/components/Chrome';
 import { Estimator } from '@/features/home/Estimator';
+import { HeroMark } from '@/features/home/HeroMark';
 import { businessBenefits, faqs, howItWorks, whyUs } from '@/features/home/content';
 import { LeadForm } from '@/features/forms/LeadForm';
 import { SITE } from '@/lib/site-seo';
@@ -33,6 +34,7 @@ export default async function Home() {
           <div className="relative max-w-[1100px] mx-auto px-6 py-20 grid lg:grid-cols-2 gap-12 items-center">
             <div className="flex flex-col gap-7">
               <p className="inline-flex items-center gap-2 border border-amber rounded-full px-4 py-1.5 w-fit text-amber text-sm"><span className="w-2 h-2 bg-amber rounded-full animate-pulse-dot" aria-hidden="true" />{s.site_area} and by mail across Canada</p>
+              <HeroMark />
               <h1 className="font-[var(--font-clash)] text-white text-[clamp(2.5rem,5vw,3.8rem)] leading-[1.1] tracking-[-0.02em]">Sell your phone.<br /><span className="text-amber">Get paid fast.</span></h1>
               <p className="text-white/70 text-lg max-w-[460px] leading-relaxed">Fast, fair offers on used iPhones, Android phones, iPads and MacBooks. Mail it in or drop it off. No listings, no waiting.</p>
               <div className="flex flex-wrap gap-4">

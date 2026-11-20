@@ -36,6 +36,11 @@ export const PATHS = {
   staff_money: '/staff/money?month={{month}}',
   staff_accounting: '/staff/accounting?view=pl',
   account_rewards: '/account/rewards',
+  admin_settings: '/admin/settings',
+  admin_staff_access: '/admin/staff-access',
+  staff_restore: '/staff-restore',
+  staff_academy: '/staff/academy',
+  staff_dispute: '/staff/disputes/{{dispute_id}}',
 };
 export function url(name) {
   if (!Object.prototype.hasOwnProperty.call(PATHS, name)) throw new Error('Unknown link: ' + name + '. Add it to src/links.mjs.');

@@ -7,22 +7,24 @@ import type { DoorCall } from '@almash/kit/db';
 import { env, SLUG, type Role } from '@/lib/env';
 import { door, rpc } from './db';
 
-export interface Staff { id: string; role: Role; sid: string; aal: 'aal2'; session: StaffSession }
+export interface Staff { id: string; role: Role; sid: string; aal: 'aal2'; session: StaffSession; suspended: boolean }
 
-/** The signed-in staff member, or null. A revoked session or a suspended person is out on this very request. */
+/** The signed-in staff member, or null. A revoked session or a removed person is out on this very request. One call also
+ *  marks them seen (the inactivity rule) and says whether they are suspended: then only /staff-restore opens. */
 export const getStaff = cache(async (): Promise<Staff | null> => {
   if (!env.sessionSecret) return null;
   const raw = (await cookies()).get(cookieName(SLUG))?.value;
   const s = await open(raw, env.sessionSecret).catch(() => null);
   if (!s || s.aal !== 'aal2') return null;
-  const ended = await rpc<boolean>('session_ended', { p_sid: s.sid, p_staff: s.staff_id });
-  if (ended) return null;
-  return { id: s.staff_id, role: s.role as Role, sid: s.sid, aal: 'aal2', session: s };
+  const st = await rpc<{ ended: boolean; suspended: boolean }>('session_state', { p_sid: s.sid, p_staff: s.staff_id });
+  if (st.ended) return null;
+  return { id: s.staff_id, role: s.role as Role, sid: s.sid, aal: 'aal2', session: s, suspended: st.suspended };
 });
 
 export async function requireStaff(next = '/staff'): Promise<Staff> {
   const s = await getStaff();
   if (!s) redirect(`/sso/start?next=${encodeURIComponent(next)}`);
+  if (s.suspended) redirect('/staff-restore');
   return s;
 }
 export async function requireAdmin(next = '/admin'): Promise<Staff> {

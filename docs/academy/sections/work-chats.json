@@ -1,0 +1,78 @@
+{
+  "slug": "work-chats",
+  "title": "Work chats",
+  "blurb": "Where work talk happens, and your member tag.",
+  "lessons": [
+    {
+      "title": "Talk in the group chats",
+      "scenes": [
+        {
+          "caption": "All work talk happens in the group work chats, never in private messages.",
+          "points": [
+            "The Team group is for everyone",
+            "The Sales group is for Sales, and for anyone who passed the Sales academy"
+          ]
+        },
+        {
+          "caption": "Join each group from Today, then set your member tag in it: your name and your role, as written for you.",
+          "points": [
+            "Copy the tag, for example: Sam - Sales",
+            "Tick that you joined and that you set the tag, then confirm"
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "A seller's payout question comes up. Where do you ask the team?",
+      "options": [
+        "In a private message to a teammate",
+        "In the group work chat",
+        "By text to the owner"
+      ],
+      "answer": 1,
+      "explain": "All work talk happens in the group chats, never in private messages."
+    },
+    {
+      "prompt": "What is your member tag in a work group?",
+      "options": [
+        "Your name and your role, for example Sam - Sales",
+        "The business name",
+        "Your phone number"
+      ],
+      "answer": 0,
+      "explain": "The tag tells everyone who you are and what you do; Today writes it for you with a copy button."
+    },
+    {
+      "prompt": "Where do you find the group invite links?",
+      "options": [
+        "On Today, under Join the work chats",
+        "In a text from a teammate",
+        "On the public site"
+      ],
+      "answer": 0,
+      "explain": "Today lists each group you belong in with its invite link until you have confirmed it."
+    },
+    {
+      "prompt": "Who joins the Sales group?",
+      "options": [
+        "Only Admin",
+        "Sales, and anyone who passed the Sales academy",
+        "Every seller"
+      ],
+      "answer": 1,
+      "explain": "Sales join it, and so does anyone who passed the Sales part of the academy."
+    },
+    {
+      "prompt": "What do you tick before pressing Confirm?",
+      "options": [
+        "Only that you joined",
+        "That you joined and that you set your member tag",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explain": "Both ticks are needed: joined, and the member tag set in that group."
+    }
+  ]
+}

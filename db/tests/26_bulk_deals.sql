@@ -51,7 +51,10 @@ select test.throws('Sales cannot mark a device missing', format($$select pg_temp
 select pg_temp.d('bk_intake', 'staff_do', 'intake_missing', jsonb_build_object('device_id', (select id from app.sale_device where sale_id = (select id from bd) and n = 41)));
 select test.throws('a missing device cannot be graded until it turns up', format($$select pg_temp.d('bk_intake', 'staff_do', 'intake_grade', '{"device_id":"%s","condition":"good","serial":"ABC12345","lock_state":"none"}')$$, (select id from app.sale_device where sale_id = (select id from bd) and n = 41)), 'marked missing');
 update app.sale_device set graded_condition = quoted_condition, final_unit_cents = unit_cents, graded_at = now(), wiped = true, imei_check = 'clear', serial = 'SN' || lpad(n::text, 6, '0') where sale_id = (select id from bd) and not missing;
-update app.sale_device set graded_condition = 'fair', final_unit_cents = 24500, grade_note = 'Cracked camera lens' where sale_id = (select id from bd) and n = 1;
+update app.sale_device set graded_condition = 'fair', final_unit_cents = 24500, grade_note = 'Cracked camera lens', lock_state = 'none' where sale_id = (select id from bd) and n = 1;
+-- release 5: the lower price carries its evidence (two photos of that device)
+select app.document_add(jsonb_build_object('kind', 'intake_photo', 'sale_id', (select id from bd), 'device_id', d.id, 'key', 'intake/2026/11/bulk-d1-' || g, 'content_type', 'image/jpeg', 'bytes', 1000, 'sha256', 'd' || g, 'staff_id', test.id('staff:bk_intake')))
+  from app.sale_device d, generate_series(1, 2) g where d.sale_id = (select id from bd) and d.n = 1;
 select app.document_add(jsonb_build_object('kind', 'intake_photo', 'sale_id', (select id from bd), 'key', 'intake/2026/11/bulk.jpg', 'content_type', 'image/jpeg', 'bytes', 1000, 'sha256', 'b', 'staff_id', test.id('staff:bk_intake')));
 select pg_temp.d('bk_intake', 'staff_do', 'intake_finish', jsonb_build_object('id', (select id from bd), 'reason', 'One device has a cracked camera lens and one was not in the shipment.'));
 select test.ok('a missing device and a lower grade make one final offer for the lot', (select status = 'final_offer_sent' and final_cents = offer_cents - 36000 - 6000 from app.sale where id = (select id from bd)));

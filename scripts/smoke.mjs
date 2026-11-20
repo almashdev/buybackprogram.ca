@@ -432,6 +432,16 @@ ok('the GST/HST return PDF is a PDF', lpdf.status === 200 && (await lpdf.text())
 ok('Sales cannot download the books', (await get('/staff/accounting/export?view=tb', { cookie: sales.cookie })).status === 404);
 ok('every paid payout is in the books', (await sql`select count(*)::int n from app.payout y where y.kind = 'payout' and y.status = 'sent' and not exists (select 1 from app.journal j where j.source_key = 'payout_sent:' || y.id)`)[0].n === 0);
 
+// 20. the CarmaCars release 48 port (release 5): disputes, staff access, the restore page, the loader and motion
+for (const [who, c] of [['Admin', admin], ['Finance', finance]]) ok(`${who}: /staff/disputes answers 200`, (await get('/staff/disputes', { cookie: c.cookie })).status === 200);
+for (const [who, c] of [['Sales', sales], ['Intake', intake]]) ok(`${who}: /staff/disputes is closed`, [302, 307].includes((await get('/staff/disputes', { cookie: c.cookie })).status));
+ok('Admin: /admin/staff-access answers 200; Sales cannot', (await get('/admin/staff-access', { cookie: admin.cookie })).status === 200 && [302, 307].includes((await get('/admin/staff-access', { cookie: sales.cookie })).status));
+ok('the restore page sends a person with access back to the portal', [302, 307].includes((await get('/staff-restore', { cookie: sales.cookie })).status));
+const homeHtml = await (await get('/')).text();
+ok('the home page carries the drawn hero mark, the pause control and the route progress bar', homeHtml.includes('data-testid="hero-mark"') && homeHtml.includes('data-testid="motion-pause"') && homeHtml.includes('data-testid="route-progress"'));
+const todayHtml = await (await get('/staff', { cookie: sales.cookie })).text();
+ok('Today shows the Work chats step to staff who have not joined', todayHtml.includes('Join the work chats'));
+
 await sql.end();
 console.log(`\nsmoke: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

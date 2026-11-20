@@ -29,12 +29,14 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | Staff portal | `src/app/staff`, `src/app/admin`, `src/features/portal/` |
 | Hub contract | `src/app/internal/v1/[...path]/route.ts`, `src/app/sso/*` |
 | Server modules | `src/server/` (db, staff, site, mail, tick, forms, hub) |
-| Database | `db/migrations/0001` to `0039`, tests in `db/tests/` |
+| Database | `db/migrations/0001` to `0055`, tests in `db/tests/` |
 | Bulk deals (R3) | `db/migrations/0031_bulk_deals.sql`, `src/features/bulk/BulkCard.tsx`, `/staff/business`, statement `src/server/statement.ts`, `/sale/<token>/statement` |
 | Growth (R3) | `0033_growth.sql`: reviews, bonus codes, prize game (`src/features/games`, `/api/game`), partners (`/partner/<token>`), campaigns; `/staff/reviews`, `/admin/growth` |
 | Chat and AI (R3) | `0034_chat_ai.sql`, `src/server/chat.ts`, `/api/chat`, `src/features/chat`, model adapter `src/integrations/llm` (fake by default), `/staff/chats` |
 | Search pages (R3) | `0036_seo_r3.sql`: `app.howto` guides (`/guides`), comparisons (`/compare`), site search (`/search`) |
 | Risk and retention (R4) | `0038_risk_retention.sql`, device check adapter `src/integrations/imei`, `/staff/risk`, nightly `retention_run` |
+| Loader and motion (R5) | `src/components/loader/` (BrandLoader is the one loader; RouteProgress; skeletons), `src/portable/motion/` (tokens, runtime, pause control, LineDraw), `src/features/home/HeroMark.tsx` |
+| R48 port (R5, 0054) | texts fall back and drop (`app.texts_due`), `app.push_lost` and `PushKeeper`, staff inactivity (`app.session_state`, `/staff-restore`, `/admin/staff-access`), Work chats (`src/features/onboarding`), deduction evidence (`app.deduction_evidence`), disputes (`/staff/disputes`), tips (`app.tip`, ledger 2220), lead source and merge (`app.lead_extras`, `app.lead_merge`) |
 | Emails | `emails/src/emails/*.mjs`, built into `src/emails/templates.generated.json` |
 | Checks | `scripts/check-all.sh` (the CI order, locally), `scripts/smoke.mjs`, `.github/workflows/ci.yml` |
 
@@ -67,5 +69,6 @@ Tables, buckets, scheduled jobs and Vercel features the old app used: none (no d
 | R2, R2A | Built and checked locally | `docs/releases/r2*.md`, `r2a.md` |
 | R3 | Built in six parts (0031 to 0044), checked locally; rows still open are marked in the plan | `docs/releases/r3.md` |
 | R4 | Parts 1 to 6 built (0038, 0039, 0045 to 0053, part 6 is the books at /staff/accounting), checked locally; only the Fable security audit is open | `docs/releases/r4.md` |
+| R5 | Part 1: the CarmaCars release 48 port (0054, 0055), checked locally; go-live steps in `docs/handoff/GO_LIVE.md` | `docs/releases/r5.md` |
 
 New in R3 parts 4 to 6 and R4 parts 2 and 3: staff and Admin calls are rows in `app.door_route` (no door rewrite); outside services each have an adapter with a fake in `src/integrations/` (google, meta, maps, llm, media, ads, crm; media, ads and crm wait in production until their key is set, fakes only in CI and local runs); jobs are listed in `src/server/tick.ts`.

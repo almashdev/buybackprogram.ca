@@ -59,3 +59,6 @@ html, body { overflow-x: clip; }
   .pmenu.is-open a { overflow-wrap: anywhere; }
   dialog, [role="dialog"] { max-width: calc(100vw - 1rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); overflow-wrap: anywhere; }
 }
+.pnav__pause { background: none; border: 0; padding: 0; margin-top: .5rem; color: rgba(255,255,255,.7); font-size: .8rem; text-decoration: underline; cursor: pointer; text-align: left; }
+/* printing a page (the dispute pack): the page alone, no menu, no forms */
+@media print { .pnav, .ph__acts, .pmain form, .pnav__pause { display: none !important; } .portal { display: block; } .pc { break-inside: avoid; border-color: #9CA3AF; } }

@@ -3,6 +3,7 @@ import { dollars, longDate } from '@/server/site';
 import { longWhen } from '@/lib/dates';
 import type { Statement } from '@/features/bulk/BulkCard';
 import { AcceptForm, SellerForm, Upload, input, label, type Method, type Target } from './forms';
+import { TipCard } from './TipCard';
 
 export interface SaleData {
   id: string; code: string; token: string; status: string; kind: string; title: string; quantity: number; offer_cents: number; bonus_cents: number; final_cents: number | null; route: string | null;
@@ -76,7 +77,8 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
           {s.payout?.status === 'failed' ? <li className="text-destructive">The payout could not be sent. Check your payout details{account ? <> in <Link className="underline" href="/account/profile">your profile</Link></> : ' by signing in to your account'}, then we send it again.</li> : null}
           {bulk && s.statement ? <li><b>Your statement:</b> every device, its final price and its erasure record. <a className="underline" href={`${base}/statement`}>Download the statement (PDF)</a></li> : null}
           <li>Signed by {s.signed.name}{s.signer_title ? `, ${s.signer_title}` : ''} on {when(s.signed.at)}. <a className="underline" href={`${base}/bill-of-sale`}>Download the signed {bulk ? 'bulk sale agreement' : 'bill of sale'} (PDF)</a></li>
-        </ul></section> : null}
+        </ul>
+        {!readOnly && s.payout && ['due', 'ready'].includes(s.payout.status) ? <TipCard target={target} /> : null}</section> : null}
 
       {needId && !readOnly ? <section className={`${box} border-amber`}><h2 className={h2}>{s.identity === 'rejected' ? 'We need a clearer photo of your ID' : 'Add a photo of your ID'}</h2>
         {s.identity === 'rejected' && s.identity_reason ? <p className="text-destructive text-sm mb-2">{s.identity_reason}</p> : null}
