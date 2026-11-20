@@ -26,7 +26,10 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: [{ key: 'x-almash-schema', value: SCHEMA_MARKER }, { key: 'x-almash-contract', value: 'v1' }] },
-      ...['/staff', '/admin', '/sso', '/app', '/my-request', '/sale', '/account', '/files', '/unsubscribe', '/api', '/internal'].flatMap((p) => [{ source: p, headers: noindex }, { source: `${p}/:path*`, headers: noindex }]),
+      ...['/staff', '/staff-restore', '/admin', '/sso', '/app', '/my-request', '/sale', '/account', '/files', '/unsubscribe', '/api', '/internal'].flatMap((p) => [{ source: p, headers: noindex }, { source: `${p}/:path*`, headers: noindex }]),
+      // the files of public/ (icon, brand kit): a day in the browser and at Cloudflare, then served stale while refreshed
+      // (ported from CarmaCars release 48 speed; Next.js otherwise sends them with max-age=0)
+      ...['/icon.svg', '/apple-icon.png', '/brand/:path*'].map((source) => ({ source, headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }] })),
       ...(process.env.APP_ENV === 'staging' ? [{ source: '/:path*', headers: noindex }] : [])
     ];
   },

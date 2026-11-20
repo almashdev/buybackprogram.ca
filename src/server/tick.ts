@@ -64,7 +64,11 @@ export const JOBS: Job[] = [
   { name: 'fr_intros', every: 15, run: () => runFrIntros() },
   { name: 'guides_upkeep', dailyAt: '04:10', run: () => rpc('guides_upkeep_tick') },
   { name: 'finance_actuals', dailyAt: '06:15', run: () => rpc('finance_actuals_job') },
-  { name: 'ledger', every: 5, run: () => rpc('ledger_tick') }
+  { name: 'ledger', every: 5, run: () => rpc('ledger_tick') },
+  // release 5 (CarmaCars release 48 port): staff inactivity, academy reminders, dispute deadlines
+  { name: 'staff_inactivity', dailyAt: '06:30', run: () => rpc('staff_inactivity_run') },
+  { name: 'academy_nudges', every: 60, run: () => rpc('academy_nudge_run') },
+  { name: 'disputes', every: 60, run: () => rpc('disputes_tick') }
 ];
 
 /** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert. */

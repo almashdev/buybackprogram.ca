@@ -157,9 +157,25 @@ Acceptance: 1. A device flagged by the IMEI check cannot be paid out until Admin
 
 | Piece | BuyBack decision | Status |
 |---|---|---|
-| Tips (10, 15, 20 percent or custom; cash and e-Transfer tips; 50/50 split with Admin override) | Not built: BuyBack has no staff service step. Sellers are paid by us, devices arrive by mail or a drop-off counter, and bulk pickups are made by outside courier companies, so no staff member serves a customer who could tip | Does not apply |
+| Tips (10, 15, 20 percent or custom; cash and e-Transfer tips; 50/50 split with Admin override) | Owner correction 2026-11-20 (tips for pickup staff): the seller may tip from the payout while it is prepared; half to the salesperson, half to the staff member who received the device (drop-off or pickup hand-off) | Done (R5 0054) |
 | Local accounting (no Xero or QuickBooks) | Ported from the Ajar ledger and its CleanGuys port: chart of accounts, balanced entries never changed, the idempotent sweep for every money event, reports, GST/HST return, payouts owed, manual and reversing entries, month close, CSV and PDF, the monthly Finance email and the backfill | Done (R4 0052, 0053) |
 | Deposits by other methods doubled | BuyBack takes no deposits | Does not apply |
+
+## Release 48 port (CarmaCars release 48, owner port map 2026-11-20 with the 10:56 correction)
+
+| Piece | BuyBack change | Status |
+|---|---|---|
+| Speed: streaming, parallel reads, skeletons, swappable BrandLoader, route progress | Portal pages already stream (entry.mjs holds only programmatic pages); loader, RouteProgress and skeletons ported; portal frame reads in one round; `loading.tsx` only on leaf pages with no role gate of their own (status codes kept) | Done (R5) |
+| Micro-interactions, motion tokens, logo draw-in | Portable motion kit, pause control, home hero mark | Done (R5) |
+| Comms fallbacks: SMS fails to email, stale texts dropped, push re-subscribe, alerts-stopped banner | Through the hub's text gateway; 402 pauses | Done (R5 0054) |
+| Hiring and onboarding: pre-filled referral to Sales | Applicants live in the hub (careers rule) | Hub provides |
+| Hiring and onboarding: academy nudges, WhatsApp member-tag step, suspension emails after 5 inactive days | As CarmaCars, with BuyBack roles | Done (R5 0054, 0055) |
+| Tips (pickup staff) | From the payout, split salesperson and receiver | Done (R5 0054) |
+| Evidence for every price deduction (grading photos, IMEI, blacklist, iCloud lock) | Enforced at the end of inspection, To do for Intake, Admin override with reason | Done (R5 0054) |
+| Dispute kit (payout disputes, chargebacks on sold devices) | Pack page with cover letter per reason, print to PDF, deadlines | Done (R5 0054) |
+| Lead source, search terms, landing page; duplicate lead merging | Trigger on every lead, existing leads filled in; merge in one step | Done (R5 0054) |
+| Guides and academy kept accurate | Guide sections for every change, Work chats academy section | Done (R5 0055) |
+| Car renders, drive-off cards, make and model filters, trackers, agreement car charges, deposits, extensions | Car or rental only | Does not apply |
 
 ## Full row list by release
 
@@ -888,7 +904,7 @@ Rows covered: 1132. R1 296, R2 303, R3 135, R4 73, Hub 68, Infra 11, Skip 246. S
 | Review helper for staff (15) | Y | `sa/review-helper.ts`, `/staff/review-requests`, `/staff/review/[number]` | Take as is; rename CarmaCars nouns. | Done (R3, 0033 growth): Staff, Reviews |
 | Event pages for marketing (15) | A | `/admin/marketing/events` | Adapt: same engine, BuyBack nouns and rules. Here: price-drop and reminder campaigns; reviews asked after payout. | Done (R4 0049): /events and /events/<slug> with Event data |
 | Marketing email schedule and volume (15) | Y | mig `2520_r41_marketing_everyone` (`marketing_weekly_dow`, `_hour`, `_cars`, `marketing_new_vehicle_enabled`, `marketing_auto_volume`, `marketing_transactional_reserve`), `2560`, `2570`, emails `marketing_weekly`, `marketing_new_vehicle`, `api/unsubscribe`, `/admin/marketing/emails` | Take as is; rename CarmaCars nouns. | Done (R3, 0033 growth) |
-| Social video and post settings (15) | Y | mig `2210_r36b_social_video` (`social_video_*`), `2220`, `0167` (`ads_rate_change_bps`, `ads_social_drafts_enabled`), `f/social` | Take as is; rename CarmaCars nouns. | Done (R3, 0043: post settings); video open |
+| Social video and post settings (15) | Y | mig `2210_r36b_social_video` (`social_video_*`), `2220`, `0167` (`ads_rate_change_bps`, `ads_social_drafts_enabled`), `f/social` | Take as is; rename CarmaCars nouns. | Done (R3 0043 post settings; R4 0049 short videos into posting slots) |
 | Review programme settings (15) | Y | mig `0146_review_requests` (`review_*`), `0061` (`google_review_delay_days`), `1870_r35gaps4_review_preask`, emails `renter_review_ask`, `renter_review_reminder`, `renter_review_final`, `renter_review_preask`, `renter_trip_checkin`, `renter_google_review_request` | Take as is; rename CarmaCars nouns. | Done (R3, 0033 growth) |
 | Photo scenes for marketing copies (15) | A (job sites) | mig `1053_r35s2_marketing_scenes` (`marketing_scenes`, `vehicle_marketing_photos`, `listing_jobs` kind `marketing_photo`), `api/marketing-photos/[vehicle]`, `s/marketing-photos.ts` | Adapt: job sites; rename CarmaCars nouns. Here: price-drop and reminder campaigns; reviews asked after payout. | Done (R4 0049): model in scene photos, approved before use |
 | Google review request email (15) | Y | mig `0061`, email `renter_google_review_request` | Take as is; rename CarmaCars nouns. | Done (R3, 0033 growth): Google link offered after a 4 or 5 star review |
@@ -936,7 +952,7 @@ Rows covered: 1132. R1 296, R2 303, R3 135, R4 73, Hub 68, Infra 11, Skip 246. S
 | Vision model for notices and plates (11) | A | mig `0042` (`app.ai_vision_gate`, `app.ai_call_record`, `ai_vision_*`), `web/src/integrations/vision/`, `POST /api/staff/vision` | Adapt: this business's nouns, fields and rules; rename CarmaCars nouns. | Does not apply: car only |
 | Risk-style flags (existing) (12) | A (bad payers) | `f/licence/LicenceChecks.tsx`, mig `2300`, `0230`, `0155`, `0040`, `0441` | Adapt: bad payers. Here: a lead per sell request or bulk enquiry; intent reads device value, condition and return visits. | Done (R4, 0038 risk and retention): device check holds, /staff/risk |
 | Sales work modes (12) | A | mig `0174`, `1106`, `1107`, `/staff/sales-start` | Adapt: same engine, BuyBack nouns and rules. Here: a lead per sell request or bulk enquiry; intent reads device value, condition and return visits. | Done (R4, 0045: working mode of the day on the scorecard) |
-| Sales leaderboard and KPI scorecards (what exists) (12) | Y | see section 25 | Sales leaderboard from the sales dashboard only; no staff points, badges or challenges (not wanted). | Partly exists (R2 sales dashboard); scorecards open |
+| Sales leaderboard and KPI scorecards (what exists) (12) | Y | see section 25 | Sales leaderboard from the sales dashboard only; no staff points, badges or challenges (not wanted). | Done (R4 0045: role KPIs, targets and a scorecard per person) |
 | Partner CRM sync (12) | A | `f/partner-crm`, `i/crm`, `api/jobs/partner-crm`, mig `0147` | Adapt: same engine, BuyBack nouns and rules. Here: a lead per sell request or bulk enquiry; intent reads device value, condition and return visits. | Done (R4 0050): HubSpot adapter, changed leads only |
 | Staff commission rules (mechanics) (12) | Y | mig `0058_staff_commissions` (`staff_commissions`, `app.commission_retier`, `staff_profiles.commission_bps`), `/admin/money/commissions` | Take as is; rename CarmaCars nouns. | Done (R4, 0045) |
 | Typed prices and price flags (12) | Y | mig `0058` | Take as is; rename CarmaCars nouns. | Exists (R1 0008: whole-dollar prices, review flags) |
@@ -965,7 +981,7 @@ Rows covered: 1132. R1 296, R2 303, R3 135, R4 73, Hub 68, Infra 11, Skip 246. S
 | Listing's first photo: plain, model or flyer (21) | Y | mig `2100` | Take as is; rename CarmaCars nouns. | Does not apply: car listing photos |
 | Company monthly statement (22) | Y | mig `0021` (`company_statements`, `company_statement_lines`, `app.build_company_statement`, `app.finalize_company_statement`, `company_statement_report` views) ; earlier: `/admin/reports`, `/admin/money`, `0037`, `docs/source/owner_billing_spec.md` | Take as is; rename CarmaCars nouns. | Done (R4, 0045) |
 | Expenses (22) | Y | `/admin/expenses` | Take as is; rename CarmaCars nouns. | Done (R4, 0045) |
-| Kickbacks and repair costs in profit (22) | A | `/admin/money/kickbacks`, `api/staff/profit-extras`, mig `0581` | Adapt: same engine, BuyBack nouns and rules. Here: payout reconciliation and statements, not invoices to sellers. | Open (R4): with the company statement |
+| Kickbacks and repair costs in profit (22) | A | `/admin/money/kickbacks`, `api/staff/profit-extras`, mig `0581` | Adapt: same engine, BuyBack nouns and rules. Here: payout reconciliation and statements, not invoices to sellers. | Done (R4 0045, 0052): repairs and partner commissions are expense categories in the statement and the books |
 | Finance model sheets (22) | A | `f/finance-model`, `s/finance-model.ts`, `/admin/money/model`, `app/admin/money/model/excel`, mig `0420` | Adapt: same engine, BuyBack nouns and rules. Here: payout reconciliation and statements, not invoices to sellers. | Done (R4 0050): /staff/model with CSV sheets |
 | Company statement draft job, expenses, chart of accounts, exports (22) | Y | mig `0021` (`company_expenses`, `company_expense_categories`, `gl_accounts`, `gl_account_map`, `app.company_statement_csv`, `app.owner_statement_csv`, `app.company_ledger_csv`, `app.job_company_statement_draft`) | Take as is; rename CarmaCars nouns. | Done (R4, 0045) |
 | Test owners and test-notice routing (22) | Y | mig `0037`, `0038` (`owners.is_test`) | Take as is; rename CarmaCars nouns. | Does not apply: no owners; test accounts are fenced since R1 |

@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { breadcrumbs, graph, jsonLdScript, organization, website, type Trail } from '@almash/kit/seo';
 import { SITE } from '@/lib/site-seo';
 import { phoneDisplay, siteFacts } from '@/server/site';
+import { MotionPauseToggle } from '@/portable/motion/react';
 
 const NAV = [['How it works', '/#how-it-works'], ['Get a quote', '/#estimator'], ['Devices we buy', '/devices'], ['Business sales', '/#business-sales'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Search', '/search']] as const;
 
@@ -46,6 +47,7 @@ export async function Footer() {
           <Link href="/" aria-label="BuyBack Program home"><Wordmark small /></Link>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">{links.map(([l, h]) => <li key={h}><Link href={h} className="text-white/60 hover:text-amber transition-colors text-sm">{l}</Link></li>)}</ul>
         </div>
+        <MotionPauseToggle className="w-fit text-white/60 hover:text-amber underline text-sm" />
         <p className="text-white/50 text-sm">{`© ${new Date().getFullYear()} BuyBack Program. Device buyback for ${s.site_area}, and by mail across Canada.`}{s.site_phone ? <> <a className="underline" href={`tel:${s.site_phone}`}>{phoneDisplay(s.site_phone)}</a></> : null}</p>
       </div>
     </footer>

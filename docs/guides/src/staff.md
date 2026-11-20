@@ -294,3 +294,45 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 3. Expenses are added on **Money** with the GST/HST on the bill and how they were paid.
 4. For anything else (a GST/HST remittance, an opening balance, a device written off), open **Manual entries**, fill in the lines so debits equal credits, and press **Post the entry**. Entries are never changed: give the entry number and press **Reverse it**.
 5. When the bank statement matches, choose a day in the month and press **Close the month**. Only an Admin can **Reopen** it. On the 1st you get the month's books by email.
+
+## Join the work chats {#work-chats}
+> blurb: Everyone: the group chats and your member tag.
+
+1. All work talk happens in the group chats, never in private messages. Until you have joined, **Today** shows **Join the work chats** with each group you belong in: the Team group for everyone, the Sales group for Sales and for anyone who passed the Sales academy.
+2. Open the invite link and join the group. Then set your member tag in that group (WhatsApp, the group name, your name, Member tag) to the tag written for you, for example "Sam - Sales". **Copy the tag** copies it.
+3. Tick both boxes (you joined, you set the tag) and press **Confirm**. Do this for each group.
+
+## Evidence for a price change {#evidence}
+> blurb: For Intake: what a lower price needs before the inspection can finish.
+
+1. When a device is worth less than offered, it needs its evidence: photos of that device (two by default; **Add photos of this device** under the device), what you found written in the grade, the IMEI check recorded with **Record the IMEI check**, and the lock state.
+2. **Evidence for each price change** on the sale shows each device, the amount taken off and what is still needed. A To do names what is missing and closes by itself once it is all there.
+3. **Finish the inspection** refuses while anything is missing and says what. A one-device sale may use the sale's inspection photos.
+
+## Disputes {#disputes}
+> blurb: For Finance: payout disputes, card chargebacks and small claims.
+
+1. Open **Disputes**. In **Open a dispute**, choose the kind and what they say, enter the sale code or shop item number, the amount, the date the answer is due and their words, then press **Open the dispute**. A To do with the due date goes to Finance.
+2. Open the dispute. The page is the pack: the **Cover letter** for that reason, the signed bill of sale with its fingerprint, each device with its grading, IMEI and lock checks, the photos, every notice sent with its delivery, the payouts, messages and the steps of the sale.
+3. Press **Print or save as PDF** and send it with the answer. Then set the status to submitted and press **Save**. When it ends, choose won, lost, settled or closed and write how it ended.
+4. Finance get an alert a few days before an answer is due.
+
+## Tips from sellers {#tips}
+> blurb: Everyone: tips sellers leave from their payout.
+
+1. While a payout is being prepared, the seller may leave a tip for the team from it. Half goes to the salesperson on the sale and half to whoever received the device; one person who did both gets it all.
+2. You get an alert, and **Your tips** on **Scorecard** lists each one. Tips are paid with your pay.
+3. Finance and Admin see every tip and each person's total under **Tips from sellers** on **Money**. In the books they sit in Tips payable to staff until paid.
+
+## Where a lead came from, and repeats {#lead-source}
+> blurb: For Sales: the source, search words, landing page, and merging repeats.
+
+1. **Where they came from** on a lead shows the source (Google, Google Ads, ChatGPT, Perplexity, Facebook and the rest, or Direct), the search words when the search engine sent them, and the page they first landed on.
+2. When the same person sends a second request while the first is open, the new lead says so and links to the other one. Press **Merge them into one lead**: notes and any sale move to the older lead and the repeat closes.
+
+## Phone alerts, your access and motion {#access}
+> blurb: Everyone: alerts that stopped, access after days away, and still pages.
+
+1. If your phone stops getting alerts, the portal shows a note at the top. Open the BuyBack app, go to **Alerts** and press **Turn alerts on**. The app also turns them back on by itself when the phone still allows them.
+2. Access pauses after 5 days in a row without using the portal (you are warned by email on day 3). You then see only **You no longer have access**: press **Click here to restore it** and an Admin brings it back. You get **Your access is back** by email.
+3. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.

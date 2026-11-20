@@ -16,13 +16,15 @@ type Full = SaleRow & { token: string; bonus_cents: number; offered_at: string |
   documents: Array<{ id: string; kind: string; at: string; by_staff: boolean }>; payouts: Array<{ id: string; kind: string; amount_cents: number; status: string; method: string | null; sent_at: string | null; reference: string | null; needs_approval: boolean; fail_reason: string | null }>;
   history: Array<{ to: string; at: string; by: string }>; notes: Array<{ id: string; body: string; at: string; author: string | null }>; messages: Array<{ id: string; sender: string; body: string; at: string; staff: string | null }>; texts: Array<{ body: string; at: string; status: string; by: string }>;
   dropoff_address: string };
+interface Evidence { missing_count: number; devices: Array<{ device_id: string; n: number; model_name: string; quoted: string; graded: string; deduction_cents: number; photos: number; photos_needed: number; note: string | null; imei_check: string; lock_state: string; missing: string[] }> }
 const DOC: Record<string, string> = { id_front: 'ID (front)', id_back: 'ID (back)', device_photo: 'Seller photo', intake_photo: 'Inspection photo', label: 'Label', return_label: 'Return label', other: 'File' };
 // One sale, for every role. Each role sees the actions that are its own; the database enforces the same split.
 export default async function SalePage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireStaff('/staff/sales');
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const s = await ask<Full | null>('staff_read', 'sale_get', { id });
+  // the sale and the evidence for its price changes, read together
+  const [s, ev] = await Promise.all([ask<Full | null>('staff_read', 'sale_get', { id }), ask<Evidence>('staff_read', 'deduction_evidence', { sale_id: id }).catch(() => null)]);
   if (!s) notFound();
   const admin = me.role === 'admin', sales = admin || me.role === 'sales', intake = admin || me.role === 'intake', finance = admin || me.role === 'finance';
   const pre = ['accepted', 'label_sent', 'dropoff_booked'].includes(s.status);
@@ -83,6 +85,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
                   <label className="pm"><input type="checkbox" name="b:wiped" defaultChecked={d.wiped} /> Erased and signed out</label>
                   <label className="pl" htmlFor={`n-${d.id}`}>What you found (the seller reads this)</label><input id={`n-${d.id}`} name="note" className="pi" defaultValue={d.note ?? ''} maxLength={500} />
                 </ActForm></details> : null}
+              {intake && s.status === 'received' && !d.missing ? <div style={{ marginTop: '.5rem' }}><Upload saleId={id} deviceId={d.id} kind="intake_photo" button="Add photos of this device" capture="environment" /></div> : null}
               {intake && d.graded_at && d.imei_check !== 'clear' && (d.imei_check !== 'flagged' || admin) ? <div style={{ marginTop: '.5rem' }}><ActForm call="staff_do" name="imei_check_set" hidden={{ device_id: d.id }} label="Record the IMEI check" inline done="Recorded.">
                 <label className="sr-only" htmlFor={`c-${d.id}`}>Result</label><select id={`c-${d.id}`} name="result" className="pi"><option value="clear">Clear: not blacklisted, not financed, no lock</option><option value="flagged">Flagged: hold the payout</option></select>
                 <label className="sr-only" htmlFor={`cn-${d.id}`}>Where it was checked</label><input id={`cn-${d.id}`} name="note" className="pi" placeholder="Where you checked it" maxLength={300} />
@@ -93,8 +96,16 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
               <p className="pm" style={{ margin: '.5rem 0' }}>{s.documents.filter((x) => x.kind === 'intake_photo').length} inspection photos saved. At least one is needed.</p>
               <ActForm call="staff_do" name="intake_finish" hidden={{ id }} label="Finish the inspection" variant="primary" confirm="Finish the inspection? The seller is emailed the result." done="Done. The seller has been told.">
                 <label className="pl" htmlFor="f-reason">Reason, when the price is lower or the device cannot be bought (the seller reads this)</label><input id="f-reason" name="reason" className="pi" maxLength={500} />
+                {admin && ev && ev.missing_count > 0 ? <><label className="pl" htmlFor="f-ovr">Admin only: go ahead without the missing evidence, and why (kept in the audit log)</label><input id="f-ovr" name="evidence_override" className="pi" maxLength={500} /></> : null}
                 <label className="pl" htmlFor="f-cents">Final offer in dollars (only when a grade has no table price{admin ? ', or to pay more' : ''})</label><input id="f-cents" name="$:final_cents" className="pi" inputMode="decimal" style={{ width: '8rem' }} />
               </ActForm></div> : null}
+          </Card> : null}
+
+          {ev && ev.devices.length ? <Card title="Evidence for each price change" warn={ev.missing_count > 0}>
+            <p className="pm" style={{ marginBottom: '.5rem' }}>Every device paid less than offered needs photos of that device, what was found, the IMEI check and the lock check. The inspection cannot finish until each one has it.</p>
+            <ul>{ev.devices.map((e) => <li key={e.device_id} className="pm" style={{ padding: '.4rem 0', borderTop: '1px solid var(--p-line)' }}>
+              <b>{ev.devices.length > 1 || s.devices.length > 1 ? `${e.n}. ` : ''}{e.model_name}</b>: {cad(e.deduction_cents)} less ({e.quoted} described, {e.graded} found). Photos {e.photos} of {e.photos_needed}. IMEI check {e.imei_check}. Lock: {e.lock_state.replace('_', ' ')}.{e.note ? ` Found: ${e.note}` : ''}
+              {e.missing.length ? <><br /><Badge tone="bad">needs</Badge> {e.missing.join(', ')}</> : <> <Badge tone="ok">complete</Badge></>}</li>)}</ul>
           </Card> : null}
 
           {intake && s.status === 'return_due' ? <Card title="Send it back" warn>

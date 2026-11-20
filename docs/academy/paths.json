@@ -10,6 +10,7 @@
       "sections": [
         "portal-basics",
         "privacy-and-the-line",
+        "work-chats",
         "admin-settings",
         "admin-oversight"
       ]
@@ -24,6 +25,7 @@
       "sections": [
         "portal-basics",
         "privacy-and-the-line",
+        "work-chats",
         "sales-leads",
         "sales-offers-prices"
       ]
@@ -38,6 +40,7 @@
       "sections": [
         "portal-basics",
         "privacy-and-the-line",
+        "work-chats",
         "intake-receive",
         "intake-inspect"
       ]
@@ -52,6 +55,7 @@
       "sections": [
         "portal-basics",
         "privacy-and-the-line",
+        "work-chats",
         "finance-id",
         "finance-payouts"
       ]

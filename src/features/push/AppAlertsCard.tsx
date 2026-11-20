@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { call, has, haptic, inApp, platform } from '@/lib/native/bridge';
 import { pushState, registerPush, setPushTopics, testPush, unregisterPush, type PushState } from '@/features/push/actions';
 import { ANDROID_CHANNEL, topicLabel } from './topics';
+import { PUSH_OFF_KEY } from './PushKeeper';
 
 // Phone alerts, in the store app only (hidden in a browser): turn them on for this phone, choose the topics, send a
 // test. The phone's token is registered with the signed-in person; turning alerts off removes it.
@@ -37,11 +38,13 @@ export function AppAlertsCard() {
       if (!t) { setMsg('This phone could not be set up for alerts. Try again in a moment.'); return; }
       const r = await registerPush({ token: t, platform: platform() ?? 'android', device: platform() === 'ios' ? 'iPhone' : 'Android phone' });
       if (!r.ok) { setMsg(r.message ?? 'That did not work. Try again.'); return; }
+      try { localStorage.removeItem(PUSH_OFF_KEY); } catch { /* private mode */ }
       setToken(t); haptic('success'); setMsg('Alerts are on for this phone.'); await load(t);
     } catch { setMsg('That did not work. Try again.'); } finally { setBusy(false); }
   }
   async function turnOff() {
     setBusy(true); setMsg('');
+    try { localStorage.setItem(PUSH_OFF_KEY, '1'); } catch { /* private mode */ }
     await unregisterPush({ token });
     await call(FCM, 'deleteToken').catch(() => undefined);
     setToken(null); setMsg('Alerts are off for this phone.'); await load(null); setBusy(false);

@@ -5,6 +5,11 @@ import { PublicExtras } from '@/features/chat/PublicExtras';
 import { StaleBuildListener } from '@/lib/client-error/Recover';
 import { ORIGIN } from '@/lib/site-seo';
 import './globals.css';
+import '@/portable/motion/tokens.css';
+import '@/portable/motion/motion.css';
+import '@/components/loader/loader.css';
+import { MotionRuntime } from '@/portable/motion/react';
+import { RouteProgress } from '@/components/loader/RouteProgress';
 import { DomGuard } from '@/lib/client-error/DomGuard'
 import { AppShellMount } from '@/features/app-shell/AppShellMount'
 import { searchVerification } from '@almash/kit/seo'
@@ -16,16 +21,22 @@ const plusJakarta = localFont({ src: './fonts/plus-jakarta-sans.woff2', variable
 export const metadata: Metadata = { metadataBase: new URL(ORIGIN), verification: searchVerification(process.env), applicationName: 'BuyBack Program', icons: { icon: '/icon.svg', apple: '/apple-icon.png' } };
 export const viewport: Viewport = { themeColor: '#0F1B2D', width: 'device-width', initialScale: 1 };
 
+// the site's and the portal's tab bars, figures, lists and save statuses for the motion kit (src/portable/motion)
+const MOTION_HOOKS = { tabs: '.ptabs', counters: '.pt strong, .pt b, [data-stat]', lists: '.ptable tbody, .plist', statuses: '.pok, [data-saved]' };
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-CA" className={`${sora.variable} ${plusJakarta.variable} scroll-smooth`}>
       <head><DomGuard /></head>
       <body className="font-sans antialiased">
+        {/* ported from CarmaCars release 48: the amber bar and the page's skeleton the moment a link is tapped */}
+        <RouteProgress />
         {children}
         <Beacon />
         <PublicExtras />
         <StaleBuildListener />
         <AppShellMount />
+        <MotionRuntime hooks={MOTION_HOOKS} />
       </body>
     </html>
   );
