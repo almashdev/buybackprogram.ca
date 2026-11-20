@@ -27,6 +27,7 @@ PORT=$PORT HOSTNAME=127.0.0.1 PAGE_CACHE_DIR="$PAGES" node server/entry.mjs > "$
 trap 'kill $SERVER 2>/dev/null || true; rm -rf "$PAGES"' EXIT
 for i in $(seq 1 60); do curl -fsS "http://localhost:$PORT/healthz" > /dev/null 2>&1 && break; sleep 1; done
 step "smoke"; SMOKE_ENTRY=1 SMOKE_BASE="http://localhost:$PORT" node scripts/smoke.mjs
+step "e2e self-test"; SMOKE_BASE="http://localhost:$PORT" node --experimental-strip-types --no-warnings tests/e2e/self-test.mjs | tail -12
 step "contract test"; ALMASH_CONTRACT_KEY_ID=local ALMASH_CONTRACT_SECRET=local-secret-local-secret-local node packages/kit/bin/contract-test.mjs "http://localhost:$PORT" | tail -4
 step "seo audit"; node packages/kit/bin/seo-audit.mjs "http://localhost:$PORT" --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13 | tail -6
 step "npm audit"; npm audit --omit=dev --audit-level=high | tail -3

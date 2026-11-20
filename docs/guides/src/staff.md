@@ -83,9 +83,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 > blurb: For Intake: receive by code, grade, check the IMEI, finish.
 
 1. Open **Intake**. Type or scan the sale code from the packing slip under Receive a device and press **Receive**.
-2. Open the sale. Grade the device, type the IMEI, set the lock state and confirm the data is wiped, then press **Save the grade**.
-3. Add photos of the device from the sale page.
-4. Run the IMEI check and record the result with **Record the IMEI check**.
+2. Open the sale. For a phone or tablet press **Test this device** and work through the device test (see "The device test"). A laptop, or a device on a bulk list, is graded with the short form: grade, IMEI or serial, lock state, wiped, then **Save the grade**.
+3. Add photos of the device from the sale page. The device test takes its own photos as you go.
+4. Record the IMEI check with **Record the IMEI check** when the device test did not already record it.
 5. Press **Finish the inspection**. If the grade matches the quote, the payout becomes due. If not, the seller gets a final offer to accept.
 6. A device the seller wants back goes under To send back. Ship it, then press **Record the return and email the seller**.
 
@@ -302,12 +302,27 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 2. Open the invite link and join the group. Then set your member tag in that group (WhatsApp, the group name, your name, Member tag) to the tag written for you, for example "Sam - Sales". **Copy the tag** copies it.
 3. Tick both boxes (you joined, you set the tag) and press **Confirm**. Do this for each group.
 
+## The device test {#device-test}
+> blurb: For Intake: every check on a phone or tablet, with its photos, then the grade and the price.
+
+1. On the sale press **Test this device**, then **Start the device test**. The checks come in sections: Identity and locks, Buttons and biometrics, Working checks, Screen glass, Back and frame, Camera lens and ports, Liquid and battery, Parts and accessories, Photo set.
+2. Answer every check. Press each button on the phone and watch the screen answer before you press **Pass**. For the glass and the frame, answer zone by zone: no marks, light scratches, deep scratches, chip or crack; no marks, light scuff, dent, badly damaged.
+3. A failed check takes its photo with **Add a photo**. For a mark on the glass, frame or lens, put a ruler or a coin beside it and tick **A ruler or coin is in the photo for scale**.
+4. Where the seller ran their own test, its result shows beside the check. If you find something different, test it a second time and tick the box that says you tested it a second time. Sales are told what differs.
+5. A check you cannot do is skipped only with **Skip this check** and a reason. The checks marked **must pass to buy** (IMEI, locks, accounts, blacklist) cannot be skipped.
+6. Take the photo set: front, back, four edges, four corners and the camera lenses.
+7. **Finish, grade and price this device** refuses while anything is open and lists it. Then it grades the device (A like new, B good, C fair, D broken, or for parts) from the worst zone or failed check, and prices it from the price table. A lock, a blacklisted IMEI or an IMEI that does not match means the device cannot be bought.
+8. Go back to the sale and press **Finish the inspection**. The seller sees every result and photo, and signs for any price change before the payout.
+
+> Note: A swollen battery is a fire risk. Mark the check as failed, put the phone in the battery bin and tell an Admin.
+
 ## Evidence for a price change {#evidence}
 > blurb: For Intake: what a lower price needs before the inspection can finish.
 
 1. When a device is worth less than offered, it needs its evidence: photos of that device (two by default; **Add photos of this device** under the device), what you found written in the grade, the IMEI check recorded with **Record the IMEI check**, and the lock state.
 2. **Evidence for each price change** on the sale shows each device, the amount taken off and what is still needed. A To do names what is missing and closes by itself once it is all there.
 3. **Finish the inspection** refuses while anything is missing and says what. A one-device sale may use the sale's inspection photos.
+4. For a phone or tablet the evidence also names each check of the device test that lowered the grade, with its photos. The seller sees the same list and signs for it; the signed acceptance is in the dispute pack.
 
 ## Disputes {#disputes}
 > blurb: For Finance: payout disputes, card chargebacks and small claims.

@@ -4,6 +4,7 @@ import { longWhen } from '@/lib/dates';
 import type { Statement } from '@/features/bulk/BulkCard';
 import { AcceptForm, SellerForm, Upload, input, label, type Method, type Target } from './forms';
 import { TipCard } from './TipCard';
+import { TestCard, type DeviceTests } from './TestCard';
 
 export interface SaleData {
   id: string; code: string; token: string; status: string; kind: string; title: string; quantity: number; offer_cents: number; bonus_cents: number; final_cents: number | null; route: string | null;
@@ -13,6 +14,7 @@ export interface SaleData {
   payout: { status: string; amount_cents: number; method: string | null; sent_at: string | null; reference: string | null } | null; payout_method: string | null; methods: Method[]; payout_time: string; return_days: number; bill_text: string | null;
   devices: Array<{ n: number; model_name: string; storage: string | null; quoted: string; graded: string | null; unit_cents: number; final_unit_cents: number | null; note: string | null; lock_state: string; missing?: boolean; wiped?: boolean }>;
   company?: string | null; statement?: Statement | null; signer_title?: string | null;
+  tests?: DeviceTests[]; price_change_text?: string | null; price_change_signed?: { at: string; name: string; sha256: string } | null;
   photos: Array<{ id: string; kind: string }>; messages: Array<{ id: string; sender: 'staff' | 'seller'; body: string; at: string; staff: string }>;
 }
 const STEPS = [['offered', 'Offer'], ['accepted', 'Accepted'], ['shipping', 'On its way'], ['received', 'Received'], ['inspected', 'Inspected'], ['paid_out', 'Paid']] as const;
@@ -59,7 +61,13 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
         {s.devices.some((d) => d.graded || d.missing) ? <ul className="text-sm text-grey-text mb-4 list-disc pl-5">{s.devices.filter((d) => !bulk || d.missing || (d.final_unit_cents ?? d.unit_cents) < d.unit_cents).map((d) => <li key={d.n}>{bulk ? `${d.n}. ` : ''}{d.model_name}: {d.missing ? 'not in the shipment' : <>described as {d.quoted}, graded {d.graded ?? d.quoted}{d.note ? ` (${d.note})` : ''}</>}</li>)}</ul> : null}
         {bulk ? <p className="text-sm mb-4"><a className="underline text-navy" href={`${base}/statement`}>Every device on the list, with its price (PDF)</a></p> : null}
         {s.photos.filter((p) => p.kind === 'intake_photo').length ? <div className="flex flex-wrap gap-3 mb-5">{s.photos.filter((p) => p.kind === 'intake_photo').map((p, i) => <a key={p.id} href={`/files/${p.id}${q}`} className="underline text-sm text-navy">Inspection photo {i + 1}</a>)}</div> : null}
-        {!readOnly ? <div className="flex flex-wrap gap-4 items-start"><SellerForm use="act" action="final_accept" target={target} button={`Accept ${dollars(s.final_cents)}`} />
+        {s.tests?.some((t) => t.staff) ? <p className="text-sm text-navy mb-4">Every test result and photo behind this price is under "What our tests found" below.</p> : null}
+        {!readOnly ? <div className="space-y-5">
+          <SellerForm use="act" action="final_accept" target={target} button={`Sign and accept ${dollars(s.final_cents)}`}>
+            {s.price_change_text ? <details className="rounded-lg border border-border p-4" open><summary className="cursor-pointer font-semibold text-navy text-sm">What you are signing</summary><pre className="whitespace-pre-wrap text-xs text-grey-text mt-3 font-sans" data-testid="price-change-text">{s.price_change_text}</pre></details> : null}
+            <div><label className={label} htmlFor="fa-name">Full legal name (this is your signature)</label><input id="fa-name" name="name" className={input} autoComplete="name" maxLength={120} required /></div>
+            <label className="flex gap-2 text-sm text-navy"><input type="checkbox" name="d_seen" className="mt-1" required /> I have seen the test results and photos, and I accept the price changes listed above.</label>
+          </SellerForm>
           <SellerForm use="act" action="final_decline" target={target} button="Decline and send it back to me" quiet confirm="Decline the final offer? We send your device back at no cost." /></div> : null}
         <p className="text-grey-text text-sm mt-4">If you decline, we send the device back to you within {s.return_days} days at no cost.</p>
       </section> : null}
@@ -79,6 +87,9 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
           <li>Signed by {s.signed.name}{s.signer_title ? `, ${s.signer_title}` : ''} on {when(s.signed.at)}. <a className="underline" href={`${base}/bill-of-sale`}>Download the signed {bulk ? 'bulk sale agreement' : 'bill of sale'} (PDF)</a></li>
         </ul>
         {!readOnly && s.payout && ['due', 'ready'].includes(s.payout.status) ? <TipCard target={target} /> : null}</section> : null}
+
+      {s.price_change_signed ? <p className="rounded-lg bg-secondary px-4 py-3 text-sm text-navy" data-testid="price-change-signed">You signed for the final offer of {dollars(s.final_cents)} as {s.price_change_signed.name} on {when(s.price_change_signed.at)}. Record {s.price_change_signed.sha256.slice(0, 12)}.</p> : null}
+      {s.tests?.length && !ended ? <TestCard tests={s.tests} target={target} readOnly={readOnly} /> : null}
 
       {needId && !readOnly ? <section className={`${box} border-amber`}><h2 className={h2}>{s.identity === 'rejected' ? 'We need a clearer photo of your ID' : 'Add a photo of your ID'}</h2>
         {s.identity === 'rejected' && s.identity_reason ? <p className="text-destructive text-sm mb-2">{s.identity_reason}</p> : null}

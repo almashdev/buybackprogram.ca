@@ -1,3 +1,4 @@
+import { sameSecret } from '@/lib/request-safety';
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
@@ -16,7 +17,7 @@ export function metaSignatureOk(raw: string, header: string | null): boolean {
   const want = Buffer.from(`sha256=${createHmac('sha256', secret).update(raw).digest('hex')}`), got = Buffer.from(header);
   return want.length === got.length && timingSafeEqual(want, got);
 }
-export const verifyTokenOk = (t: string | null) => !!e('META_VERIFY_TOKEN') && t === e('META_VERIFY_TOKEN');
+export const verifyTokenOk = (t: string | null) => !!e('META_VERIFY_TOKEN') && typeof t === 'string' && sameSecret(t, e('META_VERIFY_TOKEN'));
 
 const fakeSent: Array<{ channel: Channel; to: string; body: string }> = [];
 export const metaFakeSent = () => fakeSent;

@@ -8,7 +8,10 @@ export async function checkPassword(pw: string, stored: string | null | undefine
   const [alg, s, h] = (stored ?? '').split('$');
   // an unknown address takes as long as a wrong password
   const salt = alg === 'scrypt' && s ? Buffer.from(s, 'base64url') : Buffer.alloc(16), want = alg === 'scrypt' && h ? Buffer.from(h, 'base64url') : Buffer.alloc(64);
+  if (pw.length > MAX_PASSWORD) return false;
   const got = await kdf(pw, salt);
   return alg === 'scrypt' && got.length === want.length && timingSafeEqual(got, want);
 }
-export const passwordProblem = (pw: string): string | null => (pw.length < 10 ? 'Use at least 10 characters.' : pw.length > 200 ? 'That password is too long.' : /^(.)\1+$/.test(pw) || /^(password|1234567890|qwertyuiop)/i.test(pw) ? 'Choose a password that is harder to guess.' : null);
+/** The longest password ever hashed: the hash is slow by design, so a longer one is refused before any work is done. */
+export const MAX_PASSWORD = 200;
+export const passwordProblem = (pw: string): string | null => (pw.length < 10 ? 'Use at least 10 characters.' : pw.length > MAX_PASSWORD ? 'That password is too long.' : /^(.)\1+$/.test(pw) || /^(password|1234567890|qwertyuiop)/i.test(pw) ? 'Choose a password that is harder to guess.' : null);

@@ -46,14 +46,21 @@ export async function scenePhoto(prompt: string, model: string): Promise<{ bytes
 }
 
 export type Reading = Record<string, string>;
-/** Reads an ID photo (name, birth_date, expiry, doc_type) or a device photo (imei, serial, model). Unknown fields are left out. */
-export async function readPhoto(bytes: Uint8Array, contentType: string, kind: 'id' | 'device'): Promise<Reading> {
+/** Reads an ID photo (name, birth_date, expiry, doc_type), a device photo (imei, serial, model), the *#06# screen (imei,
+ *  imei2) or a battery screen (health, cycles). Unknown fields are left out. */
+export type ReadKind = 'id' | 'device' | 'imei_screen' | 'battery_screen';
+const FAKE_READ: Record<ReadKind, Reading> = { id: {}, device: { model: 'iPhone 13' }, imei_screen: { imei: '356938035643809' }, battery_screen: { health: '87', cycles: '412' } };
+const ASK: Record<ReadKind, string> = {
+  id: 'This is a photo of a Canadian ID. Answer JSON with name (as printed), birth_date (YYYY-MM-DD), expiry (YYYY-MM-DD) and doc_type. Leave out what you cannot read with confidence.',
+  device: 'This is a photo of a phone, tablet or laptop, or of its settings screen. Answer JSON with imei (15 digits), serial and model. Leave out what you cannot read with confidence.',
+  imei_screen: 'This is a screenshot of the screen a phone shows after dialling *#06#. Answer JSON with imei (the first IMEI, 15 digits, digits only) and imei2 (the second IMEI when one is shown). Leave out what you cannot read with confidence.',
+  battery_screen: 'This is a screenshot of a phone battery health screen (iOS Settings, Android settings or the AccuBattery app). Answer JSON with health (the maximum capacity or health percent, digits only) and cycles (the cycle count, digits only, when shown). Leave out what you cannot read with confidence.'
+};
+export async function readPhoto(bytes: Uint8Array, contentType: string, kind: ReadKind): Promise<Reading> {
   const m = modeFor('GEMINI_API_KEY');
   if (m === 'off') throw new NotSetUp('The vision key');
-  if (m === 'fake') return kind === 'device' ? { model: 'iPhone 13' } : {};
-  const ask = kind === 'id'
-    ? 'This is a photo of a Canadian ID. Answer JSON with name (as printed), birth_date (YYYY-MM-DD), expiry (YYYY-MM-DD) and doc_type. Leave out what you cannot read with confidence.'
-    : 'This is a photo of a phone, tablet or laptop, or of its settings screen. Answer JSON with imei (15 digits), serial and model. Leave out what you cannot read with confidence.';
+  if (m === 'fake') return FAKE_READ[kind];
+  const ask = ASK[kind];
   const parts = await gemini(e('GEMINI_VISION_MODEL') || 'gemini-2.5-flash', [{ text: ask }, { inlineData: { mimeType: contentType, data: b64(bytes) } }], false);
   try { const j = JSON.parse(parts.map((p) => p.text ?? '').join('')) as Record<string, unknown>; return Object.fromEntries(Object.entries(j).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, String(v).slice(0, 80)])); }
   catch { return {}; }

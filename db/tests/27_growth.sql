@@ -47,7 +47,7 @@ select pg_temp.door('admin', 'admin_do', 'partner_save', '{"name":"Example Repai
 create temp table pl as select (app.lead_capture(jsonb_build_object('kind', 'sell', 'name', 'Pat Partner', 'email', 'pat@example.test', 'dedupe_key', 'partner-1', 'utm', '{"ref":"example-repair-shop"}'::jsonb, 'quote_id', app.quote_make('{"model":"iphone-13","storage":"128GB","condition":"good"}') ->> 'quote_id')) ->> 'id')::uuid lead_id;
 select test.ok('a lead through a partner link is tied to the partner', (select partner_id = (select id from app.partner where slug = 'example-repair-shop') and source = 'partner' from app.lead where id = (select lead_id from pl)));
 create temp table pt as select app.accept_now((select token from app.lead where id = (select lead_id from pl))) ->> 'token' t;
-select app.seller_act((select t from pt), null, null, 'accept', '{"name":"Pat Q Partner","address":{"line1":"2 Example St","city":"Toronto","province":"ON","postal":"M5V1A1"},"payout_method":"etransfer","payout_detail":"pat@example.test","declares":{"owner":true,"not_stolen":true,"signed_out":true,"truthful":true}}');
+select app.seller_act((select t from pt), null, null, 'accept', '{"name":"Pat Q Partner","address":{"line1":"2 Example St","city":"Toronto","province":"ON","postal":"M5V1A1"},"payout_method":"etransfer","payout_detail":"ap@example.test","declares":{"owner":true,"not_stolen":true,"signed_out":true,"truthful":true}}');
 update app.sale set status = 'received' where token = (select t from pt);
 update app.sale set status = 'inspected', final_cents = offer_cents where token = (select t from pt);
 update app.sale set status = 'paid_out', paid_at = now() where token = (select t from pt);

@@ -62,7 +62,7 @@ select test.ok('the statement lists every device with the change and the missing
   and (select (x ->> 'change_cents')::integer = -6000 and x ->> 'note' = 'Cracked camera lens' from jsonb_array_elements(st -> 'devices') x where (x ->> 'n')::integer = 1)
   and (select x ->> 'note' = 'Not in the shipment' and (x ->> 'final_cents')::integer = 0 from jsonb_array_elements(st -> 'devices') x where (x ->> 'n')::integer = 41) from (select app.bulk_statement((select id from bd)) st) z));
 
-select app.seller_act((select token from app.sale where id = (select id from bd)), null, null, 'final_accept', '{}');
+select app.seller_act((select token from app.sale where id = (select id from bd)), null, null, 'final_accept', '{"name": "Test Signer", "declares": {"seen": true}}');
 update app.seller set id_verified_at = now(), id_verified_until = now() + interval '1 year' where email = 'pat@example.test';
 update app.setting set value = '100000000' where key = 'payout_finance_limit_cents';
 select pg_temp.d('bk_fin', 'staff_do', 'payout_prepare', jsonb_build_object('id', (select id from app.payout where sale_id = (select id from bd) and kind = 'payout')));

@@ -30,8 +30,8 @@ export function store(): Store {
   return g.__bbStore;
 }
 
-export type UploadKind = 'id_front' | 'id_back' | 'device_photo' | 'intake_photo' | 'label' | 'return_label' | 'other';
-const PREFIX: Record<UploadKind, string> = { id_front: 'id', id_back: 'id', device_photo: 'seller', intake_photo: 'intake', label: 'labels', return_label: 'labels', other: 'other' };
+export type UploadKind = 'id_front' | 'id_back' | 'device_photo' | 'intake_photo' | 'label' | 'return_label' | 'other' | 'test_shot';
+const PREFIX: Record<UploadKind, string> = { id_front: 'id', id_back: 'id', device_photo: 'seller', intake_photo: 'intake', label: 'labels', return_label: 'labels', other: 'other', test_shot: 'seller' };
 /** One upload: size cap, the type read from the bytes, a key built here, then the database records it (and its rules). */
 export async function saveUpload(file: File, kind: UploadKind, saleId: string, opts: { staffId?: string; deviceId?: string | null }): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
   const rule = kind === 'label' || kind === 'return_label' || kind === 'other' || kind === 'id_front' || kind === 'id_back' ? RULES.document : RULES.photo;

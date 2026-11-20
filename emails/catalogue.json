@@ -298,6 +298,22 @@
   ]
  },
  {
+  "code": "device_self_test_received",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "The seller sends the results of the self-test run on the phone being sold.",
+  "timing": "At once",
+  "subject": "Your phone test results for your {{device_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "failed",
+   "passed",
+   "sale_token",
+   "skipped"
+  ]
+ },
+ {
   "code": "final_offer_ready",
   "audience": "seller",
   "category": "transactional",
@@ -329,6 +345,25 @@
    "device_name",
    "final_price",
    "sale_token"
+  ]
+ },
+ {
+  "code": "final_offer_signed",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "The seller signs for the price changes and accepts the final offer.",
+  "timing": "At once",
+  "subject": "You accepted {{final_price}} for your {{device_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "final_price",
+   "offer_price",
+   "payout_time",
+   "record",
+   "sale_token",
+   "signed_at",
+   "signer_name"
   ]
  },
  {
@@ -774,6 +809,21 @@
   ]
  },
  {
+  "code": "staff_device_test_differs",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "The device test at the bench finds a different result from the seller's own test.",
+  "timing": "At once",
+  "subject": "Device test differs from the seller's test: {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "differences",
+   "sale_code",
+   "sale_id"
+  ]
+ },
+ {
   "code": "staff_digest_admin",
   "audience": "staff_admin",
   "category": "transactional",
@@ -862,6 +912,22 @@
    "return_days",
    "sale_code",
    "sale_id"
+  ]
+ },
+ {
+  "code": "staff_final_offer_signed",
+  "audience": "staff_finance",
+  "category": "transactional",
+  "trigger": "A seller signs for the price changes and accepts the final offer.",
+  "timing": "At once",
+  "subject": "Final offer signed: {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "final_price",
+   "sale_code",
+   "sale_id",
+   "signer_name"
   ]
  },
  {
@@ -1050,6 +1116,23 @@
   "variables": [
    "device_name",
    "sale_code"
+  ]
+ },
+ {
+  "code": "staff_self_test_done",
+  "audience": "staff_intake",
+  "category": "transactional",
+  "trigger": "A seller sends the results of the self-test.",
+  "timing": "At once",
+  "subject": "Seller self-test done: {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "failed",
+   "passed",
+   "sale_code",
+   "sale_id",
+   "skipped"
   ]
  },
  {
