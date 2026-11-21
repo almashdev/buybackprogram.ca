@@ -85,7 +85,8 @@ const syn = await get('/sell/13-pro-max/toronto');
 ok('a synonym address answers a permanent redirect in one hop', [301, 308].includes(syn.status) && (syn.headers.get('location') ?? '').endsWith('/sell/iphone-13-pro-max/toronto'), `${syn.status} ${syn.headers.get('location')}`);
 const nat = await get('/sell/iphone-13');
 ok('the national sell address redirects to the worth page', [301, 308].includes(nat.status) && (nat.headers.get('location') ?? '').endsWith('/worth/iphone-13'));
-for (const p of ['/sell/iphone-13/atlantis', '/worth/no-such-model', '/no-such-page', '/worth/iphone-13/128gb/mint']) ok(`${p} is a real 404`, (await get(p)).status === 404);
+// no soft 404s (docs/almash-port/design-rules-reels.md, HTTP status): a real 404 status, never a 200 not-found page
+for (const p of ['/sell/iphone-13/atlantis', '/worth/no-such-model', '/no-such-page', '/worth/iphone-13/128gb/mint', '/blog/no-such-post-here', '/sell-iphone/atlantis']) ok(`${p} is a real 404`, (await get(p)).status === 404);
 const one = await (await get('/worth/iphone-13/128gb/good')).text();
 ok('a single storage and condition page is noindex', /noindex/.test(one));
 const robots = await (await get('/robots.txt')).text();
@@ -233,7 +234,7 @@ ok('the caller is now matched on the sale', look2.data?.items?.some((i) => i.kin
 ok('the hub money days report the payout', (await (await signed('/internal/v1/money/days')).json()).data?.some((d) => d.payouts_cents >= sale.offer_cents));
 // seller account: sign-in page, the emailed link page, the portal behind a session
 ok('the seller sign-in page answers 200 and is noindex', (await get('/account/sign-in')).status === 200 && /noindex/.test(await (await get('/account/sign-in')).text()));
-ok('the account is closed without a session', [302, 307].includes((await get('/account')).status));
+{ const r = await get('/account'); ok('the account is closed without a session: a real 307 to sign-in, never a streamed 200', r.status === 307 && (r.headers.get('location') ?? '').includes('/account/sign-in'), `${r.status} ${r.headers.get('location')}`); }
 const linkTok = (await sql`select vars ->> 'link_token' t from app.notification_outbox where code = 'seller_account_created' and to_address = ${email}`)[0].t;
 const linkPage = await (await get(`/account/link/${linkTok}?p=set`)).text();
 ok('the account link page offers to choose a password and does not use the link up', linkPage.includes('Choose a password') && (await sql`select app.seller_link_peek(${linkTok}, 'set_password') ok`)[0].ok === true);
