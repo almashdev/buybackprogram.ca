@@ -1,0 +1,8 @@
+# Fake test keys and false positives, checked by hand on 2026-11-20 (owner approved option 1).
+# Each line is one exact finding (commit:file:rule:line). A real secret is never listed here.
+312ad62c31e1882328d101fdabe98bbbf2d7e68b:packages/kit/src/payments/adapter.test.ts:generic-api-key:77
+312ad62c31e1882328d101fdabe98bbbf2d7e68b:packages/kit/src/payments/adapter.test.ts:generic-api-key:82
+312ad62c31e1882328d101fdabe98bbbf2d7e68b:packages/kit/src/payments/adapter.test.ts:generic-api-key:87
+312ad62c31e1882328d101fdabe98bbbf2d7e68b:packages/kit/src/payments/adapter.test.ts:stripe-access-token:77
+312ad62c31e1882328d101fdabe98bbbf2d7e68b:packages/kit/src/payments/adapter.test.ts:stripe-access-token:89
+95eb500a627057ebf3fcdc0e5a9cf86bcbe55fcc:packages/kit/src/auth/totp.test.ts:generic-api-key:6
