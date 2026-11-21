@@ -13,7 +13,7 @@ const list = (what: string, extra: (c: RouteContext) => Record<string, unknown> 
   async handle(c) {
     const cur = decodeCursor<Cur>(c.cursor);
     const rows = await rpc<Array<Record<string, unknown>>>('internal_list', { p_what: what, p_limit: c.limit, p_after_at: cur?.at ?? null, p_after_id: cur?.id ?? null, p: extra(c) });
-    const keyOf = (r: Record<string, unknown>): Cur => ({ at: String(r.opened_at ?? r.raised_at ?? r.at ?? r.created_at ?? r.updated_at ?? r.last_active_at ?? ''), id: String(r.id ?? r.staff_id) });
+    const keyOf = (r: Record<string, unknown>): Cur => ({ at: r.staff_id !== undefined ? '1970-01-01T00:00:00.000Z' : String(r.opened_at ?? r.raised_at ?? r.at ?? r.created_at ?? r.updated_at ?? r.last_active_at ?? ''), id: String(r.id ?? r.staff_id) });
     const p = page(rows, c.limit, keyOf);
     return { data: p.rows, next_cursor: p.next };
   }
