@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "BuyBack Program",
+    "slug": "buyback",
+    "scheme": "buyback",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "../buyback/assets/icon-only.png",
+    "userInterfaceStyle": "automatic",
+    "splash": { "image": "../buyback/assets/splash.png", "resizeMode": "contain", "backgroundColor": "#0F1B2D" },
+    "ios": {
+      "bundleIdentifier": "ca.buybackprogram.app",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "associatedDomains": ["applinks:buybackprogram.ca"],
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "BuyBack uses Face ID to unlock the staff tools on this phone.",
+        "NSCameraUsageDescription": "BuyBack uses the camera only to scan the code on a packing slip, when staff press Scan."
+      }
+    },
+    "android": {
+      "package": "ca.buybackprogram.app",
+      "versionCode": 1,
+      "adaptiveIcon": { "foregroundImage": "../buyback/assets/icon-foreground.png", "backgroundImage": "../buyback/assets/icon-background.png" },
+      "permissions": ["USE_BIOMETRIC", "CAMERA"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
+      "intentFilters": [{ "action": "VIEW", "autoVerify": true, "data": [{ "scheme": "https", "host": "buybackprogram.ca", "pathPrefix": "/test" }], "category": ["BROWSABLE", "DEFAULT"] }]
+    },
+    "plugins": [
+      "expo-secure-store",
+      ["expo-local-authentication", { "faceIDPermission": "BuyBack uses Face ID to unlock the staff tools on this phone." }],
+      ["expo-camera", { "cameraPermission": "BuyBack uses the camera only to scan the code on a packing slip, when staff press Scan.", "recordAudioAndroid": false }]
+    ],
+    "extra": { "apiBase": "https://buybackprogram.ca/api/m/v1", "build": 1 }
+  }
+}
