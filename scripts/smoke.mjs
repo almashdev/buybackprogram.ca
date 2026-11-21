@@ -222,7 +222,8 @@ ok('the tick runs the sale timers, the texts and the email outbox', tick2.ok && 
 const mail2 = await sql`select code, status, last_error from app.notification_outbox where to_address = ${email} order by created_at`;
 ok('every seller email of the sale was sent in order', ['offer_ready', 'bill_of_sale_signed', 'seller_account_created', 'seller_identity_needed', 'seller_identity_approved', 'device_label_ready', 'device_received', 'device_inspected_ok', 'payout_sent'].every((c) => mail2.some((m) => m.code === c && m.status === 'sent')), JSON.stringify(mail2.filter((m) => m.status !== 'sent').map((m) => [m.code, m.status, m.last_error])));
 ok('no email failed to render', (await sql`select count(*)::int n from app.notification_outbox where status = 'failed' and last_error like 'render%'`)[0].n === 0, JSON.stringify(await sql`select code, last_error from app.notification_outbox where status = 'failed' and last_error like 'render%' limit 5`));
-ok('the text left through the gateway signed with a first name and no business name', (await sql`select status, body from app.text_outbox where sale_id = ${sale.id}`).every((t) => t.status === 'sent' && / - Smoke$/.test(t.body) && !/buyback/i.test(t.body)));
+const outTexts = await sql`select status, body, error from app.text_outbox where sale_id = ${sale.id}`;
+ok('the text left through the gateway signed with a first name and no business name', outTexts.every((t) => t.status === 'sent' && / - Smoke$/.test(t.body) && !/buyback/i.test(t.body)), JSON.stringify(outTexts));
 const paid = await (await get(`/sale/${sale.token}`)).text();
 ok('the seller page shows paid, with the reference tail only', paid.includes('was sent on') && !paid.includes('CA' + run.toUpperCase()));
 const ord = await (await signed('/internal/v1/orders?limit=5')).json();
