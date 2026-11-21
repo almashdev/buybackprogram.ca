@@ -1,6 +1,6 @@
 # BuyBack go-live
 
-What it takes to put buybackprogram.ca live on the Almash server, in order. Only the clicks a person must make are listed as owner steps; everything else Claude does by API once the sign-in exists. Checked 2026-11-20 against branch `almash-rebuild` (schema 0055). Nothing has been deployed and no DNS was changed.
+What it takes to put buybackprogram.ca live on the Almash server, in order. Only the clicks a person must make are listed as owner steps; everything else Claude does by API once the sign-in exists. Checked 2026-11-20 against branch `almash-rebuild` (schema 0059). Nothing has been deployed and no DNS was changed.
 
 State today: the build is complete for releases 1 to 5 (part 1); the full check passes locally (types, lint, unit, DB suite, build, smoke, contract, SEO audit, npm audit). No account is open yet: Cloudflare, AWS, Google and Meta were signed out on 2026-11-15 (`account-setup` notes), so no key exists and the server env file has not been written.
 
@@ -16,9 +16,9 @@ State today: the build is complete for releases 1 to 5 (part 1); the full check 
 | 6 | Meta keys | Sign in to Meta Business when Claude asks so it can make the app and connect the BuyBack Facebook page, Instagram account and WhatsApp number | Yes | Messenger, Instagram, WhatsApp chats, social posts |
 | 7 | After the first deploy | In Admin > Settings: approve the privacy policy, terms, bill of sale and bulk agreement once the lawyer has read them; type the drop-off address; confirm payout methods and payout time; paste the two WhatsApp group invite links (`whatsapp_team_group_url`, `whatsapp_sales_group_url`). In Staff > Price table press **These prices are current** for each device type | No (any browser) | Honest copy, drop-offs, onboarding |
 | 8 | Optional keys | Gemini (photo touch-ups and reading), the video service, Drive, ad accounts, HubSpot, an IMEI check provider, the Anthropic key for the assistant: each feature waits quietly on its fake until its key is in the env file (`OWNER_STEPS.md` steps 27, 28, 34) | Some | Those features only |
-| 9 | Apps (separate track) | D-U-N-S, Apple Developer and Google Play for the non-CarmaCars developer account, Firebase project BuyBack Program (`docs/apps/publish.md`) | Yes | Store apps, phone alerts |
+| 9 | Apps (separate track) | One developer account for every Almash business: Almash Corp's D-U-N-S number (free, about 2 weeks), Apple Developer ($99 USD a year) and Google Play ($25 once); a free Expo account for the native app builds; Firebase project BuyBack Program for phone alerts (`docs/apps/publish.md`). Exact clicks in OWNER_STEPS 14 and 21 | Yes | Store apps, phone alerts |
 
-Then Claude: writes `/opt/almash/env/buyback.env` from the list below, runs `almash db create buyback` and the migrations, registers `buyback` on the hub (role map, service keys, shared line), runs the CI `deploy` job from `main`, checks `/api/health` (schema 0055), points DNS at the server, submits the sitemap and posts the update.
+Then Claude: writes `/opt/almash/env/buyback.env` from the list below, runs `almash db create buyback` and the migrations, registers `buyback` on the hub (role map, service keys, shared line), runs the CI `deploy` job from `main`, checks `/api/health` (schema 0059), points DNS at the server, submits the sitemap and posts the update.
 
 ## Environment variables of the production build
 
@@ -68,6 +68,18 @@ Server env file `/opt/almash/env/buyback.env` (names in `.env.example`). Status:
 ### GitHub (repo `almashdev/buybackprogram.ca`, environment `production`)
 
 Variables `DEPLOY_HOST`, `PUBLIC_HOST`, `TURNSTILE_SITE_KEY` (public, for nothing at build time: the form reads it at run time), `APP_APPLE_TEAM_ID`; secret `DEPLOY_SSH_KEY`. The app secrets (`ANDROID_*`, `ASC_*`, `FIREBASE_*`, `PLAY_SERVICE_ACCOUNT_JSON`) only for the apps workflow.
+
+## The books (ledger package) and schema 0059
+
+Migration `0059_ledger_package.sql` puts the shared `@almash/ledger` package (`packages/ledger`, copied unchanged from the Ajar build) under the books. A hybrid port, because BuyBack already had the tables, the sweep and the payables for sellers, partners and tax, which the package's single payable code and kit-payments sweep do not fit. Only the package core functions are installed (`ledger_post`, `ledger_alloc`, `ledger_currency`, `ledger_base`, `ledger_report` and the three `d_*` doors), with the host shims `app.me()` and `app.need_role()` and the view `app.ledger_parties` (sellers, staff, partners). Trial balance, profit and loss, balance sheet, ledger and tax come from the package; the payouts and journal views stay BuyBack's own. Every date in the books is Toronto's (`scripts/ledger-params.mjs`, `TZ = America/Toronto`), and the DB tests use `app.today_toronto()`, with a test that a payout sent at 23:30 Toronto books on its Toronto day. `scripts/ledger-pkg.test.mjs` keeps the migration equal to the package render and is part of `npm test`. The package suite runs with `bash packages/ledger/bin/test-db.sh` (`scripts/check-all.sh`).
+
+## The phone app (`apps/buyback-native`)
+
+Expo SDK 54, built with EAS from this repo; bundle id `ca.buybackprogram.app` (the same id as the older Capacitor shell in `apps/buyback`: submit only one of them to each store; the Expo app is the one to submit, the shell stays as a fallback). It talks to `/api/m/v1` on buybackprogram.ca (`src/features/mobile`, contract test in `npm test`). Sellers, with no account: get a price from the price table, open the phone self-test from the link on their sale page (the link is the only key). Intake staff: connect the phone once with a phone key (Admin > Access makes it; it acts as that staff member, inside their role, and only a write key may receive a device or save a check), see the Intake board, receive a device by scanning or typing its sale code, and answer the intake checklist. The seller's name, contact and payout details and all prices stay off the app. No cookie is used; the key lives in the Keychain or Keystore (optional Face ID). The CI check job type-checks the app and runs its client tests. Not in version 1: phone alerts (Firebase), photo and ID capture (they stay on the staff site), sensor tests (the checks that need a phone sensor are answered by hand and sent marked as typed in), signing up (a seller's account is made on the site).
+
+## Public values at run time
+
+The bot-check site key is read from the page (`<meta name="bb-turnstile">`) and every other public value from the server environment when the container starts. The last build-time read (the site address in `src/lib/site-seo.ts`) now reads its name at run time. `src/lib/public-values.test.ts` fails the build if code reads a `NEXT_PUBLIC_` value or a build-constant key again.
 
 ## Production build and smoke test on a fresh database
 

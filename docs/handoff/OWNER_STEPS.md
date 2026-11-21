@@ -17,7 +17,7 @@ Nothing here has been done for you yet: no account was opened, no DNS was touche
 | 11 | Search Console | After go-live: Admin > Search, connect Google Search Console with the Google account that owns the property | Search data |
 | 12 | Legal | Admin > Settings > Legal texts: click Approve on the privacy policy and the terms once the lawyer has reviewed them (shown as version 1 drafts until then) | Legal sign-off |
 | 13 | Bank | In the business bank account, set the e-Transfer sending limit for a day of payouts and add Finance staff as users | Release 2 payouts |
-| 14 | App stores | D-U-N-S, Apple Developer Program and Google Play Console for Almash Corp (skip any already done) | Release 2A apps |
+| 14 | App stores | Get Almash Corp's D-U-N-S number at dnb.com (free, about 2 weeks), then enrol in the Apple Developer Program ($99 USD a year) and Google Play Console ($25 once) as an organisation (skip any already done for another Almash brand). Make a free Expo account and sign in when Claude asks, so EAS can build `apps/buyback-native` | Release 2A apps |
 | 15 | Drop-off address | Admin > Settings > Offers, routes and returns: type the drop-off address (empty today, so a drop-off cannot be booked until it is set) | Release 2 drop-off |
 | 16 | Payout methods | Admin > Settings > Payout methods and limits: Interac e-Transfer is on. Cash at drop-off, crypto and cheque (the old site's other methods) are there and switched off. Switch one on only if you will really pay that way; the site copy follows the switches by itself | Release 2 payouts |
 | 17 | Finance limit | Same screen: the largest payout Finance may send without an Admin approval is $1,000. Change it if you want | Release 2 payouts |
@@ -37,8 +37,12 @@ Nothing here has been done for you yet: no account was opened, no DNS was touche
 | 32 | Messenger, Instagram and WhatsApp | Sign in to Meta Business when Claude asks, so it can create the app, connect the BuyBack page, Instagram account and WhatsApp number, and put the keys in the server env file (browser) | Release 3 part 5 |
 | 33 | Street address suggestions | Nothing to click if the Maps key exists (step 5): Claude restricts it to the Places API and puts `GOOGLE_MAPS_KEY` in the server env file. The daily cap is on Admin > Usage | Release 3 part 5 |
 | 34 | Media, ads and CRM keys | Nothing works differently until these are set; each is optional. Claude puts them in the server env file when you give access: `GEMINI_API_KEY` (touch-ups, scene photos, photo reading), `VIDEO_RENDER_URL` and `VIDEO_RENDER_KEY` (short videos), `GOOGLE_DRIVE_KEY` (Drive import, restricted to the Drive API), the ad account tokens and bridges (`GOOGLE_ADS_*`, `META_ADS_*`), `CRM_API_KEY` (HubSpot private app). Sign in to each service when Claude asks (browser) | Release 4 parts 4 and 5 |
+| 35 | Phone keys for Intake | After go-live, Admin > Access: make a phone key for each Intake person (one per person, write scope) and hand it to them once; they paste it in the app under Settings, Staff sign-in. Revoke it there when someone leaves | Intake in the app |
+| 36 | Store submission | Review the store text and privacy answers Claude drafts for the Expo app, then press Submit for review in App Store Connect and Play Console. Nothing is submitted without that press | App in the stores |
 | 29 | Release 3 and 4 defaults | Read "Defaults to confirm" in `docs/releases/r3.md` and `r4.md`; each is a setting | Honest copy |
 
 The go-live order, every env var and what is still missing: `docs/handoff/GO_LIVE.md`.
 
-Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19, 21, 22, 27, 31, 32, 34.
+Needs your laptop or browser on: steps 2, 3, 5, 11, 13, 14, 19, 21, 22, 27, 31, 32, 34, 36.
+
+The books need no click: the ledger package runs on migration 0059 and uses Toronto time.

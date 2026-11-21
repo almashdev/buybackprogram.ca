@@ -1,0 +1,39 @@
+import * as SecureStore from 'expo-secure-store';
+import * as LocalAuthentication from 'expo-local-authentication';
+import Constants from 'expo-constants';
+import { createApi, type KeyStore } from './api';
+
+// A seller keeps nothing on the phone. Staff keep one phone key, in the Keychain or Keystore only (never AsyncStorage),
+// readable only while the phone is unlocked, on this phone only.
+const K = { key: 'buyback.key', lock: 'buyback.biometric' };
+const opts: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+const get = (k: string) => SecureStore.getItemAsync(k, opts);
+const put = (k: string, v: string | null) => (v ? SecureStore.setItemAsync(k, v, opts) : SecureStore.deleteItemAsync(k, opts));
+
+export const hasKey = async () => (await get(K.key)) !== null;
+export const saveKey = (key: string) => put(K.key, key.trim());
+export async function clearAll(): Promise<void> { await put(K.key, null); }
+
+const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
+const base = extra.apiBase ?? 'https://buybackprogram.ca/api/m/v1';
+const build = extra.build ?? 1;
+const store: KeyStore = { get: () => get(K.key) };
+export const api = createApi(base, build, store);
+
+/** Face ID or fingerprint unlock for the staff tools, when the person turned it on in Settings. */
+export const biometricOn = async () => (await get(K.lock)) === '1';
+export async function setBiometric(on: boolean): Promise<boolean> {
+  if (on) {
+    const ok = (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
+    if (!ok) return false;
+    const r = await LocalAuthentication.authenticateAsync({ promptMessage: 'Turn on unlock for BuyBack' });
+    if (!r.success) return false;
+  }
+  await put(K.lock, on ? '1' : '0');
+  return true;
+}
+export async function unlock(): Promise<boolean> {
+  if (!(await biometricOn())) return true;
+  const r = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock BuyBack', fallbackLabel: 'Use passcode' });
+  return r.success;
+}
