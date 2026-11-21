@@ -25,7 +25,7 @@ language sql stable security definer set search_path = app as $$
         'assignee_staff_id', l.owner_id, 'last_contact_at', l.last_contact_at, 'next_step', l.next_step, 'value_cents', l.value_cents, 'currency', 'CAD', 'customer_id', null, 'url', '/staff/leads/' || l.id)
       from app.lead l where p_what = 'leads' and l.status <> 'spam'
       union all
-      select coalesce(s.last_sign_in_at, s.created_at), s.id::text, jsonb_build_object('staff_id', s.id, 'role', s.role, 'functions', jsonb_build_array(s.role), 'last_active_at', s.last_sign_in_at,
+      select 'epoch'::timestamptz, s.id::text, jsonb_build_object('staff_id', s.id, 'role', s.role, 'functions', jsonb_build_array(s.role), 'last_active_at', s.last_sign_in_at,
         'open_todos', (select count(*) from app.todo t where t.assignee = s.id and t.done_at is null), 'on_shift', coalesce(s.last_sign_in_at > now() - interval '12 hours', false))
       from app.staff s where p_what = 'staff' and s.active
       union all
