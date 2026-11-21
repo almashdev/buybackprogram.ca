@@ -8,7 +8,7 @@ create temp table l37_base as select account_code, sum(debit_cents - credit_cent
 create function pg_temp.bal(p_code text) returns bigint language sql as $$
   select (coalesce((select sum(debit_cents - credit_cents) from app.journal_line where account_code = p_code), 0) - coalesce((select b from l37_base where account_code = p_code), 0))::bigint $$;
 
-select test.throws('an entry that does not balance is refused', $$select app.ledger_post('test:bad', 'manual', current_date, null, 'Bad entry', '[{"a":"1010","cents":100},{"a":"6900","cents":-90}]')$$, 'does not balance');
+select test.throws('an entry that does not balance is refused', $$select app.ledger_post('test:bad', 'manual', app.today_toronto(), null, 'Bad entry', '[{"a":"1010","cents":100},{"a":"6900","cents":-90}]')$$, 'does not balance');
 
 -- a seller payout: due, sent with its fee
 insert into app.seller (id, email, name) values (test.id('l37-seller'), 'books@example.test', 'Robin Example');
@@ -35,9 +35,9 @@ select app.ledger_sweep('{"no_statement": true}');
 select test.ok('money back after payout is an inventory adjustment', pg_temp.bal('5900') = -5000);
 
 -- expenses with GST/HST, removed with a reversal
-select pg_temp.d('lg_fin', 'staff_do', 'expense_add', jsonb_build_object('spent_on', current_date, 'category', 'software', 'amount_cents', '11300', 'tax_cents', '1300', 'vendor', 'Example Software'));
+select pg_temp.d('lg_fin', 'staff_do', 'expense_add', jsonb_build_object('spent_on', app.today_toronto(), 'category', 'software', 'amount_cents', '11300', 'tax_cents', '1300', 'vendor', 'Example Software'));
 select test.ok('an expense posts at once with its input tax credit', pg_temp.bal('6200') = 10000 and pg_temp.bal('1300') = 1300);
-select test.throws('the tax must be less than the total', $$select pg_temp.d('lg_fin', 'staff_do', 'expense_add', jsonb_build_object('spent_on', current_date, 'category', 'software', 'amount_cents', '100', 'tax_cents', '100', 'vendor', 'Example'))$$, 'less than');
+select test.throws('the tax must be less than the total', $$select pg_temp.d('lg_fin', 'staff_do', 'expense_add', jsonb_build_object('spent_on', app.today_toronto(), 'category', 'software', 'amount_cents', '100', 'tax_cents', '100', 'vendor', 'Example'))$$, 'less than');
 select pg_temp.d('lg_fin', 'staff_do', 'expense_remove', jsonb_build_object('id', (select id from app.expense where vendor = 'Example Software')));
 select test.ok('a removed expense is reversed in the books', pg_temp.bal('6200') = 0 and pg_temp.bal('1300') = 0);
 
@@ -75,7 +75,22 @@ select test.throws('a closed month takes no manual entry', format($$select pg_te
 select test.throws('only an Admin reopens a month', format($$select pg_temp.d('lg_fin', 'staff_do', 'ledger_period', '{"action":"reopen","month":"%s"}')$$, (date_trunc('month', now()) - interval '2 months')::date), 'Admin');
 select pg_temp.d('lg_admin', 'staff_do', 'ledger_period', jsonb_build_object('action', 'reopen', 'month', (date_trunc('month', now()) - interval '2 months')::date));
 select test.ok('Admin reopens it', not exists (select 1 from app.ledger_period where month = (date_trunc('month', now()) - interval '2 months')::date and closed_at is not null));
-select test.throws('the month in progress cannot be closed', format($$select pg_temp.d('lg_fin', 'staff_do', 'ledger_period', '{"month":"%s"}')$$, current_date), 'has ended');
+select test.throws('the month in progress cannot be closed', format($$select pg_temp.d('lg_fin', 'staff_do', 'ledger_period', '{"month":"%s"}')$$, app.today_toronto()), 'has ended');
+
+-- 0059: the books run the @almash/ledger package, and every date is the business's own (Toronto), never the server's UTC
+select test.eq('the package: the books are kept in CAD', app.ledger_currency(), 'CAD');
+select test.eq('the package: base amounts stay as they are', app.ledger_base(1234, 'cad', app.today_toronto()), 1234::bigint);
+select test.eq('a report without dates ends on the business day, not the UTC day', (app.ledger_report('{"view":"tb"}') ->> 'to')::date, app.today_toronto());
+select test.eq('the package split keeps every cent', (select sum((e ->> 'cents')::bigint) from jsonb_array_elements(app.ledger_alloc(1001, '[{"a":"4000","cents":1},{"a":"2100","cents":1},{"a":"2000","cents":1}]'::jsonb, -1)) e), -1001::bigint);
+select test.ok('the general ledger can name a seller a line is owed to', exists (select 1 from app.ledger_parties where id = test.id('l37-seller')));
+create temp table l37_tz as select ((date_trunc('month', now() at time zone 'America/Toronto') - interval '3 months')::date + 8) as d;
+insert into app.sale (id, code, title, offer_cents, status, seller_id) values (test.id('l37-tzsale'), 'BB-L37TZ1', 'Evening phone', 10000, 'final_offer_accepted', test.id('l37-seller'));
+insert into app.payout (id, sale_id, seller_id, kind, amount_cents, method, status, sent_at) values (test.id('l37-tzpay'), test.id('l37-tzsale'), test.id('l37-seller'), 'payout', 10000, 'etransfer', 'sent',
+  ((select d from l37_tz) + time '23:30') at time zone 'America/Toronto');
+select test.eq('the test payout went out on the next day in UTC', (select (sent_at at time zone 'UTC')::date from app.payout where id = test.id('l37-tzpay')), (select d + 1 from l37_tz));
+select app.ledger_sweep('{"no_statement": true}');
+select test.eq('an evening payout is booked on its Toronto day', (select posted_on from app.journal where source_key = 'payout_sent:' || test.id('l37-tzpay')), (select d from l37_tz));
+select test.eq('its event day is the Toronto day too', (select event_on from app.journal where source_key = 'payout_sent:' || test.id('l37-tzpay')), (select d from l37_tz));
 
 -- the month's books by email, once
 delete from app.ledger_period where month = (date_trunc('month', now() at time zone 'America/Toronto') - interval '1 month')::date;
