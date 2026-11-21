@@ -21,7 +21,7 @@ begin
 end $$;
 
 -- who a journal line can be owed to or by: a seller, a staff member or a referral partner (the general ledger names them)
-create view app.ledger_parties as
+create view app.ledger_parties with (security_invoker = true) as
   select id, coalesce(name, email) as name, email from app.seller
   union all select id, name, email from app.staff
   union all select id, name, contact_email as email from app.partner;
@@ -219,7 +219,7 @@ do $$
 declare f text;
 begin
   for f in select p.oid::regprocedure::text from pg_proc p where p.pronamespace = 'app'::regnamespace and p.prokind = 'f'
-             and p.proname in ('me', 'need_role', 'ledger_currency', 'ledger_base', 'd_accounting', 'd_ledger_entry', 'd_ledger_period') loop
+             and p.proname in ('me', 'need_role', 'ledger_currency', 'ledger_base', 'ledger_alloc', 'd_accounting', 'd_ledger_entry', 'd_ledger_period') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
   end loop;
 end $$;
