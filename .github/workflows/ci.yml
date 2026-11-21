@@ -51,6 +51,13 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # the phone app is checked on its own: its types, then its API client tests
+      - name: Native app types and tests
+        working-directory: apps/buyback-native
+        run: |
+          npm ci --ignore-scripts
+          npx tsc --noEmit
+          npm test
       # 3. migrations are history; the schema marker matches the newest one
       - name: Migration guard
         run: node packages/kit/bin/check-migrations.mjs
