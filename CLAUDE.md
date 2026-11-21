@@ -199,7 +199,7 @@ Import by module path (`@almash/kit/sso`). Read the module's README before wirin
 - [ ] `robots.txt` closes sign-in, portals, `/api`, `/internal`, and lists the sitemap. Staging is `closed`.
 - [ ] Sitemap lists only indexable, canonical, 200 pages, no private paths, no other origins, under 50,000 URLs per file.
 - [ ] Private pages carry `noindex` (meta or `X-Robots-Tag`) and no canonical. No indexable page carries noindex (leak).
-- [ ] A missing URL answers 404, not 200 (soft 404). Redirected URLs are not in the sitemap.
+- [ ] A missing URL answers 404, not 200 (soft 404), and a redirect a real 307/308: no segment `loading.tsx` above a page that can 404 or redirect (docs/almash-port/design-rules-reels.md, HTTP status). Redirected URLs are not in the sitemap.
 - [ ] Every page is linked from at least one other page and is within three clicks of home. Hubs link to their pages and back.
 - [ ] No two pages share a title or description. Link text says where the link goes ("Sell my iPhone 14", not "click here").
 - [ ] Page copy passes `copy-lint` (no filler, no long dashes).
