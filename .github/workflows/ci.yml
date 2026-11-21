@@ -38,6 +38,7 @@ jobs:
       INTERNAL_KEY_SECRET: ci-secret-ci-secret-ci-secret
       TICK_SECRET: ci-tick-secret
       EMAIL_PROVIDER: fake
+      TEXT_PROVIDER: fake
       APP_ENV: ci
       NEXT_PUBLIC_APP_URL: http://localhost:3000
     steps:
