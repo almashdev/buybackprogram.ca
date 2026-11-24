@@ -63,3 +63,6 @@ html, body { overflow-x: clip; }
 .pnav__pause { background: none; border: 0; padding: 0; margin-top: .5rem; color: rgba(255,255,255,.7); font-size: .8rem; text-decoration: underline; cursor: pointer; text-align: left; }
 /* printing a page (the dispute pack): the page alone, no menu, no forms */
 @media print { .pnav, .ph__acts, .pmain form, .pnav__pause { display: none !important; } .portal { display: block; } .pc { break-inside: avoid; border-color: #9CA3AF; } }
+
+/* reference-platform hotfix 3420: a short action button such as "Check now" never wraps to two lines on a phone; the time beside it wraps */
+.pf__nowrap .pb { white-space: nowrap; flex: none; }
