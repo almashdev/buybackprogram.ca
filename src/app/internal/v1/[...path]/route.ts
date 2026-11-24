@@ -1,4 +1,4 @@
-import { ApiFailure, createInternalHandler, decodeCursor, healthPayload, LEAD_STATUSES_V1, once, page, REQUIRED_ACTIONS, type Route, type RouteContext } from '@/server/internal-kit';
+import { ApiFailure, APPROVAL_ACTIONS, bridgeFailure, createInternalHandler, parseApprovalAction, parseDoorCall, decodeCursor, healthPayload, LEAD_STATUSES_V1, once, page, REQUIRED_ACTIONS, type Route, type RouteContext } from '@/server/internal-kit';
 import { SLUG, env } from '@/lib/env';
 import { SCHEMA_MARKER } from '@/lib/schema-marker';
 import { rpc } from '@/server/db';
@@ -25,12 +25,20 @@ const idem = { get: async (k: string) => (await rpc<unknown>('idem_get', { p_key
 
 const routes: Record<string, Route> = {
   'GET /health': { async handle() { const db = await rpc<{ db_schema: number }>('health_public'); return { data: healthPayload({ slug: SLUG, version: process.env.APP_VERSION ?? 'dev', schema: SCHEMA_MARKER, dbSchema: String(db.db_schema).padStart(4, '0') }) }; } },
-  'GET /meta': { async handle() { return { data: { biz: SLUG, name: 'BuyBack Program', roles: ['admin', 'sales', 'intake', 'finance'], order_kinds: ['sale'], lead_statuses: LEAD_STATUSES_V1, order_statuses: ORDER_STATUSES, actions: REQUIRED_ACTIONS, metrics: ['leads_open', 'leads_unassigned', 'todos_open', 'alerts_open', 'orders_open', 'payouts_due', 'devices_to_inspect', 'quotes_today'] } }; } },
+  'GET /meta': { async handle() { return { data: { biz: SLUG, name: 'BuyBack Program', roles: ['admin', 'sales', 'intake', 'finance'], order_kinds: ['sale'], lead_statuses: LEAD_STATUSES_V1, order_statuses: ORDER_STATUSES, actions: [...REQUIRED_ACTIONS, ...APPROVAL_ACTIONS], metrics: ['leads_open', 'leads_unassigned', 'todos_open', 'alerts_open', 'orders_open', 'payouts_due', 'devices_to_inspect', 'quotes_today'] } }; } },
   'GET /changes': { async handle() {
     const [todos, alerts, activity, counts] = await Promise.all([
       rpc('internal_list', { p_what: 'todos', p_limit: 50, p_after_at: null, p_after_id: null, p: { status: 'open' } }), rpc('internal_list', { p_what: 'alerts', p_limit: 50, p_after_at: null, p_after_id: null, p: { open: '1' } }),
       rpc('internal_list', { p_what: 'activity', p_limit: 50, p_after_at: null, p_after_id: null, p: {} }), rpc('internal_counts')]);
-    return { data: { todos, alerts, activity, counts } };
+    return { data: { todos, alerts, activity, counts, approvals: await rpc('internal_approvals') } };
+  } },
+  // the hub's admin bridge (kit internal/bridge.ts): approvals, and this business's own door for the names it lists
+  'GET /approvals': { actor: true, async handle() { return { data: await rpc('internal_approvals') }; } },
+  'GET /door/catalog': { actor: true, async handle() { return { data: await rpc('hub_catalog') }; } },
+  'POST /door': { actor: true, async handle(c) {
+    const d = parseDoorCall(c.body);
+    const run = async () => { try { return await rpc('hub_door', { p_staff: c.actor!.staff_id, p_call: d.call, p_name: d.name, p: d.params, p_request: c.requestId }); } catch (e) { throw bridgeFailure((e as { code?: string }).code, e instanceof Error ? e.message : 'Refused.'); } };
+    return { data: d.call.endsWith('_do') ? await once(idem, c.idempotencyKey, run) : await run() };
   } },
   'GET /todos': list('todos', (c) => ({ status: c.url.searchParams.get('status') })),
   'GET /alerts': list('alerts', (c) => ({ open: c.url.searchParams.get('open') })),
@@ -71,7 +79,12 @@ const routes: Record<string, Route> = {
     const b = (c.body ?? {}) as { action?: unknown; target?: unknown; params?: unknown };
     if (!c.actor) throw new ApiFailure(401, 'actor_required', 'This call needs an actor.');
     if (!c.idempotencyKey) throw new ApiFailure(400, 'idempotency_key_required', 'Idempotency-Key header is required.');
+    const ap = parseApprovalAction(b);
     const answer = await once(idem, c.idempotencyKey, async () => {
+      if (ap) {
+        try { return await rpc('internal_approval_decide', { p_staff: c.actor!.staff_id, p_id: ap.id, p_approve: ap.approve, p_reason: ap.reason, p_request: c.requestId }); }
+        catch (e) { throw bridgeFailure((e as { code?: string }).code, e instanceof Error ? e.message : 'Refused.'); }
+      }
       if (typeof b.action !== 'string' || !(REQUIRED_ACTIONS as readonly string[]).includes(b.action)) throw new ApiFailure(400, 'unknown_action', 'That action is not available.');
       try { return await rpc('internal_action', { p_staff: c.actor!.staff_id, p_action: b.action, p_target: (b.target ?? {}) as Record<string, unknown>, p_params: (b.params ?? {}) as Record<string, unknown> }); }
       catch (e) { throw new ApiFailure(422, 'refused', e instanceof Error ? e.message : 'Refused.'); }
