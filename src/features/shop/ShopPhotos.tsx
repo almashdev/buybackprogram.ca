@@ -29,7 +29,7 @@ export function ShopPhotos({ itemId, photos, max }: { itemId: string; photos: st
       {photos.length ? <ul className="flex flex-wrap gap-2 mb-2">{photos.map((p, n) => <li key={p} className="text-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- staff view of our own file */}
         <img src={`/shop-photo/${p}`} alt={`Photo ${n + 1}`} width={72} height={72} style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 6 }} />
-        <button type="button" className="pb pb--ghost" style={{ marginTop: 4 }} disabled={state.busy} onClick={() => { const b = new FormData(); b.set('remove', p); void post(b, 'Photo removed.'); }}>Remove</button></li>)}</ul> : <p className="pm">No photos yet. A device needs one before it is listed.</p>}
+        <button type="button" className="pb pb--ghost" style={{ marginTop: 4 }} disabled={state.busy} title={state.busy ? 'One moment: this is still working.' : undefined} onClick={() => { const b = new FormData(); b.set('remove', p); void post(b, 'Photo removed.'); }}>Remove</button></li>)}</ul> : <p className="pm">No photos yet. A device needs one before it is listed.</p>}
       {photos.length < max ? <><label className="pl" htmlFor={`ph-${itemId}`}>Add a photo (JPEG or PNG, up to 12 MB)</label>
         <input ref={input} id={`ph-${itemId}`} type="file" accept="image/jpeg,image/png" disabled={state.busy} onChange={(e) => add(e.target.files?.[0])} className="pi" /></> : null}
       {state.busy ? <p role="status" className="pm">Saving</p> : null}

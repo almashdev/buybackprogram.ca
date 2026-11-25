@@ -64,7 +64,7 @@ export function SelfTest({ token, modelName, items, initial, finished }: { token
     <section className="rounded-xl border border-border bg-card p-6 space-y-4" data-testid="summary">
       <h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold">Check your answers</h2>
       <ul className="divide-y divide-border">{items.map((i, k) => { const r = results[i.key]; const [word, tone] = TONE[r?.outcome ?? ''] ?? ['Not done', 'text-grey-text']; return <li key={i.key} className="py-2 flex items-center justify-between gap-3 text-sm"><span className="text-navy">{i.label}</span><span className="flex items-center gap-3 shrink-0"><span className={`font-semibold ${tone}`}>{word}</span><button type="button" className="underline text-navy" onClick={() => setAt(k)}>Again</button></span></li>; })}</ul>
-      <div className="flex flex-wrap items-center gap-3"><button type="button" className={btn} data-testid="finish" disabled={busy} onClick={finish}>{busy ? 'Sending' : 'Send my results'}</button>{err ? <p role="alert" className="text-sm text-destructive">{err}</p> : null}</div>
+      <div className="flex flex-wrap items-center gap-3"><button type="button" className={btn} data-testid="finish" disabled={busy} title={busy ? 'One moment: this is still working.' : undefined} onClick={finish}>{busy ? 'Sending' : 'Send my results'}</button>{err ? <p role="alert" className="text-sm text-destructive">{err}</p> : null}</div>
     </section>
   );
   return (
@@ -78,7 +78,7 @@ export function SelfTest({ token, modelName, items, initial, finished }: { token
       <details className="text-sm"><summary className="cursor-pointer underline text-grey-text" data-testid="skip-open">Skip this test</summary>
         <div className="mt-3 space-y-2"><label className="block text-sm font-medium text-navy" htmlFor="skip-reason">Why are you skipping it?</label>
           <input id="skip-reason" className="w-full px-4 py-3 rounded-lg border border-border bg-card text-navy" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="skip-reason" />
-          <button type="button" className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg disabled:opacity-60" data-testid="skip" disabled={busy || reason.trim().length < 5} onClick={() => void done({ outcome: 'skipped', skip_reason: reason.trim() })}>Skip with this reason</button></div></details>
+          <button type="button" className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg disabled:opacity-60" data-testid="skip" disabled={busy || reason.trim().length < 5} title={busy ? 'One moment: this is still working.' : reason.trim().length < 5 ? 'Write the reason first (5 characters or more).' : undefined} onClick={() => void done({ outcome: 'skipped', skip_reason: reason.trim() })}>Skip with this reason</button></div></details>
       <p className="text-sm"><button type="button" className="underline text-grey-text" onClick={() => setAt(items.length)}>See all tests</button></p>
     </section>
   );
