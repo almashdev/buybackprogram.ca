@@ -10,7 +10,7 @@ export function ShopCard({ item }: { item: ShopItem }) {
       <div className="aspect-square bg-secondary relative overflow-hidden">
         {item.photos[0]
           // eslint-disable-next-line @next/next/no-img-element -- served by our own route, sized by the box
-          ? <img src={`/shop-photo/${item.photos[0]}`} alt={`${item.title}${spec ? `, ${spec}` : ''}`} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          ? <img src={`/shop-photo/${item.photos[0]}`} alt={`${item.title}${spec ? `, ${spec}` : ''}`} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
           : null}
         <span className="absolute top-2 left-2 bg-card text-navy text-xs font-medium px-2 py-0.5 rounded-full border border-border">{item.condition_label}</span>
         {item.status === 'reserved' ? <span className="absolute top-2 right-2 bg-navy text-white text-xs font-medium px-2 py-0.5 rounded-full">Reserved</span> : null}
