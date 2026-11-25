@@ -25,7 +25,7 @@ export function SellerForm({ use, action, target, hidden = {}, button, children,
     <form ref={ref} action={run} className="space-y-4" translate={money ? 'no' : undefined} onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
       <Hidden t={target} action={action} />{Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
-      <div className="flex flex-wrap items-center gap-3"><button className={quiet ? ghost : primary} disabled={pending}>{pending ? 'Working' : button}</button><Msg s={state} /></div>
+      <div className="flex flex-wrap items-center gap-3"><button className={quiet ? ghost : primary} disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Working' : button}</button><Msg s={state} /></div>
     </form>
   );
 }
@@ -79,7 +79,7 @@ export function AcceptForm({ target, bulk, company, price, methods, route, dropo
         <label className="flex gap-2"><input type="checkbox" name="d_signed_out" className="mt-1" /> {bulk ? 'Each device will be removed from every account and from company device management, with activation lock off and erased, before it is collected.' : 'I have signed out of my accounts, switched off any activation lock and erased it, or I will before I send it.'}</label>
         <label className="flex gap-2"><input type="checkbox" name="d_truthful" className="mt-1" /> {bulk ? 'The device list is true, and I accept the bulk sale agreement above for the company.' : 'What I told you about the device is true, and I accept the bill of sale above.'}</label>
       </fieldset>
-      <div className="flex flex-wrap items-center gap-4"><button className={primary} disabled={pending}>{pending ? 'Signing' : `Accept ${price} and sign`}</button>
+      <div className="flex flex-wrap items-center gap-4"><button className={primary} disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Signing' : `Accept ${price} and sign`}</button>
         <div>{missing.length ? <ul role="alert" className="text-sm text-destructive">{missing.map((x) => <li key={x}>{x} is missing.</li>)}</ul> : <Msg s={state} />}</div></div>
     </form>
   );

@@ -84,7 +84,7 @@ export function LeadForm({ kind, quote, modelName, item, dropoff = true, siteKey
       <label className="sm:col-span-2 flex items-start gap-3 text-sm text-grey-text"><input type="checkbox" name="consent_marketing" className="mt-1" /><span>Send me BuyBack Program offers and price updates by email. You can unsubscribe in one click at any time.</span></label>
       {siteKey ? <div className="sm:col-span-2"><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="lazyOnload" /><div className="cf-turnstile" data-sitekey={siteKey} /></div> : null}
       <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4">
-        <button type="submit" disabled={busy} className="bg-amber text-navy font-semibold px-8 py-4 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60">{busy ? 'Sending' : kind === 'sell' ? 'Send my sell request' : kind === 'bulk' ? 'Request a bulk quote' : kind === 'buy' ? 'Ask to buy this device' : 'Send'}</button>
+        <button type="submit" disabled={busy} title={busy ? 'One moment: this is still working.' : undefined} className="bg-amber text-navy font-semibold px-8 py-4 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60">{busy ? 'Sending' : kind === 'sell' ? 'Send my sell request' : kind === 'bulk' ? 'Request a bulk quote' : kind === 'buy' ? 'Ask to buy this device' : 'Send'}</button>
         {problems.length ? <ul role="alert" className="text-sm text-destructive list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul> : <p className="text-xs text-grey-text">We reply by email or phone. See our <Link className="underline" href="/privacy">privacy policy</Link>.</p>}
       </div>
     </form>

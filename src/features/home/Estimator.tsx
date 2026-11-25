@@ -68,7 +68,7 @@ export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Cat
         </fieldset>
       </div>
       {bulk ? <a href="#business-sales" onClick={() => track('cta_click', { via: 'estimator_bulk' })} className="block text-center w-full mt-8 bg-amber text-navy font-semibold py-4 rounded-lg hover:bg-amber-light transition-colors">Request a bulk quote</a>
-        : <button type="button" onClick={calculate} disabled={!ready || busy} className="w-full mt-8 bg-amber text-navy font-semibold py-4 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-50 disabled:cursor-not-allowed">{busy ? 'Working it out' : 'Get my quote'}</button>}
+        : <button type="button" onClick={calculate} disabled={!ready || busy} title={!ready ? 'Answer the questions above first.' : busy ? 'One moment: this is still working.' : undefined} className="w-full mt-8 bg-amber text-navy font-semibold py-4 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-50 disabled:cursor-not-allowed">{busy ? 'Working it out' : 'Get my quote'}</button>}
       {!ready && !bulk ? <p className="text-xs text-grey-text mt-2">Choose the device type, model, storage, carrier lock and condition to see your quote.</p> : null}
       {error ? <p role="alert" className="text-sm text-destructive mt-3">{error}</p> : null}
       {quote && !quote.ask_us ? (
