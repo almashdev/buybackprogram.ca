@@ -24,6 +24,77 @@
           ]
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "After you fix a red check.",
+          "visual": {
+            "kind": "flow",
+            "heading": "Site health",
+            "alt": "Three steps: a check turns red, you fix it, press Check now to confirm",
+            "steps": [
+              {
+                "icon": "alert",
+                "label": "A check turns red"
+              },
+              {
+                "icon": "cog",
+                "label": "Fix it"
+              },
+              {
+                "icon": "check",
+                "label": "Press Check now"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Search and redirects.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Search",
+            "alt": "Do add a redirect when a page moves; do not leave an old address broken",
+            "pairs": [
+              {
+                "do": "Add a redirect on Search",
+                "dont": "Let the old address show an error"
+              },
+              {
+                "do": "Let a place page wait for paid sellers",
+                "dont": "Index a place page with no sales"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "What Academy setup holds.",
+          "visual": {
+            "kind": "icons",
+            "heading": "Academy setup",
+            "alt": "The pass mark, the gate, lessons and questions, and everyone's progress",
+            "items": [
+              {
+                "icon": "star",
+                "text": "The pass mark"
+              },
+              {
+                "icon": "lock",
+                "text": "The gate: academy and guide only"
+              },
+              {
+                "icon": "pen",
+                "text": "Lessons and questions"
+              },
+              {
+                "icon": "chart",
+                "text": "Progress"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -31,55 +102,47 @@
       "prompt": "When is a sell page for a place indexed?",
       "options": [
         "Always",
-        "Ask the coffee machine for advice",
         "After sellers from that place are paid and its province days are confirmed",
         "Never"
       ],
-      "answer": 2,
-      "explain": "A place page needs facts of its own before it enters search.",
-      "joke": 1
+      "answer": 1,
+      "explain": "A place page needs facts of its own before it enters search."
     },
     {
       "prompt": "A check is red on Site health. You fixed it. What next?",
       "options": [
-        "Wait until the rubber duck answers",
         "Wait a week",
         "Press Check now",
         "Redeploy"
       ],
-      "answer": 2,
-      "explain": "It runs the checks again at once.",
-      "joke": 0
+      "answer": 1,
+      "explain": "It runs the checks again at once."
     },
     {
       "prompt": "What does turning the academy gate on do?",
       "options": [
         "Staff who have not passed can open only the academy and the guide",
-        "Turn the screen upside down",
         "Admins are locked out",
         "Nothing"
       ],
       "answer": 0,
-      "explain": "Admins are never gated.",
-      "joke": 1
+      "explain": "Admins are never gated."
     },
     {
       "prompt": "You edit a question in Academy setup. What happens to later content updates?",
       "options": [
-        "Bake a cake and see what happens",
         "It is overwritten",
         "Your edit is kept, the section shows Edited here",
         "The question is deleted"
       ],
-      "answer": 2,
-      "explain": "Edits made in the portal are kept.",
-      "joke": 0
+      "answer": 1,
+      "explain": "Edits made in the portal are kept."
     },
     {
       "prompt": "How do you move an old address to a new page?",
       "options": [
         "Rename the page",
-        "Close your eyes and click anywhere",
+        "Write the new address on a balloon and let it go",
         "Email the developer",
         "Add a redirect on Search"
       ],
@@ -91,13 +154,11 @@
       "prompt": "You showed a lead phone to a salesperson, then the lead went to someone else. What happens?",
       "options": [
         "Both keep seeing it",
-        "Leave it to the office ghost",
         "The lead is closed",
         "The first person view is hidden by itself"
       ],
-      "answer": 3,
-      "explain": "An unlock never carries to a new holder, and every show and hide is audited.",
-      "joke": 1
+      "answer": 2,
+      "explain": "An unlock never carries to a new holder, and every show and hide is audited."
     }
   ]
 }

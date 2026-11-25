@@ -27,92 +27,151 @@
           "caption": "Cannot work it? Press Release to the pool."
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "Working a lead.",
+          "visual": {
+            "kind": "flow",
+            "heading": "A lead",
+            "alt": "Four steps: Claim this lead, Hold: I am on a call, call, log the contact",
+            "steps": [
+              {
+                "icon": "user",
+                "label": "Claim this lead"
+              },
+              {
+                "icon": "lock",
+                "label": "Hold: I am on a call"
+              },
+              {
+                "icon": "phone",
+                "label": "Call first"
+              },
+              {
+                "icon": "pen",
+                "label": "Log a contact"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Sharing leads.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Team play",
+            "alt": "Do press Hold before you dial; do not keep a lead you cannot work",
+            "pairs": [
+              {
+                "do": "Press Hold: I am on a call",
+                "dont": "Dial while someone else might"
+              },
+              {
+                "do": "Release to the pool when you cannot work it",
+                "dont": "Sit on a lead"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "On the lead page.",
+          "visual": {
+            "kind": "icons",
+            "heading": "The lead page",
+            "alt": "The full number once you hold it, what they looked at, Call through the hub",
+            "items": [
+              {
+                "icon": "eye",
+                "text": "The number, once you hold it"
+              },
+              {
+                "icon": "search",
+                "text": "See what they looked at"
+              },
+              {
+                "icon": "phone",
+                "text": "Call: opens in the hub"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
     {
       "prompt": "A lead shows the phone with dots. Why?",
       "options": [
-        "Put it in a time capsule for next year",
         "The seller gave no number",
         "The number is wrong",
         "You do not hold the lead"
       ],
-      "answer": 3,
-      "explain": "Sales see the full number only on a lead they hold.",
-      "joke": 0
+      "answer": 2,
+      "explain": "Sales see the full number only on a lead they hold."
     },
     {
       "prompt": "What do you press before you dial a seller?",
       "options": [
         "Hold: I am on a call",
         "Release to the pool",
-        "Update status",
-        "Flip a coin and hope for the best"
+        "Update status"
       ],
       "answer": 0,
-      "explain": "The hold tells colleagues the lead is on a call now.",
-      "joke": 3
+      "explain": "The hold tells colleagues the lead is on a call now."
     },
     {
       "prompt": "A seller left a phone number and an email. How do you reply first?",
       "options": [
         "Call first",
+        "Interpretive dance over video",
         "Email only",
-        "Hum loudly until someone else does it",
         "Wait for them"
       ],
       "answer": 0,
       "explain": "The lead page says call first while no reply is logged.",
-      "joke": 2
+      "joke": 1
     },
     {
       "prompt": "You cannot work a lead you claimed. What do you do?",
       "options": [
         "Leave it claimed",
-        "Check under the couch cushions",
         "Press Release to the pool",
         "Delete it"
       ],
-      "answer": 2,
-      "explain": "Released leads go back to the pool for a colleague.",
-      "joke": 1
+      "answer": 1,
+      "explain": "Released leads go back to the pool for a colleague."
     },
     {
       "prompt": "Where do you see what a visitor looked at before sending the form?",
       "options": [
-        "Ask the office plant",
         "In the price table",
         "See what they looked at, on the lead",
         "Nowhere"
       ],
-      "answer": 2,
-      "explain": "The visitor history link opens their visit on Live visitors.",
-      "joke": 0
+      "answer": 1,
+      "explain": "The visitor history link opens their visit on Live visitors."
     },
     {
       "prompt": "What happens when you press Call?",
       "options": [
-        "Turn the screen upside down",
         "Your phone dials from your number",
         "The call opens in the Almash hub",
         "An email goes out"
       ],
-      "answer": 2,
-      "explain": "All calls go through the hub on the shared line.",
-      "joke": 0
+      "answer": 1,
+      "explain": "All calls go through the hub on the shared line."
     },
     {
       "prompt": "You need the number of a pool lead without claiming it. What do you press?",
       "options": [
         "Claim this lead",
         "Ask an Admin to show the number",
-        "Write it on a sticky note, then lose the sticky note",
         "Release to the pool"
       ],
       "answer": 1,
-      "explain": "An Admin gets one to-do and you get an alert when the number is shown to you.",
-      "joke": 2
+      "explain": "An Admin gets one to-do and you get an alert when the number is shown to you."
     }
   ]
 }

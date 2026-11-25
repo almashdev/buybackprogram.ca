@@ -24,6 +24,73 @@
           "caption": "Approve new legal texts; sellers see only the approved version."
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "A payout above the Finance limit.",
+          "visual": {
+            "kind": "flow",
+            "heading": "Approving a payout",
+            "alt": "Three steps: Finance prepares it, it waits above the limit, another Admin approves",
+            "steps": [
+              {
+                "icon": "wallet",
+                "label": "Finance prepares it"
+              },
+              {
+                "icon": "clock",
+                "label": "It waits above the limit"
+              },
+              {
+                "icon": "users",
+                "label": "Another Admin approves"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Settings and approvals.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Approvals",
+            "alt": "Do let another Admin approve what you prepared; do not approve your own",
+            "pairs": [
+              {
+                "do": "Ask another Admin to approve",
+                "dont": "Approve a payout you prepared"
+              },
+              {
+                "do": "Approve new legal texts before sellers see them",
+                "dont": "Publish a text nobody approved"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Where changes go.",
+          "visual": {
+            "kind": "icons",
+            "heading": "Settings",
+            "alt": "The audit log keeps old and new values; payout methods show at once; marketing waits for quiet hours",
+            "items": [
+              {
+                "icon": "doc",
+                "text": "Audit log: old and new values"
+              },
+              {
+                "icon": "wallet",
+                "text": "Payout methods: at once"
+              },
+              {
+                "icon": "clock",
+                "text": "Marketing: after quiet hours"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -32,60 +99,50 @@
       "options": [
         "Nowhere",
         "The audit log, with old and new values",
-        "Write it on a sticky note, then lose the sticky note",
         "In an email"
       ],
       "answer": 1,
-      "explain": "Every Admin write is audited.",
-      "joke": 2
+      "explain": "Every Admin write is audited."
     },
     {
       "prompt": "You switch on cheque payouts. When do sellers see it?",
       "options": [
         "After a deploy",
-        "Do a little dance and hope it fixes itself",
         "Next month",
         "At once, on pages and emails"
       ],
-      "answer": 3,
-      "explain": "Settings are read live.",
-      "joke": 1
+      "answer": 2,
+      "explain": "Settings are read live."
     },
     {
       "prompt": "Can you approve a payout you prepared?",
       "options": [
         "Yes",
         "No, another Admin must",
-        "Bake a cake and see what happens",
         "Only if small"
       ],
       "answer": 1,
-      "explain": "No self-approval, ever.",
-      "joke": 2
+      "explain": "No self-approval, ever."
     },
     {
       "prompt": "What does the Finance limit setting control?",
       "options": [
         "The price table",
-        "Read the manual for a toaster",
         "The quiet hours",
         "Which payouts need an Admin approval"
       ],
-      "answer": 3,
-      "explain": "Above it, a payout waits for Approve.",
-      "joke": 1
+      "answer": 2,
+      "explain": "Above it, a payout waits for Approve."
     },
     {
       "prompt": "A marketing email is due at night. What happens?",
       "options": [
         "It goes at once",
         "It waits for the end of quiet hours",
-        "Ask the vending machine",
         "It is deleted"
       ],
       "answer": 1,
-      "explain": "Quiet hours apply to marketing only; sale emails always go.",
-      "joke": 2
+      "explain": "Quiet hours apply to marketing only; sale emails always go."
     }
   ]
 }

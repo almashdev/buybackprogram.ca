@@ -27,6 +27,77 @@
           "caption": "At the end of the day, type the bank total in Days and press Save to reconcile."
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "Sending a payout.",
+          "visual": {
+            "kind": "flow",
+            "heading": "A payout",
+            "alt": "Four steps: check it, press Checked: ready to send, send the e-Transfer, Mark as sent with the reference",
+            "steps": [
+              {
+                "icon": "search",
+                "label": "Check the amount"
+              },
+              {
+                "icon": "check",
+                "label": "Checked: ready to send"
+              },
+              {
+                "icon": "wallet",
+                "label": "Send the e-Transfer"
+              },
+              {
+                "icon": "pen",
+                "label": "Mark as sent, with the reference"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "End of the day.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Reconciling",
+            "alt": "Do type the bank total under Days; do not mark a transfer sent before the bank sent it",
+            "pairs": [
+              {
+                "do": "Type the bank total and press Save",
+                "dont": "Skip the day's total"
+              },
+              {
+                "do": "Mark as sent after the bank sent it",
+                "dont": "Mark it sent in advance"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Payout words.",
+          "visual": {
+            "kind": "icons",
+            "heading": "Payouts",
+            "alt": "Interac e-Transfer by default, It came back for a return, an Admin above the limit",
+            "items": [
+              {
+                "icon": "wallet",
+                "text": "Interac e-Transfer by default"
+              },
+              {
+                "icon": "alert",
+                "text": "It came back: a returned transfer"
+              },
+              {
+                "icon": "users",
+                "text": "Above the limit: an Admin"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -34,73 +105,61 @@
       "prompt": "What do you press after checking a payout?",
       "options": [
         "Checked: ready to send",
-        "Shake the magic 8 ball",
         "Mark as sent",
         "It came back"
       ],
       "answer": 0,
-      "explain": "This prepares the payout and checks the limit.",
-      "joke": 1
+      "explain": "This prepares the payout and checks the limit."
     },
     {
       "prompt": "A payout is above the Finance limit. Who approves it?",
       "options": [
-        "Bake a cake and see what happens",
         "An Admin who did not prepare it",
         "You",
         "The seller"
       ],
-      "answer": 1,
-      "explain": "Nobody approves their own payout.",
-      "joke": 0
+      "answer": 0,
+      "explain": "Nobody approves their own payout."
     },
     {
       "prompt": "When do you press Mark as sent?",
       "options": [
         "Before you send it",
-        "Flip a coin and hope for the best",
         "Never",
         "After the bank sent the transfer, with its reference"
       ],
-      "answer": 3,
-      "explain": "The reference proves the payment.",
-      "joke": 1
+      "answer": 2,
+      "explain": "The reference proves the payment."
     },
     {
       "prompt": "The bank returned a transfer. What do you press?",
       "options": [
         "Mark as sent",
         "It came back",
-        "Close your eyes and click anywhere",
         "Approve"
       ],
       "answer": 1,
-      "explain": "It reopens the payout and you contact the seller.",
-      "joke": 2
+      "explain": "It reopens the payout and you contact the seller."
     },
     {
       "prompt": "How do you reconcile a day?",
       "options": [
         "Count the emails",
         "Ask Sales",
-        "Read the manual for a toaster",
         "Type the bank total under Days and press Save"
       ],
-      "answer": 3,
-      "explain": "The ledger total and the bank total must match.",
-      "joke": 2
+      "answer": 2,
+      "explain": "The ledger total and the bank total must match."
     },
     {
       "prompt": "How are sellers paid by default?",
       "options": [
         "Cash",
-        "Blame the printer",
         "Crypto",
         "Interac e-Transfer"
       ],
-      "answer": 3,
-      "explain": "Other methods are settings that stay off unless an Admin turns them on.",
-      "joke": 1
+      "answer": 2,
+      "explain": "Other methods are settings that stay off unless an Admin turns them on."
     }
   ]
 }

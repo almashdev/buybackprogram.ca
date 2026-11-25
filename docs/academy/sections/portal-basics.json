@@ -32,6 +32,73 @@
           ]
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "Your first minute.",
+          "visual": {
+            "kind": "flow",
+            "heading": "Starting the day",
+            "alt": "Three steps: sign in through the hub with two steps, open Today, Done or Tomorrow",
+            "steps": [
+              {
+                "icon": "lock",
+                "label": "Sign in through the hub"
+              },
+              {
+                "icon": "calendar",
+                "label": "Open Today"
+              },
+              {
+                "icon": "check",
+                "label": "Done or Tomorrow"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "When something breaks.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Bugs",
+            "alt": "Do report a bug with what you pressed and saw; do not reload ten times",
+            "pairs": [
+              {
+                "do": "Report a bug on the Activity page",
+                "dont": "Keep it to yourself"
+              },
+              {
+                "do": "Reload the page once",
+                "dont": "Reload it ten times"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "What the portal tells you.",
+          "visual": {
+            "kind": "icons",
+            "heading": "Signals",
+            "alt": "A number means work waits; Today shows new leads and to-dos",
+            "items": [
+              {
+                "icon": "bell",
+                "text": "A number: work waits"
+              },
+              {
+                "icon": "user",
+                "text": "Today: newest leads"
+              },
+              {
+                "icon": "check",
+                "text": "Today: your to-dos"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -40,60 +107,54 @@
       "options": [
         "With a shared team password",
         "With your personal email only",
-        "Wait until the rubber duck answers",
         "Through the Almash hub"
       ],
-      "answer": 3,
-      "explain": "Staff sign in through the hub with their own account and two-step sign-in.",
-      "joke": 2
+      "answer": 2,
+      "explain": "Staff sign in through the hub with their own account and two-step sign-in."
     },
     {
       "prompt": "What does a number beside a menu item mean?",
       "options": [
         "The page is new",
-        "Do a little dance and hope it fixes itself",
         "The page is broken",
-        "Work is waiting on that page"
+        "Work is waiting on that page",
+        "The number of coffees left in the kitchen"
       ],
-      "answer": 3,
+      "answer": 2,
       "explain": "The number counts what waits for you there, such as pool leads or due payouts.",
-      "joke": 1
+      "joke": 3
     },
     {
       "prompt": "A to-do cannot be done today. What do you press?",
       "options": [
-        "Write a sad poem about it",
         "Done",
         "Nothing, leave it",
         "Tomorrow"
       ],
-      "answer": 3,
-      "explain": "Tomorrow moves it to the next day so your list stays honest.",
-      "joke": 0
+      "answer": 2,
+      "explain": "Tomorrow moves it to the next day so your list stays honest."
     },
     {
       "prompt": "Where do you report a bug?",
       "options": [
-        "Let the office cat decide",
         "In a text to a colleague",
         "On the public contact form",
-        "On the Activity page, under Report a bug"
+        "On the Activity page, under Report a bug",
+        "On a napkin, folded into a plane"
       ],
-      "answer": 3,
+      "answer": 2,
       "explain": "Bug reports go to the Admins with the page and your notes.",
-      "joke": 0
+      "joke": 3
     },
     {
       "prompt": "A page shows an error once. What is the first thing to try?",
       "options": [
         "Sign out of the hub",
-        "Blame the printer",
         "Reload the page once",
         "Clear every setting"
       ],
-      "answer": 2,
-      "explain": "A reload fixes a page left open across a new version. If it stays, report it.",
-      "joke": 1
+      "answer": 1,
+      "explain": "A reload fixes a page left open across a new version. If it stays, report it."
     }
   ]
 }
