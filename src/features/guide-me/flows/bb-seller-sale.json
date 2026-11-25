@@ -1,0 +1,5 @@
+{ "id": "bb-seller-sale", "title": "Follow your sale", "summary": "Open your sale to see the offer, the shipping steps and when you are paid.", "who": ["seller"], "start": "/account",
+  "steps": [
+    { "id": "open", "target": "seller-sale-open", "text": "Press your sale to open it.", "on": "/account", "done": { "route": "/account/sales/*" } },
+    { "id": "read", "text": "Your offer, how to send the device and the payment show here.", "on": "/account/sales/*" }
+  ] }

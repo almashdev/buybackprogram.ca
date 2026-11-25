@@ -1,0 +1,6 @@
+{ "id": "bb-report-bug", "title": "Report a bug", "summary": "Tell the Admins what went wrong on a page.", "who": ["admin", "sales", "intake", "finance"], "start": "/staff",
+  "steps": [
+    { "id": "open", "target": "bug-open", "text": "Press Report a bug under your name in the menu.", "done": { "exists": "bug-body" } },
+    { "id": "body", "target": "bug-body", "text": "Say what went wrong and on which page.", "done": { "filled": "bug-body" } },
+    { "id": "send", "target": "bug-send", "text": "Press Send report. An Admin sees it under Site health.", "done": { "clicked": "bug-send" } }
+  ] }
