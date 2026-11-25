@@ -6,7 +6,7 @@
 const script = (key: string) =>
   `try{var h=document.documentElement;if(!h.dataset.moDraw&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&h.dataset.motion!=='reduced'&&!sessionStorage.getItem(${JSON.stringify(key)})){h.dataset.moDraw='play';sessionStorage.setItem(${JSON.stringify(key)},'1')}}catch(e){}`;
 
-export function LineDraw({ d, viewBox, width, height, title, sessionKey = 'mo-draw', className = '', fill = 'currentColor', strokeWidth = 1.4, ms = 1400, fillRule = 'evenodd', nonce }: {
+export function LineDraw({ d, viewBox, width, height, title, sessionKey = 'mo-draw', className = '', fill = 'currentColor', strokeWidth = 1.4, ms = 300, fillRule = 'evenodd', nonce }: {
   /** the mark's path data (its outline: the strokes follow it), or paths with their own fill */
   d: string | Array<string | { d: string; fill?: string }>; viewBox: string; width: number; height: number; title: string; sessionKey?: string; className?: string;
   fill?: string; strokeWidth?: number; ms?: number; fillRule?: 'evenodd' | 'nonzero';
