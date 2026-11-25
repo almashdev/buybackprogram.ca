@@ -57,7 +57,7 @@ export default function ChatWidget() {
           <form onSubmit={send} className="border-t border-border p-2 flex gap-2">
             <label htmlFor="chat-body" className="sr-only">Your message</label>
             <input id="chat-body" name="body" maxLength={1000} autoComplete="off" placeholder="For example: iPhone 13, 128GB, good" className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-border text-navy" />
-            <button className="bg-amber text-navy font-semibold px-4 rounded-lg min-h-11" disabled={busy}>{busy ? '...' : 'Send'}</button>
+            <button className="bg-amber text-navy font-semibold px-4 rounded-lg min-h-11" disabled={busy} title={busy ? 'One moment: this is still working.' : undefined}>{busy ? '...' : 'Send'}</button>
           </form>
           {err ? <p role="alert" className="text-xs text-destructive px-3 pb-2">{err}</p> : null}
         </section>

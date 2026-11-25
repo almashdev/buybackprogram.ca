@@ -8,7 +8,7 @@ export function CallButton({ id }: { id: string }) {
   return (
     <form action={action} className="pf pf--inline" data-testid="call-shared-line">
       <input type="hidden" name="id" value={id} />
-      <span className="pf__end"><button className="pb pb--ghost" disabled={pending}>{pending ? 'Opening' : 'Call'}</button>
+      <span className="pf__end"><button className="pb pb--ghost" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Opening' : 'Call'}</button>
         {state.message ? <span role="alert" className="pf__err">{state.message}</span> : null}</span>
     </form>
   );

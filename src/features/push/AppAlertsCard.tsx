@@ -62,10 +62,10 @@ export function AppAlertsCard() {
         <>
           <ul className="space-y-2">{st.all.map((t) => { const w = topicLabel(st.role, t); return (
             <li key={t}><label className="flex gap-3 items-start"><input type="checkbox" checked={st.topics.includes(t)} onChange={(e) => void toggle(t, e.target.checked)} /> <span><strong>{w.label}</strong><br /><span className="text-sm text-grey-text">{w.hint}</span></span></label></li>); })}</ul>
-          <div className="flex flex-wrap gap-3"><button type="button" className="border border-navy text-navy font-semibold px-4 py-2 rounded-lg" disabled={busy} onClick={async () => { const r = await testPush(); setMsg(r.n ? 'A test alert is on its way.' : 'No phone is set up for alerts yet.'); }}>Send a test alert</button>
-            <button type="button" className="border border-navy text-navy font-semibold px-4 py-2 rounded-lg" disabled={busy} onClick={() => void turnOff()}>Turn alerts off</button></div>
+          <div className="flex flex-wrap gap-3"><button type="button" className="border border-navy text-navy font-semibold px-4 py-2 rounded-lg" disabled={busy} title={busy ? 'One moment: this is still working.' : undefined} onClick={async () => { const r = await testPush(); setMsg(r.n ? 'A test alert is on its way.' : 'No phone is set up for alerts yet.'); }}>Send a test alert</button>
+            <button type="button" className="border border-navy text-navy font-semibold px-4 py-2 rounded-lg" disabled={busy} title={busy ? 'One moment: this is still working.' : undefined} onClick={() => void turnOff()}>Turn alerts off</button></div>
         </>
-      ) : <><p className="text-navy">Get a notice on this phone the moment your offer is ready, your device arrives or your payout is sent.</p><button type="button" className="bg-amber text-navy font-semibold px-4 py-2 rounded-lg" disabled={busy} onClick={() => void turnOn()} data-testid="app-alerts-on">Turn alerts on</button></>}
+      ) : <><p className="text-navy">Get a notice on this phone the moment your offer is ready, your device arrives or your payout is sent.</p><button type="button" className="bg-amber text-navy font-semibold px-4 py-2 rounded-lg" disabled={busy} title={busy ? 'One moment: this is still working.' : undefined} onClick={() => void turnOn()} data-testid="app-alerts-on">Turn alerts on</button></>}
       <p className="text-sm text-grey-text" role="status" aria-live="polite">{msg}</p>
     </section>
   );

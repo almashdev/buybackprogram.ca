@@ -170,7 +170,7 @@ function Camera({ caps, done, front }: WProps & { front?: boolean }) {
       <p className="text-navy font-medium" data-testid="lens">{lenses[i]!.name} ({i + 1} of {lenses.length})</p>
       <video ref={video} playsInline muted className="w-full rounded-lg bg-black aspect-[4/3] object-cover" />
       {alive === false ? <p className="text-sm text-destructive" data-testid="dead">This lens shows no picture.</p> : null}
-      <div className="flex flex-wrap gap-3"><button type="button" className={btn} data-testid="yes" disabled={alive === null} onClick={() => void answer(alive !== false)}>Sharp, near and far</button>
+      <div className="flex flex-wrap gap-3"><button type="button" className={btn} data-testid="yes" disabled={alive === null} title={alive === null ? 'Wait for the camera picture first.' : undefined} onClick={() => void answer(alive !== false)}>Sharp, near and far</button>
         <button type="button" className={ghost} data-testid="no" onClick={() => void answer(false)}>Blurry, dark or spotted</button></div>
     </div>
   );
@@ -342,7 +342,7 @@ function Shot({ item, token, done }: WProps) {
       <label className={`${btn} inline-block cursor-pointer`} style={{ opacity: busy ? 0.6 : 1 }}>{busy ? 'Reading the screenshot' : 'Add the screenshot'}<input type="file" accept="image/jpeg,image/png" className="sr-only" data-testid="shot" onChange={send} disabled={busy} /></label>
       {msg ? <p className={note} role="status" data-testid="shot-msg">{msg}</p> : null}
       {battery && review ? <div className="flex flex-wrap items-end gap-3"><div><label className="block text-sm font-medium text-navy mb-1.5" htmlFor="bh">Battery health, percent</label><input id="bh" inputMode="numeric" maxLength={3} className="w-28 px-4 py-3 rounded-lg border border-border" value={typed} onChange={(e) => setTyped(e.target.value.replace(/\D/g, ''))} /></div>
-        <button type="button" className={btn} disabled={!typed || Number(typed) > 100 || Number(typed) < 1} onClick={() => done({ outcome: 'pass', value: { number: typed, typed: true } })}>Save</button></div> : null}
+        <button type="button" className={btn} disabled={!typed || Number(typed) > 100 || Number(typed) < 1} title={!typed ? 'Enter a number from 1 to 100 first.' : Number(typed) > 100 ? 'Enter a number from 1 to 100.' : Number(typed) < 1 ? 'Enter a number from 1 to 100.' : undefined} onClick={() => done({ outcome: 'pass', value: { number: typed, typed: true } })}>Save</button></div> : null}
     </div>
   );
 }

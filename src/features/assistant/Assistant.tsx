@@ -17,7 +17,7 @@ export function Assistant() {
           <form onSubmit={async (e) => { e.preventDefault(); const q = String(new FormData(e.currentTarget).get('q') ?? ''); setBusy(true); setA(await askAssistant(q).catch(() => ({ ok: false, text: 'That did not work. Open Guide in the menu.' }))); setBusy(false); }}>
             <label className="sr-only" htmlFor="as-q">Your question</label>
             <textarea id="as-q" name="q" className="pi" rows={2} maxLength={500} placeholder="How do I send a final offer?" style={{ width: '100%' }} />
-            <button className="pb pb--primary" disabled={busy} style={{ marginTop: '.5rem' }}>{busy ? 'Looking' : 'Ask'}</button>
+            <button className="pb pb--primary" disabled={busy} title={busy ? 'One moment: this is still working.' : undefined} style={{ marginTop: '.5rem' }}>{busy ? 'Looking' : 'Ask'}</button>
           </form>
           {a ? <div role="status" style={{ marginTop: '.75rem', whiteSpace: 'pre-line', fontSize: '.9rem' }}>{a.text}{a.link ? <p style={{ marginTop: '.5rem' }}><Link href={a.link}>Open the guide section</Link></p> : null}</div> : null}
         </section>
