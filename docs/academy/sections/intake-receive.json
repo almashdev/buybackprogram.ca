@@ -24,6 +24,73 @@
           "caption": "Ship it, then press Record the return and email the seller."
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "Receiving a device.",
+          "visual": {
+            "kind": "flow",
+            "heading": "Intake",
+            "alt": "Three steps: scan the sale code, press Receive, the seller gets an email",
+            "steps": [
+              {
+                "icon": "search",
+                "label": "Scan the sale code"
+              },
+              {
+                "icon": "box",
+                "label": "Press Receive"
+              },
+              {
+                "icon": "mail",
+                "label": "The seller is emailed"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Boxes and returns.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "At the bench",
+            "alt": "Do find the sale by the seller's name when the slip is missing; do not leave a return unrecorded",
+            "pairs": [
+              {
+                "do": "Find the sale by the seller name on Sales",
+                "dont": "Open the box and guess"
+              },
+              {
+                "do": "Press Record the return and email the seller",
+                "dont": "Ship it and say nothing"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Where devices go.",
+          "visual": {
+            "kind": "icons",
+            "heading": "Intake lists",
+            "alt": "Received, To send back, returns recorded",
+            "items": [
+              {
+                "icon": "box",
+                "text": "Received"
+              },
+              {
+                "icon": "truck",
+                "text": "To send back"
+              },
+              {
+                "icon": "mail",
+                "text": "Return recorded and emailed"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -31,61 +98,55 @@
       "prompt": "How do you receive a device?",
       "options": [
         "By the seller name in an email",
-        "Ask a pigeon in the park",
         "By its sale code on the Intake page",
         "By opening any sale"
       ],
-      "answer": 2,
-      "explain": "The code on the packing slip links the box to its sale.",
-      "joke": 1
+      "answer": 1,
+      "explain": "The code on the packing slip links the box to its sale."
     },
     {
       "prompt": "What happens for the seller when you receive their device?",
       "options": [
         "They get an email that it arrived",
         "They are paid at once",
-        "Nothing",
-        "Whisper it to a houseplant"
+        "Nothing"
       ],
       "answer": 0,
-      "explain": "Receiving moves the sale on and tells the seller.",
-      "joke": 3
+      "explain": "Receiving moves the sale on and tells the seller."
     },
     {
       "prompt": "A box arrives with no packing slip. What do you do first?",
       "options": [
         "Send it back",
+        "Shake it and listen for a name",
         "Throw away the box",
-        "Restart the whole internet",
         "Find the sale by the seller name on Sales"
       ],
       "answer": 3,
       "explain": "Match it, then receive it from the sale page.",
-      "joke": 2
+      "joke": 1
     },
     {
       "prompt": "The seller declined the final offer. Where does the device go?",
       "options": [
         "Back on the bench",
         "To send back",
-        "Write it on a sticky note, then lose the sticky note",
         "To payouts"
       ],
       "answer": 1,
-      "explain": "Declined devices are returned at no cost to the seller.",
-      "joke": 2
+      "explain": "Declined devices are returned at no cost to the seller."
     },
     {
       "prompt": "After you ship a return, what do you press?",
       "options": [
-        "Put it in a time capsule for next year",
         "Finish the inspection",
+        "Wave goodbye from the window",
         "Record the return and email the seller",
         "Receive"
       ],
       "answer": 2,
       "explain": "It records the return and tells the seller.",
-      "joke": 0
+      "joke": 1
     }
   ]
 }

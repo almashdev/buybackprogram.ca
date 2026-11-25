@@ -21,6 +21,69 @@
           ]
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "Joining the work chats.",
+          "visual": {
+            "kind": "flow",
+            "heading": "Work chats",
+            "alt": "Three steps: join from Today, set your member tag, tick and press Confirm",
+            "steps": [
+              {
+                "icon": "chat",
+                "label": "Join from Today"
+              },
+              {
+                "icon": "user",
+                "label": "Set your member tag"
+              },
+              {
+                "icon": "check",
+                "label": "Tick and Confirm"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Where to talk.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Team talk",
+            "alt": "Do ask in the group work chat; do not move work to private messages",
+            "pairs": [
+              {
+                "do": "Ask in the group work chat",
+                "dont": "Message one person privately"
+              },
+              {
+                "do": "Tag yourself with your name and role",
+                "dont": "Use a nickname"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Groups.",
+          "visual": {
+            "kind": "icons",
+            "heading": "Who joins what",
+            "alt": "Sales and anyone who passed the Sales academy join the Sales group",
+            "items": [
+              {
+                "icon": "users",
+                "text": "Sales group: Sales"
+              },
+              {
+                "icon": "star",
+                "text": "And anyone who passed the Sales academy"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -29,60 +92,54 @@
       "options": [
         "In a private message to a teammate",
         "In the group work chat",
-        "By text to the owner",
-        "Hide under the desk until it goes away"
+        "By text to the owner"
       ],
       "answer": 1,
-      "explain": "All work talk happens in the group chats, never in private messages.",
-      "joke": 3
+      "explain": "All work talk happens in the group chats, never in private messages."
     },
     {
       "prompt": "What is your member tag in a work group?",
       "options": [
         "Your name and your role, for example Sam - Sales",
         "The business name",
-        "Let the office cat decide",
-        "Your phone number"
+        "Your phone number",
+        "Your favourite pizza topping"
       ],
       "answer": 0,
       "explain": "The tag tells everyone who you are and what you do; Today writes it for you with a copy button.",
-      "joke": 2
+      "joke": 3
     },
     {
       "prompt": "Where do you find the group invite links?",
       "options": [
         "On Today, under Join the work chats",
         "In a text from a teammate",
-        "Write a sad poem about it",
         "On the public site"
       ],
       "answer": 0,
-      "explain": "Today lists each group you belong in with its invite link until you have confirmed it.",
-      "joke": 2
+      "explain": "Today lists each group you belong in with its invite link until you have confirmed it."
     },
     {
       "prompt": "Who joins the Sales group?",
       "options": [
         "Only Admin",
         "Sales, and anyone who passed the Sales academy",
-        "Restart the whole internet",
-        "Every seller"
+        "Every seller",
+        "Whoever brings donuts on Friday"
       ],
       "answer": 1,
       "explain": "Sales join it, and so does anyone who passed the Sales part of the academy.",
-      "joke": 2
+      "joke": 3
     },
     {
       "prompt": "What do you tick before pressing Confirm?",
       "options": [
         "Only that you joined",
         "That you joined and that you set your member tag",
-        "Wait until the rubber duck answers",
         "Nothing"
       ],
       "answer": 1,
-      "explain": "Both ticks are needed: joined, and the member tag set in that group.",
-      "joke": 2
+      "explain": "Both ticks are needed: joined, and the member tag set in that group."
     }
   ]
 }

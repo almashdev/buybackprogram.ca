@@ -96,3 +96,7 @@ Run 2026-11-20 on this machine: a new empty Postgres database, every migration (
 - A contact form posted to `/api/lead` makes the lead (source recorded) and queues the confirmation email, which waits for the SES keys (step 4).
 
 The full release check before the push (`acabbd9`) also passed: DB suite (r48 port 56 of 56), smoke 385 of 385, contract 72, SEO audit 319 pages with 0 problems, npm audit clean.
+
+## Round 4 (2026-11-25)
+
+No new owner step: the connector file links use `SESSION_SECRET` (already 32 characters or more on the server). Reconnect the connector once after deploy so the four new tools appear.

@@ -1,6 +1,7 @@
 import 'server-only';
 import { refusalMessage } from '@almash/kit/db';
-import { TOOLS, doorArgs, listEntry } from '@/features/api-access/tools';
+import { TOOLS, doorArgs, fileIds, listEntry, swapFiles } from '@/features/api-access/tools';
+import { connectorFileLink } from './connector-files';
 import { env } from '@/lib/env';
 import { door, rpc } from './db';
 import { createHash } from 'node:crypto';
@@ -48,7 +49,9 @@ export async function mcpOne(m: Rpc, who: Who): Promise<Record<string, unknown> 
             return reply(text('That preview is missing, used or out of date, or the arguments changed. Call without confirm for a new preview.', true));
         }
         const out = await door({ id: who.staff_id, aal: 'aal2' }, t.call, t.door, args);
-        return reply(text(JSON.stringify(out)));
+        const ids = [...new Set(fileIds(out))];
+        const links = Object.fromEntries(await Promise.all(ids.map(async (d) => [d, await connectorFileLink(d, who.staff_id)] as const)));
+        return reply(text(JSON.stringify(ids.length ? swapFiles(out, links) : out)));
       } catch (e) { return reply(text(refusalMessage(e), true)); }
     }
     default: return fail(-32601, 'That method is not offered.');

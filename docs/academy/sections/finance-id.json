@@ -13,6 +13,73 @@
           "caption": "Press Approve: the name matches, or Reject and ask again when the photo is unclear or the name differs."
         }
       ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "Reviewing an ID.",
+          "visual": {
+            "kind": "flow",
+            "heading": "An ID check",
+            "alt": "Three steps: open ID checks, compare the signed name and the ID photo, Approve or Reject and ask again",
+            "steps": [
+              {
+                "icon": "card",
+                "label": "Open ID checks"
+              },
+              {
+                "icon": "search",
+                "label": "Compare name and photo"
+              },
+              {
+                "icon": "check",
+                "label": "Approve or Reject and ask again"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "ID checks.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Getting it right",
+            "alt": "Do ask again for a blurry photo; do not pay before the ID is approved",
+            "pairs": [
+              {
+                "do": "Reject and ask again when it is unclear",
+                "dont": "Approve a photo you cannot read"
+              },
+              {
+                "do": "Wait for the approved ID before any payout",
+                "dont": "Pay first and check later"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Why we ask.",
+          "visual": {
+            "kind": "icons",
+            "heading": "ID and the sale",
+            "alt": "We check the person who signed is the person selling; Finance and Admin open the image",
+            "items": [
+              {
+                "icon": "user",
+                "text": "The signer is the seller"
+              },
+              {
+                "icon": "lock",
+                "text": "Only Finance and Admin open it"
+              },
+              {
+                "icon": "wallet",
+                "text": "No payout before approval"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "questions": [
@@ -20,61 +87,51 @@
       "prompt": "What do you compare on an ID check?",
       "options": [
         "The signed name and the ID photo",
-        "Ask a fortune cookie",
         "The device and the price",
         "The address and the postal code only"
       ],
       "answer": 0,
-      "explain": "The person who signed must be the person who sold.",
-      "joke": 1
+      "explain": "The person who signed must be the person who sold."
     },
     {
       "prompt": "The photo is blurry. What do you press?",
       "options": [
-        "Put it in a time capsule for next year",
         "Approve: the name matches",
         "Reject and ask again",
         "Nothing"
       ],
-      "answer": 2,
-      "explain": "The seller gets an email asking for a clearer photo.",
-      "joke": 0
+      "answer": 1,
+      "explain": "The seller gets an email asking for a clearer photo."
     },
     {
       "prompt": "Who else can open an ID image?",
       "options": [
         "Sales",
         "Intake",
-        "Admin",
-        "Leave it to the office ghost"
+        "Admin"
       ],
       "answer": 2,
-      "explain": "Only Finance and Admin.",
-      "joke": 3
+      "explain": "Only Finance and Admin."
     },
     {
       "prompt": "Can a payout go out before the ID is approved?",
       "options": [
-        "Write a sad poem about it",
         "Yes, if the amount is small",
         "No",
         "Yes, if Sales agree"
       ],
-      "answer": 2,
-      "explain": "The ID gate comes before any payout.",
-      "joke": 0
+      "answer": 1,
+      "explain": "The ID gate comes before any payout."
     },
     {
       "prompt": "A seller asks why we need their ID. What do you say?",
       "options": [
         "We check the person who signed is the person selling",
-        "Ask the coffee machine for advice",
         "It is for marketing",
         "We do not need it"
       ],
       "answer": 0,
-      "explain": "It protects sellers and us from stolen devices.",
-      "joke": 1
+      "explain": "It protects sellers and us from stolen devices."
     }
   ]
 }
