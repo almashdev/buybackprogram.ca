@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BugOverPopup } from '@almash/kit/ui/bug-over-popup';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { gateAllows } from '@almash/kit/learn';
@@ -49,11 +50,12 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         {me.role === 'admin' || me.role === 'finance' ? FINANCE.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/payouts' && t.payouts.due ? <span className="pnav__n">{t.payouts.due}</span> : h === '/staff/identity' && t.ids_pending ? <span className="pnav__n">{t.ids_pending}</span> : null}</Link>) : null}
         {ALL.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/alerts' && t.alerts_unread ? <span className="pnav__n">{t.alerts_unread}</span> : h === '/staff/todos' && t.todos_open ? <span className="pnav__n">{t.todos_open}</span> : null}</Link>)}
         {me.role === 'admin' ? <><p className="pnav__sec">Admin</p>{ADMIN.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}</> : null}
-        <div className="pnav__who"><p>{who.name}</p><p>{who.role}</p><Link href="/staff/activity?bug=1" style={{ padding: 0, marginTop: '.5rem', textDecoration: 'underline' }}>Report a bug</Link>
+        <div className="pnav__who"><p>{who.name}</p><p>{who.role}</p><Link href="/staff/activity?bug=1" data-bug-report-link style={{ padding: 0, marginTop: '.5rem', textDecoration: 'underline' }}>Report a bug</Link>
           <form action="/sso/logout" method="post"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></form>
           <MotionPauseToggle className="pnav__pause" /></div>
       </PortalMenu>
       <main className="pmain">{lost.lost.length && !lost.devices ? <div className="pc pc--warn" role="status" data-testid="alerts-stopped"><p className="pm">Phone alerts stopped on your {lost.lost[0]?.device ?? "phone"}. Open the BuyBack app and turn them on again on <Link href="/staff/alerts">Alerts</Link>.</p></div> : null}{usage.length ? <div className="pc pc--warn" role="status">{usage.map((u) => <p key={u.text} className="pm"><Link href="/admin/usage">{u.text}</Link></p>)}</div> : null}{children}</main>
+      <BugOverPopup href="/staff/activity?bug=1" trigger="[data-bug-report-link]" />
       <PushKeeper />
       <Assistant />
       <Stuck on={stuck.on} idleMinutes={stuck.idle_minutes} errors={stuck.errors} />
