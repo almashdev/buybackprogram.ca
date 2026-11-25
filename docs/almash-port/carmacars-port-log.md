@@ -11,6 +11,21 @@ Each time CarmaCars ships, the fixes that belong to the shared platform are port
 | Guide me (engine, button, preference, runs, step files) | done: `0063_guide_me.sql` (kit `sql/guide-me.sql.tmpl`, no table grant to the web role, the three functions on the pinned list), `/api/guide-me` (staff, or `?as=seller`), the coach in the staff menu for every role and on the seller's account page, four step files with their `data-guide` anchors (`ActForm` takes a `guide` name for its button), checked by `src/features/guide-me/flows.test.ts`; `docs/guide-me-coverage.md`. |
 | DB suite | fresh database: all pass. `scripts/test-db.sh` now grants the test helpers to the browser and server roles: the investor portal's `99_investor_portal.sql` switches roles and stopped the run with `permission denied for schema test`. |
 
+## 2026-11-25 port, round 3 (investor portal, academy, sweeps)
+
+**Round 3 ported CarmaCars origin/r50-investor-docs `609d10db` (4300, 4301), origin/main `424b8e28` (300 ms), `243ac107` (disabled hints) and `a810549a` (4200: academy jokes), 2026-11-25.** The kit (vendored, `packages/kit/VENDORED_FROM`) now has `investor/` with `sql/investor-portal.sql.tmpl` and its SQL test, the academy joke check in `learn/content.ts`, and `disabledHint` on the `ui/Act.tsx` button.
+
+| Item | Here |
+|---|---|
+| Investor portal: Documents library and What's new for investors (4300, 4301) | done: migration `0062_investor_portal.sql` (kit `sql/investor-portal.sql.tmpl`), `/investor` (sign-in by a one-time emailed link, dashboard, **Documents**, **Updates**), Admin > **Investors** (documents and people), emails in BuyBack Program branding (sign-in link, invitation, New document / New version once per version to every active investor), portal notices, PDFs (under 20 MB, read from their bytes) through 5-minute signed links, decks as https links, versions kept, hide and show. What's new for investors from `src/content/deck-updates.json` with the deny list (no sister business, vendor, cost or build talk). The ready documents (`investor-docs/BuyBack/`) are not committed (the repo is public and there is no safe local seed path): an Admin uploads them in the Documents section after deploy. |
+| Monthly check-in visits for long rentals (4000 to 4002) | n/a: only Ajar (EJAR) and Boook have long rentals. |
+| Academy: one joke option per question (4200) | done: every quiz question has one funny wrong option (`joke`, its index; `learn check` refuses a question without one), content migration `0064_learn_content.sql`. |
+| Academy: a visual (See it lesson) in every section (4201) | pending: needs screenshots of the live screens (a running build); the scenes already take an image. |
+| Admin connector read tools (3870, 3871) | pending: BuyBack has the Admin connector (`/api/mcp`); the reads (calls, texts, chats, emails, recordings, ID checks, invoice lines with HST, signed photo links, payer matching; reference 3870, 3871) need their own pass against its tables. |
+| Every disabled button has a hint (site-wide) | done: every disabled button in `src` says why (one moment while it works, or what to do first); the kit `Act` button takes `disabledHint`. Left to the helper doing them: the card pages, Report a bug and Guide me. The prize games keep their own state. |
+| Every animation at or under 300 ms (site-wide) | done: every UI transition and animation at or under 300 ms, line draws included; ambient loops (spinners, skeleton shimmer, marquees) and the prize games keep their own timing. |
+| EJAR photo pipeline (renders, gate, retries) | unchanged (see round 2). |
+
 ## 2026-11-24 port, round 2 (the rest of release 50)
 
 **Round 2 ported through CarmaCars origin/main `376600b3` (`424b8e28`: the production card provider is Helcim) and origin/r50-investor-docs `609d10db` (read, not ported yet), 2026-11-24.**
