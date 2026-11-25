@@ -25,7 +25,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <Head title={`${KIND[l.kind] ?? 'Lead'}: ${l.name ?? 'No name'}`} purpose={what(l) || undefined}>
-        {open && !l.owner_id ? <ActForm call="staff_do" name="lead_claim" hidden={{ id }} label="Claim this lead" variant="primary" done="It is yours." /> : null}
+        {open && !l.owner_id ? <ActForm call="staff_do" name="lead_claim" guide="lead-claim" hidden={{ id }} label="Claim this lead" variant="primary" done="It is yours." /> : null}
         {open && l.mine ? <ActForm call="staff_do" name="lead_release" hidden={{ id }} label="Release to the pool" /> : null}
         {open ? <ActForm call="staff_do" name="lead_hold" hidden={{ id }} label="Hold: I am on a call" done="Held for you." /> : null}
       </Head>
@@ -48,7 +48,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
             </Card>
             : open && l.kind !== 'contact' ? <Card title="Make the offer">
               <p className="pm" style={{ marginBottom: '.5rem' }}>{l.quote && !l.quote.expired ? `The offer starts at the seller's quote of ${cad(l.quote.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One offer per request. It is saved as a draft; you send it from the sale page.</p>
-              <ActForm call="staff_do" name="offer_create" hidden={{ lead_id: id }} label="Make the offer" variant="primary" go="/staff/sales">
+              <ActForm call="staff_do" name="offer_create" guide="offer-create" hidden={{ lead_id: id }} label="Make the offer" variant="primary" go="/staff/sales">
                 {!l.quote ? <><label className="pl" htmlFor="o-model">Model</label><select id="o-model" name="model" className="pi" defaultValue={l.device.model ?? ''}><option value="">Choose the model</option>{(person?.models ?? []).map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}</select>
                   <label className="pl" htmlFor="o-storage">Storage (for example 128GB)</label><input id="o-storage" name="storage" className="pi" defaultValue={l.device.storage ?? ''} maxLength={8} />
                   <label className="pl" htmlFor="o-cond">Condition</label><select id="o-cond" name="condition" className="pi" defaultValue={l.device.condition ?? 'good'}><option value="like-new">Like new</option><option value="good">Good</option><option value="fair">Fair</option><option value="broken">Broken or cracked</option></select></> : null}

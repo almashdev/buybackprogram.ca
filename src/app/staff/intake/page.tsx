@@ -14,8 +14,8 @@ export default async function Intake() {
     <>
       <Head title="Intake" purpose="Receive devices by scanning the code on the packing slip, inspect them against the checklist, and send back what cannot be bought." />
       <Card title="Receive a device">
-        <ActForm call="staff_do" name="intake_receive" label="Receive" variant="primary" inline done="Received. It is on the bench list below.">
-          <label className="pl" htmlFor="code">Scan or type the sale code</label><input id="code" name="code" className="pi" placeholder="BB-7K3M9Q" autoFocus autoComplete="off" autoCapitalize="characters" maxLength={12} />
+        <ActForm call="staff_do" name="intake_receive" guide="intake-receive" label="Receive" variant="primary" inline done="Received. It is on the bench list below.">
+          <label className="pl" htmlFor="code">Scan or type the sale code</label><input id="code" name="code" data-guide="intake-code" className="pi" placeholder="BB-7K3M9Q" autoFocus autoComplete="off" autoCapitalize="characters" maxLength={12} />
         </ActForm>
       </Card>
       <Tiles items={[{ k: 'On their way', v: q.coming.length }, { k: 'On the bench', v: q.bench.length, warn: q.bench.length > 0 }, { k: 'IMEI checks to record', v: q.checks.length, warn: q.checks.length > 0 }, { k: 'To send back', v: q.returns.length, warn: q.returns.length > 0 }]} />

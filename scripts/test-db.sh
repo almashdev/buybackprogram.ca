@@ -21,6 +21,8 @@ for f in "$ROOT"/db/migrations/[0-9][0-9][0-9][0-9]_*.sql; do run "$URL" -1 -f "
 echo "migrations: $(ls "$ROOT"/db/migrations | wc -l) applied, marker $(psql -X -At "$URL" -c 'select version from app.schema_marker')"
 [ "${SKIP_TESTS:-}" = 1 ] && exit 0
 run "$URL" -f "$ROOT/packages/kit/src/sql/test-helpers.sql" > /dev/null
+# tests that switch to a browser or server role call the helpers too (as every other build)
+run "$URL" -c "grant usage on schema test to anon, authenticated, service_role" -c "grant execute on all functions in schema test to anon, authenticated, service_role" > /dev/null
 for f in "$ROOT"/db/tests/[0-9]*.sql; do run "$URL" -f "$f" > /dev/null 2>&1 || { echo "ERROR running $(basename "$f")"; run "$URL" -f "$f" 2>&1 | tail -5; exit 1; }; done
 psql -X -At "$URL" -c "select suite || ': ' || count(*) filter (where passed) || '/' || count(*) from test.results group by suite order by min(id)" 2>/dev/null || psql -X -At "$URL" -c "select count(*) filter (where passed) || '/' || count(*) from test.results"
 psql -X -At "$URL" -c "select 'FAIL ' || name || coalesce(' (' || detail || ')', '') from test.results where not passed"

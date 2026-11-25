@@ -1,0 +1,6 @@
+{ "id": "bb-make-offer", "title": "Turn a lead into an offer", "summary": "Claim a lead, check the device and make the seller a real offer.", "who": ["admin", "sales"], "start": "/staff/leads",
+  "steps": [
+    { "id": "open", "target": "lead-open", "text": "Press when a lead came in to open it. The newest are at the top.", "on": "/staff/leads", "done": { "route": "/staff/leads/*" } },
+    { "id": "claim", "target": "lead-claim", "text": "Press Claim this lead so nobody else calls the seller.", "on": "/staff/leads/*", "done": { "any": [{ "clicked": "lead-claim" }, { "gone": "lead-claim" }] } },
+    { "id": "offer", "target": "offer-create", "text": "Check the model and condition with the seller, then press Make the offer.", "on": "/staff/leads/*", "done": { "clicked": "offer-create" } }
+  ] }
