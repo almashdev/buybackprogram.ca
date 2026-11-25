@@ -11,7 +11,7 @@ export interface Lead {
 export const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call' };
 export const what = (l: Lead) => l.kind === 'bulk' ? [l.company, l.device.device_count ? `${l.device.device_count} devices` : null].filter(Boolean).join(', ') : [l.device.model_name, l.device.storage, l.device.condition_label].filter(Boolean).join(', ');
 export const leadCols = [
-  { head: 'Received', cell: (l: Lead) => <Link href={`/staff/leads/${l.id}`}>{when(l.created_at)}</Link> },
+  { head: 'Received', cell: (l: Lead) => <Link href={`/staff/leads/${l.id}`} data-guide="lead-open">{when(l.created_at)}</Link> },
   { head: 'Type', cell: (l: Lead) => KIND[l.kind] ?? l.kind },
   { head: 'Who', cell: (l: Lead) => l.name ?? 'No name' },
   { head: 'What', cell: (l: Lead) => what(l) },

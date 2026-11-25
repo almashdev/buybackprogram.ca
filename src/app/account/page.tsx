@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SellerGuide } from '@/features/guide-me/Help';
 import { Page } from '@/components/Chrome';
 import { acceptTerms, signOut } from '@/features/seller/actions';
 import { rpc } from '@/server/db';
@@ -23,7 +24,7 @@ export default async function Account() {
         {waiting.length ? <p className="rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy"><b>{waiting.length === 1 ? 'One sale is' : `${waiting.length} sales are`} waiting for your answer.</b></p> : null}
         {h.identity === 'none' && h.sales.some((s) => !['declined', 'expired', 'cancelled', 'returned', 'offered'].includes(s.status)) ? <p className="rounded-lg bg-secondary px-4 py-3 text-sm text-navy">Your ID has not been checked yet. Open your sale to add a photo of it. Nothing is paid before that.</p> : null}
         <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Your sales</h2>
-          {h.sales.length ? <ul className="space-y-3">{h.sales.map((s) => <li key={s.id}><Link href={`/account/sales/${s.id}`} className="block rounded-xl border border-border bg-card p-5 hover:border-amber">
+          {h.sales.length ? <ul className="space-y-3">{h.sales.map((s) => <li key={s.id}><Link href={`/account/sales/${s.id}`} data-guide="seller-sale-open" className="block rounded-xl border border-border bg-card p-5 hover:border-amber">
             <span className="flex flex-wrap justify-between gap-2"><span className="font-semibold text-navy">{s.title}</span><span className="font-semibold text-navy">{dollars(s.final_cents ?? s.offer_cents)}</span></span>
             <span className="flex flex-wrap justify-between gap-2 text-sm text-grey-text mt-1"><span>{STATUS[s.status] ?? s.status}</span><span>{s.code}, {longDate(s.created_at)}</span></span></Link></li>)}</ul>
             : <p className="text-grey-text">No sales yet. <Link className="underline" href="/#estimator">Get a quote</Link> to start one.</p>}</section>
@@ -31,7 +32,7 @@ export default async function Account() {
         {codes.length ? <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Your bonus codes</h2><ul className="space-y-2">{codes.map((c) => <li key={c.code} className="rounded-lg border border-amber bg-amber/10 px-4 py-3 text-sm text-navy">
           <b>{c.code}</b>: {dollars(c.cents)} extra on your next sale{c.min_sale_cents ? ` of ${dollars(c.min_sale_cents)} or more` : ''}, good until {longDate(c.expires_at)}. It is added to your offer by itself.</li>)}</ul></section> : null}
         <p className="text-sm text-grey-text">Paid to you so far: <b className="text-navy">{dollars(h.paid_cents)}</b>. Signed in as {h.email}.</p>
-        <div className="flex flex-wrap gap-4 items-center"><Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/account/updates">All updates</Link><Link className="underline text-navy" href="/account/rewards">Rewards</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
+        <div className="flex flex-wrap gap-4 items-center"><SellerGuide /><Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/account/updates">All updates</Link><Link className="underline text-navy" href="/account/rewards">Rewards</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
           <form action={signOut}><button className="underline text-grey-text">Sign out</button></form></div>
       </div>
     </Page>

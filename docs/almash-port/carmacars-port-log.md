@@ -4,6 +4,13 @@ Each time CarmaCars ships, the fixes that belong to the shared platform are port
 
 **Ported through CarmaCars `carmacars/carmacars` origin/r50-int `f363f2ab` and origin/r51-booking `a3aa34c9` (2026-11-24): release 50 (hotfix 3650, 3700 to 3820) and release 51 booking (3900). Not yet: origin/r51-guide (`eb44daf1`, Guide me, 3950).** Before this: `ac859ff3` (hotfix 3420, 3430, release 49), then release 48 (`docs/changes/*r48*`, `docs/almash-port/progress.md`).
 
+## 2026-11-24 port, round 3 (Guide me)
+
+| Item | Here |
+|---|---|
+| Guide me (engine, button, preference, runs, step files) | done: `0063_guide_me.sql` (kit `sql/guide-me.sql.tmpl`, no table grant to the web role, the three functions on the pinned list), `/api/guide-me` (staff, or `?as=seller`), the coach in the staff menu for every role and on the seller's account page, four step files with their `data-guide` anchors (`ActForm` takes a `guide` name for its button), checked by `src/features/guide-me/flows.test.ts`; `docs/guide-me-coverage.md`. |
+| DB suite | fresh database: all pass. `scripts/test-db.sh` now grants the test helpers to the browser and server roles: the investor portal's `99_investor_portal.sql` switches roles and stopped the run with `permission denied for schema test`. |
+
 ## 2026-11-24 port, round 2 (the rest of release 50)
 
 **Round 2 ported through CarmaCars origin/main `376600b3` (`424b8e28`: the production card provider is Helcim) and origin/r50-investor-docs `609d10db` (read, not ported yet), 2026-11-24.**

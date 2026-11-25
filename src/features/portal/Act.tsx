@@ -5,7 +5,7 @@ import { doorAction, importPrices, type ActState } from './actions';
 
 const START: ActState = { ok: false, message: '' };
 /** A staff form: hidden fields name the door call, children are the inputs. The answer shows beside the button. */
-export function ActForm({ call, name, hidden = {}, label, children, done, go, confirm, variant = 'ghost', inline, show }: { call: 'staff_do' | 'admin_do' | 'ops_do'; name: string; hidden?: Record<string, string>; label: string; show?: string;
+export function ActForm({ call, name, hidden = {}, label, children, done, go, confirm, variant = 'ghost', inline, show, guide }: { call: 'staff_do' | 'admin_do' | 'ops_do'; name: string; hidden?: Record<string, string>; label: string; show?: string; guide?: string;
   children?: React.ReactNode; done?: string; go?: string; confirm?: string; variant?: 'primary' | 'ghost' | 'danger'; inline?: boolean }) {
   const [state, action, pending] = useActionState(doorAction, START);
   const ref = useRef<HTMLFormElement>(null);
@@ -16,7 +16,7 @@ export function ActForm({ call, name, hidden = {}, label, children, done, go, co
       {done ? <input type="hidden" name="_done" value={done} /> : null}{go ? <input type="hidden" name="_go" value={go} /> : null}{show ? <input type="hidden" name="_show" value={show} /> : null}
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
-      <span className="pf__end"><button className={`pb pb--${variant}`} disabled={pending}>{pending ? 'Working' : label}</button>
+      <span className="pf__end"><button className={`pb pb--${variant}`} data-guide={guide} disabled={pending}>{pending ? 'Working' : label}</button>
         {state.message ? <span role={state.ok ? 'status' : 'alert'} className={state.ok ? 'pf__ok' : 'pf__err'}>{state.message}</span> : null}</span>
     </form>
   );

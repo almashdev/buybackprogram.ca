@@ -1,0 +1,5 @@
+{ "id": "bb-receive-device", "title": "Receive a device", "summary": "Scan the code on the packing slip so the device is on the bench for inspection.", "who": ["admin", "intake"], "start": "/staff/intake",
+  "steps": [
+    { "id": "code", "target": "intake-code", "text": "Scan the code on the packing slip, or type it.", "on": "/staff/intake", "href": "/staff/intake", "done": { "filled": "intake-code" } },
+    { "id": "receive", "target": "intake-receive", "text": "Press Receive. The device joins the bench list below for inspection.", "on": "/staff/intake", "done": { "clicked": "intake-receive" } }
+  ] }
