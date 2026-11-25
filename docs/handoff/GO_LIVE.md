@@ -1,5 +1,8 @@
 # BuyBack go-live
 
+> **Owner rule 2026-11-24: cards run on Helcim only; nothing runs on Stripe.** Skip every Stripe step below. Instead: in the Helcim account, make an API token (General permissions) and copy the webhook verifier token; put `PAYMENTS_PROVIDER=helcim`, `HELCIM_API_TOKEN`, `HELCIM_VERIFIER_TOKEN` (and `HELCIM_TERMINAL_ID` if there are several) in the server env file and point Helcim's webhook at `/api/webhooks/helcim`. Until then cards are off and every pay page shows the Interac e-Transfer steps. Payouts are sent by e-Transfer from Admin To dos (no payout accounts).
+
+
 What it takes to put buybackprogram.ca live on the Almash server, in order. Only the clicks a person must make are listed as owner steps; everything else Claude does by API once the sign-in exists. Checked 2026-11-20 against branch `almash-rebuild` (schema 0059). Nothing has been deployed and no DNS was changed.
 
 State today: the build is complete for releases 1 to 5 (part 1); the full check passes locally (types, lint, unit, DB suite, build, smoke, contract, SEO audit, npm audit). No account is open yet: Cloudflare, AWS, Google and Meta were signed out on 2026-11-15 (`account-setup` notes), so no key exists and the server env file has not been written.
