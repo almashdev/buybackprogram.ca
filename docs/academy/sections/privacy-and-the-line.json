@@ -40,60 +40,72 @@
       "options": [
         "With the business name and a number",
         "With the owner name",
-        "With your own name"
+        "With your own name",
+        "Do a little dance and hope it fixes itself"
       ],
       "answer": 2,
-      "explain": "Staff greet with their own name only; the line is shared."
+      "explain": "Staff greet with their own name only; the line is shared.",
+      "joke": 3
     },
     {
       "prompt": "Which number does a call to a seller go out from?",
       "options": [
+        "Wait for a sign from the stars",
         "The shared number, through the hub",
         "Your own mobile",
         "A number you pick"
       ],
-      "answer": 0,
-      "explain": "Calls are placed by the hub from the shared line. Your own number is never used."
+      "answer": 1,
+      "explain": "Calls are placed by the hub from the shared line. Your own number is never used.",
+      "joke": 0
     },
     {
       "prompt": "How is a text to a seller signed?",
       "options": [
         "With the business name",
         "With your first name, no business name",
+        "Hum loudly until someone else does it",
         "It is not signed"
       ],
       "answer": 1,
-      "explain": "Texts carry a first name only; a text naming the business is refused."
+      "explain": "Texts carry a first name only; a text naming the business is refused.",
+      "joke": 2
     },
     {
       "prompt": "Who can open a seller ID photo?",
       "options": [
         "Finance and Admin",
+        "Ask a pigeon in the park",
         "Everyone on staff",
         "Sales who hold the lead"
       ],
       "answer": 0,
-      "explain": "ID images are the most private file we keep."
+      "explain": "ID images are the most private file we keep.",
+      "joke": 1
     },
     {
       "prompt": "What does Intake see on a sale page?",
       "options": [
         "The device, not the seller contact or payout details",
         "Everything",
-        "Only the payout"
+        "Only the payout",
+        "Check under the couch cushions"
       ],
       "answer": 0,
-      "explain": "Intake needs the device and its code, nothing more."
+      "explain": "Intake needs the device and its code, nothing more.",
+      "joke": 3
     },
     {
       "prompt": "A seller asks you to email their ID to them. What do you do?",
       "options": [
         "Forward it",
         "Text it",
+        "Close your eyes and click anywhere",
         "Explain we cannot send it and they can see their sale page"
       ],
-      "answer": 2,
-      "explain": "ID images never leave the portal."
+      "answer": 3,
+      "explain": "ID images never leave the portal.",
+      "joke": 2
     }
   ]
 }

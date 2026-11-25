@@ -31,51 +31,61 @@
       "prompt": "How do you receive a device?",
       "options": [
         "By the seller name in an email",
+        "Ask a pigeon in the park",
         "By its sale code on the Intake page",
         "By opening any sale"
       ],
-      "answer": 1,
-      "explain": "The code on the packing slip links the box to its sale."
+      "answer": 2,
+      "explain": "The code on the packing slip links the box to its sale.",
+      "joke": 1
     },
     {
       "prompt": "What happens for the seller when you receive their device?",
       "options": [
         "They get an email that it arrived",
         "They are paid at once",
-        "Nothing"
+        "Nothing",
+        "Whisper it to a houseplant"
       ],
       "answer": 0,
-      "explain": "Receiving moves the sale on and tells the seller."
+      "explain": "Receiving moves the sale on and tells the seller.",
+      "joke": 3
     },
     {
       "prompt": "A box arrives with no packing slip. What do you do first?",
       "options": [
         "Send it back",
         "Throw away the box",
+        "Restart the whole internet",
         "Find the sale by the seller name on Sales"
       ],
-      "answer": 2,
-      "explain": "Match it, then receive it from the sale page."
+      "answer": 3,
+      "explain": "Match it, then receive it from the sale page.",
+      "joke": 2
     },
     {
       "prompt": "The seller declined the final offer. Where does the device go?",
       "options": [
         "Back on the bench",
         "To send back",
+        "Write it on a sticky note, then lose the sticky note",
         "To payouts"
       ],
       "answer": 1,
-      "explain": "Declined devices are returned at no cost to the seller."
+      "explain": "Declined devices are returned at no cost to the seller.",
+      "joke": 2
     },
     {
       "prompt": "After you ship a return, what do you press?",
       "options": [
+        "Put it in a time capsule for next year",
         "Finish the inspection",
         "Record the return and email the seller",
         "Receive"
       ],
-      "answer": 1,
-      "explain": "It records the return and tells the seller."
+      "answer": 2,
+      "explain": "It records the return and tells the seller.",
+      "joke": 0
     }
   ]
 }
