@@ -29,50 +29,60 @@
       "options": [
         "In a private message to a teammate",
         "In the group work chat",
-        "By text to the owner"
+        "By text to the owner",
+        "Hide under the desk until it goes away"
       ],
       "answer": 1,
-      "explain": "All work talk happens in the group chats, never in private messages."
+      "explain": "All work talk happens in the group chats, never in private messages.",
+      "joke": 3
     },
     {
       "prompt": "What is your member tag in a work group?",
       "options": [
         "Your name and your role, for example Sam - Sales",
         "The business name",
+        "Let the office cat decide",
         "Your phone number"
       ],
       "answer": 0,
-      "explain": "The tag tells everyone who you are and what you do; Today writes it for you with a copy button."
+      "explain": "The tag tells everyone who you are and what you do; Today writes it for you with a copy button.",
+      "joke": 2
     },
     {
       "prompt": "Where do you find the group invite links?",
       "options": [
         "On Today, under Join the work chats",
         "In a text from a teammate",
+        "Write a sad poem about it",
         "On the public site"
       ],
       "answer": 0,
-      "explain": "Today lists each group you belong in with its invite link until you have confirmed it."
+      "explain": "Today lists each group you belong in with its invite link until you have confirmed it.",
+      "joke": 2
     },
     {
       "prompt": "Who joins the Sales group?",
       "options": [
         "Only Admin",
         "Sales, and anyone who passed the Sales academy",
+        "Restart the whole internet",
         "Every seller"
       ],
       "answer": 1,
-      "explain": "Sales join it, and so does anyone who passed the Sales part of the academy."
+      "explain": "Sales join it, and so does anyone who passed the Sales part of the academy.",
+      "joke": 2
     },
     {
       "prompt": "What do you tick before pressing Confirm?",
       "options": [
         "Only that you joined",
         "That you joined and that you set your member tag",
+        "Wait until the rubber duck answers",
         "Nothing"
       ],
       "answer": 1,
-      "explain": "Both ticks are needed: joined, and the member tag set in that group."
+      "explain": "Both ticks are needed: joined, and the member tag set in that group.",
+      "joke": 2
     }
   ]
 }

@@ -40,50 +40,60 @@
       "options": [
         "With a shared team password",
         "With your personal email only",
+        "Wait until the rubber duck answers",
         "Through the Almash hub"
       ],
-      "answer": 2,
-      "explain": "Staff sign in through the hub with their own account and two-step sign-in."
+      "answer": 3,
+      "explain": "Staff sign in through the hub with their own account and two-step sign-in.",
+      "joke": 2
     },
     {
       "prompt": "What does a number beside a menu item mean?",
       "options": [
         "The page is new",
+        "Do a little dance and hope it fixes itself",
         "The page is broken",
         "Work is waiting on that page"
       ],
-      "answer": 2,
-      "explain": "The number counts what waits for you there, such as pool leads or due payouts."
+      "answer": 3,
+      "explain": "The number counts what waits for you there, such as pool leads or due payouts.",
+      "joke": 1
     },
     {
       "prompt": "A to-do cannot be done today. What do you press?",
       "options": [
+        "Write a sad poem about it",
         "Done",
         "Nothing, leave it",
         "Tomorrow"
       ],
-      "answer": 2,
-      "explain": "Tomorrow moves it to the next day so your list stays honest."
+      "answer": 3,
+      "explain": "Tomorrow moves it to the next day so your list stays honest.",
+      "joke": 0
     },
     {
       "prompt": "Where do you report a bug?",
       "options": [
+        "Let the office cat decide",
         "In a text to a colleague",
         "On the public contact form",
         "On the Activity page, under Report a bug"
       ],
-      "answer": 2,
-      "explain": "Bug reports go to the Admins with the page and your notes."
+      "answer": 3,
+      "explain": "Bug reports go to the Admins with the page and your notes.",
+      "joke": 0
     },
     {
       "prompt": "A page shows an error once. What is the first thing to try?",
       "options": [
         "Sign out of the hub",
+        "Blame the printer",
         "Reload the page once",
         "Clear every setting"
       ],
-      "answer": 1,
-      "explain": "A reload fixes a page left open across a new version. If it stays, report it."
+      "answer": 2,
+      "explain": "A reload fixes a page left open across a new version. If it stays, report it.",
+      "joke": 1
     }
   ]
 }

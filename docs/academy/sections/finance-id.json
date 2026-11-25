@@ -20,51 +20,61 @@
       "prompt": "What do you compare on an ID check?",
       "options": [
         "The signed name and the ID photo",
+        "Ask a fortune cookie",
         "The device and the price",
         "The address and the postal code only"
       ],
       "answer": 0,
-      "explain": "The person who signed must be the person who sold."
+      "explain": "The person who signed must be the person who sold.",
+      "joke": 1
     },
     {
       "prompt": "The photo is blurry. What do you press?",
       "options": [
+        "Put it in a time capsule for next year",
         "Approve: the name matches",
         "Reject and ask again",
         "Nothing"
       ],
-      "answer": 1,
-      "explain": "The seller gets an email asking for a clearer photo."
+      "answer": 2,
+      "explain": "The seller gets an email asking for a clearer photo.",
+      "joke": 0
     },
     {
       "prompt": "Who else can open an ID image?",
       "options": [
         "Sales",
         "Intake",
-        "Admin"
+        "Admin",
+        "Leave it to the office ghost"
       ],
       "answer": 2,
-      "explain": "Only Finance and Admin."
+      "explain": "Only Finance and Admin.",
+      "joke": 3
     },
     {
       "prompt": "Can a payout go out before the ID is approved?",
       "options": [
+        "Write a sad poem about it",
         "Yes, if the amount is small",
         "No",
         "Yes, if Sales agree"
       ],
-      "answer": 1,
-      "explain": "The ID gate comes before any payout."
+      "answer": 2,
+      "explain": "The ID gate comes before any payout.",
+      "joke": 0
     },
     {
       "prompt": "A seller asks why we need their ID. What do you say?",
       "options": [
         "We check the person who signed is the person selling",
+        "Ask the coffee machine for advice",
         "It is for marketing",
         "We do not need it"
       ],
       "answer": 0,
-      "explain": "It protects sellers and us from stolen devices."
+      "explain": "It protects sellers and us from stolen devices.",
+      "joke": 1
     }
   ]
 }

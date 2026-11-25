@@ -55,62 +55,74 @@
   {
    "prompt": "How is a phone or tablet graded?",
    "options": [
+    "Wish on a birthday candle",
     "Through the device test, check by check",
     "With a quick look",
     "By the seller's own answers only"
    ],
-   "answer": 0,
-   "explain": "The device test grades from every check you answer."
+   "answer": 1,
+   "explain": "The device test grades from every check you answer.",
+   "joke": 0
   },
   {
    "prompt": "A screen zone has a deep scratch. What does the check need?",
    "options": [
     "Nothing more",
     "A photo of it with a ruler or coin for scale",
+    "Let the office cat decide",
     "An email to the seller"
    ],
    "answer": 1,
-   "explain": "The photo is the evidence the seller sees and signs for."
+   "explain": "The photo is the evidence the seller sees and signs for.",
+   "joke": 2
   },
   {
    "prompt": "You cannot test wireless charging today. What do you do?",
    "options": [
     "Press Pass",
     "Leave it blank and finish",
+    "Close your eyes and click anywhere",
     "Skip it with a reason"
    ],
-   "answer": 2,
-   "explain": "Nothing is skipped without a reason, and the test cannot finish with a blank."
+   "answer": 3,
+   "explain": "Nothing is skipped without a reason, and the test cannot finish with a blank.",
+   "joke": 2
   },
   {
    "prompt": "The seller's own test passed the speaker, and you hear nothing. What now?",
    "options": [
     "Test it a second time, then record the fail",
     "Trust the seller's test",
+    "Blame the printer",
     "Skip the check"
    ],
    "answer": 0,
-   "explain": "A different result is tested twice and Sales are told."
+   "explain": "A different result is tested twice and Sales are told.",
+   "joke": 2
   },
   {
    "prompt": "Find My is still on. Can the check be skipped?",
    "options": [
     "Yes, with a reason",
     "No: it must pass to buy",
-    "Yes, if the phone is new"
+    "Yes, if the phone is new",
+    "Leave it to the office ghost"
    ],
    "answer": 1,
-   "explain": "A locked device cannot be bought."
+   "explain": "A locked device cannot be bought.",
+   "joke": 3
   },
   {
    "prompt": "The grade you find is lower than the seller said. What happens when you finish the inspection?",
    "options": [
     "The sale is cancelled",
+    "Read the manual for a toaster",
     "The payout is sent anyway",
     "The seller gets a final offer and signs for the price change"
    ],
-   "answer": 2,
-   "explain": "The seller sees each result and photo, then signs or declines."
+   "answer": 3,
+   "explain": "The seller sees each result and photo, then signs or declines.",
+   "joke": 1
   }
  ]
 }

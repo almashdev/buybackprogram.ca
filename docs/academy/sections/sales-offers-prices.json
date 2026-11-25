@@ -33,62 +33,74 @@
     {
       "prompt": "How many offers can one sell request have?",
       "options": [
+        "Wait for a sign from the stars",
         "Three",
         "One",
         "As many as you like"
       ],
-      "answer": 1,
-      "explain": "One offer per request keeps the seller and the ledger clear."
+      "answer": 2,
+      "explain": "One offer per request keeps the seller and the ledger clear.",
+      "joke": 0
     },
     {
       "prompt": "Where does an offer price come from when the seller has no quote?",
       "options": [
         "Your best guess",
         "The last sale",
-        "The price table for the model, storage and condition"
+        "The price table for the model, storage and condition",
+        "Shake the magic 8 ball"
       ],
       "answer": 2,
-      "explain": "Leave the price empty and the table decides."
+      "explain": "Leave the price empty and the table decides.",
+      "joke": 3
     },
     {
       "prompt": "The seller accepts on the phone. What still has to happen?",
       "options": [
+        "Send it by carrier pigeon",
         "They sign the bill of sale from the emailed link",
         "Nothing",
         "Finance pays at once"
       ],
-      "answer": 0,
-      "explain": "Accepted by phone records it; the signature still comes from the seller."
+      "answer": 1,
+      "explain": "Accepted by phone records it; the signature still comes from the seller.",
+      "joke": 0
     },
     {
       "prompt": "A model has no current price. What do sellers see?",
       "options": [
         "Ask us, and the model leaves search",
+        "Leave it to the office ghost",
         "The old price",
         "A zero"
       ],
       "answer": 0,
-      "explain": "Keep the table reviewed so every model has a current price."
+      "explain": "Keep the table reviewed so every model has a current price.",
+      "joke": 1
     },
     {
       "prompt": "The prices are still right after a review. What do you press?",
       "options": [
         "Set on every row",
+        "Ask a fortune cookie",
         "Nothing",
         "These prices are current"
       ],
-      "answer": 2,
-      "explain": "It records the review date without changing prices."
+      "answer": 3,
+      "explain": "It records the review date without changing prices.",
+      "joke": 1
     },
     {
       "prompt": "An import has one bad row. What happens?",
       "options": [
         "The good rows are saved",
+        "Flip a coin and hope for the best",
         "Nothing is changed and the bad row is named",
         "The bad row is skipped"
       ],
-      "answer": 1,
-      "explain": "The import is all or nothing."
+      "answer": 2,
+      "explain": "The import is all or nothing.",
+      "joke": 1
     }
   ]
 }

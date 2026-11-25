@@ -32,50 +32,60 @@
       "options": [
         "Nowhere",
         "The audit log, with old and new values",
+        "Write it on a sticky note, then lose the sticky note",
         "In an email"
       ],
       "answer": 1,
-      "explain": "Every Admin write is audited."
+      "explain": "Every Admin write is audited.",
+      "joke": 2
     },
     {
       "prompt": "You switch on cheque payouts. When do sellers see it?",
       "options": [
         "After a deploy",
+        "Do a little dance and hope it fixes itself",
         "Next month",
         "At once, on pages and emails"
       ],
-      "answer": 2,
-      "explain": "Settings are read live."
+      "answer": 3,
+      "explain": "Settings are read live.",
+      "joke": 1
     },
     {
       "prompt": "Can you approve a payout you prepared?",
       "options": [
         "Yes",
         "No, another Admin must",
+        "Bake a cake and see what happens",
         "Only if small"
       ],
       "answer": 1,
-      "explain": "No self-approval, ever."
+      "explain": "No self-approval, ever.",
+      "joke": 2
     },
     {
       "prompt": "What does the Finance limit setting control?",
       "options": [
         "The price table",
+        "Read the manual for a toaster",
         "The quiet hours",
         "Which payouts need an Admin approval"
       ],
-      "answer": 2,
-      "explain": "Above it, a payout waits for Approve."
+      "answer": 3,
+      "explain": "Above it, a payout waits for Approve.",
+      "joke": 1
     },
     {
       "prompt": "A marketing email is due at night. What happens?",
       "options": [
         "It goes at once",
         "It waits for the end of quiet hours",
+        "Ask the vending machine",
         "It is deleted"
       ],
       "answer": 1,
-      "explain": "Quiet hours apply to marketing only; sale emails always go."
+      "explain": "Quiet hours apply to marketing only; sale emails always go.",
+      "joke": 2
     }
   ]
 }
