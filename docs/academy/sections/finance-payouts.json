@@ -34,61 +34,73 @@
       "prompt": "What do you press after checking a payout?",
       "options": [
         "Checked: ready to send",
+        "Shake the magic 8 ball",
         "Mark as sent",
         "It came back"
       ],
       "answer": 0,
-      "explain": "This prepares the payout and checks the limit."
+      "explain": "This prepares the payout and checks the limit.",
+      "joke": 1
     },
     {
       "prompt": "A payout is above the Finance limit. Who approves it?",
       "options": [
+        "Bake a cake and see what happens",
         "An Admin who did not prepare it",
         "You",
         "The seller"
       ],
-      "answer": 0,
-      "explain": "Nobody approves their own payout."
+      "answer": 1,
+      "explain": "Nobody approves their own payout.",
+      "joke": 0
     },
     {
       "prompt": "When do you press Mark as sent?",
       "options": [
         "Before you send it",
+        "Flip a coin and hope for the best",
         "Never",
         "After the bank sent the transfer, with its reference"
       ],
-      "answer": 2,
-      "explain": "The reference proves the payment."
+      "answer": 3,
+      "explain": "The reference proves the payment.",
+      "joke": 1
     },
     {
       "prompt": "The bank returned a transfer. What do you press?",
       "options": [
         "Mark as sent",
         "It came back",
+        "Close your eyes and click anywhere",
         "Approve"
       ],
       "answer": 1,
-      "explain": "It reopens the payout and you contact the seller."
+      "explain": "It reopens the payout and you contact the seller.",
+      "joke": 2
     },
     {
       "prompt": "How do you reconcile a day?",
       "options": [
         "Count the emails",
         "Ask Sales",
+        "Read the manual for a toaster",
         "Type the bank total under Days and press Save"
       ],
-      "answer": 2,
-      "explain": "The ledger total and the bank total must match."
+      "answer": 3,
+      "explain": "The ledger total and the bank total must match.",
+      "joke": 2
     },
     {
       "prompt": "How are sellers paid by default?",
       "options": [
         "Cash",
+        "Blame the printer",
         "Crypto",
         "Interac e-Transfer"
       ],
-      "answer": 2,
-      "explain": "Other methods are settings that stay off unless an Admin turns them on."
+      "answer": 3,
+      "explain": "Other methods are settings that stay off unless an Admin turns them on.",
+      "joke": 1
     }
   ]
 }

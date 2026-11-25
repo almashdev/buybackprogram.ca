@@ -31,61 +31,73 @@
       "prompt": "When is a sell page for a place indexed?",
       "options": [
         "Always",
+        "Ask the coffee machine for advice",
         "After sellers from that place are paid and its province days are confirmed",
         "Never"
       ],
-      "answer": 1,
-      "explain": "A place page needs facts of its own before it enters search."
+      "answer": 2,
+      "explain": "A place page needs facts of its own before it enters search.",
+      "joke": 1
     },
     {
       "prompt": "A check is red on Site health. You fixed it. What next?",
       "options": [
+        "Wait until the rubber duck answers",
         "Wait a week",
         "Press Check now",
         "Redeploy"
       ],
-      "answer": 1,
-      "explain": "It runs the checks again at once."
+      "answer": 2,
+      "explain": "It runs the checks again at once.",
+      "joke": 0
     },
     {
       "prompt": "What does turning the academy gate on do?",
       "options": [
         "Staff who have not passed can open only the academy and the guide",
+        "Turn the screen upside down",
         "Admins are locked out",
         "Nothing"
       ],
       "answer": 0,
-      "explain": "Admins are never gated."
+      "explain": "Admins are never gated.",
+      "joke": 1
     },
     {
       "prompt": "You edit a question in Academy setup. What happens to later content updates?",
       "options": [
+        "Bake a cake and see what happens",
         "It is overwritten",
         "Your edit is kept, the section shows Edited here",
         "The question is deleted"
       ],
-      "answer": 1,
-      "explain": "Edits made in the portal are kept."
+      "answer": 2,
+      "explain": "Edits made in the portal are kept.",
+      "joke": 0
     },
     {
       "prompt": "How do you move an old address to a new page?",
       "options": [
         "Rename the page",
+        "Close your eyes and click anywhere",
         "Email the developer",
         "Add a redirect on Search"
       ],
-      "answer": 2,
-      "explain": "Redirects answer in one hop."
+      "answer": 3,
+      "explain": "Redirects answer in one hop.",
+      "joke": 1
     },
     {
       "prompt": "You showed a lead phone to a salesperson, then the lead went to someone else. What happens?",
       "options": [
         "Both keep seeing it",
+        "Leave it to the office ghost",
         "The lead is closed",
         "The first person view is hidden by itself"
       ],
-      "answer": 2,
-      "explain": "An unlock never carries to a new holder, and every show and hide is audited."
+      "answer": 3,
+      "explain": "An unlock never carries to a new holder, and every show and hide is audited.",
+      "joke": 1
     }
   ]
 }
