@@ -17,7 +17,7 @@
   html:not([data-motion="reduced"]) .mo-ripple { position: relative; overflow: hidden; isolation: isolate; }
   html:not([data-motion="reduced"]) .mo-ripple::before { content: ""; position: absolute; z-index: -1; left: var(--mo-x, 50%); top: var(--mo-y, 50%); width: 10px; height: 10px; margin: -5px 0 0 -5px;
     border-radius: 50%; background: currentColor; opacity: 0; transform: scale(0); pointer-events: none; }
-  html:not([data-motion="reduced"]) .mo-ripple.is-mo-pressed::before { animation: mo-ripple 420ms var(--mo-ease-out); }
+  html:not([data-motion="reduced"]) .mo-ripple.is-mo-pressed::before { animation: mo-ripple 300ms var(--mo-ease-out); }
   /* toggles and checkboxes */
   html:not([data-motion="reduced"]) input[type="checkbox"]:checked, html:not([data-motion="reduced"]) input[type="radio"]:checked { animation: mo-pop var(--mo-slow) var(--mo-spring); }
   html:not([data-motion="reduced"]) :where([role="switch"], .mo-switch) * , html:not([data-motion="reduced"]) :where([role="switch"], .mo-switch)::before, html:not([data-motion="reduced"]) :where([role="switch"], .mo-switch)::after { transition: transform var(--mo-base) var(--mo-ease), background-color var(--mo-base) var(--mo-ease); }
@@ -66,8 +66,8 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 /* ---------------------------------------------------------------- line drawing (a logo's strokes, then its fill) */
 .mo-draw { display: block; overflow: visible; }
 .mo-draw__stroke { fill: none; stroke-width: var(--mo-draw-width, 1.4); stroke-linejoin: round; stroke-linecap: round; opacity: 0; }
-html[data-mo-draw="play"] .mo-draw__stroke { opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 1; animation: mo-draw var(--mo-draw-ms, 1400ms) var(--mo-ease) forwards, mo-out 300ms var(--mo-ease) calc(var(--mo-draw-ms, 1400ms) + 250ms) forwards; }
-html[data-mo-draw="play"] .mo-draw__fill { opacity: 0; animation: mo-fade 450ms var(--mo-ease-out) calc(var(--mo-draw-ms, 1400ms) - 100ms) forwards; }
+html[data-mo-draw="play"] .mo-draw__stroke { opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 1; animation: mo-draw var(--mo-draw-ms, 300ms) var(--mo-ease) forwards, mo-out 300ms var(--mo-ease) calc(var(--mo-draw-ms, 300ms) + 250ms) forwards; }
+html[data-mo-draw="play"] .mo-draw__fill { opacity: 0; animation: mo-fade 300ms var(--mo-ease-out) calc(var(--mo-draw-ms, 300ms) - 100ms) forwards; }
 @keyframes mo-out { to { opacity: 0; } }
 
 @keyframes mo-ripple { 0% { opacity: 0.18; transform: scale(0); } 100% { opacity: 0; transform: scale(30); } }

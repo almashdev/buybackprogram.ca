@@ -15,7 +15,7 @@ export async function HeroMark() {
     <>
       <script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />
       <svg className="mo-draw bb-mark" viewBox="0 0 180 180" width={64} height={64} role="img" aria-label="BuyBack Program" data-testid="hero-mark"
-        style={{ ['--mo-draw-ms' as string]: '1300ms', ['--mo-draw-width' as string]: '3' }}>
+        style={{ ['--mo-draw-ms' as string]: '300ms', ['--mo-draw-width' as string]: '3' }}>
         <path className="bb-mark__arc" d={ARC} fill="none" stroke="#F59E0B" strokeWidth={15} strokeLinecap="round" pathLength={1} />
         <path className="mo-draw__fill" d={HEAD} fill="#F59E0B" stroke="#F59E0B" strokeWidth={6} strokeLinejoin="round" />
         <path className="mo-draw__fill" d={B} fill="#FFFFFF" />
