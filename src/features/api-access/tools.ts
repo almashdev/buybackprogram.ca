@@ -21,6 +21,11 @@ export const TOOLS: Tool[] = [
   { name: 'payouts_list', title: 'Payouts', description: 'Payouts due, waiting for approval and sent (Finance and Admin).', call: 'staff_read', door: 'payouts_list', write: false, input: { view: S('due, approve, days or sent') } },
   { name: 'risk_list', title: 'Risk holds', description: 'Devices held after their IMEI check (Finance and Admin).', call: 'staff_read', door: 'risk_list', write: false, input: {} },
   { name: 'usage', title: 'Usage today', description: 'Every limited service against its daily limit, with the cost (Admin).', call: 'admin_read', door: 'usage_view', write: false, input: {} },
+  // connector evidence reads (0066; CarmaCars r50 3870): files come back as links signed for ten minutes, bound to the person
+  { name: 'comms_get', title: 'Read a conversation', description: 'Everything said with a seller on a sale or a lead: calls on the shared line (times, answered, who), texts, notes, sale messages, website chats, emails received and sent (subject and status, never an address). Calls are not recorded. Sales: only leads and sales they hold.', call: 'staff_read', door: 'cx_comms', write: false, input: { sale_id: S('The sale id (a UUID)'), lead_id: S('Or the lead id (a UUID)') } },
+  { name: 'id_checks_list', title: 'ID checks', description: 'ID checks with their status, who decided and when, and the ID images as signed links (Finance and Admin; each opening is in the audit log). Filter by status or sale_id.', call: 'staff_read', door: 'cx_id_checks', write: false, input: { status: S('pending, approved or rejected', { enum: ['pending', 'approved', 'rejected'] }), sale_id: S('A sale id') } },
+  { name: 'tax_records', title: 'GST/HST records', description: 'Expenses with their GST/HST and shop sales with the GST/HST inside the price, for a date range (default this month), with totals paid and collected (Finance and Admin).', call: 'staff_read', door: 'cx_tax', write: false, input: { from: S('First day, YYYY-MM-DD'), to: S('Last day, YYYY-MM-DD') } },
+  { name: 'sale_photos', title: 'Photos of a sale', description: 'The device, intake and test photos of a sale, as links signed for ten minutes.', call: 'staff_read', door: 'cx_photos', write: false, input: { sale_id: S('The sale id (a UUID)') }, required: ['sale_id'] },
   { name: 'lead_note_add', title: 'Add a note to a lead', description: 'Adds a note to a lead\'s history.', call: 'staff_do', door: 'lead_note_add', write: true, input: { id, body: S('The note, in plain words') }, required: ['id', 'body'],
     preview: (a) => `Add this note to lead ${a.id}: "${String(a.body).slice(0, 200)}"` },
   { name: 'lead_set_status', title: 'Change a lead\'s status', description: 'new, contacted, qualified, quoted, won, lost (with a reason) or spam.', call: 'staff_do', door: 'lead_set_status', write: true,
@@ -46,3 +51,23 @@ export function listEntry(t: Tool) {
 }
 /** The arguments a tool passes to the door: only the ones it declares, as given. */
 export function doorArgs(t: Tool, a: Json): Json { return Object.fromEntries(Object.keys(t.input).filter((k) => a[k] !== undefined).map((k) => [k, a[k]])); }
+
+/** File references in a read ({"_file": "<document id>"}), swapped for links by the caller. */
+export function fileIds(v: unknown, out: string[] = []): string[] {
+  if (Array.isArray(v)) for (const x of v) fileIds(x, out);
+  else if (v && typeof v === 'object') {
+    const f = (v as { _file?: unknown })._file;
+    if (typeof f === 'string' && /^[0-9a-f-]{36}$/.test(f)) out.push(f);
+    else for (const x of Object.values(v)) fileIds(x, out);
+  }
+  return out;
+}
+export function swapFiles(v: unknown, links: Record<string, string>): unknown {
+  if (Array.isArray(v)) return v.map((x) => swapFiles(x, links));
+  if (v && typeof v === 'object') {
+    const f = (v as { _file?: unknown })._file;
+    if (typeof f === 'string' && links[f]) return { link: links[f], expires_in_minutes: 10 };
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swapFiles(x, links)]));
+  }
+  return v;
+}

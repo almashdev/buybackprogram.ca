@@ -1,128 +1,189 @@
 {
- "slug": "intake-inspect",
- "title": "Inspecting and grading",
- "blurb": "The device test, IMEI check, photos, finish.",
- "lessons": [
-  {
-   "title": "Run the device test",
-   "scenes": [
+  "slug": "intake-inspect",
+  "title": "Inspecting and grading",
+  "blurb": "The device test, IMEI check, photos, finish.",
+  "lessons": [
     {
-     "caption": "On a phone or tablet press Test this device, then Start the device test. Work through each section.",
-     "points": [
-      "Identity and locks",
-      "Buttons and biometrics",
-      "Working checks",
-      "Glass and frame by zone",
-      "Liquid, battery, parts",
-      "Photo set"
-     ]
+      "title": "Run the device test",
+      "scenes": [
+        {
+          "caption": "On a phone or tablet press Test this device, then Start the device test. Work through each section.",
+          "points": [
+            "Identity and locks",
+            "Buttons and biometrics",
+            "Working checks",
+            "Glass and frame by zone",
+            "Liquid, battery, parts",
+            "Photo set"
+          ]
+        },
+        {
+          "caption": "Press each button on the phone and watch the screen answer before you press Pass. Answer the glass and the frame zone by zone."
+        },
+        {
+          "caption": "A failed check takes its photo with Add a photo. Put a ruler or a coin beside a mark and tick the box for scale."
+        }
+      ]
     },
     {
-     "caption": "Press each button on the phone and watch the screen answer before you press Pass. Answer the glass and the frame zone by zone."
+      "title": "Skips, second tests and the grade",
+      "scenes": [
+        {
+          "caption": "A check is skipped only with Skip this check and a reason. Checks marked must pass to buy are never skipped."
+        },
+        {
+          "caption": "Where the seller's own test said something different, test again and tick Tested a second time."
+        },
+        {
+          "caption": "Finish, grade and price this device grades from the worst zone or failed check and prices from the price table."
+        }
+      ]
     },
     {
-     "caption": "A failed check takes its photo with Add a photo. Put a ruler or a coin beside a mark and tick the box for scale."
+      "title": "Check and finish",
+      "scenes": [
+        {
+          "caption": "Record the IMEI check result with Record the IMEI check when the device test did not record it."
+        },
+        {
+          "caption": "Press Finish the inspection. A matching grade makes the payout due; a different grade sends the seller a final offer to sign."
+        }
+      ]
+    },
+    {
+      "title": "See it",
+      "scenes": [
+        {
+          "caption": "Grading a phone.",
+          "visual": {
+            "kind": "flow",
+            "heading": "The device test",
+            "alt": "Four steps: Test this device, work each section, photograph a failed check with scale, Finish, grade and price",
+            "steps": [
+              {
+                "icon": "phone",
+                "label": "Test this device"
+              },
+              {
+                "icon": "check",
+                "label": "Work each section"
+              },
+              {
+                "icon": "camera",
+                "label": "Photo with a ruler or coin"
+              },
+              {
+                "icon": "tag",
+                "label": "Finish, grade and price"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "Checks and skips.",
+          "visual": {
+            "kind": "dodont",
+            "heading": "Testing fairly",
+            "alt": "Do skip a check only with a reason; do not skip a check that must pass to buy",
+            "pairs": [
+              {
+                "do": "Skip with a reason when you cannot test",
+                "dont": "Skip Find My or another must-pass check"
+              },
+              {
+                "do": "Test again when the seller's result differs",
+                "dont": "Trust the seller's test over yours"
+              }
+            ]
+          }
+        },
+        {
+          "caption": "What decides the grade.",
+          "visual": {
+            "kind": "icons",
+            "heading": "The grade",
+            "alt": "The worst zone or failed check, the price table, the IMEI check",
+            "items": [
+              {
+                "icon": "alert",
+                "text": "The worst zone or failed check"
+              },
+              {
+                "icon": "tag",
+                "text": "The price table"
+              },
+              {
+                "icon": "search",
+                "text": "The IMEI check"
+              }
+            ]
+          }
+        }
+      ]
     }
-   ]
-  },
-  {
-   "title": "Skips, second tests and the grade",
-   "scenes": [
+  ],
+  "questions": [
     {
-     "caption": "A check is skipped only with Skip this check and a reason. Checks marked must pass to buy are never skipped."
+      "prompt": "How is a phone or tablet graded?",
+      "options": [
+        "Through the device test, check by check",
+        "By how shiny it looks under the office lamp",
+        "With a quick look",
+        "By the seller's own answers only"
+      ],
+      "answer": 0,
+      "explain": "The device test grades from every check you answer.",
+      "joke": 1
     },
     {
-     "caption": "Where the seller's own test said something different, test again and tick Tested a second time."
+      "prompt": "A screen zone has a deep scratch. What does the check need?",
+      "options": [
+        "Nothing more",
+        "A photo of it with a ruler or coin for scale",
+        "An email to the seller"
+      ],
+      "answer": 1,
+      "explain": "The photo is the evidence the seller sees and signs for."
     },
     {
-     "caption": "Finish, grade and price this device grades from the worst zone or failed check and prices from the price table."
+      "prompt": "You cannot test wireless charging today. What do you do?",
+      "options": [
+        "Press Pass",
+        "Leave it blank and finish",
+        "Skip it with a reason"
+      ],
+      "answer": 2,
+      "explain": "Nothing is skipped without a reason, and the test cannot finish with a blank."
+    },
+    {
+      "prompt": "The seller's own test passed the speaker, and you hear nothing. What now?",
+      "options": [
+        "Test it a second time, then record the fail",
+        "Trust the seller's test",
+        "Skip the check"
+      ],
+      "answer": 0,
+      "explain": "A different result is tested twice and Sales are told."
+    },
+    {
+      "prompt": "Find My is still on. Can the check be skipped?",
+      "options": [
+        "Yes, with a reason",
+        "No: it must pass to buy",
+        "Yes, if the phone is new"
+      ],
+      "answer": 1,
+      "explain": "A locked device cannot be bought."
+    },
+    {
+      "prompt": "The grade you find is lower than the seller said. What happens when you finish the inspection?",
+      "options": [
+        "The sale is cancelled",
+        "The payout is sent anyway",
+        "The seller gets a final offer and signs for the price change"
+      ],
+      "answer": 2,
+      "explain": "The seller sees each result and photo, then signs or declines."
     }
-   ]
-  },
-  {
-   "title": "Check and finish",
-   "scenes": [
-    {
-     "caption": "Record the IMEI check result with Record the IMEI check when the device test did not record it."
-    },
-    {
-     "caption": "Press Finish the inspection. A matching grade makes the payout due; a different grade sends the seller a final offer to sign."
-    }
-   ]
-  }
- ],
- "questions": [
-  {
-   "prompt": "How is a phone or tablet graded?",
-   "options": [
-    "Wish on a birthday candle",
-    "Through the device test, check by check",
-    "With a quick look",
-    "By the seller's own answers only"
-   ],
-   "answer": 1,
-   "explain": "The device test grades from every check you answer.",
-   "joke": 0
-  },
-  {
-   "prompt": "A screen zone has a deep scratch. What does the check need?",
-   "options": [
-    "Nothing more",
-    "A photo of it with a ruler or coin for scale",
-    "Let the office cat decide",
-    "An email to the seller"
-   ],
-   "answer": 1,
-   "explain": "The photo is the evidence the seller sees and signs for.",
-   "joke": 2
-  },
-  {
-   "prompt": "You cannot test wireless charging today. What do you do?",
-   "options": [
-    "Press Pass",
-    "Leave it blank and finish",
-    "Close your eyes and click anywhere",
-    "Skip it with a reason"
-   ],
-   "answer": 3,
-   "explain": "Nothing is skipped without a reason, and the test cannot finish with a blank.",
-   "joke": 2
-  },
-  {
-   "prompt": "The seller's own test passed the speaker, and you hear nothing. What now?",
-   "options": [
-    "Test it a second time, then record the fail",
-    "Trust the seller's test",
-    "Blame the printer",
-    "Skip the check"
-   ],
-   "answer": 0,
-   "explain": "A different result is tested twice and Sales are told.",
-   "joke": 2
-  },
-  {
-   "prompt": "Find My is still on. Can the check be skipped?",
-   "options": [
-    "Yes, with a reason",
-    "No: it must pass to buy",
-    "Yes, if the phone is new",
-    "Leave it to the office ghost"
-   ],
-   "answer": 1,
-   "explain": "A locked device cannot be bought.",
-   "joke": 3
-  },
-  {
-   "prompt": "The grade you find is lower than the seller said. What happens when you finish the inspection?",
-   "options": [
-    "The sale is cancelled",
-    "Read the manual for a toaster",
-    "The payout is sent anyway",
-    "The seller gets a final offer and signs for the price change"
-   ],
-   "answer": 3,
-   "explain": "The seller sees each result and photo, then signs or declines.",
-   "joke": 1
-  }
- ]
+  ]
 }
