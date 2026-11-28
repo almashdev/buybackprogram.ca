@@ -10,7 +10,7 @@ Every owner instruction is written here (his words, the date, a Done when) befor
 - Test: GAP
 - Asked: Nov 28 14:01
 - Owner: "Apply every single one of these changes to the Almash builds as well, and make sure you haven't left any changes hanging."
-- Source: carmacars/carmacars, commits on origin/r50-hotfix2 since 2026-11-28T00:00 Toronto and branch origin/hotfix-design (REQ-139 to REQ-164 in its docs/owner/requirements.md). The CarmaCars repo is read-only here. Port each item as new code in this repo's own style, with its own tests; do not copy CarmaCars text, names or car wording.
+- Source: carmacars/carmacars, commits on origin/r50-hotfix2 since 2026-11-28T00:00 Toronto and branch origin/hotfix-design (REQ-139 to REQ-164 in its docs/owner/requirements.md). The CarmaCars repo is read-only here. Owner, Nov 28 18:52: "For the Almash builds, just copy the relevant code. Don't build from scratch." So copy each item's CarmaCars code (and its tests) and adapt only what must differ here: names, branding, the business's words and data. No CarmaCars name or car wording stays in anything a user sees.
 - Checklist (each: CarmaCars commit, what, why):
   - [ ] 40f1160f: Process: fixes to the live site ship as hotfixes on the live branch, deployed as soon as the full checks pass; never a new release name or number (CarmaCars REQ-160). Why: the owner does not want a release per fix.
 - Not applicable yet: the portal, database and email items wait for the requirement below; once it is built, each is re-checked here.
