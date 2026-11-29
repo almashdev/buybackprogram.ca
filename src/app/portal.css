@@ -17,6 +17,8 @@
 .pc h2 { font-weight: 700; font-size: 1rem; margin-bottom: .75rem; } .pc--warn { border-color: var(--p-amber); }
 .pt { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
 .pt__i { background: #fff; border: 1px solid var(--p-line); border-radius: 10px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .2rem; text-decoration: none; }
+/* (owner: "you can fit more than 2 buttons side by side on the top dash") a phone shows three Today tiles a row; a lone last tile takes the row */
+@media (max-width: 39.99rem) { .pt { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } .pt > :last-child:nth-child(3n+1) { grid-column: 1 / -1; } .pt__i { padding: .6rem .5rem; } .pt__i span { overflow-wrap: break-word; hyphens: none; } .pt__i b { font-size: 1.25rem; } }
 .pt__i span { font-size: .78rem; color: var(--p-mid); } .pt__i b { font-size: 1.5rem; } .pt__i.is-warn { border-color: var(--p-amber); background: #FFFBEB; }
 .pg { display: inline-block; border-radius: 999px; padding: .1rem .6rem; font-size: .75rem; font-weight: 600; background: var(--p-wash); color: var(--p-mid); }
 .pg--hot { background: #FEE2E2; color: #991B1B; } .pg--warm { background: #FEF3C7; color: #92400E; } .pg--ok { background: #D1FAE5; color: #065F46; } .pg--bad { background: #FEE2E2; color: #991B1B; }

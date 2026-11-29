@@ -5,6 +5,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 URL="${BB_PGURL%/*}/${BB_TEST_DB:-buyback_test}"
+# psql's own error lines can carry table values (DETAIL, literal): the log shows them hidden (scripts/mask-sql-errors.sed).
+psql() { command psql "$@" 2> >(sed -E -f "$(dirname "${BASH_SOURCE[0]}")/mask-sql-errors.sed" >&2); }
 SKIP_TESTS=1 bash "$ROOT/scripts/test-db.sh" 2>&1 | tail -1
 psql -X -q -v ON_ERROR_STOP=1 "$URL" -f "$ROOT/packages/kit/src/sql/test-helpers.sql" > /dev/null
 for f in "$ROOT"/db/tests/[0-9]*.sql; do psql -X -q -v ON_ERROR_STOP=1 "$URL" -f "$f" 2>&1 | grep -E "ERROR|CONTEXT|LINE" | head -6 || true; done

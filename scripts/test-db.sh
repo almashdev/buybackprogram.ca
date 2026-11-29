@@ -8,6 +8,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ADMIN="${BB_PGURL:-${DATABASE_URL:?set BB_PGURL or DATABASE_URL}}"
 DB="${BB_TEST_DB:-buyback_test}"
 URL="${ADMIN%/*}/$DB"
+# psql's own error lines can carry table values (DETAIL, literal): the log shows them hidden (scripts/mask-sql-errors.sed).
+psql() { command psql "$@" 2> >(sed -E -f "$(dirname "${BASH_SOURCE[0]}")/mask-sql-errors.sed" >&2); }
 run() { psql -X -q -v ON_ERROR_STOP=1 "$@"; }
 run "$ADMIN" <<SQL
 drop database if exists $DB;

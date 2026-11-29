@@ -38,7 +38,7 @@ export function Live({ topics }: { topics: string[] }) {
     let last = ''; let stop = false;
     const run = async () => {
       if (stop || document.hidden) return;
-      try { const r = await fetch(`/api/live?t=${topics.join(',')}`, { cache: 'no-store' }); if (!r.ok) return; const sig = await r.text(); if (last && sig !== last) router.refresh(); last = sig; } catch { /* next round */ }
+      try { const r = await fetch(`/api/live?t=${topics.join(',')}`, { cache: 'no-store' }); if (!r.ok || document.querySelector('[data-testid="error-panel"]')) return; const sig = await r.text(); if (last && sig !== last) router.refresh(); last = sig; } catch { /* next round */ }
     };
     void run(); const t = setInterval(run, 15_000);
     return () => { stop = true; clearInterval(t); };
