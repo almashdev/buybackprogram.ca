@@ -24,3 +24,10 @@ Every owner instruction is written here (his words, the date, a Done when) befor
 - Owner: "Wdym by simple sites with no admin database or email. Those sites should definitely have all of that."
 - Rule: this site gets what the other Almash builds have: a database for its leads and records, an Admin portal to see and work them, and email (sending through Amazon SES, receiving on its domain). The site's forms write to the database and notify by email. Same standards as the other builds (tests, no secrets in the repo).
 - Done when: a form on the site creates a record in the database; Admin sees and updates it behind a sign-in; a confirmation email is sent through SES and received; each has a test; the Port checklist above is re-checked for the items that now apply.
+
+### Form abuse protection
+- Status: done
+- Proof: honeypot lib/honeypot.ts, components/honeypot.tsx (in every public form), checked first in lib/forms.ts; per-IP limit of 5 leads an hour lib/leads.ts:70, hash lib/client-ip.ts, app/api/contact/route.ts:19, column supabase/migrations/002_lead_ip_hash.sql; confirmation no longer quotes the visitor's text (lib/leads.ts, lib/forms.ts words); control characters stripped from single-line fields lib/text.ts, lib/forms.ts `line`, and from the notice subject lib/leads.ts:107. Set LEAD_IP_SALT in Vercel (until set, the service role key is the salt).
+- Test: tests/leads.test.ts (honeypot, 429 limit, IP hash, no quoting, CR/LF; pnpm test, 20 pass); supabase/tests/01_rls.sql (pnpm run test:db, pass).
+- Asked: Nov 28, security review finding (medium: no rate limit or honeypot, the confirmation email relays visitor text from the brand's SES domain; low: CR/LF in name reaches the email subject)
+- Done when: a filled honeypot saves and sends nothing; the sixth lead in an hour from one IP gets 429; the visitor confirmation holds no visitor text; no control character reaches a single-line field or a subject; each has a test.

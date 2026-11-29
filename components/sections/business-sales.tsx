@@ -1,5 +1,7 @@
 "use client"
 
+import { Honeypot } from "@/components/honeypot"
+import { HONEYPOT_FIELD, honeypotValue } from "@/lib/honeypot"
 import { useState } from "react"
 import { Check, MessageCircle } from "lucide-react"
 
@@ -33,6 +35,7 @@ export function BusinessSalesSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const form = e.currentTarget as HTMLFormElement
     setIsSubmitting(true)
     setError(null)
     try {
@@ -40,6 +43,7 @@ export function BusinessSalesSection() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          [HONEYPOT_FIELD]: honeypotValue(form),
           form: "business_sale",
           name: formData.contactName,
           email: formData.email,
@@ -234,7 +238,8 @@ export function BusinessSalesSection() {
                 >
                   {isSubmitting ? "Submitting…" : "Request Bulk Quote →"}
                 </button>
-              </form>
+              <Honeypot />
+</form>
             )}
           </div>
         </div>

@@ -6,6 +6,8 @@ export interface FakeDbOptions {
   insertError?: string
   user?: { id: string; email?: string } | null
   adminIds?: string[]
+  /** Leads already counted for the visitor in the last hour. */
+  recentLeads?: number
 }
 
 export function fakeDb(opts: FakeDbOptions = {}) {
@@ -32,6 +34,7 @@ export function fakeDb(opts: FakeDbOptions = {}) {
         },
         select: () => ({
           eq: (_col: string, value: string) => ({
+            gte: async () => ({ count: opts.recentLeads ?? 0, error: null }),
             maybeSingle: async () => ({
               data: (opts.adminIds ?? []).includes(value) ? { user_id: value } : null,
               error: null,

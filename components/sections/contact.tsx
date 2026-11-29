@@ -1,5 +1,7 @@
 "use client"
 
+import { Honeypot } from "@/components/honeypot"
+import { HONEYPOT_FIELD, honeypotValue } from "@/lib/honeypot"
 import { useState } from "react"
 import { Mail, Phone, MapPin, MessageCircle } from "lucide-react"
 
@@ -25,6 +27,7 @@ export function ContactSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const form = e.currentTarget as HTMLFormElement
     setIsSubmitting(true)
     setError(null)
     try {
@@ -32,6 +35,7 @@ export function ContactSection() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          [HONEYPOT_FIELD]: honeypotValue(form),
           form: "contact",
           name: formData.name,
           email: formData.email,
@@ -161,7 +165,8 @@ export function ContactSection() {
                 >
                   {isSubmitting ? "Sending…" : "Send Message"}
                 </button>
-              </form>
+              <Honeypot />
+</form>
             )}
           </div>
         </div>
