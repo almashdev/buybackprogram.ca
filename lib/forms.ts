@@ -3,13 +3,19 @@
 // forms post the almash contact payload (name, email, phone, inquiry,
 // form_data) plus `form` to /api/contact.
 import { z } from "zod"
+import { isHoneypotFilled } from "@/lib/honeypot"
 import { saveLead, type ConfirmationWords, type LeadDeps, type LeadResult } from "@/lib/leads"
+import { stripControl } from "@/lib/text"
 
-const optionalText = (max: number) => z.string().trim().max(max).optional().default("")
+/** A single-line field: control characters become spaces before validation. */
+const line = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((v) => (typeof v === "string" ? stripControl(v) : v), schema)
+const optionalText = (max: number) => line(z.string().trim().max(max).optional().default(""))
+const multiline = (max: number) => z.string().trim().max(max).optional().default("")
 
 const base = {
-  name: z.string().trim().min(1, "Name is required").max(200),
-  email: z.string().trim().toLowerCase().email("Enter a valid email").max(254),
+  name: line(z.string().trim().min(1, "Name is required").max(200)),
+  email: line(z.string().trim().toLowerCase().email("Enter a valid email").max(254)),
   phone: optionalText(40),
 }
 
@@ -17,14 +23,14 @@ export const contactSchema = z.discriminatedUnion("form", [
   z.object({
     form: z.literal("device_quote"),
     ...base,
-    inquiry: z.string().trim().min(1, "Device model is required").max(200),
-    form_data: z.object({ storage: optionalText(40), condition: optionalText(40), notes: optionalText(5000) }),
+    inquiry: line(z.string().trim().min(1, "Device model is required").max(200)),
+    form_data: z.object({ storage: optionalText(40), condition: optionalText(40), notes: multiline(5000) }),
   }),
   z.object({
     form: z.literal("business_sale"),
     ...base,
-    inquiry: z.string().trim().min(1, "Device types are required").max(500),
-    form_data: z.object({ companyName: z.string().trim().min(1, "Company name is required").max(200), deviceCount: optionalText(40), notes: optionalText(5000) }),
+    inquiry: line(z.string().trim().min(1, "Device types are required").max(500)),
+    form_data: z.object({ companyName: line(z.string().trim().min(1, "Company name is required").max(200)), deviceCount: optionalText(40), notes: multiline(5000) }),
   }),
   z.object({
     form: z.literal("contact"),
@@ -43,6 +49,7 @@ const WORDS: ConfirmationWords = {
 }
 
 export async function submitContact(body: unknown, deps: LeadDeps): Promise<LeadResult> {
+  if (isHoneypotFilled(body)) return { ok: true, id: "", emailed: false }
   const parsed = contactSchema.safeParse(body)
   if (!parsed.success) {
     return { ok: false, status: 400, error: parsed.error.issues[0]?.message ?? "Invalid form" }

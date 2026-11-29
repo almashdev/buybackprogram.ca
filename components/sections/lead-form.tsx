@@ -1,5 +1,7 @@
 "use client"
 
+import { Honeypot } from "@/components/honeypot"
+import { HONEYPOT_FIELD, honeypotValue } from "@/lib/honeypot"
 import { useState } from "react"
 import { Zap, CreditCard, MapPin, MessageCircle } from "lucide-react"
 
@@ -51,6 +53,7 @@ export function LeadFormSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const form = e.currentTarget as HTMLFormElement
     setIsSubmitting(true)
     setError(null)
     try {
@@ -58,6 +61,7 @@ export function LeadFormSection() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          [HONEYPOT_FIELD]: honeypotValue(form),
           form: "device_quote",
           name: formData.name,
           email: formData.email,
@@ -265,7 +269,8 @@ export function LeadFormSection() {
                 <p className="text-grey-text text-xs text-center">
                   We typically respond within 2 hours. Payment via cash, Interac, crypto, or cheque.
                 </p>
-              </form>
+              <Honeypot />
+</form>
             )}
           </div>
         </div>

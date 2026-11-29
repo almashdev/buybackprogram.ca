@@ -6,6 +6,7 @@ import { z } from "zod"
 import { BRAND, type Brand } from "@/lib/brand"
 import type { EmailMessage, SendResult } from "@/lib/email/send"
 import { confirmationEmailHtml, notifyAdminEmailHtml } from "@/lib/email/templates"
+import { stripControl } from "@/lib/text"
 
 export const LEAD_STATUSES = [
   "new", "quoted", "follow_up_1", "follow_up_2", "follow_up_3", "closed_won", "closed_lost",
@@ -39,14 +40,36 @@ export interface LeadDeps {
   db: SupabaseClient
   send: (msg: EmailMessage) => Promise<SendResult>
   brand?: Brand
+  /** Salted hash of the visitor's IP (lib/client-ip.ts); without it no limit applies. */
+  ipHash?: string
 }
+
+/** Leads one visitor may send per hour. */
+export const LEADS_PER_HOUR = 5
 
 export type LeadResult =
   | { ok: true; id: string; emailed: boolean }
-  | { ok: false; status: 400 | 500; error: string }
+  | { ok: false; status: 400 | 429 | 500; error: string }
+
+async function overLimit(db: SupabaseClient, ipHash: string): Promise<boolean> {
+  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+  const { count, error } = await db
+    .from("leads")
+    .select("id", { count: "exact", head: true })
+    .eq("ip_hash", ipHash)
+    .gte("created_at", since)
+  if (error) {
+    console.error("[leads] rate limit count failed:", error.message)
+    return false
+  }
+  return (count ?? 0) >= LEADS_PER_HOUR
+}
 
 export async function saveLead(lead: LeadInput, words: ConfirmationWords, deps: LeadDeps): Promise<LeadResult> {
   const brand = deps.brand ?? BRAND
+  if (deps.ipHash && (await overLimit(deps.db, deps.ipHash))) {
+    return { ok: false, status: 429, error: "Too many requests. Please try again later." }
+  }
   const { data, error } = await deps.db
     .from("leads")
     .insert({
@@ -57,6 +80,7 @@ export async function saveLead(lead: LeadInput, words: ConfirmationWords, deps: 
       message: lead.message || null,
       form_data: lead.form_data,
       status: "new",
+      ip_hash: deps.ipHash ?? null,
     })
     .select("id")
     .single()
@@ -72,14 +96,15 @@ export async function saveLead(lead: LeadInput, words: ConfirmationWords, deps: 
     to: lead.email,
     replyTo: brand.replyTo,
     subject: words.subject,
-    html: confirmationEmailHtml({ brand, name: lead.name, inquiry: lead.message, ...words }),
+    // The visitor's own message is not quoted back: the form must not relay free text to any address.
+    html: confirmationEmailHtml({ brand, name: lead.name, ...words }),
   }
   const title = `New ${lead.form.replace(/_/g, " ")} request`
   const notify: EmailMessage = {
     from: brand.from,
     to: brand.notifyTo,
     replyTo: lead.email,
-    subject: `${title}: ${lead.name || lead.email}`,
+    subject: stripControl(`${title}: ${lead.name || lead.email}`),
     html: notifyAdminEmailHtml({
       brand,
       title,
