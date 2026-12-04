@@ -216,3 +216,20 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 2. Academy reminders go by themselves on days 1, 2 and 4 without progress (Settings, academy_nudge_days). The Work chats step shows the WhatsApp invite links set in Settings (whatsapp_team_group_url, whatsapp_sales_group_url); until they are set, staff see that the link is on its way.
 3. When the shared line is out of text credits, texts pause and sellers get emails instead; you get one alert a day. Nothing late is ever sent: a text waiting over 2 hours is dropped.
 4. A price change needs its evidence before the inspection can finish. Only an Admin can go ahead without it, writing why in the field under **Finish the inspection**; the reason is kept in the audit log.
+
+## Self-healing {#self-healing}
+> blurb: What the site fixed by itself, and what needs you.
+
+1. Open **Self-healing**. **Needs you** lists each problem no fix cleared, with what was tried.
+2. Fix the cause, then write one line on what fixed it and press **Resolve**. Or press **Save as fix** to add the fix to the library, so the site runs it next time.
+3. A fix that fails 4 times in a row switches itself off and you get one alert. Switch it on again once the cause is fixed.
+4. A website crash becomes one To do per error, however many pages it hits. It closes by itself after a day with no new report.
+
+> Important: money is never fixed automatically. A failing payout, ledger or statement job always comes to you.
+
+## Emails to you {#emails-to-you}
+> blurb: One daily email instead of many.
+
+1. Staff emails to an Admin come in one daily email at 07:00, except the kinds set to come at once (at most 3 an hour).
+2. Open **Settings**. Under **Emails to you**, choose for each kind: at once, daily email or off, and press **Save**.
+3. Security codes, legal notices and payouts always come at once. Everything still shows under **Alerts**.
