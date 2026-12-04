@@ -1,5 +1,7 @@
 import 'server-only';
-import { tick, type Job } from '@almash/kit/platform';
+import { type Job } from '@almash/kit/platform';
+import { tickWithHeal } from '@almash/kit/heal';
+import { adminDigest, type DigestLine } from '@almash/kit/email';
 import { env } from '@/lib/env';
 import { rpc } from './db';
 import { purgeFiles } from './files';
@@ -68,12 +70,30 @@ export const JOBS: Job[] = [
   // release 5 (CarmaCars release 48 port): staff inactivity, academy reminders, dispute deadlines
   { name: 'staff_inactivity', dailyAt: '06:30', run: () => rpc('staff_inactivity_run') },
   { name: 'academy_nudges', every: 60, run: () => rpc('academy_nudge_run') },
-  { name: 'disputes', every: 60, run: () => rpc('disputes_tick') }
+  { name: 'disputes', every: 60, run: () => rpc('disputes_tick') },
+  // reference brand release 50 port (0067): crash To dos with no report for 24 hours close; the Admins' daily email from 07:00
+  { name: 'crash_sweep', every: 60, run: () => rpc('crash_todos_sweep') },
+  { name: 'admin_digest', every: 15, run: () => sendAdminDigests() }
 ];
 
-/** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert. */
+/** The Admin's daily email (kit sql/admin-email-quiet.sql.tmpl): one per Admin with lines waiting, from 07:00 Toronto. */
+export async function sendAdminDigests(): Promise<number> {
+  const due = await rpc<Array<{ staff_id: string; email: string; name: string; lines: DigestLine[] }>>('admin_digest_list');
+  for (const d of due) {
+    const m = adminDigest(d.lines, `${env.appUrl}/admin`);
+    const items = m.items.map((i) => ({ label: i.line, count: i.more ? `and ${i.more} more like it` : '', url: `${env.appUrl}/admin` }));
+    await rpc('admin_digest_queue', { p_staff: d.staff_id, p_to: d.email, p_vars: { first_name: d.name.split(' ')[0], item_count: String(d.lines.reduce((t, l) => t + (l.times ?? 1), 0)), items }, p_ids: m.ids });
+  }
+  return due.length;
+}
+
+/** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert.
+ *  Self-healing (0067): each result is reported, a job a fix asked for runs again once, then the engine runs. */
 export async function runTick(now = new Date()) {
-  const results = await tick(JOBS, now, TORONTO_OFFSET());
+  const results = await tickWithHeal(JOBS, {
+    report: (r) => rpc<string[]>('heal_tick_report', { p: r.map((x) => ({ name: x.name, ok: x.ok, error: x.error ?? null })) }),
+    heal: () => rpc('job_heal')
+  }, now, TORONTO_OFFSET());
   if (results.length) await rpc('job_report', { p: results.map((r) => ({ name: r.name, ok: r.ok, error: r.error ?? null, ms: r.ms })) }).catch(() => undefined);
   return results;
 }

@@ -13,7 +13,9 @@ export interface ShopItem {
   number: string; title: string; storage: string | null; condition: string; condition_label: string; condition_summary: string; colour: string | null;
   description: string | null; price_cents: number; status: 'listed' | 'reserved'; updated_at: string; photos: string[];
 }
-export const shopList = (): Promise<ShopItem[]> => rpc<ShopItem[]>('shop_list').catch(() => []);
+/** The devices for sale; shopRead throws on a failed read (the sitemap answers 503 instead of dropping them). */
+export const shopRead = (): Promise<ShopItem[]> => rpc<ShopItem[]>('shop_list');
+export const shopList = (): Promise<ShopItem[]> => shopRead().catch(() => []);
 /** One device by its number. Addresses are lowercase (`/shop/s1001`, the kit's canonical rule); the number is S1001. */
 export const shopItem = (n: string): Promise<ShopItem | null> => (/^s[0-9]{4,8}$/i.test(n) ? rpc<ShopItem | null>('shop_item', { p_number: n.toUpperCase() }) : Promise.resolve(null));
 export const shopPath = (number: string): string => `/shop/${number.toLowerCase()}`;

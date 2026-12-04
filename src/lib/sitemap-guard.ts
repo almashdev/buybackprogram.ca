@@ -19,3 +19,11 @@ export async function guarded(make: () => Promise<Response>, path = '/sitemap.xm
     return busyXml(120, reason);
   }
 }
+
+/** REQ-148: a read's failure carries the read's name, so the log line says which read failed (the code is kept). */
+export function named<T>(what: string, p: Promise<T>): Promise<T> {
+  return p.catch((e: unknown) => {
+    const x = e as { message?: unknown; code?: unknown } | null;
+    throw Object.assign(new Error(`${what}: ${String(x?.message ?? e)}`), { code: x?.code });
+  });
+}

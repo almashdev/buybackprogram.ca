@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Staff sign-in | BuyBack Program', ro
 export default function SignIn() {
   return (
     <main className="min-h-screen bg-navy grid place-items-center px-6 text-center">
-      <div><Link href="/" aria-label="BuyBack Program home" className="inline-block mb-8"><Wordmark /></Link>
+      <div><Link href="/" className="inline-block mb-8"><Wordmark /></Link>
         <h1 className="font-[var(--font-clash)] text-white text-3xl font-semibold mb-3">Staff sign-in</h1>
         <p className="text-white/70 mb-8 max-w-sm">Staff sign in through the Almash hub with two-step sign-in.</p>
         {/* a route handler that redirects to the hub: a full navigation, not a client transition */}

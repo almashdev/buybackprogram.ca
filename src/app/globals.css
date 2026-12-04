@@ -30,6 +30,8 @@
   --navy-mid: #1A2E4A;
   --amber: #F59E0B;
   --amber-light: #FCD34D;
+  /* amber text on a white or light grey background (7:1 on white); --amber is for dark backgrounds and fills */
+  --amber-ink: #92400E;
   --grey-text: #4B5563;
   --success: #10B981;
   --whatsapp: #25D366;
@@ -67,6 +69,7 @@
   --color-navy-mid: var(--navy-mid);
   --color-amber: var(--amber);
   --color-amber-light: var(--amber-light);
+  --color-amber-ink: var(--amber-ink);
   --color-grey-text: var(--grey-text);
   --color-success: var(--success);
   --color-whatsapp: var(--whatsapp);
