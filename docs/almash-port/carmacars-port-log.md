@@ -4,6 +4,35 @@ Each time CarmaCars ships, the fixes that belong to the shared platform are port
 
 **Ported through CarmaCars `carmacars/carmacars` origin/r50-int `f363f2ab` and origin/r51-booking `a3aa34c9` (2026-11-24): release 50 (hotfix 3650, 3700 to 3820) and release 51 booking (3900). Not yet: origin/r51-guide (`eb44daf1`, Guide me, 3950).** Before this: `ac859ff3` (hotfix 3420, 3430, release 49), then release 48 (`docs/changes/*r48*`, `docs/almash-port/progress.md`).
 
+## 2026-12-04 port, kit 0.2.0, round 5 and round 6
+
+**Kit 0.2.0 re-vendored from almash main `bcce2479` (`packages/kit/VENDORED_FROM`), replacing 0.1.7 and its local patches: a diff of the old copy against the master found nothing only here. Round 5 is the reference brand's `ee0a62f` (CarmaCars release 50, 4701 to 5063). Round 6 read CarmaCars origin/r50-hotfix2, brand side only.** Almash REQ-049, REQ-056, REQ-046.
+
+| Item | Here |
+|---|---|
+| Kit 0.2.0 (heal, steps, calendar, calls, push, client-error/server, admin-digest, Quo API, AdminEmailRules, five SQL templates) | done: `packages/kit`, `package-lock.json`; no brand code broke (types, lint, unit tests unchanged) |
+| Site errors, one crash To do per error, closed after 24 quiet hours (4701, 5052) | done: `0067_self_heal.sql`, `src/instrumentation.ts`, `/api/client-error` logs real crashes, `crash_sweep` job |
+| Self-healing: engine on the tick, fix library, escalation once, breaker (4800, 4801) | done: `0067_self_heal.sql`, `src/server/tick.ts` (`tickWithHeal`), `/admin/self-healing`, `src/server/actions/heal.ts`, Admin menu link |
+| Money is never fixed automatically (payouts are money out here) | done: kit `app.heal_is_money` kept as it is; `db/tests/44_self_heal.sql` checks payouts and the ledger count as money |
+| The Admin's quiet inbox: at once only when chosen, 3 an hour, the rest in one 07:00 email (5051, 5063) | done: `0067_self_heal.sql` (outbox `code` feeds the gate, `app.admin_digest_queue`), `emails/src/emails/admin_digest.mjs` in BuyBack's layout, Settings "Emails to you" |
+| Admin guide: Self-healing, Emails to you | done: `docs/guides/src/admin.md`, `0068_learn_content.sql`; `learn.config.json` reads the kit heal and ui screens |
+| tsconfig path for `@almash/kit/heal/ui` | n/a: the kit's package exports resolve it here (no kit paths in `tsconfig.json`) |
+| Helcim confirm limit (reference brand) | n/a: no Helcim route here (no card payments in) |
+| Connector tools site_errors, site_health, search_console_issues, heal_status (4701, 4800) | not done: queued for the next connector pass (`/api/mcp`) |
+| REQ-178 one tap to accept new terms (c5819ba7, 936d6d5b, de5a91bb) | done: `src/app/account/page.tsx`, "Accept new terms" with the full terms one link away. Staff terms are signed in the hub; investor documents are the kit's. No "what changed" summary: `app.legal_text` has no summary field yet |
+| REQ-166 one Not opened alert and one Passed to you per request (b5d47425 to 914d9d00) | n/a: no unopened-alert escalation here; an unclaimed sell request alerts Sales once per lead (`app.leads_tick`, `unassigned_alerted_at`, `0009_leads_email.sql`) |
+| REQ-148/167 sitemap names the failing file, no silent shorter list (256286a7, 460da11c, ee7f4cfc) | done: `src/app/sitemap.xml/route.ts`, `named` in `src/lib/sitemap-guard.ts`, `gatedPagesRead`, `shopRead`, `eventsRead` |
+| REQ-148/167 only live pages, skip empty landing pages (460da11c, 21dd81f3, 534dac76) | done: `db/tests/45_sitemap_live_gone.sql` (every model page in the sitemap is a live, indexable page); landing text cannot be empty (check constraints on `app.industry.intro`, `app.howto.body_md`) |
+| REQ-148 sitemaps from stored rows (41509923, 82b2e135, 1e590917, d7eeb4d2) | n/a: one small file here, read live through `publicRead` (five minutes, last good copy for a day) |
+| REQ-148 usage, ads facts, return alerts, deploy SES (ad1e961e, ddfd7354) | n/a: car rental and CarmaCars server items |
+| REQ-542 Visitors and live map read failures kept in site errors (38c60cb3, bdcf94e5, 9d174908) | done by round 5: these pages do not catch their reads, so a failure reaches `src/instrumentation.ts` |
+| REQ-165 refused Google sign-ins kept in site errors (54b54084, 9b018e6c, cbb4364d) | done: `src/app/account/sign-in/google/callback/route.ts`, `refusalText` in `src/lib/request-safety.ts`, Google's reason in `src/integrations/google/oauth.ts`. The reset email and SES probe parts: n/a (no Supabase reset email here) |
+| REQ-667 crawlers never get the Busy 503 (992a8d46, c07fb854) | done: `crawlerVerifier` in `server/page-store.mjs`, own lane in `server/entry.mjs` |
+| REQ-612/680 off-market pages answer 410 (992a8d46, d0b957ff, 214e1902) | done: retired device models, `0069_retired_model_gone.sql`, `src/server/gone.ts`, `src/proxy.ts` |
+| REQ-186/118/671 drawn e-signatures with the ID check | not done: applies (sellers sign the bill of sale and the final offer with a typed name), but the signature pad, ID comparison and signed copies are a feature-size port; queued for its own pass |
+| REQ-180, REQ-181/182, REQ-151/152, REQ-541, REQ-707, REQ-154 | waits for kit 0.2.x |
+| Checks | text check passed; migration guard ok (69 files); lint clean; types clean; unit tests 113 of 113; emails 85 current; learn check passed; kit unit tests 307 passed, 4 database tests passed in the kit SQL runner; kit SQL suite 421 of 421; DB suite 851 of 851 in 36 suites on a fresh database; ledger package 42 of 42; generated types current; build passed; smoke 409 of 409; e2e self-test 80 of 80; contract test 75 of 75. Not run: seo audit, native app, npm audit |
+
 ## 2026-11-25 port, round 4 (academy visuals and jokes, calendar invites, calls, townhall slides)
 
 **Round 4 ported CarmaCars origin/r50-int `adb3c5c2` (4000 to 4002, 4201, 4510 to 4513, 4600, 4620, 5000, 5010, 5011) and the owner's joke rule of 2026-11-24, 2026-11-25.** The kit (vendored from the almash repo, kit 0.1.8, `packages/kit/VENDORED_FROM`) now has the academy visuals (`learn/visuals.tsx`, `learn/icons.ts`, the See it check, pictures of 150 KB or less) and the joke rule in `learn/content.ts` (optional, written for its own question, never shared, under 90 characters).
