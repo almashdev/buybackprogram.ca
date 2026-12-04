@@ -1,2 +1,2 @@
-almash platform repo (almashdev/almash) main @ bcce2479fed9873eacd6385fed9e14d9189289ca (kit 0.2.0), vendored 2026-12-04. Do not edit here; changes go to the platform repo.
-This copy replaces kit 0.1.7 and all its local patches (2026-11-24 to 2026-11-25, round 4). Every one of those patches is in the platform repo; a diff of the old copy against it found nothing that existed only here.
+almash platform repo (almashdev/almash) main @ ead64df08df0dcf938abb022bc62588137e60bd9 (kit 0.2.1), vendored 2026-12-04. Do not edit here; changes go to the platform repo.
+0.2.1 over 0.2.0 (bcce2479fed9873eacd6385fed9e14d9189289ca, vendored the same day): seo/private-names.ts and the SEO audit check that fails a public page or sitemap that names an owner. The 0.2.0 copy replaced kit 0.1.7 and all its local patches (2026-11-24 to 2026-11-25, round 4); a diff of the old copy against the platform repo found nothing that existed only here.

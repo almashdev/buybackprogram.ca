@@ -71,14 +71,14 @@ export const JOBS: Job[] = [
   { name: 'staff_inactivity', dailyAt: '06:30', run: () => rpc('staff_inactivity_run') },
   { name: 'academy_nudges', every: 60, run: () => rpc('academy_nudge_run') },
   { name: 'disputes', every: 60, run: () => rpc('disputes_tick') },
-  // CarmaCars release 50 port (0067): crash To dos with no report for 24 hours close; the Admins' daily email from 07:00
+  // reference brand release 50 port (0067): crash To dos with no report for 24 hours close; the Admins' daily email from 07:00
   { name: 'crash_sweep', every: 60, run: () => rpc('crash_todos_sweep') },
   { name: 'admin_digest', every: 15, run: () => sendAdminDigests() }
 ];
 
 /** The Admin's daily email (kit sql/admin-email-quiet.sql.tmpl): one per Admin with lines waiting, from 07:00 Toronto. */
 export async function sendAdminDigests(): Promise<number> {
-  const due = await rpc<Array<{ staff_id: string; email: string; name: string; lines: DigestLine[] }>>('admin_digest_due');
+  const due = await rpc<Array<{ staff_id: string; email: string; name: string; lines: DigestLine[] }>>('admin_digest_list');
   for (const d of due) {
     const m = adminDigest(d.lines, `${env.appUrl}/admin`);
     const items = m.items.map((i) => ({ label: i.line, count: i.more ? `and ${i.more} more like it` : '', url: `${env.appUrl}/admin` }));

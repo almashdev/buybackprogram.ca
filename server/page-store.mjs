@@ -141,23 +141,23 @@ export function plan({ copy, freshMs, swrMs }) {
   return 'render';
 }
 
-// ------------------------------------------------------------------ search engine crawlers (REQ-667, CarmaCars 992a8d46)
+// ------------------------------------------------------------------ search engine crawlers (REQ-667, the reference brand 992a8d46)
 // A crawler that names itself Googlebot or Bingbot is checked the way Google and Bing publish: the address's reverse DNS
-// name is theirs and that name resolves back to the same address. The address is CF-Connecting-IP, which Caddy sets for
-// every request. A verified crawler never meets the Busy 503 (server/entry.mjs).
+// name is theirs and that name resolves back to the same address. A verified crawler never meets the Busy 503
+// (server/entry.mjs). The address is visitorIp below.
 export const SEARCH_CRAWLER_UA = /Googlebot|Google-InspectionTool|bingbot/i;
 const SEARCH_CRAWLER_HOST = /\.(googlebot\.com|google\.com|search\.msn\.com)$/i;
 
 /** A check of (address, user agent): true only for a verified Google or Bing crawler. Answers are kept a day per address
  *  (at most `max` addresses); a DNS failure or timeout answers false and is kept a minute; requests at once share one lookup.
- *  dns: { reverse(ip): Promise<string[]>, lookup(host, { all: true }): Promise<Array<{ address }>> } */
+ *  dns: { reverse(ip): Promise<string[]>, resolve(host, family 4 or 6): Promise<string[]> } (DNS itself, never the hosts file) */
 export function crawlerVerifier(dns, o = {}) {
   const max = o.max ?? 10_000, ttl = o.ttlMs ?? 86_400_000, timeoutMs = o.timeoutMs ?? 1_500;
   const seen = new Map(), pending = new Map();
   const check = async (ip) => {
     for (const name of await dns.reverse(ip)) {
       if (!SEARCH_CRAWLER_HOST.test(name)) continue;
-      if ((await dns.lookup(name, { all: true })).some((a) => a.address.toLowerCase() === ip.toLowerCase())) return true;
+      if ((await dns.resolve(name, ip.includes(':') ? 6 : 4)).some((a) => a.toLowerCase() === ip.toLowerCase())) return true;
     }
     return false;
   };
@@ -170,7 +170,7 @@ export function crawlerVerifier(dns, o = {}) {
     const run = (async () => {
       let timer;
       const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(null), timeoutMs); });
-      const ok = await Promise.race([check(ip).catch((e) => (e?.code === 'ENOTFOUND' ? false : null)), timeout]);
+      const ok = await Promise.race([check(ip).catch((e) => (e?.code === 'ENOTFOUND' || e?.code === 'ENODATA' ? false : null)), timeout]);
       clearTimeout(timer);
       if (seen.size >= max) seen.delete(seen.keys().next().value);
       // a DNS failure or timeout is kept a minute only, so a flood from one address cannot start a lookup per request
@@ -180,4 +180,29 @@ export function crawlerVerifier(dns, o = {}) {
     pending.set(ip, run);
     return run;
   };
+}
+
+// ------------------------------------------------------------------ the visitor's address
+// Caddy writes CF-Connecting-IP on every request it passes on (the visitor's address, believed from Cloudflare's ranges
+// only). The port is not published, but other containers on the business network (the hub, the database services)
+// can reach it, so the header counts only when the direct peer is Caddy or this container; else the socket address.
+export const plainIp = (a) => String(a ?? '').replace(/^::ffff:/i, '');
+/** isProxy(peer): true for loopback or an address of one of `hosts` (Caddy's name on the network), looked up once a
+ *  minute. resolve(host): Promise<string[]>. */
+export function proxyPeers(resolve, hosts, ttlMs = 60_000, now = () => Date.now()) {
+  let at = -Infinity, known = new Set(), pending = null;
+  const refresh = () => (pending ??= Promise.all(hosts.map((h) => resolve(h).catch(() => [])))
+    .then((all) => { known = new Set(all.flat().map(plainIp)); at = now(); })
+    .finally(() => { pending = null; }));
+  return async (peer) => {
+    const p = plainIp(peer);
+    if (p === '127.0.0.1' || p === '::1') return true;
+    if (now() - at > ttlMs) await refresh();
+    return known.has(p);
+  };
+}
+/** The address the crawler check uses: CF-Connecting-IP from a trusted proxy, else the socket's own address. */
+export async function visitorIp(req, isProxy) {
+  const peer = req.socket?.remoteAddress, cf = req.headers['cf-connecting-ip'];
+  return cf && (await isProxy(peer)) ? String(cf) : plainIp(peer);
 }

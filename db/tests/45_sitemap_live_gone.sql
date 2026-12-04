@@ -1,4 +1,4 @@
--- REQ-148, REQ-167 (CarmaCars 460da11c, 21dd81f3): the sitemap lists only live pages. REQ-667, REQ-680 (992a8d46, 0069):
+-- REQ-148, REQ-167 (the reference brand 460da11c, 21dd81f3): the sitemap lists only live pages. REQ-667, REQ-680 (992a8d46, 0069):
 -- a retired model's pages answer 410, so the sitemap never lists them.
 select test.suite('45 sitemap live, retired models gone');
 select test.eq('every model page in the sitemap is a live, indexable page', (

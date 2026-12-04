@@ -14,6 +14,7 @@ Ported from the reference brand's round 5 (CarmaCars release 50: `4701_r50_site_
 
 - The outbox names its email in `code` (0009): a trigger fills `template` from it before the gate, and the gate takes the daily line from the email's catalogue label.
 - `app.admin_digest_queue` queues the daily email through `app.notify` and marks its lines sent.
+- `app.admin_digest_list` hands the tick the kit's `admin_digest_due` rows as one JSON list (the web role's `rpc` reads one value, not a table); the web role calls it instead of `admin_digest_due`.
 - No table grant to the web role; the functions the site calls join the pinned list in `db/tests/02_security.sql`.
 - No Helcim route here, so the reference brand's Helcim limit change does not apply.
 

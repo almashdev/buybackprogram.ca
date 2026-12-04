@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { CRAWLER as KIT_CRAWLER } from '../packages/kit/src/security/bot-shield.ts';
-import { CRAWLER, PROGRAMMATIC, SESSION_COOKIE, Pace, PageStore, RenderGate, SingleFlight, cacheable, crawlerVerifier, isCrawler, keyOf, plan, storable, swapNonce } from './page-store.mjs';
+import { CRAWLER, PROGRAMMATIC, SESSION_COOKIE, Pace, PageStore, RenderGate, SingleFlight, cacheable, crawlerVerifier, isCrawler, keyOf, plan, proxyPeers, storable, swapNonce, visitorIp } from './page-store.mjs';
 
 test('only plain programmatic GETs without a session are kept', () => {
   assert.equal(cacheable('GET', '/worth/iphone-13', ''), true);
@@ -91,7 +91,7 @@ test('REQ-667: only a Google or Bing crawler whose reverse name resolves back to
   const back = { 'crawl-66-249-66-1.googlebot.com': ['66.249.66.1'], 'msnbot-157-55-39-1.search.msn.com': ['157.55.39.1'], 'crawl-5.googlebot.com': ['66.249.66.9'] };
   const v = crawlerVerifier({
     reverse: async (ip) => { calls++; if (ip === '9.9.9.9') throw Object.assign(new Error('x'), { code: 'ETIMEOUT' }); return names[ip] ?? []; },
-    lookup: async (h) => (back[h] ?? []).map((address) => ({ address })),
+    resolve: async (h, family) => { assert.equal(family, 4); return back[h] ?? []; },
   });
   const gb = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
   assert.equal(await v('66.249.66.1', gb, 0), true, 'Googlebot from Google');
@@ -111,4 +111,17 @@ test('REQ-667: only a Google or Bing crawler whose reverse name resolves back to
   const [x, y] = await Promise.all([v('157.55.39.2', 'bingbot', 0), v('157.55.39.2', 'bingbot', 0)]);
   assert.equal(x, y);
   assert.equal(calls, before + 3, 'two requests at once share one lookup');
+});
+
+test('REQ-667: CF-Connecting-IP counts only from Caddy or this container, else the socket address', async () => {
+  let t = 0, looks = 0;
+  const isProxy = proxyPeers(async (h) => { looks++; return h === 'caddy' ? ['172.20.0.2'] : []; }, ['caddy'], 60_000, () => t);
+  const req = (peer, cf) => ({ socket: { remoteAddress: peer }, headers: cf ? { 'cf-connecting-ip': cf } : {} });
+  assert.equal(await visitorIp(req('::ffff:172.20.0.2', '66.249.66.1'), isProxy), '66.249.66.1', 'from Caddy: the header');
+  assert.equal(await visitorIp(req('127.0.0.1', '66.249.66.1'), isProxy), '66.249.66.1', 'from this container: the header');
+  assert.equal(await visitorIp(req('172.20.0.9', '66.249.66.1'), isProxy), '172.20.0.9', 'another container: its own address');
+  assert.equal(await visitorIp(req('::ffff:172.20.0.9'), isProxy), '172.20.0.9', 'no header: the socket address');
+  assert.equal(looks, 1, 'Caddy looked up once a minute');
+  t = 61_000; await isProxy('172.20.0.2');
+  assert.equal(looks, 2);
 });

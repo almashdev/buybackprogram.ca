@@ -9,7 +9,7 @@ import { guarded, named } from '@/lib/sitemap-guard';
 export const dynamic = 'force-dynamic';
 // Fixed pages, the devices in the shop, then only the programmatic pages that pass the quality gate today (a real current price; place pages
 // also need a local signal). Under 50,000 URLs at this stage, so one file.
-// REQ-148 (CarmaCars 256286a7, 460da11c): a read that fails is never a shorter list with a 200: the file answers 503
+// REQ-148 (the reference brand 256286a7, 460da11c): a read that fails is never a shorter list with a 200: the file answers 503
 // and the log names the file and the read that failed.
 export const GET = () => guarded(async () => {
   const [gated, shop, events, s] = await Promise.all([named('seo_sitemap', gatedPagesRead()), named('shop_list', shopRead()), named('events_public', eventsRead()), named('site_facts', siteFacts())]);
