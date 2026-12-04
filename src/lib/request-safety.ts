@@ -27,3 +27,9 @@ export function sameSecret(a: string, b: string): boolean {
   for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
   return diff === 0;
 }
+
+/** REQ-165 (CarmaCars 54b54084): the reason a provider gave for a refused sign-in, as kept in site errors: no address, no
+ *  long token, one line, at most 400 characters. */
+export function refusalText(reason: string): string {
+  return reason.replace(/[^\s@]+@[^\s@]+/g, '[email]').replace(/[A-Za-z0-9_-]{24,}/g, '[token]').replace(/\s+/g, ' ').trim().slice(0, 400);
+}

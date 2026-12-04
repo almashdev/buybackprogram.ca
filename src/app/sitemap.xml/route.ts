@@ -1,16 +1,18 @@
 import { urlset } from '@almash/kit/seo';
 import { ORIGIN } from '@/lib/site-seo';
-import { FIXED_PAGES, gatedPages } from '@/server/pages';
-import { shopList, shopPath } from '@/server/shop';
-import { eventsList } from '@/server/events';
+import { FIXED_PAGES, gatedPagesRead } from '@/server/pages';
+import { shopPath, shopRead } from '@/server/shop';
+import { eventsRead } from '@/server/events';
 import { siteFacts } from '@/server/site';
-import { guarded } from '@/lib/sitemap-guard';
+import { guarded, named } from '@/lib/sitemap-guard';
 
 export const dynamic = 'force-dynamic';
 // Fixed pages, the devices in the shop, then only the programmatic pages that pass the quality gate today (a real current price; place pages
 // also need a local signal). Under 50,000 URLs at this stage, so one file.
+// REQ-148 (CarmaCars 256286a7, 460da11c): a read that fails is never a shorter list with a 200: the file answers 503
+// and the log names the file and the read that failed.
 export const GET = () => guarded(async () => {
-  const [gated, shop, events, s] = await Promise.all([gatedPages(), shopList(), eventsList(), siteFacts()]);
+  const [gated, shop, events, s] = await Promise.all([named('seo_sitemap', gatedPagesRead()), named('shop_list', shopRead()), named('events_public', eventsRead()), named('site_facts', siteFacts())]);
   // French twins of the gated model value pages (same gate), and the events that have not ended
   const fr = s.lang_fr_on ? gated.filter((g) => /^\/worth\/[a-z0-9-]+$/.test(g.path)).map((g) => ({ path: g.path.replace('/worth/', '/fr/valeur/'), lastmod: g.lastmod })) : [];
   const fixed = FIXED_PAGES.filter((p) => p.path !== '/fr' || s.lang_fr_on);
