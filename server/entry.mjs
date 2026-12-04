@@ -17,7 +17,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { PROGRAMMATIC_CC, Pace, PageStore, RenderGate, SingleFlight, cacheable, crawlerVerifier, isCrawler, keyOf, newNonce, plan, storable, swapNonce } from './page-store.mjs';
+import { PROGRAMMATIC_CC, Pace, PageStore, RenderGate, SingleFlight, cacheable, crawlerVerifier, isCrawler, keyOf, newNonce, plan, proxyPeers, storable, swapNonce, visitorIp } from './page-store.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const num = (k, d) => (Number.isFinite(Number(process.env[k])) && process.env[k] !== '' && process.env[k] !== undefined ? Number(process.env[k]) : d);
@@ -30,9 +30,11 @@ const ON = process.env.PAGE_CACHE !== '0';
 const FRESH_MS = num('PAGE_CACHE_FRESH_S', 600) * 1000, SWR_MS = num('PAGE_CACHE_SWR_S', 86400) * 1000, STALE_MS = 7 * 86400e3, WAIT_MS = 4000;
 const store = ON ? new PageStore({ dir: process.env.PAGE_CACHE_DIR || '/data/page-cache', maxBytes: num('PAGE_CACHE_MAX_MB', 2048) * 1024 ** 2 }) : null;
 const gate = new RenderGate(num('RENDER_CAP', 2)), pace = new Pace(num('CRAWLER_PAGES_PER_MIN', 60)), flight = new SingleFlight();
-// REQ-667 (CarmaCars 992a8d46): verified search engines render in their own lane and wait their turn
+// REQ-667 (the reference brand 992a8d46): verified search engines render in their own lane and wait their turn
 const searchGate = new RenderGate(num('CRAWLER_RENDERS', 2));
-const isSearchCrawler = crawlerVerifier({ reverse: (ip) => dns.reverse(ip), lookup: (h, o) => dns.lookup(h, o) });
+const isSearchCrawler = crawlerVerifier({ reverse: (ip) => dns.reverse(ip), resolve: (h, family) => (family === 6 ? dns.resolve6(h) : dns.resolve4(h)) });
+// CF-Connecting-IP is believed only from Caddy (container `caddy` on the business network) or this container
+const isProxy = proxyPeers(async (h) => (await dns.lookup(h, { all: true })).map((a) => a.address), (process.env.TRUSTED_PROXY_HOSTS || 'caddy').split(',').map((h) => h.trim()).filter(Boolean));
 const log = (m) => console.log(`[entry] ${m}`);
 // Usage guard: while the app's usage job has left the flag file (server load past its limit), a kept copy up to 7 days
 // old is served as it is, with no new render. Checked at most every 30 seconds.
@@ -87,13 +89,16 @@ function send(req, res, page, state) {
   res.writeHead(page.status, h);
   res.end(req.method === 'HEAD' ? undefined : html);
 }
-/** One render through the cap, stored when it is a plain public 200. Resolves null when the app did not answer. */
+/** One render through the cap, stored when it is a plain public 200. Resolves null when the app did not answer.
+ *  One run per page and lane: a verified crawler or a person never joins a crawler's run that the cap refused. */
 function renderAndKeep(req, key, crawler, lane = gate) {
-  return flight.run(key, async () => {
+  return flight.run(`${lane === searchGate ? 'search' : crawler ? 'crawler' : 'people'}:${key}`, async () => {
     if (crawler && !lane.tryEnter()) return { refused: 120 };
     if (!crawler) await lane.enter();
     try {
       const r = await render(req);
+      // a page that is gone (a retired model, REQ-667) drops its kept copy, so the copy never hides the 410
+      if (r?.status === 410) store.drop(key);
       if (r && storable(r.status, r.headers)) { try { store.put(key, { status: r.status, headers: Object.fromEntries(KEEP_HEADERS.filter((k) => r.headers[k] !== undefined).map((k) => [k, r.headers[k]])), html: r.html }); } catch (e) { log(`store: ${e.message}`); } }
       return r;
     } finally { lane.leave(); }
@@ -103,7 +108,7 @@ const busy = (res, s) => { res.writeHead(503, { 'retry-after': String(s), 'conte
 
 async function programmatic(req, res) {
   const key = keyOf(req.url, EPOCH), crawler = isCrawler(req.headers['user-agent']);
-  const search = crawler && await isSearchCrawler(String(req.headers['cf-connecting-ip'] ?? ''), req.headers['user-agent']);
+  const search = crawler && await isSearchCrawler(await visitorIp(req, isProxy), req.headers['user-agent']);
   const copy = store.get(key);
   const step = plan({ copy, freshMs: isDegraded() ? STALE_MS : FRESH_MS, swrMs: SWR_MS });
   if (step === 'hit') return send(req, res, copy, 'hit');

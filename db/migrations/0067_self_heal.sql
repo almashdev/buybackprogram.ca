@@ -1,5 +1,5 @@
 -- 0067 Site errors, self-healing and the Admin's quiet inbox (kit 0.2.0 sql/site-errors.sql.tmpl, sql/self-heal.sql.tmpl
--- and sql/admin-email-quiet.sql.tmpl as they are; from CarmaCars 4701_r50_site_errors, 4800_r50_self_heal,
+-- and sql/admin-email-quiet.sql.tmpl as they are; from the reference brand 4701_r50_site_errors, 4800_r50_self_heal,
 -- 4801_r50_self_heal_guides, 5051_r50_admin_email_quiet, 5052_r50_crash_todo_groups and 5063_r50_admin_now_cap, through the
 -- reference brand's 0063_r50_self_heal). docs/changes/0067_self_heal.md.
 -- Placeholders (as learn.sql.tmpl): app.staff, s.active, (s.owner or s.role = 'admin').
@@ -1165,6 +1165,12 @@ begin
   return app.admin_digest_sent(p_staff, v_ids);
 end $$;
 
+-- The kit's admin_digest_due returns a table; the web role's rpc reads one value, so the tick reads it as one JSON list.
+create function app.admin_digest_list(p_now timestamptz default now()) returns jsonb
+language sql stable security definer set search_path = app, pg_temp as $$
+  select coalesce(jsonb_agg(to_jsonb(d)), '[]'::jsonb) from app.admin_digest_due(p_now) d
+$$;
+
 insert into app.notification_type (code, audience, category, label) values
   ('admin_digest', 'staff', 'staff', 'The Admin''s daily summary of held staff emails');
 
@@ -1191,12 +1197,12 @@ begin
   end loop;
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'app' and (p.proname like 'heal\_%' or p.proname in ('job_heal', 'error_signature', 'crash_todo_write', 'site_error_log', 'crash_todos_sweep',
-              'site_errors_read', 'admin_email_locked', 'admin_email_route', 'admin_email_gate', 'admin_digest_due', 'admin_digest_sent', 'admin_email_rules_read', 'admin_email_rule_set', 'admin_digest_queue')) loop
+              'site_errors_read', 'admin_email_locked', 'admin_email_route', 'admin_email_gate', 'admin_digest_due', 'admin_digest_list', 'admin_digest_sent', 'admin_email_rules_read', 'admin_email_rule_set', 'admin_digest_queue')) loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
   end loop;
   foreach t in array array['app.site_error_log(jsonb)', 'app.crash_todos_sweep(timestamptz)', 'app.heal_tick_report(jsonb, timestamptz)', 'app.job_heal(timestamptz)', 'app.heal_status(uuid, jsonb)',
                            'app.heal_resolve(uuid, jsonb)', 'app.heal_save_fix(uuid, jsonb)', 'app.heal_playbook_toggle(uuid, jsonb)', 'app.admin_email_rules_read(uuid)',
-                           'app.admin_email_rule_set(uuid, jsonb)', 'app.admin_digest_due(timestamptz)', 'app.admin_digest_queue(uuid, text, jsonb, jsonb)'] loop
+                           'app.admin_email_rule_set(uuid, jsonb)', 'app.admin_digest_list(timestamptz)', 'app.admin_digest_queue(uuid, text, jsonb, jsonb)'] loop
     execute format('grant execute on function %s to service_role', t);
   end loop;
   if exists (select 1 from pg_roles where rolname = 'heal_agent') then

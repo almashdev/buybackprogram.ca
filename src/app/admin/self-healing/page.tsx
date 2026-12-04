@@ -5,7 +5,7 @@ import { rpc } from '@/server/db';
 import { healResolve, healSaveFix, healToggle } from '@/server/actions/heal';
 import { requireAdmin } from '@/server/staff';
 
-// Admin > Self-healing (0067; CarmaCars release 50, 4800): what the site fixed by itself, what it could not, and the fix
+// Admin > Self-healing (0067; reference brand release 50, 4800): what the site fixed by itself, what it could not, and the fix
 // library. Admins only: no staff role sees site health. Payouts are money: never fixed automatically.
 export const metadata = { title: 'Self-healing', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';

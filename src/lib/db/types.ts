@@ -3,7 +3,7 @@ export interface AppFunctions {
   academy_nudge_run: { args: []; returns: 'integer' };
   accept_now: { args: ['p_lead_token']; returns: 'jsonb' };
   address_parts: { args: ['p_postal']; returns: 'jsonb' };
-  admin_digest_due: { args: ['p_now']; returns: 'TABLE(staff_id uuid, email text, name text, lines jsonb)' };
+  admin_digest_list: { args: ['p_now']; returns: 'jsonb' };
   admin_digest_queue: { args: ['p_staff', 'p_to', 'p_vars', 'p_ids']; returns: 'integer' };
   admin_email_rule_set: { args: ['p_by', 'p']; returns: 'jsonb' };
   admin_email_rules_read: { args: ['p_by']; returns: 'jsonb' };
