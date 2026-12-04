@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { CRAWLER as KIT_CRAWLER } from '../packages/kit/src/security/bot-shield.ts';
-import { CRAWLER, PROGRAMMATIC, SESSION_COOKIE, Pace, PageStore, RenderGate, SingleFlight, cacheable, isCrawler, keyOf, plan, storable, swapNonce } from './page-store.mjs';
+import { CRAWLER, PROGRAMMATIC, SESSION_COOKIE, Pace, PageStore, RenderGate, SingleFlight, cacheable, crawlerVerifier, isCrawler, keyOf, plan, proxyPeers, storable, swapNonce, visitorIp } from './page-store.mjs';
 
 test('only plain programmatic GETs without a session are kept', () => {
   assert.equal(cacheable('GET', '/worth/iphone-13', ''), true);
@@ -83,4 +83,45 @@ test('fresh copies answer, older ones answer while refreshing, very old ones ren
   assert.equal(plan({ copy: { ageMs: 1 }, freshMs: 600e3, swrMs: 86400e3 }), 'hit');
   assert.equal(plan({ copy: { ageMs: 700e3 }, freshMs: 600e3, swrMs: 86400e3 }), 'stale-refresh');
   assert.equal(plan({ copy: { ageMs: 90000e3 }, freshMs: 600e3, swrMs: 86400e3 }), 'render');
+});
+
+test('REQ-667: only a Google or Bing crawler whose reverse name resolves back to its address is verified, kept a day', async () => {
+  let calls = 0;
+  const names = { '66.249.66.1': ['crawl-66-249-66-1.googlebot.com'], '157.55.39.1': ['msnbot-157-55-39-1.search.msn.com'], '1.2.3.4': ['crawl.googlebot.com.evil.example'], '5.6.7.8': ['crawl-5.googlebot.com'] };
+  const back = { 'crawl-66-249-66-1.googlebot.com': ['66.249.66.1'], 'msnbot-157-55-39-1.search.msn.com': ['157.55.39.1'], 'crawl-5.googlebot.com': ['66.249.66.9'] };
+  const v = crawlerVerifier({
+    reverse: async (ip) => { calls++; if (ip === '9.9.9.9') throw Object.assign(new Error('x'), { code: 'ETIMEOUT' }); return names[ip] ?? []; },
+    resolve: async (h, family) => { assert.equal(family, 4); return back[h] ?? []; },
+  });
+  const gb = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+  assert.equal(await v('66.249.66.1', gb, 0), true, 'Googlebot from Google');
+  assert.equal(await v('157.55.39.1', 'Mozilla/5.0 (compatible; bingbot/2.0)', 0), true, 'Bingbot from Bing');
+  assert.equal(await v('1.2.3.4', gb, 0), false, 'a look-alike name');
+  assert.equal(await v('5.6.7.8', gb, 0), false, 'a name that resolves to another address');
+  assert.equal(await v('66.249.66.1', 'Mozilla/5.0 Chrome/120', 0), false, 'a browser is never checked');
+  assert.equal(await v(null, gb, 0), false, 'no address');
+  const before = calls;
+  assert.equal(await v('66.249.66.1', gb, 1000), true);
+  assert.equal(calls, before, 'kept: no second lookup within the day');
+  assert.equal(await v('9.9.9.9', gb, 0), false, 'a DNS failure is not verified');
+  await v('9.9.9.9', gb, 30_000);
+  assert.equal(calls, before + 1, 'a DNS failure is kept a minute');
+  await v('9.9.9.9', gb, 61_000);
+  assert.equal(calls, before + 2, 'then looked up again');
+  const [x, y] = await Promise.all([v('157.55.39.2', 'bingbot', 0), v('157.55.39.2', 'bingbot', 0)]);
+  assert.equal(x, y);
+  assert.equal(calls, before + 3, 'two requests at once share one lookup');
+});
+
+test('REQ-667: CF-Connecting-IP counts only from Caddy or this container, else the socket address', async () => {
+  let t = 0, looks = 0;
+  const isProxy = proxyPeers(async (h) => { looks++; return h === 'caddy' ? ['172.20.0.2'] : []; }, ['caddy'], 60_000, () => t);
+  const req = (peer, cf) => ({ socket: { remoteAddress: peer }, headers: cf ? { 'cf-connecting-ip': cf } : {} });
+  assert.equal(await visitorIp(req('::ffff:172.20.0.2', '66.249.66.1'), isProxy), '66.249.66.1', 'from Caddy: the header');
+  assert.equal(await visitorIp(req('127.0.0.1', '66.249.66.1'), isProxy), '66.249.66.1', 'from this container: the header');
+  assert.equal(await visitorIp(req('172.20.0.9', '66.249.66.1'), isProxy), '172.20.0.9', 'another container: its own address');
+  assert.equal(await visitorIp(req('::ffff:172.20.0.9'), isProxy), '172.20.0.9', 'no header: the socket address');
+  assert.equal(looks, 1, 'Caddy looked up once a minute');
+  t = 61_000; await isProxy('172.20.0.2');
+  assert.equal(looks, 2);
 });

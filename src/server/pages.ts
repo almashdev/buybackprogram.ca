@@ -20,4 +20,6 @@ export const FIXED_PAGES: Array<{ path: string; name: string; note: string }> = 
   { path: '/privacy', name: 'Privacy policy', note: 'What we collect and why.' },
   { path: '/terms', name: 'Terms of use', note: 'How quotes and offers work.' }
 ];
-export const gatedPages = (): Promise<Array<{ path: string; lastmod: string | null }>> => publicRead('seo_sitemap', () => rpc<Array<{ path: string; lastmod: string | null }>>('seo_sitemap')).catch(() => []);
+/** The gated pages; a failed read with no last good copy throws (the sitemap answers 503 naming the read, REQ-148). */
+export const gatedPagesRead = (): Promise<Array<{ path: string; lastmod: string | null }>> => publicRead('seo_sitemap', () => rpc<Array<{ path: string; lastmod: string | null }>>('seo_sitemap'));
+export const gatedPages = (): Promise<Array<{ path: string; lastmod: string | null }>> => gatedPagesRead().catch(() => []);

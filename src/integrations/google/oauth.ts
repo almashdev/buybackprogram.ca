@@ -19,7 +19,8 @@ export interface GoogleWho { sub: string; email: string; email_verified: boolean
 export async function googleFinish(code: string, verifier: string, redirectUri: string): Promise<GoogleWho> {
   const r = await fetch(TOKEN, { method: 'POST', signal: AbortSignal.timeout(10_000), headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ code, client_id: e('GOOGLE_CLIENT_ID'), client_secret: e('GOOGLE_CLIENT_SECRET'), redirect_uri: redirectUri, grant_type: 'authorization_code', code_verifier: verifier }) });
-  if (!r.ok) throw new Error(`google token ${r.status}`);
+  // the reason Google gives (invalid_grant, invalid_client) goes into the error, so a refusal kept in site errors says why
+  if (!r.ok) throw new Error(`google token ${r.status} ${await r.json().then((x: { error?: string; error_description?: string }) => `${x.error ?? ''} ${x.error_description ?? ''}`, () => '')}`.trim());
   const j = (await r.json()) as { id_token?: string };
   const part = j.id_token?.split('.')[1];
   if (!part) throw new Error('google: no id token');

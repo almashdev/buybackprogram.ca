@@ -18,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description: 'Get an instant quote for your used iPhone, Android phone, iPad or MacBook. Mail it in or drop it off, and get paid after a quick inspection.' }) as Metadata;
 }
 const ICONS = [Zap, BadgeDollarSign, Hammer, MapPin, Lock, PackageCheck];
-const eyebrow = 'inline-block text-amber text-sm font-semibold tracking-wide uppercase mb-3';
+const eyebrow = 'inline-block text-amber-ink text-sm font-semibold tracking-wide uppercase mb-3';
+const eyebrowOnNavy = 'inline-block text-amber text-sm font-semibold tracking-wide uppercase mb-3';
 const h2 = 'font-[var(--font-clash)] text-navy text-3xl md:text-4xl font-semibold';
 
 export default async function Home() {
@@ -59,7 +60,7 @@ export default async function Home() {
 
         <section id="how-it-works" className="bg-card py-20 px-6"><div className="max-w-[1100px] mx-auto">
           <div className="mb-10"><span className={eyebrow}>How it works</span><h2 className={h2}>Simple. Fast. Done.</h2></div>
-          <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">{howItWorks(s).map((st, i) => <li key={st.title} className="border border-border rounded-xl p-6"><span className="text-amber text-xs font-semibold uppercase tracking-wider">Step {String(i + 1).padStart(2, '0')}</span><h3 className="font-[var(--font-clash)] text-navy font-semibold mt-3 mb-2">{st.title}</h3><p className="text-grey-text text-sm leading-relaxed">{st.text}</p></li>)}</ol>
+          <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">{howItWorks(s).map((st, i) => <li key={st.title} className="border border-border rounded-xl p-6"><span className="text-amber-ink text-xs font-semibold uppercase tracking-wider">Step {String(i + 1).padStart(2, '0')}</span><h3 className="font-[var(--font-clash)] text-navy font-semibold mt-3 mb-2">{st.title}</h3><p className="text-grey-text text-sm leading-relaxed">{st.text}</p></li>)}</ol>
         </div></section>
 
         <section id="get-offer" className="bg-secondary py-20 px-4 sm:px-8"><div className="max-w-[1100px] mx-auto grid lg:grid-cols-[1fr_340px] gap-10">
@@ -72,7 +73,7 @@ export default async function Home() {
 
         <section id="business-sales" className="bg-navy py-20 px-4 sm:px-8 relative overflow-hidden"><div className="absolute inset-0 amber-glow-bl" aria-hidden="true" />
           <div className="relative max-w-[1100px] mx-auto grid lg:grid-cols-2 gap-10">
-            <div className="text-white"><span className={eyebrow}>Business sales</span><h2 className="font-[var(--font-clash)] text-3xl md:text-4xl font-semibold mb-4">Selling devices for a business?</h2>
+            <div className="text-white"><span className={eyebrowOnNavy}>Business sales</span><h2 className="font-[var(--font-clash)] text-3xl md:text-4xl font-semibold mb-4">Selling devices for a business?</h2>
               <p className="text-white/70 mb-6">One quote, one collection and one payment for your whole fleet of phones, tablets or laptops.</p>
               <ul className="space-y-3 text-white/85">{businessBenefits(s).map((b) => <li key={b} className="flex gap-3"><span className="text-amber" aria-hidden="true">+</span>{b}</li>)}</ul>
               <p className="mt-6"><Link className="underline text-amber-light" href="/business">More about selling devices for a business</Link></p></div>

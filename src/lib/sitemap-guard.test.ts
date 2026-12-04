@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { busyReason, guarded } from './sitemap-guard.ts';
+import { busyReason, guarded, named } from './sitemap-guard.ts';
 
 test('a sitemap that cannot be made names why: timeout, database or error', () => {
   assert.equal(busyReason({ message: 'canceling statement due to statement timeout', code: '57014' }), 'timeout');
@@ -17,4 +17,13 @@ test('a failing sitemap answers 503 with Retry-After and its reason, a good one 
     assert.ok(lines[0]?.includes('sitemap /sitemap.xml failed: timeout'));
   } finally { console.error = log; }
   assert.equal((await guarded(async () => new Response('ok'))).status, 200);
+});
+test('REQ-148: the log names the read that failed, and its reason is kept', async () => {
+  const log = console.error; const lines: string[] = []; console.error = (m: string) => { lines.push(m); };
+  try {
+    const bad = await guarded(async () => { await named('seo_sitemap', Promise.reject(Object.assign(new Error('canceling statement due to statement timeout'), { code: '57014' }))); return new Response('ok'); }, '/sitemap.xml');
+    assert.equal(bad.status, 503); assert.equal(bad.headers.get('x-buyback-reason'), 'timeout');
+    assert.ok(lines[0]?.includes('sitemap /sitemap.xml failed: timeout: seo_sitemap: canceling statement'));
+  } finally { console.error = log; }
+  assert.equal(await named('x', Promise.resolve(3)), 3);
 });

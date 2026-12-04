@@ -1,15 +1,21 @@
+import '@almash/kit/learn/learn.css';
+import { AdminEmailRules, type EmailRuleRow } from '@almash/kit/ui';
 import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head } from '@/features/portal/ui';
 import { ask, requireAdmin } from '@/server/staff';
+import { rpc } from '@/server/db';
+import { emailRuleSet } from '@/server/actions/heal';
 
 interface S { key: string; value: string | number | boolean; label: string; grp: string; is_public: boolean }
 const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', sales: 'Offers, routes and returns', payout: 'Payout methods and limits', identity: 'ID checks and seller accounts', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers', chat: 'Chat and the assistant', reviews: 'Reviews', games: 'Prize game', partners: 'Referral partners', shop: 'Shop', risk: 'Risk and data retention', usage: 'Usage guard', access: 'Sign-in and API access' };
 export default async function Settings() {
-  await requireAdmin('/admin/settings');
-  const [rows, legal] = await Promise.all([ask<S[]>('admin_read', 'settings_list'), ask<Array<{ code: string; version: number; title: string; status: string }>>('admin_read', 'legal_list')]);
+  const me = await requireAdmin('/admin/settings');
+  const [rows, legal, emailRules] = await Promise.all([ask<S[]>('admin_read', 'settings_list'), ask<Array<{ code: string; version: number; title: string; status: string }>>('admin_read', 'legal_list'),
+    rpc<EmailRuleRow[]>('admin_email_rules_read', { p_by: me.id })]);
   return (
     <>
       <Head title="Settings" purpose="Every price rule, limit and promise the site shows. A change takes effect within five minutes and is recorded in the audit log." />
+      <AdminEmailRules rows={emailRules} set={emailRuleSet} />
       {[...Object.entries(GROUPS), ...[...new Set(rows.map((r) => r.grp))].filter((g) => !(g in GROUPS)).map((g): [string, string] => [g, g.charAt(0).toUpperCase() + g.slice(1)])].map(([g, title]) => (
         <Card key={g} title={title}>
           {rows.filter((r) => r.grp === g).map((r) => (

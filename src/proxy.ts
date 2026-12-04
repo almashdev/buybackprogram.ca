@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { applyCheck, clearCookieHeader, cookieName, open, seal, setCookieHeader, standing, type CheckReply } from '@almash/kit/sso';
 import { signRequest } from '@almash/kit/internal';
 import { applySecurity, createShield, crossSiteRefusal, crossSiteWriteRefused, shieldResponse } from '@almash/kit/security';
+import { goneResponse, modelSlugOf, retiredModelPage } from '@/server/gone';
 
 // Before every page and route: the nonce CSP and security headers, the cross-site write guard (webhooks and the
 // internal API are signed and check their own signature), and the bot shield (crawlers get no portal pages).
@@ -51,6 +52,8 @@ export async function proxy(req: NextRequest) {
   if (crossSiteWriteRefused(req.method, seen, req.headers.get('origin'), req.headers.get('sec-fetch-site'), ['/api/webhooks/', '/api/tick', '/internal/', '/unsubscribe/', '/api/mcp', '/api/oauth/', '/api/inbound/'])) return crossSiteRefusal(plain);
   const s = shield(req.method, req.url, req.headers.get('user-agent'));
   if (s.kind !== 'pass') return shieldResponse(s, plain);
+  // REQ-667 (0069): a retired model's page answers 410 Gone
+  if ((req.method === 'GET' || req.method === 'HEAD') && modelSlugOf(url.pathname) && await retiredModelPage(url.pathname)) return goneResponse(plain);
   const h = new Headers(req.headers);
   h.set('x-nonce', nonce);
   h.set('content-security-policy', out.get('Content-Security-Policy') ?? '');
