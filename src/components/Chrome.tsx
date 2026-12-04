@@ -11,7 +11,7 @@ export function Wordmark({ small }: { small?: boolean }) {
   return (
     <span className="flex items-center gap-2">
       <span className={`${small ? 'w-8 h-8 text-lg' : 'w-9 h-9 text-xl'} bg-amber rounded-lg flex items-center justify-center font-[var(--font-clash)] text-navy font-bold`} aria-hidden="true">B</span>
-      <span className={`font-[var(--font-clash)] ${small ? 'text-base' : 'text-lg'} tracking-tight`}><span className="text-white">BuyBack</span><span className="text-amber">Program</span></span>
+      <span className={`inline-flex font-[var(--font-clash)] ${small ? 'text-base' : 'text-lg'} tracking-tight`}><span className="text-white">BuyBack</span> <span className="text-amber">Program</span></span>
     </span>
   );
 }
@@ -20,7 +20,7 @@ export function Navigation() {
   return (
     <nav aria-label="Main" className="fixed top-0 left-0 right-0 z-40 bg-navy/[0.97] backdrop-blur-[12px] border-b border-amber/15">
       <div className="max-w-[1200px] mx-auto px-4 h-[68px] flex items-center justify-between">
-        <Link href="/" aria-label="BuyBack Program home"><Wordmark /></Link>
+        <Link href="/"><Wordmark /></Link>
         <div className="hidden lg:flex items-center gap-7">
           {NAV.map(([l, h]) => <Link key={h} href={h} className="text-white/70 hover:text-amber transition-colors text-[0.875rem]">{l}</Link>)}
           <Link href="/#get-offer" className="bg-amber text-navy font-semibold px-5 py-2 rounded-md hover:bg-amber-light transition-colors text-sm">Get an offer</Link>
@@ -44,7 +44,7 @@ export async function Footer() {
     <footer className="bg-navy py-10 px-6">
       <div className="max-w-[1100px] mx-auto flex flex-col gap-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <Link href="/" aria-label="BuyBack Program home"><Wordmark small /></Link>
+          <Link href="/"><Wordmark small /></Link>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">{links.map(([l, h]) => <li key={h}><Link href={h} className="text-white/60 hover:text-amber transition-colors text-sm">{l}</Link></li>)}</ul>
         </div>
         <MotionPauseToggle className="w-fit text-white/60 hover:text-amber underline text-sm" />

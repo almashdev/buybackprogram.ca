@@ -74,7 +74,7 @@ export async function OfferPage(a: OfferArgs) {
         <section aria-labelledby="prices" className="mb-12">
           <h2 id="prices" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">{m.name} offer by storage and condition</h2>
           <p className="text-grey-text mb-5">These are the prices we pay today for an unlocked {m.name}. A carrier-locked device is offered a little less. {m.synonyms.length ? `Also searched as: ${m.synonyms.join(', ')}. ` : ''}<Link className="underline text-navy" href="/devices#conditions">How we grade condition</Link>.</p>
-          <div className="overflow-x-auto"><table className="w-full text-left border border-border rounded-lg text-sm">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="prices"><table className="w-full text-left border border-border rounded-lg text-sm">
             <caption className="sr-only">{m.name} offer prices in Canadian dollars</caption>
             <thead className="bg-secondary text-navy"><tr><th scope="col" className="p-3">Storage</th>{conds.map((c) => <th scope="col" key={c.id} className="p-3">{c.label}</th>)}</tr></thead>
             <tbody>{storages.map((st) => <tr key={st} className="border-t border-border"><th scope="row" className="p-3 font-semibold text-navy">{st}</th>{conds.map((c) => { const p = d.prices.find((x) => x.storage === st && x.condition === c.id); const on = w.one === p && !!p;

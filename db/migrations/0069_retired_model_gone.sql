@@ -1,4 +1,4 @@
--- 0069 Retired device model pages answer 410 Gone (REQ-667, REQ-612, REQ-680 from CarmaCars 992a8d46: off-market pages
+-- 0069 Retired device model pages answer 410 Gone (REQ-667, REQ-612, REQ-680 from the reference brand 992a8d46: off-market pages
 -- answer 410 so search engines drop them sooner). For BuyBack an off-market page is the page of a model we no longer
 -- buy (app.device_model.active false): /worth/<slug>, /sell/<slug>[/<place>] and /fr/valeur/<slug>. src/proxy.ts reads
 -- the list (cached five minutes, last good copy kept) and answers 410 before the page renders. A model that comes back
