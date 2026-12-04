@@ -140,3 +140,44 @@ export function plan({ copy, freshMs, swrMs }) {
   if (copy.ageMs <= swrMs) return 'stale-refresh';
   return 'render';
 }
+
+// ------------------------------------------------------------------ search engine crawlers (REQ-667, CarmaCars 992a8d46)
+// A crawler that names itself Googlebot or Bingbot is checked the way Google and Bing publish: the address's reverse DNS
+// name is theirs and that name resolves back to the same address. The address is CF-Connecting-IP, which Caddy sets for
+// every request. A verified crawler never meets the Busy 503 (server/entry.mjs).
+export const SEARCH_CRAWLER_UA = /Googlebot|Google-InspectionTool|bingbot/i;
+const SEARCH_CRAWLER_HOST = /\.(googlebot\.com|google\.com|search\.msn\.com)$/i;
+
+/** A check of (address, user agent): true only for a verified Google or Bing crawler. Answers are kept a day per address
+ *  (at most `max` addresses); a DNS failure or timeout answers false and is kept a minute; requests at once share one lookup.
+ *  dns: { reverse(ip): Promise<string[]>, lookup(host, { all: true }): Promise<Array<{ address }>> } */
+export function crawlerVerifier(dns, o = {}) {
+  const max = o.max ?? 10_000, ttl = o.ttlMs ?? 86_400_000, timeoutMs = o.timeoutMs ?? 1_500;
+  const seen = new Map(), pending = new Map();
+  const check = async (ip) => {
+    for (const name of await dns.reverse(ip)) {
+      if (!SEARCH_CRAWLER_HOST.test(name)) continue;
+      if ((await dns.lookup(name, { all: true })).some((a) => a.address.toLowerCase() === ip.toLowerCase())) return true;
+    }
+    return false;
+  };
+  return async (ip, ua, now = Date.now()) => {
+    if (!ip || !ua || !SEARCH_CRAWLER_UA.test(ua)) return false;
+    const hit = seen.get(ip);
+    if (hit && now - hit.at < ttl) return hit.ok;
+    const inFlight = pending.get(ip);
+    if (inFlight) return inFlight;
+    const run = (async () => {
+      let timer;
+      const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(null), timeoutMs); });
+      const ok = await Promise.race([check(ip).catch((e) => (e?.code === 'ENOTFOUND' ? false : null)), timeout]);
+      clearTimeout(timer);
+      if (seen.size >= max) seen.delete(seen.keys().next().value);
+      // a DNS failure or timeout is kept a minute only, so a flood from one address cannot start a lookup per request
+      seen.set(ip, ok === null ? { ok: false, at: now - ttl + 60_000 } : { ok, at: now });
+      return ok === true;
+    })().finally(() => pending.delete(ip));
+    pending.set(ip, run);
+    return run;
+  };
+}
