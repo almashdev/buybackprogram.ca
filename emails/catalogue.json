@@ -61,6 +61,20 @@
   ]
  },
  {
+  "code": "admin_digest",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "Staff emails held for an Admin since the last summary (Settings, Emails to you).",
+  "timing": "Daily from 7:00 a.m. Toronto time, only when something was held",
+  "subject": "Your daily summary: {{item_count}} updates",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "item_count",
+   "items"
+  ]
+ },
+ {
   "code": "bill_of_sale_ready",
   "audience": "seller",
   "category": "transactional",
