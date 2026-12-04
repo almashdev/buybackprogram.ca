@@ -30,7 +30,9 @@ Each time CarmaCars ships, the fixes that belong to the shared platform are port
 | REQ-667 crawlers never get the Busy 503 (992a8d46, c07fb854) | done: `crawlerVerifier` in `server/page-store.mjs`, own lane in `server/entry.mjs` |
 | REQ-612/680 off-market pages answer 410 (992a8d46, d0b957ff, 214e1902) | done: retired device models, `0069_retired_model_gone.sql`, `src/server/gone.ts`, `src/proxy.ts` |
 | REQ-186/118/671 drawn e-signatures with the ID check | not done: applies (sellers sign the bill of sale and the final offer with a typed name), but the signature pad, ID comparison and signed copies are a feature-size port; queued for its own pass |
-| REQ-180, REQ-181/182, REQ-151/152, REQ-541, REQ-707, REQ-154 | waits for kit 0.2.x |
+| REQ-180 (test and suppressed addresses never mailed) | not needed: notification_outbox_guard from kit 0.1.2 already covers every outbox insert |
+| REQ-181, REQ-182 (owner names never public) | waits for kit 0.2.1 (almash PR 22) |
+| REQ-151, REQ-152, REQ-541, REQ-707, REQ-154 | waits for kit 0.2.x (port lead thread) |
 | Checks | text check passed; migration guard ok (69 files); lint clean; types clean; unit tests 113 of 113; emails 85 current; learn check passed; kit unit tests 307 passed, 4 database tests passed in the kit SQL runner; kit SQL suite 421 of 421; DB suite 851 of 851 in 36 suites on a fresh database; ledger package 42 of 42; generated types current; build passed; smoke 409 of 409; e2e self-test 80 of 80; contract test 75 of 75. Not run: seo audit, native app, npm audit |
 
 ## 2026-11-25 port, round 4 (academy visuals and jokes, calendar invites, calls, townhall slides)
