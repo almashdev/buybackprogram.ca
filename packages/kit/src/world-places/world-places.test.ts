@@ -25,3 +25,15 @@ test('rows survive the file format and the gate needs a position and a populatio
   assert.equal(set.hasFacts('canada-ontario-the-annex'), false);
   assert.equal(set.near(43.68, -79.4, { feature: 'neighbourhood' })[0].place.name, 'The Annex');
 });
+
+test('a file of 300,000 rows loads without a stack overflow', async () => {
+  const { gzipSync } = await import('node:zlib');
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { loadWorldPlaces } = await import('./index.ts');
+  const rows: WorldPlace[] = Array.from({ length: 300000 }, (_, i) => ({ slug: `s${i}`, country: 'CA', admin1: '08', feature: 'city' as const, name: `N${i}`, lat: 1, lng: 2, population: 3, geonameId: i + 1 }));
+  const dir = mkdtempSync(join(tmpdir(), 'wp-'));
+  writeFileSync(join(dir, 'cities.tsv.gz'), gzipSync(toTsv(rows)));
+  assert.equal(loadWorldPlaces(dir).all().length, 300000);
+});
