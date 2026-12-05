@@ -286,3 +286,22 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: "The hero's on each Almash brand can be more interesting and better laid out and the games can be better built and so can the animations"
 - Rule: the home hero has this brand's own look and works on phone and desktop; games are original, smooth, with sound and a mute switch; animations use transform and opacity, never shift the layout and stop with prefers-reduced-motion and the Pause animations control (design kit and style guide). The prize is still drawn by the database.
 - Done when: the hero, games and animations are on the default branch, checked on phone and desktop, with the suite green.
+
+### REQ-027 SEO pages for every business to the extent of CarmaCars
+- Status: in progress
+- Proof: gap matrix in the project files (seo/almash-brand-gap-matrix.md); work on branch claude/seo-pages-dec5, one PR per brand
+- Test: the brand's SEO audit (almash-seo-audit in CI) and a coverage test over its page list
+- Asked: Dec 5 14:24
+- Owner: "U haven't built all of the SEO pages for each business to the extent that we built them for CarmaCars, fix that"
+- Rule: each brand gets every SEO page type CarmaCars has that fits its business (place pages, service by place pages, entity pages, guides, comparisons, reviews, price pages, languages where the market needs them, sitemaps by family, structured data, internal links, Search Console sync, IndexNow, the quality gate and the copy lint), built from the brand's own real data, with its own branding. No invented facts: a missing fact leaves its sentence out. Page text comes only from the server's own model. No Vercel, no Workers AI, no paid AI API. Nothing from CarmaCars or other brands appears in a brand's pages.
+- Done when: the brand's gap matrix row shows every applicable page type built or an owner-input reason it is not, the brand's audit and tests pass, and the PR is merged.
+
+### REQ-028 Billions of SEO pages: the full grid for every neighbourhood (platform REQ-071)
+- Status: built, waiting for deploy
+- Proof: src/lib/seo/{grid,world}.ts, src/features/seo/GridPage.tsx, src/app/{offer,trade-in,cash-for,in}, /sitemap-grid.xml and /sitemaps/[file]; docs/owner/seo-plan.md section 11
+- Test: src/lib/seo/grid.test.ts, the grid checks in scripts/smoke.mjs
+- Asked: Dec 5 20:49 Toronto
+- Owner: "How is it that few when I've told you that I want it for every single neighborhood? It doesn't make sense that it's that little. It should be like in the billions, if not trillions of pages." and "follow that same structure for a jar and for the other businesses as well."
+- Rule: every model, storage and condition, for every use case and every way of asking (sell, trade in, cash for), in every place of the shared world place set (countries, regions, cities, neighbourhoods). Pages are built when asked, from the price table and the place set. Only offer pages with a current price in Canada (places with a position and a population), and model use-case pages, are indexable and in the sitemaps (files of 50,000). Other places say coming soon with no invented facts. No paid AI.
+- Done when: the grid is live, the sitemap index is submitted in Search Console, and the real counts show in Admin, Search.
+- Not built, and why: carrier lock as a page dimension (the price table has no locked price, so a page would have no fact to state); French pairs of the grid pages (the French site covers model value pages only).
