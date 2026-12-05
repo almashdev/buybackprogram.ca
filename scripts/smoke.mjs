@@ -28,6 +28,8 @@ const html = await home.text();
 ok('home answers 200', home.status === 200, String(home.status));
 ok('every response carries the schema marker', home.headers.get('x-almash-schema') === h.schema);
 ok('nonce CSP and security headers are set', /nonce-/.test(home.headers.get('content-security-policy') ?? '') && home.headers.get('x-content-type-options') === 'nosniff' && !!home.headers.get('strict-transport-security'));
+const searchIdx = await fetch(`${BASE}/api/search/index`).then(async (r) => ({ status: r.status, robots: r.headers.get('x-robots-tag'), j: await r.json().catch(() => ({})) }));
+ok('the search list answers with pages, noindex', searchIdx.status === 200 && /noindex/.test(searchIdx.robots ?? '') && Array.isArray(searchIdx.j.items) && searchIdx.j.items.some((i) => i.h === '/devices'), JSON.stringify(searchIdx).slice(0, 120));
 ok('exactly one h1 on the home page', (html.match(/<h1[\s>]/g) ?? []).length === 1);
 ok('nothing third-party is loaded on the home page', !/<script[^>]+src="https?:\/\/(?!challenges\.cloudflare\.com)/.test(html) && !/vercel|googletagmanager|google-analytics|facebook\.net/.test(html));
 ok('the old anchors are kept', ['id="estimator"', 'id="how-it-works"', 'id="get-offer"', 'id="business-sales"', 'id="faq"', 'id="contact"'].every((a) => html.includes(a)));

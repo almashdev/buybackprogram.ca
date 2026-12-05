@@ -3,9 +3,12 @@ import { headers } from 'next/headers';
 import { breadcrumbs, graph, jsonLdScript, organization, website, type Trail } from '@almash/kit/seo';
 import { SITE } from '@/lib/site-seo';
 import { phoneDisplay, siteFacts } from '@/server/site';
+import { SiteSearch } from '@almash/kit/search/widget';
+import { GROUPS } from '@/features/search/items';
 import { MotionPauseToggle } from '@/portable/motion/react';
 
 const NAV = [['How it works', '/how-it-works'], ['Get a quote', '/#estimator'], ['Devices we buy', '/devices'], ['Business sales', '/#business-sales'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Search', '/search']] as const;
+const MENU = NAV.filter(([, h]) => h !== '/search');
 
 export function Wordmark({ small }: { small?: boolean }) {
   return (
@@ -21,17 +24,20 @@ export function Navigation() {
     <nav aria-label="Main" className="fixed top-0 left-0 right-0 z-40 bg-navy/[0.97] backdrop-blur-[12px] border-b border-amber/15">
       <div className="max-w-[1200px] mx-auto px-4 h-[68px] flex items-center justify-between">
         <Link href="/"><Wordmark /></Link>
-        <div className="hidden lg:flex items-center gap-7">
-          {NAV.map(([l, h]) => <Link key={h} href={h} className="text-white/70 hover:text-amber transition-colors text-[0.875rem]">{l}</Link>)}
-          <Link href="/#get-offer" className="bg-amber text-navy font-semibold px-5 py-2 rounded-md hover:bg-amber-light transition-colors text-sm">Get an offer</Link>
-        </div>
-        <details className="lg:hidden relative">
-          <summary className="list-none text-white p-2 cursor-pointer font-semibold" aria-label="Menu">Menu</summary>
-          <div className="absolute right-0 top-full mt-3 w-64 max-w-[calc(100vw-2rem)] bg-navy border border-amber/15 rounded-lg p-4 flex flex-col gap-3">
-            {NAV.map(([l, h]) => <Link key={h} href={h} className="text-white/80 hover:text-amber py-1 text-sm">{l}</Link>)}
-            <Link href="/#get-offer" className="bg-amber text-navy font-semibold px-5 py-2.5 rounded-md text-sm text-center">Get an offer</Link>
+        <div className="flex items-center gap-4 lg:gap-7">
+          <div className="hidden lg:flex items-center gap-7">
+            {MENU.map(([l, h]) => <Link key={h} href={h} className="text-white/70 hover:text-amber transition-colors text-[0.875rem]">{l}</Link>)}
           </div>
-        </details>
+          <SiteSearch brand="buyback" groups={GROUPS} order={['models', 'pages', 'help']} placeholder="A model, a page, a question" />
+          <Link href="/#get-offer" className="hidden lg:inline bg-amber text-navy font-semibold px-5 py-2 rounded-md hover:bg-amber-light transition-colors text-sm">Get an offer</Link>
+          <details className="lg:hidden relative">
+            <summary className="list-none text-white p-2 cursor-pointer font-semibold" aria-label="Menu">Menu</summary>
+            <div className="absolute right-0 top-full mt-3 w-64 max-w-[calc(100vw-2rem)] bg-navy border border-amber/15 rounded-lg p-4 flex flex-col gap-3">
+              {NAV.map(([l, h]) => <Link key={h} href={h} className="text-white/80 hover:text-amber py-1 text-sm">{l}</Link>)}
+              <Link href="/#get-offer" className="bg-amber text-navy font-semibold px-5 py-2.5 rounded-md text-sm text-center">Get an offer</Link>
+            </div>
+          </details>
+        </div>
       </div>
     </nav>
   );
