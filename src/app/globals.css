@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '../../packages/kit/src/fx/motion.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -215,3 +216,39 @@ html[data-shell="app"] .web-only { display: none !important; }
 /* The home hero's mark (src/features/home/HeroMark.tsx): the arrow's circle draws and stays; the B traces, then fills. */
 .bb-mark__arc { stroke-dasharray: 1; stroke-dashoffset: 0; }
 html[data-mo-draw="play"] .bb-mark__arc { stroke-dashoffset: 1; animation: mo-draw var(--mo-draw-ms, 300ms) var(--mo-ease) forwards; }
+
+
+/* Home hero picture (REQ-069): a phone with the three steps lighting in turn. CSS only, transform and opacity, fixed size. */
+.bbh { position: relative; width: 100%; max-width: 20rem; aspect-ratio: 9 / 15; display: grid; place-items: center; }
+.bbh__ring { position: absolute; inset: 6%; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent); }
+.bbh__ring--2 { inset: -6%; border-color: color-mix(in srgb, var(--amber) 18%, transparent); }
+.bbh__phone { position: relative; width: 78%; height: 94%; border-radius: 2.2rem; padding: 2.6rem 1.4rem 1.6rem; display: flex; flex-direction: column; gap: 0.5rem;
+  background: linear-gradient(160deg, #1b2a4a, #0d1830); border: 3px solid color-mix(in srgb, var(--amber) 55%, #fff 0%); box-shadow: 0 30px 70px -24px rgb(0 0 0 / 0.7), 0 0 60px -10px color-mix(in srgb, var(--amber) 35%, transparent); color: #fff; }
+.bbh__notch { position: absolute; top: 0.8rem; left: 50%; width: 4rem; height: 0.4rem; margin-left: -2rem; border-radius: 99px; background: rgb(255 255 255 / 0.25); }
+.bbh__label { margin: 0; font-size: 0.8125rem; color: rgb(255 255 255 / 0.65); }
+.bbh__device { margin: 0; height: 2.1rem; overflow: hidden; font-family: var(--font-clash), system-ui, sans-serif; font-weight: 600; font-size: 1.6rem; color: var(--amber); }
+.bbh__words { display: grid; }
+.bbh__words > span { grid-area: 1 / 1; opacity: 0; }
+.bbh__words > span:first-child { opacity: 1; }
+.bbh__steps { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: 0.8rem; font-size: 0.9375rem; }
+.bbh__steps li { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.8rem; border-radius: 0.8rem; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.1); }
+.bbh__dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.4); flex: none; }
+.bbh__bar { margin-top: auto; height: 0.35rem; border-radius: 99px; background: rgb(255 255 255 / 0.12); overflow: hidden; }
+.bbh__bar i { display: block; height: 100%; width: 100%; background: var(--amber); transform-origin: left; transform: scaleX(1); }
+.bbh-sample { position: absolute; left: -1rem; bottom: -0.5rem; z-index: 2; }
+.bbh-sample a { width: 13.5rem !important; backdrop-filter: blur(8px); background: rgb(13 24 48 / 0.85) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .bbh__phone { animation: fx-float 7s ease-in-out infinite; }
+  html:not([data-motion="reduced"]) .bbh__ring--1 { animation: bbh-ring 6s ease-in-out infinite; }
+  html:not([data-motion="reduced"]) .bbh__ring--2 { animation: bbh-ring 6s ease-in-out -3s infinite; }
+  @keyframes bbh-ring { 50% { transform: scale(1.05); opacity: 0.5; } }
+  html:not([data-motion="reduced"]) .bbh__words > span { animation: bbh-word 8s infinite; animation-delay: calc(var(--k) * 2s); opacity: 0; transform: translate3d(0, 60%, 0); }
+  @keyframes bbh-word { 0% { opacity: 0; transform: translate3d(0, 60%, 0); } 4%, 22% { opacity: 1; transform: none; } 27%, 100% { opacity: 0; transform: translate3d(0, -60%, 0); } }
+  html:not([data-motion="reduced"]) .bbh__steps li { animation: bbh-step 7.5s infinite; animation-delay: calc(var(--k) * 2.1s); }
+  html:not([data-motion="reduced"]) .bbh__steps li .bbh__dot { animation: bbh-dot 7.5s infinite; animation-delay: calc(var(--k) * 2.1s); }
+  @keyframes bbh-step { 0%, 100% { background: rgb(255 255 255 / 0.06); transform: none; } 6%, 26% { background: color-mix(in srgb, var(--amber) 22%, transparent); transform: translate3d(4px, 0, 0); } 32% { background: rgb(255 255 255 / 0.06); transform: none; } }
+  @keyframes bbh-dot { 0%, 100% { background: transparent; border-color: rgb(255 255 255 / 0.4); } 6%, 26% { background: var(--amber); border-color: var(--amber); } 32% { background: transparent; border-color: rgb(255 255 255 / 0.4); } }
+  html:not([data-motion="reduced"]) .bbh__bar i { animation: bbh-bar 7.5s linear infinite; }
+  @keyframes bbh-bar { 0% { transform: scaleX(0.05); } 100% { transform: scaleX(1); } }
+}
+@media (max-width: 1023px) { .bbh { max-width: 16rem; } }
