@@ -52,5 +52,5 @@ test('counts are arithmetic and the sitemap address decodes', () => {
   assert.equal(casePaths(['a']).length, USE_CASES.length);
 });
 test('use-case copy has no long dashes and every case has three tips', () => {
-  for (const u of USE_CASES) { assert.equal(u.tips.length, 3); assert.doesNotMatch(JSON.stringify(u), /[–—]/); }
+  for (const u of USE_CASES) { assert.equal(u.tips.length, 3); assert.doesNotMatch(JSON.stringify(u), new RegExp(`[${String.fromCharCode(8211)}${String.fromCharCode(8212)}]`)); }
 });
