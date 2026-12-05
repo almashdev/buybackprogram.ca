@@ -54,7 +54,10 @@ export function createApi(base: string, build: number, store: KeyStore, f: Fetch
     test: (device: string) => call<IntakeTest>('staff', 'GET', `/staff/devices/${seg(device)}/test`),
     testStart: (device: string) => call<Record<string, unknown>>('staff', 'POST', `/staff/devices/${seg(device)}/test/start`, {}),
     testSave: (device: string, m: Mark) => call<Record<string, unknown>>('staff', 'POST', `/staff/devices/${seg(device)}/test/save`, m),
-    testFinish: (device: string) => call<Record<string, unknown>>('staff', 'POST', `/staff/devices/${seg(device)}/test/finish`, {})
+    testFinish: (device: string) => call<Record<string, unknown>>('staff', 'POST', `/staff/devices/${seg(device)}/test/finish`, {}),
+    pushRegister: (token: string, platform: 'ios' | 'android', device: string) => call<Record<string, unknown>>('staff', 'POST', '/staff/push', { token, platform, device }),
+    pushRemove: (token: string | null) => call<Record<string, unknown>>('staff', 'POST', '/staff/push/remove', { token }),
+    pushTest: () => call<Record<string, unknown>>('staff', 'POST', '/staff/push/test', {})
   };
 }
 export type Api = ReturnType<typeof createApi>;

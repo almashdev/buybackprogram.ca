@@ -28,7 +28,10 @@ export const MOBILE_ROUTES: readonly MobileRoute[] = [
   { method: 'GET', path: '/staff/devices/:id/test', auth: 'staff', perMinute: 120, what: 'The intake checklist for one device, with the answers so far' },
   { method: 'POST', path: '/staff/devices/:id/test/start', auth: 'staff', perMinute: 20, write: true, what: 'Start the intake checklist' },
   { method: 'POST', path: '/staff/devices/:id/test/save', auth: 'staff', perMinute: 120, write: true, what: 'Save one check' },
-  { method: 'POST', path: '/staff/devices/:id/test/finish', auth: 'staff', perMinute: 20, write: true, what: 'Finish the intake checklist' }
+  { method: 'POST', path: '/staff/devices/:id/test/finish', auth: 'staff', perMinute: 20, write: true, what: 'Finish the intake checklist' },
+  { method: 'POST', path: '/staff/push', auth: 'staff', perMinute: 20, what: 'Turn phone alerts on for this phone (its Firebase token)' },
+  { method: 'POST', path: '/staff/push/remove', auth: 'staff', perMinute: 20, what: 'Turn phone alerts off for this phone' },
+  { method: 'POST', path: '/staff/push/test', auth: 'staff', perMinute: 6, what: 'Send a test alert to this staff member\'s phones' }
 ] as const;
 
 /** A uuid, a sale code or a 32-character test token: letters, digits and dashes, at most 64 characters. */
@@ -81,6 +84,12 @@ export function readAnswer(b: unknown): { ok: true; v: Answer & { text: string; 
   if (v.manual === true) value.manual = true;
   const text = s(o.text, 80), number = s(o.number, 8);
   return { ok: true, v: { item, outcome: (outcome || null) as Answer['outcome'], choice: choice || null, value, skip_reason: s(o.skip_reason, 300) || null, text, number } };
+}
+/** A phone's alert registration: its Firebase token, the platform and a short device name. */
+export function readPush(b: unknown): { ok: true; v: { token: string; platform: 'ios' | 'android'; device: string } } | { ok: false; message: string } {
+  const o = obj(b); const token = s(o.token, 4096);
+  if (token.length < 20) return { ok: false, message: 'This phone did not give an alert address. Try again.' };
+  return { ok: true, v: { token, platform: o.platform === 'android' ? 'android' : 'ios', device: s(o.device, 80) || 'Phone' } };
 }
 export const readCode = (b: unknown): string | null => { const c = s(obj(b).code, 20).toUpperCase(); return /^BB-[A-Z0-9]{4,12}$/.test(c) ? c : null; };
 

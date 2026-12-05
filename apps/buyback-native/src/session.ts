@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import * as LocalAuthentication from 'expo-local-authentication';
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import { createApi, type KeyStore } from './api';
 
 // A seller keeps nothing on the phone. Staff keep one phone key, in the Keychain or Keystore only (never AsyncStorage),
@@ -19,6 +20,7 @@ const base = extra.apiBase ?? 'https://buybackprogram.ca/api/m/v1';
 const build = extra.build ?? 1;
 const store: KeyStore = { get: () => get(K.key) };
 export const api = createApi(base, build, store);
+export const platform: 'ios' | 'android' = Platform.OS === 'android' ? 'android' : 'ios';
 
 /** Face ID or fingerprint unlock for the staff tools, when the person turned it on in Settings. */
 export const biometricOn = async () => (await get(K.lock)) === '1';
