@@ -22,19 +22,19 @@ const rows = [
   { slug: 'canada-ontario-toronto', country: 'CA', admin1: '08', feature: 'city' as const, name: 'Toronto', lat: 43.7, lng: -79.4, population: 2700000, geonameId: 3 },
   { slug: 'canada-ontario-the-annex', country: 'CA', admin1: '08', feature: 'neighbourhood' as const, name: 'The Annex', lat: 43.67, lng: -79.4, population: null, geonameId: 4 },
   { slug: 'france', country: 'FR', admin1: '', feature: 'country' as const, name: 'France', lat: null, lng: null, population: null, geonameId: 5 },
-  { slug: 'france-paris', country: 'FR', admin1: '75', feature: 'city' as const, name: 'Paris', lat: 48.8, lng: 2.3, population: 2100000, geonameId: 6 }
+  { slug: 'france-ile-de-france', country: 'FR', admin1: 'A8', feature: 'region' as const, name: 'Ile-de-France', lat: 48.8, lng: 2.3, population: null, geonameId: 6 }
 ];
-test('the core is Canada, its regions and places with facts; other countries are coming soon and not indexed', () => {
+test('the core is Canada, its regions and places with facts; other countries keep only states and provinces, coming soon and not indexed', () => {
   const idx = placeIndex(rows);
   assert.deepEqual(idx.core.map((p) => p.slug).sort(), ['canada', 'canada-ontario', 'canada-ontario-toronto']);
-  assert.equal(served(idx.bySlug.get('france-paris')!), false);
+  assert.equal(served(idx.bySlug.get('france-ile-de-france')!), false);
   assert.equal(placeLabel(idx.bySlug.get('canada-ontario-toronto')!), 'Toronto, Ontario');
   assert.equal(idx.nearby(idx.bySlug.get('canada-ontario-toronto')!, 3)[0]!.slug, 'canada-ontario-the-annex');
 });
 test('only the offer verb with a price in a core place, or a model use-case page, is indexable', () => {
   const idx = placeIndex(rows); const toronto = idx.bySlug.get('canada-ontario-toronto')!;
   const base = { model: 'm', storage: null, condition: null, use: null };
-  const paris = idx.bySlug.get('france-paris')!; const annex = idx.bySlug.get('canada-ontario-the-annex')!;
+  const paris = idx.bySlug.get('france-ile-de-france')!; const annex = idx.bySlug.get('canada-ontario-the-annex')!;
   assert.equal(indexable({ ...base, verb: 'offer', place: toronto.slug }, true, toronto, idx), true);
   assert.equal(indexable({ ...base, verb: 'offer', place: toronto.slug }, false, toronto, idx), false);
   assert.equal(indexable({ ...base, verb: 'trade-in', place: toronto.slug }, true, toronto, idx), false);
