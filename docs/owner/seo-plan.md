@@ -4,7 +4,7 @@ description: Full SEO plan for Used phone, tablet and laptop buyback, Canada: ke
 ---
 # BuyBack Program SEO plan (Dec 5, 2026)
 
-Owner ask (Abbas, Dec 5): every Almash build needs an extremely thorough SEO plan like CarmaCars. This is BuyBack Program (buybackprogram.ca), Used phone, tablet and laptop buyback, Canada. Almash REQ-068.
+Owner ask (Abbas, Dec 5): every Almash build needs an extremely thorough SEO plan like CarmaCars. This is BuyBack Program (buybackprogram.ca), Used phone, tablet and laptop buyback, Canada. Almash REQ-070 and REQ-071.
 Method: copy the CarmaCars system (docs: /mnt/project-files/seo/almash-brand-gap-matrix.md), real data only, no invented facts, no invented search volumes. Volumes come from Search Console after Connect; until then the order below uses page-type reach, not guesses.
 
 ## 1. Goal and measure
@@ -61,3 +61,11 @@ Sitemaps by family with honest lastmod, 50,000 URL split, IndexNow on change, ro
 
 ## 10. Owner and launch steps
 Search Console connect (Admin presses Connect after the Google client is on the server), site verified in Search Console, domain live on the Almash server (deploy by the port thread).
+
+## 11. Full grid (Abbas, Dec 5: billions of pages, every neighbourhood; REQ-071)
+
+Place dimension, shared: every Canadian neighbourhood and city from real sources (GeoNames, OpenStreetMap place=neighbourhood and suburb, census areas), every state and province in the world, marked coming soon (no invented service claims, no facts we do not have) where the brand does not serve it.
+Delivery, like CarmaCars: pages render on demand from data, the sitemap is an index of files by family (50,000 URLs each), IndexNow on change, and the long-tail gate keeps only pages with real facts indexable. Count = product of the dimensions below; the page-count query and the audit write the real number into docs/knowledge-base.md.
+
+- Grid: device brand (every brand the price table holds) x model x storage x condition (new, like new, good, cracked, locked, water damaged) x carrier lock x neighbourhood (every Canadian neighbourhood and city, world states coming soon) x use case (upgrading, trade for cash, bulk office clearout, school, estate).
+- Comparisons: BuyBack vs each competing buyback and trade-in route, device vs device value, condition vs condition price gap, English and French pairs for each page.
