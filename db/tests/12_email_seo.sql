@@ -29,9 +29,10 @@ select test.eq('and still answers for people', app.seo_page('sell', 'iphone-15',
 select test.eq('place pages are not in the sitemap yet', (select count(*) from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' like '/sell/%'), 0::bigint);
 select app.door(test.id('staff:admin'), 'aal2', 'admin_do', 'carrier_days_set', '{"province":"ON","days_min":1,"days_max":3,"confirmed":true}');
 select test.eq('confirmed carrier days alone are not enough: the place needs its facts', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'false');
+update app.place set population = null, lat = null, lng = null where slug = 'toronto';   -- migration 0070 loaded the census facts; take them away for the gate test
 select test.ok('the reason names the missing place facts', app.seo_page('sell', 'iphone-15', 'toronto') -> 'reasons' ? 'no place facts yet (population and coordinates from a named source)');
 select test.ok('the kit place set is loaded: 444 places, upper tier without pages', (select count(*) from app.place) = 444 and not exists (select 1 from app.place where tier = 'upper' and active));
--- test values only: real population and coordinates come from a named source (the 2021 census profile)
+-- the facts are back (test values here; migration 0070 holds the real ones from the 2021 census)
 update app.place set population = 1, lat = 43.65, lng = -79.38 where slug = 'toronto';
 select test.eq('confirmed carrier days and place facts alone are not a local signal: the page would only swap a name', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'false');
 select test.ok('the reason names the sellers paid from the place', app.seo_page('sell', 'iphone-15', 'toronto') -> 'reasons' ? 'too few sellers paid from this place in 12 months');
