@@ -98,7 +98,7 @@ ok('the sitemap lists gated pages only', sm.includes('/worth/iphone-13<') && !sm
 // the grid pages (almash REQ-071): built when asked, noindex outside the core, a real 404 for an unknown address, sitemap index by file
 const gridOk = await (await get('/offer/iphone-13/in/canada-ontario-toronto')).text();
 ok('a grid page in a Canadian place renders with its h1 and canonical', /<h1[^>]*>[^<]*iPhone 13[^<]*Toronto/.test(gridOk) && /rel="canonical" href="[^"]*\/offer\/iphone-13\/in\/canada-ontario-toronto"/.test(gridOk));
-const gridFar = await (await get('/offer/iphone-13/in/france-paris')).text();
+const gridFar = await (await get('/offer/iphone-13/in/france-ile-de-france-paris')).text();
 ok('a grid page for a place we do not buy from says coming soon and is noindex', /coming soon/i.test(gridFar) && /noindex/.test(gridFar));
 ok('a trade-in grid page is noindex', /noindex/.test(await (await get('/trade-in/iphone-13/in/canada-ontario-toronto')).text()));
 for (const p of ['/offer/iphone-13/in/atlantis', '/offer/iphone-13', '/offer/no-such-model/in/canada', '/offer/iphone-13/for/pirates', '/in/atlantis']) ok(`${p} is a real 404`, (await get(p)).status === 404);

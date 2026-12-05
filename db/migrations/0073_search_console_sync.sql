@@ -141,4 +141,4 @@ revoke all on function app.gsc_sync_begin(jsonb), app.gsc_sync_finish(jsonb), ap
 -- the site's own calls (the daily job and the Connect return); the two door functions are reached through app.door only
 grant execute on function app.gsc_sync_begin(jsonb), app.gsc_sync_finish(jsonb), app.gsc_connect(text, text, uuid) to service_role;
 
-update app.schema_marker set version = 71, applied_at = now();
+update app.schema_marker set version = 73, applied_at = now();
