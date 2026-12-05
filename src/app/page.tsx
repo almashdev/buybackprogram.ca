@@ -5,6 +5,7 @@ import { faq as faqLd, pageMeta, service } from '@almash/kit/seo';
 import { Footer, JsonLd, Navigation } from '@/components/Chrome';
 import { Estimator } from '@/features/home/Estimator';
 import { HeroMark } from '@/features/home/HeroMark';
+import { HeroDevices } from '@/features/home/HeroDevices';
 import { businessBenefits, faqs, howItWorks, whyUs } from '@/features/home/content';
 import { LeadForm } from '@/features/forms/LeadForm';
 import { SITE } from '@/lib/site-seo';
@@ -44,11 +45,14 @@ export default async function Home() {
               </div>
               <dl className="pt-6 border-t border-white/10 flex flex-wrap gap-8">{stats.map(([v, k]) => <div key={k}><dd className="font-[var(--font-clash)] text-amber text-2xl font-semibold">{v}</dd><dt className="text-white/60 text-sm">{k}</dt></div>)}</dl>
             </div>
+            <div className="flex justify-center items-center relative min-h-[22rem]">
+              <HeroDevices />
             {sample?.status === 'ok' && sample.top_price_cents && sample.model ? (
-              <div className="hidden lg:flex justify-center"><Link href={`/worth/${sample.model.slug}`} className="w-[260px] rounded-[20px] p-7 flex flex-col items-center gap-3 border-2 border-amber/50 bg-white/[0.08]">
+              <div className="bbh-sample hidden lg:flex justify-center"><Link href={`/worth/${sample.model.slug}`} className="w-[260px] rounded-[20px] p-7 flex flex-col items-center gap-3 border-2 border-amber/50 bg-white/[0.08]">
                 <Smartphone className="w-14 h-14 text-amber" aria-hidden="true" /><span className="text-white font-semibold">{sample.model.name}</span>
                 <span className="font-[var(--font-clash)] text-amber text-3xl font-bold">up to {dollars(sample.top_price_cents)}</span><span className="text-white/60 text-xs">Current offer from our price table</span></Link></div>
             ) : null}
+            </div>
           </div>
         </section>
 

@@ -187,3 +187,7 @@
 .game .note.bad { color: #B91C1C; font-size: .9rem; }
 .game .small { font-size: .8rem; color: #5B6472; margin-top: .5rem; }
 .game .code { font-size: 1.8rem; letter-spacing: .12em; font-weight: 800; background: #FEF3C7; border-radius: 10px; padding: .4rem .8rem; display: inline-block; margin: .5rem 0; }
+
+/* sound switch in the stage's corner (kit fx) */
+.fxg { position: relative; }
+.fxg__mute { position: absolute; top: 0; right: 0; z-index: 2; inline-size: 40px; block-size: 40px; color: var(--navy, #0d1830); }
