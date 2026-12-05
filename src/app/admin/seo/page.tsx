@@ -1,12 +1,14 @@
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Head, Table, Tiles } from '@/features/portal/ui';
+import { Card, Head, Table, Tiles } from '@/features/portal/ui';
 import { ask, requireAdmin } from '@/server/staff';
 import { howto, howtos } from '@/server/howto';
+import { SearchConsole, type Gsc } from '@/features/portal/SearchConsole';
 
 interface Seo { sitemap_urls: number; models_priced: number; models_total: number; places: number; carrier: Array<{ province: string; days_min: number; days_max: number; confirmed: boolean; region_on: boolean }>; indexnow: { waiting: number; sent_24h: number }; gsc_connected: boolean | null; redirects: Array<{ from: string; to: string }> }
-export default async function SeoAdmin() {
+export default async function SeoAdmin({ searchParams }: { searchParams: Promise<{ gsc?: string }> }) {
   await requireAdmin('/admin/seo');
-  const [d, drafts] = await Promise.all([ask<Seo>('admin_read', 'seo_admin'), ask<{ waiting: Array<{ id: string; kind: string; target: string; body: string; source: string }>; queued: number; models_without: number }>('admin_read', 'seo_drafts_list')]);
+  const q = await searchParams;
+  const [d, g, drafts] = await Promise.all([ask<Seo>('admin_read', 'seo_admin'), ask<Gsc>('admin_read', 'gsc_view'), ask<{ waiting: Array<{ id: string; kind: string; target: string; body: string; source: string }>; queued: number; models_without: number }>('admin_read', 'seo_drafts_list')]);
   return (
     <>
       <Head title="Search" purpose="Which pages search engines may index. A page is listed only with a current offer price; a place page also needs a local signal. Switches are in Settings, Search." />
@@ -17,7 +19,7 @@ export default async function SeoAdmin() {
           { head: 'Opening', cell: (x) => <ActForm call="admin_do" name="seo_draft_decide" hidden={{ id: x.id, 'b:approve': 'true' }} label="Approve" done="On the page.">
             <label className="sr-only" htmlFor={`sd-${x.id}`}>Opening</label><textarea id={`sd-${x.id}`} name="body" className="pi" rows={3} maxLength={700} defaultValue={x.body} /></ActForm> },
           { head: '', cell: (x) => <ActForm call="admin_do" name="seo_draft_decide" hidden={{ id: x.id, 'b:approve': 'false' }} label="Reject" inline done="Rejected." /> }]} /></Card>
-      <Card title="Search Console">{d.gsc_connected ? <Badge tone="ok">connected</Badge> : <p className="pm">Not connected yet. The connection needs the Google account that owns the property; the daily sync and the striking-distance list start once it is connected.</p>}</Card>
+      <SearchConsole gsc={g} saved={q.gsc} />
       <Card title="Shipping days by province" warn={d.carrier.some((c) => !c.confirmed)}>
         <p className="pm" style={{ marginBottom: '.5rem' }}>Place pages show these days. Until a person confirms them against the carrier, place pages stay out of search (they still work for visitors and say "an estimate").</p>
         {d.carrier.map((c) => <ActForm key={c.province} call="admin_do" name="carrier_days_set" hidden={{ province: c.province }} label="Save" inline done="Saved.">
