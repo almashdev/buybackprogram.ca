@@ -32,7 +32,8 @@ let cache: PlaceIndex | null = null;
 /** The index. `rows` is for tests; the site reads the committed files. */
 export function placeIndex(rows?: WorldPlace[]): PlaceIndex {
   if (!rows && cache) return cache;
-  const src = rows ?? readAll();
+  // the owner, Dec 5: cities and neighbourhoods only in Canada; every other country has its states or provinces only
+  const src = (rows ?? readAll()).filter((r) => r.country === 'CA' || r.feature === 'country' || r.feature === 'region');
   const countryName = new Map<string, string>(); const regionName = new Map<string, string>();
   for (const r of src) { if (r.feature === 'country') countryName.set(r.country, r.name); else if (r.feature === 'region') regionName.set(`${r.country}:${r.admin1}`, r.name); }
   const all: Place[] = src.map((r) => ({
