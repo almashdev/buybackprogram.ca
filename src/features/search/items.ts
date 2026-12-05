@@ -1,0 +1,25 @@
+import type { Item } from '@almash/kit/search';
+
+// What the on-site search offers a visitor: the public pages and every model we buy. Pure (items.test.ts).
+export const GROUPS: Record<string, string> = { pages: 'Pages', models: 'Prices', help: 'Help' };
+
+const PAGES: Item[] = [
+  { t: 'Home and instant quote', s: 'Pick a model, storage and condition', h: '/', g: 'pages', w: 'sell estimate value worth' },
+  { t: 'Devices we buy', s: 'Every model, with its current price', h: '/devices', g: 'pages', w: 'iphone ipad macbook samsung pixel android' },
+  { t: 'Business and bulk sales', s: 'One quote, collection and payment for many devices', h: '/business', g: 'pages', w: 'fleet company bulk' },
+  { t: 'Shop used devices', s: 'Inspected, wiped and IMEI checked', h: '/shop', g: 'pages', w: 'buy refurbished' },
+  { t: 'Compare', s: 'Selling to us next to a trade-in or a private sale', h: '/compare', g: 'pages', w: 'trade in private sale' },
+  { t: 'How it works', s: 'From a quote to payment', h: '/how-it-works', g: 'help', w: 'steps process inspection payout' },
+  { t: 'Guides', s: 'Get your device ready to sell', h: '/guides', g: 'help', w: 'wipe reset icloud factory' },
+  { t: 'Questions and answers', s: 'Quotes, inspection, payment', h: '/faq', g: 'help', w: 'faq support' },
+  { t: 'Contact', s: 'Write, call or WhatsApp', h: '/contact', g: 'help', w: 'phone email whatsapp' },
+  { t: 'About', s: 'Who buys your device', h: '/about', g: 'pages' },
+  { t: 'Blog', s: 'Guides on selling used devices', h: '/blog', g: 'pages' },
+  { t: 'Careers', s: 'Open roles', h: '/careers', g: 'pages', w: 'jobs hiring' },
+  { t: 'Privacy policy', s: 'What we collect and why', h: '/privacy', g: 'pages' },
+  { t: 'Terms of use', s: 'How quotes and offers work', h: '/terms', g: 'pages' }
+];
+
+export function searchItems(models: Array<{ slug: string; name: string }>): Item[] {
+  return [...PAGES, ...models.map((m): Item => ({ t: `What is my ${m.name} worth?`, s: 'Current prices by storage and condition', h: `/worth/${m.slug}`, g: 'models', w: m.name }))];
+}

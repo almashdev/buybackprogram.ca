@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../../packages/kit/src/fx/motion.css';
+@import '../../packages/kit/src/search/search.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -252,3 +253,6 @@ html[data-mo-draw="play"] .bb-mark__arc { stroke-dashoffset: 1; animation: mo-dr
   @keyframes bbh-bar { 0% { transform: scaleX(0.05); } 100% { transform: scaleX(1); } }
 }
 @media (max-width: 1023px) { .bbh { max-width: 16rem; } }
+
+/* Search dialog: a readable grey for the footer and group labels on the white panel. */
+.aksr{--muted:#4b5563}

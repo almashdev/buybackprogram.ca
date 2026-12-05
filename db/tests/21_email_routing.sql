@@ -9,5 +9,5 @@ select app.email_suppress('routing@example.test', 'bounce');
 select test.eq('a bounce suppresses what was queued', (select status from app.notification_outbox where dedupe_key = 'routing-1'), 'suppressed');
 select app.notify('contact_received', 'routing@example.test', '{"first_name":"Rae"}', 'routing-2');
 select test.eq('and anything queued later', (select status from app.notification_outbox where dedupe_key = 'routing-2'), 'suppressed');
-select test.throws('a marketing row cannot be recorded as sent through SES', $$insert into app.notification_outbox (to_address, subject, html, body_text, category, provider, unsubscribe_url) values ('m@example.test', 's', 'h', 't', 'marketing', 'ses', 'https://buybackprogram.ca/unsubscribe/x')$$, 'marketing_not_ses');
+select test.ok('a marketing row may be recorded as sent through SES (kit 0.3.0)', (select count(*) = 0 from pg_constraint where conname = 'notification_outbox_marketing_not_ses'));
 select test.throws('a marketing row needs its unsubscribe link', $$insert into app.notification_outbox (to_address, subject, html, body_text, category) values ('m@example.test', 's', 'h', 't', 'marketing')$$, 'marketing_unsubscribe');
