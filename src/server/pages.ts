@@ -10,6 +10,8 @@ export const FIXED_PAGES: Array<{ path: string; name: string; note: string }> = 
   { path: '/business', name: 'Business and bulk sales', note: 'One quote, collection and payment for a company selling many devices.' },
   { path: '/compare', name: 'Compare', note: 'Selling each model to us next to a trade-in or a private sale, with our own prices.' },
   { path: '/search', name: 'Search', note: 'Find the price page for your model, a guide or a page of the site.' },
+  { path: '/how-it-works', name: 'How it works', note: 'The four steps from a quote to payment, and what happens after your device arrives.' },
+  { path: '/fr/comment-ca-marche', name: 'Comment ça marche', note: 'Les étapes pour vendre un appareil usagé, en français.' },
   { path: '/about', name: 'About', note: 'Who buys your device, how we inspect and wipe it, and how we pay.' },
   { path: '/faq', name: 'Questions and answers', note: 'Quotes, offers, inspection, payment and what we buy.' },
   { path: '/contact', name: 'Contact', note: 'Send the team a message, call or WhatsApp.' },
