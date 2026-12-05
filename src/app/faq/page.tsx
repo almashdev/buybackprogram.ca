@@ -3,12 +3,13 @@ import type { Metadata } from 'next';
 import { faq as faqLd, pageMeta } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { faqs } from '@/features/home/content';
-import { SITE } from '@/lib/site-seo';
+import { ORIGIN, SITE } from '@/lib/site-seo';
 import { siteFacts } from '@/server/site';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = pageMeta(SITE, { title: 'Questions About Selling Your Device | BuyBack Program', rawTitle: true, path: '/faq',
+const base = pageMeta(SITE, { title: 'Questions About Selling Your Device | BuyBack Program', rawTitle: true, path: '/faq',
   description: 'How quotes, offers, inspection and payment work when you sell a used phone, tablet or laptop to BuyBack Program, and what we buy in any condition.' }) as Metadata;
+export const metadata: Metadata = { ...base, alternates: { canonical: `${ORIGIN}/faq`, languages: { 'en-CA': `${ORIGIN}/faq`, 'fr-CA': `${ORIGIN}/fr/faq`, 'x-default': `${ORIGIN}/faq` } } };
 
 export default async function Faq() {
   const s = await siteFacts();

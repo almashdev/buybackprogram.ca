@@ -2,6 +2,18 @@
 export const FR_COND: Record<string, string> = { 'like-new': 'Comme neuf', good: 'Bon', fair: 'Correct', broken: 'Brisé ou fissuré' };
 export const frMoney = (cents: number | null) => (cents === null ? '' : `${Math.round(cents / 100).toLocaleString('fr-CA')} $`);
 export const frDate = (d: string | null) => (d ? new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+/** The French pair of the questions on /faq. No price, delay or area comes from here: those stay on the English page and the database. */
+export const FR_FAQ: Array<{ question: string; answer: string }> = [
+  { question: 'Quand vais-je recevoir mon offre?', answer: 'L’estimateur donne un prix tout de suite. Après l’envoi de votre demande de vente, nous confirmons l’offre pendant les heures d’ouverture.' },
+  { question: 'Comment suis-je payé?', answer: 'Par virement Interac, dès que vous acceptez l’offre finale.' },
+  { question: 'Quels appareils achetez-vous?', answer: 'Nous achetons les iPhone, les téléphones Samsung Galaxy et Google Pixel, certains autres téléphones Android, les iPad et les MacBook. Nous n’achetons pas les montres connectées ni les écouteurs pour le moment. En cas de doute, écrivez-nous.' },
+  { question: 'Achetez-vous les appareils brisés ou fissurés?', answer: 'Oui. Nous achetons les appareils dans tous les états, y compris avec un écran fissuré ou qui ne fonctionnent pas tout à fait. L’offre tient compte de l’état. Un appareil dont le verrouillage d’activation est encore actif ne peut pas être acheté.' },
+  { question: 'Puis-je vendre plusieurs téléphones à la fois?', answer: 'Oui. Pour plusieurs appareils, utilisez la section entreprise: vous obtenez une seule offre globale.' },
+  { question: 'Comment se passe la vente pour une entreprise?', answer: 'Envoyez le formulaire de demande. Nous demandons la liste des appareils, envoyons une seule offre pour le lot, organisons la collecte, inspectons chaque appareil et envoyons un seul paiement avec un relevé.' },
+  { question: 'Mes données sont-elles en sécurité?', answer: 'Chaque appareil est entièrement effacé avant d’être revendu. Nous recommandons une réinitialisation d’usine avant l’envoi, et nous l’effaçons de nouveau à son arrivée.' },
+  { question: 'Que se passe-t-il si l’état de l’appareil n’est pas celui que j’ai choisi?', answer: 'Après l’inspection, nous confirmons l’offre finale. Si l’état diffère, nous envoyons d’abord une nouvelle offre. Vous l’acceptez, ou nous retournons l’appareil sans frais.' },
+  { question: 'Dois-je d’abord retirer mes comptes?', answer: 'Oui. Désactivez Localiser (iPhone, iPad, Mac) ou retirez votre compte Google (Android), puis faites une réinitialisation d’usine. Un appareil dont le verrouillage d’activation est actif ne peut pas être acheté.' }
+];
 export const FR = {
   homeTitle: 'Vendez votre téléphone, tablette ou portable usagé',
   homeLead: 'Une offre réelle en quelques secondes, une étiquette prépayée gratuite, une inspection soignée et un paiement rapide, partout au Canada.',
