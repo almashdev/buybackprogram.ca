@@ -268,3 +268,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: "Include buyback program as another business / build"
 - Rule: BuyBack Program is its own business build among the Almash builds.
 - Done when: the BuyBack Program repo is part of the Almash builds with its catalog.
+
+### REQ-024 Map every notification and email, then add the missing ones (platform REQ-030, REQ-035)
+- Status: in progress
+- Proof: docs/notifications/registry.md (every email, who gets it, channel, wired or not, gaps against the CarmaCars standard)
+- Test: GAP (a check that fails a build when a catalogued event has no registry entry comes with the build step)
+- Asked: Dec 5 09:30 Toronto
+- Owner: "Make sure all notifications and emails are mapped out for Almash businesses"
+- Rule: every event in this business has a registry entry (recipient, channel, template, wired in code). Each Verified gap is built with this business's branding and sender; Candidate gaps are checked against the code first. Email goes through Amazon SES only.
+- Done when: the registry has no Candidate left, every Verified gap is built with a test, and a check fails a build that adds an event with no registry entry.
