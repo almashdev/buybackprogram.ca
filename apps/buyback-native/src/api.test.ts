@@ -43,3 +43,12 @@ test('items group by section and the unanswered ones are found', () => {
   assert.deepEqual(bySection(items).map((g) => [g.section, g.items.length]), [['Screen', 2], ['Audio', 1]]);
   assert.deepEqual(unanswered(items, { a: {} }).map((i) => i.key), ['b', 'c']);
 });
+test('phone alerts register, remove and test through the staff key', async () => {
+  calls.length = 0;
+  const api = createApi('https://x', 1, { get: async () => 'k' }, fake({ ok: true, data: {} }));
+  await api.pushRegister('t'.repeat(30), 'ios', 'iPhone');
+  await api.pushRemove(null);
+  await api.pushTest();
+  assert.deepEqual(calls.map((c) => c.url), ['https://x/staff/push', 'https://x/staff/push/remove', 'https://x/staff/push/test']);
+  assert.equal(calls[0]!.init.method, 'POST');
+});
