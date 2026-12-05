@@ -73,12 +73,13 @@ jobs:
         run: npm run db:types && git diff --exit-code src/lib/db/types.ts
       # 6. the build the deploy ships
       - run: npm run build
+      - name: Put the static files and public folder beside the standalone server
+        run: cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public
       - uses: actions/upload-artifact@v4
-        with: { name: standalone, path: .next/standalone, retention-days: 3 }
+        with: { name: standalone, path: .next/standalone, retention-days: 3, include-hidden-files: true }
       # 7. node smoke against the built app: health, home, sign-in, headers, the v1 contract
       - name: Smoke and contract test
         run: |
-          cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public
           node .next/standalone/server.js > server.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS http://localhost:3000/api/health > /dev/null && break; sleep 1; done
           curl -fsS http://localhost:3000/ -o /dev/null
