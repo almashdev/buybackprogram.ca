@@ -61,6 +61,8 @@ jobs:
           npm ci --ignore-scripts
           npx tsc --noEmit
           npm test
+      - name: Phone app contract (docs/apps/native-publish.md)
+        run: node scripts/check-native-app.mjs
       # 3. migrations are history; the schema marker matches the newest one
       - name: Migration guard
         run: node packages/kit/bin/check-migrations.mjs
