@@ -408,6 +408,8 @@ ok('the French home answers 200 in French with hreflang both ways', frHome.statu
 const frModel = await get('/fr/valeur/iphone-13'); const frmHtml = await frModel.text();
 ok('a French model page shows table prices and points back to the English page', frModel.status === 200 && /\d+ \$/.test(frmHtml.replace(/ | /g, ' ')) && /hreflang="en-CA"[^>]*worth\/iphone-13|worth\/iphone-13[^>]*hreflang="en-CA"/i.test(frmHtml), String(frModel.status));
 ok('the English model page names its French twin', /hreflang="fr-CA"[^>]*fr\/valeur\/iphone-13|fr\/valeur\/iphone-13[^>]*hreflang="fr-CA"/i.test(await (await get('/worth/iphone-13')).text()));
+const frFaq = await get('/fr/faq'); const frFaqHtml = await frFaq.text();
+ok('the French FAQ answers 200 in French with FAQ data and hreflang both ways', frFaq.status === 200 && frFaqHtml.includes('lang="fr-CA"') && frFaqHtml.includes('FAQPage') && /hreflang="en-CA"[^>]*\/faq|\/faq[^>]*hreflang="en-CA"/i.test(frFaqHtml) && /hreflang="fr-CA"[^>]*fr\/faq|fr\/faq[^>]*hreflang="fr-CA"/i.test(await (await get('/faq')).text()));
 ok('an unknown French model page is not found', (await get('/fr/valeur/no-such-model')).status === 404);
 ok('the events page answers 200', (await get('/events')).status === 200);
 const evSlug = `smoke-day-${run}`;
