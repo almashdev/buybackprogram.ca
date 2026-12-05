@@ -15,8 +15,10 @@ The route-name matrix over-reports gaps, so each row below was checked by openin
 | Review page | /review | `/sale/<token>/review` | none | exists |
 | Unsubscribe | page | `/unsubscribe/<token>` (GET shows the button, POST unsubscribes, List-Unsubscribe-Post) | none | exists |
 | How it works page | /how-it-works | only a home section | `/how-it-works` and `/fr/comment-ca-marche`, hreflang both ways, sitemap, llms.txt, menu | done |
-| French pages | i18n | home and model value pages | added how it works; more French pages follow the kit i18n | partial |
+| French pages | i18n | home, model value pages, how it works, FAQ (`/fr/faq`, hreflang both ways) | the forms and account stay English | done |
 | Gift cards | /account/gift-cards | none | not applicable: BuyBack pays sellers, it sells no stored value | not applicable |
 | Wallet stamp card | wallet | none | not applicable: no repeat purchase | not applicable |
-| Live chat AI with hand-back, on-site search, visitor map and pulse, sounds, what's new | kit modules | chat and search exist in part | wire when the parity-kit tags land | waits for kit |
-| Desk-wide search | /admin/search | none | wire with the kit search module | waits for kit |
+| On-site search | kit search | none | kit 0.4.2 search in the header: models, pages, help (`/api/search/index`), axe clean | done |
+| Live chat AI with hand-back | kit chat | BuyBack's own chat (0034) | keep the own chat | exists |
+| Visitor map and pulse, sounds, what's new | kit modules | none | wire when the parity-kit tags land | waits for kit |
+| Desk-wide search | /admin/search | none | staff-side search needs the kit `mineUrl` records route (kit 0.4.2 has the widget only) | waits for kit |
