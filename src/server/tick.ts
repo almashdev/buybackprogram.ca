@@ -9,6 +9,8 @@ import { runMail } from './mail';
 import { runTexts } from './texts';
 import { runPush } from './push';
 import { runImeiChecks } from './risk';
+import { gscSync } from '@/integrations/search';
+import { FIXED_PAGES, gatedPages } from './pages';
 import { runUsage } from './usage';
 import { runMeta } from './meta';
 import { runIntent } from './intent';
@@ -26,6 +28,11 @@ async function indexNow(): Promise<void> {
   await rpc('indexnow_done', { p: { paths: q.paths, status: r.status } });
 }
 
+/** Search Console, once a day (the database holds the gate): the pages inspected are the fixed pages and the gated pages of the sitemap. */
+async function syncSearchConsole(): Promise<void> {
+  await gscSync({ begin: async () => rpc<{ due: boolean }>('gsc_sync_begin', { p_pages: [...FIXED_PAGES.map((p) => ({ path: p.path })), ...(await gatedPages()).map((g) => ({ path: g.path }))] }), finish: (p) => rpc('gsc_sync_finish', { p }) });
+}
+
 const TORONTO_OFFSET = () => Math.round((new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' })).getTime() - new Date(new Date().toLocaleString('en-US', { timeZone: 'UTC' })).getTime()) / 60000);
 
 export const JOBS: Job[] = [
@@ -36,6 +43,7 @@ export const JOBS: Job[] = [
   { name: 'push', run: () => runPush() },
   { name: 'site_checks', every: 5, run: () => rpc('site_checks_run') },
   { name: 'indexnow', every: 10, run: indexNow },
+  { name: 'gsc', every: 30, run: syncSearchConsole },
   { name: 'price_review', dailyAt: '08:00', run: () => rpc('price_review_todo') },
   { name: 'digests', dailyAt: '07:45', run: () => rpc('digests_send') },
   { name: 'data_health', dailyAt: '02:40', run: () => rpc('data_health_run') },
