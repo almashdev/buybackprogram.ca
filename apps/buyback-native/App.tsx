@@ -9,6 +9,7 @@ import * as Linking from 'expo-linking';
 import { testToken, type Meta } from './src/api';
 import { ThemeProvider, useTheme, Screen, H1, Button, Skeleton } from './src/ui';
 import { api, clearAll, hasKey, unlock } from './src/session';
+import { refreshAlerts } from './src/push';
 import { Quote } from './src/screens/Quote';
 import { Test } from './src/screens/Test';
 import { Connect } from './src/screens/Connect';
@@ -68,7 +69,7 @@ function Root() {
     if (!(await unlock())) return setState('locked');
     const probe = await api.board();
     if (!probe.ok && probe.code === 'auth') { await clearAll(); return setState('seller'); }
-    setState('staff');
+    setState('staff'); refreshAlerts().catch(() => {});
   }, []);
   useEffect(() => { Promise.resolve().then(check); }, [check]);
   // the self-test link from the sale page opens the app on the test (a universal link or app link)

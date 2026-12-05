@@ -5,7 +5,7 @@ import { door, rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
 import { catalogue, siteFacts } from '@/server/site';
 import { cleanValue } from '@/features/device-test/shot';
-import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, TEST_TOKEN, UUID, bearerKey, matchRoute, readAnswer, readCode, readQuote, type MobileAnswer } from '@/features/mobile/contract';
+import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, TEST_TOKEN, UUID, bearerKey, matchRoute, readAnswer, readCode, readPush, readQuote, type MobileAnswer } from '@/features/mobile/contract';
 
 // The native app's API (contract: src/features/mobile/contract.ts). No cookie is read here. A seller needs no account: the
 // quote is public and a self-test is opened by its own link token. Intake staff send a phone key (the Admin makes it under
@@ -89,6 +89,16 @@ async function handle(req: Request, path: string[]): Promise<Response> {
         return done(await asStaff('staff_do', 'intake_test_save', { device_id: id, item: a.v.item, outcome: a.v.outcome, choice: a.v.choice, value, skip_reason: a.v.skip_reason, scale_shown: false, retested: false }));
       }
       case 'POST /staff/devices/:id/test/finish': { if (!id || !UUID.test(id)) return fail('That device was not found.', 'not_found', 404); return done(await asStaff('staff_do', 'intake_test_finish', { device_id: id })); }
+      // phone alerts for the staff member the key belongs to (the same tables and topics as the site's alert settings)
+      case 'POST /staff/push': {
+        const r = readPush(body); if (!r.ok) return fail(r.message, 'bad_request', 400);
+        return done(await rpc('push_register', { p: { staff_id: staff!.staff_id, token: r.v.token, platform: r.v.platform, device: r.v.device } }));
+      }
+      case 'POST /staff/push/remove': {
+        const t = typeof (body as { token?: unknown })?.token === 'string' ? (body as { token: string }).token.slice(0, 4096) : null;
+        return done(await rpc('push_unregister', { p: { staff_id: staff!.staff_id, token: t, id: null } }));
+      }
+      case 'POST /staff/push/test': return done(await rpc('push_test', { p: { staff_id: staff!.staff_id } }));
     }
     return fail('Not found.', 'not_found', 404);
   } catch (e) { return refuse(e); }
