@@ -1,6 +1,7 @@
 import 'server-only';
 import { refusalMessage } from '@almash/kit/db';
 import { answerFromFaq, type Faq } from '@/integrations/llm';
+import { llmReady } from '@/integrations/llm/local';
 import { allowed, clientKey } from './forms';
 import { rpc } from './db';
 
@@ -28,7 +29,7 @@ async function aiAnswer(token: string, question: string, faq: Faq[], facts: Reco
     const a = await answerFromFaq(question, faq, facts, model);
     if (a.inTokens || a.outTokens) await rpc('ai_usage_add', { p_feature: 'chat', p_in: a.inTokens, p_out: a.outTokens, p_micro_cents: a.microCents });
     if (!a.text || a.text.includes('NO_ANSWER')) await rpc('chat_handoff', { p_token: token, p_why: 'not in the FAQ' });
-    else await rpc('chat_bot_say', { p_token: token, p_body: a.text, p_source: process.env.LLM_PROVIDER === 'anthropic' ? 'ai' : 'faq' });
+    else await rpc('chat_bot_say', { p_token: token, p_body: a.text, p_source: llmReady() ? 'ai' : 'faq' });
   } catch { await rpc('chat_handoff', { p_token: token, p_why: 'the assistant could not answer' }); }
 }
 

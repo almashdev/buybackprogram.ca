@@ -2,6 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { checkUpload, RULES } from '@almash/kit/security';
 import { render } from '@almash/kit/guides';
+import { llmReady } from '@/integrations/llm/local';
 import { driveGet, driveList, editPhoto, NotSetUp, readPhoto, renderVideo, scenePhoto } from '@/integrations/media';
 import { syncAds, type AdRow } from '@/integrations/ads';
 import { upsertLead, type CrmLead } from '@/integrations/crm';
@@ -104,7 +105,7 @@ export async function runCrm(): Promise<{ synced: number }> {
 
 const aiModel = () => rpc<string>('setting_text', { p_key: 'ai_model', p_default: 'claude-haiku-4-5' });
 async function withBudget<T extends { inTokens: number; outTokens: number; microCents: number }>(feature: string, run: (model: string) => Promise<T>): Promise<T | null> {
-  if (process.env.LLM_PROVIDER !== 'anthropic' || !(await rpc<{ ok: boolean }>('ai_budget_take', { p_feature: feature })).ok) return null;
+  if (!llmReady() || !(await rpc<{ ok: boolean }>('ai_budget_take', { p_feature: feature })).ok) return null;
   const r = await run(await aiModel());
   if (r.inTokens || r.outTokens) await rpc('ai_usage_add', { p_feature: feature, p_in: r.inTokens, p_out: r.outTokens, p_micro_cents: r.microCents });
   return r;
@@ -115,14 +116,14 @@ export async function runGuideRewrites(): Promise<{ written: number }> {
   const due = await rpc<Array<{ id: string; title: string; body_md: string; note: string | null }>>('guide_rewrite_take', { p_limit: 2 });
   for (const d of due) {
     const r = await withBudget('guides', (m) => rewriteGuide(d.title, d.body_md, d.note, m)).catch(() => null);
-    if (!r && process.env.LLM_PROVIDER === 'anthropic') continue; // over the allowance or a failed call: next run
+    if (!r && llmReady()) continue; // over the allowance or a failed call: next run
     await rpc('guide_rewrite_written', { p: { id: d.id, draft_md: r?.text ?? null, source: r?.text ? 'ai' : 'none' } });
   }
   return { written: due.length };
 }
 /** Every 15 minutes: French openings for models with an approved English one. */
 export async function runFrIntros(): Promise<{ written: number }> {
-  if (process.env.LLM_PROVIDER !== 'anthropic') return { written: 0 };
+  if (!llmReady()) return { written: 0 };
   const { frenchIntro } = await import('@/integrations/llm/writing');
   const due = await rpc<Array<{ model_id: string; name: string; intro: string }>>('fr_intro_take', { p_limit: 3 });
   let n = 0;
