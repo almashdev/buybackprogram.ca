@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { FakeSender, resendSender, runOutbox, sesConfig, sesSender, type MailSender, type OutboxRow, type Outcome } from '@almash/kit/email';
+import { FakeSender, runOutbox, sesConfig, sesSender, type MailSender, type OutboxRow, type Outcome } from '@almash/kit/email';
 import { render, renderText } from '../../emails/src/engine.mjs';
 import templates from '@/emails/templates.generated.json';
 import { env } from '@/lib/env';
@@ -34,10 +34,10 @@ export async function renderEmail(code: string, vars: Record<string, unknown>, t
 
 const fake = new FakeSender();
 export const fakeOutbox = () => fake.sent;
-function senders(): { ses?: MailSender; resend?: MailSender } {
-  if (env.emailFake) return { ses: fake, resend: fake };
+function senders(): { ses?: MailSender } {
+  if (env.emailFake) return { ses: fake };
   const ses = sesConfig(env.raw);
-  return { ...(ses ? { ses: sesSender(ses) } : {}), ...(env.resendKey ? { resend: resendSender(env.resendKey) } : {}) };
+  return ses ? { ses: sesSender(ses) } : {};
 }
 
 const BATCH = 50, ROUNDS = 8;
@@ -63,7 +63,7 @@ async function mailRound(): Promise<{ rendered: number; sent: number; held: numb
     catch (e) { bad.push({ id: w.id, status: 'failed', error: `render: ${e instanceof Error ? e.message : 'error'}`.slice(0, 200) }); }
   }
   if (bad.length) await rpc('outbox_result', { p: bad });
-  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null; signin?: boolean }>; signin_reserve: number; suppressed: string[]; unsubscribed: string[]; resend_daily_cap: number; sent_today: { ses: number; resend: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: BATCH });
+  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null; signin?: boolean }>; signin_reserve: number; suppressed: string[]; unsubscribed: string[]; sent_today: { ses: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: BATCH });
   const s = senders();
   const offset = -new Date().getTimezoneOffset();
   const toronto = Math.round((new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' })).getTime() - new Date(new Date().toLocaleString('en-US', { timeZone: 'UTC' })).getTime()) / 60000);
@@ -72,13 +72,13 @@ async function mailRound(): Promise<{ rendered: number; sent: number; held: numb
   const byFrom = new Map<string, OutboxRow[]>();
   // sign-in mail is kept apart: everything else stops the reserve short of the daily limit, so a seller can always sign in
   for (const r of due.rows) { const k = `${r.signin ? 'S' : 'O'}${r.from ?? 'BuyBack Program <sales@buybackprogram.ca>'}`; (byFrom.get(k) ?? byFrom.set(k, []).get(k)!).push({ ...r, unsubscribeUrl: r.unsubscribeUrl ?? undefined, replyTo: r.replyTo ?? undefined }); }
-  let sesUsed = due.sent_today.ses, resendUsed = due.sent_today.resend;
+  let sesUsed = due.sent_today.ses;
   for (const [key, rows] of byFrom) {
     const from = key.slice(1), cap = key.startsWith('S') ? due.daily_cap : Math.max(due.daily_cap - (due.signin_reserve ?? 0), 0);
-    // the category picks the provider (kit 0.1.2): transactional and staff mail through SES, marketing through Resend only
+    // the category picks the provider (kit 0.1.2): every category through SES (kit 0.3.0)
     const res = await runOutbox(rows, from, s, { now: Date.now(), suppressed: new Set(due.suppressed), unsubscribed: new Set(due.unsubscribed), sesUsedToday: sesUsed, sesDailyCap: cap, sesEnabled: due.ses_enabled,
-      resendUsedToday: resendUsed, resendDailyCap: due.resend_daily_cap, quiet: { from: due.quiet_from, until: due.quiet_until, offsetMinutes: toronto } });
-    for (const o of res) if (o.status === 'sent') { if (o.provider === 'ses') sesUsed++; else resendUsed++; }
+      quiet: { from: due.quiet_from, until: due.quiet_until, offsetMinutes: toronto } });
+    for (const o of res) if (o.status === 'sent') sesUsed++;
     out.push(...res);
   }
   const results = out.filter((o) => o.status !== 'held').map((o) => o.status === 'sent' ? { id: o.id, status: 'sent', provider: o.provider, message_id: o.messageId }

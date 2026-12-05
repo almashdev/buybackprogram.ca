@@ -23,7 +23,6 @@ export const env = {
   get visitorSalt() { return e('VISITOR_SALT') || 'dev-salt'; },
   get turnstileSecret() { return e('TURNSTILE_SECRET'); },
   get unsubscribeSecret() { return e('UNSUBSCRIBE_SECRET') || e('SESSION_SECRET'); },
-  get resendKey() { return e('RESEND_API_KEY'); },
   get breakGlass() { return e('BREAK_GLASS') === 'on'; },
   get emailFake() { return e('EMAIL_PROVIDER') === 'fake'; },
   raw: e
