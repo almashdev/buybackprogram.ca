@@ -24,7 +24,7 @@ export async function runSeoDrafts(): Promise<{ written: number }> {
   const due = await rpc<Array<{ id: string; facts: Parameters<typeof draftFromFacts>[0] }>>('seo_draft_take', { p_limit: 5 });
   for (const d of due) {
     let text = draftFromFacts(d.facts), source: 'ai' | 'facts' = 'facts';
-    if (process.env.LLM_PROVIDER === 'anthropic' && (await rpc<{ ok: boolean }>('ai_budget_take', { p_feature: 'seo' })).ok) {
+    if ((await import('@/integrations/llm/local')).llmReady() && (await rpc<{ ok: boolean }>('ai_budget_take', { p_feature: 'seo' })).ok) {
       try {
         const a = await draftOpening(d.facts, await rpc<string>('setting_text', { p_key: 'ai_model', p_default: 'claude-haiku-4-5' }));
         if (a.inTokens || a.outTokens) await rpc('ai_usage_add', { p_feature: 'seo', p_in: a.inTokens, p_out: a.outTokens, p_micro_cents: a.microCents });
