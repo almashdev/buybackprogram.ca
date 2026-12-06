@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sellBoard, offerBars, priceHistory, payout, transit, type BlockFacts } from './data-blocks.ts';
 
+const DASH = new RegExp(`[${String.fromCharCode(0x2013)}${String.fromCharCode(0x2014)}]`);
 const f: BlockFacts = {
   name: 'iPhone 13',
   prices: [
@@ -27,7 +28,7 @@ test('cards with no data are hidden: no history, no payout text, no place, no pr
 test('the sell board has the cards in order and every card carries real text', () => {
   const b = sellBoard(f, null, []);
   assert.deepEqual(b.sections.map((s) => s.id), ['offer-by-condition', 'price-history', 'condition-guide', 'payout', 'transit', 'before-you-send', 'fleet', 'scams']);
-  for (const s of b.sections) assert.ok(s.paras[0]!.length > 10 && !/[–—]/.test(JSON.stringify(s)), s.id);
+  for (const s of b.sections) assert.ok(s.paras[0]!.length > 10 && !DASH.test(JSON.stringify(s)), s.id);
   assert.ok(b.sources.length >= 1);
 });
 test('place cards stay hidden until the kit holds a dataset for the place', () => {
