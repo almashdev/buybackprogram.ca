@@ -51,6 +51,10 @@ test('counts are arithmetic and the sitemap address decodes', () => {
   assert.ok(addressable(bases).total > c);
   assert.equal(casePaths(['a']).length, USE_CASES.length);
 });
+test('REQ-029 cap: even 2,000 models with 6 storages and 4 conditions stay under 50 billion addresses', () => {
+  const bases = Array.from({ length: 2000 }, (_, i) => [`/worth/m${i}`, ...Array.from({ length: 24 }, (_, j) => `/worth/m${i}/${j}gb/good`)]).flat();
+  const a = addressable(bases); assert.ok(a.places < 13_000, String(a.places)); assert.ok(a.total < 50_000_000_000, String(a.total));
+});
 test('use-case copy has no long dashes and every case has three tips', () => {
   for (const u of USE_CASES) { assert.equal(u.tips.length, 3); assert.doesNotMatch(JSON.stringify(u), new RegExp(`[${String.fromCharCode(8211)}${String.fromCharCode(8212)}]`)); }
 });
