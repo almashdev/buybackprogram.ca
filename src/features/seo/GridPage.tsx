@@ -9,6 +9,7 @@ import { seoPage, TYPES } from './data';
 import { indexable, parse, pathOf, ucBySlug, USE_CASES, VERBS, type Addr } from '@/lib/seo/grid';
 import { VizBoard, VizFaq, type VizLink, type VizSection } from '@almash/kit/seo-viz';
 import { linksSection, placeSection, priceSection } from './viz';
+import { sellBoard } from '@/lib/seo/data-blocks';
 import { placeBySlug, placeIndex, placeLabel, served, type Place } from '@/lib/seo/world';
 
 // The grid pages (almash REQ-071): a model, or a model with a storage and a condition, for a use case and/or in a place.
@@ -62,6 +63,9 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
   if (use) qa.push({ question: `Is this a good fit for ${use.audience}?`, answer: use.plan });
   const lead = d.top_price_cents ? `Current offer: ${one ? dollars(one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined;
   const typeOk = (TYPES as readonly string[]).includes(m.type);
+  const ref = (p: Place) => ({ slug: p.slug, name: p.name, lat: p.lat, lng: p.lng, kind: p.kind, parent: null });
+  const board = sellBoard({ name, prices: d.prices, one: one ? { storage: one.storage, condition: one.condition } : null, updatedOn: d.updated_on ? longDate(d.updated_on) : null, history: d.history, conditions: cat.conditions,
+    site: s, place: d.place && ok ? { name: place!.name, days_min: d.place.days_min, days_max: d.place.days_max, carrier_confirmed: d.place.carrier_confirmed } : null }, place ? ref(place) : null, near.map(ref));
   const more: VizLink[] = [
     { href: worth, label: `${name} price page` },
     ...(place ? [{ href: `/in/${place.slug}`, label: `Sell a device in ${place.name}` }] : []),
@@ -77,6 +81,7 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
       `${place.name} is ${place.kind === 'country' ? 'a country' : place.kind === 'region' ? `in ${place.country}` : `in ${place.region || place.country}`}${place.population ? `, with a population of about ${pop(place.population)} (GeoNames)` : ''}.`,
       ...(ok ? [`Mail it in: we email a prepaid label, so you send it from ${place.name} without a trip.`, `Paid by ${s.payout_methods_text}, ${s.payout_time_text}.`, ...(s.dropoff_enabled ? [`Drop-off: ${s.dropoff_area_text}.`] : [])]
         : [`We do not buy from ${place.country} yet. Buying here is coming soon, and the offer above is for devices mailed from Canada.`])] }) : null,
+    ...board.sections,
     linksSection('more', 'More pages', more),
   ].filter((x): x is VizSection => !!x);
   return (
@@ -85,6 +90,7 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
       {d.prices.length ? null : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">We are not buying the {name} online right now. Use the form below and a person replies with an offer.</p>}
       {ok ? <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className={h2}>Get your {name} quote</h2><Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug }} /></aside> : null}
       <VizFaq items={qa} title={`${name} questions`} />
+      {board.sources.length ? <p className="text-grey-text text-xs mb-12 max-w-[760px]">Sources: {board.sources.map((x) => x.name).join('; ')}.</p> : null}
       <JsonLd trail={trail} path={path} nodes={[
         d.top_price_cents && ok ? product(SITE, { name: `Used ${name}`, path, brand: m.brand ?? undefined, description: `${w.core}: current offer ${dollars(one?.price_cents ?? d.top_price_cents)}`, priceCents: one?.price_cents ?? d.top_price_cents, currency: 'CAD', inStock: true }) : null,
         qa.length >= 3 ? faqLd(qa) : null]} />

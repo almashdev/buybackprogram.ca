@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@almash/kit/src/fx/motion.css';
 @import '@almash/kit/src/search/search.css';
+@import '@almash/kit/site-menu/site-menu.css';
 
 @custom-variant dark (&:is(.dark *));
 
