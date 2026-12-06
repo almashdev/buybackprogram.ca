@@ -14,6 +14,7 @@ import { FIXED_PAGES, gatedPages } from './pages';
 import { runUsage } from './usage';
 import { runMeta } from './meta';
 import { runIntent } from './intent';
+import { runNotes } from './notes';
 import { runOutsideReviews, runSeoDrafts, runSocial } from './growth-jobs';
 import { runAds, runCrm, runDriveImports, runFrIntros, runGuideRewrites, runMarketingPhotos, runPhotoEdits, runVideos, runVision } from './media-jobs';
 
@@ -43,6 +44,7 @@ export const JOBS: Job[] = [
   { name: 'push', run: () => runPush() },
   { name: 'site_checks', every: 5, run: () => rpc('site_checks_run') },
   { name: 'indexnow', every: 10, run: indexNow },
+  { name: 'notes', every: 60, run: () => runNotes() },
   { name: 'gsc', every: 30, run: syncSearchConsole },
   { name: 'price_review', dailyAt: '08:00', run: () => rpc('price_review_todo') },
   { name: 'digests', dailyAt: '07:45', run: () => rpc('digests_send') },
