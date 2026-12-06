@@ -27,11 +27,11 @@ let cache: PlaceIndex | null = null;
 export function placeIndex(rows?: WorldPlace[]): PlaceIndex {
   if (!rows && cache) return cache;
   // the owner, Dec 5: cities and neighbourhoods only in Canada; every other country has its states or provinces only
-  // REQ-029 (Abbas Dec 6 08:14: "I think 1 billion pages is too little. Let's keep it at 5 billion pages"): every country, the Canadian provinces, every Canadian
-  // city and every Canadian neighbourhood with a census population. Foreign cities and neighbourhoods answer not found.
+  // REQ-029 (Abbas Dec 6 08:14: "I think 1 billion pages is too little. Let's keep it at 5 billion pages"): every country, every state or province (coming soon outside Canada) and every Canadian
+  // city. Neighbourhoods are listed on their city's page, not served. Foreign cities and neighbourhoods answer not found.
   const every = rows ?? loadWorldPlaces(DIR).all();
-  const src = rows ? every.filter((r) => r.country === 'CA' || r.feature === 'country' || r.feature === 'region') : every.filter((r) => r.feature === 'country' || (r.country === 'CA' && (r.feature !== 'neighbourhood' || r.population !== null)));
-  const unserved = rows ? [] : every.filter((r) => r.country === 'CA' && r.feature === 'neighbourhood' && r.population === null && r.lat !== null && r.lng !== null);
+  const src = rows ? every.filter((r) => r.country === 'CA' || r.feature === 'country' || r.feature === 'region') : every.filter((r) => r.feature === 'country' || r.feature === 'region' || (r.country === 'CA' && r.feature === 'city'));
+  const unserved = rows ? [] : every.filter((r) => r.country === 'CA' && r.feature === 'neighbourhood' && r.lat !== null && r.lng !== null);
   const countryName = new Map<string, string>(); const regionName = new Map<string, string>();
   for (const r of src) { if (r.feature === 'country') countryName.set(r.country, r.name); else if (r.feature === 'region') regionName.set(`${r.country}:${r.admin1}`, r.name); }
   const all: Place[] = src.map((r) => ({
