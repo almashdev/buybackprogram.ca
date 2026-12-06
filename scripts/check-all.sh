@@ -8,7 +8,12 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PORT="${WEB_PORT:-3107}"
 heavy() { if [ -n "${HEAVY_LOCK:-}" ]; then flock -o "$HEAVY_LOCK" nice -n 5 "$@"; else "$@"; fi; }
 step() { echo; echo "== $1"; }
+<<<<<<< HEAD
 step "text check"; bash node_modules/@almash/kit/bin/check-text.sh
+=======
+step "text check"; bash node_modules/@almash/kit/bin/check-text.sh
+step "check-in wording"; node node_modules/@almash/kit/bin/check-checkin-wording.mjs
+>>>>>>> origin/main
 step "learn check"; npm run -s learn:check
 step "emails current"; node emails/build.mjs --check
 step "lint"; heavy npm run -s lint
