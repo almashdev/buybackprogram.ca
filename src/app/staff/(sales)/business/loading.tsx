@@ -1,3 +1,3 @@
-import { PageSkeleton } from '@/components/loader/skeletons';
+import { PageSkeleton } from '@almash/kit/loader/skeletons';
 
 export default function Loading() { return <PageSkeleton shape="table" />; }
