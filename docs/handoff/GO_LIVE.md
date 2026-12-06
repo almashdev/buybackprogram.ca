@@ -18,7 +18,7 @@ State today: the build is complete for releases 1 to 5 (part 1); the full check 
 | 5 | Google keys | Sign in to Google when Claude asks so it can make the OAuth client (seller Google sign-in, Search Console, Business Profile) and the Maps key; add a card if Google asks for billing for Maps (daily caps keep it near zero). After go-live: Admin > Search, **Connect Google Search Console**; create or claim the Business Profile and verify it (video or postcard) | Yes | Google sign-in, search data, reviews |
 | 6 | Meta keys | Sign in to Meta Business when Claude asks so it can make the app and connect the BuyBack Facebook page, Instagram account and WhatsApp number | Yes | Messenger, Instagram, WhatsApp chats, social posts |
 | 7 | After the first deploy | In Admin > Settings: approve the privacy policy, terms, bill of sale and bulk agreement once the lawyer has read them; type the drop-off address; confirm payout methods and payout time; paste the two WhatsApp group invite links (`whatsapp_team_group_url`, `whatsapp_sales_group_url`). In Staff > Price table press **These prices are current** for each device type | No (any browser) | Honest copy, drop-offs, onboarding |
-| 8 | Optional keys | Gemini (photo touch-ups and reading), the video service, Drive, ad accounts, HubSpot, an IMEI check provider: each feature waits quietly on its fake until its key is in the env file (`OWNER_STEPS.md` steps 27, 28, 34) | Some | Those features only |
+| 8 | Optional keys | a picture model on the server's own Ollama (`LLM_VISION_MODEL`, photo reading; touch-ups need no key), the video service, Drive, ad accounts, HubSpot, an IMEI check provider: each feature waits quietly on its fake until its key is in the env file (`OWNER_STEPS.md` steps 27, 28, 34) | Some | Those features only |
 | 9 | Apps (separate track) | One developer account for every Almash business: Almash Corp's D-U-N-S number (free, about 2 weeks), Apple Developer ($99 USD a year) and Google Play ($25 once); a free Expo account for the native app builds; Firebase project BuyBack Program for phone alerts (`docs/apps/publish.md`). Exact clicks in OWNER_STEPS 14 and 21 | Yes | Store apps, phone alerts |
 
 Then Claude: writes `/opt/almash/env/buyback.env` from the list below, runs `almash db create buyback` and the migrations, registers `buyback` on the hub (role map, service keys, shared line), runs the CI `deploy` job from `main`, checks `/api/health` (schema 0059), points DNS at the server, submits the sitemap and posts the update.
@@ -60,7 +60,7 @@ Server env file `/opt/almash/env/buyback.env` (names in `.env.example`). Status:
 | `FCM_SERVICE_ACCOUNT`, `APP_APPLE_TEAM_ID`, `APP_ANDROID_CERT_SHA256` | Phone alerts and app links | Step 9 |
 | `CAREERS_FEED_URL` | Careers page roles (default almash.ca) | Nothing |
 | `LLM_URL`, `LLM_MODEL` | The server's own model: assistant wording, intent reading, drafts, guide rewrites | Step 8 |
-| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL`, `GEMINI_VISION_MODEL` | Photo touch-ups, scenes, photo reading | Step 8 |
+| `LLM_VISION_MODEL` | Photo reading (on the server's own Ollama) | Step 8 |
 | `VIDEO_RENDER_URL`, `VIDEO_RENDER_KEY` | Short videos | Step 8 |
 | `GOOGLE_DRIVE_KEY` | Drive photo import | Step 8 |
 | `GOOGLE_ADS_TOKEN`, `GOOGLE_ADS_BRIDGE_URL`, `META_ADS_TOKEN`, `META_ADS_BRIDGE_URL` | Ad automation | Step 8 |
