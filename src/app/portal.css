@@ -71,3 +71,10 @@ html, body { overflow-x: clip; }
 
 /* The kit What's new pop-up button: white on the amber brand fails contrast, so use navy text on amber. */
 .aknew{--accent:#F59E0B;--on-brand:#0F1B2D}
+
+/* Portal tables on a phone: the page-wide "wrap anywhere" rule above squeezed every column to a few letters ("iPho ne 13",
+   a Done button drawn as a column). A table keeps its words whole and scrolls sideways inside its own box instead. */
+.ptable, .ptable td, .ptable th { overflow-wrap: normal; word-break: normal; hyphens: none; }
+.ptable .pb { white-space: nowrap; }
+@media (max-width: 39.99rem) { .ptable { min-width: 36rem; } }
+.pt__i b { overflow-wrap: normal; white-space: nowrap; }
