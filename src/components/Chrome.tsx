@@ -5,7 +5,7 @@ import { SITE } from '@/lib/site-seo';
 import { phoneDisplay, siteFacts } from '@/server/site';
 import { SiteSearch } from '@almash/kit/search/widget';
 import { GROUPS } from '@/features/search/items';
-import { MotionPauseToggle } from '@/portable/motion/react';
+import { MotionPauseToggle } from '@almash/kit/motion';
 
 const NAV = [['How it works', '/how-it-works'], ['Get a quote', '/#estimator'], ['Devices we buy', '/devices'], ['Business sales', '/#business-sales'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Search', '/search']] as const;
 const MENU = NAV.filter(([, h]) => h !== '/search');

@@ -1,7 +1,7 @@
 import { headers } from 'next/headers';
 import { DOM_GUARD_SCRIPT } from '@almash/kit/client-error';
 import { SHELL_MARK_SCRIPT } from '@/lib/native/shell';
-import { MOTION_PAUSE_SCRIPT } from '@/portable/motion/runtime';
+import { MOTION_PAUSE_SCRIPT } from '@almash/kit/motion/runtime';
 import { env } from '@/lib/env';
 
 // Before React runs: the page survives the browser translating it (kit 0.1.7 client-error), and inside the store app

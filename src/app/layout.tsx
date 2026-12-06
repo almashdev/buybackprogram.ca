@@ -8,9 +8,9 @@ import './globals.css';
 import '@almash/kit/ui/button-motion.css';
 import { ButtonMotion } from '@almash/kit/ui/button-motion';
 import '@/portable/motion/tokens.css';
-import '@/portable/motion/motion.css';
-import '@/components/loader/loader.css';
-import { MotionRuntime } from '@/portable/motion/react';
+import '@almash/kit/motion/motion.css';
+import '@almash/kit/loader/loader.css';
+import { MotionRuntime } from '@almash/kit/motion';
 import { RouteProgress } from '@/components/loader/RouteProgress';
 import { DomGuard } from '@/lib/client-error/DomGuard'
 import { AppShellMount } from '@/features/app-shell/AppShellMount'
@@ -23,7 +23,7 @@ const plusJakarta = localFont({ src: './fonts/plus-jakarta-sans.woff2', variable
 export const metadata: Metadata = { metadataBase: new URL(ORIGIN), verification: searchVerification(process.env), applicationName: 'BuyBack Program', icons: { icon: '/icon.svg', apple: '/apple-icon.png' } };
 export const viewport: Viewport = { themeColor: '#0F1B2D', width: 'device-width', initialScale: 1 };
 
-// the site's and the portal's tab bars, figures, lists and save statuses for the motion kit (src/portable/motion)
+// the site's and the portal's tab bars, figures, lists and save statuses for the motion kit (@almash/kit/motion)
 const MOTION_HOOKS = { tabs: '.ptabs', counters: '.pt strong, .pt b, [data-stat]', lists: '.ptable tbody, .plist', statuses: '.pok, [data-saved]' };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
