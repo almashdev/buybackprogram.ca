@@ -25,7 +25,10 @@ echo "migrations: $(ls "$ROOT"/db/migrations | wc -l) applied, marker $(psql -X 
 run "$URL" -f "$ROOT/packages/kit/src/sql/test-helpers.sql" > /dev/null
 # tests that switch to a browser or server role call the helpers too (as every other build)
 run "$URL" -c "grant usage on schema test to anon, authenticated, service_role" -c "grant execute on all functions in schema test to anon, authenticated, service_role" > /dev/null
-for f in "$ROOT"/db/tests/[0-9]*.sql; do run "$URL" -f "$f" > /dev/null 2>&1 || { echo "ERROR running $(basename "$f")"; run "$URL" -f "$f" 2>&1 | tail -5; exit 1; }; done
+# a failing file shows its FIRST error (running it again on the same database would only show a duplicate-row symptom)
+ERRF=$(mktemp)
+for f in "$ROOT"/db/tests/[0-9]*.sql; do run "$URL" -f "$f" > /dev/null 2> "$ERRF" || { echo "ERROR running $(basename "$f")"; tail -5 "$ERRF"; rm -f "$ERRF"; exit 1; }; done
+rm -f "$ERRF"
 psql -X -At "$URL" -c "select suite || ': ' || count(*) filter (where passed) || '/' || count(*) from test.results group by suite order by min(id)" 2>/dev/null || psql -X -At "$URL" -c "select count(*) filter (where passed) || '/' || count(*) from test.results"
 psql -X -At "$URL" -c "select 'FAIL ' || name || coalesce(' (' || detail || ')', '') from test.results where not passed"
 FAILED="$(psql -X -At "$URL" -c "select count(*) from test.results where not passed")"
