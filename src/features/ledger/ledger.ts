@@ -1,7 +1,7 @@
 // The books' reports: one database read per view, turned into titled tables by the @almash/ledger package. The Accounting
 // page, the CSV and the PDF use these same rows, so what the accountant gets is what Finance saw. Two views are
 // BuyBack's own (what is owed on three payable accounts, and expenses with the audit log beside manual entries).
-import { VIEWS, isDay, isView, ledgerCsv as packageCsv, ledgerTables as packageTables, type LedgerTable, type LedgerView } from '../../../packages/ledger/src/index.ts';
+import { VIEWS, isDay, isView, ledgerCsv as packageCsv, ledgerTables as packageTables, type LedgerTable, type LedgerView } from '@almash/kit/ledger';
 
 export { VIEWS, isDay, isView };
 export type { LedgerTable, LedgerView };

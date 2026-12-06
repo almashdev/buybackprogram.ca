@@ -18,7 +18,7 @@ step "migration guard"; node node_modules/@almash/kit/bin/check-migrations.mjs
 step "unit tests"; npm test 2>&1 | grep -E "^# (tests|pass|fail)"
 step "store app"; node apps/buyback/scripts/check-app.mjs
 step "database suite"; KEEP=1 bash scripts/test-db.sh
-step "ledger package suite"; PGURL_BASE="${BB_PGURL%/*}" bash packages/ledger/bin/test-db.sh
+step "ledger package suite"; PGURL_BASE="${BB_PGURL%/*}" bash node_modules/@almash/kit/bin/ledger-test-db.sh
 step "generated types"; DATABASE_URL="${BB_PGURL%/*}/buyback_test" node scripts/gen-types.mjs && git diff --exit-code src/lib/db/types.ts
 export DATABASE_URL="postgresql://bb_app@${BB_PGURL#*@}"; DATABASE_URL="${DATABASE_URL%/*}/buyback_test"
 export SMOKE_PGURL="${BB_PGURL%/*}/buyback_test" SESSION_SECRET=local-session-secret-local-session-0123 INTERNAL_KEY_ID=local INTERNAL_KEY_SECRET=local-secret-local-secret-local TICK_SECRET=local-tick EMAIL_PROVIDER=fake TEXT_PROVIDER=fake CAREERS_FEED_URL=http://127.0.0.1:9 APP_ENV=ci NEXT_PUBLIC_APP_URL="http://localhost:$PORT"
