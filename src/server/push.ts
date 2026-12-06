@@ -1,6 +1,6 @@
 import 'server-only';
 import { pushSender } from '@/integrations/push';
-import type { FcmDue } from '@/lib/push/fcm';
+import type { FcmDue } from '@almash/kit/push';
 import { rpc } from './db';
 
 // Phone alerts leave from the minute tick: up to 50 due alerts, each through Firebase, the outcomes recorded (a removed

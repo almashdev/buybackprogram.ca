@@ -13,7 +13,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import postgres from 'postgres';
-import { cookieName, newSession, seal } from '../../packages/kit/src/sso/session.ts';
+import { cookieName, newSession, seal } from '@almash/kit/src/sso/session.ts';
 
 const BASE = (process.env.SMOKE_BASE ?? 'http://localhost:3107').replace(/\/$/, '');
 const SHOTS = process.env.SHOTS_DIR ?? '';

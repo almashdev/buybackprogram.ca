@@ -1,5 +1,5 @@
 -- 0067: site errors, self-healing and the Admin's quiet inbox, as the web role calls them. The kit's own tests
--- (packages/kit/src/sql/tests/16 to 18) cover each rule; this checks the wiring here.
+-- (node_modules/@almash/kit/src/sql/tests/16 to 18) cover each rule; this checks the wiring here.
 select test.suite('44 self heal');
 select test.mk_staff('heal-admin', 'admin'); select test.mk_staff('heal-sales', 'sales');
 set role service_role;

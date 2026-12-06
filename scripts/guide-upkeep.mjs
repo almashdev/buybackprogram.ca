@@ -6,7 +6,7 @@
 //   UPKEEP_BASE=https://buybackprogram.ca DATABASE_URL=... SESSION_SECRET=... node scripts/guide-upkeep.mjs [--limit=30]
 import { mkdir } from 'node:fs/promises';
 import postgres from 'postgres';
-import { cookieName, newSession, seal } from '../packages/kit/src/sso/session.ts';
+import { cookieName, newSession, seal } from '@almash/kit/src/sso/session.ts';
 
 const e = process.env;
 const base = (e.UPKEEP_BASE ?? 'http://localhost:3107').replace(/\/$/, '');

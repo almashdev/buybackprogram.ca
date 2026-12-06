@@ -8,13 +8,13 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PORT="${WEB_PORT:-3107}"
 heavy() { if [ -n "${HEAVY_LOCK:-}" ]; then flock -o "$HEAVY_LOCK" nice -n 5 "$@"; else "$@"; fi; }
 step() { echo; echo "== $1"; }
-step "text check"; bash packages/kit/bin/check-text.sh
+step "text check"; bash node_modules/@almash/kit/bin/check-text.sh
 step "learn check"; npm run -s learn:check
 step "emails current"; node emails/build.mjs --check
 step "lint"; heavy npm run -s lint
 step "types"; heavy npm run -s typecheck
 step "native app"; (cd apps/buyback-native && npm ci --ignore-scripts --silent && heavy npx tsc --noEmit && npm test 2>&1 | grep -E "^# (tests|pass|fail)")
-step "migration guard"; node packages/kit/bin/check-migrations.mjs
+step "migration guard"; node node_modules/@almash/kit/bin/check-migrations.mjs
 step "unit tests"; npm test 2>&1 | grep -E "^# (tests|pass|fail)"
 step "store app"; node apps/buyback/scripts/check-app.mjs
 step "database suite"; KEEP=1 bash scripts/test-db.sh
@@ -31,8 +31,8 @@ for i in $(seq 1 60); do curl -fsS "http://localhost:$PORT/healthz" > /dev/null 
 step "smoke"; SMOKE_ENTRY=1 SMOKE_BASE="http://localhost:$PORT" node scripts/smoke.mjs
 step "e2e self-test"; SMOKE_BASE="http://localhost:$PORT" node --experimental-strip-types --no-warnings tests/e2e/self-test.mjs | tail -12
 step "browser e2e with axe"; E2E_BASE_URL="http://localhost:$PORT" npx playwright test 2>&1 | tail -6
-step "contract test"; ALMASH_CONTRACT_KEY_ID=local ALMASH_CONTRACT_SECRET=local-secret-local-secret-local node packages/kit/bin/contract-test.mjs "http://localhost:$PORT" | tail -4
-step "seo audit"; node packages/kit/bin/seo-audit.mjs "http://localhost:$PORT" --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13 | tail -6
+step "contract test"; ALMASH_CONTRACT_KEY_ID=local ALMASH_CONTRACT_SECRET=local-secret-local-secret-local node node_modules/@almash/kit/bin/contract-test.mjs "http://localhost:$PORT" | tail -4
+step "seo audit"; node node_modules/@almash/kit/bin/seo-audit.mjs "http://localhost:$PORT" --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13 | tail -6
 step "lighthouse"; LH_BASE="http://localhost:$PORT" CHROME_PATH="${CHROME_PATH:-}" bash scripts/lighthouse.sh 2>&1 | tail -12
 step "npm audit"; npm audit --omit=dev --audit-level=high | tail -3
 echo; echo "ALL CHECKS PASSED"

@@ -1,5 +1,5 @@
 import 'server-only';
-import { parseFcmAccount, sendFcm, type FcmDue, type FcmOutcome } from '@/lib/push/fcm';
+import { parseFcmAccount, sendFcm, type FcmDue, type FcmOutcome } from '@almash/kit/push';
 import { env } from '@/lib/env';
 
 // Phone alerts: Firebase when the service account is set; outside production a fake that accepts every alert (a
@@ -8,7 +8,7 @@ import { env } from '@/lib/env';
 export interface PushSender { name: 'fcm' | 'fake'; send(d: FcmDue): Promise<FcmOutcome> }
 export function pushSender(): PushSender | null {
   const acc = parseFcmAccount(env.raw('FCM_SERVICE_ACCOUNT'));
-  if (acc) return { name: 'fcm', send: (d) => sendFcm(d, acc) };
+  if (acc) return { name: 'fcm', send: (d) => sendFcm(d, acc, { name: 'BuyBack Program', color: '#E8A33D' }) };
   if (env.appEnv === 'production') return null;
   return { name: 'fake', send: async (d) => (d.token.startsWith('gone-') ? { outcome: 'gone' } : d.token.startsWith('refuse-') ? { outcome: 'refused', error: '400 INVALID_ARGUMENT' } : { outcome: 'sent' }) };
 }

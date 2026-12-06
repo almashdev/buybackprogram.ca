@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { CRAWLER as KIT_CRAWLER } from '../packages/kit/src/security/bot-shield.ts';
+import { CRAWLER as KIT_CRAWLER } from '@almash/kit/src/security/bot-shield.ts';
 import { CRAWLER, PROGRAMMATIC, SESSION_COOKIE, Pace, PageStore, RenderGate, SingleFlight, cacheable, crawlerVerifier, isCrawler, keyOf, plan, proxyPeers, storable, swapNonce, visitorIp } from './page-store.mjs';
 
 test('only plain programmatic GETs without a session are kept', () => {
