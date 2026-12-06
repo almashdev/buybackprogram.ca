@@ -19,13 +19,19 @@ export interface PlaceIndex {
   all: Place[]; bySlug: Map<string, Place>; core: Place[]; coreSlugs: Set<string>;
   nearby(p: Place, n?: number): Place[]; children(p: Place, n?: number): Place[];
 }
+/** Canadian cities the grid serves, largest first. */
+export const GRID_CITIES = 986;
 let cache: PlaceIndex | null = null;
 
 /** The index. `rows` is for tests; the site reads the committed files. */
 export function placeIndex(rows?: WorldPlace[]): PlaceIndex {
   if (!rows && cache) return cache;
   // the owner, Dec 5: cities and neighbourhoods only in Canada; every other country has its states or provinces only
-  const src = (rows ?? loadWorldPlaces(DIR).all()).filter((r) => r.country === 'CA' || r.feature === 'country' || r.feature === 'region');
+  // REQ-029 (Abbas Dec 6: "there's no point in having more than 1 billion pages per business", "do it strategically"): every country, the
+  // Canadian provinces and the 986 largest Canadian cities by population (1,250 places). Smaller places and neighbourhoods answer not found.
+  const every = rows ?? loadWorldPlaces(DIR).all();
+  const cities = every.filter((r) => r.country === 'CA' && r.feature === 'city').sort((a, b) => (b.population ?? 0) - (a.population ?? 0) || (a.slug < b.slug ? -1 : 1)).slice(0, GRID_CITIES);
+  const src = rows ? every.filter((r) => r.country === 'CA' || r.feature === 'country' || r.feature === 'region') : [...every.filter((r) => r.feature === 'country' || (r.country === 'CA' && r.feature === 'region')), ...cities];
   const countryName = new Map<string, string>(); const regionName = new Map<string, string>();
   for (const r of src) { if (r.feature === 'country') countryName.set(r.country, r.name); else if (r.feature === 'region') regionName.set(`${r.country}:${r.admin1}`, r.name); }
   const all: Place[] = src.map((r) => ({
