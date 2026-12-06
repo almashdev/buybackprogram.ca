@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test';
+import { axe, noNotice, sellerWithSale, shape, staffCookie } from './helpers.ts';
+
+const PUBLIC = ['/', '/worth/iphone-13', '/devices', '/how-it-works', '/about', '/faq', '/contact', '/business', '/privacy', '/terms', '/cancellation', '/account/sign-in', '/sign-in', '/blog', '/careers'];
+const STAFF: Record<'admin' | 'sales' | 'intake' | 'finance', string[]> = {
+  admin: ['/admin', '/admin/health', '/admin/settings', '/admin/growth', '/admin/kpis', '/admin/seo', '/admin/staff-access', '/admin/guides'],
+  sales: ['/staff', '/staff/sales', '/staff/todos', '/staff/unanswered', '/staff/chats', '/staff/guide'],
+  intake: ['/staff', '/staff/intake', '/staff/todos'],
+  finance: ['/staff', '/staff/payouts', '/staff/accounting', '/staff/identity', '/staff/todos']
+};
+
+async function check(page: import('@playwright/test').Page, path: string) {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const res = await page.goto(path);
+  expect(res?.status(), path).toBe(200);
+  await shape(page, path);
+  await axe(page, path);
+  expect(errors, `script errors on ${path}`).toEqual([]);
+}
+
+test.describe('public pages', () => {
+  for (const p of PUBLIC) test(`${p} renders, fits and passes axe`, async ({ page }) => { await noNotice(page); await check(page, p); });
+  test('a missing page is a real 404', async ({ page }) => { expect((await page.goto('/no-such-page'))?.status()).toBe(404); });
+});
+
+test.describe('seller account', () => {
+  test('the account, a sale and the profile fit and pass axe', async ({ browser }) => {
+    const s = await sellerWithSale();
+    const ctx = await browser.newContext({ extraHTTPHeaders: { cookie: s.cookie }, ...test.info().project.use });
+    const page = await ctx.newPage();
+    await noNotice(page);
+    for (const p of ['/account', `/account/sales/${s.saleId}`, '/account/profile']) await check(page, p);
+    await ctx.close();
+  });
+});
+
+for (const role of ['admin', 'sales', 'intake', 'finance'] as const) {
+  test.describe(`${role} portal`, () => {
+    test(`every ${role} page fits and passes axe`, async ({ browser }) => {
+      const cookie = await staffCookie(role);
+      const ctx = await browser.newContext({ extraHTTPHeaders: { cookie }, ...test.info().project.use });
+      const page = await ctx.newPage();
+      await noNotice(page);
+      // the What's new pop-up opens once per person and release; the portal pages are checked behind it
+      await page.addInitScript(() => { const t = setInterval(() => { document.querySelector<HTMLButtonElement>('.aknew__ok')?.click(); }, 200); setTimeout(() => clearInterval(t), 5000); });
+      for (const p of STAFF[role]) { await check(page, p); }
+      await ctx.close();
+    });
+  });
+}
