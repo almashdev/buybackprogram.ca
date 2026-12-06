@@ -8,6 +8,9 @@ import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars, longDate, siteFacts } from '@/server/site';
 import { seoPage, TYPES } from './data';
 import { indexable, parse, pathOf, ucBySlug, USE_CASES, VERBS, type Addr } from '@/lib/seo/grid';
+import '@almash/kit/seo-viz/viz.css';
+import { VizBoard } from '@almash/kit/seo-viz';
+import { sellBoard } from '@/lib/seo/data-blocks';
 import { placeBySlug, placeIndex, placeLabel, served, type Place } from '@/lib/seo/world';
 
 // The grid pages (almash REQ-071): a model, or a model with a storage and a condition, for a use case and/or in a place.
@@ -61,6 +64,9 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
   if (place) qa.push({ question: `Can I sell my ${name} from ${place.name}?`, answer: ok ? `Yes. We email a prepaid label and buy by mail from anywhere in Canada, including ${placeLabel(place)}. We pay by ${s.payout_methods_text}, ${s.payout_time_text}.` : `Not yet. Buying from ${place.country} is coming soon; today we buy by mail from Canada.` });
   if (use) qa.push({ question: `Is this a good fit for ${use.audience}?`, answer: use.plan });
   const lead = d.top_price_cents ? `Current offer: ${one ? dollars(one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined;
+  const ref = (p: Place) => ({ slug: p.slug, name: p.name, lat: p.lat, lng: p.lng, kind: p.kind, parent: null });
+  const board = sellBoard({ name, prices: d.prices, one: one ? { storage: one.storage, condition: one.condition } : null, updatedOn: d.updated_on ? longDate(d.updated_on) : null, history: d.history, conditions: cat.conditions,
+    site: s, place: d.place && ok ? { name: place!.name, days_min: d.place.days_min, days_max: d.place.days_max, carrier_confirmed: d.place.carrier_confirmed } : null }, place ? ref(place) : null, near.map(ref));
   const typeOk = (TYPES as readonly string[]).includes(m.type);
   return (
     <Page title={w.title} trail={trail} lead={lead}>
@@ -83,6 +89,8 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
           </ul></section>
       ) : null}
       {ok ? <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className={h2}>Get your {name} quote</h2><Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug }} /></aside> : null}
+      <VizBoard sections={board.sections} />
+      {board.sources.length ? <p className="text-grey-text text-xs mb-12 max-w-[760px]">Sources: {board.sources.map((x) => x.name).join('; ')}.</p> : null}
       {qa.length ? <section aria-labelledby="faq" className="mb-12 max-w-[760px]"><h2 id="faq" className={h2}>{name} questions</h2><dl className="space-y-4">{qa.map((q) => <div key={q.question}><dt className="font-semibold text-navy">{q.question}</dt><dd className="text-grey-text">{q.answer}</dd></div>)}</dl></section> : null}
       <nav aria-labelledby="related" className="border-t border-border pt-8"><h2 id="related" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">More pages</h2>
         <ul className="flex flex-wrap gap-3">
