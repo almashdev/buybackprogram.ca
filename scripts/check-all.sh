@@ -32,5 +32,6 @@ step "smoke"; SMOKE_ENTRY=1 SMOKE_BASE="http://localhost:$PORT" node scripts/smo
 step "e2e self-test"; SMOKE_BASE="http://localhost:$PORT" node --experimental-strip-types --no-warnings tests/e2e/self-test.mjs | tail -12
 step "contract test"; ALMASH_CONTRACT_KEY_ID=local ALMASH_CONTRACT_SECRET=local-secret-local-secret-local node packages/kit/bin/contract-test.mjs "http://localhost:$PORT" | tail -4
 step "seo audit"; node packages/kit/bin/seo-audit.mjs "http://localhost:$PORT" --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13 | tail -6
+step "lighthouse"; LH_BASE="http://localhost:$PORT" CHROME_PATH="${CHROME_PATH:-}" bash scripts/lighthouse.sh 2>&1 | tail -12
 step "npm audit"; npm audit --omit=dev --audit-level=high | tail -3
 echo; echo "ALL CHECKS PASSED"

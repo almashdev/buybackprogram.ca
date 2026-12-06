@@ -45,7 +45,7 @@ export function Navigation() {
 
 export async function Footer() {
   const s = await siteFacts();
-  const links = [['Devices we buy', '/devices'], ['Shop used devices', '/shop'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms']] as const;
+  const links = [['Devices we buy', '/devices'], ['Shop used devices', '/shop'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Cancel a sale', '/cancellation']] as const;
   return (
     <footer className="bg-navy py-10 px-6">
       <div className="max-w-[1100px] mx-auto flex flex-col gap-6">
