@@ -95,6 +95,9 @@ jobs:
       #     staff role's pages behind a signed session
       - name: Browser e2e with axe
         run: E2E_BASE_URL=http://localhost:3000 CHROME_PATH="$(command -v google-chrome || command -v chromium)" npx playwright test
+      # No SEO page runs off the side of the screen (REQ-081, kit 0.14.0): must print 0 problems
+      - name: SEO overflow check
+        run: BASE_URL=http://localhost:3000 node node_modules/@almash/kit/bin/seo-overflow.mjs --scope ".vz-faq" --max-files 6 --max-pages 60
       # SEO: fails on a missing title, description, canonical or JSON-LD, or a noindex leak (kit/src/ci/seo-check.yml explains each check)
       - name: SEO audit
         run: node node_modules/@almash/kit/bin/seo-audit.mjs http://localhost:3000 --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13
