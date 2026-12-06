@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { faq as faqLd, pageMeta, product } from '@almash/kit/seo';
@@ -8,6 +7,8 @@ import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars, longDate, siteFacts } from '@/server/site';
 import { seoPage, TYPES } from './data';
 import { indexable, parse, pathOf, ucBySlug, USE_CASES, VERBS, type Addr } from '@/lib/seo/grid';
+import { VizBoard, VizFaq, type VizLink, type VizSection } from '@almash/kit/seo-viz';
+import { linksSection, placeSection, priceSection } from './viz';
 import { placeBySlug, placeIndex, placeLabel, served, type Place } from '@/lib/seo/world';
 
 // The grid pages (almash REQ-071): a model, or a model with a storage and a condition, for a use case and/or in a place.
@@ -15,7 +16,6 @@ import { placeBySlug, placeIndex, placeLabel, served, type Place } from '@/lib/s
 const cut = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 3).trimEnd()}...`);
 const an = (name: string) => (/^(i[A-Z]|[aeiouAEIOU]|8|11|18)/.test(name) ? 'an' : 'a');
 const pop = (n: number) => n.toLocaleString('en-CA');
-const link = 'inline-flex px-4 py-2 rounded-full border border-border text-navy text-sm hover:border-amber';
 const h2 = 'font-[var(--font-clash)] text-navy text-2xl font-semibold mb-3';
 
 async function load(a: Addr) {
@@ -62,36 +62,29 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
   if (use) qa.push({ question: `Is this a good fit for ${use.audience}?`, answer: use.plan });
   const lead = d.top_price_cents ? `Current offer: ${one ? dollars(one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined;
   const typeOk = (TYPES as readonly string[]).includes(m.type);
+  const more: VizLink[] = [
+    { href: worth, label: `${name} price page` },
+    ...(place ? [{ href: `/in/${place.slug}`, label: `Sell a device in ${place.name}` }] : []),
+    ...(typeOk && place ? [{ href: `/sell-${m.type}/${place.slug}`, label: `Every ${m.type_name} we buy in ${place.name}` }] : []),
+    ...(place ? near.map((q) => ({ href: `${path.replace(/\/in\/[^/]+$/, '')}/in/${q.slug}`, label: `${VERBS[a.verb]} ${name} in ${q.name}` })) : []),
+    ...USE_CASES.filter((u) => u.slug !== a.use).map((u) => ({ href: `/offer/${m.slug}${a.storage ? `/${a.storage}/${a.condition}` : ''}/for/${u.slug}${a.place ? `/in/${a.place}` : ''}`, label: `${name} for ${u.name.toLowerCase()}` })),
+  ];
+  const sections = [
+    use ? { id: 'plan', heading: `Selling for ${use.audience}`, icon: 'users', paras: [use.plan, ...use.tips, ...(use.business ? [`Selling ${s.bulk_min_devices} devices or more? Ask for a business quote.`] : [])],
+      stats: use.business ? [{ value: String(s.bulk_min_devices), unit: 'devices', label: 'Bulk quote starts at', icon: 'fleet', key: true }] : undefined, links: use.business ? [{ href: '/business', label: 'Ask for a business quote' }] : undefined } : null,
+    d.prices.length ? priceSection({ name, an: an(name), prices: d.prices, storages, conds, one, low: d.low_price_cents, top: d.top_price_cents, updated: d.updated_on, paras: ['The same offer wherever you mail it from.'], links: [{ href: worth, label: `See the full ${name} price page` }] }) : null,
+    place ? placeSection({ heading: `${ok ? 'Selling from' : 'About'} ${place.name}`, place: place.name, served: ok, population: place.population, payout: s.payout_time_text, paras: [
+      `${place.name} is ${place.kind === 'country' ? 'a country' : place.kind === 'region' ? `in ${place.country}` : `in ${place.region || place.country}`}${place.population ? `, with a population of about ${pop(place.population)} (GeoNames)` : ''}.`,
+      ...(ok ? [`Mail it in: we email a prepaid label, so you send it from ${place.name} without a trip.`, `Paid by ${s.payout_methods_text}, ${s.payout_time_text}.`, ...(s.dropoff_enabled ? [`Drop-off: ${s.dropoff_area_text}.`] : [])]
+        : [`We do not buy from ${place.country} yet. Buying here is coming soon, and the offer above is for devices mailed from Canada.`])] }) : null,
+    linksSection('more', 'More pages', more),
+  ].filter((x): x is VizSection => !!x);
   return (
     <Page title={w.title} trail={trail} lead={lead}>
-      {use ? <section aria-labelledby="plan" className="mb-12 max-w-[760px]"><h2 id="plan" className={h2}>Selling for {use.audience}</h2><p className="text-grey-text mb-3">{use.plan}</p>
-        <ul className="list-disc pl-6 text-grey-text space-y-2">{use.tips.map((t) => <li key={t}>{t}</li>)}</ul>
-        {use.business ? <p className="mt-3 text-grey-text">Selling {s.bulk_min_devices} devices or more? <Link className="underline text-navy" href="/business">Ask for a business quote</Link>.</p> : null}</section> : null}
-      {d.prices.length ? (
-        <section aria-labelledby="prices" className="mb-12"><h2 id="prices" className={h2}>What we pay for {an(name)} {name}</h2>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="prices"><table className="w-full text-left border border-border rounded-lg text-sm"><caption className="sr-only">{name} offer prices in Canadian dollars</caption>
-            <thead className="bg-secondary text-navy"><tr><th scope="col" className="p-3">Storage</th>{conds.map((c) => <th scope="col" key={c.id} className="p-3">{c.label}</th>)}</tr></thead>
-            <tbody>{storages.map((st) => <tr key={st} className="border-t border-border"><th scope="row" className="p-3 font-semibold text-navy">{st}</th>{conds.map((c) => { const p = d.prices.find((x) => x.storage === st && x.condition === c.id); const on = !!one && one.storage === st && one.condition === c.id; return <td key={c.id} className={`p-3 ${on ? 'bg-amber/15 font-bold text-navy' : 'text-grey-text'}`}>{p ? dollars(p.price_cents) : 'Ask us'}</td>; })}</tr>)}</tbody></table></div>
-          <p className="text-grey-text text-sm mt-3">The same offer wherever you mail it from. <Link className="underline text-navy" href={worth}>See the full {name} price page</Link>.</p></section>
-      ) : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">We are not buying the {name} online right now. Use the form below and a person replies with an offer.</p>}
-      {place ? (
-        <section aria-labelledby="local" className="mb-12 max-w-[760px]"><h2 id="local" className={h2}>{ok ? 'Selling from' : 'About'} {place.name}</h2>
-          <ul className="list-disc pl-6 text-grey-text space-y-2">
-            <li>{place.name} is {place.kind === 'country' ? 'a country' : place.kind === 'region' ? `in ${place.country}` : `in ${place.region || place.country}`}{place.population ? `, with a population of about ${pop(place.population)} (GeoNames)` : ''}.</li>
-            {ok ? <><li>Mail it in: we email a prepaid label, so you send it from {place.name} without a trip.</li><li>Paid by {s.payout_methods_text}, {s.payout_time_text}.</li>{s.dropoff_enabled ? <li>Drop-off: {s.dropoff_area_text}.</li> : null}</>
-              : <li>We do not buy from {place.country} yet. Buying here is coming soon, and the offer above is for devices mailed from Canada.</li>}
-          </ul></section>
-      ) : null}
+      <VizBoard sections={sections} />
+      {d.prices.length ? null : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">We are not buying the {name} online right now. Use the form below and a person replies with an offer.</p>}
       {ok ? <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className={h2}>Get your {name} quote</h2><Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug }} /></aside> : null}
-      {qa.length ? <section aria-labelledby="faq" className="mb-12 max-w-[760px]"><h2 id="faq" className={h2}>{name} questions</h2><dl className="space-y-4">{qa.map((q) => <div key={q.question}><dt className="font-semibold text-navy">{q.question}</dt><dd className="text-grey-text">{q.answer}</dd></div>)}</dl></section> : null}
-      <nav aria-labelledby="related" className="border-t border-border pt-8"><h2 id="related" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">More pages</h2>
-        <ul className="flex flex-wrap gap-3">
-          <li><Link className={link} href={worth}>{name} price page</Link></li>
-          {place ? <li><Link className={link} href={`/in/${place.slug}`}>Sell a device in {place.name}</Link></li> : null}
-          {typeOk && place ? <li><Link className={link} href={`/sell-${m.type}/${place.slug}`}>Every {m.type_name} we buy in {place.name}</Link></li> : null}
-          {place ? near.map((q) => <li key={q.slug}><Link className={link} href={`${path.replace(/\/in\/[^/]+$/, '')}/in/${q.slug}`}>{VERBS[a.verb]} {name} in {q.name}</Link></li>) : null}
-          {USE_CASES.filter((u) => u.slug !== a.use).map((u) => <li key={u.slug}><Link className={link} href={`/offer/${m.slug}${a.storage ? `/${a.storage}/${a.condition}` : ''}/for/${u.slug}${a.place ? `/in/${a.place}` : ''}`}>{name} for {u.name.toLowerCase()}</Link></li>)}
-        </ul></nav>
+      <VizFaq items={qa} title={`${name} questions`} />
       <JsonLd trail={trail} path={path} nodes={[
         d.top_price_cents && ok ? product(SITE, { name: `Used ${name}`, path, brand: m.brand ?? undefined, description: `${w.core}: current offer ${dollars(one?.price_cents ?? d.top_price_cents)}`, priceCents: one?.price_cents ?? d.top_price_cents, currency: 'CAD', inStock: true }) : null,
         qa.length >= 3 ? faqLd(qa) : null]} />
