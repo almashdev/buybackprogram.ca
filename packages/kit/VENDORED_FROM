@@ -1,2 +1,3 @@
 almash platform repo almashdev/almash main @ 8f75fd4 (kit 0.4.9), vendored 2026-12-05. Do not edit here; changes go to the platform repo.
 Replaces kit 0.4.2. Adds whatsnew, wallet, Airwallex adapter (unused here: BuyBack takes no card payments in). No local patch.
+Dec 6: crawl-watch files of kit 0.4.11 added (almash main @ cf853ff): README.md, bin/test-sql.sh, src/heal/*, src/sql/crawl-watch.sql.tmpl, src/sql/tests/20_crawl_watch.sql; the rest of the kit stays as vendored above.
