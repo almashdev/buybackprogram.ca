@@ -256,3 +256,6 @@ html[data-mo-draw="play"] .bb-mark__arc { stroke-dashoffset: 1; animation: mo-dr
 
 /* Search dialog: a readable grey for the footer and group labels on the white panel. */
 .aksr{--muted:#4b5563}
+
+/* The search button sits on the dark header: white text for its "Search" label (axe contrast). */
+nav .aksr-btn { color: #fff; }

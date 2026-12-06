@@ -92,13 +92,17 @@ jobs:
       #     320, 375, 768, 1280 and 1440 wide (the runner's own Chrome over the DevTools protocol, nothing to install)
       - name: Self-test e2e
         run: SMOKE_BASE=http://localhost:3000 node --experimental-strip-types --no-warnings tests/e2e/self-test.mjs
+      # 7c. Playwright at 375 and 1440 wide with axe (WCAG 2.1 A and AA): public pages, the seller account, and every
+      #     staff role's pages behind a signed session
+      - name: Browser e2e with axe
+        run: E2E_BASE_URL=http://localhost:3000 CHROME_PATH="$(command -v google-chrome || command -v chromium)" npx playwright test
       # SEO: fails on a missing title, description, canonical or JSON-LD, or a noindex leak (kit/src/ci/seo-check.yml explains each check)
       - name: SEO audit
         run: node packages/kit/bin/seo-audit.mjs http://localhost:3000 --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13
       - name: Lighthouse (LCP under 2.5 s, no layout shift, accessibility and SEO scores)
         run: bash scripts/lighthouse.sh
       # 8. the end-to-end pass is scripts/smoke.mjs above (quote, sell request, emails, staff portal with a signed session,
-      #    internal API). Browser e2e at 375 and 1440 with axe joins this job when the Playwright suite lands.
+      #    internal API), plus the Playwright suite in 7c.
       # 9.
       - run: npm audit --omit=dev --audit-level=high
       - if: failure()

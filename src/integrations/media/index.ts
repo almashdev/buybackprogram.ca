@@ -1,7 +1,7 @@
 import 'server-only';
 
-// Media services, one adapter each, with a fake: photo touch-ups and scene photos (Gemini image model), photo reading
-// (Gemini vision), short video rendering (a render service) and Google Drive folder listing. With the key set the real
+// Media services, one adapter each, with a fake: photo touch-ups (plain image processing), photo reading (the server's
+// own picture model), short video rendering (a render service) and Google Drive folder listing. With the key set the real
 // service is called; in CI and local runs the fake answers; in production without the key the job waits ("off"), so
 // nothing fake ever reaches a page. Only fixed provider hosts are called, never an address a person typed.
 export type Mode = 'real' | 'fake' | 'off';
@@ -12,42 +12,21 @@ export class NotSetUp extends Error { constructor(what: string) { super(`${what}
 
 // A 1 x 1 PNG: the fake's picture (CI only).
 const FAKE_PNG = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
-const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models';
-type Part = { text?: string; inlineData?: { mimeType: string; data: string } };
-async function gemini(model: string, parts: Part[], wantImage: boolean): Promise<Part[]> {
-  const r = await fetch(`${GEMINI}/${model}:generateContent`, { method: 'POST', signal: AbortSignal.timeout(60_000), headers: { 'content-type': 'application/json', 'x-goog-api-key': e('GEMINI_API_KEY') },
-    body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: wantImage ? { responseModalities: ['IMAGE'] } : { responseMimeType: 'application/json' } }) });
-  if (!r.ok) throw new Error(`gemini ${r.status}`);
-  const j = (await r.json()) as { candidates?: Array<{ content?: { parts?: Part[] } }> };
-  return j.candidates?.[0]?.content?.parts ?? [];
-}
-const imageOf = (parts: Part[]) => { const p = parts.find((x) => x.inlineData?.data); if (!p?.inlineData) throw new Error('no image returned');
-  const type = p.inlineData.mimeType === 'image/jpeg' ? 'image/jpeg' : 'image/png'; return { bytes: Uint8Array.from(Buffer.from(p.inlineData.data, 'base64')), type: type as 'image/jpeg' | 'image/png' }; };
 const b64 = (u: Uint8Array) => Buffer.from(u).toString('base64');
+const localBase = () => e('LLM_URL').replace(/\/$/, '');
 
-const EDIT: Record<string, string> = {
-  clean: 'Replace only the background with a plain light grey studio background. Keep the device exactly as it is: every scratch, crack, mark and colour stays. Do not add or remove anything on the device.',
-  light: 'Correct only the exposure and white balance so the device looks as it does in daylight. Keep every scratch, crack and mark exactly as it is.',
-  straighten: 'Straighten and crop the photo so the device is level and centred. Keep the device and every mark on it exactly as it is.'
-};
-/** A touch-up of an original photo. The device itself is never changed, so the photo still shows its true condition. */
-export async function editPhoto(bytes: Uint8Array, contentType: string, kind: string): Promise<{ bytes: Uint8Array; type: 'image/jpeg' | 'image/png' }> {
-  const m = modeFor('GEMINI_API_KEY');
-  if (m === 'off') throw new NotSetUp('The image key');
-  if (m === 'fake') return { bytes, type: contentType === 'image/png' ? 'image/png' : 'image/jpeg' };
-  return imageOf(await gemini(e('GEMINI_IMAGE_MODEL') || 'gemini-2.5-flash-image', [{ text: EDIT[kind] ?? EDIT.clean }, { inlineData: { mimeType: contentType, data: b64(bytes) } }], true));
-}
-/** A marketing photo of a model in a scene. */
-export async function scenePhoto(prompt: string, model: string): Promise<{ bytes: Uint8Array; type: 'image/jpeg' | 'image/png' }> {
-  const m = modeFor('GEMINI_API_KEY');
-  if (m === 'off') throw new NotSetUp('The image key');
-  if (m === 'fake') return { bytes: FAKE_PNG, type: 'image/png' };
-  return imageOf(await gemini(e('GEMINI_IMAGE_MODEL') || 'gemini-2.5-flash-image', [{ text: `A realistic photo of a used ${model}. ${prompt} No text, no watermark, no other brand names.` }], true));
+export { editPhoto } from './edit.ts';
+/** A marketing photo of a model in a scene. The server's own model writes text only, so there is no generator: CI gets
+ *  a fake, and anything else fails with a plain reason (staff import real photos from Drive instead). */
+export async function scenePhoto(_prompt: string, _model: string): Promise<{ bytes: Uint8Array; type: 'image/jpeg' | 'image/png' }> {
+  if (testing()) return { bytes: FAKE_PNG, type: 'image/png' };
+  throw new Error('Scene photos are not made here: the server model writes text only. Import real photos from Drive.');
 }
 
 export type Reading = Record<string, string>;
 /** Reads an ID photo (name, birth_date, expiry, doc_type), a device photo (imei, serial, model), the *#06# screen (imei,
- *  imei2) or a battery screen (health, cycles). Unknown fields are left out. */
+ *  imei2) or a battery screen (health, cycles). Unknown fields are left out. It uses a picture-reading model on the
+ *  server's own Ollama (LLM_VISION_MODEL at LLM_URL); without it the reading waits and staff type the values. */
 export type ReadKind = 'id' | 'device' | 'imei_screen' | 'battery_screen';
 const FAKE_READ: Record<ReadKind, Reading> = { id: {}, device: { model: 'iPhone 13' }, imei_screen: { imei: '356938035643809' }, battery_screen: { health: '87', cycles: '412' } };
 const ASK: Record<ReadKind, string> = {
@@ -56,13 +35,17 @@ const ASK: Record<ReadKind, string> = {
   imei_screen: 'This is a screenshot of the screen a phone shows after dialling *#06#. Answer JSON with imei (the first IMEI, 15 digits, digits only) and imei2 (the second IMEI when one is shown). Leave out what you cannot read with confidence.',
   battery_screen: 'This is a screenshot of a phone battery health screen (iOS Settings, Android settings or the AccuBattery app). Answer JSON with health (the maximum capacity or health percent, digits only) and cycles (the cycle count, digits only, when shown). Leave out what you cannot read with confidence.'
 };
-export async function readPhoto(bytes: Uint8Array, contentType: string, kind: ReadKind): Promise<Reading> {
-  const m = modeFor('GEMINI_API_KEY');
-  if (m === 'off') throw new NotSetUp('The vision key');
+export const visionMode = (): Mode => (e('LLM_URL') && e('LLM_VISION_MODEL') ? 'real' : testing() ? 'fake' : 'off');
+export async function readPhoto(bytes: Uint8Array, _contentType: string, kind: ReadKind): Promise<Reading> {
+  const m = visionMode();
+  if (m === 'off') throw new NotSetUp('The picture-reading model');
   if (m === 'fake') return FAKE_READ[kind];
-  const ask = ASK[kind];
-  const parts = await gemini(e('GEMINI_VISION_MODEL') || 'gemini-2.5-flash', [{ text: ask }, { inlineData: { mimeType: contentType, data: b64(bytes) } }], false);
-  try { const j = JSON.parse(parts.map((p) => p.text ?? '').join('')) as Record<string, unknown>; return Object.fromEntries(Object.entries(j).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, String(v).slice(0, 80)])); }
+  const r = await fetch(`${localBase()}/api/chat`, { method: 'POST', signal: AbortSignal.timeout(300_000), headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ model: e('LLM_VISION_MODEL'), stream: false, format: 'json', keep_alive: '30m', options: { temperature: 0, num_predict: 300 },
+      messages: [{ role: 'user', content: `${ASK[kind]} Reply with JSON only.`, images: [b64(bytes)] }] }) });
+  if (!r.ok) throw new Error(`local model ${r.status}`);
+  const j = (await r.json()) as { message?: { content?: string } };
+  try { const o = JSON.parse(j.message?.content ?? '') as Record<string, unknown>; return Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, String(v).slice(0, 80)])); }
   catch { return {}; }
 }
 

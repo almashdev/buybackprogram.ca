@@ -78,3 +78,10 @@ html, body { overflow-x: clip; }
 .ptable .pb { white-space: nowrap; }
 @media (max-width: 39.99rem) { .ptable { min-width: 36rem; } }
 .pt__i b { overflow-wrap: normal; white-space: nowrap; }
+
+/* Guides and settings (kit learn): a dark navy accent so links and ghost buttons read on white (axe contrast). */
+.lr, .pmain .lr-card { --accent: #0b1f3a; --accent-fg: #fff; }
+
+/* A wide table scrolls inside its own box instead of widening the page (grid children may shrink below their content). */
+.pmain, .pc { min-width: 0; } .pscroll { max-width: 100%; }
+.pscroll { position: relative; }

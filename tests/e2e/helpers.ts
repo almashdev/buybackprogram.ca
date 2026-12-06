@@ -1,0 +1,50 @@
+import AxeBuilder from '@axe-core/playwright';
+import { createHash, randomBytes } from 'node:crypto';
+import { expect, type Page } from '@playwright/test';
+import postgres from 'postgres';
+import { cookieName, newSession, seal } from '../../packages/kit/src/sso/session.ts';
+
+export const db = () => postgres(process.env.SMOKE_PGURL ?? process.env.DATABASE_URL ?? '', { max: 1, onnotice: () => undefined });
+const run = Date.now().toString(36);
+
+/** No WCAG 2.1 A or AA violation on the page as it stands (finite entrance animations are let finish first). */
+export async function axe(page: Page, name: string) {
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.length} (${v.nodes[0]?.target.join(' ')})`), `axe on ${name}`).toEqual([]);
+}
+
+/** No sideways scroll at this width, and exactly one h1. */
+export async function shape(page: Page, name: string) {
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(over, `sideways scroll on ${name}`).toBeLessThanOrEqual(1);
+  await expect(page.locator('h1'), `one h1 on ${name}`).toHaveCount(1);
+}
+
+/** The cookie notice is answered once (essential only), as a visitor would, so it never covers a page. */
+export async function noNotice(page: Page) {
+  await page.addInitScript(() => { const t = setInterval(() => { document.querySelector<HTMLButtonElement>('[aria-label="Cookie notice"] button')?.click(); }, 200); setTimeout(() => clearInterval(t), 5000); });
+}
+
+/** A staff session cookie for one role (the person is made in the database, the cookie is sealed like the hub's). */
+export async function staffCookie(role: 'admin' | 'sales' | 'intake' | 'finance'): Promise<string> {
+  const sql = db();
+  try {
+    const id = (await sql`select md5(${`e2e:${role}:${run}`})::uuid id`)[0]!.id as string;
+    await sql`select app.staff_sign_in(${sql.json({ id, email: `e2e-${role}-${run}@example.test`, name: `E2E ${role}`, role, sid: `e2e-${role}-${run}` })})`;
+    const now = Math.floor(Date.now() / 1000);
+    return `${cookieName('buyback')}=${await seal(newSession({ sid: `e2e-${role}-${run}`, sub: id, role, functions: [], aal: 'aal2', sfa: now, mv: 1 }), process.env.SESSION_SECRET ?? '')}`;
+  } finally { await sql.end(); }
+}
+
+/** A seller with one sale, and their account cookie. */
+export async function sellerWithSale(): Promise<{ cookie: string; saleId: string; code: string }> {
+  const sql = db();
+  try {
+    const sellerId = (await sql`insert into app.seller (email, name) values (${`e2e-seller-${run}@example.test`}, 'Avery Example') returning id`)[0]!.id as string;
+    const s = (await sql`insert into app.sale (code, title, offer_cents, status, seller_id, expires_at, offered_at, contact) values (app.sale_code(), 'iPhone 13', 30500, 'offered', ${sellerId}, now() + interval '5 days', now(), ${sql.json({ name: 'Avery Example', email: `e2e-seller-${run}@example.test` })}) returning id, code`)[0]!;
+    const raw = randomBytes(32).toString('base64url');
+    await sql`select app.seller_session_open(${sellerId}, ${createHash('sha256').update(raw).digest('hex')}, 'e2e')`;
+    return { cookie: `bb_seller=${raw}`, saleId: s.id as string, code: s.code as string };
+  } finally { await sql.end(); }
+}

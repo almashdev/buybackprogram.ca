@@ -11,6 +11,6 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(f) ? [p] : []; });
 test('no source file calls an outside AI service', () => {
   const root = new URL('../../', import.meta.url).pathname;
-  const bad = walk(root).filter((f) => !f.endsWith('llm.test.ts') && /api\.anthropic\.com|ANTHROPIC_API_KEY|LLM_PROVIDER/.test(readFileSync(f, 'utf8')));
+  const bad = walk(root).filter((f) => !f.endsWith('llm.test.ts') && /api\.anthropic\.com|generativelanguage\.googleapis|GEMINI_API_KEY|ANTHROPIC_API_KEY|LLM_PROVIDER/.test(readFileSync(f, 'utf8')));
   assert.deepEqual(bad, []);
 });
