@@ -11,7 +11,7 @@ import { Live } from './Act';
 import { PortalMenu } from './PortalMenu';
 import { Assistant } from '@/features/assistant/Assistant';
 import { Stuck } from '@/features/help/Stuck';
-import { MotionPauseToggle } from '@/portable/motion/react';
+import { MotionPauseToggle } from '@almash/kit/motion';
 import { WhatsNew } from '@/features/whats-new/WhatsNew';
 import { PushKeeper } from '@/features/push/PushKeeper';
 

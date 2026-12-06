@@ -8,7 +8,7 @@ import { SITE } from '@/lib/site-seo';
 import { phoneDisplay, siteFacts } from '@/server/site';
 import { SiteSearch } from '@almash/kit/search/widget';
 import { GROUPS } from '@/features/search/items';
-import { MotionPauseToggle } from '@/portable/motion/react';
+import { MotionPauseToggle } from '@almash/kit/motion';
 
 export function Wordmark({ small }: { small?: boolean }) {
   return (
