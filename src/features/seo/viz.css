@@ -1,0 +1,5 @@
+/* REQ-081: BuyBack's colours and type for the kit's SEO board (tokens only, no blocks). */
+:root { --vz-brand: var(--amber-ink); --vz-text: var(--navy); --vz-text-2: var(--muted-foreground); --vz-font-display: var(--font-clash), system-ui, sans-serif; --vz-font-text: var(--font-sora), system-ui, sans-serif; }
+.vz, .vz-faq { --vz-accent: var(--amber); --vz-ink: var(--navy); --vz-line: rgb(15 27 45 / 0.12); --vz-glance-bg: linear-gradient(150deg, var(--navy), var(--navy-mid)); color: var(--navy); font-family: var(--vz-font-text); }
+.vz { margin-bottom: 3rem; }
+.vz-time__when { color: var(--amber-ink); }
