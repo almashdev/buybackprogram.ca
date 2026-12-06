@@ -259,3 +259,6 @@ html[data-mo-draw="play"] .bb-mark__arc { stroke-dashoffset: 1; animation: mo-dr
 
 /* The search button sits on the dark header: white text for its "Search" label (axe contrast). */
 nav .aksr-btn { color: #fff; }
+
+/* Button motion and switches (kit, REQ-075): the brand's colours. */
+:root { --bm-ledge: #b45309; --bm-glow: rgb(255 255 255 / 0.3); --bm-glow-ghost: rgb(15 27 45 / 0.08); --bm-switch-on: #0F1B2D; --bm-switch-off: #6B7280; --bm-focus: #0F1B2D; }

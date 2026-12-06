@@ -31,8 +31,8 @@ export default async function Careers() {
   return (
     <Page title="Careers at BuyBack Program" lead="Help people sell their devices the easy way." trail={trail}>
       {list?.length ? <ul className="grid gap-5 max-w-[760px]">{list.map((r) => <li key={r.id} className="border border-border rounded-xl p-6"><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold">{r.title}</h2>{r.location || r.type ? <p className="text-sm text-grey-text mt-1">{[r.location, r.type].filter(Boolean).join(', ')}</p> : null}{r.summary ? <p className="text-grey-text mt-3">{r.summary}</p> : null}
-        <a className="inline-block mt-4 bg-amber text-navy font-semibold px-5 py-2.5 rounded-lg" href={r.apply_url} rel="noopener">Apply for {r.title}</a></li>)}</ul>
-        : <div className="max-w-[760px]"><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-2">{list === null ? 'See our open roles on the careers page' : 'No open roles right now'}</h2><p className="text-grey-text">Open roles are listed on the central careers page, where you can also send a general application.</p><a className="inline-block mt-4 bg-amber text-navy font-semibold px-5 py-2.5 rounded-lg" href={CENTRAL} rel="noopener">See the careers page</a></div>}
+        <a data-bm="primary" className="inline-block mt-4 bg-amber text-navy font-semibold px-5 py-2.5 rounded-lg btn--sm" href={r.apply_url} rel="noopener">Apply for {r.title}</a></li>)}</ul>
+        : <div className="max-w-[760px]"><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-2">{list === null ? 'See our open roles on the careers page' : 'No open roles right now'}</h2><p className="text-grey-text">Open roles are listed on the central careers page, where you can also send a general application.</p><a data-bm="primary" className="inline-block mt-4 bg-amber text-navy font-semibold px-5 py-2.5 rounded-lg btn--sm" href={CENTRAL} rel="noopener">See the careers page</a></div>}
       <JsonLd trail={trail} path="/careers" />
     </Page>
   );

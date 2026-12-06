@@ -37,7 +37,7 @@ export async function TypePage({ type, place }: { type: string; place: string })
           <nav aria-label="Other devices" className="mt-6"><h2 className="font-semibold text-navy mb-2">Other devices in {d.place.name}</h2><ul className="flex flex-wrap gap-2">{d.types.map((t) => <li key={t.id}><Link className="inline-block border border-border rounded-full px-3 py-1 text-sm" href={`/sell-${t.id}/${d.place.slug}`}>{t.plural}</Link></li>)}</ul></nav>
         </div>
         <div className="bg-secondary rounded-2xl border border-border p-6 sm:p-8 h-fit"><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Get your exact price</h2>
-          <p className="text-grey-text mb-4">Choose the model, storage and condition and the estimator shows today&apos;s price from our table.</p><Link href="/#estimator" className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg">Get my quote</Link>
+          <p className="text-grey-text mb-4">Choose the model, storage and condition and the estimator shows today&apos;s price from our table.</p><Link data-bm="primary" href="/#estimator" className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg">Get my quote</Link>
           <p className="text-sm text-grey-text mt-4">Selling ten or more for a business? <Link className="underline" href={`/business/${d.place.slug}`}>Business sales in {d.place.name}</Link>.</p></div>
       </div>
       <JsonLd trail={trail} path={path} nodes={[service(SITE, { name: `${d.type.name} buyback in ${d.place.name}`, path, serviceType: `Used ${d.type.name} buyback`, areaServed: [d.place.name] })]} />

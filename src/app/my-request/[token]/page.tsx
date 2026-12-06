@@ -21,7 +21,7 @@ export default async function MyRequest({ params }: { params: Promise<{ token: s
     if (!q) notFound();
     return <Page title="Your saved quote" trail={trail}><p className="text-2xl font-[var(--font-clash)] text-navy font-semibold">{dollars(q.unit_price_cents)} for your {q.model_name}, {q.storage}, {q.condition_label}</p>
       <p className="text-grey-text mt-2 mb-6">{q.expired ? 'This quote has passed its last day. Get a fresh one in a few seconds.' : `Held until ${longDate(q.valid_until)}.`}</p>
-      <Link className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg" href="/#estimator">{q.expired ? 'Get a new quote' : 'Finish my sell request'}</Link></Page>;
+      <Link data-bm="primary" className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg" href="/#estimator">{q.expired ? 'Get a new quote' : 'Finish my sell request'}</Link></Page>;
   }
   if (!/^[0-9a-f]{32,80}$/.test(token)) notFound();
   const r = await rpc<Req | null>('my_request', { p_token: token });
