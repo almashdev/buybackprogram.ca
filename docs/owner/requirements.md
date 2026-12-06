@@ -306,11 +306,11 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Done when: the grid is live, the sitemap index is submitted in Search Console, and the real counts show in Admin, Search.
 - Not built, and why: carrier lock as a page dimension (the price table has no locked price, so a page would have no fact to state); French pairs of the grid pages (the French site covers model value pages only).
 
-### REQ-029 No business has more than 1 billion SEO pages (platform REQ-084)
+### REQ-029 No business has more than 5 billion SEO pages (platform REQ-084)
 - Status: done in code, deploy follows
-- Proof: src/lib/seo/world.ts (GRID_CITIES, place selection); cap test in src/lib/seo/grid.test.ts; buy cap in src/lib/seo/buy.test.ts
-- Test: grid.test.ts: 1,500 models x 25 bases stay under 1B; buy.test.ts: the /buy family under 1B
-- Asked: Dec 6 07:48 Toronto (50 billion), 07:54 (1 billion), 07:55 (strategically)
-- Owner: "We need to reduce the SEO pages significantly. I think anything over the 50 billion range is too much. So let's cut it back." Then: "there's no point in having more than 1 billion pages per business". Then: "when you're doing these cuts, do it strategically."
-- Rule: phones are mailed from anywhere in Canada, so Canada keeps the most places: every country, the Canadian provinces and the 986 largest Canadian cities by population (1,251 places; neighbourhoods and small towns drop). Every model, storage, condition, verb and use case stays. 3 verbs x about 20,000 bases x 7 x 1,252 is about 0.5B (the earlier 330B estimate used 265,613 places).
-- Done when: the real count in Admin, Search is under 1B, and it is deployed.
+- Proof: src/lib/seo/world.ts (place selection); cap test in src/lib/seo/grid.test.ts; buy cap in src/lib/seo/buy.test.ts
+- Test: grid.test.ts: 1,500 models x 25 bases stay between 1.5B and 5B; buy.test.ts: the /buy family under 5B
+- Asked: Dec 6 07:48 Toronto (50 billion), 07:54 (1 billion), 07:55 (strategically), 08:14 (5 billion, supersedes 1 billion)
+- Owner: "We need to reduce the SEO pages significantly. I think anything over the 50 billion range is too much. So let's cut it back." Then: "there's no point in having more than 1 billion pages per business". Then: "when you're doing these cuts, do it strategically." Then (08:14): "I think 1 billion pages is too little. Let's keep it at 5 billion pages. And make sure that you're not just wasting all the data that we have collected by having all of these pages. Just merge data, and all of this should actually just result in more thorough SEO pages rather than deleting all of that data and having a ton of thin pages. Compiling all this stuff should result in mega thorough, mega long pages."
+- Rule (5B): places are every country, the Canadian provinces, every Canadian city and the Canadian neighbourhoods with a census population (3,873 places); 1,500 models fully populated is 2.6B. Earlier cut rule: phones are mailed from anywhere in Canada, so Canada keeps the most places: every country, the Canadian provinces and the 986 largest Canadian cities by population (1,251 places; neighbourhoods and small towns drop). Every model, storage, condition, verb and use case stays. 3 verbs x about 20,000 bases x 7 x 1,252 is about 0.5B (the earlier 330B estimate used 265,613 places).
+- Done when: the real count in Admin, Search is under 5B, and it is deployed.
