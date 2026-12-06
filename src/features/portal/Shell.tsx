@@ -12,6 +12,7 @@ import { PortalMenu } from './PortalMenu';
 import { Assistant } from '@/features/assistant/Assistant';
 import { Stuck } from '@/features/help/Stuck';
 import { MotionPauseToggle } from '@/portable/motion/react';
+import { WhatsNew } from '@/features/whats-new/WhatsNew';
 import { PushKeeper } from '@/features/push/PushKeeper';
 
 // The one portal shell. Every role sees the pages its role may use; Admin sees everything, plus the Admin section.
@@ -51,7 +52,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         {me.role === 'admin' || me.role === 'finance' ? FINANCE.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/payouts' && t.payouts.due ? <span className="pnav__n">{t.payouts.due}</span> : h === '/staff/identity' && t.ids_pending ? <span className="pnav__n">{t.ids_pending}</span> : null}</Link>) : null}
         {ALL.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/alerts' && t.alerts_unread ? <span className="pnav__n">{t.alerts_unread}</span> : h === '/staff/todos' && t.todos_open ? <span className="pnav__n">{t.todos_open}</span> : null}</Link>)}
         {me.role === 'admin' ? <><p className="pnav__sec">Admin</p>{ADMIN.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}</> : null}
-        <div className="pnav__who"><p>{who.name}</p><p>{who.role}</p><StaffGuide role={me.role} /><Link href="/staff/activity?bug=1" data-bug-report-link data-guide="bug-open" style={{ padding: 0, marginTop: '.5rem', textDecoration: 'underline' }}>Report a bug</Link>
+        <div className="pnav__who"><p>{who.name}</p><p>{who.role}</p><StaffGuide role={me.role} /><WhatsNew /><Link href="/staff/activity?bug=1" data-bug-report-link data-guide="bug-open" style={{ padding: 0, marginTop: '.5rem', textDecoration: 'underline' }}>Report a bug</Link>
           <form action="/sso/logout" method="post"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></form>
           <MotionPauseToggle className="pnav__pause" /></div>
       </PortalMenu>
