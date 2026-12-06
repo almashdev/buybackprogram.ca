@@ -22,7 +22,7 @@ run "$URL" -c "revoke all on schema public from public" -c "grant connect on dat
 for f in "$ROOT"/db/migrations/[0-9][0-9][0-9][0-9]_*.sql; do run "$URL" -1 -f "$f" > /dev/null || { echo "FAILED in $(basename "$f")"; exit 1; }; done
 echo "migrations: $(ls "$ROOT"/db/migrations | wc -l) applied, marker $(psql -X -At "$URL" -c 'select version from app.schema_marker')"
 [ "${SKIP_TESTS:-}" = 1 ] && exit 0
-run "$URL" -f "$ROOT/packages/kit/src/sql/test-helpers.sql" > /dev/null
+run "$URL" -f "$ROOT/node_modules/@almash/kit/src/sql/test-helpers.sql" > /dev/null
 # tests that switch to a browser or server role call the helpers too (as every other build)
 run "$URL" -c "grant usage on schema test to anon, authenticated, service_role" -c "grant execute on all functions in schema test to anon, authenticated, service_role" > /dev/null
 # a failing file shows its FIRST error (running it again on the same database would only show a duplicate-row symptom)

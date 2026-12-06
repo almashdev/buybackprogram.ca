@@ -15,7 +15,7 @@ else {
   if (pw.length < 16) { console.error('BREAK_GLASS_PASSWORD must be at least 16 characters'); process.exit(2); }
   const salt = randomBytes(16);
   const hash = `scrypt$${salt.toString('base64url')}$${scryptSync(pw, salt, 64).toString('base64url')}`;
-  const { newSecret, otpauthUri } = await import('../packages/kit/src/auth/totp.ts');
+  const { newSecret, otpauthUri } = await import('@almash/kit/src/auth/totp.ts');
   const secret = newSecret();
   await sql`select app.local_admin_set(${hash}, ${secret}, true)`;
   console.log('break-glass: on. Add this to an authenticator app, then clear your terminal:');

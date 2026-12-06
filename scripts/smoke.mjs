@@ -6,8 +6,8 @@
 //   SMOKE_BASE=http://localhost:3107 DATABASE_URL=... SESSION_SECRET=... INTERNAL_KEY_ID=... INTERNAL_KEY_SECRET=... TICK_SECRET=... node scripts/smoke.mjs
 import net from 'node:net';
 import postgres from 'postgres';
-import { signRequest } from '../packages/kit/src/internal/sign.ts';
-import { cookieName, newSession, seal } from '../packages/kit/src/sso/session.ts';
+import { signRequest } from '@almash/kit/src/internal/sign.ts';
+import { cookieName, newSession, seal } from '@almash/kit/src/sso/session.ts';
 import { nearDuplicates } from '../src/lib/seo/near-duplicate.ts';
 
 const BASE = (process.env.SMOKE_BASE ?? 'http://localhost:3000').replace(/\/$/, '');

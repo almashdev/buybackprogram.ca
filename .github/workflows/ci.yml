@@ -44,13 +44,13 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       # 1. cheap failures first
-      - name: Text check (dashes, focused tests, secrets)
-        run: bash packages/kit/bin/check-text.sh
       - uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Text check (dashes, focused tests, secrets)
+        run: bash node_modules/@almash/kit/bin/check-text.sh
       - run: npm run lint
       - run: npm run typecheck
       # the phone app is checked on its own: its types, then its API client tests
@@ -61,10 +61,10 @@ jobs:
           npx tsc --noEmit
           npm test
       - name: Phone app contract (docs/apps/native-publish.md)
-        run: node scripts/check-native-app.mjs
+        run: node node_modules/@almash/kit/bin/native-app-check.mjs
       # 3. migrations are history; the schema marker matches the newest one
       - name: Migration guard
-        run: node packages/kit/bin/check-migrations.mjs
+        run: node node_modules/@almash/kit/bin/check-migrations.mjs
       # 4. unit tests
       - run: npm test
       # 5. database suite: every migration, then every db/tests/*.sql (they use src/sql/test-helpers.sql from the kit)
@@ -85,7 +85,7 @@ jobs:
           for i in $(seq 1 60); do curl -fsS http://localhost:3000/api/health > /dev/null && break; sleep 1; done
           curl -fsS http://localhost:3000/ -o /dev/null
           curl -fsSI http://localhost:3000/sign-in | grep -i '^content-security-policy'
-          ALMASH_CONTRACT_KEY_ID=ci ALMASH_CONTRACT_SECRET=ci-secret-ci-secret-ci-secret node packages/kit/bin/contract-test.mjs http://localhost:3000
+          ALMASH_CONTRACT_KEY_ID=ci ALMASH_CONTRACT_SECRET=ci-secret-ci-secret-ci-secret node node_modules/@almash/kit/bin/contract-test.mjs http://localhost:3000
           SMOKE_BASE=http://localhost:3000 npm run smoke
       # 7b. browser end-to-end: the seller self-test with fake sensors, and the layout of every device test screen at
       #     320, 375, 768, 1280 and 1440 wide (the runner's own Chrome over the DevTools protocol, nothing to install)
@@ -97,7 +97,7 @@ jobs:
         run: E2E_BASE_URL=http://localhost:3000 CHROME_PATH="$(command -v google-chrome || command -v chromium)" npx playwright test
       # SEO: fails on a missing title, description, canonical or JSON-LD, or a noindex leak (kit/src/ci/seo-check.yml explains each check)
       - name: SEO audit
-        run: node packages/kit/bin/seo-audit.mjs http://localhost:3000 --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13
+        run: node node_modules/@almash/kit/bin/seo-audit.mjs http://localhost:3000 --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13
       - run: npm audit --omit=dev --audit-level=high
       - if: failure()
         run: tail -n 60 server.log || true

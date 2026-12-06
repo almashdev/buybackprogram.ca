@@ -120,7 +120,8 @@ Owner decision 2026-11-13: every Almash business ships real iOS and Android apps
 - Next.js (App Router), TypeScript, Node 22, `output: 'standalone'`, one Docker container on the Almash server behind Caddy, Cloudflare free proxy in front (hub spec D1, section 1).
 - Postgres 17: own database `buyback`, role prefix `bb_` (`infra/businesses.conf`). Slim Supabase set: auth, rest, storage. No Kong, Studio or Edge Functions runtime: outside calls run from the minute tick (`/api/tick`).
 - Vitest for unit tests, SQL test files for the database, Playwright for e2e (375 and 1440 wide, with axe).
-- `@almash/kit` as a git dependency pinned to a tag: `"@almash/kit": "github:almashdev/almash#kit-vX.Y.Z"` (path `packages/kit`).
+- `@almash/kit` as a git dependency pinned to a tag: `"@almash/kit": "git+https://github.com/almashdev/almash.git#kit-vX.Y.Z"` (installed into node_modules, never copied into this repo).
+- Build a feature once and reuse it everywhere (owner, Dec 6: "Don't rebuild a feature everywhere it has to be used."). A feature two or more Almash businesses need lives in the kit (almashdev/almash packages/kit) and this repo only configures it (words, colours, settings, data). Never copy kit files or another brand's feature into this repo; change the kit, publish it with that repo's `scripts/kit-release.sh` (tag kit-vX.Y.Z) and bump the version here (almash REQ-078).
 - Payouts to sellers by Interac e-Transfer recorded in the payout ledger (OPEN_QUESTIONS 2); no card payments in, so no Stripe account is needed at launch. Amazon SES with the Resend fallback, Quo through the hub, Cloudflare Turnstile, Google Search Console, first-party analytics (no third-party trackers).
 
 ## Repo layout

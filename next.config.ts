@@ -13,7 +13,7 @@ const config: NextConfig = {
   transpilePackages: ['@almash/kit'],
   serverExternalPackages: ['postgres'],
   // the world place files are read at run time by the grid pages and sitemaps (almash REQ-071)
-  outputFileTracingIncludes: Object.fromEntries(['/offer/[...slug]', '/trade-in/[...slug]', '/cash-for/[...slug]', '/in', '/in/[...slug]', '/sitemap-grid.xml', '/sitemaps/[file]'].map((r) => [r, ['./packages/kit/data/world-places/*']])),
+  outputFileTracingIncludes: Object.fromEntries(['/offer/[...slug]', '/trade-in/[...slug]', '/cash-for/[...slug]', '/in', '/in/[...slug]', '/sitemap-grid.xml', '/sitemaps/[file]'].map((r) => [r, ['./node_modules/@almash/kit/data/world-places/*']])),
   // the Search Console and Bing verification slot (kit 0.1.7)
   async rewrites() {
     return [

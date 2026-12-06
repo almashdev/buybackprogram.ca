@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { createHash, randomBytes } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
 import postgres from 'postgres';
-import { cookieName, newSession, seal } from '../../packages/kit/src/sso/session.ts';
+import { cookieName, newSession, seal } from '@almash/kit/src/sso/session.ts';
 
 export const db = () => postgres(process.env.SMOKE_PGURL ?? process.env.DATABASE_URL ?? '', { max: 1, onnotice: () => undefined });
 const run = Date.now().toString(36);

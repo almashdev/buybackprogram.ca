@@ -8,18 +8,18 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PORT="${WEB_PORT:-3107}"
 heavy() { if [ -n "${HEAVY_LOCK:-}" ]; then flock -o "$HEAVY_LOCK" nice -n 5 "$@"; else "$@"; fi; }
 step() { echo; echo "== $1"; }
-step "text check"; bash packages/kit/bin/check-text.sh
-step "check-in wording"; node packages/kit/bin/check-checkin-wording.mjs
+step "text check"; bash node_modules/@almash/kit/bin/check-text.sh
+step "check-in wording"; node node_modules/@almash/kit/bin/check-checkin-wording.mjs
 step "learn check"; npm run -s learn:check
 step "emails current"; node emails/build.mjs --check
 step "lint"; heavy npm run -s lint
 step "types"; heavy npm run -s typecheck
 step "native app"; (cd apps/buyback-native && npm ci --ignore-scripts --silent && heavy npx tsc --noEmit && npm test 2>&1 | grep -E "^# (tests|pass|fail)")
-step "migration guard"; node packages/kit/bin/check-migrations.mjs
+step "migration guard"; node node_modules/@almash/kit/bin/check-migrations.mjs
 step "unit tests"; npm test 2>&1 | grep -E "^# (tests|pass|fail)"
 step "store app"; node apps/buyback/scripts/check-app.mjs
 step "database suite"; KEEP=1 bash scripts/test-db.sh
-step "ledger package suite"; PGURL_BASE="${BB_PGURL%/*}" bash packages/ledger/bin/test-db.sh
+step "ledger package suite"; PGURL_BASE="${BB_PGURL%/*}" bash node_modules/@almash/kit/bin/ledger-test-db.sh
 step "generated types"; DATABASE_URL="${BB_PGURL%/*}/buyback_test" node scripts/gen-types.mjs && git diff --exit-code src/lib/db/types.ts
 export DATABASE_URL="postgresql://bb_app@${BB_PGURL#*@}"; DATABASE_URL="${DATABASE_URL%/*}/buyback_test"
 export SMOKE_PGURL="${BB_PGURL%/*}/buyback_test" SESSION_SECRET=local-session-secret-local-session-0123 INTERNAL_KEY_ID=local INTERNAL_KEY_SECRET=local-secret-local-secret-local TICK_SECRET=local-tick EMAIL_PROVIDER=fake TEXT_PROVIDER=fake CAREERS_FEED_URL=http://127.0.0.1:9 APP_ENV=ci NEXT_PUBLIC_APP_URL="http://localhost:$PORT"
@@ -32,8 +32,8 @@ for i in $(seq 1 60); do curl -fsS "http://localhost:$PORT/healthz" > /dev/null 
 step "smoke"; SMOKE_ENTRY=1 SMOKE_BASE="http://localhost:$PORT" node scripts/smoke.mjs
 step "e2e self-test"; SMOKE_BASE="http://localhost:$PORT" node --experimental-strip-types --no-warnings tests/e2e/self-test.mjs | tail -12
 step "browser e2e with axe"; E2E_BASE_URL="http://localhost:$PORT" npx playwright test 2>&1 | tail -6
-step "contract test"; ALMASH_CONTRACT_KEY_ID=local ALMASH_CONTRACT_SECRET=local-secret-local-secret-local node packages/kit/bin/contract-test.mjs "http://localhost:$PORT" | tail -4
-step "seo audit"; node packages/kit/bin/seo-audit.mjs "http://localhost:$PORT" --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13 | tail -6
+step "contract test"; ALMASH_CONTRACT_KEY_ID=local ALMASH_CONTRACT_SECRET=local-secret-local-secret-local node node_modules/@almash/kit/bin/contract-test.mjs "http://localhost:$PORT" | tail -4
+step "seo audit"; node node_modules/@almash/kit/bin/seo-audit.mjs "http://localhost:$PORT" --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13 | tail -6
 step "lighthouse"; LH_BASE="http://localhost:$PORT" CHROME_PATH="${CHROME_PATH:-}" bash scripts/lighthouse.sh 2>&1 | tail -12
 step "npm audit"; npm audit --omit=dev --audit-level=high | tail -3
 echo; echo "ALL CHECKS PASSED"

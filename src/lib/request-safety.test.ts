@@ -26,7 +26,7 @@ test('secrets are compared whole', () => {
 });
 
 test('masking personal data stays quick on the longest text the error log reads', async () => {
-  const { maskPersonal } = await import('../../packages/kit/src/db/friendly.ts');
+  const { maskPersonal } = await import('@almash/kit/src/db/friendly.ts');
   const t = performance.now();
   maskPersonal('a@'.repeat(1000)); maskPersonal('1 '.repeat(3000)); maskPersonal(`${'a'.repeat(1990)}@${'b'.repeat(8)}`);
   assert.ok(performance.now() - t < 500, `took ${Math.round(performance.now() - t)} ms`);

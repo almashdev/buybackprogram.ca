@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkMeta } from '../../../packages/kit/src/seo/meta.ts';
+import { checkMeta } from '@almash/kit/src/seo/meta.ts';
 import { businessBenefits, faqs, howItWorks, whyUs } from './content.ts';
 
 const facts = { site_name: 'BuyBack Program', site_email: 'sales@example.test', site_phone: '+15550100100', site_whatsapp: '', site_area: 'Toronto and the GTA', company_address: '', reply_time_text: 'within 2 hours',
