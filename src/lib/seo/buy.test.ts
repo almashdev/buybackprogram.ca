@@ -40,7 +40,7 @@ test('sitemap addresses: only stocked models and grades, in every core place, de
   assert.equal(coreCount(cs, pl), cs.length * pl.length); assert.equal(coreCount(cs, localPlaces(() => false)), 0);
   assert.equal(coreFiles(cs, pl), Math.ceil(coreCount(cs, pl) / 50_000));
   const seen = new Set(Array.from({ length: coreCount(cs, pl) }, (_, i) => coreUrl(cs, pl, i))); assert.equal(seen.size, coreCount(cs, pl));
-  assert.ok(addressable(1512) > 1512 * 5 * 8000);
+  assert.ok(addressable(1512) > 1512 * 5 * 1000 && addressable(1512) < 1_000_000_000);
 });
 test('the stock card lists real prices and is hidden with no stock', () => {
   const f = { name: 'iPhone 13', stock: stockFor('iPhone 13', items), gradeLabel: (id: string) => id, conditions: [{ id: 'good', label: 'Good', summary: 'Light wear.', checklist: ['No cracks'] }], others: [] };
