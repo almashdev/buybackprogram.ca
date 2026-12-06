@@ -68,3 +68,6 @@ html, body { overflow-x: clip; }
 
 /* reference-platform hotfix 3420: a short action button such as "Check now" never wraps to two lines on a phone; the time beside it wraps */
 .pf__nowrap .pb { white-space: nowrap; flex: none; }
+
+/* The kit What's new pop-up button: white on the amber brand fails contrast, so use navy text on amber. */
+.aknew{--accent:#F59E0B;--on-brand:#0F1B2D}

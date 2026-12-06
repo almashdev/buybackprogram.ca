@@ -5,6 +5,8 @@ const e = (k: string): string => (process.env[k] ?? '').trim();
 export const env = {
   get databaseUrl() { return e('DATABASE_URL'); },
   get appUrl() { return (e('NEXT_PUBLIC_APP_URL') || 'https://buybackprogram.ca').replace(/\/$/, ''); },
+  /** Apple Wallet pass (the five values come from the Apple Developer account; owner steps in docs/apps/publish.md). */
+  get wallet() { return { cert: e('WALLET_PASS_CERT'), key: e('WALLET_PASS_KEY'), wwdr: e('WALLET_WWDR_CERT'), passTypeId: e('WALLET_PASS_TYPE_ID'), teamId: e('WALLET_TEAM_ID') }; },
   get appEnv() { return e('APP_ENV') || 'production'; },
   get sessionSecret() { return e('SESSION_SECRET'); },
   get hubInternalUrl() { return e('HUB_INTERNAL_URL'); },
