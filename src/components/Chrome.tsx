@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
+import { SiteMenu } from '@almash/kit/site-menu';
+import { MENU } from './menu';
 import { headers } from 'next/headers';
 import { breadcrumbs, graph, jsonLdScript, organization, website, type Trail } from '@almash/kit/seo';
 import { SITE } from '@/lib/site-seo';
@@ -6,9 +9,6 @@ import { phoneDisplay, siteFacts } from '@/server/site';
 import { SiteSearch } from '@almash/kit/search/widget';
 import { GROUPS } from '@/features/search/items';
 import { MotionPauseToggle } from '@almash/kit/motion';
-
-const NAV = [['How it works', '/how-it-works'], ['Get a quote', '/#estimator'], ['Devices we buy', '/devices'], ['Business sales', '/#business-sales'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Search', '/search']] as const;
-const MENU = NAV.filter(([, h]) => h !== '/search');
 
 export function Wordmark({ small }: { small?: boolean }) {
   return (
@@ -26,14 +26,14 @@ export function Navigation() {
         <Link href="/"><Wordmark /></Link>
         <div className="flex items-center gap-4 lg:gap-7">
           <div className="hidden lg:flex items-center gap-7">
-            {MENU.map(([l, h]) => <Link key={h} href={h} className="text-white/70 hover:text-amber transition-colors text-[0.875rem]">{l}</Link>)}
+            <div style={{ '--sm-fg': 'rgb(255 255 255 / .7)', '--sm-hover': 'var(--amber)', '--sm-panel-bg': '#0F1B2D', '--sm-panel-fg': '#fff', '--sm-border': 'rgb(255 255 255 / .14)', '--sm-gap': '1.5rem', '--sm-size': '.875rem' } as CSSProperties}><SiteMenu items={MENU} /></div>
           </div>
           <SiteSearch brand="buyback" groups={GROUPS} order={['models', 'pages', 'help']} placeholder="A model, a page, a question" />
           <Link data-bm="primary" href="/#get-offer" className="hidden lg:inline bg-amber text-navy font-semibold px-5 py-2 rounded-md hover:bg-amber-light transition-colors text-sm btn--sm">Get an offer</Link>
           <details className="lg:hidden relative">
             <summary className="list-none text-white p-2 cursor-pointer font-semibold" aria-label="Menu">Menu</summary>
             <div className="absolute right-0 top-full mt-3 w-64 max-w-[calc(100vw-2rem)] bg-navy border border-amber/15 rounded-lg p-4 flex flex-col gap-3">
-              {NAV.map(([l, h]) => <Link key={h} href={h} className="text-white/80 hover:text-amber py-1 text-sm">{l}</Link>)}
+              <div style={{ '--sm-fg': 'rgb(255 255 255 / .85)', '--sm-hover': 'var(--amber)', '--sm-border': 'rgb(255 255 255 / .14)' } as CSSProperties}><SiteMenu items={MENU} variant="stack" /></div>
               <Link data-bm="primary" href="/#get-offer" className="bg-amber text-navy font-semibold px-5 py-2.5 rounded-md text-sm text-center btn--sm">Get an offer</Link>
             </div>
           </details>
