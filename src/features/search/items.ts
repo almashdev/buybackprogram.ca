@@ -17,6 +17,7 @@ const PAGES: Item[] = [
   { t: 'Blog', s: 'Guides on selling used devices', h: '/blog', g: 'pages' },
   { t: 'Careers', s: 'Open roles', h: '/careers', g: 'pages', w: 'jobs hiring' },
   { t: 'Privacy policy', s: 'What we collect and why', h: '/privacy', g: 'pages' },
+  { t: 'Cancel a sale or decline an offer', s: 'Saying no at every step, and a free return', h: '/cancellation', g: 'pages' },
   { t: 'Terms of use', s: 'How quotes and offers work', h: '/terms', g: 'pages' }
 ];
 

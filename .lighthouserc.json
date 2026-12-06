@@ -1,0 +1,87 @@
+{
+  "ci": {
+    "collect": {
+      "url": [
+        "http://localhost:3000/",
+        "http://localhost:3000/worth/iphone-13",
+        "http://localhost:3000/devices",
+        "http://localhost:3000/faq",
+        "http://localhost:3000/contact",
+        "http://localhost:3000/cancellation"
+      ],
+      "numberOfRuns": 1,
+      "settings": {
+        "preset": "desktop",
+        "onlyCategories": [
+          "performance",
+          "accessibility",
+          "seo",
+          "best-practices"
+        ],
+        "chromeFlags": "--headless=new --no-sandbox"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "largest-contentful-paint": [
+          "error",
+          {
+            "maxNumericValue": 2500
+          }
+        ],
+        "cumulative-layout-shift": [
+          "error",
+          {
+            "maxNumericValue": 0.1
+          }
+        ],
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 0.95
+          }
+        ],
+        "categories:seo": [
+          "error",
+          {
+            "minScore": 0.95
+          }
+        ],
+        "categories:performance": [
+          "warn",
+          {
+            "minScore": 0.85
+          }
+        ],
+        "is-crawlable": [
+          "warn",
+          {
+            "minScore": 1
+          }
+        ],
+        "canonical": [
+          "warn",
+          {
+            "minScore": 1
+          }
+        ],
+        "meta-description": [
+          "warn",
+          {
+            "minScore": 1
+          }
+        ],
+        "viewport": [
+          "warn",
+          {
+            "minScore": 1
+          }
+        ]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "test-results/lighthouse"
+    }
+  }
+}

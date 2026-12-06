@@ -21,7 +21,8 @@ export const FIXED_PAGES: Array<{ path: string; name: string; note: string }> = 
   { path: '/events', name: 'Events', note: 'Trade-in days where a person checks, wipes and buys your devices.' },
   { path: '/fr', name: 'En français', note: 'Vendre un téléphone, une tablette ou un portable usagé, en français.' },
   { path: '/privacy', name: 'Privacy policy', note: 'What we collect and why.' },
-  { path: '/terms', name: 'Terms of use', note: 'How quotes and offers work.' }
+  { path: '/terms', name: 'Terms of use', note: 'How quotes and offers work.' },
+  { path: '/cancellation', name: 'Cancel a sale', note: 'How to decline an offer and get a device back at no cost.' }
 ];
 /** The gated pages; a failed read with no last good copy throws (the sitemap answers 503 naming the read, REQ-148). */
 export const gatedPagesRead = (): Promise<Array<{ path: string; lastmod: string | null }>> => publicRead('seo_sitemap', () => rpc<Array<{ path: string; lastmod: string | null }>>('seo_sitemap'));
