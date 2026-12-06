@@ -20,5 +20,5 @@ const TEXT = { type: 'object', properties: { text: { type: 'string' } }, require
 /** One question answered in plain text (wrapped in a one-field JSON object so the grammar holds the model to it). */
 export async function askText(system: string, user: string, maxTokens: number, timeoutMs?: number): Promise<Asked<string>> {
   const a = await askLocal<{ text?: string }>(system, user, TEXT, maxTokens, timeoutMs);
-  return { ...a, value: String(a.value.text ?? '').replace(/[—–]/g, ',').trim() };
+  return { ...a, value: String(a.value.text ?? '').replace(/[\u2014\u2013]/g, ',').trim() };
 }

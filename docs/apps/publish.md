@@ -62,3 +62,11 @@ The server env file for `buyback`:
 ## 6. Submit
 
 Store text, privacy answers, screenshots list and the review notes are in `docs/apps/store-listing.md`. Submit both listings when the checks above pass.
+
+## Apple Wallet pass (owner steps)
+
+An accepted sale shows "Add to Apple Wallet" on its page in the seller account (device, status and drop-off day, no price). The pass is signed with a certificate only BuyBack's Apple Developer account can issue, so the button stays hidden until these steps are done. Full steps: almash docs/almash-port/wallet-pass-owner-steps.md.
+
+1. In the Apple Developer account, Identifiers: add a Pass Type ID (for example `pass.ca.buybackprogram.sale`) and create its certificate.
+2. Export the certificate and key as PEM (key as PKCS#8), and download Apple's WWDR intermediate certificate as PEM.
+3. Put five values in the server env file (the owner pastes them): `WALLET_PASS_CERT`, `WALLET_PASS_KEY`, `WALLET_WWDR_CERT`, `WALLET_PASS_TYPE_ID`, `WALLET_TEAM_ID`. Redeploy.
