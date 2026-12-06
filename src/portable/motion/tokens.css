@@ -16,3 +16,5 @@
   --mo-focus: #B45309;   /* BuyBack amber, dark enough for a 3:1 ring on white and on navy */
   --mo-ok: #15803D;
 }
+/* the page loader's colours (@almash/kit/loader/loader.css) */
+:root { --bl-accent: var(--amber, #F59E0B); --bl-glow: rgb(245 158 11 / 0.45); --bl-dark: #1A2E4A; --bl-line: #E5E7EB; --bl-calbar: #FEF3C7; }

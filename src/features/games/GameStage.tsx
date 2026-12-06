@@ -1,27 +1,15 @@
 'use client';
-import { lazy, Suspense, type ComponentType } from 'react';
-import { MuteButton, buzz, confetti, play as sfx } from '@almash/kit/fx';
-import type { GameKind } from './rules';
-import type { GameProps } from './types';
+import { GameStage as KitStage, type GameStageProps } from '@almash/kit/games/GameStage';
+import type { GameThemeValue } from '@almash/kit/games/theme';
 import './games.css';
 
-// The stage of the prize card: one of the eight games, each in its own chunk, fetched only when it is shown. This
-// file (and the games' styles) loads after a trigger, never with the page.
-const LOAD: Record<GameKind, () => Promise<{ default: ComponentType<GameProps> }>> = {
-  wheel: () => import('./games/Wheel'), scratch: () => import('./games/Scratch'), cups: () => import('./games/Cups'), plinko: () => import('./games/Plinko'),
-  coin: () => import('./games/Coin'), dice: () => import('./games/Dice'), slots: () => import('./games/Slots'), mystery: () => import('./games/Mystery')
+// The prize games live in the kit (REQ-078); BuyBack sets only its look and words here.
+const THEME: GameThemeValue = {
+  p: 'ajg', primary: 'btn amber', ghost: 'btn ghost', mark: 'BB',
+  pack: { brand: 'BuyBack', sub: 'Bonus pack', art: ['Old phone', 'Spring clean', 'Drawer find', 'Upgrade day', 'Fast cash', 'Trade up', 'New home', 'Fair price'] },
+  wheel: { slices: ['#0F1B2D', '#F59E0B', '#FFFFFF'], text: ['#FFFFFF', '#0F1B2D', '#0F1B2D'], ring: '#0F1B2D', hub: '#FFFFFF' },
+  plinko: { board: '#0F1B2D', slot: '#1E3A5F', mid: '#B45309', hitText: '#8A5A0B', disc: '#F59E0B' },
+  words: { prize: 'prize', off: 'on your sale' }
 };
-const C = Object.fromEntries(Object.entries(LOAD).map(([k, f]) => [k, lazy(f)])) as unknown as Record<GameKind, ComponentType<GameProps>>;
 const COLOURS = ['#F59E0B', '#FFFFFF', '#FBBF24', '#0d1830', '#4ade80'];
-// the kit's fx on every game: a tap sound on the game's buttons, a sound, a short buzz and confetti on the win (all muted by
-// the sound switch, none with reduced motion), and the sound switch itself in the stage's corner
-export default function GameStage({ kind, onReveal, ...p }: GameProps & { kind: GameKind }) {
-  const Game = C[kind];
-  const win = () => { sfx('reveal'); buzz(24); confetti({ colors: COLOURS, count: 80, y: 0.55 }); onReveal(); };
-  return (
-    <div className="fxg" onClickCapture={(e) => { if ((e.target as HTMLElement).closest('[data-testid^="game-"]')) { sfx('tap'); buzz(8); } }}>
-      <MuteButton className="fxg__mute" />
-      <Suspense fallback={<div className="ajg-stage" aria-busy="true" />}><Game {...p} onReveal={win} /></Suspense>
-    </div>
-  );
-}
+export default function GameStage(p: Omit<GameStageProps, 'theme' | 'colours'>) { return <KitStage {...p} theme={THEME} colours={COLOURS} />; }
