@@ -19,7 +19,7 @@ export function Tabs({ items, current }: { items: Array<[string, string, number?
 }
 export function Table<T>({ rows, cols, empty = 'Nothing here yet.', caption }: { rows: T[]; cols: Array<{ head: string; cell: (r: T) => React.ReactNode; num?: boolean }>; empty?: string; caption: string }) {
   if (!rows.length) return <p className="pm pe">{empty}</p>;
-  return <div className="pscroll"><table className="ptable"><caption className="sr-only">{caption}</caption><thead><tr>{cols.map((c) => <th key={c.head} scope="col" className={c.num ? 'num' : undefined}>{c.head}</th>)}</tr></thead>
+  return <div className="pscroll" tabIndex={0} role="region" aria-label={caption}><table className="ptable"><caption className="sr-only">{caption}</caption><thead><tr>{cols.map((c) => <th key={c.head} scope="col" className={c.num ? 'num' : undefined}>{c.head}</th>)}</tr></thead>
     <tbody>{rows.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c.head} className={c.num ? 'num' : undefined}>{c.cell(r)}</td>)}</tr>)}</tbody></table></div>;
 }
 export function Kv({ rows }: { rows: Array<[string, React.ReactNode]> }) {
