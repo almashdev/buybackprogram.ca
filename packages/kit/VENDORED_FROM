@@ -1,1 +1,2 @@
 almash platform repo almashdev/almash main @ 5ad5b8e (kit 0.4.12), vendored 2026-12-06. Do not edit here; changes go to the platform repo.
+Dec 6: bin/check-checkin-wording.mjs added from almash kit 0.8.1; the rest stays as vendored above.

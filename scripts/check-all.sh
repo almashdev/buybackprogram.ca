@@ -9,6 +9,7 @@ PORT="${WEB_PORT:-3107}"
 heavy() { if [ -n "${HEAVY_LOCK:-}" ]; then flock -o "$HEAVY_LOCK" nice -n 5 "$@"; else "$@"; fi; }
 step() { echo; echo "== $1"; }
 step "text check"; bash packages/kit/bin/check-text.sh
+step "check-in wording"; node packages/kit/bin/check-checkin-wording.mjs
 step "learn check"; npm run -s learn:check
 step "emails current"; node emails/build.mjs --check
 step "lint"; heavy npm run -s lint
