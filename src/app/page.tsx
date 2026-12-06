@@ -40,7 +40,7 @@ export default async function Home() {
               <h1 className="font-[var(--font-clash)] text-white text-[clamp(2.5rem,5vw,3.8rem)] leading-[1.1] tracking-[-0.02em]">Sell your phone.<br /><span className="text-amber">Get paid fast.</span></h1>
               <p className="text-white/70 text-lg max-w-[460px] leading-relaxed">Fast, fair offers on used iPhones, Android phones, iPads and MacBooks. Mail it in or drop it off. No listings, no waiting.</p>
               <div className="flex flex-wrap gap-4">
-                <Link href="#estimator" className="inline-flex items-center gap-2 bg-amber text-navy font-semibold px-6 py-3 rounded-lg hover:bg-amber-light transition-colors"><Smartphone className="w-5 h-5" aria-hidden="true" />Get a quote</Link>
+                <Link data-bm="primary" href="#estimator" className="inline-flex items-center gap-2 bg-amber text-navy font-semibold px-6 py-3 rounded-lg hover:bg-amber-light transition-colors"><Smartphone className="w-5 h-5" aria-hidden="true" />Get a quote</Link>
                 <Link href="#business-sales" className="inline-flex items-center gap-2 border border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-white/10 transition-colors"><Building2 className="w-5 h-5" aria-hidden="true" />Selling for a business?</Link>
               </div>
               <dl className="pt-6 border-t border-white/10 flex flex-wrap gap-8">{stats.map(([v, k]) => <div key={k}><dd className="font-[var(--font-clash)] text-amber text-2xl font-semibold">{v}</dd><dt className="text-white/60 text-sm">{k}</dt></div>)}</dl>
@@ -97,7 +97,7 @@ export default async function Home() {
         <section className="bg-navy py-20 px-6 relative overflow-hidden"><div className="absolute inset-0 amber-glow-center" aria-hidden="true" /><div className="relative max-w-[800px] mx-auto text-center">
           <h2 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] font-semibold mb-4">Turn your old device into <span className="text-amber">money</span></h2>
           <p className="text-white/70 mb-8 max-w-md mx-auto">Fast offers. Fast payment. No listings, no hassle.</p>
-          <Link href="#estimator" className="inline-block bg-amber text-navy font-semibold px-8 py-4 rounded-lg hover:bg-amber-light transition-colors text-lg">Get a quote</Link></div></section>
+          <Link data-bm="primary" href="#estimator" className="inline-block bg-amber text-navy font-semibold px-8 py-4 rounded-lg hover:bg-amber-light transition-colors text-lg">Get a quote</Link></div></section>
 
         <section id="contact" className="bg-card py-20 px-4 sm:px-8"><div className="max-w-[1100px] mx-auto grid lg:grid-cols-[340px_1fr] gap-10">
           <div><span className={eyebrow}>Contact</span><h2 className={`${h2} mb-4`}>Talk to us</h2>

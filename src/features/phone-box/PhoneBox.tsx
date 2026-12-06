@@ -21,7 +21,7 @@ export function PhoneBox({ quoteId }: { quoteId?: string }) {
     }}>
       <label className="sr-only" htmlFor="pb-phone">Mobile number for a call back</label>
       <input id="pb-phone" name="phone" type="tel" required autoComplete="tel" placeholder="Prefer a call? Your mobile number" className="px-4 py-2 rounded-lg text-navy bg-white" />
-      <button value="now" className="px-4 py-2 rounded-lg bg-amber text-navy font-medium disabled:opacity-60" disabled={state.busy} title={state.busy ? 'One moment: this is still working.' : undefined}>{state.busy ? 'Sending' : 'Call me now'}</button>
+      <button data-bm="primary" value="now" className="px-4 py-2 rounded-lg bg-amber text-navy font-medium disabled:opacity-60 btn--sm" disabled={state.busy} title={state.busy ? 'One moment: this is still working.' : undefined}>{state.busy ? 'Sending' : 'Call me now'}</button>
       <button value="later" className="px-4 py-2 rounded-lg border border-white/40 text-white font-medium disabled:opacity-60" disabled={state.busy} title={state.busy ? 'One moment: this is still working.' : undefined}>Call me back later</button>
       {state.error ? <p role="alert" className="text-sm text-amber w-full">{state.error}</p> : null}
     </form>

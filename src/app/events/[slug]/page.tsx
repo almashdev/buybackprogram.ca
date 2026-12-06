@@ -30,7 +30,7 @@ export default async function EventPage({ params }: P) {
         <p className="text-grey-text mb-4">{e.place_name}, {e.address}, {e.town}</p>
         {e.body ? e.body.split(/\n{2,}/).map((para) => <p key={para.slice(0, 40)} className="text-grey-text mb-4">{para}</p>) : null}
         <p className="text-grey-text mb-4">Bring each device with its charger if you have it, signed out of iCloud or Google. We check it, wipe it and pay you by e-Transfer.</p>
-        <p><Link className="inline-block bg-amber text-navy font-semibold px-5 py-2.5 rounded-md" href="/#estimator">See what your device is worth</Link></p>
+        <p><Link data-bm="primary" className="inline-block bg-amber text-navy font-semibold px-5 py-2.5 rounded-md btn--sm" href="/#estimator">See what your device is worth</Link></p>
       </div>
       <JsonLd nodes={[ld]} trail={trail} path={`/events/${e.slug}`} />
     </Page>

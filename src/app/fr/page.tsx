@@ -26,7 +26,7 @@ export default async function Accueil() {
         <ul className="grid sm:grid-cols-2 md:grid-cols-3 gap-2 mb-8">{cat.types.flatMap((t) => t.models).map((m) => <li key={m.slug}><Link className="underline text-navy" href={`/fr/valeur/${m.slug}`}>Valeur d&apos;un {m.name}</Link></li>)}</ul>
         <p className="mb-4"><Link className="underline text-navy" href="/fr/comment-ca-marche">Comment ça marche, étape par étape</Link> <Link className="underline text-navy ml-4" href="/fr/faq">Questions et réponses</Link></p>
         <p className="text-grey-text mb-4">{FR.noteEnglish}</p>
-        <p><Link className="inline-block bg-amber text-navy font-semibold px-5 py-2.5 rounded-md" href="/#estimator">{FR.ctaQuote}</Link> <Link className="underline text-navy ml-4" href="/" hrefLang="en-CA">English</Link></p>
+        <p><Link data-bm="primary" className="inline-block bg-amber text-navy font-semibold px-5 py-2.5 rounded-md btn--sm" href="/#estimator">{FR.ctaQuote}</Link> <Link className="underline text-navy ml-4" href="/" hrefLang="en-CA">English</Link></p>
       </Page>
       <JsonLd trail={trail} path="/fr" />
     </div>

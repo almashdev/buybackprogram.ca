@@ -136,7 +136,7 @@ export default function AppShell() {
           <p className="as-toast__title">{toast.title}</p>
           {toast.body && <p className="as-toast__body">{toast.body}</p>}
           <div className="as-toast__actions">
-            {toast.url && <button type="button" className="bg-amber text-navy font-semibold px-4 py-2 rounded-lg" onClick={() => { const u = toast.url!; setToast(null); go(u); }}>Open</button>}
+            {toast.url && <button data-bm="primary" type="button" className="bg-amber text-navy font-semibold px-4 py-2 rounded-lg btn--sm" onClick={() => { const u = toast.url!; setToast(null); go(u); }}>Open</button>}
             <button type="button" className="border border-navy text-navy font-semibold px-4 py-2 rounded-lg as-toast__close" onClick={() => setToast(null)}>Close</button>
           </div>
         </div>
@@ -149,7 +149,7 @@ export default function AppShell() {
             <div className="as-lock__rule" aria-hidden="true" />
             <h1 className="as-lock__title" id="as-lock-t">BuyBack Program is locked</h1>
             <p className="as-lock__text">Use {label} to open your account.</p>
-            <button ref={unlockBtn} type="button" className="bg-amber text-navy font-semibold px-4 py-2 rounded-lg" onClick={() => void unlock()} data-testid="app-unlock">Unlock with {label}</button>
+            <button data-bm="primary" ref={unlockBtn} type="button" className="bg-amber text-navy font-semibold px-4 py-2 rounded-lg btn--sm" onClick={() => void unlock()} data-testid="app-unlock">Unlock with {label}</button>
             <form action={async () => { await prefSet(UNLOCK_KEY, null); await signOut(); }}>
               <button type="submit" className="as-lock__out">Sign out instead</button>
             </form>

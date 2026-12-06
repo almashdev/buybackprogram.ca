@@ -22,7 +22,7 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
           { head: 'Price', num: true, cell: (r) => cad(r.price_cents) }, { head: 'Set on', cell: (r) => <>{r.set_on} {r.stale ? <Badge tone="bad">review</Badge> : null}{!r.active ? <Badge>paused</Badge> : null}</> },
           { head: 'Change', cell: (r) => <ActForm call="staff_do" name="price_set" hidden={{ model: r.model, storage: r.storage, condition: r.condition }} label="Set" inline done="Set.">
             <label className="sr-only" htmlFor={`p-${r.id}`}>New price in dollars</label><input id={`p-${r.id}`} name="$:price_cents" className="pi" style={{ width: '6rem' }} inputMode="numeric" defaultValue={r.price_cents / 100} />
-            <label className="pm"><input type="checkbox" name="b:active" defaultChecked={r.active} /> buying</label></ActForm> }]} />
+            <label className="pm"><input type="checkbox" role="switch" className="switch" name="b:active" defaultChecked={r.active} /> buying</label></ActForm> }]} />
       </Card>
       <Card title="Import prices"><ImportForm /><p className="pm" style={{ marginTop: '.5rem' }}>Model is the model address (for example iphone-13). Condition is like-new, good, fair or broken. Price is in whole dollars. Every row is imported, or none.</p></Card>
       {me.role === 'admin' ? <Card title="Add a model">

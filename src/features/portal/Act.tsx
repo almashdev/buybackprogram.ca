@@ -16,7 +16,7 @@ export function ActForm({ call, name, hidden = {}, label, children, done, go, co
       {done ? <input type="hidden" name="_done" value={done} /> : null}{go ? <input type="hidden" name="_go" value={go} /> : null}{show ? <input type="hidden" name="_show" value={show} /> : null}
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
-      <span className="pf__end"><button className={`pb pb--${variant}`} data-guide={guide} disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Working' : label}</button>
+      <span className="pf__end"><button className={`pb pb--${variant} btn--sm`} data-bm={variant === 'primary' ? 'primary' : variant === 'ghost' ? 'ghost' : undefined} data-guide={guide} disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Working' : label}</button>
         {state.message ? <span role={state.ok ? 'status' : 'alert'} className={state.ok ? 'pf__ok' : 'pf__err'}>{state.message}</span> : null}</span>
     </form>
   );

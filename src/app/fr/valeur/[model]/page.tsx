@@ -39,7 +39,7 @@ export default async function Valeur({ params }: P) {
           <thead><tr><th scope="col" className="text-left p-2">Stockage</th>{conds.map((c) => <th key={c} scope="col" className="text-right p-2">{FR_COND[c] ?? c}</th>)}</tr></thead>
           <tbody>{storages.map((st) => <tr key={st} className="border-t border-border"><th scope="row" className="text-left p-2">{st}</th>{conds.map((c) => { const p = d.prices.find((x) => x.storage === st && x.condition === c); return <td key={c} className="text-right p-2">{p ? frMoney(p.price_cents) : ''}</td>; })}</tr>)}</tbody></table></div> : null}
         <p className="text-grey-text mb-4">{FR.noteEnglish}</p>
-        <p><Link className="inline-block bg-amber text-navy font-semibold px-5 py-2.5 rounded-md" href={`/worth/${m.slug}`} hrefLang="en-CA">{FR.ctaQuote}</Link> <Link className="underline text-navy ml-4" href="/fr">Tous les appareils</Link></p>
+        <p><Link data-bm="primary" className="inline-block bg-amber text-navy font-semibold px-5 py-2.5 rounded-md btn--sm" href={`/worth/${m.slug}`} hrefLang="en-CA">{FR.ctaQuote}</Link> <Link className="underline text-navy ml-4" href="/fr">Tous les appareils</Link></p>
       </Page>
       <JsonLd trail={trail} path={`/fr/valeur/${m.slug}`} />
     </div>

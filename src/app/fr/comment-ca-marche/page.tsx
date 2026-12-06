@@ -22,7 +22,7 @@ export default async function CommentCaMarche() {
       <Page title="Comment vendre votre appareil" lead="Quatre étapes, d’une offre en quelques secondes jusqu’au paiement." trail={trail}>
         <ol className="space-y-5 max-w-[760px]">{FR.steps.map(([t, d], i) => <li key={t} className="border border-border rounded-xl p-6 bg-card"><span className="text-amber-ink text-xs font-semibold uppercase tracking-wider">Étape {i + 1}</span><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mt-2 mb-2">{t}</h2><p className="text-grey-text">{d}</p></li>)}</ol>
         <p className="text-grey-text my-6">{FR.noteEnglish}</p>
-        <p><Link className="inline-block bg-amber text-navy font-semibold px-5 py-2.5 rounded-md" href="/#estimator">{FR.ctaQuote}</Link> <Link className="underline text-navy ml-4" href="/how-it-works" hrefLang="en-CA">English</Link></p>
+        <p><Link data-bm="primary" className="inline-block bg-amber text-navy font-semibold px-5 py-2.5 rounded-md btn--sm" href="/#estimator">{FR.ctaQuote}</Link> <Link className="underline text-navy ml-4" href="/how-it-works" hrefLang="en-CA">English</Link></p>
       </Page>
       <JsonLd trail={trail} path="/fr/comment-ca-marche" />
     </div>

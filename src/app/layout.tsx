@@ -5,6 +5,8 @@ import { PublicExtras } from '@/features/chat/PublicExtras';
 import { StaleBuildListener } from '@/lib/client-error/Recover';
 import { ORIGIN } from '@/lib/site-seo';
 import './globals.css';
+import '@almash/kit/ui/button-motion.css';
+import { ButtonMotion } from '@almash/kit/ui/button-motion';
 import '@/portable/motion/tokens.css';
 import '@/portable/motion/motion.css';
 import '@/components/loader/loader.css';
@@ -31,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="font-sans antialiased">
         {/* ported from CarmaCars release 48: the amber bar and the page's skeleton the moment a link is tapped */}
         <RouteProgress />
+        <ButtonMotion />
         {children}
         <Beacon />
         <PublicExtras />
