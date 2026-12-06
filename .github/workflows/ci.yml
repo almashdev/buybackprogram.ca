@@ -95,6 +95,8 @@ jobs:
       # SEO: fails on a missing title, description, canonical or JSON-LD, or a noindex leak (kit/src/ci/seo-check.yml explains each check)
       - name: SEO audit
         run: node packages/kit/bin/seo-audit.mjs http://localhost:3000 --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13
+      - name: Lighthouse (LCP under 2.5 s, no layout shift, accessibility and SEO scores)
+        run: bash scripts/lighthouse.sh
       # 8. the end-to-end pass is scripts/smoke.mjs above (quote, sell request, emails, staff portal with a signed session,
       #    internal API). Browser e2e at 375 and 1440 with axe joins this job when the Playwright suite lands.
       # 9.
