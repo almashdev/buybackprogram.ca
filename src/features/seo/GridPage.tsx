@@ -53,6 +53,7 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
   const m = d.model!; const name = m.name; const w = words(a, name, one, place, use); const path = pathOf(a);
   const idx = placeIndex(); const near = place ? idx.nearby(place, 8) : [];
   const ok = place ? served(place) : true;
+  const around = place ? idx.around(place, 12).filter((a) => a.km <= 40) : [];
   const worth = `/worth/${m.slug}${a.storage ? `/${a.storage}/${a.condition}` : ''}`;
   const trail = [['Home', '/'], ['Devices we buy', '/devices'], [name, worth], ...(use ? [[use.name, `/offer/${m.slug}${a.storage ? `/${a.storage}/${a.condition}` : ''}/for/${use.slug}`] as const] : []), ...(place ? [[place.name]] : [[w.core]])] as Array<readonly [string, string?]>;
   const conds = cat.conditions.filter((c) => d.prices.some((p) => p.condition === c.id)); const storages = [...new Set(d.prices.map((p) => p.storage))];
@@ -82,6 +83,7 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
       ...(ok ? [`Mail it in: we email a prepaid label, so you send it from ${place.name} without a trip.`, `Paid by ${s.payout_methods_text}, ${s.payout_time_text}.`, ...(s.dropoff_enabled ? [`Drop-off: ${s.dropoff_area_text}.`] : [])]
         : [`We do not buy from ${place.country} yet. Buying here is coming soon, and the offer above is for devices mailed from Canada.`])] }) : null,
     ...board.sections,
+    place && around.length ? { id: 'around', heading: `Other areas close to ${place.name}`, icon: 'globe', paras: [`These neighbourhoods have no page of their own; the offer above is the same for all of them, because we buy by mail: ${around.map((a) => `${a.name} (${a.km < 1 ? 'under 1 km' : `${Math.round(a.km)} km`})`).join(', ')}.`] } : null,
     linksSection('more', 'More pages', more),
   ].filter((x): x is VizSection => !!x);
   return (

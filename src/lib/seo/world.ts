@@ -18,6 +18,8 @@ const DIR = path.join(process.cwd(), 'node_modules', '@almash', 'kit', 'data', '
 export interface PlaceIndex {
   all: Place[]; bySlug: Map<string, Place>; core: Place[]; coreSlugs: Set<string>;
   nearby(p: Place, n?: number): Place[]; children(p: Place, n?: number): Place[];
+  /** the nearest Canadian neighbourhoods that have no page of their own (no census population): their names stay on the page (REQ-029, folded in) */
+  around(p: Place, n?: number): Array<{ name: string; km: number }>;
 }
 let cache: PlaceIndex | null = null;
 
@@ -29,6 +31,7 @@ export function placeIndex(rows?: WorldPlace[]): PlaceIndex {
   // city and every Canadian neighbourhood with a census population. Foreign cities and neighbourhoods answer not found.
   const every = rows ?? loadWorldPlaces(DIR).all();
   const src = rows ? every.filter((r) => r.country === 'CA' || r.feature === 'country' || r.feature === 'region') : every.filter((r) => r.feature === 'country' || (r.country === 'CA' && (r.feature !== 'neighbourhood' || r.population !== null)));
+  const unserved = rows ? [] : every.filter((r) => r.country === 'CA' && r.feature === 'neighbourhood' && r.population === null && r.lat !== null && r.lng !== null);
   const countryName = new Map<string, string>(); const regionName = new Map<string, string>();
   for (const r of src) { if (r.feature === 'country') countryName.set(r.country, r.name); else if (r.feature === 'region') regionName.set(`${r.country}:${r.admin1}`, r.name); }
   const all: Place[] = src.map((r) => ({
@@ -41,6 +44,8 @@ export function placeIndex(rows?: WorldPlace[]): PlaceIndex {
   const cell = (lat: number, lng: number) => `${Math.floor(lat * 2)},${Math.floor(lng * 2)}`;
   const grid = new Map<string, Place[]>();
   for (const p of all) if ((p.kind === 'city' || p.kind === 'neighbourhood') && p.lat !== null && p.lng !== null) (grid.get(cell(p.lat, p.lng)) ?? grid.set(cell(p.lat, p.lng), []).get(cell(p.lat, p.lng))!).push(p);
+  const extra = new Map<string, WorldPlace[]>(); for (const q of unserved) { const k = cell(q.lat!, q.lng!); (extra.get(k) ?? extra.set(k, []).get(k)!).push(q); }
+  const kmBetween = (a: { lat: number | null; lng: number | null }, b: { lat: number | null; lng: number | null }) => { const r = Math.PI / 180; const h = Math.sin(((b.lat! - a.lat!) * r) / 2) ** 2 + Math.cos(a.lat! * r) * Math.cos(b.lat! * r) * Math.sin(((b.lng! - a.lng!) * r) / 2) ** 2; return 12742 * Math.asin(Math.min(1, Math.sqrt(h))); };
   const byRegion = new Map<string, Place[]>();
   for (const p of all) if (p.kind === 'city') (byRegion.get(`${p.cc}:${p.admin1}`) ?? byRegion.set(`${p.cc}:${p.admin1}`, []).get(`${p.cc}:${p.admin1}`)!).push(p);
   for (const l of byRegion.values()) l.sort((a, b) => (b.population ?? 0) - (a.population ?? 0) || a.slug.localeCompare(b.slug));
@@ -55,6 +60,12 @@ export function placeIndex(rows?: WorldPlace[]): PlaceIndex {
       const [cy, cx] = [Math.floor(p.lat * 2), Math.floor(p.lng * 2)]; const found: Array<[number, Place]> = [];
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) for (const q of grid.get(`${cy + dy},${cx + dx}`) ?? []) if (q !== p) found.push([(q.lat! - p.lat) ** 2 + ((q.lng! - p.lng) * Math.cos(p.lat * Math.PI / 180)) ** 2, q]);
       return found.sort((a, b) => a[0] - b[0] || a[1].slug.localeCompare(b[1].slug)).slice(0, n).map(([, q]) => q);
+    },
+    around(p, n = 12) {
+      if (p.lat === null || p.lng === null) return [];
+      const [cy, cx] = [Math.floor(p.lat * 2), Math.floor(p.lng * 2)]; const found: Array<{ name: string; km: number }> = [];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) for (const q of extra.get(`${cy + dy},${cx + dx}`) ?? []) found.push({ name: q.name, km: kmBetween(p, q) });
+      return found.sort((a, b) => a.km - b.km || (a.name < b.name ? -1 : 1)).slice(0, n);
     },
     children(p, n = 12) { return p.kind === 'country' ? (byCountry.get(p.cc) ?? []).slice(0, n) : p.kind === 'region' ? (byRegion.get(`${p.cc}:${p.admin1}`) ?? []).slice(0, n) : []; }
   };
