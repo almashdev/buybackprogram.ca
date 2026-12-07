@@ -13,7 +13,7 @@ export function Settings({ meta, staff, disconnect, connect }: { meta: Meta | nu
   useEffect(() => { biometricOn().then(setBio); }, []);
   const site = meta?.site ?? 'https://buybackprogram.ca';
   return (
-    <ScrollView><Screen>
+    <Screen>
       <H1>Settings</H1>
       {staff ? (
         <Card><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}>
@@ -36,6 +36,6 @@ export function Settings({ meta, staff, disconnect, connect }: { meta: Meta | nu
       {msg ? <Note kind="warn">{msg}</Note> : null}
       {!staff && connect ? <Button kind="quiet" title="Staff sign-in" onPress={connect} /> : null}
       {staff ? <Button title="Disconnect this phone" busy={busy} onPress={async () => { setBusy(true); await disconnect(); }} /> : null}
-    </Screen></ScrollView>
+    </Screen>
   );
 }

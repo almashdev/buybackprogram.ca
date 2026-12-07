@@ -9,9 +9,9 @@ export function Sale({ id, openTest }: { id: string; openTest: (device: string) 
   const [s, setS] = useState<S | null>(null); const [err, setErr] = useState<string | null>(null);
   useEffect(() => { api.sale(id).then((r) => (r.ok ? setS(r.data) : setErr(r.error))); }, [id]);
   if (err) return <Screen><Note kind="bad">{err}</Note></Screen>;
-  if (!s) return <Screen><Skeleton rows={3} /></Screen>;
+  if (!s) return <Screen><Skeleton lines={3} /></Screen>;
   return (
-    <ScrollView><Screen>
+    <Screen>
       <H1>{s.code}</H1>
       <P quiet>{words(s.status)}{s.title ? ` · ${s.title}` : ''}</P>
       {s.devices.map((d) => (
@@ -21,6 +21,6 @@ export function Sale({ id, openTest }: { id: string; openTest: (device: string) 
           <Button title="Intake checklist" onPress={() => openTest(d.id)} />
         </Card>
       ))}
-    </Screen></ScrollView>
+    </Screen>
   );
 }

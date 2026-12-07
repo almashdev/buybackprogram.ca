@@ -8,7 +8,7 @@ import { Button, Field, H1, Note, P, Screen } from '../ui';
 export function Connect({ done }: { done: () => void }) {
   const [key, setKey] = useState(''); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   return (
-    <ScrollView><Screen>
+    <Screen>
       <H1>Staff sign-in</H1>
       <P>Ask an Admin for a phone key. Paste it here once; it stays on this phone.</P>
       <Field label="Phone key" value={key} onChangeText={setKey} autoCapitalize="none" autoCorrect={false} secureTextEntry />
@@ -20,6 +20,6 @@ export function Connect({ done }: { done: () => void }) {
         if (!r.ok) { await clearAll(); return setErr(r.code === 'auth' ? 'That key was not accepted. Ask an Admin for a new one.' : r.error); }
         done();
       }} />
-    </Screen></ScrollView>
+    </Screen>
   );
 }

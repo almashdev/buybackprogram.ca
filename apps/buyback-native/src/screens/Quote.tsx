@@ -14,24 +14,24 @@ export function Quote({ meta, openSite }: { meta: Meta | null; openSite: (url: s
   const [model, setModel] = useState(''); const [storage, setStorage] = useState(''); const [cond, setCond] = useState(''); const [locked, setLocked] = useState(false);
   const [q, setQ] = useState<Q | null>(null); const [busy, setBusy] = useState(false);
   useEffect(() => { api.catalogue().then((r) => (r.ok ? setCat(r.data) : setErr(r.error))); }, []);
-  if (!cat && !err) return <Screen><Skeleton rows={4} /></Screen>;
+  if (!cat && !err) return <Screen><Skeleton lines={4} /></Screen>;
   const models = (cat?.types ?? []).flatMap((t) => t.models);
   const m = models.find((x) => x.slug === model);
   const ready = !!(m && storage && cond);
   const go = async () => { setBusy(true); setErr(null); const r = await api.quote({ model, storage, condition: cond, carrier_locked: locked, quantity: 1 }); setBusy(false); if (r.ok) setQ(r.data); else setErr(r.error); };
   if (q) {
     return (
-      <ScrollView><Screen>
+      <Screen>
         <H1>{q.ask_us || q.unit_price_cents === null ? 'Ask us for a price' : money(q.unit_price_cents)}</H1>
         <P>{[q.model_name, q.storage].filter(Boolean).join(' · ')}</P>
         <P quiet>{q.ask_us ? 'We do not have a fixed price for this one. Send it on the site and a person will reply.' : `This is our price for the condition you chose. The final offer is set after we inspect the phone.${q.valid_until ? ` Good until ${q.valid_until.slice(0, 10)}.` : ''}`}</P>
         <Button title="Sell it on the site" onPress={() => openSite(`${meta?.site ?? 'https://buybackprogram.ca'}/sell`)} />
         <Button kind="quiet" title="Check another phone" onPress={() => setQ(null)} />
-      </Screen></ScrollView>
+      </Screen>
     );
   }
   return (
-    <ScrollView><Screen>
+    <Screen>
       <H1>What is your phone worth?</H1>
       {err ? <Note kind="bad">{err}</Note> : null}
       <Text style={{ color: c.text2, fontSize: 13, fontWeight: '600' }}>Model</Text>
@@ -40,6 +40,6 @@ export function Quote({ meta, openSite }: { meta: Meta | null; openSite: (url: s
       {m ? <><Text style={{ color: c.text2, fontSize: 13, fontWeight: '600' }}>Condition</Text><View style={{ gap: space.s }}>{(cat?.conditions ?? []).map((x) => <Card key={x.id}><Pick on={x.id === cond} label={x.label} set={() => setCond(x.id)} /><P quiet>{x.summary}</P></Card>)}</View></> : null}
       {m ? <Pick on={locked} label={locked ? 'Locked to a carrier: yes' : 'Locked to a carrier: no'} set={() => setLocked(!locked)} /> : null}
       <Button title="Get my price" busy={busy} disabled={!ready} onPress={go} />
-    </Screen></ScrollView>
+    </Screen>
   );
 }

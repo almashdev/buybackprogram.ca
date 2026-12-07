@@ -3,7 +3,7 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { saleCode, words, type Board as B, type SaleRow } from '../api';
 import { api } from '../session';
-import { Button, Card, Empty, Enter, Field, H1, Note, P, Screen, Skeleton, success, useTheme } from '../ui';
+import { Button, Card, Empty, Reveal, Field, H1, Note, P, Screen, Skeleton, success, useTheme } from '../ui';
 import { space } from '../theme';
 
 /** Intake: what is coming and what is on the bench. Receive a device by scanning or typing the code on the packing slip. */
@@ -24,7 +24,7 @@ export function Board({ openSale }: { openSale: (id: string) => void }) {
     <View style={{ gap: space.s }}>
       <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700', color: c.text }}>{title} ({rows.length})</Text>
       {rows.length === 0 ? <P quiet>Nothing here.</P> : rows.map((s, i) => (
-        <Enter key={s.id} index={i}><Card><P>{s.code}{s.title ? ` · ${s.title}` : ''}</P><P quiet>{words(s.status)} · {s.quantity} device{s.quantity === 1 ? '' : 's'}</P><Button kind="quiet" title="Open" onPress={() => openSale(s.id)} /></Card></Enter>
+        <Reveal key={s.id} i={i}><Card><P>{s.code}{s.title ? ` · ${s.title}` : ''}</P><P quiet>{words(s.status)} · {s.quantity} device{s.quantity === 1 ? '' : 's'}</P><Button kind="quiet" title="Open" onPress={() => openSale(s.id)} /></Card></Reveal>
       ))}
     </View>
   );
@@ -47,7 +47,7 @@ export function Board({ openSale }: { openSale: (id: string) => void }) {
         </Card>
         {ok ? <Note kind="ok">{ok}</Note> : null}
         {err ? <Note kind="bad">{err}</Note> : null}
-        {!b && !err ? <Skeleton rows={3} /> : null}
+        {!b && !err ? <Skeleton lines={3} /> : null}
         {b ? <>{list('On the bench', b.bench)}{list('Coming', b.coming)}{list('IMEI checks', b.checks)}{list('Returns due', b.returns)}</> : null}
         {b && !b.bench.length && !b.coming.length && !b.checks.length && !b.returns.length ? <Empty title="All clear" body="Nothing is waiting. Pull down to refresh." /> : null}
       </Screen>

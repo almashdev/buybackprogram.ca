@@ -6,20 +6,23 @@ import { createApi, type KeyStore } from './api';
 
 // A seller keeps nothing on the phone. Staff keep one phone key, in the Keychain or Keystore only (never AsyncStorage),
 // readable only while the phone is unlocked, on this phone only.
-const K = { key: 'buyback.key', lock: 'buyback.biometric' };
+const K = { key: 'buyback.key', seller: 'buyback.seller', lock: 'buyback.biometric' };
 const opts: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 const get = (k: string) => SecureStore.getItemAsync(k, opts);
 const put = (k: string, v: string | null) => (v ? SecureStore.setItemAsync(k, v, opts) : SecureStore.deleteItemAsync(k, opts));
 
 export const hasKey = async () => (await get(K.key)) !== null;
 export const saveKey = (key: string) => put(K.key, key.trim());
-export async function clearAll(): Promise<void> { await put(K.key, null); }
+export const saveSeller = (token: string) => put(K.seller, token);
+export async function clearSeller(): Promise<void> { await put(K.seller, null); }
+export async function clearAll(): Promise<void> { await put(K.key, null); await put(K.seller, null); }
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
 const base = extra.apiBase ?? 'https://buybackprogram.ca/api/m/v1';
 const build = extra.build ?? 1;
 const store: KeyStore = { get: () => get(K.key) };
-export const api = createApi(base, build, store);
+const sellerStore: KeyStore = { get: () => get(K.seller) };
+export const api = createApi(base, build, store, undefined, sellerStore);
 export const platform: 'ios' | 'android' = Platform.OS === 'android' ? 'android' : 'ios';
 
 /** Face ID or fingerprint unlock for the staff tools, when the person turned it on in Settings. */

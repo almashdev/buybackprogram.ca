@@ -10,7 +10,7 @@ export function Checklist({ device, finished }: { device: string; finished: () =
   const load = useCallback(async () => { const r = await api.test(device); if (r.ok) { setT(r.data); setErr(null); } else setErr(r.error); }, [device]);
   useEffect(() => { load(); }, [load]);
   if (err && !t) return <Screen><Note kind="bad">{err}</Note></Screen>;
-  if (!t) return <Screen><Skeleton rows={3} /></Screen>;
+  if (!t) return <Screen><Skeleton lines={3} /></Screen>;
   if (!t.run) {
     return (
       <Screen>
