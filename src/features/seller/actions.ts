@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { refusalMessage } from '@almash/kit/db';
 import { e164 } from '@almash/kit/comms';
-import { safeNext } from '@almash/kit/security';
+import { encryptField, fieldKeysFromEnv, last4, safeNext } from '@almash/kit/security';
 import { emailForm } from '@/lib/request-safety';
 import { MAX_PASSWORD } from '@/lib/password';
 import { rpc } from '@/server/db';
@@ -103,6 +103,22 @@ export async function saveProfile(_prev: SellerState, f: FormData): Promise<Sell
   catch (e) { return { ok: false, message: refusalMessage(e) }; }
   mailSoon(); revalidatePath('/account', 'layout');
   return { ok: true, message: 'Saved.' };
+}
+/** Direct deposit (0077): the account number is encrypted here before it reaches the database; only its last four digits
+ *  are shown again. An Admin verifies it by phone before Airwallex pays it. */
+export async function saveBank(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const s = await getSeller();
+  if (!s) return { ok: false, message: 'Sign in again.' };
+  if (!(await allowed('seller_bank', s.id, 10, '1 hour'))) return { ok: false, message: 'Too many tries. Wait an hour, or call us.' };
+  const digits = (str(f, 'account_no', 30) ?? '').replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 12) return { ok: false, message: 'Type the account number (7 to 12 digits).' };
+  let enc: string;
+  try { enc = await encryptField(digits, fieldKeysFromEnv(process.env)); } catch { return { ok: false, message: 'Bank details cannot be saved right now. Choose another way to be paid, or try again later.' }; }
+  try {
+    await rpc('seller_bank_save', { p_seller: s.id, p: { account_holder: str(f, 'holder', 120) ?? '', institution_no: str(f, 'institution_no', 3) ?? '', transit_no: str(f, 'transit_no', 5) ?? '', account_no: enc, account_last4: last4(digits) } });
+  } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  mailSoon(); revalidatePath('/account', 'layout');
+  return { ok: true, message: 'Saved. We will call you to confirm it before we pay to it.' };
 }
 export async function changePassword(_prev: SellerState, f: FormData): Promise<SellerState> {
   const s = await getSeller();

@@ -36,6 +36,7 @@ As an Admin you see every staff page plus the Admin section at the bottom of the
 | Largest payout Finance may send without an Admin approval | Payouts above it wait for your **Approve** |
 | Pay by Interac e-Transfer | The main payout method, on by default |
 | Pay in cash, crypto or by cheque | Methods the old site offered, off by default |
+| Offer direct deposit to a bank account | On by default; shown only while Airwallex payouts are on |
 | Payout-time promise shown in copy | The promise sellers read on every page |
 | Marketing quiet hours | When marketing email waits; sale emails always go |
 | Text the seller as well as emailing, for urgent notices only | Sends a short text for an offer about to end, a final offer, an ID or payout problem and a security change; every other update is email and in-app only |
@@ -52,6 +53,17 @@ As an Admin you see every staff page plus the Admin section at the bottom of the
 3. Press **Approve**. Finance can then send it and press **Mark as sent**.
 
 > Important: you cannot approve a payout you prepared yourself. Another Admin must do it.
+
+## Direct deposit through Airwallex {#direct-deposit}
+> blurb: Verify seller bank accounts; Airwallex sends the payout.
+
+1. A seller who adds a bank account gives you a To-do. Open **Payouts**, then **Bank accounts**.
+2. Call the seller, read back the institution, transit and last four digits, then press **Verified with the seller**.
+3. Finance can then press **Send through Airwallex** on that seller's ready payout. It is recorded as sent when Airwallex pays it.
+4. **Turn Airwallex payouts off** stops new sends and hides direct deposit from sellers. With no Airwallex key on the server the site turns it off by itself.
+5. A payout stuck on Airwallex: check the Airwallex transfers for its request id, then press **Take it off Airwallex**.
+
+> Watch out: a seller who changes their bank account needs a new call before Airwallex pays it.
 
 ## Approve the legal texts {#legal}
 > blurb: Privacy and terms.

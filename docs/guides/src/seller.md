@@ -80,7 +80,8 @@ We check that the person who signed is the person who sold. Upload a clear photo
 1. Your first sale creates an account. Use the emailed link to choose a password.
 2. Your account lists your sales and what you have been paid.
 3. Change your payout details with **Save payout details** and your password with **Save password**.
-4. Press **Sell another device** to start a new quote.
+4. To be paid by direct deposit, fill in **Direct deposit to your bank account** (the numbers are on a void cheque) and press **Save the bank account**. We call you to confirm it before the first payout to it. Only the last four digits are ever shown.
+5. Press **Sell another device** to start a new quote.
 
 ## Bonus codes, chat and reviews {#extras}
 > blurb: Extra money on your sale, quick answers and your say.
