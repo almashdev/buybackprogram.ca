@@ -59,6 +59,8 @@ select test.ok('PAID: recorded as sent with the transfer id, by who put it on Ai
   from app.payout y join app.sale s on s.id = y.sale_id where y.id = test.id('payout:a')));
 select test.ok('the seller gets the payout email, paid by direct deposit', (select vars ->> 'payout_method' = 'direct deposit to your bank account' from app.notification_outbox where code = 'payout_sent' and to_address = 'aw-seller@example.test'));
 select test.eq('read again: nothing more happens', app.payout_awx_result(test.id('payout:a'), '{"status":"PAID"}'), 'sent');
+select test.lives('a sent Airwallex payout that comes back can be marked failed', format($$select pg_temp.d('awfin', 'staff_do', 'payout_fail', '{"id":"%s","reason":"Bank returned it"}')$$, test.id('payout:a')));
+select test.ok('and it leaves Airwallex, ready to be prepared again', (select status = 'failed' and awx_queued_at is null and transfer_id is null and request_id is null from app.payout where id = test.id('payout:a')));
 
 -- a refusal on the first try comes off Airwallex; Finance is told
 select pg_temp.sale('b', 'BB-AWX002', 30000);
@@ -83,7 +85,8 @@ select test.ok('failed at Airwallex: not paid, off Airwallex, transfer cleared',
 
 -- a new bank account while on Airwallex: never sent to an unverified account
 select pg_temp.d('awfin', 'staff_do', 'payout_awx_queue', jsonb_build_object('id', test.id('payout:c')));
-select app.payout_awx_claim(test.id('payout:c'));
+select test.eq('a new queueing gets a new request id', (app.payout_awx_claim(test.id('payout:c')) ->> 'request_id'), 'payout_' || replace(test.id('payout:c')::text, '-', '') || '_2');
+select test.throws('not taken off while the tick is sending it', format($$select pg_temp.d('awadm', 'admin_do', 'payout_awx_release', '{"id":"%s","checked":true}')$$, test.id('payout:c')), 'sending it right now');
 update app.payout set claimed_at = now() - interval '11 minutes' where id = test.id('payout:c');
 select pg_temp.bank(test.id('seller:aw'), '9999');
 select test.ok('a claimed payout stays on Airwallex (it may exist there), the others go back to Finance', (select awx_queued_at is not null and request_id is not null from app.payout where id = test.id('payout:c')));
@@ -92,6 +95,16 @@ select test.throws('an Admin takes it off only after checking Airwallex', format
 select pg_temp.d('awadm', 'admin_do', 'payout_awx_release', jsonb_build_object('id', test.id('payout:c'), 'checked', true));
 select test.ok('released', (select awx_queued_at is null and request_id is null from app.payout where id = test.id('payout:c')));
 select test.throws('the new account must be verified before Airwallex pays it', format($$select pg_temp.d('awfin', 'staff_do', 'payout_awx_queue', '{"id":"%s"}')$$, test.id('payout:c')), 'not verified yet');
+
+-- something blocks the sale again after it was put on Airwallex: not sent
+select pg_temp.sale('d', 'BB-AWX004', 10000);
+update app.payout set method = 'bank' where id = test.id('payout:d');
+update app.payout_bank set verified_at = now(), verified_by = test.id('staff:awadm') where party_id = test.id('seller:aw') and is_current;
+select pg_temp.d('awfin', 'staff_do', 'payout_prepare', jsonb_build_object('id', test.id('payout:d')));
+select pg_temp.d('awfin', 'staff_do', 'payout_awx_queue', jsonb_build_object('id', test.id('payout:d')));
+update app.seller set id_verified_until = now() - interval '1 day' where id = test.id('seller:aw');
+select test.ok('an ID that ran out stops the claim', app.payout_awx_claim(test.id('payout:d')) ->> 'reason' like 'Blocked: The seller''s ID is not approved%');
+update app.seller set id_verified_until = now() + interval '1 year' where id = test.id('seller:aw');
 
 -- the switch
 select test.throws('Finance cannot turn Airwallex payouts off', $$select pg_temp.d('awfin', 'admin_do', 'payout_switch', '{"on":false}')$$, 'administrators');

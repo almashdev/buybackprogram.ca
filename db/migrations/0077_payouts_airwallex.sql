@@ -54,6 +54,7 @@ alter table app.payout
   add column awx_status    text,
   add column awx_error     text,
   add column attempts      integer not null default 0,
+  add column awx_gen       integer not null default 0,   -- counts each time it is put on Airwallex: part of the request id
   add column claimed_at    timestamptz,
   add column checked_at    timestamptz;
 create index payout_bank_ref on app.payout (bank_id);
@@ -195,8 +196,16 @@ select pg_temp.patch_fn('app.payout_send(jsonb)'::regprocedure,
   $n$x ->> 'id' = y.method), case y.method when 'bank' then 'direct deposit to your bank account' else y.method end, '')$n$);
 select pg_temp.patch_fn('app.payout_fail(jsonb)'::regprocedure,
   $o$  if y.status = 'sent' and y.sent_at < now() - interval '30 days' then$o$,
-  $n$  if y.awx_queued_at is not null then raise exception 'This payout is with Airwallex. Take it off Airwallex first.' using errcode = 'P0001'; end if;
+  $n$  if y.awx_queued_at is not null and y.status <> 'sent' then raise exception 'This payout is with Airwallex. Take it off Airwallex first.' using errcode = 'P0001'; end if;
   if y.status = 'sent' and y.sent_at < now() - interval '30 days' then$n$);
+-- a sent Airwallex payout that came back leaves Airwallex with it, so it can be prepared and sent again
+select pg_temp.patch_fn('app.payout_fail(jsonb)'::regprocedure,
+  $o$approved_by = null, approved_at = null where id = y.id;$o$,
+  $n$approved_by = null, approved_at = null, awx_queued_at = null, awx_queued_by = null, bank_id = null, transfer_id = null, request_id = null, claimed_at = null, attempts = 0 where id = y.id;$n$);
+-- a tip never changes a payout Airwallex has
+select pg_temp.patch_fn('app.sale_tip(uuid, jsonb)'::regprocedure,
+  $o$  select * into y from app.payout where sale_id = s.id and kind = 'payout' and status in ('due', 'ready') for update;$o$,
+  $n$  select * into y from app.payout where sale_id = s.id and kind = 'payout' and status in ('due', 'ready') and awx_queued_at is null for update;$n$);
 -- a prepared payout that changes (prepared again, or failed) comes off Airwallex if Airwallex never claimed it
 select pg_temp.patch_fn('app.payout_prepare(jsonb)'::regprocedure,
   $o$  if y.id is null or y.status not in ('due', 'failed') then raise exception 'That payout is not waiting to be prepared.' using errcode = 'P0001'; end if;$o$,
@@ -223,7 +232,7 @@ begin
     b := app.payout_blockers(y.sale_id);
     if array_length(b, 1) > 0 then raise exception 'This payout cannot go yet. %.', array_to_string(b, '. ') using errcode = 'P0001'; end if;
   end if;
-  update app.payout set awx_queued_at = now(), awx_queued_by = app.staff_now(), bank_id = v_bank, awx_error = null, attempts = 0, claimed_at = null where id = y.id;
+  update app.payout set awx_queued_at = now(), awx_queued_by = app.staff_now(), bank_id = v_bank, awx_error = null, attempts = 0, claimed_at = null, request_id = null, awx_gen = awx_gen + 1 where id = y.id;
   perform app.emit('payout.airwallex', 'payout', y.id::text, jsonb_build_object('cents', y.amount_cents), 'Payout put on Airwallex: ' || app.money(y.amount_cents), '/staff/payouts');
   perform app.live_bump(array['payouts']);
   return jsonb_build_object('ok', true);
@@ -239,6 +248,7 @@ begin
   select * into y from app.payout where id = (p ->> 'id')::uuid for update;
   if y.id is null or y.awx_queued_at is null then raise exception 'This payout is not with Airwallex.' using errcode = 'P0001'; end if;
   if y.transfer_id is not null then raise exception 'Airwallex already made this transfer (%). It is recorded when Airwallex says it is paid.', y.transfer_id using errcode = 'P0001'; end if;
+  if y.claimed_at > now() - interval '10 minutes' then raise exception 'The tick is sending it right now. Wait 10 minutes and check Airwallex.' using errcode = 'P0001'; end if;
   if y.request_id is not null and coalesce((p ->> 'checked')::boolean, false) is not true then
     raise exception 'Check in Airwallex that no transfer has the request id % first, then tick the box.', y.request_id using errcode = 'P0001';
   end if;
@@ -274,13 +284,18 @@ begin
   if r.claimed_at > now() - interval '10 minutes' then return jsonb_build_object('ok', false, 'reason', 'Another run is sending it'); end if;
   if r.attempts >= 5 then return jsonb_build_object('ok', false, 'reason', 'Five tries failed'); end if;
   if r.amount_cents <= 0 then return jsonb_build_object('ok', false, 'reason', 'No amount'); end if;
+  if r.kind = 'payout' and r.request_id is null and coalesce(array_length(app.payout_blockers(r.sale_id), 1), 0) > 0 then
+    -- something stands between the sale and its payout again (ID, IMEI, signature): not sent until it is cleared
+    update app.payout set awx_error = 'Waiting: ' || left(array_to_string(app.payout_blockers(r.sale_id), '. '), 280) where id = r.id;
+    return jsonb_build_object('ok', false, 'reason', 'Blocked: ' || array_to_string(app.payout_blockers(r.sale_id), '. '));
+  end if;
   select * into bk from app.payout_bank where id = r.bank_id;
   if bk.id is null or not bk.is_current or bk.verified_at is null then
     -- the account changed after it was put on Airwallex: never sent to an account nobody verified
     update app.payout set awx_error = 'The bank account changed. An Admin takes it off Airwallex (after checking Airwallex if it was tried) and it is prepared again.' where id = r.id;
     return jsonb_build_object('ok', false, 'reason', 'The bank account changed after it was put on Airwallex');
   end if;
-  update app.payout set claimed_at = now(), attempts = attempts + 1, request_id = coalesce(request_id, 'payout_' || replace(id::text, '-', '')) where id = r.id returning * into r;
+  update app.payout set claimed_at = now(), attempts = attempts + 1, request_id = coalesce(request_id, 'payout_' || replace(id::text, '-', '') || '_' || awx_gen) where id = r.id returning * into r;
   select * into s from app.sale where id = r.sale_id;
   return jsonb_build_object('ok', true, 'payout_id', r.id, 'request_id', r.request_id, 'recover', r.attempts > 1, 'amount_cents', r.amount_cents, 'currency', 'CAD',
     'reference', left('BuyBack ' || s.code, 30), 'party_id', r.seller_id,
@@ -339,7 +354,15 @@ begin
   if v_st is null or r.transfer_id is null then return r.status; end if;
   update app.payout set awx_status = v_st, checked_at = now() where id = r.id;
   if v_st = 'PAID' and r.status in ('ready', 'approved') then
-    perform app.payout_awx_settle(r.id);
+    begin
+      perform app.payout_awx_settle(r.id);
+    exception when others then
+      -- paid at Airwallex but not recorded: the transfer stays on the payout, the next status read tries again, Finance is told
+      perform set_config('app.awx_settle', 'off', true);
+      update app.payout set awx_error = left('Paid by Airwallex but not recorded yet: ' || sqlerrm, 300) where id = r.id;
+      perform app.notify_staff('staff_risk_hold', array['finance'], jsonb_build_object('sale_code', s.code, 'device_name', 'Paid by Airwallex but not recorded', 'sale_id', s.id),
+        left('Airwallex paid ' || s.code || ' but the payout could not be recorded: ' || sqlerrm, 200), '/staff/payouts', 'urgent', 'awx-settle:' || r.id || ':' || current_date);
+    end;
   elsif v_st in ('FAILED', 'CANCELLED', 'APPROVAL_REJECTED', 'APPROVAL_BLOCKED', 'APPROVAL_RECALLED') and r.status in ('ready', 'approved') then
     update app.payout set awx_queued_at = null, awx_queued_by = null, bank_id = null, transfer_id = null, request_id = null, attempts = 0, claimed_at = null,
       awx_error = left(format('Airwallex %s transfer %s%s', lower(v_st), r.transfer_id, coalesce(': ' || v_err, '')), 300) where id = r.id;
