@@ -1,0 +1,24 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { splitEyebrow, anchorOf, blockAnchor, isPhoneLink, presetModel, formProblems, isRedirect } from './pub.ts';
+
+test('eyebrow, anchors and links', () => {
+  assert.deepEqual(splitEyebrow('Instant quote\nWhat is it worth?'), { eyebrow: 'Instant quote', heading: 'What is it worth?' });
+  assert.equal(splitEyebrow('Plain').eyebrow, null);
+  assert.equal(anchorOf('#estimator'), 'estimator');
+  assert.equal(anchorOf('/faq'), null);
+  assert.equal(blockAnchor({ t: 'form', id: 'bulk', fields: [], submit: '', done: '' }), 'form-bulk');
+  assert.equal(blockAnchor({ t: 'form', id: 'buy:S1001', fields: [], submit: '', done: '' }), 'form-buy');
+  assert.ok(isPhoneLink('tel:+15550100') && isPhoneLink('https://wa.me/15550100') && !isPhoneLink('/about') && !isPhoneLink('https://evil.test'));
+  assert.ok(isRedirect({ redirect: '/x' }));
+});
+test('estimator preset', () => {
+  assert.equal(presetModel('/worth/iphone-15/128gb/good'), 'iphone-15');
+  assert.equal(presetModel('/sell/iphone-15/toronto'), 'iphone-15');
+  assert.equal(presetModel('/about'), null);
+});
+test('form problems use the site words', () => {
+  const f = [{ name: 'name', label: 'Your name', required: true }, { name: 'email', label: 'Email address' }, { name: 'phone', label: 'Phone number' }];
+  assert.deepEqual(formProblems(f, {}), ['Your name is missing.', 'An email address or a phone number is missing.']);
+  assert.deepEqual(formProblems(f, { name: 'Pat Example', phone: '555 0100' }), []);
+});

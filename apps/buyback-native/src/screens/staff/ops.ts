@@ -1,3 +1,20 @@
 import type { ScreenComponent } from '../types';
+import { Board } from '../Board';
+import { Sale } from '../Sale';
+import { Checklist } from '../Checklist';
+import { Connect } from '../Connect';
+import { Settings } from '../Settings';
+import { Alerts } from './ops/Alerts';
+import { Identity } from './ops/Identity';
+import { Money } from './ops/Money';
+import { Payouts } from './ops/Payouts';
+import { Commissions } from './ops/Commissions';
+import { Accounting } from './ops/Accounting';
+import { Disputes } from './ops/Disputes';
+import { Dispute } from './ops/Dispute';
+import { Risk } from './ops/Risk';
+import { Reviews } from './ops/Reviews';
+import { Shop } from './ops/Shop';
 
-export const opsScreens: Record<string, ScreenComponent> = {};
+/** The staff operations screens by the names parity/staff-ops.json uses. */
+export const opsScreens: Record<string, ScreenComponent> = { Board, Sale, Checklist, Connect, Settings, Alerts, Identity, Money, Payouts, Commissions, Accounting, Disputes, Dispute, Risk, Reviews, Shop };

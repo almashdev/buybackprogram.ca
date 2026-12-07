@@ -1,0 +1,86 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ACTIONS, SPECIAL, buildParams, localTime, readDo } from './admin-shape.ts';
+import * as P from './admin-pages.ts';
+import { BBI, investorHomePage, investorUpdatesPage, linkToken, sessionOf } from './admin-investor-shape.ts';
+import type { AdminPage, Block } from './admin-shape.ts';
+
+const keysIn = (b: Block[], out: string[] = []): string[] => { for (const x of b) { if (x.t === 'card') keysIn(x.blocks, out); else if (x.t === 'form' || x.t === 'btn') out.push(x.act.key); else if (x.t === 'rows') for (const r of x.rows) for (const a of r.acts ?? []) out.push(a.key); } return out; };
+const known = (pg: AdminPage) => keysIn(pg.blocks).every((k) => k in ACTIONS || (SPECIAL as readonly string[]).includes(k));
+
+test('buildParams: same conversions as the site forms', () => {
+  const g = buildParams(ACTIONS.game_prize_save!, { id: 'x', cents: '$5.50', min_sale_cents: '100', weight: '3', junk: 'drop' });
+  assert.deepEqual(g, { ok: true, p: { id: 'x', cents: 550, min_sale_cents: 10000, weight: '3' } });
+  assert.deepEqual(buildParams(ACTIONS.carrier_days_set!, { province: 'ON', days_min: '2', days_max: 4, confirmed: true }), { ok: true, p: { province: 'ON', days_min: 2, days_max: 4, confirmed: true } });
+  assert.equal(buildParams(ACTIONS.carrier_days_set!, { province: 'ON', days_min: '2.5' }).ok, false);
+  assert.equal(buildParams(ACTIONS.game_prize_save!, { cents: 'abc' }).ok, false);
+  assert.deepEqual(buildParams(ACTIONS.setting_set!, { key: 'k', value: true }), { ok: true, p: { key: 'k', value: true } });
+  assert.deepEqual(buildParams(ACTIONS.setting_set!, { key: 'k', value: 12.5 }), { ok: true, p: { key: 'k', value: 12.5 } });
+  assert.equal(buildParams(ACTIONS.setting_set!, { key: 'k', value: { a: 1 } }).ok, false);
+});
+test('buildParams: social post channels and time', () => {
+  const r = buildParams(ACTIONS.social_save!, { body: 'Hi', channels: 'facebook,instagram', publish_at: '2026-12-01 9:05' });
+  assert.deepEqual(r, { ok: true, p: { body: 'Hi', channels: ['facebook', 'instagram'], publish_at: '2026-12-01T09:05' } });
+  assert.equal(buildParams(ACTIONS.social_save!, { channels: 'tiktok' }).ok, false);
+  assert.equal(buildParams(ACTIONS.social_save!, { channels: 'facebook', publish_at: 'soon' }).ok, false);
+  assert.equal(localTime('2026-12-01T14:30'), '2026-12-01T14:30');
+  assert.equal(localTime('2026-12-01 25:00'), null);
+});
+test('readDo only names known actions and drops odd fields', () => {
+  assert.equal(readDo({ action: 'drop_database' }).ok, false);
+  assert.equal(readDo({}).ok, false);
+  const r = readDo({ action: 'setting_set', values: { key: 'a', value: 1, 'bad key': 2, obj: { x: 1 } } });
+  assert.deepEqual(r, { ok: true, key: 'setting_set', values: { key: 'a', value: 1 } });
+  assert.equal(readDo({ action: 'heal_resolve', values: {} }).ok, true);
+});
+test('no action runs a payout or a refund', () => {
+  for (const a of Object.values(ACTIONS)) assert.doesNotMatch(a.name, /payout|refund|release|deposit/);
+});
+
+const today: P.Today = { leads: { pool: 2, open: 3, unanswered: 1 }, leads_today: 1, leads_7d: 5, quotes_today: 2, quotes_7d: 20, todos_open: 1, visitors_live: 0, checks_failing: 0, by_source: [{ source: 'search', leads: 3, won: 1 }],
+  newest: [{ id: 'l1', created_at: '2026-12-01T15:00:00Z', kind: 'sell', status: 'new', name: 'Test Person', device: { model_name: 'iPhone 14', storage: '128GB' }, company: null, value_cents: 30000, intent_score: 40, intent_level: 'warm', owner_name: null, next_step: null, first_reply_at: null, first_reply_due_at: '2026-12-01T16:00:00Z' }] };
+test('overview page: words, links and overdue badge', () => {
+  const pg = P.overviewPage(today, [{ id: 's', name: 'Staff One', role: 'sales', active: true, last_sign_in_at: '2026-12-01T10:00:00Z' }], Date.parse('2026-12-02T00:00:00Z'));
+  assert.equal(pg.title, 'Overview');
+  const tiles = pg.blocks[0]!; assert.equal(tiles.t, 'tiles');
+  assert.equal((tiles as { items: Array<{ v: string }> }).items[2]!.v, '25%');
+  assert.match(JSON.stringify(pg), /reply overdue/);
+  assert.match(JSON.stringify(pg), /\/staff\/leads\/l1/);
+});
+test('settings page groups, kinds and approve only for drafts', () => {
+  const pg = P.settingsPage([{ key: 'a', value: true, label: 'A on', grp: 'site', is_public: true }, { key: 'b', value: 5, label: 'B n', grp: 'pricing', is_public: false }, { key: 'c', value: 'x', label: 'C t', grp: 'newgroup', is_public: false }],
+    [{ code: 'terms', version: 2, title: 'Terms', status: 'draft' }, { code: 'privacy', version: 1, title: 'Privacy', status: 'approved' }], [{ template: 'staff_x', label: null, default: 'now', mine: null, locked: false }]);
+  const s = JSON.stringify(pg);
+  assert.match(s, /Site facts and promises/); assert.match(s, /Newgroup/); assert.match(s, /"kind":"bool"/); assert.match(s, /"kind":"number"/);
+  assert.equal((s.match(/legal_approve/g) ?? []).length, 1);
+  assert.ok(known(pg));
+});
+test('every page only names known actions', () => {
+  const marketing: P.Marketing = { events: [{ id: 'e', slug: 's', title: 'T', starts_at: '2026-12-01T10:00:00Z', ends_at: '2026-12-01T12:00:00Z', town: 'Town', status: 'draft' }], videos: [{ id: 'v', title: 'V', seconds: 20, caption: '', cover_text: 'c', status: 'ready', error: null, script: [{ s: 1, text: 'hook' }], publish_at: null }], next_slot: null, scenes: [{ slug: 'desk', label: 'Desk' }], models: [{ slug: 'iphone-14', name: 'iPhone 14' }], photos: [{ id: 'p', label: 'P', source: 'ai', status: 'done', error: null }], imports: [], ads: [{ id: 'a', code: 'x', channel: 'google', kind: 'model', headline: 'H', daily_cents: 1000, status: 'paused', paused_reason: null, spend7: 0, leads7: 0 }], ads_rules: { cap: 5000, max_per_lead: 2000, rise_pct: 10 }, directories: [{ slug: 'd', name: 'Dir', url: 'https://example.test', kind: 'k', status: 'to_do', listing_url: null, note: null }], channels: [{ id: 'c', name: 'N', token: 't', format: 'json', active: true, pulls: 0, last_pull_at: null }], answers: { name: 'BuyBack Program' } };
+  assert.ok(known(P.marketingPage(marketing, 'https://example.test')));
+  const key: P.ApiKey = { id: 'k', label: 'L', tail: 'abcd', scope: 'write', who: 'Staff One', mine: true, client: null, created_at: '2026-12-01T00:00:00Z', expires_at: null, last_used_at: null, calls: 0, revoked_at: null };
+  const api = P.apiPage({ rows: [key, { ...key, id: 'k2', revoked_at: '2026-12-02T00:00:00Z' }], enabled: true, per_minute: 60 }, 'https://example.test');
+  assert.ok(known(api)); assert.equal(keysIn(api.blocks).filter((k) => k === 'api_key_revoke').length, 1); assert.match(JSON.stringify(api), /"show":"token"/);
+  const heal = P.healingPage({ counts: { open: 0, escalated: 1, healed_7d: 0, healed_by_playbook_7d: 0, attempts_7d: 0 }, incidents: [{ id: 'i', number: 4, title: 'Bad', detail: null, status: 'escalated', money: true, last_seen: '2026-12-01T00:00:00Z', attempts: 1, healed_at: null, healed_by: null, escalation_reason: 'why', resolution_note: null, tried: [] }], playbooks: [], actions: [{ key: 'a', label: 'A' }], server: { reported_at: null, web_tag: null, web_health: null, disk_pct: null, cert_days: null }, note: 'n' });
+  assert.ok(known(heal)); assert.equal(keysIn(heal.blocks).includes('heal_save_fix'), false, 'a money incident never offers Save as fix');
+  const inv = P.investorsAdminPage({ library: { kinds: [{ key: 'plan', label: 'Plan', items: [{ id: 'd', title: 'Doc', version: 1, file_kind: 'link', updated_on: '2026-11-24' }] }] }, investors: [{ id: 'i', name: 'Inv One', email: 'inv@example.test', status: 'active', note: null, last_seen_at: null }] });
+  assert.ok(known(inv)); assert.match(JSON.stringify(inv), /Version 1, updated November 24, 2026/);
+  const aca = P.academyPage({ settings: { pass_bps: 8000, gate: false }, paths: [], progress: [], sections: [{ slug: 'intro', title: 'Intro', blurb: '', edited: true, lessons: [{ id: 'l', sort: 0, title: 'L', scenesText: 'cap' }], questions: [{ id: 'q', sort: 0, prompt: 'P', options: ['a', 'b'], answer: 1, explain: '' }] }] });
+  assert.ok(known(aca)); assert.match(JSON.stringify(aca), /"value":"2"/);
+});
+test('copy has no long dashes', () => {
+  const src = [P.overviewPage(today, []), P.usagePage({ rows: [] }), P.kpisPage({ targets: [], people: [] })];
+  for (const pg of src) assert.doesNotMatch(JSON.stringify(pg), /[–—]/);
+});
+test('investor session and link tokens', () => {
+  const t = 'A'.repeat(43);
+  assert.equal(sessionOf(`bbi_${t}`), t); assert.equal(sessionOf('bbk_' + t), null); assert.equal(sessionOf(undefined), null); assert.ok(BBI.test(`bbi_${t}`));
+  assert.equal(linkToken(`https://buybackprogram.ca/investor/in/${t}`), t); assert.equal(linkToken(t), t); assert.equal(linkToken('nope'), null);
+});
+test('investor pages hide archived documents and say the site words', () => {
+  const lib = { kinds: [{ key: 'k', label: 'Plan', items: [{ id: 'a', title: 'Shown', version: 2, file_kind: 'pdf' as const, updated_on: '2026-11-24', size_bytes: 2048 }, { id: 'b', title: 'Hidden', version: 1, file_kind: 'pdf' as const, updated_on: '2026-11-24', archived: true }] }] };
+  const me = { id: 'i', name: 'Inv One', email: 'inv@example.test', unread: 1, notices: [{ item: 'a', version: 2, title: 'Shown', at: '2026-11-24', read: false }] };
+  const home = JSON.stringify(investorHomePage('BuyBack Program', me, lib, []));
+  assert.match(home, /Hello Inv/); assert.match(home, /Version 2, updated November 24, 2026, 2 KB/); assert.doesNotMatch(home, /Hidden/); assert.match(home, /The first release notes appear here as they are written\./);
+  assert.match(JSON.stringify(investorUpdatesPage('BuyBack Program', me, [])), /New: Shown, version 2/);
+});

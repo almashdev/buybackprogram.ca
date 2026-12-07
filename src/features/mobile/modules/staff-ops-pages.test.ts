@@ -1,0 +1,51 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ACTIONS } from './staff-ops-shape.ts';
+import { alertsPage, commissionsPage, connectPage, disputesPage, identityPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
+import type { Act, Block, Page } from './staff-ops-model.ts';
+
+const acts = (p: Page): Act[] => p.blocks.flatMap((b: Block) => (b.t === 'form' ? [b.act] : b.t === 'list' ? b.items.flatMap((i) => i.acts ?? []) : []));
+const allowed = (p: Page) => { for (const a of acts(p)) { assert.ok(a.name in ACTIONS, a.name); for (const k of [...Object.keys(a.values ?? {}), ...(a.fields ?? []).map((f) => f.key)]) assert.ok(k in ACTIONS[a.name]!, `${a.name}.${k}`); } };
+const pay = (o: Partial<Payout>): Payout => ({ id: 'p1', sale_id: 's1', sale_code: 'BB-TEST01', title: 't', kind: 'payout', amount_cents: 20000, method: 'etransfer', status: 'due', needs_approval: false, due_at: '', prepared_by: null, prepared_name: null, approved_name: null,
+  sent_at: null, reference: null, fail_reason: null, note: null, seller_name: 'Test Seller', detail: null, blockers: [], late: false, bank_ready: false, awx: null, ...o });
+
+test('payout actions follow the website, and an approval above the limit stays on the website', () => {
+  assert.deepEqual(payoutActs(pay({}), false).map((a) => a.name), ['payout_prepare']);
+  assert.deepEqual(payoutActs(pay({ status: 'ready' }), false).map((a) => a.name), ['payout_send']);
+  assert.deepEqual(payoutActs(pay({ status: 'ready', needs_approval: true }), true), []);
+  assert.deepEqual(payoutActs(pay({ status: 'ready', bank_ready: true }), true).map((a) => a.name), ['payout_awx_queue', 'payout_send']);
+  assert.deepEqual(payoutActs(pay({ status: 'sent' }), false).map((a) => a.name), ['payout_fail']);
+  assert.deepEqual(payoutActs(pay({ blockers: ['ID not approved'] }), false), []);
+  assert.match(payoutState(pay({ status: 'ready', needs_approval: true, prepared_name: 'Pat' })), /waiting for an Admin/);
+});
+test('every action a page offers is on the server list with only its own fields', () => {
+  const p = pay({ status: 'ready', bank_ready: true });
+  const totals = { due_cents: 0, due_count: 0, to_approve: 0, sent_today_cents: 0, sent_30d_cents: 0 };
+  allowed(payoutsPage({ limit_cents: 100000, me: 'm', awx_on: true, rows: [p, pay({ id: 'p2', status: 'sent' })], totals, days: [] }, 'open', null, null));
+  allowed(payoutsPage({ limit_cents: 100000, me: 'm', awx_on: true, rows: [], totals, days: [{ day: '2026-12-01', ledger_cents: 1, count: 1, bank_cents: null, matched: null, note: null }] }, 'days', null, null));
+  allowed(moneyPage({ month: '2026-12-01', status: 'live', statement: { lines: [], in_cents: 0, out_cents: 0 }, finalised_at: null, expenses: [{ id: 'e1', spent_on: '2026-12-01', category: 'rent', gl: '5100', amount_cents: 100, vendor: 'V', note: null }], categories: [{ slug: 'rent', label: 'Rent' }], months: [] }, { people: [], rows: [] }, '2026-12-01'));
+  allowed(disputesPage([]));
+  allowed(shopPage({ items: [{ id: 'i1', number: 'S1001', title: 'Phone', storage: null, condition: 'good', condition_label: 'Good', colour: null, description: null, price_cents: 10000, status: 'draft', from_sale: false, updated_at: '2026-12-01', photos: [] }], ready: [{ id: 'd1', model_name: 'M', storage: null, condition: 'good', sale_code: 'BB-TEST01' }], conditions: [{ id: 'good', label: 'Good' }], photos_max: 6 }));
+  allowed(identityPage([{ id: 'c1', created_at: '2026-12-01', status: 'pending', reason: null, reviewed_at: null, seller_name: null, signer_name: 'Test Person', address: {}, sale_id: 's1', sale_code: 'BB-TEST01', docs: ['d1'] }]));
+  allowed(alertsPage({ unread: 1, rows: [] }));
+  allowed(connectPage({ rows: [{ id: 'k1', label: 'Key', tail: 'abcd', scope: 'read', who: 'x', mine: true, client: null, created_at: '', expires_at: null, last_used_at: null, calls: 0, revoked_at: null }], enabled: true }, 'https://example.test/api/mcp'));
+});
+test('a final month takes no new expense, and the statement can be shared', () => {
+  const d = { month: '2026-11-01', status: 'final' as const, statement: { lines: [{ gl: '4000', label: 'Sales', side: 'in' as const, cents: 5000, count: 2 }], in_cents: 5000, out_cents: 0 }, finalised_at: null, expenses: [{ id: 'e1', spent_on: '2026-11-01', category: 'rent', gl: '5100', amount_cents: 100, vendor: 'V', note: null }], categories: [], months: [{ month: '2026-11-01', status: 'final' }] };
+  const p = moneyPage(d, { people: [], rows: [] }, '2026-11-01');
+  assert.equal(acts(p).length, 0);
+  assert.match(p.share![0]!.text, /4000,Sales,2,50.00,/);
+  assert.equal(p.tabs!.current, '2026-11-01');
+});
+test('commissions: a sales person sees their own month, an admin sees the table', () => {
+  const d = { month: '2026-12-01', locked: false, rows: [{ staff_id: 'a', name: 'Pat', devices: 3, per_device: 500, cents: 1500, taken_back: 0 }], tiers: [{ min_devices: 1, per_device_cents: 500 }], lines: [] };
+  assert.equal(commissionsPage(d, '2026-12-01', { id: 'a', role: 'sales' }).blocks[0]!.t, 'kv');
+  assert.equal(commissionsPage(d, '2026-12-01', { id: 'b', role: 'sales' }).blocks[0]!.t, 'text');
+  assert.equal(commissionsPage(d, '2026-12-01', { id: 'b', role: 'admin' }).blocks[0]!.t, 'table');
+});
+test('risk and alerts keep the website words and links', () => {
+  assert.equal(riskPage({ rows: [], flagged: 0, waiting: 0 }).title, 'Risk');
+  const a = alertsPage({ unread: 0, rows: [{ id: '1', tier: 'urgent', title: 'Lead', url: '/staff/leads/1', created_at: '2026-12-01T12:00:00Z', read_at: null }] });
+  const list = a.blocks.find((b) => b.t === 'list');
+  assert.ok(list && list.t === 'list' && list.items[0]!.to === '/staff/leads/1');
+});

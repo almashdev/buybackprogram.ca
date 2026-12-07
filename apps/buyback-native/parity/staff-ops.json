@@ -1,1 +1,15 @@
-{}
+{
+  "/staff/intake": "Board",
+  "/staff/connect": "Connect",
+  "/staff/alerts": "Alerts",
+  "/staff/identity": "Identity",
+  "/staff/money": "Money",
+  "/staff/payouts": "Payouts",
+  "/staff/commissions": "Commissions",
+  "/staff/accounting": "Accounting",
+  "/staff/disputes": "Disputes",
+  "/staff/disputes/[id]": "Dispute",
+  "/staff/risk": "Risk",
+  "/staff/reviews": "Reviews",
+  "/staff/shop": "Shop"
+}

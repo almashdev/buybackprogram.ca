@@ -1,0 +1,52 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ACTIONS, byCity, def, dollarsToCents, htmlBlocks, parsePriceCsv, pickOf, portalRoles, readAct } from './staff-sales-shape.ts';
+
+const ID = '123e4567-e89b-42d3-a456-426614174000';
+test('portalRoles', () => {
+  assert.deepEqual(portalRoles('sales'), ['sales']);
+  assert.deepEqual(portalRoles('x'), []);
+  assert.deepEqual(portalRoles(null), []);
+});
+test('dollarsToCents', () => {
+  assert.equal(dollarsToCents('$1,250.50'), 125050);
+  assert.equal(dollarsToCents(''), null);
+  assert.ok(Number.isNaN(dollarsToCents('abc')));
+});
+test('readAct builds the same params as the site forms', () => {
+  const r = readAct({ name: 'price_set', hidden: { model: 'iphone-13', storage: '128GB', condition: 'good' }, values: { price_cents: '305', active: true } });
+  assert.ok(r.ok); if (r.ok) assert.deepEqual(r.p, { model: 'iphone-13', storage: '128GB', condition: 'good', price_cents: 30500, active: true });
+  const u = readAct({ name: 'price_set', hidden: { model: 'iphone-13', storage: '128GB', condition: 'good' }, values: { price_cents: '305', active: false } });
+  assert.ok(u.ok); if (u.ok) assert.equal('active' in u.p, false);
+});
+test('readAct refuses bad input', () => {
+  assert.equal(readAct({ name: 'nope' }).ok, false);
+  assert.equal(readAct({ name: 'lead_claim', hidden: { id: 'x' } }).ok, false);
+  assert.equal(readAct({ name: 'sale_note_add', hidden: { id: ID }, values: { body: '  ' } }).ok, false);
+  assert.equal(readAct({ name: 'price_set', hidden: { model: 'a', storage: 'b', condition: 'c' }, values: { price_cents: 'x' } }).ok, false);
+  assert.equal(readAct({ name: 'todo_add', values: { title: 'a', due: 'tomorrow' } }).ok, false);
+  const ok = readAct({ name: 'todo_snooze', hidden: { id: ID, days: '1' } });
+  assert.ok(ok.ok); if (ok.ok) assert.equal(ok.p.days, 1);
+});
+test('no action moves money out', () => {
+  for (const n of Object.keys(ACTIONS)) assert.ok(!/payout|refund|pay_/.test(n), n);
+});
+test('def fills hidden values and rejects unknown names', () => {
+  assert.equal(def('lead_claim', { id: ID }).values.id, ID);
+  assert.throws(() => def('nope'));
+});
+test('pickOf', () => { assert.equal(pickOf('pool', ['open', 'pool'] as const, 'open'), 'pool'); assert.equal(pickOf('x', ['open'] as const, 'open'), 'open'); });
+test('parsePriceCsv', () => {
+  const r = parsePriceCsv('model,storage,condition,price\niphone-13,128GB,good,$305');
+  assert.ok(r.ok); if (r.ok) assert.deepEqual(r.rows, [{ model: 'iphone-13', storage: '128GB', condition: 'good', price: '305' }]);
+  assert.equal(parsePriceCsv('a,b\n1,2').ok, false);
+  assert.equal(parsePriceCsv('model').ok, false);
+});
+test('htmlBlocks', () => {
+  const b = htmlBlocks('<h3>Claim</h3><p>Do &amp; go</p><ol><li>One</li><li>Two</li></ol><ul><li>Dot</li></ul>');
+  assert.deepEqual(b, [{ t: 'h', text: 'Claim' }, { t: 'p', text: 'Do & go' }, { t: 'li', text: 'One', n: 1 }, { t: 'li', text: 'Two', n: 2 }, { t: 'li', text: 'Dot' }]);
+});
+test('byCity puts hot cities first', () => {
+  const r = byCity([{ city: 'Ajax', region: 'ON', level: 'cold' }, { city: 'Ajax', region: 'ON', level: 'cold' }, { city: 'Toronto', region: 'ON', level: 'hot' }, { city: null, region: null, level: 'warm' }]);
+  assert.equal(r[0]!.place, 'Toronto, ON'); assert.equal(r[1]!.total, 2); assert.equal(r[2]!.place, 'Not known');
+});

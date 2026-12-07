@@ -1,0 +1,1 @@
+export { StaffDeviceTest } from './sales';

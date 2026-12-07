@@ -1,0 +1,95 @@
+import { useState } from 'react';
+import { H1, P, Row, Screen, Button, Card, Field, Sheet } from '../../../ui';
+import { useNav } from '../../../nav';
+import type { ScreenProps } from '../../types';
+import { Checklist } from '../../Checklist';
+import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, useLoad, type ActionDef } from './kit';
+import { STATUS, cad, when } from './logic';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type R = Record<string, any>;
+const TONE: Record<string, 'ok' | 'warm' | 'bad' | 'muted'> = { paid_out: 'ok', closed: 'ok', inspected: 'ok', final_offer_accepted: 'ok', accepted: 'ok', offered: 'warm', final_offer_sent: 'warm', received: 'warm', return_due: 'bad', expired: 'muted', declined: 'muted', cancelled: 'muted' };
+const VIEWS: Array<[string, string]> = [['offers', 'Offers out'], ['coming', 'On their way'], ['here', 'With us'], ['done', 'Paid'], ['ended', 'Ended']];
+
+/** /staff/sales: every sale from offer to payout. Search by code, device or seller; start a walk-in sale. */
+export function StaffSales({ query }: ScreenProps) {
+  const [view, setView] = useState(VIEWS.some(([v]) => v === query.view) ? query.view! : 'offers'); const [q, setQ] = useState(''); const [find, setFind] = useState(false); const [walk, setWalk] = useState(false);
+  const s = useLoad<{ rows: R[]; counts: R; walk_in: ActionDef | null }>(`/staff/sale-desk?view=${view}${q ? `&q=${encodeURIComponent(q)}` : ''}`, 30000); const { open } = useNav();
+  return (
+    <Load s={s}>{(d) => (
+      <>
+        <Pulled data={d.rows} keyOf={(r) => r.id} reload={s.reload} searchLabel="Search by code, device or seller" empty={{ title: 'No sales at this stage.' }}
+          actions={[...(d.walk_in ? [{ id: 'new', label: 'Walk-in' }] : []), { id: 'search', label: 'Search' }, { id: 'offers', label: 'Offers out' }]} onAction={(id) => { if (id === 'new') setWalk(true); else if (id === 'search') setFind(true); else setView(id); }}
+          header={<><H1>Sales</H1><P quiet>Every sale from offer to payout. Each stage shows what happens next and who does it.</P>
+            <Chips value={view} onPick={setView} items={VIEWS.map(([v, l]) => ({ id: v, label: l, n: d.counts[v] ?? 0 }))} />
+            {find || q ? <Field label="Search by code, device or seller" value={q} onChangeText={setQ} autoCorrect={false} /> : null}
+            {d.walk_in ? <Button kind="quiet" title="Walk-in sale" onPress={() => setWalk(true)} /> : null}</>}
+          render={(r) => <Card onPress={() => open(`/staff/sales/${r.id}`)}>
+            <Row title={`${r.code}: ${r.title}`} detail={[r.seller_name, r.next, `Updated ${when(r.updated_at)}`].filter(Boolean).join(' · ')} trailing={cad(r.final_cents ?? r.offer_cents)} />
+            <Tone tone={TONE[r.status] ?? 'muted'}>{STATUS[r.status] ?? r.status}</Tone>{r.owner_name ? <P quiet>{`Sales owner ${r.owner_name}`}</P> : null}</Card>} />
+        {d.walk_in ? <Sheet open={walk} onClose={() => setWalk(false)} title="Walk-in sale"><P quiet>For a seller at the counter. Makes the offer; the seller then signs on this screen or on their phone from the sale page.</P>
+          <ActionForm a={d.walk_in} quiet onDone={() => { setWalk(false); s.reload(); }} /></Sheet> : null}
+      </>
+    )}</Load>
+  );
+}
+
+interface SaleData { sale: R; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
+/** /staff/sales/[id]: one sale for every role. Each role gets the actions that are its own; the database enforces the same split. */
+export function StaffSale({ params }: ScreenProps) {
+  const id = params.id ?? ''; const s = useLoad<SaleData>(`/staff/sale-desk/${encodeURIComponent(id)}`, 30000); const { open } = useNav();
+  return (
+    <Load s={s}>{(d) => {
+      const x = d.sale, act = (...n: string[]) => d.actions.filter((a) => n.includes(a.name)), done = () => s.reload();
+      const admin = d.role === 'admin', fin = admin || d.role === 'finance', intake = admin || d.role === 'intake', sales = admin || d.role === 'sales';
+      const addr = x.address?.line1 ? [x.address.line1, x.address.city, x.address.province, x.address.postal].filter(Boolean).join(', ') : null;
+      return (
+        <Screen>
+          <H1>{`${x.code}: ${x.title}`}</H1>
+          <Tone tone={TONE[x.status] ?? 'muted'}>{STATUS[x.status] ?? x.status}</Tone>{x.next ? <P quiet>{`Next: ${x.next}.`}</P> : null}
+          {act('offer_send', 'offer_accept_staff').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}
+          <Section title="Sale"><Kv rows={[['Offer', `${cad(x.offer_cents)}${x.bonus_cents ? ` (includes ${cad(x.bonus_cents)} for accessories)` : ''}`], ['Final price', x.final_cents !== null ? cad(x.final_cents) : null], ['Seller', x.seller_name], ['Email', x.email], ['Phone', x.phone], ['Address', addr],
+            ['Route', x.route === 'dropoff' ? 'Drop-off' : x.route === 'pickup' ? 'Courier pickup' : 'Mail-in'], ['Offer sent', when(x.offered_at)], ['Offer ends', x.status === 'offered' ? when(x.expires_at) : null], ['Accepted', x.accepted_at ? `${when(x.accepted_at)}${x.accepted_by === 'seller' ? ', online by the seller' : ', by staff'}` : null],
+            ['Bill of sale', x.signed ? `Signed by ${x.signed.name}, ${when(x.signed.at)}` : x.accepted_at ? 'not signed yet' : null], ['ID check', x.accepted_at ? (x.identity === 'none' ? 'no ID yet' : x.identity) : null], ['Label', x.tracking ? `${x.carrier}, ${x.tracking}` : null], ['Drop-off', when(x.dropoff_at)], ['Received', when(x.received_at)], ['Inspected', when(x.inspected_at)],
+            ['Final offer reason', x.final_offer_reason], ['Return', x.return_reason ? `${x.return_reason}${x.return_due_by ? `, due ${x.return_due_by}` : ''}${x.return_tracking ? `, tracking ${x.return_tracking}` : ''}` : null], ['Paid', when(x.paid_at)], ['Cancelled because', x.cancelled_reason], ['Payout method', x.payout_method], ['Payout details', x.payout_detail]]} />
+            {x.lead_id && sales ? <Button kind="quiet" title="Open the lead" onPress={() => open(`/staff/leads/${x.lead_id}`)} /> : null}
+            {x.blockers?.length && ['inspected', 'final_offer_accepted'].includes(x.status) ? <P>{`Before the payout: ${x.blockers.join('. ')}.`}</P> : null}</Section>
+          {act('label_set', 'dropoff_set', 'intake_receive').length ? <Section title="Get the device here">{act('label_set', 'dropoff_set', 'intake_receive').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}{x.dropoff_address ? <P quiet>{`Address sent to the seller: ${x.dropoff_address}`}</P> : <P quiet>Set the drop-off address in Admin, Settings first.</P>}</Section> : null}
+          {x.devices.length ? <Section title={x.status === 'received' ? 'Inspect and grade' : 'Devices'}>
+            {x.devices.map((v: R) => (
+              <Card key={v.id}>
+                <P>{`${x.devices.length > 1 ? `${v.n}. ` : ''}${v.model_name}${v.storage ? `, ${v.storage}` : ''}`}</P>
+                <P quiet>{`Described as ${v.quoted_condition}, offered ${cad(v.unit_cents)}`}{v.missing ? '. Not in the shipment.' : ''}</P>
+                {v.graded_at && !v.missing ? <P quiet>{`Graded ${v.graded_condition} by ${v.graded_by}, ${when(v.graded_at)}. ${v.imei ? `IMEI ${v.imei}. ` : ''}${v.serial ? `Serial ${v.serial}. ` : ''}Lock: ${String(v.lock_state).replace('_', ' ')}. ${v.wiped ? 'Erased. ' : 'Not erased yet. '}${v.note ?? ''} Price for this grade: ${v.final_unit_cents === null ? 'no table price, enter the final offer below' : cad(v.final_unit_cents)}. IMEI check ${v.imei_check}. ${v.imei_check_note ?? ''}`}</P> : null}
+                {v.self_test ? <P quiet>{`Seller's own test${v.self_test.status === 'done' ? '' : ' (not finished)'}: ${v.self_test.pass} passed, ${v.self_test.fail} failed, ${v.self_test.skipped} skipped.`}</P> : null}
+                {v.accessory_cut_cents ? <P quiet>{`Accessories promised and not in the box: ${cad(v.accessory_cut_cents)} less.`}</P> : null}
+                {d.test_link && intake && v.test_needed ? <Button title={v.test_done ? 'Open the device test' : 'Test this device'} onPress={() => open(`/staff/sales/${x.id}/test/${v.id}`)} /> : null}
+                {!intake && v.test_done ? <P quiet>The device test is on file.</P> : null}
+                {(d.device_actions[v.id] ?? []).map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}
+              </Card>))}
+            {act('intake_finish').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}
+          </Section> : null}
+          {d.evidence && d.evidence.devices.length ? <Section title="Evidence for each price change" warn={d.evidence.missing_count > 0}>
+            <P quiet>Every device paid less than offered needs photos of that device, what was found, the IMEI check and the lock check. The inspection cannot finish until each one has it.</P>
+            {d.evidence.devices.map((e) => <P key={e.device_id}>{`${e.n}. ${e.model_name}: ${cad(e.deduction_cents)} less (${e.quoted} described, ${e.graded} found). Photos ${e.photos} of ${e.photos_needed}. IMEI check ${e.imei_check}. Lock: ${String(e.lock_state).replace('_', ' ')}.${e.note ? ` Found: ${e.note}` : ''} ${e.missing.length ? `Needs ${e.missing.join(', ')}.` : 'Complete.'}`}</P>)}</Section> : null}
+          {act('return_ship').map((a) => <Section key={a.name} title="Send it back" warn><ActionForm a={a} quiet onDone={done} /></Section>)}
+          <Section title="Messages with the seller">
+            {x.messages.length ? x.messages.map((m: R) => <P key={m.id}>{`${m.sender === 'seller' ? 'Seller' : m.staff ?? 'Staff'} ${when(m.at)}: ${m.body}`}</P>) : <P quiet>No messages yet.</P>}
+            {(x.texts ?? []).map((t: R) => <P key={t.at}>{`Text by ${t.by} ${when(t.at)} (${t.status}): ${t.body}`}</P>)}
+            {act('sale_message_send', 'sale_text_send').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}
+          </Section>
+          {fin && x.payouts?.length ? <Section title="Payouts">{x.payouts.map((y: R, i: number) => <Row key={y.id ?? i} title={`${y.kind}: ${cad(y.amount_cents)}`} detail={`${y.status}${y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}${y.reference || y.fail_reason ? ` · ${y.reference ?? y.fail_reason}` : ''}`} />)}<Button kind="quiet" title="Open payouts" onPress={() => open('/staff/payouts')} /></Section> : null}
+          <Section title="Files">{x.documents.length ? x.documents.map((f: R) => <P key={f.id}>{`${({ id_front: 'ID (front)', id_back: 'ID (back)', device_photo: 'Seller photo', intake_photo: 'Inspection photo', label: 'Label', return_label: 'Return label' } as R)[f.kind] ?? 'File'}, ${when(f.at)}`}</P>) : <P quiet>No files yet.</P>}</Section>
+          <Section title="Notes (staff only)">{act('sale_note_add').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}{x.notes.map((n: R) => <P key={n.id}>{`${n.author ?? 'Staff'} ${when(n.at)}: ${n.body}`}</P>)}</Section>
+          <Section title="History">{x.history.map((h: R) => <P key={h.at + h.to}>{`${when(h.at)}: ${STATUS[h.to] ?? h.to} (${h.by})`}</P>)}</Section>
+          {act('offer_withdraw').map((a) => <Section key={a.name} title="Cancel"><ActionForm a={a} quiet onDone={done} /></Section>)}
+        </Screen>
+      );
+    }}</Load>
+  );
+}
+
+/** /staff/sales/[id]/test/[device]: the intake checklist for one device (the same checklist the Intake tool uses). */
+export function StaffDeviceTest(p: ScreenProps) {
+  return <Checklist {...p} />;
+}

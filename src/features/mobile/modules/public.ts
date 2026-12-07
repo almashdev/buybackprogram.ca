@@ -1,4 +1,64 @@
 import 'server-only';
-import type { Handler } from '../registry';
+import { after } from 'next/server';
+import { e164 } from '@almash/kit/comms';
+import { refusalMessage } from '@almash/kit/db';
+import { normaliseEmail } from '@almash/kit/track';
+import { rpc } from '@/server/db';
+import { allowed, clientKey } from '@/server/forms';
+import { runMail } from '@/server/mail';
+import { siteFacts } from '@/server/site';
+import { siteSearch } from '@/server/howto';
+import { MobileError, type Handler } from '../registry';
+import { buildPage } from './public-build';
+import { cleanPath, leadBody } from './public-doc';
+import { submitAppLead } from './public-lead';
 
-export const publicHandlers: Handler[] = [];
+// REQ-094: the public pages of the site for the native app. Every route is public and rate limited; the data is what the site page reads.
+const obj = (b: unknown): Record<string, unknown> => (b && typeof b === 'object' ? (b as Record<string, unknown>) : {});
+const uuid = (v: unknown) => (typeof v === 'string' && /^[0-9a-f-]{36}$/.test(v) ? v : null);
+
+export const publicHandlers: Handler[] = [
+  // One page of the site as blocks, or { redirect } where the site redirects. Never lists the grids: each address is built when asked.
+  { method: 'GET', pattern: '/page', auth: 'public', perMinute: 90, run: async (c) => {
+    const path = cleanPath(c.query.get('path'));
+    if (!path) throw new MobileError('That page was not found.', 'not_found', 404);
+    const doc = await buildPage(path);
+    if (!doc) throw new MobileError('That page was not found.', 'not_found', 404);
+    return doc;
+  } },
+  // The contact facts the app shows around the estimator (the same settings as the site).
+  { method: 'GET', pattern: '/public/site', auth: 'public', perMinute: 60, run: async () => {
+    const s = await siteFacts();
+    return { name: s.site_name, phone: s.site_phone || null, whatsapp: s.site_whatsapp || null, email: s.site_email || null, phone_box_on: s.phone_box_on, dropoff_enabled: s.dropoff_enabled, bulk_threshold: s.bulk_threshold, reply_time: s.reply_time_text, fr_on: s.lang_fr_on };
+  } },
+  { method: 'GET', pattern: '/search', auth: 'public', perMinute: 30, run: async (c) => ({ results: await siteSearch((c.query.get('q') ?? '').trim().slice(0, 80)) }) },
+  // Every public form (sell request, bulk, contact, ask us, buy a device): same rules as POST /api/lead on the site.
+  { method: 'POST', pattern: '/lead', auth: 'public', perMinute: 10, write: true, run: async (c) => {
+    const r = leadBody(c.body);
+    if (!r.ok) throw new MobileError(r.message, 'bad_request', 400);
+    const out = await submitAppLead(r.raw);
+    if (!out.ok) throw new MobileError(out.message, 'refused', 422);
+    after(() => runMail().catch(() => undefined));
+    return { token: out.token };
+  } },
+  // "Email me this quote" (the estimator).
+  { method: 'POST', pattern: '/quote/keep', auth: 'public', perMinute: 10, run: async (c) => {
+    const who = await clientKey();
+    if (!(await allowed('quote_keep', who.key))) throw new MobileError('Too many requests. Try again later.', 'rate', 429);
+    const b = obj(c.body); const email = normaliseEmail(b.email); const id = uuid(b.quote_id);
+    if (!email || !id) throw new MobileError('That email address does not look right.', 'bad_request', 400);
+    await rpc('quote_keep', { p: { quote_id: id, email } });
+    return { ok: true };
+  } },
+  // "Prefer a call?" under a quote: call back later, or call now (Sales are rung at once).
+  { method: 'POST', pattern: '/phone-box', auth: 'public', perMinute: 10, run: async (c) => {
+    const who = await clientKey(); const b = obj(c.body); const now = b.now === true;
+    if (!(await allowed(now ? 'call_now' : 'phone_box', who.key, now ? 5 : 10, '1 hour'))) throw new MobileError('Too many requests. Try again later.', 'rate', 429);
+    const phone = typeof b.phone === 'string' ? e164(b.phone) : null;
+    if (!phone) throw new MobileError('Enter a mobile number with the area code.', 'bad_request', 400);
+    try {
+      const p = { phone, ip_key: who.key, quote_id: uuid(b.quote_id), path: typeof b.path === 'string' ? b.path.slice(0, 300) : null, visitor: null };
+      return now ? await rpc('site_call_start', { p }) : await rpc('phone_box', { p });
+    } catch (e) { throw new MobileError(refusalMessage(e), 'refused', 400); }
+  } }
+];

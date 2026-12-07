@@ -1,1 +1,15 @@
-{}
+{
+  "/account": "SellerAccount",
+  "/account/sign-in": "SellerAccount",
+  "/account/profile": "SellerProfile",
+  "/account/rewards": "SellerRewards",
+  "/account/updates": "SellerUpdates",
+  "/account/sales/[id]": "SellerSale",
+  "/account/link/[token]": "SellerLink",
+  "/my-request/[token]": "SellerRequest",
+  "/sale/[token]": "SellerSale",
+  "/sale/[token]/review": "SellerReview",
+  "/sale/[token]/slip": "SellerSlip",
+  "/partner/[token]": "SellerPartner",
+  "/test/[token]": "SellerSelfTest"
+}

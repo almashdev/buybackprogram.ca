@@ -13,6 +13,7 @@ const put = (k: string, v: string | null) => (v ? SecureStore.setItemAsync(k, v,
 
 export const hasKey = async () => (await get(K.key)) !== null;
 export const saveKey = (key: string) => put(K.key, key.trim());
+export const hasSeller = async () => (await get(K.seller)) !== null;
 export const saveSeller = (token: string) => put(K.seller, token);
 export async function clearSeller(): Promise<void> { await put(K.seller, null); }
 export async function clearAll(): Promise<void> { await put(K.key, null); await put(K.seller, null); }

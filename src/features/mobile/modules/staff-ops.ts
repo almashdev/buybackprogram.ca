@@ -1,4 +1,118 @@
 import 'server-only';
-import type { Handler } from '../registry';
+import { rpc } from '@/server/db';
+import { store } from '@/server/files';
+import { shopPhotoResponse } from '@/server/shop';
+import { env } from '@/lib/env';
+import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/ledger/ledger';
+import { STAFF_TOPICS, topicLabel } from '@/features/push/topics';
+import { MobileError, type Ctx, type Handler } from '../registry';
+import { UUID } from '../contract';
+import { accountingPage, alertsPage, commissionsPage, connectPage, disputePage, disputesPage, identityPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
+  type AlertRow, type ApiKey, type Banks, type Code, type CommissionsData, type DisputeRow, type IdCheck, type MoneyData, type Pack, type PayoutsData, type Review, type RiskRow, type ShopData, type Tips } from './staff-ops-pages';
+import { isMonth, monthOf, shapeAction } from './staff-ops-shape';
+import type { Page } from './staff-ops-model';
 
-export const staffOpsHandlers: Handler[] = [];
+// The staff pages of the website (Finance, risk, alerts, shop, reviews and the rest) for the app. Every read and every action is
+// the same database call the website's page or form makes, as this staff member: the database checks the role and refuses in
+// plain words, so nothing here widens what a role may see or do. Payouts above the Finance limit and their approval stay on the
+// website (a second person, an Admin).
+const noPage = () => new MobileError('That page was not found.', 'not_found', 404);
+const whoami = (c: Ctx) => c.asStaff<{ id: string; role: string; owner?: boolean; name: string | null }>('staff_read', 'whoami');
+const q = (c: Ctx, k: string) => c.query.get(k) ?? undefined;
+
+const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
+  alerts: async (c) => alertsPage(await c.asStaff<{ unread: number; rows: AlertRow[] }>('staff_read', 'alerts_list')),
+  identity: async (c) => identityPage(await c.asStaff<IdCheck[]>('staff_read', 'identity_queue')),
+  money: async (c) => {
+    const month = isMonth(q(c, 'month')) ? q(c, 'month')! : monthOf(new Date());
+    const [d, tips] = await Promise.all([c.asStaff<MoneyData>('staff_read', 'money_view', { month }), c.asStaff<Tips>('staff_read', 'tips_report').catch(() => ({ people: [], rows: [] }) as Tips)]);
+    return moneyPage(d, tips, month);
+  },
+  payouts: async (c) => {
+    const view = PAYOUT_VIEWS.some(([v]) => v === q(c, 'view')) ? q(c, 'view')! : 'open';
+    const [d, banks, all] = await Promise.all([c.asStaff<PayoutsData>('staff_read', 'payouts_list', { view: view === 'days' || view === 'banks' ? 'sent' : view }),
+      view === 'banks' ? c.asStaff<Banks>('staff_read', 'payout_banks') : Promise.resolve(null),
+      view === 'open' ? c.asStaff<{ rows: Array<Record<string, string | number | null>> }>('staff_read', 'payouts_list', { view: 'all' }).catch(() => null) : Promise.resolve(null)]);
+    return payoutsPage(d, view, banks, all ? payoutsCsv(all.rows) : null);
+  },
+  commissions: async (c) => {
+    const month = isMonth(q(c, 'month')) ? q(c, 'month')! : monthOf(new Date());
+    const [me, d] = await Promise.all([whoami(c), c.asStaff<CommissionsData>('staff_read', 'commissions_view', { month })]);
+    return commissionsPage(d, month, { id: me.id, role: me.role });
+  },
+  disputes: async (c) => disputesPage(await c.asStaff<DisputeRow[]>('staff_read', 'disputes')),
+  dispute: async (c) => {
+    const id = q(c, 'id');
+    if (!id || !UUID.test(id)) throw noPage();
+    const p = await c.asStaff<Pack | null>('staff_read', 'dispute_pack', { id });
+    if (!p) throw noPage();
+    return disputePage(p);
+  },
+  risk: async (c) => riskPage(await c.asStaff<{ rows: RiskRow[]; flagged: number; waiting: number }>('staff_read', 'risk_list')),
+  reviews: async (c) => {
+    const [r, codes] = await Promise.all([c.asStaff<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), c.asStaff<Code[]>('staff_read', 'bonus_codes_list')]);
+    return reviewsPage(r, codes);
+  },
+  shop: async (c) => shopPage(await c.asStaff<ShopData>('staff_read', 'resale_list')),
+  connect: async (c) => connectPage(await c.asStaff<{ rows: ApiKey[]; enabled: boolean }>('staff_read', 'api_keys_list'), `${env.appUrl}/api/mcp`),
+  accounting: async (c) => {
+    const view = isView(q(c, 'view') ?? '') ? q(c, 'view')! : 'tb';
+    const from = q(c, 'from'), to = q(c, 'to'), account = q(c, 'account');
+    const ask = { view, ...(isDay(from ?? '') ? { from } : {}), ...(isDay(to ?? '') ? { to } : {}), ...(account && /^\d{4}$/.test(account) ? { account } : {}) };
+    const [me, d] = await Promise.all([whoami(c), c.asStaff<Record<string, unknown>>('staff_read', 'accounting', ask)]);
+    return accountingPage(VIEWS as Record<string, string>, view, d, ledgerTables(d), ledgerCsv(ledgerTables(d, true)), { from, to, account: 'account' in ask ? ask.account : undefined }, me.role);
+  }
+};
+
+const MAX_FILE = 6 * 1024 * 1024;
+const dataUri = (type: string, body: Uint8Array) => `data:${type};base64,${Buffer.from(body).toString('base64')}`;
+
+export const staffOpsHandlers: Handler[] = [
+  // Who this phone key is, and which portals it opens (the app reads this at start).
+  { method: 'GET', pattern: '/staff/ops/page/:name', auth: 'staff', perMinute: 90, run: async (c) => {
+    const build = Object.prototype.hasOwnProperty.call(PAGES, c.params.name!) ? PAGES[c.params.name!]! : null;
+    if (!build) throw noPage();
+    return build(c);
+  } },
+  // One action from a staff form: only the actions in staff-ops-shape.ts ACTIONS, with their values shaped like the website's forms.
+  { method: 'POST', pattern: '/staff/ops/do', auth: 'staff', perMinute: 60, write: true, run: async (c) => {
+    const b = (c.body && typeof c.body === 'object' ? c.body : {}) as { name?: unknown; values?: unknown };
+    const s = shapeAction(typeof b.name === 'string' ? b.name : '', b.values);
+    if (!s.ok) throw new MobileError(s.message, 'bad_request', 400);
+    return c.asStaff('staff_do', b.name as string, s.params);
+  } },
+  // An image the page shows (an ID to review, a dispute photo, a shop photo), as a data address: the database decides who may open it.
+  { method: 'GET', pattern: '/staff/ops/file/:id', auth: 'staff', perMinute: 120, run: async (c) => {
+    const id = c.params.id!;
+    if (!UUID.test(id)) throw noPage();
+    if (c.query.get('shop') === '1') {
+      const r = await shopPhotoResponse(id, c.staff!.staff_id);
+      if (!r.ok) throw noPage();
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      if (bytes.length > MAX_FILE) throw new MobileError('That picture is too large to show here.', 'refused', 422);
+      return { uri: dataUri(r.headers.get('content-type') ?? 'image/jpeg', bytes) };
+    }
+    const d = await rpc<{ key: string; content_type: string } | null>('document_open', { p_id: id, p_staff: c.staff!.staff_id, p_seller: null, p_sale_token: null });
+    const file = d ? await store().get(d.key) : null;
+    if (!d || !file || !d.content_type.startsWith('image/')) throw noPage();
+    if (file.body.length > MAX_FILE) throw new MobileError('That picture is too large to show here.', 'refused', 422);
+    return { uri: dataUri(d.content_type, file.body) };
+  } },
+  // Phone alert choices for this staff member (the same tables and topics as the website's alert settings).
+  { method: 'GET', pattern: '/staff/ops/push-state', auth: 'staff', perMinute: 60, run: async (c) => {
+    const token = c.query.get('token');
+    const state = await rpc<{ role: 'staff'; all: string[]; topics: string[]; chosen: boolean; this_device: boolean; devices: Array<{ id: string; device: string; platform: string; created_at: string; last_sent_at: string | null; this: boolean }> }>('push_state', { p: { staff_id: c.staff!.staff_id, token: token ? token.slice(0, 4096) : null } });
+    return { ...state, labels: Object.fromEntries(STAFF_TOPICS.map((t) => [t, topicLabel('staff', t)])) };
+  } },
+  { method: 'POST', pattern: '/staff/ops/push-topics', auth: 'staff', perMinute: 30, run: async (c) => {
+    const t = (c.body as { topics?: unknown } | null)?.topics;
+    const topics = Array.isArray(t) ? t.filter((x): x is string => typeof x === 'string' && (STAFF_TOPICS as readonly string[]).includes(x)).slice(0, 12) : null;
+    if (!topics) throw new MobileError('Choose the alerts you want.', 'bad_request', 400);
+    return rpc('push_set_topics', { p: { staff_id: c.staff!.staff_id, topics } });
+  } },
+  { method: 'POST', pattern: '/staff/ops/push-device-remove', auth: 'staff', perMinute: 30, run: async (c) => {
+    const id = (c.body as { id?: unknown } | null)?.id;
+    if (typeof id !== 'string' || !UUID.test(id)) throw new MobileError('That phone was not found.', 'not_found', 404);
+    return rpc('push_unregister', { p: { staff_id: c.staff!.staff_id, token: null, id } });
+  } }
+];
