@@ -1,0 +1,5 @@
+BuyBack Program buys used phones, tablets and laptops in Canada. This app is for BuyBack staff: the intake board, the device checklist and test steps, the walk-in quote and the sale record. Sellers use the website. Staff sign in with the account we give them; the reviewer's staff demo account is in the sign-in fields of the store form.
+
+Native features to try: Board, Checklist, Test, Quote, Sale, phone alerts (Settings, Alerts, Send a test alert), face or fingerprint unlock and account deletion (Settings).
+
+A demo account for the review goes in the stores' sign-in fields at submission. Export compliance: the app uses only standard HTTPS (the build sets ITSAppUsesNonExemptEncryption to false).

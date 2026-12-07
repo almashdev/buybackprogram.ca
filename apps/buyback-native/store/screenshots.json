@@ -1,0 +1,35 @@
+{
+  "devices": {
+    "iphone-6.9": [
+      1320,
+      2868
+    ],
+    "android-phone": [
+      1080,
+      1920
+    ]
+  },
+  "how": "Install the TestFlight or internal-test build, open each screen as the demo account and capture it on the device. Name files 01.png, 02.png and so on in store/screenshots/<device>/.",
+  "shots": [
+    {
+      "screen": "Board",
+      "caption": "The intake board, one tap to open a device."
+    },
+    {
+      "screen": "Checklist",
+      "caption": "Check a device step by step."
+    },
+    {
+      "screen": "Test",
+      "caption": "Run the device tests on the phone."
+    },
+    {
+      "screen": "Quote",
+      "caption": "Quote a walk-in sale in seconds."
+    },
+    {
+      "screen": "Sale",
+      "caption": "Close the sale and record the payout."
+    }
+  ]
+}
