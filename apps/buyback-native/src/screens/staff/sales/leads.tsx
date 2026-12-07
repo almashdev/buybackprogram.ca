@@ -1,0 +1,85 @@
+import { useState } from 'react';
+import { H1, P, Row, Screen, Button, Card, Note } from '../../../ui';
+import { useNav } from '../../../nav';
+import type { ScreenProps } from '../../types';
+import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, intent, useLoad, type ActionDef } from './kit';
+import { KIND, cad, lateLead, matches, when } from './logic';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type R = Record<string, any>;
+const what = (l: R) => l.kind === 'bulk' ? [l.company, l.device?.device_count ? `${l.device.device_count} devices` : null].filter(Boolean).join(', ') : [l.device?.model_name, l.device?.storage, l.device?.condition_label].filter(Boolean).join(', ');
+
+/** /staff/leads: every enquiry from the site, newest first. Pull down to search or switch the view. */
+export function StaffLeads({ query }: ScreenProps) {
+  const [scope, setScope] = useState(['pool', 'mine', 'open', 'closed'].includes(query.scope ?? '') ? query.scope! : 'open');
+  const s = useLoad<{ rows: R[]; counts: R }>(`/staff/leads?scope=${scope}`, 30000); const { open } = useNav();
+  return (
+    <Load s={s}>{(d) => (
+      <Pulled data={d.rows} keyOf={(l) => l.id} reload={s.reload} searchLabel="Search leads" search={(l, q) => matches([l.name, l.email, l.company, what(l), l.owner_name, l.next_step], q)}
+        actions={[{ id: 'pool', label: 'Open pool' }, { id: 'mine', label: 'Mine' }, { id: 'open', label: 'All open' }]} onAction={setScope}
+        empty={{ title: 'No leads in this view.' }}
+        header={<><H1>Leads</H1><P quiet>Every enquiry from the site, newest first. Claim one from the open pool, call first when there is a number, then log the contact.</P>
+          <Chips value={scope} onPick={setScope} items={[{ id: 'open', label: 'All open', n: d.counts.open }, { id: 'pool', label: 'Open pool', n: d.counts.pool }, { id: 'mine', label: 'Mine', n: d.counts.mine }, { id: 'closed', label: 'Closed' }]} /></>}
+        render={(l) => (
+          <Card onPress={() => open(`/staff/leads/${l.id}`)}>
+            <Row title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={[what(l), cad(l.value_cents)].filter(Boolean).join(' · ')} trailing={when(l.created_at)} />
+            <P quiet>{l.status}{l.owner_name ? ` · ${l.owner_name}` : ' · open pool'}{l.next_step ? ` · ${l.next_step}` : ''}</P>
+            {intent(l.intent_level, l.intent_score)}{lateLead(l) ? <Tone tone="bad">reply overdue</Tone> : null}
+          </Card>)} />
+    )}</Load>
+  );
+}
+
+interface LeadData { lead: R; scripts: R[]; person: R | null; source: R | null; role: string; actions: ActionDef[]; merge: ActionDef[] }
+/** /staff/leads/[id]: the request, the offer step, where it came from, notes and the call helper. */
+export function StaffLead({ params }: ScreenProps) {
+  const s = useLoad<LeadData>(`/staff/leads/${encodeURIComponent(params.id ?? '')}`, 30000); const { open } = useNav(); const [script, setScript] = useState('');
+  return (
+    <Load s={s}>{(d) => {
+      const l = d.lead, q = l.quote, src = d.source, person = d.person, act = (n: string) => d.actions.filter((a) => a.name === n);
+      const sale = person?.sales?.find((x: R) => x.lead);
+      const full = l.phone && !String(l.phone).includes('•');
+      const done = () => s.reload();
+      return (
+        <Screen>
+          <H1>{`${KIND[l.kind] ?? 'Lead'}: ${l.name ?? 'No name'}`}</H1>
+          {what(l) ? <P quiet>{what(l)}</P> : null}
+          {['lead_claim', 'lead_release', 'lead_hold'].flatMap(act).map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
+          <Section title="Request">
+            <Kv rows={[['Received', when(l.created_at)], ['Status', `${l.status}${l.held_by_other ? ' (held for a colleague on a call)' : ''}`], ['Held by', l.owner_name ?? 'Open pool'], ['Next step', l.next_step], ['Phone', l.phone ? `${l.phone}${full ? '' : '. Claim the lead to see the number'}` : null], ['Email', l.email], ['Device', what(l)],
+              ['Quote', q ? `${cad(q.unit_price_cents)}${q.quantity > 1 ? ` each, ${q.quantity} devices` : ''}, held until ${when(q.valid_until)}${q.carrier_locked ? ', carrier locked' : ''}` : null], ['Route', l.device?.route === 'dropoff' ? 'Drop-off' : l.device?.route === 'mail' ? 'Mail-in' : null], ['Message', l.message],
+              ['Intent', `${l.intent_level} (${l.intent_score})${l.ai_intent ? `. Read from their words: ${l.ai_intent.summary || l.ai_intent.readiness}` : ''}`], ['Looked at', (l.models_seen ?? []).map((m: R) => `${m.name} (${m.views})`).join(', ') || null],
+              ['Came from', [l.utm?.source ? `${l.utm.source} / ${l.utm.medium ?? ''}` : null, l.referrer, l.heard_from ? `said: ${l.heard_from}` : null].filter(Boolean).join(' · ') || 'Direct'], ['Page', l.path],
+              ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Closed because', l.outcome_reason]]} />
+            {l.phone && full ? <Button kind="quiet" title={`Call ${l.phone}`} onPress={() => open(`tel:${String(l.phone).replace(/[^+\d]/g, '')}`)} /> : null}
+            {act('lead_phone_ask').map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
+            {l.phone_ask_open ? <P quiet>You asked an Admin to show the number.</P> : null}
+            {l.visitor ? <Button kind="quiet" title="See what they looked at" onPress={() => open(`/staff/visitors?vid=${l.visitor}`)} /> : null}
+          </Section>
+          {sale ? <Section title="Offer"><Row title={`${sale.code}, ${cad(sale.final_cents)}, ${String(sale.status).replace(/_/g, ' ')}`} detail="This request has its offer." onPress={() => open(`/staff/sales/${sale.id}`)} /></Section>
+            : <>{act('bulk_deal_create').map((a) => <Section key={a.name} title="Start the bulk deal"><P quiet>{`Turns this enquiry into one bulk sale for ${l.company ?? 'the company'}. On the sale page you paste their device list, check the flagged lines and send one offer for the lot.`}</P><ActionForm a={a} quiet onDone={done} /></Section>)}
+              {act('offer_create').map((a) => <Section key={a.name} title="Make the offer"><P quiet>{q && !q.expired ? `The offer starts at the seller's quote of ${cad(q.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One offer per request. It is saved as a draft; you send it from the sale page.</P><ActionForm a={a} quiet onDone={() => { s.reload(); open('/staff/sales'); }} /></Section>)}</>}
+          {src ? <Section title="Where they came from"><Kv rows={[['Source', src.source_channel ?? 'Direct'], ['Search words', src.search_terms ?? 'not sent by the search engine'], ['Landing page', src.landing_path], ['Came from', src.referrer]]} />
+            {src.merged_into ? <Row title="Merged into the other lead" onPress={() => open(`/staff/leads/${src.merged_into}`)} /> : null}
+            {[...(src.duplicate_of ? [src.duplicate_of] : []), ...(src.repeats ?? [])].map((o: R, i: number) => <Card key={o.id}><Tone tone="warm">same person</Tone><Row title={`${o.name ?? 'Lead'} of ${when(o.created_at)} (${o.status})`} onPress={() => open(`/staff/leads/${o.id}`)} />{d.merge[i] ? <ActionForm a={d.merge[i]!} quiet onDone={done} /> : null}</Card>)}</Section> : null}
+          <Section title="Log a contact or a note">
+            {act('lead_note_add').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}
+            {l.has_phone && !l.first_reply_at ? <Note kind="warn">Call first: this seller left a phone number.</Note> : null}
+          </Section>
+          <Section title="History">{l.notes.length ? l.notes.map((n: R) => <P key={n.id}>{`${n.kind} ${when(n.at)}${n.author ? ` by ${n.author}` : ''}: ${n.body}`}</P>) : <P quiet>No contact logged yet.</P>}</Section>
+          {act('lead_set_status').map((a) => <Section key={a.name} title="Status"><ActionForm a={a} quiet onDone={done} /></Section>)}
+          <Section title="The whole person">
+            {person && (person.leads.length || person.sales.length) ? <>{person.sales.map((x: R) => <Row key={x.id} title={`${x.code}: ${x.title}`} detail={`${String(x.status).replace(/_/g, ' ')}, ${cad(x.final_cents)}`} onPress={() => open(`/staff/sales/${x.id}`)} />)}
+              {person.leads.map((x: R) => <Row key={x.id} title={`${KIND[x.kind] ?? x.kind}: ${x.device ?? ''} ${x.status}`} detail={when(x.created_at)} onPress={() => open(`/staff/leads/${x.id}`)} />)}</> : <P quiet>Nothing else under this email address or phone number.</P>}
+            {person?.consent ? <P quiet>{`Marketing email: ${person.consent}`}</P> : null}
+          </Section>
+          <Section title="Call helper">
+            <P quiet>Greet with your own name. Do not say a business name first.</P>
+            {d.scripts.map((x) => <Card key={x.code}><Row title={x.title} onPress={() => setScript(script === x.code ? '' : x.code)} />
+              {script === x.code ? (x.body.steps ? x.body.steps.map((t: string, i: number) => <P key={t}>{`${i + 1}. ${t}`}</P>) : <P>{x.body.a}</P>) : null}</Card>)}
+          </Section>
+        </Screen>
+      );
+    }}</Load>
+  );
+}

@@ -24,7 +24,7 @@
       },
       "infoPlist": {
         "NSFaceIDUsageDescription": "BuyBack uses Face ID to unlock the staff tools on this phone.",
-        "NSCameraUsageDescription": "BuyBack uses the camera only to scan the code on a packing slip, when staff press Scan."
+        "NSCameraUsageDescription": "BuyBack uses the camera to scan the code on a packing slip and to photograph your ID and device when you sell."
       },
       "googleServicesFile": "./GoogleService-Info.plist"
     },
@@ -55,6 +55,31 @@
               "scheme": "https",
               "host": "buybackprogram.ca",
               "pathPrefix": "/test"
+            },
+            {
+              "scheme": "https",
+              "host": "buybackprogram.ca",
+              "pathPrefix": "/account/link"
+            },
+            {
+              "scheme": "https",
+              "host": "buybackprogram.ca",
+              "pathPrefix": "/sale"
+            },
+            {
+              "scheme": "https",
+              "host": "buybackprogram.ca",
+              "pathPrefix": "/my-request"
+            },
+            {
+              "scheme": "https",
+              "host": "buybackprogram.ca",
+              "pathPrefix": "/partner"
+            },
+            {
+              "scheme": "https",
+              "host": "buybackprogram.ca",
+              "pathPrefix": "/investor/in"
             }
           ],
           "category": [

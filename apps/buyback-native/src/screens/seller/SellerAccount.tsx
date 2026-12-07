@@ -1,0 +1,71 @@
+import { Alert, Text, View } from 'react-native';
+import { api, clearSeller } from '../../session';
+import { useMe } from '../../auth';
+import { useNav } from '../../nav';
+import { Button, Card, Empty, H1, H2, Note, P, PullActionsList, Pressy, Reveal, Skeleton, useTheme } from '../../ui';
+import { space } from '../../theme';
+import type { ScreenProps } from '../types';
+import { Msg, useDo, useLoad } from './kit';
+import { SignIn } from './SignIn';
+import type { HomeVM } from './types';
+
+/** /account and /account/sign-in: the sign-in for a signed-out person, the seller home for a signed-in one. */
+export function SellerAccount({ query }: ScreenProps) {
+  const { roles, ready } = useMe();
+  if (!ready) return <View style={{ padding: space.l }}><Skeleton lines={4} /></View>;
+  return roles.includes('seller') ? <Home /> : <SignIn next={query.next} />;
+}
+
+function Home() {
+  const { c } = useTheme(); const { open } = useNav(); const me = useMe();
+  const st = useLoad(() => api.get<HomeVM>('seller', '/seller/home'), []);
+  const t = useDo(); const o = useDo();
+  const signOut = async () => { await o.run(() => api.post('seller', '/seller/sign-out', {})); await clearSeller(); await me.refresh(); };
+  const link = (label: string, to: string) => <Pressy role="link" onPress={() => open(to)} label={label}><Text style={{ color: c.text, textDecorationLine: 'underline', fontWeight: '600', paddingVertical: space.xs }}>{label}</Text></Pressy>;
+  const h = st.data;
+  const header = (
+    <View style={{ padding: space.l, gap: space.m }}>
+      {!h ? (st.err ? <><Note kind="bad">{st.err.error}</Note><Button kind="quiet" title="Try again" onPress={st.reload} /></> : <Skeleton lines={4} />) : (
+        <>
+          <Reveal><H1>{h.title}</H1></Reveal>
+          {h.terms_due ? <Card><P>Our terms of use have changed. One tap accepts them.</P>
+            <Button title="Accept new terms" busy={t.busy} onPress={async () => { if (await t.run(() => api.post('seller', '/seller/terms/accept', {}))) { await st.reload(); await me.refresh(); } }} />
+            <Msg m={t.msg} />{link('Read the full terms', '/terms')}</Card> : null}
+          {h.unread_note ? <Card onPress={() => open('/account/updates')}><Text style={{ color: c.text, fontWeight: '600' }}>{h.unread_note}</Text></Card> : null}
+          {h.waiting_note ? <Note kind="warn">{h.waiting_note}</Note> : null}
+          {h.id_note ? <P>{h.id_note}</P> : null}
+          <H2>Your sales</H2>
+        </>
+      )}
+    </View>
+  );
+  return (
+    <PullActionsList
+      data={h?.sales ?? []} keyExtractor={(s) => s.id}
+      actions={[{ id: 'sell', label: 'Sell a device' }, { id: 'profile', label: 'Payout details' }]}
+      onAction={(id) => open(id === 'sell' ? '/#estimator' : '/account/profile')}
+      onRefresh={st.reload} header={header}
+      renderItem={({ item, index }) => (
+        <View style={{ paddingHorizontal: space.l, paddingBottom: space.m }}>
+          <Reveal i={index}>
+            <Card onPress={() => open(`/account/sales/${item.id}`)}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.m }}><Text style={{ flex: 1, color: c.text, fontWeight: '600' }}>{item.title}</Text><Text style={{ color: c.text, fontWeight: '600' }}>{item.amount}</Text></View>
+              <Text style={{ color: c.text2, fontSize: 13 }}>{item.status}</Text><Text style={{ color: c.text2, fontSize: 13 }}>{item.meta}</Text>
+            </Card>
+          </Reveal>
+        </View>
+      )}
+      ListEmptyComponent={h ? <View style={{ paddingHorizontal: space.l }}><Empty title="No sales yet" body="Get a quote to start one." /><Button title="Get a quote" onPress={() => open('/#estimator')} /></View> : null}
+      ListFooterComponent={h ? (
+        <View style={{ padding: space.l, gap: space.m }}>
+          {h.requests.length ? <><H2>Requests waiting for our offer</H2>{h.requests.map((r) => <View key={r.token}>{link(r.text, `/my-request/${r.token}`)}</View>)}</> : null}
+          {h.codes.length ? <><H2>Your bonus codes</H2>{h.codes.map((x) => <Card key={x}><P>{x}</P></Card>)}</> : null}
+          <P quiet>{h.paid_line}</P>
+          <Button kind="quiet" title="Payout details and password" onPress={() => open('/account/profile')} />
+          {link('All updates', '/account/updates')}{link('Rewards', '/account/rewards')}{link('Sell another device', '/#estimator')}
+          <Button kind="quiet" title="Sign out" busy={o.busy} onPress={() => { Alert.alert('Sign out?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', onPress: signOut }]); }} />
+        </View>
+      ) : null}
+    />
+  );
+}

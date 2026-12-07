@@ -18,17 +18,17 @@ export function Walk({ items, results, save, finish, finishLabel, who }: {
   const total = items.length, answered = total - todo.length;
   if (!cur) {
     return (
-      <ScrollView><Screen>
+      <Screen>
         <H1>{answered} of {total} checks done</H1>
         <P>{who === 'seller' ? 'Send your results. Your final offer is only set after we inspect the phone, so these answers help us be fast and fair.' : 'Finish the checklist. Anything missing is listed on the site.'}</P>
         {err ? <Note kind="bad">{err}</Note> : null}
         <Button title={finishLabel} busy={busy} onPress={async () => { setBusy(true); const e = await finish(); setBusy(false); if (e) setErr(e); }} />
-      </Screen></ScrollView>
+      </Screen>
     );
   }
   const choices = cur.choices && cur.choices.length ? cur.choices : null;
   return (
-    <ScrollView><Screen>
+    <Screen>
       <Text accessibilityLabel={`Check ${answered + 1} of ${total}`} style={{ color: c.text2, fontSize: 13 }}>{cur.section} · {answered + 1} of {total}</Text>
       <H1>{cur.label}</H1>
       {cur.help ? <P quiet>{cur.help}</P> : null}
@@ -45,6 +45,6 @@ export function Walk({ items, results, save, finish, finishLabel, who }: {
         </View>
       </Card>
       {err ? <Note kind="bad">{err}</Note> : null}
-    </Screen></ScrollView>
+    </Screen>
   );
 }

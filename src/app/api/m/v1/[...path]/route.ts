@@ -5,6 +5,9 @@ import { door, rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
 import { catalogue, siteFacts } from '@/server/site';
 import { cleanValue } from '@/features/device-test/shot';
+import { HANDLERS } from '@/features/mobile/modules';
+import { sellerFromRequest } from '@/features/mobile/modules/seller-auth';
+import { MobileError, matchPattern, type Ctx } from '@/features/mobile/registry';
 import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, TEST_TOKEN, UUID, bearerKey, matchRoute, readAnswer, readCode, readPush, readQuote, type MobileAnswer } from '@/features/mobile/contract';
 
 // The native app's API (contract: src/features/mobile/contract.ts). No cookie is read here. A seller needs no account: the
@@ -17,9 +20,38 @@ const fail = (error: string, code: Extract<MobileAnswer<never>, { ok: false }>['
   Response.json({ ok: false, error, code } satisfies MobileAnswer<never>, { status, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 const refuse = (e: unknown) => fail(refusalMessage(e), 'refused', 422);
 
+// Routes the slices add (modules/*): content pages, seller, staff and Admin screens. Same rules as the routes below.
+async function handleModule(req: Request, path: string[]): Promise<Response> {
+  const joined = path.join('/');
+  let hit: { h: (typeof HANDLERS)[number]; params: Record<string, string> } | null = null;
+  for (const h of HANDLERS) { if (h.method !== req.method) continue; const params = matchPattern(h.pattern, joined); if (params) { hit = { h, params }; break; } }
+  if (!hit) return fail('Not found.', 'not_found', 404);
+  const { h, params } = hit;
+  const build = Number(req.headers.get('x-buyback-build') ?? '0');
+  if (Number.isFinite(build) && build > 0 && build < MOBILE_MIN_BUILD) return fail('Update BuyBack to keep going.', 'update_app', 426);
+  let staff: Ctx['staff'] = null, seller: Ctx['seller'] = null;
+  if (h.auth === 'staff') {
+    const k = bearerKey(req.headers.get('authorization'));
+    const a = k ? await apiWho(`Bearer ${k}`) : null;
+    if (!a || !a.ok) return fail('Sign in again with your phone key.', 'auth', 401);
+    if (h.write && a.who.scope !== 'write') return fail('This phone key is read only. Ask an Admin for a key that may change things.', 'refused', 403);
+    staff = { staff_id: a.who.staff_id, key_id: a.who.key_id, scope: a.who.scope };
+  } else if (h.auth === 'seller') {
+    seller = await sellerFromRequest(req);
+    if (!seller) return fail('Sign in to see this.', 'auth', 401);
+  }
+  const who = await clientKey();
+  if (!(await allowed(`m:${h.method}${h.pattern}:${staff?.key_id ?? seller?.id ?? who.key ?? 'unknown'}`, null, h.perMinute, '1 minute'))) return fail('Too many tries. Wait a minute and try again.', 'rate', 429);
+  let body: unknown = {};
+  if (req.method === 'POST') { if (Number(req.headers.get('content-length') ?? 0) > 20000) return fail('That is too long.', 'bad_request', 413); try { body = await req.json(); } catch { body = {}; } }
+  const ctx: Ctx = { params, query: new URL(req.url).searchParams, body, staff, seller,
+    asStaff: (call, name, p = {}) => door({ id: staff!.staff_id, aal: 'aal2' }, call, name, p) as never };
+  try { return done(await h.run(ctx)); } catch (e) { return e instanceof MobileError ? fail(e.message, e.code, e.status) : refuse(e); }
+}
+
 async function handle(req: Request, path: string[]): Promise<Response> {
   const m = matchRoute(req.method, path.join('/'));
-  if (!m) return fail('Not found.', 'not_found', 404);
+  if (!m) return handleModule(req, path);
   const { route, id } = m;
   const build = Number(req.headers.get('x-buyback-build') ?? '0');
   if (route.path !== '/meta' && Number.isFinite(build) && build > 0 && build < MOBILE_MIN_BUILD) return fail('Update BuyBack to keep going.', 'update_app', 426);

@@ -1,0 +1,50 @@
+// REQ-094: pure helpers of the public screens (no React Native import, so they run under node --test).
+// The block types mirror src/features/mobile/doc.ts on the server; the doc is the contract.
+export type Cta = { label: string; to: string };
+export type FormField = { name: string; label: string; kind?: 'text' | 'email' | 'phone' | 'number' | 'long' | 'pick'; required?: boolean; options?: Array<{ value: string; label: string }>; hint?: string };
+export type Block =
+  | { t: 'hero'; title: string; lead?: string; image?: string; alt?: string; cta?: Cta; cta2?: Cta }
+  | { t: 'h2'; text: string } | { t: 'p'; text: string } | { t: 'list'; items: string[] }
+  | { t: 'steps'; items: Array<{ title: string; text: string }> }
+  | { t: 'cards'; items: Array<{ title: string; text?: string; to?: string; image?: string; alt?: string; badge?: string }> }
+  | { t: 'faq'; items: Array<{ q: string; a: string }> } | { t: 'image'; url: string; alt: string } | { t: 'links'; items: Cta[] }
+  | { t: 'table'; head: string[]; rows: string[][] } | { t: 'stat'; items: Array<{ label: string; value: string }> }
+  | { t: 'cta'; label: string; to: string; text?: string } | { t: 'estimator' }
+  | { t: 'form'; id: string; title?: string; fields: FormField[]; submit: string; done: string }
+  | { t: 'note'; kind: 'ok' | 'warn' | 'bad'; text: string };
+export type PageDoc = { path: string; title: string; description?: string; trail?: Cta[]; blocks: Block[] };
+export type PageAnswer = PageDoc | { redirect: string };
+export const isRedirect = (a: PageAnswer): a is { redirect: string } => 'redirect' in a;
+
+/** "Eyebrow\nHeading" as its two parts. */
+export function splitEyebrow(text: string): { eyebrow: string | null; heading: string } {
+  const i = text.indexOf('\n');
+  return i < 0 ? { eyebrow: null, heading: text } : { eyebrow: text.slice(0, i), heading: text.slice(i + 1) };
+}
+/** An in-page link ("#estimator", "#form-bulk") as its anchor, else null. */
+export const anchorOf = (to: string): string | null => (to.startsWith('#') ? to.slice(1) : null);
+/** The anchor name of a block, for in-page links. */
+export function blockAnchor(b: Block): string | null {
+  if (b.t === 'estimator') return 'estimator';
+  if (b.t === 'form') return `form-${b.id.split(':')[0]}`;
+  return null;
+}
+/** A link the phone handles itself (call, mail, WhatsApp chat, the careers application) instead of a native screen. */
+export const isPhoneLink = (to: string) => /^(tel:|mailto:|sms:)/i.test(to) || to.startsWith('https://wa.me/') || /^https:\/\/([a-z0-9-]+\.)?almash\.ca(\/|$)/i.test(to);
+/** The model a page is about, so the estimator opens on it: /worth/<model>, /sell/<model>/<place>, /offer|trade-in|cash-for/<model>. */
+export function presetModel(path: string): string | null {
+  const s = path.split('?')[0]!.split('/').filter(Boolean);
+  if (s.length >= 2 && ['worth', 'sell', 'offer', 'trade-in', 'cash-for'].includes(s[0]!)) return s[1]!;
+  return null;
+}
+/** What is missing from a form, in the site's words ("Your name is missing."). Needs a way to reach the person too. */
+export function formProblems(fields: FormField[], v: Record<string, string>): string[] {
+  const out: string[] = [];
+  const has = (k: string) => (v[k] ?? '').trim().length > 0;
+  for (const f of fields) if (f.required && !has(f.name)) out.push(`${f.label} is missing.`);
+  if (fields.some((f) => f.name === 'email') && fields.some((f) => f.name === 'phone') && !has('email') && !has('phone')) out.splice(Math.min(1, out.length), 0, 'An email address or a phone number is missing.');
+  return out;
+}
+/** "Jan 5" style day and month for a quote's end date. */
+export const dayMonth = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
+export const QTY: Array<[string, number]> = [['1', 1], ['2 to 5', 2], ['6 to 9', 6]];
