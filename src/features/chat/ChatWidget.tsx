@@ -42,7 +42,7 @@ export default function ChatWidget() {
   }
   if (!on) return null;
   return (
-    <div className="fixed right-4 bottom-4 z-50 print:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+    <div className="print:hidden" data-ak-float="br" data-ak-slot="0" data-open={open ? 'true' : 'false'} style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
       {open ? (
         <section role="dialog" aria-label="Chat with us" className="w-[min(360px,calc(100vw-32px))] h-[min(520px,75vh)] bg-card rounded-xl shadow-2xl border border-border flex flex-col">
           <header className="flex items-center justify-between bg-navy text-white rounded-t-xl px-4 py-3">
