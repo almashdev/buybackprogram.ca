@@ -35,6 +35,7 @@ step "browser e2e with axe"; E2E_BASE_URL="http://localhost:$PORT" npx playwrigh
 step "contract test"; ALMASH_CONTRACT_KEY_ID=local ALMASH_CONTRACT_SECRET=local-secret-local-secret-local node node_modules/@almash/kit/bin/contract-test.mjs "http://localhost:$PORT" | tail -4
 step "seo audit"; node node_modules/@almash/kit/bin/seo-audit.mjs "http://localhost:$PORT" --site-types=Organization,WebSite --noindex=/sign-in,/staff,/admin --require=BreadcrumbList --must-disallow=/staff,/api/,/internal/ --extra=/worth/iphone-13 | tail -6
 step "floating parts never overlap (kit float-overlap, 375 and 1440, REQ-087)"; BASE_URL="http://localhost:$PORT" node node_modules/@almash/kit/bin/float-overlap.mjs --wait 4
+step "no page scrolls sideways (kit page-width, 375 and 1440, REQ-089)"; BASE_URL="http://localhost:$PORT" node node_modules/@almash/kit/bin/page-width.mjs --max 40
 step "lighthouse"; LH_BASE="http://localhost:$PORT" CHROME_PATH="${CHROME_PATH:-}" bash scripts/lighthouse.sh 2>&1 | tail -12
 step "npm audit"; npm audit --omit=dev --audit-level=high | tail -3
 echo; echo "ALL CHECKS PASSED"
