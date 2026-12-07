@@ -4,7 +4,7 @@ import { rpc } from './db';
 import { ask, requireStaff } from './staff';
 
 // The staff assistant: answers "how do I" questions from the guides for the person's role, and "how many" questions
-// from today's counts. With the server's own model set up (LLM_URL, LLM_MODEL) it words the answer from those excerpts, inside the day's
+// from today's counts. With an AI model set up (AI_API_KEY, kit ai adapter) it words the answer from those excerpts, inside the day's
 // allowance (feature "assistant"); otherwise it shows the best matching guide section. It never changes anything.
 interface Section { title: string; slug: string; portal: 'staff' | 'admin'; body: string }
 export interface AssistantReply { ok: boolean; text: string; link?: string; source?: 'guide' | 'ai' }
