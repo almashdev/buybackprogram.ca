@@ -1,4 +1,5 @@
 import 'server-only';
+import { aiAvailable, aiChat } from '@almash/kit/ai';
 
 // Media services, one adapter each, with a fake: photo touch-ups (plain image processing), photo reading (the server's
 // own picture model), short video rendering (a render service) and Google Drive folder listing. With the key set the real
@@ -13,7 +14,6 @@ export class NotSetUp extends Error { constructor(what: string) { super(`${what}
 // A 1 x 1 PNG: the fake's picture (CI only).
 const FAKE_PNG = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
 const b64 = (u: Uint8Array) => Buffer.from(u).toString('base64');
-const localBase = () => e('LLM_URL').replace(/\/$/, '');
 
 export { editPhoto } from './edit.ts';
 /** A marketing photo of a model in a scene. The server's own model writes text only, so there is no generator: CI gets
@@ -25,8 +25,8 @@ export async function scenePhoto(_prompt: string, _model: string): Promise<{ byt
 
 export type Reading = Record<string, string>;
 /** Reads an ID photo (name, birth_date, expiry, doc_type), a device photo (imei, serial, model), the *#06# screen (imei,
- *  imei2) or a battery screen (health, cycles). Unknown fields are left out. It uses a picture-reading model on the
- *  server's own Ollama (LLM_VISION_MODEL at LLM_URL); without it the reading waits and staff type the values. */
+ *  imei2) or a battery screen (health, cycles). Unknown fields are left out. It uses a picture-reading model through the kit's
+ *  AI adapter (the paid API, or LLM_VISION_MODEL at LLM_URL while the local model runs); without any the reading waits and staff type the values. */
 export type ReadKind = 'id' | 'device' | 'imei_screen' | 'battery_screen';
 const FAKE_READ: Record<ReadKind, Reading> = { id: {}, device: { model: 'iPhone 13' }, imei_screen: { imei: '356938035643809' }, battery_screen: { health: '87', cycles: '412' } };
 const ASK: Record<ReadKind, string> = {
@@ -35,17 +35,14 @@ const ASK: Record<ReadKind, string> = {
   imei_screen: 'This is a screenshot of the screen a phone shows after dialling *#06#. Answer JSON with imei (the first IMEI, 15 digits, digits only) and imei2 (the second IMEI when one is shown). Leave out what you cannot read with confidence.',
   battery_screen: 'This is a screenshot of a phone battery health screen (iOS Settings, Android settings or the AccuBattery app). Answer JSON with health (the maximum capacity or health percent, digits only) and cycles (the cycle count, digits only, when shown). Leave out what you cannot read with confidence.'
 };
-export const visionMode = (): Mode => (e('LLM_URL') && e('LLM_VISION_MODEL') ? 'real' : testing() ? 'fake' : 'off');
+export const visionMode = (): Mode => (aiAvailable(process.env) ? 'real' : testing() ? 'fake' : 'off');
 export async function readPhoto(bytes: Uint8Array, _contentType: string, kind: ReadKind): Promise<Reading> {
   const m = visionMode();
   if (m === 'off') throw new NotSetUp('The picture-reading model');
   if (m === 'fake') return FAKE_READ[kind];
-  const r = await fetch(`${localBase()}/api/chat`, { method: 'POST', signal: AbortSignal.timeout(300_000), headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ model: e('LLM_VISION_MODEL'), stream: false, format: 'json', keep_alive: '30m', options: { temperature: 0, num_predict: 300 },
-      messages: [{ role: 'user', content: `${ASK[kind]} Reply with JSON only.`, images: [b64(bytes)] }] }) });
-  if (!r.ok) throw new Error(`local model ${r.status}`);
-  const j = (await r.json()) as { message?: { content?: string } };
-  try { const o = JSON.parse(j.message?.content ?? '') as Record<string, unknown>; return Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, String(v).slice(0, 80)])); }
+  const r = await aiChat(process.env, { system: 'You read photos for a business that buys used devices.', user: `${ASK[kind]} Reply with JSON only.`, images: [b64(bytes)], format: 'json', maxTokens: 300, temperature: 0 }, { vision: true, timeoutMs: 300_000 });
+  if (!r.ok) throw new Error(r.message);
+  try { const o = JSON.parse(r.content) as Record<string, unknown>; return Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, String(v).slice(0, 80)])); }
   catch { return {}; }
 }
 
