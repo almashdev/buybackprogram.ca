@@ -157,12 +157,12 @@ select test.throws('an account with a sale in progress cannot be deleted', forma
 select app.seller_delete((select seller_id from app.sale where id = (select id from sale3)));
 select test.ok('deleting an account removes the person and keeps the sale record', (select name is null and email like 'deleted-%' from app.seller where id = (select seller_id from app.sale where id = (select id from sale3))) and (select contact = '{}'::jsonb from app.sale where id = (select id from sale3)));
 
--- payout methods: e-Transfer by default, the old site's other methods as switches that are off
-select test.eq('copy names Interac e-Transfer by default', app.public_site() ->> 'payout_methods_text', 'Interac e-Transfer');
+-- payout methods: e-Transfer by default, direct deposit while Airwallex payouts are on (0077), the old site's other methods as switches that are off
+select test.eq('copy names Interac e-Transfer and direct deposit by default', app.public_site() ->> 'payout_methods_text', 'Interac e-Transfer or direct deposit to your bank account');
 select test.eq('cash, crypto and cheque exist as settings and are off', (select count(*) from app.setting where key in ('payout_cash_enabled', 'payout_crypto_enabled', 'payout_cheque_enabled') and value = 'false'), 3::bigint);
 select pg_temp.door('admin', 'admin_do', 'setting_set', '{"key":"payout_cheque_enabled","value":true}');
 select pg_temp.door('admin', 'admin_do', 'setting_set', '{"key":"payout_crypto_enabled","value":true}');
-select test.eq('switching methods on changes the copy by itself', app.public_site() ->> 'payout_methods_text', 'Interac e-Transfer, crypto or cheque');
+select test.eq('switching methods on changes the copy by itself', app.public_site() ->> 'payout_methods_text', 'Interac e-Transfer, crypto, cheque or direct deposit to your bank account');
 -- texts, digests, data health, the hub
 select test.throws('a text never names the business', format($$select pg_temp.door('sales', 'staff_do', 'sale_text_send', '{"id":"%s","body":"Hi from BuyBack, your label is ready"}')$$, (select id from app.sale where token = (select t from s4t))), 'business name out');
 select pg_temp.door('sales', 'staff_do', 'sale_text_send', jsonb_build_object('id', (select id from app.sale where token = (select t from s4t)), 'body', 'Your device arrived today.'));

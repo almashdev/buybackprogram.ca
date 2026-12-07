@@ -108,8 +108,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 3. A payout above the Finance limit waits for an Admin. An Admin who did not prepare it presses **Approve**.
 4. Send the Interac e-Transfer from the business bank account.
 5. Type the bank reference and press **Mark as sent**. The seller gets an email and their page shows paid.
-6. If the bank returns the money, press **It came back** and contact the seller.
-7. At the end of the day, open the Days view, type the bank total and press **Save** to reconcile. **Download the ledger (CSV)** gives the full list.
+6. A seller paid by direct deposit whose bank account an Admin verified gets **Send through Airwallex** instead. The payout goes to their bank within minutes and is recorded as sent, with the Airwallex reference, when Airwallex pays it. If Airwallex refuses or fails it, it comes back to you with the reason: fix the details or send it by hand.
+7. If the bank returns the money, press **It came back** and contact the seller.
+8. At the end of the day, open the Days view, type the bank total and press **Save** to reconcile. **Download the ledger (CSV)** gives the full list.
 
 > Important: nobody approves a payout they prepared themselves.
 
@@ -189,6 +190,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 | A colleague is already calling | The lead says held for a colleague on a call. Wait, or pick another lead. |
 | The estimator says Ask us for a model | The model has no current price. Set one on **Price table**. |
 | **Mark as sent** refuses the payout | It is above the Finance limit and needs an Admin's **Approve** first. |
+| "This payout is being sent through Airwallex" | Wait for Airwallex. An Admin can take it off Airwallex if it is stuck. |
 | A device arrived with no code | Match it by the seller's name on **Sales**, then receive it from the sale page. |
 | The seller did not get an email | Check their address on the sale page and send again with **Email the seller**. |
 | A page shows an error | Reload the page once. If it stays, use **Report a bug** on **Activity**. |

@@ -5,7 +5,7 @@ import { requireSeller } from '@/server/seller';
 import { AppAlertsCard } from '@/features/push/AppAlertsCard';
 import { AppUnlockCard } from '@/features/app-shell/AppUnlockCard';
 
-interface Home { email: string; phone: string | null; payout_method: string | null; payout_detail: string | null; methods: Method[]; address: Record<string, string | null> }
+interface Home { email: string; phone: string | null; payout_method: string | null; payout_detail: string | null; methods: Method[]; address: Record<string, string | null>; bank: { last4: string; verified: boolean } | null }
 export default async function Profile() {
   const me = await requireSeller('/account/profile');
   const h = await rpc<Home>('seller_home', { p_seller: me.id });
@@ -19,6 +19,18 @@ export default async function Profile() {
             <div><label className={label} htmlFor="ph">Mobile number (optional, for a text when something needs your answer soon)</label><input id="ph" name="phone" className={input} defaultValue={h.phone ?? ''} maxLength={20} autoComplete="tel" /></div>
           </SellerForm>
           <p className="text-sm text-grey-text mt-3">When payout details change we email you, and any payout in progress is checked again before it is sent.</p></section>
+        {(h.methods.some((m) => m.id === 'bank') || h.bank) && (
+          <section id="bank"><h2 className="font-[var(--font-clash)] text-navy text-lg font-semibold mb-3">Direct deposit to your bank account</h2>
+            {h.bank && <p className="text-sm text-navy mb-3" data-testid="bank-on-file">On file: account ending {h.bank.last4}. {h.bank.verified ? 'Confirmed.' : 'We will call you to confirm it before we pay to it.'}</p>}
+            <SellerForm use="saveBank" button={h.bank ? 'Replace the bank account' : 'Save the bank account'} money>
+              <div><label className={label} htmlFor="bh">Name on the account</label><input id="bh" name="holder" className={input} maxLength={120} autoComplete="name" required /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className={label} htmlFor="bi">Institution number</label><input id="bi" name="institution_no" className={input} inputMode="numeric" pattern="[0-9]{3}" maxLength={3} required /></div>
+                <div><label className={label} htmlFor="bt">Transit number</label><input id="bt" name="transit_no" className={input} inputMode="numeric" pattern="[0-9]{5}" maxLength={5} required /></div>
+              </div>
+              <div><label className={label} htmlFor="ba">Account number</label><input id="ba" name="account_no" className={input} inputMode="numeric" pattern="[0-9 ]{7,15}" maxLength={15} autoComplete="off" required /></div>
+            </SellerForm>
+            <p className="text-sm text-grey-text mt-3">The numbers are on a void cheque or in your banking app. Saving makes direct deposit how you are paid. We keep the account number encrypted and only ever show its last four digits.</p></section>)}
         <section><h2 className="font-[var(--font-clash)] text-navy text-lg font-semibold mb-3">{me.has_password ? 'Change your password' : 'Choose a password'}</h2>
           <SellerForm use="changePassword" button="Save password" quiet><div><label className={label} htmlFor="npw">New password (10 characters or more)</label><input id="npw" name="password" type="password" className={input} autoComplete="new-password" minLength={10} required /></div></SellerForm></section>
         <AppAlertsCard />

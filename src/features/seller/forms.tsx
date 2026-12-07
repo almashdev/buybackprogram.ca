@@ -2,14 +2,14 @@
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { StreetInput, usePostalFill } from '@/features/forms/AddressFill';
-import { acceptNow, birthdaySave, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, requestLink, saveProfile, sellerAct, signIn, openLink, type SellerState } from './actions';
+import { acceptNow, birthdaySave, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, requestLink, saveBank, saveProfile, sellerAct, signIn, openLink, type SellerState } from './actions';
 
 const START: SellerState = { ok: false, message: '' };
 export const input = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber';
 export const label = 'block text-sm font-medium text-navy mb-1.5';
 const primary = 'bg-amber text-navy font-semibold px-6 py-3 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60';
 const ghost = 'border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg disabled:opacity-60';
-const ACTIONS = { act: sellerAct, acceptNow, signIn, requestLink, openLink, saveProfile, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, birthdaySave } as const;
+const ACTIONS = { act: sellerAct, acceptNow, signIn, requestLink, openLink, saveProfile, saveBank, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, birthdaySave } as const;
 export interface Target { token?: string; id?: string }
 const Msg = ({ s }: { s: SellerState }) => (s.message ? <p role={s.ok ? 'status' : 'alert'} className={`text-sm ${s.ok ? 'text-emerald-700' : 'text-destructive'}`}>{s.message}</p> : null);
 function Hidden({ t, action }: { t?: Target; action?: string }) {

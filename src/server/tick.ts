@@ -10,6 +10,7 @@ import { runTexts } from './texts';
 import { runPush } from './push';
 import { runImeiChecks } from './risk';
 import { gscSync } from '@/integrations/search';
+import { sendAirwallexPayouts } from '@/integrations/payouts';
 import { FIXED_PAGES, gatedPages } from './pages';
 import { runUsage } from './usage';
 import { runMeta } from './meta';
@@ -54,6 +55,7 @@ export const JOBS: Job[] = [
   { name: 'growth', dailyAt: '10:15', run: () => rpc('growth_tick') },
   { name: 'chats', every: 15, run: () => rpc('chats_tick') },
   { name: 'imei', every: 5, run: () => runImeiChecks() },
+  { name: 'payouts', every: 5, run: () => sendAirwallexPayouts() },
   { name: 'retention', dailyAt: '03:45', run: () => rpc('retention_run') },
   { name: 'usage', every: 10, run: () => runUsage() },
   { name: 'meta', run: () => runMeta() },
