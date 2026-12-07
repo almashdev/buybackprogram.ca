@@ -93,7 +93,7 @@ export default function GameGate() {
 
   return (
     <>
-      {saved && !open ? <div className="game-badge"><button type="button" className="btn" onClick={() => void start()}>Your bonus is saved: claim it</button></div> : null}
+      {saved && !open ? <div className="game-badge" data-ak-float="br" data-ak-slot="1"><button type="button" className="btn" onClick={() => void start()}>Your bonus is saved: claim it</button></div> : null}
       {open && draw && prize ? (
         <div className="game" role="dialog" aria-modal="true" aria-labelledby="game-h" onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
           <div className="box" ref={box} tabIndex={-1}>
