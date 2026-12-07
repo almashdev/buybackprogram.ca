@@ -1,14 +1,13 @@
 import 'server-only';
 import { refusalMessage } from '@almash/kit/db';
 import { answerFromFaq, type Faq } from '@/integrations/llm';
-import { llmReady } from '@/integrations/llm/local';
 import { allowed, clientKey } from './forms';
 import { rpc } from './db';
 
 export interface ChatView { status: 'open' | 'waiting' | 'closed'; has_email: boolean; messages: Array<{ id: number; sender: 'visitor' | 'bot' | 'staff'; body: string; at: string; name: string | null }> }
 
-/** One visitor line. A price comes from the price table (the database answers it); anything else may be worded by the
- *  model from the FAQ, inside the day's allowance; no answer, a refusal or a model fault hands the chat to a person. */
+/** One visitor line. A price comes from the price table (the database answers it); anything else is answered from the
+ *  FAQ by plain code; no answer hands the chat to a person. */
 export async function chatSend(b: { token?: unknown; body?: unknown; visitor?: unknown; path?: unknown }): Promise<{ ok: true; token: string } | { ok: false; message: string }> {
   const who = await clientKey();
   if (!(await allowed('chat', who.key, 60, '1 hour'))) return { ok: false, message: 'That is a lot of messages. Wait a little, or use the contact form.' };
@@ -29,7 +28,7 @@ async function aiAnswer(token: string, question: string, faq: Faq[], facts: Reco
     const a = await answerFromFaq(question, faq, facts, model);
     if (a.inTokens || a.outTokens) await rpc('ai_usage_add', { p_feature: 'chat', p_in: a.inTokens, p_out: a.outTokens, p_micro_cents: a.microCents });
     if (!a.text || a.text.includes('NO_ANSWER')) await rpc('chat_handoff', { p_token: token, p_why: 'not in the FAQ' });
-    else await rpc('chat_bot_say', { p_token: token, p_body: a.text, p_source: llmReady() ? 'ai' : 'faq' });
+    else await rpc('chat_bot_say', { p_token: token, p_body: a.text, p_source: 'faq' });
   } catch { await rpc('chat_handoff', { p_token: token, p_why: 'the assistant could not answer' }); }
 }
 
