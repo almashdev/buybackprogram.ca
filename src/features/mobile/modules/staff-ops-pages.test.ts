@@ -9,12 +9,12 @@ const allowed = (p: Page) => { for (const a of acts(p)) { assert.ok(a.name in AC
 const pay = (o: Partial<Payout>): Payout => ({ id: 'p1', sale_id: 's1', sale_code: 'BB-TEST01', title: 't', kind: 'payout', amount_cents: 20000, method: 'etransfer', status: 'due', needs_approval: false, due_at: '', prepared_by: null, prepared_name: null, approved_name: null,
   sent_at: null, reference: null, fail_reason: null, note: null, seller_name: 'Test Seller', detail: null, blockers: [], late: false, bank_ready: false, awx: null, ...o });
 
-test('payout actions follow the website, and an approval above the limit stays on the website', () => {
+test('the app only prepares a payout; sending, failing and the Airwallex queue stay on the website', () => {
   assert.deepEqual(payoutActs(pay({}), false).map((a) => a.name), ['payout_prepare']);
-  assert.deepEqual(payoutActs(pay({ status: 'ready' }), false).map((a) => a.name), ['payout_send']);
+  assert.deepEqual(payoutActs(pay({ status: 'ready' }), false).map((a) => a.name), []);
   assert.deepEqual(payoutActs(pay({ status: 'ready', needs_approval: true }), true), []);
-  assert.deepEqual(payoutActs(pay({ status: 'ready', bank_ready: true }), true).map((a) => a.name), ['payout_awx_queue', 'payout_send']);
-  assert.deepEqual(payoutActs(pay({ status: 'sent' }), false).map((a) => a.name), ['payout_fail']);
+  assert.deepEqual(payoutActs(pay({ status: 'ready', bank_ready: true }), true), []);
+  assert.deepEqual(payoutActs(pay({ status: 'sent' }), false), []);
   assert.deepEqual(payoutActs(pay({ blockers: ['ID not approved'] }), false), []);
   assert.match(payoutState(pay({ status: 'ready', needs_approval: true, prepared_name: 'Pat' })), /waiting for an Admin/);
 });

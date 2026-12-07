@@ -3,6 +3,7 @@ import { investorEmail, investorLibrary, investorMe, investorNoticesRead, newTok
 import { signFileUrl } from '@almash/kit/storage';
 import { env } from '@/lib/env';
 import { BUSINESS, investorDeps, investorFeedItems } from '@/server/investor';
+import { allowed, clientKey } from '@/server/forms';
 import { MobileError, type Handler } from '../registry';
 import { investorDocumentsPage, investorHomePage, investorUpdatesPage, linkToken, sessionOf, type InvLib, type InvMe } from './admin-investor-shape';
 
@@ -10,7 +11,7 @@ import { investorDocumentsPage, investorHomePage, investorUpdatesPage, linkToken
 // same one-time email link as on the site, paste it (or open it) in the app, and get a "bbi_" token that stands for the
 // site's 14-day session. The token travels in the POST body (the route file gives handlers no headers). The database
 // decides everything through app.investor, as on the site.
-const fail = (m: string, code: 'auth' | 'bad_request' | 'not_found' | 'refused' = 'auth', status = 401): never => { throw new MobileError(m, code, status); };
+const fail = (m: string, code: 'auth' | 'bad_request' | 'not_found' | 'refused' | 'rate' = 'auth', status = 401): never => { throw new MobileError(m, code, status); };
 const obj = (b: unknown): Record<string, unknown> => (b && typeof b === 'object' ? (b as Record<string, unknown>) : {});
 const session = async (b: unknown): Promise<{ cookie: string; me: InvMe }> => {
   const cookie = sessionOf(obj(b).token); if (!cookie) return fail('Sign in to see this.');
@@ -22,12 +23,15 @@ export const investorHandlers: Handler[] = [
   { method: 'POST', pattern: '/investor/sign-in', auth: 'public', perMinute: 5, run: async (c) => {
     const email = String(obj(c.body).email ?? '').trim().slice(0, 254);
     if (!/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(email)) return fail('Enter the email address your invitation went to.', 'bad_request', 400);
+    const who = await clientKey();
+    if (!(await allowed('investor_link', who.key, 10, '1 hour')) || !(await allowed('investor_link_to', email, 3, '1 hour'))) return fail('A link was sent a moment ago. Check your inbox, or try again in an hour.', 'rate', 429);
     const d = investorDeps(), t = await newToken();
     const m = investorEmail(d.brand, { kind: 'sign_in', link: new URL(`/investor/in/${t.token}`, d.brand.origin).toString() });
     await d.call('sign_in_request', { email, link_sha256: t.sha256, subject: m.subject, html: m.html, text: m.text }).catch(() => undefined);
     return { sent: true, message: 'If that address belongs to an investor, a sign-in link is on its way. It works once, for 30 minutes.' };
   } },
   { method: 'POST', pattern: '/investor/session', auth: 'public', perMinute: 10, run: async (c) => {
+    if (!(await allowed('investor_link_use', (await clientKey()).key, 30, '1 hour'))) return fail('Too many tries. Wait a little.', 'rate', 429);
     const link = linkToken(obj(c.body).link); if (!link) return fail('That sign-in link was used or has expired. Ask for a new one below.', 'bad_request', 400);
     const s = await newToken();
     const r = await investorDeps().call<{ ok: boolean }>('sign_in_use', { link_sha256: await sha256Hex(link), session_sha256: s.sha256 }).catch(() => ({ ok: false }));

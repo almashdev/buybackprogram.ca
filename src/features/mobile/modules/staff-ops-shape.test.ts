@@ -12,8 +12,9 @@ test('an unknown action is refused, and a known one keeps only its own fields', 
   assert.equal(shapeAction('admin_do', {}).ok, false);
   assert.equal(shapeAction('constructor', {}).ok, false);
   assert.equal(shapeAction('toString', {}).ok, false);
-  const r = shapeAction('payout_send', { id: ID, reference: ' ABC123 ', amount_cents: 99999, extra: 'x' });
-  assert.deepEqual(r.ok && r.params, { id: ID, reference: 'ABC123' });
+  const r = shapeAction('payout_prepare', { id: ID, amount_cents: 99999, extra: 'x' });
+  assert.deepEqual(r.ok && r.params, { id: ID });
+  for (const n of ['payout_send', 'payout_fail', 'payout_awx_queue']) assert.equal(shapeAction(n, { id: ID }).ok, false, n);
 });
 test('ids, dates, choices and money are checked', () => {
   assert.equal(shapeAction('payout_prepare', { id: 'nope' }).ok, false);

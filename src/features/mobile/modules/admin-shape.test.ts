@@ -70,7 +70,7 @@ test('every page only names known actions', () => {
 });
 test('copy has no long dashes', () => {
   const src = [P.overviewPage(today, []), P.usagePage({ rows: [] }), P.kpisPage({ targets: [], people: [] })];
-  for (const pg of src) assert.doesNotMatch(JSON.stringify(pg), /[–—]/);
+  for (const pg of src) assert.doesNotMatch(JSON.stringify(pg), /[\u2013\u2014]/);
 });
 test('investor session and link tokens', () => {
   const t = 'A'.repeat(43);

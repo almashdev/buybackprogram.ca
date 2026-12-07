@@ -79,15 +79,11 @@ export function payoutState(y: Payout): string {
   return y.status;
 }
 /** The actions on one payout. Approving a payout above the Finance limit stays on the website (a second person, an Admin). */
-export function payoutActs(y: Payout, awxOn: boolean): Act[] {
-  if (y.status === 'sent') return [{ name: 'payout_fail', label: 'It came back', confirm: 'Mark this payout as failed? The seller is asked to check their payout details.', done: 'Saved.', values: { id: y.id }, fields: [f('reason', 'Reason', 'text', { required: true })] }];
+export function payoutActs(y: Payout, _awxOn: boolean): Act[] {
+  // Sending, marking sent or failed and the Airwallex queue move money out, so they stay on the website (REQ-094): a phone key is a bearer token.
   if (y.blockers.length) return [];
   if (y.status === 'due' || y.status === 'failed') return [{ name: 'payout_prepare', label: 'Checked: ready to send', done: 'Ready.', values: { id: y.id } }];
-  if (y.status === 'ready' && y.needs_approval) return [];
-  if (y.awx?.queued) return [];
-  const direct = awxOn && y.bank_ready;
-  return [...(direct && y.amount_cents > 0 ? [{ name: 'payout_awx_queue', label: 'Send through Airwallex', kind: 'primary' as const, confirm: "Send this payout to the seller's verified bank account through Airwallex?", done: 'On Airwallex. It is recorded as sent when Airwallex pays it.', values: { id: y.id } }] : []),
-    { name: 'payout_send', label: 'Mark as sent', kind: direct ? 'quiet' as const : 'primary' as const, done: 'Sent. The seller has been told.', values: { id: y.id }, fields: [f('reference', 'Bank reference', 'text', { required: true })] }];
+  return [];
 }
 export function payoutsCsv(rows: Array<Record<string, string | number | null>>): string {
   const cols = ['sale_code', 'kind', 'status', 'amount_cents', 'method', 'seller_name', 'due_at', 'sent_at', 'reference', 'prepared_name', 'approved_name', 'note'];
@@ -110,7 +106,7 @@ export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, c
       badges: [...(y.kind === 'correction' ? [{ text: 'correction', tone: 'quiet' as Tone }] : []), ...(y.late ? [badge('late', 'bad')] : [])],
       lines: [...(y.seller_name ? [y.seller_name] : []), `Amount: ${cad(y.amount_cents)}`, ...([y.method, y.detail].filter(Boolean).length ? [`Pay to: ${[y.method, y.detail].filter(Boolean).join(': ')}`] : []), payoutState(y), ...(y.status === 'ready' && y.needs_approval ? ['Needs an Admin who did not prepare it'] : [])],
       acts: payoutActs(y, d.awx_on) })) });
-    blocks.push({ t: 'text', text: "Send the money from the bank first, then record it here with the bank's reference. The seller is emailed at that moment. A seller paid by direct deposit with a verified account can be paid with Send through Airwallex instead: it is recorded and the seller emailed when Airwallex pays it." });
+    blocks.push({ t: 'text', text: "Check each payout here. Sending the money and recording it as sent is done on the website, where a second sign-in step protects it." });
   }
   return { title: 'Payouts', purpose: `Every dollar paid to sellers. Finance sends up to ${cad(d.limit_cents)} alone; above that an Admin who did not prepare the payout approves it first.`,
     tabs: { param: 'view', current: v, items: PAYOUT_VIEWS.map(([value, label]) => ({ value, label })) }, share: csv ? [{ label: 'Download the ledger (CSV)', filename: 'buyback-payouts.csv', text: csv }] : undefined, blocks };
