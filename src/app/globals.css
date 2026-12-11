@@ -263,3 +263,6 @@ nav .aksr-btn { color: #fff; }
 
 /* Button motion and switches (kit, REQ-075): the brand's colours. */
 :root { --bm-ledge: #b45309; --bm-glow: rgb(255 255 255 / 0.3); --bm-glow-ghost: rgb(15 27 45 / 0.08); --bm-switch-on: #0F1B2D; --bm-switch-off: #6B7280; --bm-focus: #0F1B2D; }
+
+/* the kit cookie bar (REQ-096) takes the brand colours */
+:root { --ck-bg: #0F1B2D; --ck-fg: #fff; --ck-accent: #F59E0B; --ck-accent-fg: #0F1B2D; }

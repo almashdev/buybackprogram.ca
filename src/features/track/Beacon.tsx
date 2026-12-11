@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import Link from 'next/link';
+import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import '@almash/kit/ui/cookie-bar.css';
+import { CookieBar } from '@almash/kit/ui/cookie-bar';
 
 // First-party beacon and the cookie notice. Page views and a few named actions go to /api/t; nothing typed is sent.
 // Without a choice, or with "Essential only", no id is kept: the server counts the visit by a salted daily hash.
@@ -36,9 +37,6 @@ export function track(k: string, d?: Record<string, string>) { if (typeof window
 
 export function Beacon() {
   const path = usePathname();
-  // the notice shows only in the browser, and only until a choice is stored
-  const undecided = useSyncExternalStore(() => () => undefined, () => !read('bb_consent'), () => false);
-  const [chosen, setChosen] = useState(false);
   useEffect(() => {
     sid = sessionStorage.getItem('bb_sid') ?? uuid(); sessionStorage.setItem('bb_sid', sid);
     if (!sessionStorage.getItem('bb_landing')) sessionStorage.setItem('bb_landing', location.pathname);
@@ -48,17 +46,8 @@ export function Beacon() {
     return () => { removeEventListener('pagehide', bye); removeEventListener('error', err); };
   }, []);
   useEffect(() => { track('page_view'); partnerRef(); }, [path]);
-  if (!undecided || chosen) return null;
-  const choose = (v: string) => { write('bb_consent', v); setChosen(true); };
-  return (
-    <div role="region" aria-label="Cookie notice" className="fixed bottom-0 inset-x-0 z-50 bg-navy text-white border-t border-amber/30 px-4 py-3">
-      <div className="max-w-[1100px] mx-auto flex flex-col sm:flex-row sm:items-center gap-3 text-sm">
-        <p className="flex-1 text-white/80">We count visits ourselves to improve the site. No advertising trackers. <Link className="underline text-amber-light" href="/privacy">Privacy policy</Link></p>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => choose('essential')} className="px-4 py-2 rounded-md border border-white/40 font-semibold">Essential only</button>
-          <button type="button" onClick={() => choose('analytics')} className="px-4 py-2 rounded-md bg-amber text-navy font-semibold">Allow statistics</button>
-        </div>
-      </div>
-    </div>
-  );
+  // the cookie notice is the kit's one compact bar (REQ-096)
+  return <CookieBar text="We count visits ourselves to improve the site. No advertising trackers."
+    decided={() => read('bb_consent') !== null} onChoice={(c) => write('bb_consent', c === 'all' ? 'analytics' : 'essential')}
+    privacyHref="/privacy" hideOn={/^\/(staff|admin|portal)(\/|$)/} />;
 }
