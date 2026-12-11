@@ -315,3 +315,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Folded (08:14 "merge data"): a device-in-place page lists the nearby Canadian neighbourhoods that have no page of their own, with distances.
 - Rule (5B): places are every country, every state or province (coming soon outside Canada) and every Canadian city (about 6,300 places); 1,500 models fully populated is under 5B. Neighbourhoods are listed on their city's page, not served. Earlier cut rule: phones are mailed from anywhere in Canada, so Canada keeps the most places: every country, the Canadian provinces and the 986 largest Canadian cities by population (1,251 places; neighbourhoods and small towns drop). Every model, storage, condition, verb and use case stays. 3 verbs x about 20,000 bases x 7 x 1,252 is about 0.5B (the earlier 330B estimate used 265,613 places).
 - Done when: the real count in Admin, Search is under 5B, and it is deployed.
+
+### REQ-030 One notification pill replaces every toast (platform REQ-095, CarmaCars REQ-842)
+- Status: done in code
+- Proof: package.json pins @almash/kit kit-v0.18.0; the root layout imports @almash/kit/ui/pill.css; the old .as-toast styles are removed. App alerts show in the pill.
+- Test: GAP (layout and motion only; the kit's pill.test.ts covers the logic, checked by screenshots at 375 and 1440)
+- Asked: Dec 7 02:55 Toronto, an Instagram reel link from the owner (a Dynamic Island style toast demo)
+- Owner: (link only, no words)
+- Rule: one pill at the top of the screen, never a stack; built once in the kit, the brand only imports its CSS.
+- Done when: confirmations and app alerts show in the pill at 375 and 1440 on the live site and in the app.

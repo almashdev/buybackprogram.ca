@@ -7,6 +7,7 @@ import { ORIGIN } from '@/lib/site-seo';
 import './globals.css';
 import '@almash/kit/ui/button-motion.css';
 import '@almash/kit/ui/float.css';
+import '@almash/kit/ui/pill.css';
 import { ButtonMotion } from '@almash/kit/ui/button-motion';
 import '@/portable/motion/tokens.css';
 import '@almash/kit/motion/motion.css';
