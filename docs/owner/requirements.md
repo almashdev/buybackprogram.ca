@@ -318,7 +318,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### REQ-030 One notification pill replaces every toast (platform REQ-095, CarmaCars REQ-842)
 - Status: done in code
-- Proof: package.json pins @almash/kit kit-v0.20.2; the root layout imports @almash/kit/ui/pill.css; the old .as-toast styles are removed. App alerts show in the pill.
+- Proof: PR 55; package.json pins @almash/kit kit-v0.20.2; the root layout imports @almash/kit/ui/pill.css; the old .as-toast styles are removed. App alerts show in the pill.
 - Test: GAP (layout and motion only; the kit's pill.test.ts covers the logic, checked by screenshots at 375 and 1440)
 - Asked: Dec 7 02:55 Toronto, an Instagram reel link from the owner (a Dynamic Island style toast demo)
 - Owner: (link only, no words)
