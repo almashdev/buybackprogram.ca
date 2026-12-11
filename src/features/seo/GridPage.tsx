@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { redirectIfRetired } from '@almash/kit/src/seo/removed-pages-next.ts';
+import { retiredSlug } from '@/lib/seo/retired';
 import { faq as faqLd, pageMeta, product } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { Estimator } from '@/features/home/Estimator';
@@ -21,7 +23,7 @@ const h2 = 'font-[var(--font-clash)] text-navy text-2xl font-semibold mb-3';
 
 async function load(a: Addr) {
   const place = a.place ? placeBySlug(a.place) : null;
-  if (a.place && !place) notFound();
+  if (a.place && !place) { redirectIfRetired(pathOf(a), retiredSlug); notFound(); }
   const d = await seoPage('worth', a.model, null, a.storage, a.condition);
   if (d.status === 'redirect' && d.to) permanentRedirect(d.to);
   if (d.status !== 'ok' || !d.model) notFound();

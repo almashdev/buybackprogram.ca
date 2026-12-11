@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { redirectIfRetired } from '@almash/kit/src/seo/removed-pages-next.ts';
+import { retiredSlug } from '@/lib/seo/retired';
 import { faq as faqLd, pageMeta, service } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { LeadForm } from '@/features/forms/LeadForm';
@@ -13,7 +15,7 @@ import { industryPage } from './data';
 // BB5: one device type for one industry (/business/sell-<type>/<industry>, and /<place>). Bulk terms come from
 // settings, prices from the table; a pair that makes no sense does not exist.
 const cap = (s: string) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
-async function load(type: string, industry: string, place: string | null) { const d = await industryPage(type, industry, place); if (d.status !== 'ok') notFound(); return d; }
+async function load(type: string, industry: string, place: string | null) { const d = await industryPage(type, industry, place); if (d.status !== 'ok') { redirectIfRetired(`/business/sell-${type}/${industry}${place ? `/${place}` : ''}`, retiredSlug); notFound(); } return d; }
 const titleFor = (plural: string, ind: string, where: string) => [`Sell ${plural} from ${cap(ind)}${where}`, `${plural} from ${cap(ind)}${where}`, `Sell ${plural} from ${cap(ind)}`].find((t) => t.length <= 60) ?? `Sell ${plural}: ${cap(ind)}`.slice(0, 60);
 export async function industryMetadata(type: string, industry: string, place: string | null): Promise<Metadata> {
   const d = await load(type, industry, place);
