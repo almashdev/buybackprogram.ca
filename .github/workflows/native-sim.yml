@@ -1,0 +1,68 @@
+name: native-sim
+# REQ-094: proves the native app compiles. Unsigned: an iOS simulator build and an Android debug build, with throwaway Firebase
+# files (nothing real, nothing signed, nothing shipped). Runs when the app changes and by hand. Store builds are apps-native.yml.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['apps/buyback-native/**', '.github/workflows/native-sim.yml']
+permissions: { contents: read }
+concurrency:
+  group: "native-sim-${{ github.ref }}"
+  cancel-in-progress: true
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults: { run: { working-directory: apps/buyback-native } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/buyback-native/package-lock.json }
+      - run: npm ci --ignore-scripts
+      - name: Throwaway Firebase file (not a real project)
+        run: |
+          cat > GoogleService-Info.plist <<'PL'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>CLIENT_ID</key><string>000000000000-ci.apps.googleusercontent.com</string>
+          <key>REVERSED_CLIENT_ID</key><string>com.googleusercontent.apps.000000000000-ci</string>
+          <key>API_KEY</key><string>AIzaSyCI0000000000000000000000000000000</string>
+          <key>GCM_SENDER_ID</key><string>000000000000</string>
+          <key>PLIST_VERSION</key><string>1</string>
+          <key>BUNDLE_ID</key><string>ca.buybackprogram.app</string>
+          <key>PROJECT_ID</key><string>buyback-ci</string>
+          <key>STORAGE_BUCKET</key><string>buyback-ci.appspot.com</string>
+          <key>IS_ADS_ENABLED</key><false/><key>IS_ANALYTICS_ENABLED</key><false/><key>IS_APPINVITE_ENABLED</key><false/><key>IS_GCM_ENABLED</key><true/><key>IS_SIGNIN_ENABLED</key><false/>
+          <key>GOOGLE_APP_ID</key><string>1:000000000000:ios:0000000000000000</string>
+          </dict></plist>
+          PL
+      - run: npx expo prebuild --platform ios --no-install
+      - run: cd ios && pod install
+      - name: Build for the simulator, unsigned
+        run: |
+          cd ios
+          WS=$(ls -d *.xcworkspace | head -1)
+          xcodebuild -workspace "$WS" -scheme "${WS%.xcworkspace}" -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -40
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults: { run: { working-directory: apps/buyback-native } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/buyback-native/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci --ignore-scripts
+      - name: Throwaway Firebase file (not a real project)
+        run: |
+          cat > google-services.json <<'JS'
+          {"project_info":{"project_number":"000000000000","project_id":"buyback-ci","storage_bucket":"buyback-ci.appspot.com"},
+           "client":[{"client_info":{"mobilesdk_app_id":"1:000000000000:android:0000000000000000","android_client_info":{"package_name":"ca.buybackprogram.app"}},
+           "oauth_client":[],"api_key":[{"current_key":"AIzaSyCI0000000000000000000000000000000"}],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}],
+           "configuration_version":"1"}
+          JS
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build the debug app
+        run: cd android && ./gradlew assembleDebug --no-daemon -x lint | tail -30

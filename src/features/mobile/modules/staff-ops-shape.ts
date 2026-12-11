@@ -13,6 +13,7 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   expense_add: { spent_on: 'date', category: 'text', amount_cents: 'cents', tax_cents: 'cents', paid_from: ['1010', '1020'], vendor: 'text', note: 'text' },
   expense_remove: { id: 'uuid' },
   payout_prepare: { id: 'uuid' },
+  payout_approve: { id: 'uuid' },
   payout_day_reconcile: { day: 'date', bank_cents: 'cents' },
   dispute_open: { kind: DISPUTE_KIND, reason: DISPUTE_REASON, ref: 'text', amount_cents: 'cents', respond_by: 'date', provider_ref: 'text', claim: 'long' },
   dispute_update: { id: 'uuid', status: ['open', 'submitted', 'won', 'lost', 'settled', 'closed'], note: 'long' },
@@ -23,6 +24,12 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   ledger_entry: { posted_on: 'date', memo: 'text', ref: 'text', action: ['reverse'], id: 'text', ...Object.fromEntries(ACCOUNTS.map((k) => [k, 'text' as const])) },
   ledger_period: { month: 'date', action: ['reopen'] }
 };
+/** Money out. Never in ACTIONS: these run only on POST /staff/ops/money/do, which needs the five minute elevation token. */
+export const MONEY_ACTIONS: Record<string, Record<string, FieldType>> = {
+  payout_send: { id: 'uuid', reference: 'text' },
+  payout_fail: { id: 'uuid', reason: 'text' },
+  payout_awx_queue: { id: 'uuid' }
+};
 export const UUID36 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -30,8 +37,8 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export function dollarsToCents(v: string): number | null { const n = Number(v.replace(/[$,\s]/g, '')); return Number.isFinite(n) ? Math.round(n * 100) : null; }
 
 /** The values the app sent for one action as the parameters of the database action; only the listed fields pass. */
-export function shapeAction(name: string, values: unknown): { ok: true; params: Record<string, unknown> } | { ok: false; message: string } {
-  const spec = Object.prototype.hasOwnProperty.call(ACTIONS, name) ? ACTIONS[name]! : null;
+export function shapeAction(name: string, values: unknown, table: Record<string, Record<string, FieldType>> = ACTIONS): { ok: true; params: Record<string, unknown> } | { ok: false; message: string } {
+  const spec = Object.prototype.hasOwnProperty.call(table, name) ? table[name]! : null;
   if (!spec) return { ok: false, message: 'That action is not available.' };
   const v = values && typeof values === 'object' ? (values as Record<string, unknown>) : {};
   const params: Record<string, unknown> = {};

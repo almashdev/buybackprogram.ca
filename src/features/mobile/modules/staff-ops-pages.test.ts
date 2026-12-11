@@ -1,21 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS } from './staff-ops-shape.ts';
+import { ACTIONS, MONEY_ACTIONS } from './staff-ops-shape.ts';
+import { ADMIN_ACTIONS } from './staff-ops-admin.ts';
 import { alertsPage, commissionsPage, connectPage, disputesPage, identityPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
 import type { Act, Block, Page } from './staff-ops-model.ts';
 
 const acts = (p: Page): Act[] => p.blocks.flatMap((b: Block) => (b.t === 'form' ? [b.act] : b.t === 'list' ? b.items.flatMap((i) => i.acts ?? []) : []));
-const allowed = (p: Page) => { for (const a of acts(p)) { assert.ok(a.name in ACTIONS, a.name); for (const k of [...Object.keys(a.values ?? {}), ...(a.fields ?? []).map((f) => f.key)]) assert.ok(k in ACTIONS[a.name]!, `${a.name}.${k}`); } };
+const allowed = (p: Page) => { for (const a of acts(p)) { const t = a.money ? MONEY_ACTIONS : a.admin ? ADMIN_ACTIONS : ACTIONS; assert.ok(a.name in t, a.name); assert.ok(!a.money || !(a.name in ACTIONS), a.name); for (const k of [...Object.keys(a.values ?? {}), ...(a.fields ?? []).map((f) => f.key)]) assert.ok(k in t[a.name]!, `${a.name}.${k}`); } };
 const pay = (o: Partial<Payout>): Payout => ({ id: 'p1', sale_id: 's1', sale_code: 'BB-TEST01', title: 't', kind: 'payout', amount_cents: 20000, method: 'etransfer', status: 'due', needs_approval: false, due_at: '', prepared_by: null, prepared_name: null, approved_name: null,
   sent_at: null, reference: null, fail_reason: null, note: null, seller_name: 'Test Seller', detail: null, blockers: [], late: false, bank_ready: false, awx: null, ...o });
 
-test('the app only prepares a payout; sending, failing and the Airwallex queue stay on the website', () => {
-  assert.deepEqual(payoutActs(pay({}), false).map((a) => a.name), ['payout_prepare']);
-  assert.deepEqual(payoutActs(pay({ status: 'ready' }), false).map((a) => a.name), []);
-  assert.deepEqual(payoutActs(pay({ status: 'ready', needs_approval: true }), true), []);
-  assert.deepEqual(payoutActs(pay({ status: 'ready', bank_ready: true }), true), []);
-  assert.deepEqual(payoutActs(pay({ status: 'sent' }), false), []);
-  assert.deepEqual(payoutActs(pay({ blockers: ['ID not approved'] }), false), []);
+test('money actions come back behind Face ID and the code, as on the website', () => {
+  const names = (y: Payout, awx = false) => payoutActs(y, awx).map((a) => `${a.name}${a.money ? '*' : ''}`);
+  assert.deepEqual(names(pay({})), ['payout_prepare']);
+  assert.deepEqual(names(pay({ status: 'ready' })), ['payout_send*']);
+  assert.deepEqual(names(pay({ status: 'ready', bank_ready: true }), true), ['payout_awx_queue*', 'payout_send*']);
+  assert.deepEqual(names(pay({ status: 'ready', bank_ready: true }), false), ['payout_send*']);
+  assert.deepEqual(names(pay({ status: 'ready', needs_approval: true }), true), []);
+  assert.deepEqual(names(pay({ status: 'ready', awx: { queued: true, status: null, transfer_id: null, request_id: 'r', error: null, claimed: false } }), true), []);
+  assert.deepEqual(names(pay({ status: 'sent' })), ['payout_fail*']);
+  assert.deepEqual(names(pay({ blockers: ['ID not approved'] })), []);
+  assert.deepEqual(payoutActs(pay({ status: 'ready' }), false)[0]!.fields!.map((f) => f.key), ['reference']);
+  assert.equal(payoutActs(pay({}), false)[0]!.money, undefined);
   assert.match(payoutState(pay({ status: 'ready', needs_approval: true, prepared_name: 'Pat' })), /waiting for an Admin/);
 });
 test('every action a page offers is on the server list with only its own fields', () => {
@@ -48,4 +54,17 @@ test('risk and alerts keep the website words and links', () => {
   const a = alertsPage({ unread: 0, rows: [{ id: '1', tier: 'urgent', title: 'Lead', url: '/staff/leads/1', created_at: '2026-12-01T12:00:00Z', read_at: null }] });
   const list = a.blocks.find((b) => b.t === 'list');
   assert.ok(list && list.t === 'list' && list.items[0]!.to === '/staff/leads/1');
+});
+
+test('Money and Accounting offer their PDFs, and Shop devices take photos', () => {
+  const money = moneyPage({ month: '2026-10-01', status: 'draft', statement: { lines: [], in_cents: 0, out_cents: 0 }, finalised_at: null, expenses: [], categories: [], months: [] } as never, { people: [], rows: [] }, '2026-10-01', new Date('2026-12-05T12:00:00Z'), { id: 'a', role: 'admin' });
+  assert.deepEqual(money.pdfs, [{ label: 'Statement PDF', title: 'Statement 2026-10', what: { kind: 'statement', month: '2026-10-01' } }]);
+  assert.ok(acts(money).some((a) => a.name === 'statement_finalise' && a.admin)); allowed(money);
+  const staffMoney = moneyPage({ month: '2026-10-01', status: 'draft', statement: { lines: [], in_cents: 0, out_cents: 0 }, finalised_at: null, expenses: [], categories: [], months: [] } as never, { people: [], rows: [] }, '2026-10-01', new Date('2026-12-05T12:00:00Z'), { id: 'f', role: 'finance' });
+  assert.ok(!acts(staffMoney).some((a) => a.admin));
+  const shop = shopPage({ items: [{ id: 'i1', number: 'S0001', title: 'Phone', storage: null, condition: 'good', condition_label: 'Good', colour: null, description: null, price_cents: 5000, status: 'draft', from_sale: false, updated_at: '2026-12-01T00:00:00Z', photos: [{ id: 'p1' }] },
+    { id: 'i2', number: 'S0002', title: 'Sold phone', storage: null, condition: 'good', condition_label: 'Good', colour: null, description: null, price_cents: 5000, status: 'sold', from_sale: false, updated_at: '2026-12-01T00:00:00Z', photos: [] }], ready: [], conditions: [{ id: 'good', label: 'Good' }], photos_max: 6 });
+  const items = shop.blocks.flatMap((b) => (b.t === 'list' ? b.items : []));
+  assert.equal(items.find((i) => i.key === 'i1')!.photoFor, 'i1');
+  assert.equal(items.find((i) => i.key === 'i2')!.photoFor, undefined);
 });

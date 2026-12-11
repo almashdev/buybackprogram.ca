@@ -3,9 +3,9 @@
 export type Tone = 'ok' | 'warn' | 'bad' | 'quiet';
 export type FieldKind = 'text' | 'long' | 'money' | 'int' | 'date' | 'pick' | 'bool';
 export interface Field { key: string; label: string; kind: FieldKind; required?: boolean; options?: Array<{ value: string; label: string }>; value?: string; hint?: string }
-export interface Act { name: string; label: string; kind?: 'primary' | 'quiet' | 'danger'; confirm?: string; done: string; values?: Record<string, string | number | boolean>; fields?: Field[] }
+export interface Act { name: string; label: string; kind?: 'primary' | 'quiet' | 'danger'; confirm?: string; done: string; values?: Record<string, string | number | boolean>; fields?: Field[]; admin?: true; /** Moves money out: Face ID and the authenticator code first, then /staff/ops/money/do. */ money?: true }
 export interface Img { id: string; alt: string; shop?: boolean }
-export interface Item { key: string; title: string; lines?: string[]; badges?: Array<{ text: string; tone: Tone }>; to?: string; acts?: Act[]; images?: Img[] }
+export interface Item { key: string; title: string; lines?: string[]; badges?: Array<{ text: string; tone: Tone }>; to?: string; acts?: Act[]; images?: Img[]; photoFor?: string }
 export type Block =
   | { t: 'tiles'; items: Array<{ k: string; v: string; warn?: boolean }> }
   | { t: 'kv'; title?: string; rows: Array<[string, string]> }
@@ -19,6 +19,7 @@ export interface Page {
   title: string; purpose?: string;
   tabs?: { param: string; current: string; items: Array<{ value: string; label: string }> };
   share?: Array<{ label: string; filename: string; text: string }>;
+  pdfs?: Array<{ label: string; title: string; what: Record<string, string> }>;
   primary?: string;
   blocks: Block[];
 }
@@ -51,3 +52,5 @@ export function missing(a: Act, typed: Record<string, string | boolean>): string
   for (const f of a.fields ?? []) if (f.required && f.kind !== 'bool' && !String(typed[f.key] ?? '').trim()) return `Fill in: ${f.label}`;
   return null;
 }
+/** Where an action goes: a money action uses its own route, which needs the five minute token. */
+export const doPath = (a: Act) => (a.money ? '/staff/ops/money/do' : a.admin ? '/staff/ops/admin/do' : '/staff/ops/do');

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Text, View } from 'react-native';
+import { Animated, Easing, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { BRAND } from '../../theme';
 import { useTheme } from '../../ui';
 
@@ -9,16 +10,35 @@ const STEPS = ['Get a quote', 'Mail it or drop it off', 'Get paid'];
 const DEVICES = ['iPhone', 'Android phone', 'iPad', 'MacBook'];
 const N = BRAND.light.ink, AMBER = BRAND.light.accent;
 
+// The BuyBack mark above the heading, the same paths as the site's HeroMark (public/icon.svg): the amber arrow traces its circle, then the
+// arrowhead and the white B fill in. Under reduced motion it shows at once.
+const ARC = 'M90 30a60 60 0 1 1-56.4 39.5', HEAD = 'M17 58l20-4 7 21z';
+const B = 'M70 58h25c13 0 21 6.5 21 16.5 0 6.5-3.5 11-9 13 7 1.8 11.5 7 11.5 14.5 0 11-8.5 18-22.5 18H70zm14 12v13h9c5 0 8-2.4 8-6.5S98 70 93 70zm0 24v14h10.5c5.5 0 8.5-2.6 8.5-7s-3-7-8.5-7z';
+const ARC_LEN = 310, B_LEN = 420;
+const APath = Animated.createAnimatedComponent(Path);
+
 export function HeroMark() {
   const { reduce } = useTheme();
   const v = useRef(new Animated.Value(reduce ? 1 : 0)).current;
-  useEffect(() => { if (!reduce) Animated.timing(v, { toValue: 1, duration: 900, useNativeDriver: true }).start(); }, [reduce, v]);
+  useEffect(() => {
+    if (reduce) { v.setValue(1); return; }
+    const a = Animated.timing(v, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: false }); a.start();
+    return () => a.stop();
+  }, [reduce, v]);
+  const arcOff = v.interpolate({ inputRange: [0, 0.4, 1], outputRange: [ARC_LEN, 0, 0] });
+  const bOff = v.interpolate({ inputRange: [0, 0.3, 0.8, 1], outputRange: [B_LEN, B_LEN, 0, 0] });
+  const fill = v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0, 1] });
+  const bOut = v.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] });
+  const dash = (len: number) => ({ strokeDasharray: [len, len] });
   return (
-    <Animated.View accessibilityRole="image" accessibilityLabel="BuyBack Program" style={{ width: 64, height: 64, opacity: v, transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-120deg', '0deg'] }) }] }}>
-      <View style={{ flex: 1, borderRadius: 32, borderWidth: 5, borderColor: AMBER, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '800' }}>B</Text>
-      </View>
-    </Animated.View>
+    <View accessibilityRole="image" accessibilityLabel="BuyBack Program" style={{ width: 64, height: 64 }}>
+      <Svg viewBox="0 0 180 180" width={64} height={64}>
+        <APath d={ARC} fill="none" stroke={AMBER} strokeWidth={15} strokeLinecap="round" {...dash(ARC_LEN)} strokeDashoffset={arcOff} />
+        <APath d={HEAD} fill={AMBER} stroke={AMBER} strokeWidth={6} strokeLinejoin="round" fillOpacity={fill} strokeOpacity={fill} />
+        <APath d={B} fill="#FFFFFF" fillOpacity={fill} />
+        <APath d={B} fill="none" stroke="#FFFFFF" strokeWidth={3} {...dash(B_LEN)} strokeDashoffset={bOff} strokeOpacity={bOut} />
+      </Svg>
+    </View>
   );
 }
 

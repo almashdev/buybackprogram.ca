@@ -60,7 +60,7 @@ export function StaffBusiness({ query }: ScreenProps) {
   );
 }
 
-interface Prices { type: string; role: string; rows: R[]; types: R[]; max_age_days: number; actions: { reviewed: ActionDef; set: ActionDef } }
+interface Prices { type: string; role: string; rows: R[]; types: R[]; max_age_days: number; actions: { reviewed: ActionDef; set: ActionDef; add_model: ActionDef | null } }
 /** /staff/prices: what we pay by model, storage and condition. Set a price, confirm them, or import a CSV. */
 export function StaffPrices({ query }: ScreenProps) {
   const [type, setType] = useState(/^[a-z-]{2,40}$/.test(query.type ?? '') ? query.type! : 'iphone');
@@ -72,6 +72,7 @@ export function StaffPrices({ query }: ScreenProps) {
         header={<><H1>Price table</H1><P quiet>{`What we pay, by model, storage and condition. The estimator, quotes and the search pages read only this table. A price not confirmed for ${d.max_age_days} days shows as "ask us".`}</P>
           <Chips value={type} onPick={setType} items={d.types.map((t) => ({ id: t.id, label: t.name }))} />
           <ActionForm a={d.actions.reviewed} quiet onDone={s.reload} />
+          {d.actions.add_model ? <Card><H2>Add a model</H2><P quiet>For a model not in the table yet. Then add its prices below or by import.</P><ActionForm a={d.actions.add_model} quiet onDone={s.reload} /></Card> : null}
           {stale ? <Card><H2>Review needed</H2><P quiet>{`${stale} prices are past the review window and show as "ask us" on the site. Check them, then confirm.`}</P></Card> : null}
           <Button kind="quiet" title={imp ? 'Hide the import' : 'Import prices'} onPress={() => setImp(!imp)} />
           {imp ? <Card><Field label="Paste CSV (model, storage, condition, price)" value={csv} onChangeText={setCsv} multiline numberOfLines={5} autoCapitalize="none" placeholder={'model,storage,condition,price\niphone-13,128GB,good,305'} />

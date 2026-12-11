@@ -1,6 +1,7 @@
 import 'server-only';
 import { after } from 'next/server';
 import { e164 } from '@almash/kit/comms';
+import { env } from '@/lib/env';
 import { MAX_PASSWORD } from '@/lib/password';
 import { rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
@@ -32,13 +33,16 @@ export async function openAppSession(sellerId: string): Promise<string> {
   await rpc('seller_session_open', { p_seller: sellerId, p_token_hash: sha(raw), p_ua: `BuyBack app ${who.ua ?? ''}`.slice(0, 200) });
   return appToken(raw);
 }
-const session = async (id: string) => ({ token: await openAppSession(id) });
+/** The Google client ids the app signs in with (iPhone and Android); none set means Google sign-in is not turned on. */
+export const googleClientIds = (): string[] => [env.raw('GOOGLE_IOS_CLIENT_ID'), env.raw('GOOGLE_ANDROID_CLIENT_ID')].filter(Boolean);
+/** The sign-in answer every way of signing in gives: a new app session token. */
+export const session = async (id: string) => ({ token: await openAppSession(id) });
 
 export const sellerAuthHandlers: Handler[] = [
   { method: 'GET', pattern: '/seller/methods', auth: 'public', perMinute: 30, run: async () => {
     const m = await rpc<{ google: boolean; phone: boolean }>('signin_methods').catch(() => ({ google: false, phone: false }));
-    // Google sign-in is a browser redirect: the app does not offer it (no web view). Email, link and text code work.
-    return { phone: m.phone };
+    // Google shows only when the site has it on and the app's client ids are set on the server.
+    return { phone: m.phone, google: m.google && googleClientIds().length > 0 };
   } },
   // Same checks and limits as the site's signIn action.
   { method: 'POST', pattern: '/seller/sign-in', auth: 'public', perMinute: 20, run: async (c) => {
