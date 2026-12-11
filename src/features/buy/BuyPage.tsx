@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { redirectIfRetired } from '@almash/kit/src/seo/removed-pages-next.ts';
+import { retiredSlug } from '@/lib/seo/retired';
 import '@almash/kit/seo-viz/viz.css';
 import { VizBoard } from '@almash/kit/seo-viz';
 import { breadcrumbs, graph, jsonLdScript, organization, pageMeta, website } from '@almash/kit/seo';
@@ -24,7 +26,7 @@ async function load(parts: string[]) {
   const [cat, items] = await Promise.all([catalogue(), shopList()]);
   const models = new Map(cat.types.flatMap((t) => t.models.map((m) => [m.slug, m.name] as const)));
   const name = models.get(a.model); if (!name) notFound();
-  const place = a.place ? placeBySlug(a.place) : null; if (a.place && !place) notFound();
+  const place = a.place ? placeBySlug(a.place) : null; if (a.place && !place) { redirectIfRetired(`/buy/${parts.join('/')}`, retiredSlug); notFound(); }
   const stock = stockFor(name, items, a.grade, [...models.values()]);
   const hasLocal = !!place && buyPlaces().some((p) => p.slug === place.slug);
   return { a, cat, items, models, name, place, stock, index: indexable(a, stock.length > 0, place, hasLocal) };

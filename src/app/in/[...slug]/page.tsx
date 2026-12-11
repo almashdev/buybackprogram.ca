@@ -7,11 +7,13 @@ import { SITE } from '@/lib/site-seo';
 import { catalogue, siteFacts } from '@/server/site';
 import { placeBySlug, placeIndex, placeLabel, served } from '@/lib/seo/world';
 import { VERBS } from '@/lib/seo/grid';
+import { redirectIfRetired } from '@almash/kit/src/seo/removed-pages-next.ts';
+import { retiredSlug } from '@/lib/seo/retired';
 
 // almash REQ-071: the hub of one place. Indexed only inside the core (Canada and its places with facts); coming soon elsewhere.
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ slug: string[] }> };
-const get = async (p: P['params']) => { const s = (await p).slug; const place = s.length === 1 ? placeBySlug(s[0]!) : null; if (!place) notFound(); return place; };
+const get = async (p: P['params']) => { const s = (await p).slug; const place = s.length === 1 ? placeBySlug(s[0]!) : null; if (!place) { redirectIfRetired(`/in/${s.join('/')}`, retiredSlug); notFound(); } return place; };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const p = await get(params); const label = placeLabel(p);
   return pageMeta(SITE, { title: `Sell a Used Device in ${p.name}`.length >= 20 ? `Sell a Used Device in ${p.name}` : `Sell a Used Phone in ${p.name}`, description: served(p) ? `Sell a used phone, tablet or laptop from ${label}. See what we pay by model and mail it in with a prepaid label.` : `Buying used devices from ${label} is coming soon. Today we buy by mail from Canada.`, path: `/in/${p.slug}`, noindex: !placeIndex().coreSlugs.has(p.slug) }) as Metadata;

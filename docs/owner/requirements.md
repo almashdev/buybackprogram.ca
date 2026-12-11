@@ -324,3 +324,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: (link only, no words)
 - Rule: one pill at the top of the screen, never a stack; built once in the kit, the brand only imports its CSS.
 - Done when: confirmations and app alerts show in the pill at 375 and 1440 on the live site and in the app.
+
+### REQ-031 Every removed page redirects once to its closest live page (platform REQ-101, CarmaCars REQ-858)
+- Status: in progress
+- Proof: src/lib/seo/retired.ts; redirect before notFound in src/features/seo/GridPage.tsx (/offer, /trade-in, /cash-for), src/features/buy/BuyPage.tsx (/buy), src/app/in/[...slug]/page.tsx (/in), src/features/seo/IndustryPage.tsx (/business); kit 0.32.1 removed-pages
+- Test: src/lib/seo/retired.test.ts (a Canadian neighbourhood goes to a served place, a foreign town to its state or province, served and unknown slugs untouched, no chains)
+- Asked: Dec 11 2026 (owner via the coordinator: "Make sure that's done every single time from now on")
+- Owner: "Make sure that's done every single time from now on"
+- Rule: a place the 5B cap cut (Canadian neighbourhoods, foreign cities and neighbourhoods, REQ-029) answers a permanent redirect (Next.js sends 308) to the same page on its nearest served place; a place with no served parent goes to Canada; redirected addresses are never in a sitemap (sitemaps list served places only); no chains. Any later cut ships with its redirect. Saved redirects (Admin > Search, redirect_for) stay for single pages.
+- Done when: merged, deployed, and a cut place URL on live answers a permanent redirect.

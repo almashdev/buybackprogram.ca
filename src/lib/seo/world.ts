@@ -14,7 +14,7 @@ export interface Place {
 export const SERVED = new Set(['CA']);
 export const served = (p: Place): boolean => SERVED.has(p.cc);
 
-const DIR = path.join(process.cwd(), 'node_modules', '@almash', 'kit', 'data', 'world-places');
+export const DIR = path.join(process.cwd(), 'node_modules', '@almash', 'kit', 'data', 'world-places');
 export interface PlaceIndex {
   all: Place[]; bySlug: Map<string, Place>; core: Place[]; coreSlugs: Set<string>;
   nearby(p: Place, n?: number): Place[]; children(p: Place, n?: number): Place[];
