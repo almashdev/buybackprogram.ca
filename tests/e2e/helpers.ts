@@ -23,7 +23,7 @@ export async function shape(page: Page, name: string) {
 
 /** The cookie notice is answered once (essential only), as a visitor would, so it never covers a page. */
 export async function noNotice(page: Page) {
-  await page.addInitScript(() => { const t = setInterval(() => { document.querySelector<HTMLButtonElement>('[aria-label="Cookie notice"] button')?.click(); }, 200); setTimeout(() => clearInterval(t), 5000); });
+  await page.addInitScript(() => { const t = setInterval(() => { document.querySelector<HTMLButtonElement>('[aria-label="Cookie notice"] [data-testid="cookie-essential"]')?.click(); }, 200); setTimeout(() => clearInterval(t), 5000); });
 }
 
 /** A staff session cookie for one role (the person is made in the database, the cookie is sealed like the hub's). */
