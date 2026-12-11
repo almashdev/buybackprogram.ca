@@ -60,7 +60,7 @@ jobs:
           npm ci --ignore-scripts
           npx tsc --noEmit
           npm test
-      - name: Native parity (REQ-094): every site page has a native screen, no web view
+      - name: "Native parity (REQ-094), every site page has a native screen and no web view"
         run: |
           (cd apps/buyback-native && node scripts/merge-parity.mjs --check)
           node node_modules/@almash/kit/bin/native-parity-check.mjs buyback
