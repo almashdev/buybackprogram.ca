@@ -6,8 +6,8 @@
 
 export type Tone = 'ok' | 'warn' | 'bad' | 'muted';
 export interface Opt { value: string; label: string }
-export interface Field { name: string; label: string; kind?: 'text' | 'long' | 'number' | 'money' | 'pick' | 'bool' | 'time' | 'email'; options?: Opt[]; value?: string | number | boolean; hint?: string; required?: boolean; max?: number }
-export interface Act { key: string; label: string; hidden?: Record<string, string | number | boolean>; fields?: Field[]; confirm?: string; done?: string; show?: string; danger?: boolean }
+export interface Field { name: string; label: string; kind?: 'text' | 'long' | 'number' | 'money' | 'pick' | 'bool' | 'time' | 'email' | 'pdf'; options?: Opt[]; value?: string | number | boolean; hint?: string; required?: boolean; max?: number }
+export interface Act { key: string; label: string; hidden?: Record<string, string | number | boolean>; fields?: Field[]; confirm?: string; done?: string; show?: string; danger?: boolean; /** Moves money out or sends to many people: the app asks for Face ID and the authenticator code, then runs it on /admin/money/do. */ money?: true }
 export interface Row { doc?: { item: string; kind: 'pdf' | 'link' }; title: string; lines?: string[]; badge?: { text: string; tone: Tone }; to?: string; acts?: Act[] }
 export type Block =
   | { t: 'tiles'; items: Array<{ k: string; v: string; warn?: boolean; to?: string }> }
@@ -64,6 +64,12 @@ export const ACTIONS: Record<string, ActionDef> = {
   fr_intro_decide: def('admin_do', 'fr_intro_decide', { model_id: 's', approve: 's', body: 's' })
 };
 
+/** Money out and mass send. Never in ACTIONS: they run only on POST /admin/money/do, which needs the five minute elevation token. */
+export const MONEY_ACTIONS: Record<string, ActionDef> = {
+  partner_pay: def('admin_do', 'partner_pay', { id: 's', reference: 's' }),
+  campaign_send: def('admin_do', 'campaign_send', { id: 's' })
+};
+
 /** Actions that need more than one database call or a kit function: the server runs them by key (see admin.ts). */
 export const SPECIAL = ['guide_rewrite_decide', 'heal_resolve', 'heal_save_fix', 'heal_toggle', 'email_rule_set', 'investor_save', 'investor_send_link', 'investor_save_document', 'investor_archive', 'learn_settings', 'learn_section', 'learn_lesson', 'learn_question', 'learn_question_add', 'learn_question_delete'] as const;
 
@@ -110,10 +116,11 @@ export function buildParams(def: ActionDef, values: Record<string, unknown>): { 
 }
 
 /** The body of POST /admin/do: the action key and the values (the page's hidden values and the typed fields). */
-export function readDo(b: unknown): { ok: true; key: string; values: Record<string, unknown> } | { ok: false; message: string } {
+export function readDo(b: unknown, money = false): { ok: true; key: string; values: Record<string, unknown> } | { ok: false; message: string } {
   const o = b && typeof b === 'object' ? (b as Record<string, unknown>) : {};
   const key = typeof o.action === 'string' ? o.action : '';
-  if (!(key in ACTIONS) && !(SPECIAL as readonly string[]).includes(key)) return { ok: false, message: 'That action is not available.' };
+  const known = money ? Object.prototype.hasOwnProperty.call(MONEY_ACTIONS, key) : (Object.prototype.hasOwnProperty.call(ACTIONS, key) || (SPECIAL as readonly string[]).includes(key));
+  if (!known) return { ok: false, message: 'That action is not available.' };
   const v = o.values && typeof o.values === 'object' && !Array.isArray(o.values) ? (o.values as Record<string, unknown>) : {};
   const values: Record<string, unknown> = {};
   for (const [k, x] of Object.entries(v)) if (/^[a-z_]{1,40}$/.test(k) && (typeof x === 'string' || typeof x === 'number' || typeof x === 'boolean' || Array.isArray(x))) values[k] = x;

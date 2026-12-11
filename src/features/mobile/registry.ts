@@ -15,7 +15,11 @@ export interface Ctx {
   /** Set for auth 'seller': the signed-in seller. */
   seller: { id: string; email: string; name: string | null } | null;
   /** The database door as this staff member (their role is checked in the database, as on the site). */
-  asStaff: <T = Record<string, unknown>>(call: 'staff_read' | 'staff_do', name: string, p?: Record<string, unknown>) => Promise<T>;
+  asStaff: <T = Record<string, unknown>>(call: 'staff_read' | 'staff_do' | 'admin_read' | 'admin_do', name: string, p?: Record<string, unknown>) => Promise<T>;
+  /** The request headers (lower-case names), for a token that must not travel in the body. */
+  headers: Headers;
+  /** True when the request carries a valid short-lived elevation token for this phone key (modules/elevate.ts). Money-out handlers need it. */
+  elevated: boolean;
 }
 export interface Handler {
   method: 'GET' | 'POST';
@@ -24,6 +28,8 @@ export interface Handler {
   auth: Auth;
   perMinute: number;
   write?: boolean;
+  /** Needs an elevation token as well as the write key (money out). */
+  elevate?: boolean;
   run: (c: Ctx) => Promise<unknown>;
 }
 

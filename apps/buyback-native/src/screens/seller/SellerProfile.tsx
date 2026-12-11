@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 import { api, biometricOn, clearSeller, saveSeller, setBiometric } from '../../session';
 import { useMe } from '../../auth';
-import { Button, Card, Field, H1, Note, P, Reveal, Screen, useTheme } from '../../ui';
+import { turnOffAlerts, turnOnAlerts, refreshAlerts } from '../../push';
+import { thisToken } from '../staff/ops/token';
+import { Button, Card, Field, H1, H2, Note, P, Reveal, Screen, useTheme } from '../../ui';
 import { space } from '../../theme';
 import type { ScreenProps } from '../types';
 import { Gate } from './Gate';
@@ -23,6 +25,7 @@ function Body() {
         {p.show_bank ? <Bank p={p} done={st.reload} /> : null}
         <Pass p={p} done={st.reload} />
         <Unlock />
+        <Alerts />
         <Section title="Delete your account" i={5}>
           <P quiet>This removes your name, contact details, payout details and photos. Records of completed sales are kept without them, as the law requires. An account with a sale in progress cannot be deleted yet.</P>
           <Delete onDone={async () => { await clearSeller(); await me.refresh(); }} />
@@ -99,5 +102,50 @@ function Delete({ onDone }: { onDone: () => Promise<void> }) {
       <Button kind="quiet" title="Delete my account" busy={d.busy} disabled={word.trim().toLowerCase() !== 'delete'} onPress={() => { Alert.alert('Delete your account for good?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: go }]); }} />
       <Msg m={d.msg} />
     </>
+  );
+}
+
+interface PushState { all: string[]; topics: string[]; this_device: boolean; labels: Record<string, { label: string; hint: string }> }
+
+/** The site's "alerts on this phone" card: turn on or off, choose the topics, send a test. */
+function Alerts() {
+  const { c } = useTheme();
+  const [st, setSt] = useState<PushState | null>(null); const [err, setErr] = useState<string | null>(null); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const t = await thisToken();
+    const r = await api.get<PushState>('seller', `/seller/push/topics${t ? `?token=${encodeURIComponent(t)}` : ''}`);
+    if (r.ok) { setSt(r.data); setErr(null); if (r.data.this_device) refreshAlerts('seller').catch(() => {}); } else setErr(r.error);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  if (err) return <Card><H2>Alerts on this phone</H2><Note kind="bad">{err}</Note><Button kind="quiet" title="Try again" onPress={load} /></Card>;
+  if (!st) return null;
+  const toggle = async (t: string, on: boolean) => {
+    const next = on ? [...new Set([...st.topics, t])] : st.topics.filter((x) => x !== t);
+    setSt({ ...st, topics: next });
+    const r = await api.post('seller', '/seller/push/topics', { topics: next });
+    if (!r.ok) setMsg(r.error);
+  };
+  return (
+    <Card>
+      <H2>Alerts on this phone</H2>
+      {st.this_device ? (
+        <>
+          {st.all.map((t) => (
+            <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+              <View style={{ flex: 1 }}><Text style={{ color: c.text, fontWeight: '700' }}>{st.labels[t]?.label ?? t}</Text><P quiet>{st.labels[t]?.hint ?? ''}</P></View>
+              <Switch value={st.topics.includes(t)} onValueChange={(v) => toggle(t, v)} accessibilityLabel={st.labels[t]?.label ?? t} />
+            </View>
+          ))}
+          <Button kind="quiet" title="Send a test alert" busy={busy} onPress={async () => { setBusy(true); const r = await api.post('seller', '/seller/push/test', {}); setBusy(false); setMsg(r.ok ? 'A test alert is on its way.' : r.error); }} />
+          <Button kind="quiet" title="Turn alerts off" busy={busy} onPress={async () => { setBusy(true); await turnOffAlerts('seller'); setMsg('Alerts are off for this phone.'); await load(); setBusy(false); }} />
+        </>
+      ) : (
+        <>
+          <P>Get a notice on this phone the moment your offer is ready, your device arrives or your payout is sent.</P>
+          <Button title="Turn alerts on" busy={busy} onPress={async () => { setBusy(true); const r = await turnOnAlerts('seller'); setMsg(r.message); await load(); setBusy(false); }} />
+        </>
+      )}
+      {msg ? <Note kind="ok">{msg}</Note> : null}
+    </Card>
   );
 }

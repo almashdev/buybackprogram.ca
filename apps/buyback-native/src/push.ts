@@ -3,6 +3,11 @@ import * as Device from 'expo-device';
 import messaging from '@react-native-firebase/messaging';
 import { api, platform } from './session';
 
+/** Whose alerts: a staff phone key (the default) or the signed-in seller. Same server tables, different routes. */
+export type Who = 'staff' | 'seller';
+const route = (who: Who) => (who === 'seller' ? '/seller/push' : '/staff/push');
+const register = (who: Who, token: string) => api.post<Record<string, unknown>>(who, route(who), { token, platform, device: device() });
+
 // Phone alerts: the site sends through Firebase Cloud Messaging on both platforms (@almash/kit/push; iPhone through
 // APNs with the key in Firebase), so the app registers its FCM token, never the raw APNs one. The topics and quiet hours
 // are the person's notification choices on the server. Standard file from the kit (node_modules/@almash/kit/bin/native-app-scaffold.mjs).
@@ -14,24 +19,24 @@ async function fcmToken(): Promise<string> {
 }
 const device = () => Device.modelName ?? 'Phone';
 
-export async function turnOnAlerts(): Promise<{ ok: boolean; message: string }> {
+export async function turnOnAlerts(who: Who = 'staff'): Promise<{ ok: boolean; message: string }> {
   if (!Device.isDevice) return { ok: false, message: 'Alerts work on a phone, not a simulator.' };
   const cur = await Notifications.getPermissionsAsync();
   const p = cur.granted ? cur : await Notifications.requestPermissionsAsync();
   if (!p.granted) return { ok: false, message: 'Alerts are off for BuyBack Program in your phone settings. Turn them on there, then try again.' };
-  const r = await api.pushRegister(await fcmToken(), platform, device());
+  const r = await register(who, await fcmToken());
   if (!r.ok) return { ok: false, message: r.error };
   return { ok: true, message: 'Alerts are on for this phone.' };
 }
 let stopRefresh: (() => void) | null = null;
 /** Re-register on every start and whenever Firebase rotates the token, so alerts never stop silently. */
-export async function refreshAlerts(): Promise<void> {
+export async function refreshAlerts(who: Who = 'staff'): Promise<void> {
   const p = await Notifications.getPermissionsAsync();
-  if (p.granted && Device.isDevice) await api.pushRegister(await fcmToken(), platform, device());
+  if (p.granted && Device.isDevice) await register(who, await fcmToken());
   stopRefresh?.();
-  stopRefresh = messaging().onTokenRefresh((t) => { void api.pushRegister(t, platform, device()); });
+  stopRefresh = messaging().onTokenRefresh((t) => { void register(who, t); });
 }
-export async function turnOffAlerts(): Promise<void> {
+export async function turnOffAlerts(who: Who = 'staff'): Promise<void> {
   const t = Device.isDevice ? await fcmToken().catch(() => null) : null;
-  await api.pushRemove(t);
+  await api.post(who, `${route(who)}/remove`, { token: t });
 }

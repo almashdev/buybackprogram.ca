@@ -16,12 +16,14 @@ const SITE = 'https://buybackprogram.ca';
 const HOSTS = [SITE, 'https://www.buybackprogram.ca', 'buyback://'];
 /** A universal link or app link into the site ("https://buybackprogram.ca/test/<token>") as the site path to open. */
 const sitePath = (url: string): string | null => { const h = HOSTS.find((x) => url.startsWith(x)); return h ? '/' + url.slice(h.length).replace(/^\/+/, '') : null; };
+/** An investor sign-in link from an email ("/investor/in/<43 chars>") as the native sign-in screen with the link filled in. */
+const investorLink = (p: string): string | null => { const m = /^\/investor\/in\/([\w-]{43})\/?(?:[?#].*)?$/.exec(p); return m ? `/investor/sign-in?link=${m[1]}` : null; };
 
 function Shell() {
   const { roles, ready } = useMe();
   const { open } = useNav();
   useEffect(() => {
-    const take = (url: string | null) => { const p = url ? sitePath(url) : null; if (p && p !== '/') open(p); };
+    const take = (url: string | null) => { const p = url ? sitePath(url) : null; if (p && p !== '/') open(investorLink(p) ?? p); };
     Linking.getInitialURL().then(take).catch(() => {});
     const sub = Linking.addEventListener('url', (e) => take(e.url));
     return () => sub.remove();

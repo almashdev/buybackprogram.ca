@@ -1,23 +1,28 @@
 import { useEffect, useState } from 'react';
+import Constants from 'expo-constants';
+import * as Google from 'expo-auth-session/providers/google';
 import { api, saveSeller } from '../../session';
 import { useMe } from '../../auth';
 import { useNav } from '../../nav';
 import { Button, Field, H1, P, Reveal, Screen } from '../../ui';
 import { Msg, Section, useDo } from './kit';
 
-/** Seller sign-in, with the site's words: password, an emailed link (also how a forgotten password is replaced) and a text code
- *  when the site has it on. Google sign-in is a browser redirect, so the app does not offer it. */
+const gx = (Constants.expoConfig?.extra ?? {}) as { googleIos?: string; googleAndroid?: string };
+
+/** Seller sign-in, with the site's words: password, an emailed link (also how a forgotten password is replaced), a text code
+ *  when the site has it on, and Google through the system sign-in sheet (no web view) when the server has it on. */
 export function SignIn({ next }: { next?: string }) {
   const { refresh } = useMe(); const { open } = useNav();
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
   const [phone, setPhone] = useState(''); const [code, setCode] = useState('');
-  const [hasPhone, setHasPhone] = useState(false);
+  const [hasPhone, setHasPhone] = useState(false); const [hasGoogle, setHasGoogle] = useState(false);
   const pw = useDo(), lk = useDo(), rs = useDo(), ps = useDo(), pv = useDo();
-  useEffect(() => { api.get<{ phone: boolean }>('public', '/seller/methods').then((r) => setHasPhone(r.ok && r.data.phone)); }, []);
+  useEffect(() => { api.get<{ phone: boolean; google?: boolean }>('public', '/seller/methods').then((r) => { setHasPhone(r.ok && r.data.phone); setHasGoogle(r.ok && !!r.data.google && !!(gx.googleIos || gx.googleAndroid)); }); }, []);
   const done = async (t: { token: string } | null) => { if (!t) return; await saveSeller(t.token); await refresh(); if (next && next.startsWith('/') && !next.startsWith('//')) open(next); };
   return (
     <Screen>
       <Reveal><H1>Sign in to your account</H1><P quiet>See your sales, answer an offer and follow your payout.</P></Reveal>
+      {hasGoogle ? <GoogleButton done={done} /> : null}
       <Section i={1}>
         <Field label="Email address" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="username" textContentType="username" />
         <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" />
@@ -45,5 +50,24 @@ export function SignIn({ next }: { next?: string }) {
       <P quiet>An account is made for you when you accept an offer. Have a private link from one of our emails? It opens your sale without signing in.</P>
       <Button kind="quiet" title="Get a quote" onPress={() => open('/#estimator')} />
     </Screen>
+  );
+}
+
+/** "Continue with Google": the system sign-in sheet gives an ID token; the server checks it and answers with our session. */
+function GoogleButton({ done }: { done: (t: { token: string } | null) => Promise<void> }) {
+  const [request, response, prompt] = Google.useIdTokenAuthRequest({ iosClientId: gx.googleIos, androidClientId: gx.googleAndroid });
+  const g = useDo();
+  useEffect(() => {
+    if (response?.type !== 'success') return;
+    const id = response.params.id_token;
+    if (id) void g.run(() => api.post<{ token: string }>('public', '/seller/google', { id_token: id })).then(done);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [response]);
+  return (
+    <Section i={0}>
+      <Button title="Continue with Google" busy={g.busy} disabled={!request} onPress={() => { void prompt(); }} />
+      {response?.type === 'error' ? <Msg m={{ ok: false, text: 'Sign-in with Google did not finish. Try again.' }} /> : null}
+      <Msg m={g.msg} />
+    </Section>
   );
 }

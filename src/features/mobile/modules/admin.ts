@@ -106,7 +106,7 @@ export const adminHandlers: Handler[] = [
   { method: 'GET', pattern: '/admin/page/:key', auth: 'staff', perMinute: 60, run: async (c) => { const l = LOADERS[c.params.key ?? '']; if (!l) throw new MobileError('Not found.', 'not_found', 404); return l(c); } },
   { method: 'POST', pattern: '/admin/do', auth: 'staff', perMinute: 60, write: true, run: async (c) => {
     const r = readDo(c.body); if (!r.ok) throw new MobileError(r.message, 'bad_request', 400);
-    const run = RUNNERS[r.key];
+    const run = Object.prototype.hasOwnProperty.call(RUNNERS, r.key) ? RUNNERS[r.key] : undefined;
     if (run) return run(c, r.values);
     const a = ACTIONS[r.key]!;
     const p = buildParams(a, r.values); if (!p.ok) throw new MobileError(p.message, 'bad_request', 400);

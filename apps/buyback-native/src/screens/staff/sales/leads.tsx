@@ -53,6 +53,7 @@ export function StaffLead({ params }: ScreenProps) {
               ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Closed because', l.outcome_reason]]} />
             {l.phone && full ? <Button kind="quiet" title={`Call ${l.phone}`} onPress={() => open(`tel:${String(l.phone).replace(/[^+\d]/g, '')}`)} /> : null}
             {act('lead_phone_ask').map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
+            {['lead_phone_unlock', 'lead_phone_hide'].flatMap(act).map((a) => <ActionForm key={`${a.name}${a.hidden.to}`} a={a} onDone={done} quiet />)}
             {l.phone_ask_open ? <P quiet>You asked an Admin to show the number.</P> : null}
             {l.visitor ? <Button kind="quiet" title="See what they looked at" onPress={() => open(`/staff/visitors?vid=${l.visitor}`)} /> : null}
           </Section>

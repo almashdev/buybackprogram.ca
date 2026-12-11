@@ -11,6 +11,9 @@ import { submitReview } from '@/server/reviews';
 import { siteFacts } from '@/server/site';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { full, sellerAuthHandlers } from './seller-auth';
+import { sellerGoogleHandlers } from './seller-google';
+import { sellerPushHandlers } from './seller-push';
+import { sellerFileHandlers } from './seller-files';
 import { ACT_DONE, TOKEN, UUID, readAct, readBank, readBirthday, readDeleteWord, readProfile, readReview } from './seller-core';
 import { matrixRows, shapeHome, shapePartner, shapeProfile, shapeRequest, shapeReview, shapeRewards, shapeSale, shapeSavedQuote, shapeSlip, shapeUpdates, type SaleIn, type TipIn } from './seller-shape';
 
@@ -41,6 +44,9 @@ async function act(c: Ctx, by: { id: string; seller: string } | { token: string 
 
 export const sellerHandlers: Handler[] = [
   ...sellerAuthHandlers,
+  ...sellerGoogleHandlers,
+  ...sellerPushHandlers,
+  ...sellerFileHandlers,
   { method: 'GET', pattern: '/seller/home', auth: 'seller', perMinute: 60, run: async (c) => {
     const me = full(c);
     const [h, n, codes] = await Promise.all([rpc<Parameters<typeof shapeHome>[0]>('seller_home', { p_seller: me.id }), rpc<{ unread: number }>('seller_notices', { p_seller: me.id, p_limit: 1 }),

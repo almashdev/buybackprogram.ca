@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { actValues, filterBlocks, missing, pagePath, type Block } from './model.ts';
+import { actValues, doPath, filterBlocks, missing, pagePath, type Block } from './model.ts';
 
 test('page paths carry only the set query values', () => {
   assert.equal(pagePath('money', { month: '2026-12-01', view: undefined }), '/staff/ops/page/money?month=2026-12-01');
@@ -18,4 +18,8 @@ test('an action sends its fixed values and what was typed', () => {
   assert.equal(missing(a, {}), 'Fill in: Bank reference');
   assert.equal(missing(a, { reference: 'R-1' }), null);
   assert.deepEqual(actValues(a, { reference: 'R-1', note: '' }), { id: 'x', reference: 'R-1' });
+});
+test('a money action never goes to the plain route', () => {
+  assert.equal(doPath({ name: 'payout_send', label: 'x', done: 'y', money: true }), '/staff/ops/money/do');
+  assert.equal(doPath({ name: 'payout_prepare', label: 'x', done: 'y' }), '/staff/ops/do');
 });

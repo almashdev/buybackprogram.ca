@@ -2,6 +2,7 @@
 // same database reads. Pure: no server import, so each builder is unit tested with sample data.
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model';
 import { cad, csvCell, monthLabel, monthOf, when } from './staff-ops-shape.ts';
+import { bankVerifyAct, banksSwitch, commissionAdmin, moneyAdmin, payoutAdminActs, reviewAdmin, type Me } from './staff-ops-admin.ts';
 
 const tone = (t: 'ok' | 'warm' | 'bad' | 'muted' | 'hot'): Tone => (t === 'ok' ? 'ok' : t === 'bad' || t === 'hot' ? 'bad' : t === 'warm' ? 'warn' : 'quiet');
 const badge = (text: string, t: Parameters<typeof tone>[0]) => ({ text, tone: tone(t) });
@@ -37,7 +38,7 @@ interface Line { gl: string; label: string; side: 'in' | 'out'; cents: number; c
 interface Expense { id: string; spent_on: string; category: string; gl: string; amount_cents: number; vendor: string; note: string | null }
 export interface MoneyData { month: string; status: 'live' | 'draft' | 'final'; statement: { lines: Line[]; in_cents: number; out_cents: number }; finalised_at: string | null; expenses: Expense[]; categories: Array<{ slug: string; label: string }>; months: Array<{ month: string; status: string }> }
 export interface Tips { people: Array<{ name: string; cents: number; n: number }>; rows: Array<{ code: string; cents: number; at: string; shares: Array<{ name: string; cents: number }> | null }> }
-export function moneyPage(d: MoneyData, tips: Tips, month: string, today = new Date()): Page {
+export function moneyPage(d: MoneyData, tips: Tips, month: string, today = new Date(), me: Me | null = null): Page {
   const months = d.months.some((m) => m.month === month) ? d.months : [{ month, status: d.status }, ...d.months];
   const stmt = [['account', 'line', 'items', 'in', 'out'].join(','), ...d.statement.lines.map((l) => [l.gl, csvCell(l.label), l.count, l.side === 'in' ? (l.cents / 100).toFixed(2) : '', l.side === 'out' ? (l.cents / 100).toFixed(2) : ''].join(','))].join('\n');
   const exp = [['date', 'account', 'category', 'paid_to', 'note', 'amount'].join(','), ...d.expenses.map((e) => [csvCell(e.spent_on), csvCell(e.gl), csvCell(e.category), csvCell(e.vendor), csvCell(e.note), (Number(e.amount_cents) / 100).toFixed(2)].join(','))].join('\n');
@@ -54,8 +55,10 @@ export function moneyPage(d: MoneyData, tips: Tips, month: string, today = new D
   blocks.push({ t: 'text', title: 'Tips from sellers', text: "Taken from the seller's payout and owed to staff (Tips payable, 2220), paid with pay." });
   blocks.push({ t: 'table', title: 'Tips by person', head: ['Person', 'Tips', 'Total'], empty: 'No tips yet.', rows: tips.people.map((r) => [r.name, String(r.n), cad(r.cents)]) });
   if (tips.rows.length) blocks.push({ t: 'table', title: 'Latest tips', head: ['Sale', 'Tip', 'Split', 'When'], empty: '', rows: tips.rows.slice(0, 20).map((r) => [r.code, cad(r.cents), (r.shares ?? []).map((x) => `${x.name} ${cad(x.cents)}`).join(', '), when(r.at)]) });
+  blocks.push(...moneyAdmin(d.status, month, monthOf(today), me));
   return { title: 'Money', purpose: "Money in and out by ledger account for a month, and the expenses behind it (each is posted to the books at once; the GST/HST on a bill is an input tax credit). Last month's statement is drafted on the 1st; an Admin finalises it, and a final month takes no more changes.",
     tabs: { param: 'month', current: month, items: months.map((m) => ({ value: m.month, label: `${m.month.slice(0, 7)} ${m.status}` })) },
+    pdfs: [{ label: 'Statement PDF', title: `Statement ${month.slice(0, 7)}`, what: { kind: 'statement', month } }],
     share: [{ label: 'Statement CSV', filename: `buyback-statement-${month.slice(0, 7)}.csv`, text: stmt }, { label: 'Expenses CSV', filename: `buyback-expenses-${month.slice(0, 7)}.csv`, text: exp }], primary: 'Add the expense', blocks };
 }
 
@@ -79,22 +82,30 @@ export function payoutState(y: Payout): string {
   return y.status;
 }
 /** The actions on one payout. Approving a payout above the Finance limit stays on the website (a second person, an Admin). */
-export function payoutActs(y: Payout, _awxOn: boolean): Act[] {
-  // Sending, marking sent or failed and the Airwallex queue move money out, so they stay on the website (REQ-094): a phone key is a bearer token.
+export function payoutActs(y: Payout, awxOn: boolean): Act[] {
+  // Same order as the website's Payouts table. Sending, marking sent or failed and the Airwallex queue move money out: the app runs
+  // them only after Face ID and the authenticator code (money: true). Approving above the Finance limit and taking a payout off
+  // Airwallex stay on the website; the database still needs a second person above the limit.
+  if (y.status === 'sent') return [{ name: 'payout_fail', label: 'It came back', kind: 'danger', money: true, confirm: 'Mark this payout as failed? The seller is asked to check their payout details.', done: 'Marked as failed.', values: { id: y.id }, fields: [{ key: 'reason', label: 'Reason', kind: 'text' }] }];
   if (y.blockers.length) return [];
   if (y.status === 'due' || y.status === 'failed') return [{ name: 'payout_prepare', label: 'Checked: ready to send', done: 'Ready.', values: { id: y.id } }];
-  return [];
+  if ((y.status === 'ready' && y.needs_approval) || y.awx?.queued) return [];
+  const queue = awxOn && y.bank_ready && y.amount_cents > 0;
+  const send: Act = { name: 'payout_send', label: 'Mark as sent', kind: queue ? 'quiet' : 'primary', money: true, done: 'Sent. The seller has been told.', values: { id: y.id }, fields: [{ key: 'reference', label: 'Bank reference', kind: 'text' }] };
+  const awx: Act[] = queue ? [{ name: 'payout_awx_queue', label: 'Send through Airwallex', kind: 'primary', money: true, confirm: "Send this payout to the seller's verified bank account through Airwallex?", done: 'On Airwallex. It is recorded as sent when Airwallex pays it.', values: { id: y.id } }] : [];
+  return [...awx, send];
 }
 export function payoutsCsv(rows: Array<Record<string, string | number | null>>): string {
   const cols = ['sale_code', 'kind', 'status', 'amount_cents', 'method', 'seller_name', 'due_at', 'sent_at', 'reference', 'prepared_name', 'approved_name', 'note'];
   return [cols.join(','), ...rows.map((r) => cols.map((c) => (c === 'amount_cents' ? (Number(r[c]) / 100).toFixed(2) : csvCell(r[c]))).join(','))].join('\n');
 }
-export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, csv: string | null): Page {
+export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, csv: string | null, me: Me | null = null): Page {
   const v = PAYOUT_VIEWS.some(([x]) => x === view) ? view : 'open';
   const blocks: Block[] = [{ t: 'tiles', items: [{ k: 'To pay', v: `${d.totals.due_count} (${cad(d.totals.due_cents)})`, warn: d.totals.due_count > 0 }, { k: 'To approve', v: String(d.totals.to_approve), warn: d.totals.to_approve > 0 }, { k: 'Sent today', v: cad(d.totals.sent_today_cents) }, { k: 'Sent in 30 days', v: cad(d.totals.sent_30d_cents) }] }];
   if (v === 'banks' && banks) {
     blocks.push({ t: 'text', title: 'Direct deposit through Airwallex', text: `Airwallex payouts are ${banks.on ? 'on' : 'off'}.${banks.on ? ' Sellers can choose direct deposit, and a payout to a verified account can be sent through Airwallex.' : ' Direct deposit is not offered and every payout is sent by hand.'}` });
-    blocks.push({ t: 'list', title: 'Bank accounts', empty: 'No seller has given a bank account yet.', items: banks.banks.map((x) => ({ key: x.id, title: x.seller_name, lines: [`${x.holder}: institution ${x.institution_no}, transit ${x.transit_no}, ending ${x.last4}`, `Added ${when(x.created_at)}`], badges: [x.verified ? badge(`verified${x.verified_name ? ` by ${x.verified_name}` : ''}`, 'ok') : badge('to verify', 'warm')] })) });
+    blocks.push({ t: 'list', title: 'Bank accounts', empty: 'No seller has given a bank account yet.', items: banks.banks.map((x) => ({ key: x.id, title: x.seller_name, lines: [`${x.holder}: institution ${x.institution_no}, transit ${x.transit_no}, ending ${x.last4}`, `Added ${when(x.created_at)}`], badges: [x.verified ? badge(`verified${x.verified_name ? ` by ${x.verified_name}` : ''}`, 'ok') : badge('to verify', 'warm')], acts: bankVerifyAct(x.id, x.verified, me) })) });
+    blocks.push(...banksSwitch(banks.on, me));
     blocks.push({ t: 'text', text: 'Call the seller on the number in their account, read back the numbers, then verify. Airwallex never pays an account nobody verified.' });
   } else if (v === 'days') {
     blocks.push({ t: 'list', title: 'Days', empty: 'No payouts sent in the last 45 days.', items: d.days.map((x) => ({ key: x.day, title: x.day, lines: [`Payouts: ${x.count}`, `Ledger total: ${cad(x.ledger_cents)}`, ...(x.bank_cents === null ? [] : [`Bank total: ${cad(x.bank_cents)}`])],
@@ -105,8 +116,8 @@ export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, c
       key: y.id, title: y.sale_code, to: `/staff/sales/${y.sale_id}`,
       badges: [...(y.kind === 'correction' ? [{ text: 'correction', tone: 'quiet' as Tone }] : []), ...(y.late ? [badge('late', 'bad')] : [])],
       lines: [...(y.seller_name ? [y.seller_name] : []), `Amount: ${cad(y.amount_cents)}`, ...([y.method, y.detail].filter(Boolean).length ? [`Pay to: ${[y.method, y.detail].filter(Boolean).join(': ')}`] : []), payoutState(y), ...(y.status === 'ready' && y.needs_approval ? ['Needs an Admin who did not prepare it'] : [])],
-      acts: payoutActs(y, d.awx_on) })) });
-    blocks.push({ t: 'text', text: "Check each payout here. Sending the money and recording it as sent is done on the website, where a second sign-in step protects it." });
+      acts: [...payoutActs(y, d.awx_on), ...payoutAdminActs(y, me)] })) });
+    blocks.push({ t: 'text', text: "Check each payout here. Sending the money or marking it sent asks for Face ID and your authenticator code first." });
   }
   return { title: 'Payouts', purpose: `Every dollar paid to sellers. Finance sends up to ${cad(d.limit_cents)} alone; above that an Admin who did not prepare the payout approves it first.`,
     tabs: { param: 'view', current: v, items: PAYOUT_VIEWS.map(([value, label]) => ({ value, label })) }, share: csv ? [{ label: 'Download the ledger (CSV)', filename: 'buyback-payouts.csv', text: csv }] : undefined, blocks };
@@ -123,6 +134,7 @@ export function commissionsPage(d: CommissionsData, month: string, me: { id: str
   if (me.role === 'admin') blocks.push({ t: 'table', title: `${monthLabel(month)}${d.locked ? ' (locked)' : ''}`, head: ['Person', 'Devices', 'Per device', 'Taken back', 'Commission'], empty: 'No commissions this month.', rows: d.rows.map((r) => [r.name, String(r.devices), cad(r.per_device), cad(-r.taken_back), cad(r.cents)]) });
   blocks.push({ t: 'list', title: 'Your sales behind it', empty: 'Nothing yet.', items: d.lines.map((l, i) => ({ key: `${l.sale_id}-${i}`, title: l.sale_code, to: `/staff/sales/${l.sale_id}`, lines: [...(l.note ? [l.note] : []), when(l.at)], badges: [l.kind === 'earned' ? badge(`${l.devices} paid devices`, 'ok') : badge(`${cad(-l.cents)} taken back`, 'warm')] })) });
   blocks.push({ t: 'table', title: 'Tiers', head: ['From devices in the month', 'Per device'], empty: 'Nothing here yet.', rows: d.tiers.map((t) => [String(t.min_devices), cad(t.per_device_cents)]) });
+  blocks.push(...commissionAdmin(d.locked, month, me));
   const prev = new Date(`${month}T12:00:00Z`); prev.setUTCMonth(prev.getUTCMonth() - 1);
   const pm = `${prev.getUTCFullYear()}-${String(prev.getUTCMonth() + 1).padStart(2, '0')}-01`;
   return { title: 'Commissions', purpose: 'An amount for every paid device on the sales you own. The more devices in the month, the higher the amount for all of them. A payout corrected down later takes the same share back.',
@@ -199,8 +211,8 @@ export function riskPage(d: { rows: RiskRow[]; flagged: number; waiting: number 
 const FROM = { site: 'our review form', profile: 'the business profile', outside: 'added by an Admin' } as const;
 export interface Review { id: string; rating: number; body: string; display_name: string; status: 'pending' | 'published' | 'hidden'; hidden_reason: string | null; created_at: string; sale_id: string | null; sale_code: string | null; source?: 'site' | 'profile' | 'outside'; review_url?: string | null; match_note?: string | null; model: string | null }
 export interface Code { code: string; cents: number; min_sale_cents: number; source: string; label: string | null; has_email: boolean; expires_at: string; uses: number; max_uses: number; created_at: string }
-export function reviewsPage(r: { rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }, codes: Code[]): Page {
-  return { title: 'Reviews and bonus codes', purpose: 'Every review comes from a seller we paid. Publish it as written; hide only abuse, private details or a review of the wrong business, with a reason.', primary: 'Make a code', blocks: [
+export function reviewsPage(r: { rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }, codes: Code[], me: Me | null = null): Page {
+  const page: Page = { title: 'Reviews and bonus codes', purpose: 'Every review comes from a seller we paid. Publish it as written; hide only abuse, private details or a review of the wrong business, with a reason.', primary: 'Make a code', blocks: [
     { t: 'kv', title: 'Reviews', rows: [['Waiting for you', String(r.stats.pending)], ['Published', String(r.stats.published)], ['Hidden', String(r.stats.hidden)], ['Average published', r.stats.average !== null ? `${r.stats.average} of 5` : 'none yet'], ['Sellers asked', String(r.stats.asked)]] },
     { t: 'list', title: 'Reviews', empty: 'No reviews yet. Sellers are asked a few days after their payout.', items: r.rows.map((x) => ({ key: x.id, title: x.body, to: x.sale_id ? `/staff/sales/${x.sale_id}` : undefined,
       lines: [`${x.display_name}${x.model ? `, ${x.model}` : ''}, ${x.sale_id ? x.sale_code : 'no sale matched'}, ${when(x.created_at)}, from ${FROM[x.source ?? 'site']}`, `${x.status}${x.hidden_reason ? `: ${x.hidden_reason}` : ''}`],
@@ -212,6 +224,8 @@ export function reviewsPage(r: { rows: Review[]; stats: { published: number; pen
       f('cents', 'Bonus in dollars (1 to 200)', 'money'), f('min_sale_cents', 'Smallest sale it applies to, in dollars (optional)', 'money'), f('email', 'For one person only: their email address (optional)'),
       f('days', 'Days it stays good', 'int', { value: '30' }), f('max_uses', 'How many sales may use it', 'int', { value: '1' }), f('label', 'What it is for (shown on the offer)', 'text', { hint: 'For example: Thank you for coming back' })] } },
     { t: 'list', title: 'Bonus codes', empty: 'No codes yet.', items: codes.map((c) => ({ key: c.code, title: c.code, lines: [`Bonus: ${cad(c.cents)}`, `From: ${c.source}${c.has_email ? ', one person' : ''}`, ...(c.min_sale_cents ? [`Min. sale: ${cad(c.min_sale_cents)}`] : []), `Used: ${c.uses} of ${c.max_uses}`, `Good until ${when(c.expires_at)}`] })) }] };
+  page.blocks.push(...reviewAdmin(me));
+  return page;
 }
 
 // ---- Shop
@@ -229,7 +243,7 @@ export function shopPage(d: ShopData): Page {
   if (!d.items.length) blocks.push({ t: 'text', text: 'No devices in the shop list yet.' });
   for (const i of d.items) blocks.push({ t: 'list', title: `${i.number}: ${i.title}${i.storage ? `, ${i.storage}` : ''}`, empty: '', items: [{ key: i.id, title: `${cad(i.price_cents)}, ${i.condition_label}${i.colour ? `, ${i.colour}` : ''}${i.from_sale ? ', bought from a seller' : ''}`,
     lines: [`Changed ${when(i.updated_at)}.`, ...(i.status !== 'sold' && !i.photos.length ? ['No photos yet. A device needs one before it is listed.'] : [])], badges: [badge(i.status, STATE_TONE[i.status])],
-    images: i.photos.map((p, n) => ({ id: p.id, alt: `Photo ${n + 1}`, shop: true })),
+    images: i.photos.map((p, n) => ({ id: p.id, alt: `Photo ${n + 1}`, shop: true })), ...(i.status === 'sold' ? {} : { photoFor: i.id }),
     acts: i.status === 'sold' ? [] : [{ name: 'resale_save', label: 'Change the details', kind: 'quiet', done: 'Saved.', values: { id: i.id }, fields: [f('title', 'Model', 'text', { value: i.title }), f('storage', 'Storage', 'text', { value: i.storage ?? '' }), cond(i.condition), f('colour', 'Colour', 'text', { value: i.colour ?? '' }),
         f('price_cents', 'Price in dollars', 'money', { value: String(i.price_cents / 100) }), f('description', 'About this device', 'long', { value: i.description ?? '' })] },
       ...NEXT[i.status].map(([to, label]): Act => ({ name: 'resale_status', label, kind: to === 'listed' ? 'primary' : 'quiet', done: 'Done.', values: { id: i.id, to }, confirm: to === 'sold' ? `Mark ${i.number} as sold? It leaves the shop for good.` : undefined }))] }] });
@@ -269,5 +283,6 @@ export function accountingPage(views: Record<string, string>, view: string, d: {
       acts: role === 'admin' ? [{ name: 'ledger_period', label: 'Reopen', kind: 'quiet', done: 'Reopened.', values: { action: 'reopen', month: String(p.month) } }] : [] })) });
   }
   return { title: 'Accounting', purpose: 'BuyBack keeps its own books. Every payout, fee, correction, shop sale, commission and expense is posted as a balanced entry within five minutes, once. Amounts in CAD.',
-    tabs: { param: 'view', current: view, items: Object.entries(views).map(([value, label]) => ({ value, label })) }, share: [{ label: 'Download CSV', filename: `buyback-${view}-${String(d.from)}-${String(d.to)}.csv`, text: csv }], primary: view === 'journal' ? 'Write a manual entry' : undefined, blocks };
+    tabs: { param: 'view', current: view, items: Object.entries(views).map(([value, label]) => ({ value, label })) }, share: [{ label: 'Download CSV', filename: `buyback-${view}-${String(d.from)}-${String(d.to)}.csv`, text: csv }],
+    pdfs: [{ label: 'Download PDF', title: views[view] ?? 'Accounting', what: { kind: 'accounting', view, ...(typeof d.from === 'string' ? { from: d.from } : {}), ...(typeof d.to === 'string' ? { to: d.to } : {}), ...(q.account ? { account: q.account } : {}) } }], primary: view === 'journal' ? 'Write a manual entry' : undefined, blocks };
 }

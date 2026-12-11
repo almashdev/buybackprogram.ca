@@ -20,7 +20,11 @@ export const shopList = (): Promise<ShopItem[]> => shopRead().catch(() => []);
 export const shopItem = (n: string): Promise<ShopItem | null> => (/^s[0-9]{4,8}$/i.test(n) ? rpc<ShopItem | null>('shop_item', { p_number: n.toUpperCase() }) : Promise.resolve(null));
 export const shopPath = (number: string): string => `/shop/${number.toLowerCase()}`;
 
-export async function addShopPhoto(itemId: string, file: File): Promise<{ ok: true } | { ok: false; message: string }> {
+/** The staff_do call: the signed-in person on the website (default), or the phone key's person for the app. */
+type StaffDo = (name: string, params: Record<string, unknown>) => Promise<unknown>;
+const asSession: StaffDo = (name, params) => ask('staff_do', name, params);
+
+export async function addShopPhoto(itemId: string, file: File, run: StaffDo = asSession): Promise<{ ok: true } | { ok: false; message: string }> {
   if (!/^[0-9a-f-]{36}$/.test(itemId)) return { ok: false, message: 'That device was not found.' };
   if (file.size > RULES.photo.maxBytes) return { ok: false, message: `The file is larger than ${Math.round(RULES.photo.maxBytes / 1024 / 1024)} MB.` };
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -29,14 +33,14 @@ export async function addShopPhoto(itemId: string, file: File): Promise<{ ok: tr
   const key = storageKey('resale', c.ext);
   await store().put(key, bytes, c.contentType);
   try {
-    await ask('staff_do', 'resale_photo_add', { item_id: itemId, key, content_type: c.contentType, bytes: bytes.length });
+    await run('resale_photo_add', { item_id: itemId, key, content_type: c.contentType, bytes: bytes.length });
     return { ok: true };
   } catch (e) { await store().delete(key).catch(() => undefined); return { ok: false, message: refusalMessage(e) }; }
 }
 
-export async function removeShopPhoto(photoId: string): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function removeShopPhoto(photoId: string, run: StaffDo = asSession): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
-    const r = await ask<{ key: string }>('staff_do', 'resale_photo_remove', { id: photoId });
+    const r = await run('resale_photo_remove', { id: photoId }) as { key: string };
     await store().delete(r.key).catch(() => undefined);
     return { ok: true };
   } catch (e) { return { ok: false, message: refusalMessage(e) }; }

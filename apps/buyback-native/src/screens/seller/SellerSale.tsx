@@ -19,10 +19,11 @@ export function SellerSale({ path, params }: ScreenProps) {
 }
 
 export function SaleBody({ by }: { by: { id: string } | { token: string } }) {
-  const { c } = useTheme(); const { open } = useNav(); const { sellerName } = useMe();
+  const { c } = useTheme(); const { open, openPdf } = useNav(); const { sellerName } = useMe();
   const acct = 'id' in by, aud = acct ? 'seller' : 'public';
   const base = acct ? `/seller/sales/${by.id}` : `/seller/by-link/${(by as { token: string }).token}`;
   const st = useLoad(() => api.get<SaleVM>(aud, base), [base]);
+  const files = useLoad(() => api.get<{ bill: string | null; statement: string | null; bulk: boolean }>(aud, `${base}/files`), [base, st.data?.status]);
   const a = useDo();
   const act = async (body: Record<string, unknown>) => {
     const r = await a.run(() => api.post<{ message: string; sale: SaleVM }>(aud, `${base}/act`, body), (d) => d.message);
@@ -57,6 +58,12 @@ export function SaleBody({ by }: { by: { id: string } | { token: string } }) {
               {s.prep.items.map((t, i) => <Text key={t} style={{ color: c.text, fontSize: 15, lineHeight: 22 }}>{`${i + 1}. ${t}`}</Text>)}
               <P quiet>{s.prep.note}</P>
               {s.can_upload ? <View style={{ gap: space.s }}><P quiet>{s.prep.photo_text}</P><PhotoButton title="Add photos of the device" kind="device_photo" token={s.token} many onSaved={st.reload} />{s.prep.photos_saved ? <P quiet>{`${s.prep.photos_saved} photos saved.`}</P> : null}</View> : null}
+            </Section>
+          ) : null}
+          {files.data && (files.data.bill || files.data.statement) ? (
+            <Section title="Your documents">
+              {files.data.bill ? <Button kind="quiet" title={files.data.bulk ? 'Open the signed bulk sale agreement (PDF)' : 'Open the signed bill of sale (PDF)'} onPress={() => openPdf(files.data!.bill!, 'Bill of sale')} /> : null}
+              {files.data.statement ? <Button kind="quiet" title="Open the statement (PDF)" onPress={() => openPdf(files.data!.statement!, 'Statement')} /> : null}
             </Section>
           ) : null}
           {s.returning ? <Section title={s.returning.heading}><P quiet>{s.returning.text}</P></Section> : null}

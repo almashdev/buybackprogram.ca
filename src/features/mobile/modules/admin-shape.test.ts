@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, SPECIAL, buildParams, localTime, readDo } from './admin-shape.ts';
+import { ACTIONS, MONEY_ACTIONS, SPECIAL, buildParams, localTime, readDo } from './admin-shape.ts';
 import * as P from './admin-pages.ts';
 import { BBI, investorHomePage, investorUpdatesPage, linkToken, sessionOf } from './admin-investor-shape.ts';
 import type { AdminPage, Block } from './admin-shape.ts';
@@ -83,4 +83,24 @@ test('investor pages hide archived documents and say the site words', () => {
   const home = JSON.stringify(investorHomePage('BuyBack Program', me, lib, []));
   assert.match(home, /Hello Inv/); assert.match(home, /Version 2, updated November 24, 2026, 2 KB/); assert.doesNotMatch(home, /Hidden/); assert.match(home, /The first release notes appear here as they are written\./);
   assert.match(JSON.stringify(investorUpdatesPage('BuyBack Program', me, [])), /New: Shown, version 2/);
+});
+test('partner pay and campaign send are money actions: only on their own list', () => {
+  for (const k of ['partner_pay', 'campaign_send']) { assert.equal(k in ACTIONS, false, k); assert.equal(readDo({ action: k }).ok, false, k); assert.equal(readDo({ action: k, values: { id: 'x' } }, true).ok, true, k); }
+  assert.equal(readDo({ action: 'setting_set' }, true).ok, false);
+  assert.equal(readDo({ action: 'constructor' }, true).ok, false);
+  assert.deepEqual(buildParams(MONEY_ACTIONS.partner_pay!, { id: 'p', reference: 'R1', junk: 1 }), { ok: true, p: { id: 'p', reference: 'R1' } });
+  const growth = JSON.stringify(P.growthPage({ g: { prizes: [], stats: { plays_30d: 0, claims_30d: 0, codes_used: 0, bonus_paid_cents: 0 } }, partners: [{ id: 'p1', name: 'A', slug: 'a', contact_email: null, commission_cents: 100, active: true, token: 't', leads: 0, sales_paid: 0, owed_cents: 500, paid_cents: 0 }],
+    c: { rows: [{ id: 'c1', subject: 'S', audience: 'all', status: 'draft', created_at: '', sent_at: null, queued: 0, sent: 0 }], reach: {}, per_day: 100 }, ai: { today: [], days: [], cap_cents: 0, enabled: false }, social: { rows: [], per_day: 1, on: false } }, 'https://example.test'));
+  assert.match(growth, /"key":"partner_pay","label":"Mark paid","money":true/);
+  assert.match(growth, /"key":"campaign_send","label":"Send","money":true/);
+});
+test('investor documents: a PDF can be added from the phone and every version opens', () => {
+  const inv = JSON.stringify(P.investorsAdminPage({ library: { kinds: [{ key: 'plan', label: 'Plan', items: [
+    { id: 'd1', title: 'Deck PDF', version: 2, file_kind: 'pdf', updated_on: '2026-11-24', history: [{ id: 'v2', version: 2, created_at: '2026-11-24T00:00:00Z', uploaded_by: 'Pat', note: 'New numbers' }, { id: 'v1', version: 1, created_at: '2026-10-01T00:00:00Z', uploaded_by: null, note: null }] },
+    { id: 'd2', title: 'Deck link', version: 1, file_kind: 'link', updated_on: '2026-11-24', history: [{ id: 'v3', version: 1, created_at: '2026-11-24T00:00:00Z', uploaded_by: null, note: null }] }] }] }, investors: [] }));
+  assert.match(inv, /"doc":\{"item":"v2","kind":"pdf"\}/); assert.match(inv, /"doc":\{"item":"v1","kind":"pdf"\}/); assert.match(inv, /"doc":\{"item":"v3","kind":"link"\}/);
+  assert.match(inv, /"label":"Add version 3","hidden":\{"item":"d1"\},"done":"Saved\.","fields":\[\{"name":"file","label":"Choose the new PDF","kind":"pdf"\}/);
+  assert.match(inv, /"label":"Add version 2","hidden":\{"item":"d2"\}[^]*"name":"link_url"/);
+  assert.match(inv, /"name":"file","label":"Choose a PDF","kind":"pdf"/);
+  assert.doesNotMatch(inv, /[\u2013\u2014]/);
 });

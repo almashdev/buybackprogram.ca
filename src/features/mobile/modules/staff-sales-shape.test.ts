@@ -29,7 +29,8 @@ test('readAct refuses bad input', () => {
   assert.ok(ok.ok); if (ok.ok) assert.equal(ok.p.days, 1);
 });
 test('no action moves money out', () => {
-  for (const n of Object.keys(ACTIONS)) assert.ok(!/payout|refund|pay_/.test(n), n);
+  // decisions (approve a payout, verify a bank account, the Airwallex switch) are fine; sending or refunding is only behind Face ID and the code
+  for (const n of Object.keys(ACTIONS)) assert.ok(!/^(payout_send|payout_fail|payout_awx_queue|partner_pay|campaign_send)$|refund/.test(n), n);
 });
 test('def fills hidden values and rejects unknown names', () => {
   assert.equal(def('lead_claim', { id: ID }).values.id, ID);

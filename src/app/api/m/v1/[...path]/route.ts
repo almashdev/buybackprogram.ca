@@ -6,6 +6,7 @@ import { allowed, clientKey } from '@/server/forms';
 import { catalogue, siteFacts } from '@/server/site';
 import { cleanValue } from '@/features/device-test/shot';
 import { HANDLERS } from '@/features/mobile/modules';
+import { verifyElevation } from '@/features/mobile/modules/elevate';
 import { sellerFromRequest } from '@/features/mobile/modules/seller-auth';
 import { MobileError, matchPattern, type Ctx } from '@/features/mobile/registry';
 import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, TEST_TOKEN, UUID, bearerKey, matchRoute, readAnswer, readCode, readPush, readQuote, type MobileAnswer } from '@/features/mobile/contract';
@@ -29,13 +30,15 @@ async function handleModule(req: Request, path: string[]): Promise<Response> {
   const { h, params } = hit;
   const build = Number(req.headers.get('x-buyback-build') ?? '0');
   if (Number.isFinite(build) && build > 0 && build < MOBILE_MIN_BUILD) return fail('Update BuyBack to keep going.', 'update_app', 426);
-  let staff: Ctx['staff'] = null, seller: Ctx['seller'] = null;
+  let staff: Ctx['staff'] = null, seller: Ctx['seller'] = null, elevated = false;
   if (h.auth === 'staff') {
     const k = bearerKey(req.headers.get('authorization'));
     const a = k ? await apiWho(`Bearer ${k}`) : null;
     if (!a || !a.ok) return fail('Sign in again with your phone key.', 'auth', 401);
     if (h.write && a.who.scope !== 'write') return fail('This phone key is read only. Ask an Admin for a key that may change things.', 'refused', 403);
     staff = { staff_id: a.who.staff_id, key_id: a.who.key_id, scope: a.who.scope };
+    elevated = verifyElevation(req.headers.get('x-buyback-elevate'), staff.key_id, staff.staff_id);
+    if (h.elevate && !elevated) return fail('Confirm with Face ID first.', 'auth', 403);
   } else if (h.auth === 'seller') {
     seller = await sellerFromRequest(req);
     if (!seller) return fail('Sign in to see this.', 'auth', 401);
@@ -44,7 +47,7 @@ async function handleModule(req: Request, path: string[]): Promise<Response> {
   if (!(await allowed(`m:${h.method}${h.pattern}:${staff?.key_id ?? seller?.id ?? who.key ?? 'unknown'}`, null, h.perMinute, '1 minute'))) return fail('Too many tries. Wait a minute and try again.', 'rate', 429);
   let body: unknown = {};
   if (req.method === 'POST') { if (Number(req.headers.get('content-length') ?? 0) > 20000) return fail('That is too long.', 'bad_request', 413); try { body = await req.json(); } catch { body = {}; } }
-  const ctx: Ctx = { params, query: new URL(req.url).searchParams, body, staff, seller,
+  const ctx: Ctx = { params, query: new URL(req.url).searchParams, body, staff, seller, headers: req.headers, elevated,
     asStaff: (call, name, p = {}) => door({ id: staff!.staff_id, aal: 'aal2' }, call, name, p) as never };
   try { return done(await h.run(ctx)); } catch (e) { return e instanceof MobileError ? fail(e.message, e.code, e.status) : refuse(e); }
 }

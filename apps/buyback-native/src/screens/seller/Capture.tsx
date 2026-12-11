@@ -4,6 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { api } from '../../session';
 import { Button, Note, P, success, useTheme } from '../../ui';
 import { space } from '../../theme';
+import { choosePhoto } from '../../pickers';
 
 /** Upload one photo to the site's seller upload door with the sale's private token (the same door and checks as the website). */
 export async function uploadPhoto(uri: string, kind: 'id_front' | 'device_photo', token: string): Promise<{ ok: boolean; message: string }> {
@@ -19,7 +20,7 @@ export async function uploadPhoto(uri: string, kind: 'id_front' | 'device_photo'
   } catch { return { ok: false, message: 'The upload did not finish. Check your connection and try again.' }; }
 }
 
-/** Take a photo with the phone's camera and send it: the ID photo and the optional photos of the device. */
+/** Take a photo with the phone's camera, or choose one from the library, and send it: the ID photo and the optional photos of the device. */
 export function PhotoButton({ title, kind, token, many, onSaved }: { title: string; kind: 'id_front' | 'device_photo'; token: string; many?: boolean; onSaved: () => void }) {
   const { c } = useTheme(); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [perm, ask] = useCameraPermissions(); const cam = useRef<CameraView>(null); const [count, setCount] = useState(0);
@@ -32,9 +33,19 @@ export function PhotoButton({ title, kind, token, many, onSaved }: { title: stri
     setMsg({ ok: r.ok, text: r.message });
     if (r.ok) { success(); setCount((n) => n + 1); onSaved(); if (!many || count + 1 >= 8) setOpen(false); }
   };
+  const pick = async () => {
+    if (busy) return;
+    setMsg(null); setBusy(true);
+    const p = await choosePhoto().catch(() => null);
+    if (!p) { setBusy(false); return; }
+    const r = await uploadPhoto(p.uri, kind, token); setBusy(false);
+    setMsg({ ok: r.ok, text: r.message });
+    if (r.ok) { success(); onSaved(); }
+  };
   return (
     <View style={{ gap: space.s }}>
       <Button kind="quiet" title={title} onPress={() => { setMsg(null); setCount(0); setOpen(true); }} />
+      <Button kind="quiet" title="Choose from your photos" busy={busy && !open} onPress={pick} />
       {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
       <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
         <View style={{ flex: 1, backgroundColor: c.bg, padding: space.l, gap: space.m, justifyContent: 'center' }}>

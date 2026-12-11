@@ -8,7 +8,7 @@ export interface Opt { value: string; label: string }
 export interface Field { k: string; label: string; kind: Kind; max?: number; required?: boolean; options?: Opt[]; init?: string | boolean; hint?: string }
 /** What a hidden value is: an id, a short code, a whole number or a plain string. */
 type Hid = 'uuid' | 'code' | 'int' | 'str';
-export interface ActionSpec { label: string; hidden: Record<string, Hid>; fields: Field[]; done: string; confirm?: string; variant?: 'primary' | 'ghost' | 'danger' }
+export interface ActionSpec { label: string; hidden: Record<string, Hid>; fields: Field[]; done: string; confirm?: string; variant?: 'primary' | 'ghost' | 'danger'; /** Runs as admin_do (the database checks the Admin role). */ admin?: true; /** The database name when it differs from the key (one action with two ways to type its value). */ as?: string }
 /** An action as the app draws it: the spec plus the hidden values already filled in and the name. */
 export interface ActionDef extends ActionSpec { name: string; values: Record<string, string> }
 
@@ -56,7 +56,14 @@ export const ACTIONS: Record<string, ActionSpec> = {
   chat_reply: A('Reply', { id: 'uuid' }, [f('body', 'Reply', 'long', { max: 2000, required: true })], 'Sent.', { variant: 'primary' }),
   chat_close: A('Close the chat', { id: 'uuid' }, [], 'Closed. The visitor gets the transcript when they gave an email.'),
   staff_mode_set: A('Save', {}, [f('mode', 'Working today', 'pick', { options: [{ value: 'office', label: 'At the office' }, { value: 'remote', label: 'Remote' }, { value: 'off', label: 'Off today' }], init: 'office' })], 'Saved.'),
-  bug_report_add: A('Send report', { path: 'str' }, [f('body', 'What went wrong, and on which page?', 'long', { max: 4000, required: true })], 'Thanks. An admin will see it under Site health.')
+  bug_report_add: A('Send report', { path: 'str' }, [f('body', 'What went wrong, and on which page?', 'long', { max: 4000, required: true })], 'Thanks. An admin will see it under Site health.'),
+  // Admin and second-person actions the website's Finance, Sales and Admin pages offer (REQ-094). The database checks the role on each. They move no money out.
+  payout_correct: { ...A('Record a correction', { sale_id: 'uuid' }, [f('amount_cents', 'Amount in dollars (minus for money to recover)', 'cents'), f('note', 'Reason', 'text', { max: 300 })], 'Recorded. A second person approves it.'), admin: true },
+  finance_assumption_set: { ...A('Save', { key: 'code' }, [f('value', 'Value', 'text', { max: 40 })], 'Saved.'), admin: true },
+  finance_assumption_set_cents: { ...A('Save', { key: 'code' }, [f('value', 'Value in dollars', 'cents')], 'Saved.'), admin: true, as: 'finance_assumption_set' },
+  model_save: { ...A('Save model', { type: 'code' }, [f('name', 'Model name', 'text', { max: 80 }), f('brand', 'Brand', 'text', { max: 40 })], 'Saved. Add its prices above or by import.'), admin: true },
+  lead_phone_unlock: { ...A('Show the phone', { id: 'uuid', to: 'uuid' }, [f('reason', 'Reason (optional)', 'text', { max: 300 })], 'Shown.'), admin: true },
+  lead_phone_hide: { ...A('Hide it again', { id: 'uuid', to: 'uuid' }, [], 'Hidden.'), admin: true }
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -74,7 +81,7 @@ export const withOptions = (name: string, k: string, options: Opt[], init?: stri
 /** Dollars typed by a person to whole cents; null when empty; NaN when it is not a number. */
 export function dollarsToCents(v: string): number | null { const t = v.replace(/[$,\s]/g, ''); if (t === '') return null; if (!/^-?\d+(\.\d{1,2})?$/.test(t)) return NaN; return Math.round(Number(t) * 100); }
 
-export type ActResult = { ok: true; name: string; p: Record<string, unknown>; done: string } | { ok: false; message: string };
+export type ActResult = { ok: true; name: string; p: Record<string, unknown>; done: string; admin: boolean } | { ok: false; message: string };
 /** Check what the phone sent for one action and build the database parameters the same way the website's forms do: text is sent as typed,
  *  dollars become cents, a ticked box is true and an unticked box is left out. */
 export function readAct(b: unknown): ActResult {
@@ -105,7 +112,7 @@ export function readAct(b: unknown): ActResult {
     if (fl.required && v === '') return { ok: false, message: `Fill in: ${fl.label}.` };
     p[fl.k] = v;
   }
-  return { ok: true, name, p, done: spec.done };
+  return { ok: true, name: spec.as ?? name, p, done: spec.done, admin: spec.admin === true };
 }
 
 /** The portal role list for GET /staff/me. A staff member has one role, which is also their one function. Admin may open every portal. */
