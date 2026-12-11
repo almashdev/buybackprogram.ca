@@ -1,0 +1,22 @@
+{
+  "/admin": "AdminOverview",
+  "/admin/academy": "AdminAcademy",
+  "/admin/api": "AdminApi",
+  "/admin/deck": "AdminDeck",
+  "/admin/growth": "AdminGrowth",
+  "/admin/guides": "AdminGuides",
+  "/admin/health": "AdminHealth",
+  "/admin/investors": "AdminInvestors",
+  "/admin/kpis": "AdminKpis",
+  "/admin/marketing": "AdminMarketing",
+  "/admin/sellers/[id]": "AdminSeller",
+  "/admin/self-healing": "AdminSelfHealing",
+  "/admin/seo": "AdminSeo",
+  "/admin/settings": "AdminSettings",
+  "/admin/staff-access": "AdminStaffAccess",
+  "/admin/usage": "AdminUsage",
+  "/investor": "InvestorHome",
+  "/investor/documents": "InvestorDocuments",
+  "/investor/sign-in": "InvestorSignIn",
+  "/investor/updates": "InvestorUpdates"
+}

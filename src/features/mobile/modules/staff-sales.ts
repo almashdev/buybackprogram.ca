@@ -1,0 +1,168 @@
+import 'server-only';
+import { MobileError, type Ctx, type Handler } from '../registry';
+import { UUID } from '../contract';
+import { learn } from '@/features/learn/server';
+import { BUSINESS_VIEWS, DAYS, LEAD_SCOPES, SALE_VIEWS, byCity, def, htmlBlocks, parsePriceCsv, pickOf, portalRoles, readAct, withOptions, type ActionDef } from './staff-sales-shape';
+
+// REQ-094: the Sales desk and the pages every staff member shares (home, leads, chats, to-dos, sales, scorecard, academy, guide).
+// Each handler reads with the same staff_read name the website page uses and the database checks the role. A write goes through
+// POST /staff/desk/act, which accepts only the actions in staff-sales-shape.ts (the website's own forms).
+type Row = Record<string, unknown>;
+const staff = (perMinute = 60): Pick<Handler, 'method' | 'auth' | 'perMinute'> => ({ method: 'GET', auth: 'staff', perMinute });
+const get = (pattern: string, run: Handler['run'], perMinute = 60): Handler => ({ ...staff(perMinute), pattern, run });
+const read = <T = Row>(c: Ctx, name: string, p: Record<string, unknown> = {}) => c.asStaff<T>('staff_read', name, p);
+const settle = async <T>(p: Promise<T>, fallback: T): Promise<T> => { try { return await p; } catch { return fallback; } };
+const uuid = (c: Ctx, k = 'id') => { const v = c.params[k]; if (!v || !UUID.test(v)) throw new MobileError('That was not found.', 'not_found', 404); return v; };
+const me = (c: Ctx) => read<{ name: string | null; role: string; owner?: boolean }>(c, 'whoami');
+const learnId = (c: Ctx) => c.staff!.staff_id;
+
+function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null, models: Array<{ slug: string; name: string }>): ActionDef[] {
+  const id = String(l.id), open = !['won', 'lost', 'spam'].includes(String(l.status)), out: ActionDef[] = [];
+  const sale = (person?.sales ?? []).find((x) => x.lead);
+  if (open && !l.owner_id) out.push(def('lead_claim', { id }));
+  if (open && l.mine) out.push(def('lead_release', { id }));
+  if (open) out.push(def('lead_hold', { id }));
+  const full = typeof l.phone === 'string' && !l.phone.includes('•');
+  if (!full && l.phone && role === 'sales' && !l.phone_ask_open) out.push(def('lead_phone_ask', { id }));
+  if (!sale && open && l.kind === 'bulk') out.push(def('bulk_deal_create', { lead_id: id }));
+  else if (!sale && open && l.kind !== 'contact') {
+    const q = l.quote as Row | null; const d = (l.device ?? {}) as Record<string, string | undefined>;
+    let fields = def('offer_create').fields;
+    fields = q ? fields.filter((x) => !['model', 'storage', 'condition'].includes(x.k)) : fields.map((x) => x.k === 'model' ? { ...x, kind: 'pick' as const, options: models.map((m) => ({ value: m.slug, label: m.name })), init: d.model ?? '' } : x.k === 'storage' ? { ...x, init: d.storage ?? '' } : x.k === 'condition' ? { ...x, init: d.condition ?? 'good' } : x);
+    out.push(def('offer_create', { lead_id: id }, { fields }));
+  }
+  out.push(def('lead_note_add', { id }, { fields: def('lead_note_add').fields.map((x) => x.k === 'kind' ? { ...x, init: l.has_phone && !l.first_reply_at ? 'call' : 'note' } : x) }));
+  if (open) out.push(def('lead_set_status', { id }, { fields: def('lead_set_status').fields.map((x) => x.k === 'status' ? { ...x, init: String(l.status) } : x) }));
+  return out;
+}
+
+function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
+  const id = String(s.id), status = String(s.status), admin = role === 'admin', sales = admin || role === 'sales', intake = admin || role === 'intake';
+  const out: ActionDef[] = [];
+  if (sales && ['requested', 'expired', 'declined'].includes(status)) out.push(def('offer_send', { id }, { label: status === 'requested' ? 'Send the offer' : 'Reopen and send again' }));
+  if (sales && ['requested', 'offered'].includes(status)) out.push(def('offer_accept_staff', { id }));
+  if (intake && ['accepted', 'label_sent', 'dropoff_booked'].includes(status) && s.signed) {
+    out.push(def('label_set', { id }, { fields: def('label_set').fields.map((x) => x.k === 'carrier' ? { ...x, init: String(s.carrier ?? 'Canada Post') } : x.k === 'tracking' ? { ...x, init: String(s.tracking ?? '') } : x) }), def('dropoff_set', { id }), def('intake_receive', { id }));
+  }
+  if (intake && status === 'return_due') out.push(def('return_ship', { id }));
+  if (intake && status === 'received') {
+    out.push(def('intake_finish', { id }, { fields: def('intake_finish').fields.filter((x) => x.k !== 'evidence_override' || (admin && evMissing > 0)) }));
+  }
+  if (sales) out.push(def('sale_message_send', { id }), def('sale_text_send', { id }));
+  out.push(def('sale_note_add', { id }));
+  if (sales && ['requested', 'offered', 'accepted', 'label_sent', 'dropoff_booked'].includes(status)) out.push(def('offer_withdraw', { id }));
+  return out;
+}
+
+export const staffSalesHandlers: Handler[] = [
+  get('/staff/me', async (c) => { const w = await me(c); return { name: w.name ?? null, roles: [...new Set([...portalRoles(w.role), ...(w.owner ? ['admin'] : [])])] }; }),
+
+  // /staff: the hub. The counts, the greeting, the newest leads and the open to-dos, each read on its own (one failed read leaves its part empty).
+  get('/staff/today', async (c) => {
+    const [who, today, todos, hi] = await Promise.all([me(c), settle<{ ok: boolean; v: Row | null }>(read(c, 'today').then((x) => ({ ok: true, v: x })), { ok: false, v: null }), settle(read<Row[]>(c, 'todos_list'), [] as Row[]), settle(read<Row | null>(c, 'greeting'), null)]);
+    return { role: who.role, name: who.name ?? null, greeting: hi, counts_ok: today.ok, today: today.v, todos: todos.filter((x) => !x.done_at).slice(0, 10), actions: { greeting: def('greeting_set', {}, { fields: def('greeting_set').fields.map((x) => ({ ...x, init: String(hi?.name ?? '') })) }), todo_close: def('todo_close') } };
+  }),
+  { method: 'POST', pattern: '/staff/desk/act', auth: 'staff', perMinute: 60, write: true, run: async (c) => {
+    const a = readAct(c.body); if (!a.ok) throw new MobileError(a.message, 'bad_request', 400);
+    const r = await c.asStaff<Row>('staff_do', a.name, a.p);
+    return { ok: true, message: a.done, result: r && typeof r === 'object' ? r : {} };
+  } },
+
+  get('/staff/leads', async (c) => {
+    const scope = pickOf(c.query.get('scope'), LEAD_SCOPES, 'open');
+    return { scope, ...(await read<{ rows: Row[]; counts: Row }>(c, 'leads_list', { scope })) };
+  }),
+  get('/staff/leads/:id', async (c) => {
+    const id = uuid(c);
+    const [l, scripts, person, src, who] = await Promise.all([read<Row | null>(c, 'lead_get', { id }), read<Row[]>(c, 'call_scripts'), read<Row | null>(c, 'lead_person', { id }), settle(read<Row | null>(c, 'lead_extras', { id }), null), me(c)]);
+    if (!l) throw new MobileError('That lead was not found.', 'not_found', 404);
+    const models = ((person as { models?: Array<{ slug: string; name: string }> } | null)?.models) ?? [];
+    return { lead: l, scripts, person, source: src, role: who.role, actions: leadActions(l, who.role, person as { sales?: Row[] } | null, models), merge: src ? [...(src.duplicate_of ? [src.duplicate_of as Row] : []), ...((src.repeats as Row[]) ?? [])].map((o) => def('lead_merge', { keep: src.duplicate_of && (o as Row).id === (src.duplicate_of as Row).id ? String((o as Row).id) : String(l.id), drop: src.duplicate_of && (o as Row).id === (src.duplicate_of as Row).id ? String(l.id) : String((o as Row).id) })) : [] };
+  }),
+  get('/staff/dashboard', async (c) => { const days = Number(pickOf(c.query.get('days'), DAYS, '30')); return { days, ...(await read(c, 'sales_dashboard', { days })) }; }),
+  get('/staff/quotes', async (c) => ({ rows: await read<Row[]>(c, 'quotes_list') })),
+  get('/staff/business', async (c) => { const view = pickOf(c.query.get('view'), BUSINESS_VIEWS, 'open'); return { view, ...(await read<{ rows: Row[] }>(c, 'business_list', { view })) }; }),
+  get('/staff/prices', async (c) => {
+    const t = c.query.get('type') ?? ''; const type = /^[a-z-]{2,40}$/.test(t) ? t : 'iphone';
+    const [d, who] = await Promise.all([read<{ rows: Row[]; types: Row[]; max_age_days: number }>(c, 'prices_list', { type }), me(c)]);
+    return { type, role: who.role, ...d, actions: { reviewed: def('prices_reviewed', { type }), set: def('price_set', { model: '-', storage: '-', condition: '-' }) } };
+  }),
+  { method: 'POST', pattern: '/staff/prices/import', auth: 'staff', perMinute: 10, write: true, run: async (c) => {
+    const r = parsePriceCsv(String((c.body as { csv?: unknown })?.csv ?? '').slice(0, 200000)); if (!r.ok) throw new MobileError(r.message, 'bad_request', 400);
+    const out = await c.asStaff<{ rows: number }>('staff_do', 'prices_import', { rows: r.rows });
+    return { ok: true, message: `${out.rows} prices imported.` };
+  } },
+  get('/staff/visitors', async (c) => {
+    const v = c.query.get('vid') ?? ''; const vid = /^[A-Za-z0-9-]{8,64}$/.test(v) ? v : null;
+    const [d, hist] = await Promise.all([read<Row>(c, 'visitors_live'), vid ? read<Row[]>(c, 'visitor_history', { vid }) : Promise.resolve(null)]);
+    return { ...d, history: hist, vid, claim: def('lead_claim') };
+  }),
+  // The native live map: the same read as the site's map, drawn as a list by city (no map library, no web view).
+  get('/staff/live-map', async (c) => {
+    const d = await read<{ visitors: Array<Row & { city: string | null; region: string | null; level: 'cold' | 'warm' | 'hot' }> }>(c, 'live_map');
+    return { visitors: d.visitors, cities: byCity(d.visitors), claim: def('lead_claim') };
+  }),
+
+  get('/staff/sale-desk', async (c) => {
+    const view = pickOf(c.query.get('view'), SALE_VIEWS, 'offers'); const q = (c.query.get('q') ?? '').trim().slice(0, 60) || null;
+    const [d, who] = await Promise.all([read<{ rows: Row[]; counts: Row }>(c, 'sales_list', { view, q }), me(c)]);
+    return { view, q, role: who.role, ...d, walk_in: who.role === 'admin' || who.role === 'sales' ? def('sale_walk_in') : null };
+  }),
+  get('/staff/sale-desk/:id', async (c) => {
+    const id = uuid(c);
+    const [s, ev, who] = await Promise.all([read<Row | null>(c, 'sale_get', { id }), read<{ missing_count: number; devices: Row[] }>(c, 'deduction_evidence', { sale_id: id }).catch(() => null), me(c)]);
+    if (!s) throw new MobileError('That sale was not found.', 'not_found', 404);
+    const { token: _t, ...rest } = s; void _t; // the seller's own page link (a capability) stays on the site
+    const admin = who.role === 'admin', intake = admin || who.role === 'intake', status = String(s.status);
+    const devs = ((s.devices as Row[]) ?? []);
+    const grades = ((s.grades as Array<{ id: string; label: string }>) ?? []);
+    const deviceActions: Record<string, ActionDef[]> = {};
+    for (const d of devs) {
+      const did = String(d.id), list: ActionDef[] = [];
+      if (intake && s.kind === 'bulk' && ['received', 'inspected'].includes(status)) list.push(def('intake_missing', { device_id: did, missing: d.missing ? 'false' : 'true' }, { label: d.missing ? 'It turned up: clear missing' : 'Not in the shipment' }));
+      if (intake && !d.missing && !d.test_needed && ['received', 'inspected'].includes(status)) {
+        list.push(def('intake_grade', { device_id: did }, { label: d.graded_at ? 'Change the grade' : 'Grade this device', fields: withOptions('intake_grade', 'condition', grades.map((g) => ({ value: g.id, label: g.label })), String(d.graded_condition ?? d.quoted_condition ?? '')).map((x) => x.k === 'imei' ? { ...x, init: String(d.imei ?? '') } : x.k === 'serial' ? { ...x, init: String(d.serial ?? '') } : x.k === 'note' ? { ...x, init: String(d.note ?? '') } : x.k === 'wiped' ? { ...x, init: d.wiped === true } : x.k === 'lock_state' ? { ...x, init: d.lock_state === 'unknown' ? 'none' : String(d.lock_state) } : x) }));
+      }
+      if (intake && d.graded_at && d.imei_check !== 'clear' && (d.imei_check !== 'flagged' || admin)) list.push(def('imei_check_set', { device_id: did }, { fields: def('imei_check_set').fields.filter((x) => x.k !== 'reason' || d.imei_check === 'flagged') }));
+      deviceActions[did] = list;
+    }
+    return { sale: rest, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
+  }),
+
+  get('/staff/chats', async (c) => read(c, 'chats_list')),
+  get('/staff/chats/:id', async (c) => {
+    const id = uuid(c); const ch = await read<Row | null>(c, 'chat_get', { id });
+    if (!ch) throw new MobileError('That chat was not found.', 'not_found', 404);
+    return { chat: ch, reply: def('chat_reply', { id }), close: def('chat_close', { id }) };
+  }, 120),
+  get('/staff/unanswered', async (c) => read(c, 'unanswered_list')),
+  get('/staff/todos', async (c) => ({ rows: await read<Row[]>(c, 'todos_list'), add: def('todo_add'), close: def('todo_close'), snooze: def('todo_snooze') })),
+  get('/staff/model', async (c) => { const w = await me(c); if (w.role !== 'admin' && w.role !== 'finance') throw new MobileError('This page is for Finance and Admin.', 'refused', 403); return read(c, 'finance_model'); }),
+  get('/staff/activity', async (c) => { const a = c.query.get('actor') ?? ''; const actor = UUID.test(a) ? a : null; return { actor, rows: await read<Row[]>(c, 'activity_list', actor ? { actor } : {}), bug: def('bug_report_add', { path: '/staff' }) }; }),
+  get('/staff/scorecard', async (c) => {
+    const [d, tips] = await Promise.all([read<Row>(c, 'scorecard'), settle(read(c, 'my_tips'), { total_cents: 0, month_cents: 0, rows: [] })]);
+    return { ...d, tips, mode: def('staff_mode_set', {}, { fields: def('staff_mode_set').fields.map((x) => ({ ...x, init: String(d.mode_today ?? 'office') })) }) };
+  }),
+
+  // Academy and guide: the kit's learn functions with the staff id of the phone key, as the site's pages call them.
+  get('/staff/academy', async (c) => learn.home(learnId(c))),
+  get('/staff/academy/:slug', async (c) => {
+    const slug = c.params.slug ?? ''; if (!/^[a-z0-9][a-z0-9-]{1,60}$/.test(slug)) throw new MobileError('That section was not found.', 'not_found', 404);
+    return learn.section(learnId(c), slug);
+  }),
+  { method: 'POST', pattern: '/staff/academy/:slug/quiz', auth: 'staff', perMinute: 20, run: async (c) => {
+    const slug = c.params.slug ?? ''; const a = (c.body as { answers?: unknown })?.answers;
+    if (!/^[a-z0-9][a-z0-9-]{1,60}$/.test(slug) || !Array.isArray(a) || a.length < 1 || a.length > 100 || !a.every((n) => Number.isInteger(n) && n >= 0 && n < 20)) throw new MobileError('Answer every question, then send your answers.', 'bad_request', 400);
+    return learn.attempt(learnId(c), slug, a as number[]);
+  } },
+  { method: 'POST', pattern: '/staff/academy/:slug/seen', auth: 'staff', perMinute: 60, run: async (c) => {
+    const lesson = (c.body as { lesson?: unknown })?.lesson;
+    if (typeof lesson !== 'string' || !UUID.test(lesson)) throw new MobileError('That lesson was not found.', 'not_found', 404);
+    return learn.seen(learnId(c), lesson);
+  } },
+  get('/staff/guide', async (c) => {
+    const guides = await learn.guides(learnId(c));
+    return guides.map((g) => ({ portal: g.portal, title: g.title, blurb: g.blurb, sections: g.sections.map((s) => ({ slug: s.slug, title: s.title, blurb: s.blurb, blocks: htmlBlocks(s.html) })) }));
+  })
+];
+

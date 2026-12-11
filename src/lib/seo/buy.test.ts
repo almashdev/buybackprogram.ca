@@ -51,9 +51,9 @@ test('the stock card lists real prices and is hidden with no stock', () => {
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(f) ? [p] : []; });
 test('the buyers tree names nothing of the selling side, and nothing else links to it', () => {
   const root = join(process.cwd(), 'src');
-  const buyFiles = ['features/buy/BuyPage.tsx', 'lib/seo/buy.ts', 'lib/seo/buy-blocks.ts', 'app/buy/page.tsx', 'app/buy/[...slug]/page.tsx'].map((f) => join(root, f));
+  const buyFiles = ['features/buy/BuyPage.tsx', 'lib/seo/buy.ts', 'lib/seo/buy-blocks.ts', 'app/buy/page.tsx', 'app/buy/[...slug]/page.tsx', 'features/mobile/modules/public-buy.ts'].map((f) => join(root, f));
   const sell = /['"`]\/(worth|offer|trade-in|cash-for|sell|business|devices|how-it-works|fr)\b|get an offer|sell my|sell your|we buy|buyback/i;
   for (const f of buyFiles) { const t = readFileSync(f, 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n'); assert.equal(sell.test(t), false, `${f} names the selling side: ${sell.exec(t)?.[0]}`); }
-  const ours = new Set([...buyFiles, join(root, 'lib/seo/buy.test.ts'), join(root, 'server/buy.ts'), join(root, 'app/sitemap-buy.xml/route.ts'), join(root, 'app/buy-sitemaps/[file]/route.ts'), join(root, 'app/robots.txt/route.ts')]);
+  const ours = new Set([...buyFiles, join(root, 'lib/seo/buy.test.ts'), join(root, 'features/mobile/modules/public-doc.test.ts'), join(root, 'server/buy.ts'), join(root, 'app/sitemap-buy.xml/route.ts'), join(root, 'app/buy-sitemaps/[file]/route.ts'), join(root, 'app/robots.txt/route.ts')]);
   for (const f of walk(root)) { if (ours.has(f)) continue; const t = readFileSync(f, 'utf8'); assert.equal(/['"`]\/buy(['"`/?#]|-sitemaps)/.test(t), false, `${f} links to the buyers tree`); }
 });

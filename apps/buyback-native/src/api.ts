@@ -1,9 +1,10 @@
 // The BuyBack API client (server contract: src/features/mobile/contract.ts in the site). Pure TypeScript: no React Native
 // import, so it runs under node --test. The staff phone key is passed in; storage is session.ts's job.
 
+import { createClient, query, seg as segOf, type Answer, type ApiError } from '@almash/kit/native-app/api-core';
+export { query };
+export type { Answer, ApiError };
 export const API_VERSION = 1;
-export type ApiError = { ok: false; error: string; code: 'auth' | 'not_found' | 'refused' | 'rate' | 'bad_request' | 'update_app' | 'offline' };
-export type Answer<T> = { ok: true; data: T } | ApiError;
 
 export interface Meta { version: number; min_build: number; site: string; name: string; phone: string | null; email: string | null; payout_time: string | null; payout_methods: string | null; quote_valid_days: number | null; help: string; privacy: string; terms: string; sell: string; account: string }
 export interface Model { slug: string; name: string; storages: string[] }
@@ -22,26 +23,25 @@ export interface Sale { id: string; code: string; status: string; title: string 
 export interface IntakeTest { device: { id: string; n: number; model_name: string | null; storage: string | null; quoted: string | null }; sale: { id: string; code: string; status: string }; run: { id: string; status: string } | null; items: Item[]; results: Record<string, Result & { skip_reason?: string | null }>; missing: unknown[]; grade: unknown }
 export interface Mark { item: string; outcome?: 'pass' | 'fail' | 'skipped' | 'unsupported'; choice?: string; skip_reason?: string; text?: string; number?: string; value?: { manual: true } }
 
-type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<{ status: number; json: () => Promise<unknown> }>;
-/** Where the staff phone key lives (null when the person is a seller or signed out). */
+type Fetch = Parameters<typeof createClient>[4] & {};
+/** Where a saved key or session token lives (null when the person is signed out). */
 export interface KeyStore { get(): Promise<string | null> }
+export type Audience = 'public' | 'seller' | 'staff';
+const AUTH_TEXT: Record<'seller' | 'staff', string> = { staff: 'Sign in with your phone key.', seller: 'Sign in to see this.' };
 
-export function createApi(base: string, build: number, store: KeyStore, f: Fetch = fetch as unknown as Fetch) {
-  async function call<T>(auth: 'public' | 'staff', method: 'GET' | 'POST', path: string, body?: unknown): Promise<Answer<T>> {
-    const headers: Record<string, string> = { accept: 'application/json', 'x-buyback-build': String(build) };
-    if (auth === 'staff') { const k = await store.get(); if (!k) return { ok: false, code: 'auth', error: 'Sign in with your phone key.' }; headers.authorization = `Bearer ${k}`; }
-    if (body !== undefined) headers['content-type'] = 'application/json';
-    try {
-      const r = await f(`${base}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-      const j = (await r.json().catch(() => null)) as Answer<T> | null;
-      if (j && typeof j === 'object' && 'ok' in j) return j;
-      return { ok: false, code: 'refused', error: 'Something went wrong. Try again.' };
-    } catch {
-      return { ok: false, code: 'offline', error: 'No connection. Check your signal and try again.' };
-    }
+export function createApi(base: string, build: number, store: KeyStore, f?: Fetch, sellerStore: KeyStore = { get: async () => null }) {
+  const client = (src: KeyStore | null) => createClient(base, build, 'x-buyback-build', () => (src ? src.get() : Promise.resolve(null)), f);
+  const clients = { public: client(null), staff: client(store), seller: client(sellerStore) };
+  const stores: Record<'seller' | 'staff', KeyStore> = { staff: store, seller: sellerStore };
+  async function call<T>(auth: Audience, method: 'GET' | 'POST', path: string, body?: unknown): Promise<Answer<T>> {
+    if (auth !== 'public' && !(await stores[auth].get())) return { ok: false, code: 'auth', error: AUTH_TEXT[auth] };
+    return method === 'GET' ? clients[auth].get<T>(path) : clients[auth].post<T>(path, body);
   }
-  const seg = (s: string) => encodeURIComponent(s);
+  const seg = segOf;
   return {
+    /** Any route of the server contract: the screens added for REQ-094 use these. */
+    get: <T>(auth: Audience, path: string) => call<T>(auth, 'GET', path),
+    post: <T>(auth: Audience, path: string, body: unknown = {}) => call<T>(auth, 'POST', path, body),
     meta: () => call<Meta>('public', 'GET', '/meta'),
     catalogue: () => call<Catalogue>('public', 'GET', '/catalogue'),
     quote: (q: { model: string; storage: string; condition: string; carrier_locked: boolean; quantity: number }) => call<Quote>('public', 'POST', '/quote', q),
