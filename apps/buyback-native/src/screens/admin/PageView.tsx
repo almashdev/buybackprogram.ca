@@ -4,21 +4,29 @@ import { Badge, Button, Card, Empty, Field as Input, H1, H2, Note, P, Pressy, Pu
 import { space, type } from '../../theme';
 import { useNav } from '../../nav';
 import { api } from '../../session';
+import { useMoney } from '../../useMoney';
 import type { Answer } from '../../api';
-import { filterBlocks, firstForm, hasRows, initial, missing, payload, type Act, type AdminPage, type Block, type Field, type Row } from './model';
+import { filterBlocks, firstForm, hasRows, initial, missing, payload, uploadBody, type Act, type AdminPage, type Block, type Field, type Row } from './model';
+import { pickPdf, type PickedPdf } from './upload';
 
 // One page of the Admin (or investor) portal, drawn from the server's page model: the same words, tables as rows, the same
 // actions. Loading, empty, error and offline states; pull down to refresh, search, or open the first form as "New".
 type Result = { ok: true; shown?: string } | { ok: false; error: string };
-export type Runner = (a: Act, values: Record<string, string | number | boolean>) => Promise<Result>;
+export type Runner = (a: Act, values: Record<string, string | number | boolean>, file?: PickedPdf | null) => Promise<Result>;
 /** The Admin's runner: one POST to the write door, as the phone key's person. */
-export const adminRun: Runner = async (a, values) => {
+export const adminRun: Runner = async (a, values, file) => {
+  if (file) {
+    // a PDF goes on its own route (a file is far larger than the write door's body limit)
+    const u = await api.post<{ message?: string }>('staff', '/admin/investor/upload', uploadBody(a, values as Record<string, string | boolean>, file.name, file.data));
+    return u.ok ? { ok: true, shown: u.data.message } : { ok: false, error: u.error };
+  }
   const r = await api.post<{ shown?: string }>('staff', '/admin/do', { action: a.key, values });
   return r.ok ? { ok: true, shown: r.data.shown } : { ok: false, error: r.error };
 };
 
-function FieldView({ f, v, set }: { f: Field; v: string | boolean; set: (x: string | boolean) => void }) {
+function FieldView({ f, v, set, file, pickFile }: { f: Field; v: string | boolean; set: (x: string | boolean) => void; file?: PickedPdf | null; pickFile?: () => void }) {
   const { c } = useTheme();
+  if (f.kind === 'pdf') return <View style={{ gap: space.xs }}><Button title={file ? `${f.label}: ${file.name}` : f.label} kind="quiet" onPress={() => pickFile?.()} />{file ? <P quiet>This PDF is sent when you save. It must be under 20 MB.</P> : null}</View>;
   if (f.kind === 'bool') return (
     <Pressy role="button" label={f.label} onPress={() => set(!v)}>
       <View style={{ flexDirection: 'row', gap: space.m, alignItems: 'center', justifyContent: 'space-between' }}>
@@ -49,19 +57,22 @@ function FieldView({ f, v, set }: { f: Field; v: string | boolean; set: (x: stri
 function FormView({ act, run, done, compact }: { act: Act; run: Runner; done: () => void; compact?: boolean }) {
   const [v, setV] = useState(() => initial(act.fields));
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null); const [ask, setAsk] = useState(false);
-  const gaps = missing(act.fields, v);
+  const [file, setFile] = useState<PickedPdf | null>(null);
+  const pickFile = async () => { const f = await pickPdf(); if (f === 'unreadable') setMsg({ ok: false, text: 'That file could not be read. Try another PDF.' }); else if (f) { setFile(f); setMsg(null); } };
+  const gaps = missing(act.fields, v, file !== null);
   const send = async () => {
     setAsk(false); setBusy(true); setMsg(null);
-    const r = await run(act, payload(act, v));
+    const r = await run(act, payload(act, v), file);
     setBusy(false);
     if (!r.ok) { setMsg({ ok: false, text: r.error }); return; }
+    setFile(null);
     success(); setMsg({ ok: true, text: `${act.done ?? 'Saved.'}${r.shown ? ` ${r.shown}` : ''}` });
     if (!act.fields?.some((f) => f.kind !== 'bool' && f.value !== undefined)) setV(initial(act.fields));
     done();
   };
   return (
     <View style={{ gap: space.m }}>
-      {(act.fields ?? []).map((f) => <FieldView key={f.name} f={f} v={v[f.name] ?? ''} set={(x) => setV((s) => ({ ...s, [f.name]: x }))} />)}
+      {(act.fields ?? []).map((f) => <FieldView key={f.name} f={f} v={v[f.name] ?? ''} set={(x) => setV((s) => ({ ...s, [f.name]: x }))} file={file} pickFile={pickFile} />)}
       {gaps.length ? <P quiet>{`Still needed: ${gaps.join(', ')}.`}</P> : null}
       <Button title={act.label} kind={act.danger ? 'quiet' : compact ? 'quiet' : 'primary'} busy={busy} disabled={gaps.length > 0} onPress={() => (act.confirm ? setAsk(true) : send())} />
       {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
@@ -116,8 +127,14 @@ function BlockView({ b, run, done, openDoc }: { b: Block; run: Runner; done: () 
   }
 }
 
-/** The page: loads with `load`, shows every state, and runs actions with `run`. */
-export function PageView({ load, run = adminRun, openDoc, header, note }: { load: () => Promise<Answer<AdminPage>>; run?: Runner; openDoc?: (item: string) => void; header?: ReactNode; note?: string }) {
+/** The page: loads with `load`, shows every state, and runs actions with `run` (the Admin's own runner, with money acts behind Face ID and the code). */
+export function PageView({ load, run: given, openDoc, header, note }: { load: () => Promise<Answer<AdminPage>>; run?: Runner; openDoc?: (item: string) => void; header?: ReactNode; note?: string }) {
+  const money = useMoney();
+  const run = useMemo<Runner>(() => given ?? (async (a, values) => {
+    if (!a.money) return adminRun(a, values);
+    const r = await money.run<{ shown?: string }>('/admin/money/do', { action: a.key, values });
+    return r.ok ? { ok: true, shown: r.data.shown } : { ok: false, error: r.error };
+  }), [given, money.run]);
   const [state, setState] = useState<{ s: 'loading' } | { s: 'ok'; page: AdminPage } | { s: 'error' | 'offline'; text: string }>({ s: 'loading' });
   const [q, setQ] = useState(''); const [searching, setSearching] = useState(false); const [fresh, setFresh] = useState(false);
   const reload = useCallback(async () => {
@@ -144,6 +161,7 @@ export function PageView({ load, run = adminRun, openDoc, header, note }: { load
         onAction={(id) => { if (id === 'new') setFresh(true); else reload(); }} onRefresh={reload} contentContainerStyle={{ padding: space.l, gap: space.m }}
         ListEmptyComponent={q ? <Empty title="Nothing matches" body="Try other words." /> : <Empty title="Nothing here yet" />}
         renderItem={({ item, index }) => <Reveal i={index}><BlockView b={item} run={run} done={reload} openDoc={openDoc} /></Reveal>} />
+      {money.sheet}
       {form ? <Sheet open={fresh} onClose={() => setFresh(false)} title={form.act.label}><FormView act={form.act} run={run} done={() => { reload(); }} /></Sheet> : null}
     </>
   );

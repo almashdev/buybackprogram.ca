@@ -52,3 +52,11 @@ test('phone alerts register, remove and test through the staff key', async () =>
   assert.deepEqual(calls.map((c) => c.url), ['https://x/staff/push', 'https://x/staff/push/remove', 'https://x/staff/push/test']);
   assert.equal(calls[0]!.init.method, 'POST');
 });
+test('extra headers reach the request and the key stays', async () => {
+  calls.length = 0;
+  const api = createApi('https://x', 3, { get: async () => `bbk_${'a'.repeat(64)}` }, fake({ ok: true, data: {} }));
+  await api.post('staff', '/staff/ops/money/do', { name: 'x' }, { 'x-buyback-elevate': 'tok' });
+  assert.equal(calls[0]!.init.headers['x-buyback-elevate'], 'tok');
+  assert.match(calls[0]!.init.headers.authorization!, /^Bearer bbk_/);
+  assert.equal(calls[0]!.init.headers['x-buyback-build'], '3');
+});

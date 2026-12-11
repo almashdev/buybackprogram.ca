@@ -33,15 +33,18 @@ export function createApi(base: string, build: number, store: KeyStore, f?: Fetc
   const client = (src: KeyStore | null) => createClient(base, build, 'x-buyback-build', () => (src ? src.get() : Promise.resolve(null)), f);
   const clients = { public: client(null), staff: client(store), seller: client(sellerStore) };
   const stores: Record<'seller' | 'staff', KeyStore> = { staff: store, seller: sellerStore };
-  async function call<T>(auth: Audience, method: 'GET' | 'POST', path: string, body?: unknown): Promise<Answer<T>> {
+  // Extra request headers (the money-out token) go through a one-off client whose fetch adds them; the shared clients stay as they are.
+  const withHeaders = (src: KeyStore, extra: Record<string, string>) => createClient(base, build, 'x-buyback-build', () => src.get(), ((url: string, init: { headers: Record<string, string> }) => ((f ?? fetch) as (u: string, i: unknown) => ReturnType<NonNullable<Fetch>>)(url, { ...init, headers: { ...init.headers, ...extra } })) as Fetch);
+  async function call<T>(auth: Audience, method: 'GET' | 'POST', path: string, body?: unknown, headers?: Record<string, string>): Promise<Answer<T>> {
     if (auth !== 'public' && !(await stores[auth].get())) return { ok: false, code: 'auth', error: AUTH_TEXT[auth] };
+    if (headers && auth !== 'public') return method === 'GET' ? withHeaders(stores[auth], headers).get<T>(path) : withHeaders(stores[auth], headers).post<T>(path, body);
     return method === 'GET' ? clients[auth].get<T>(path) : clients[auth].post<T>(path, body);
   }
   const seg = segOf;
   return {
     /** Any route of the server contract: the screens added for REQ-094 use these. */
     get: <T>(auth: Audience, path: string) => call<T>(auth, 'GET', path),
-    post: <T>(auth: Audience, path: string, body: unknown = {}) => call<T>(auth, 'POST', path, body),
+    post: <T>(auth: Audience, path: string, body: unknown = {}, headers?: Record<string, string>) => call<T>(auth, 'POST', path, body, headers),
     meta: () => call<Meta>('public', 'GET', '/meta'),
     catalogue: () => call<Catalogue>('public', 'GET', '/catalogue'),
     quote: (q: { model: string; storage: string; condition: string; carrier_locked: boolean; quantity: number }) => call<Quote>('public', 'POST', '/quote', q),

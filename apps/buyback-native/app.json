@@ -24,7 +24,8 @@
       },
       "infoPlist": {
         "NSFaceIDUsageDescription": "BuyBack uses Face ID to unlock the staff tools on this phone.",
-        "NSCameraUsageDescription": "BuyBack uses the camera to scan the code on a packing slip and to photograph your ID and device when you sell."
+        "NSCameraUsageDescription": "BuyBack uses the camera to scan the code on a packing slip and to photograph your ID and device when you sell.",
+        "NSPhotoLibraryUsageDescription": "BuyBack lets you choose an existing photo of your ID or device, or a shop photo, from your library."
       },
       "googleServicesFile": "./GoogleService-Info.plist"
     },
@@ -117,14 +118,23 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "BuyBack uses the camera only to scan the code on a packing slip, when staff press Scan.",
+          "cameraPermission": "BuyBack uses the camera to scan the code on a packing slip and to photograph your ID and device when you sell.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "BuyBack lets you choose an existing photo of your ID or device, or a shop photo, from your library."
+        }
+      ],
+      "react-native-blob-util"
     ],
     "extra": {
       "apiBase": "https://buybackprogram.ca/api/m/v1",
-      "build": 1
+      "build": 1,
+      "googleIos": "",
+      "googleAndroid": ""
     }
   }
 }

@@ -21,6 +21,8 @@ export const env = {
   },
   /** The key we sign our calls to the hub with. */
   get hubKey() { return { id: e('HUB_KEY_ID'), secret: e('HUB_KEY_SECRET') }; },
+  /** Signs the 5 minute money-out token the phone app asks for (POST /api/m/v1/staff/elevate). 32 or more characters; unset: money out stays off in the app. */
+  get mobileElevateSecret() { return e('MOBILE_ELEVATE_SECRET'); },
   get tickSecret() { return e('TICK_SECRET'); },
   get visitorSalt() { return e('VISITOR_SALT') || 'dev-salt'; },
   get turnstileSecret() { return e('TURNSTILE_SECRET'); },

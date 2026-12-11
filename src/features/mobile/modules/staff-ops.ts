@@ -11,6 +11,7 @@ import { accountingPage, alertsPage, commissionsPage, connectPage, disputePage, 
   type AlertRow, type ApiKey, type Banks, type Code, type CommissionsData, type DisputeRow, type IdCheck, type MoneyData, type Pack, type PayoutsData, type Review, type RiskRow, type ShopData, type Tips } from './staff-ops-pages';
 import { isMonth, monthOf, shapeAction } from './staff-ops-shape';
 import type { Page } from './staff-ops-model';
+import { elevateHandlers } from './elevate-routes';
 
 // The staff pages of the website (Finance, risk, alerts, shop, reviews and the rest) for the app. Every read and every action is
 // the same database call the website's page or form makes, as this staff member: the database checks the role and refuses in
@@ -25,15 +26,15 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
   identity: async (c) => identityPage(await c.asStaff<IdCheck[]>('staff_read', 'identity_queue')),
   money: async (c) => {
     const month = isMonth(q(c, 'month')) ? q(c, 'month')! : monthOf(new Date());
-    const [d, tips] = await Promise.all([c.asStaff<MoneyData>('staff_read', 'money_view', { month }), c.asStaff<Tips>('staff_read', 'tips_report').catch(() => ({ people: [], rows: [] }) as Tips)]);
-    return moneyPage(d, tips, month);
+    const [d, tips, me] = await Promise.all([c.asStaff<MoneyData>('staff_read', 'money_view', { month }), c.asStaff<Tips>('staff_read', 'tips_report').catch(() => ({ people: [], rows: [] }) as Tips), whoami(c)]);
+    return moneyPage(d, tips, month, new Date(), { id: me.id, role: me.role });
   },
   payouts: async (c) => {
     const view = PAYOUT_VIEWS.some(([v]) => v === q(c, 'view')) ? q(c, 'view')! : 'open';
-    const [d, banks, all] = await Promise.all([c.asStaff<PayoutsData>('staff_read', 'payouts_list', { view: view === 'days' || view === 'banks' ? 'sent' : view }),
+    const [me, d, banks, all] = await Promise.all([whoami(c), c.asStaff<PayoutsData>('staff_read', 'payouts_list', { view: view === 'days' || view === 'banks' ? 'sent' : view }),
       view === 'banks' ? c.asStaff<Banks>('staff_read', 'payout_banks') : Promise.resolve(null),
       view === 'open' ? c.asStaff<{ rows: Array<Record<string, string | number | null>> }>('staff_read', 'payouts_list', { view: 'all' }).catch(() => null) : Promise.resolve(null)]);
-    return payoutsPage(d, view, banks, all ? payoutsCsv(all.rows) : null);
+    return payoutsPage(d, view, banks, all ? payoutsCsv(all.rows) : null, { id: me.id, role: me.role });
   },
   commissions: async (c) => {
     const month = isMonth(q(c, 'month')) ? q(c, 'month')! : monthOf(new Date());
@@ -50,8 +51,8 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
   },
   risk: async (c) => riskPage(await c.asStaff<{ rows: RiskRow[]; flagged: number; waiting: number }>('staff_read', 'risk_list')),
   reviews: async (c) => {
-    const [r, codes] = await Promise.all([c.asStaff<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), c.asStaff<Code[]>('staff_read', 'bonus_codes_list')]);
-    return reviewsPage(r, codes);
+    const [me, r, codes] = await Promise.all([whoami(c), c.asStaff<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), c.asStaff<Code[]>('staff_read', 'bonus_codes_list')]);
+    return reviewsPage(r, codes, { id: me.id, role: me.role });
   },
   shop: async (c) => shopPage(await c.asStaff<ShopData>('staff_read', 'resale_list')),
   connect: async (c) => connectPage(await c.asStaff<{ rows: ApiKey[]; enabled: boolean }>('staff_read', 'api_keys_list'), `${env.appUrl}/api/mcp`),
@@ -68,6 +69,7 @@ const MAX_FILE = 6 * 1024 * 1024;
 const dataUri = (type: string, body: Uint8Array) => `data:${type};base64,${Buffer.from(body).toString('base64')}`;
 
 export const staffOpsHandlers: Handler[] = [
+  ...elevateHandlers,
   // Who this phone key is, and which portals it opens (the app reads this at start).
   { method: 'GET', pattern: '/staff/ops/page/:name', auth: 'staff', perMinute: 90, run: async (c) => {
     const build = Object.prototype.hasOwnProperty.call(PAGES, c.params.name!) ? PAGES[c.params.name!]! : null;

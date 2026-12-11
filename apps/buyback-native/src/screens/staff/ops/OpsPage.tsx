@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Alert, Share, Switch, Text, View } from 'react-native';
 import { api } from '../../../session';
+import { useMoney } from '../../../useMoney';
 import { useNav } from '../../../nav';
 import { Badge, Button, Card, Empty, Field, H1, H2, Note, P, Photo, Pressy, PullActionsList, Reveal, Row, Sheet, Skeleton, success, useTheme } from '../../../ui';
 import { space } from '../../../theme';
-import { actValues, filterBlocks, missing, pagePath, type Act, type Block, type Img, type Item, type Page } from './model';
+import { PdfButtons, PhotoAdd, PhotoRemove, useChanged } from './files';
+import { actValues, doPath, filterBlocks, missing, pagePath, type Act, type Block, type Img, type Item, type Page } from './model';
 
 // One screen for every staff page that is made of words, tables, lists and forms (Money, Payouts, Disputes and the rest). The
 // server builds the page from the same database read as the website page; this draws it with the shared native components.
@@ -37,14 +39,14 @@ function Control({ f, v, set }: { f: NonNullable<Act['fields']>[number]; v: stri
   return <Field label={f.label} value={typeof v === 'string' ? v : ''} onChangeText={set} placeholder={f.hint} multiline={f.kind === 'long'} keyboardType={f.kind === 'money' ? 'decimal-pad' : f.kind === 'int' ? 'number-pad' : 'default'} autoCapitalize={f.kind === 'text' || f.kind === 'long' ? 'sentences' : 'none'} autoCorrect={false} />;
 }
 
-function ActSheet({ act, onClose, onDone }: { act: Act | null; onClose: () => void; onDone: (m: string) => void }) {
+function ActSheet({ act, onClose, onDone, post }: { act: Act | null; onClose: () => void; onDone: (m: string) => void; post: (a: Act, values: Record<string, string | number | boolean>) => ReturnType<typeof api.post> }) {
   const [typed, setTyped] = useState<Record<string, string | boolean>>({}); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   useEffect(() => { const t: Record<string, string | boolean> = {}; for (const f of act?.fields ?? []) if (f.value !== undefined) t[f.key] = f.value; setTyped(t); setErr(null); }, [act]);
   if (!act) return null;
   const send = async () => {
     const m = missing(act, typed); if (m) return setErr(m);
     if (act.confirm && !(await confirm(act.confirm))) return;
-    setBusy(true); const r = await api.post('staff', '/staff/ops/do', { name: act.name, values: actValues(act, typed) }); setBusy(false);
+    setBusy(true); const r = await post(act, actValues(act, typed)); setBusy(false);
     if (!r.ok) return setErr(r.error);
     success(); onDone(act.done);
   };
@@ -65,7 +67,8 @@ function ItemCard({ it, i, run }: { it: Item; i: number; run: (a: Act) => void }
         <Text accessibilityRole="header" style={{ fontWeight: '700', fontSize: 16 }}>{it.title}</Text>
         {(it.badges ?? []).map((b) => (b.tone === 'quiet' ? <P key={b.text} quiet>{b.text}</P> : <Badge key={b.text} kind={b.tone}>{b.text}</Badge>))}
         {(it.lines ?? []).map((l, n) => <P key={n} quiet>{l}</P>)}
-        {(it.images ?? []).map((m) => <Pic key={m.id} img={m} />)}
+        {(it.images ?? []).map((m) => <View key={m.id} style={{ gap: space.s }}><Pic img={m} />{m.shop && it.photoFor ? <PhotoRemove id={m.id} /> : null}</View>)}
+        {it.photoFor ? <PhotoAdd itemId={it.photoFor} /> : null}
         {it.to ? <Button kind="quiet" title="Open" onPress={() => open(it.to!)} /> : null}
         {(it.acts ?? []).map((a) => <Button key={a.name + a.label} title={a.label} kind={a.kind === 'primary' ? 'accent' : a.kind === 'quiet' ? 'quiet' : 'primary'} onPress={() => run(a)} />)}
       </Card>
@@ -101,17 +104,20 @@ export function OpsPage({ name, query = {}, id, footer }: { name: string; query?
   const [q, setQ] = useState<Record<string, string>>(query);
   const [page, setPage] = useState<Page | null>(null); const [err, setErr] = useState<{ text: string; offline: boolean } | null>(null);
   const [msg, setMsg] = useState<string | null>(null); const [act, setAct] = useState<Act | null>(null);
+  const money = useMoney();
+  const post = (a: Act, values: Record<string, string | number | boolean>) => (a.money ? money.run(doPath(a), { name: a.name, values }) : api.post('staff', doPath(a), { name: a.name, values }));
   const [search, setSearch] = useState(''); const [showSearch, setShowSearch] = useState(false); const [filter, setFilter] = useState(false);
   const load = useCallback(async (nq: Record<string, string>) => {
     const r = await api.get<Page>('staff', pagePath(name, { ...nq, id }));
     if (r.ok) { setPage(r.data); setErr(null); } else setErr({ text: r.error, offline: r.code === 'offline' });
   }, [name, id]);
   useEffect(() => { load(q); }, [load, q]);
+  useChanged(() => { load(q); });
   const run = (a: Act) => {
     if ((a.fields ?? []).length) return setAct(a);
     (async () => {
       if (a.confirm && !(await confirm(a.confirm))) return;
-      const r = await api.post('staff', '/staff/ops/do', { name: a.name, values: actValues(a, {}) });
+      const r = await post(a, actValues(a, {}));
       if (r.ok) { success(); setMsg(a.done); load(q); } else setMsg(r.error);
     })();
   };
@@ -126,6 +132,7 @@ export function OpsPage({ name, query = {}, id, footer }: { name: string; query?
           {page.tabs.items.map((t) => <Pressy key={t.value} role="tab" label={t.label} onPress={() => setQ((x) => ({ ...x, [page.tabs!.param]: t.value }))}><Text style={{ color: t.value === page.tabs!.current ? c.ink : c.text2, fontWeight: t.value === page.tabs!.current ? '700' : '500', textDecorationLine: t.value === page.tabs!.current ? 'underline' : 'none', paddingHorizontal: space.s }}>{t.label}</Text></Pressy>)}
         </View>
       ) : null}
+      <PdfButtons pdfs={page?.pdfs} />
       {page?.share?.map((s) => <Button key={s.filename} kind="quiet" title={s.label} onPress={() => Share.share({ message: s.text, title: s.filename })} />)}
       {showSearch ? <Field label="Search" value={search} onChangeText={setSearch} autoCorrect={false} autoCapitalize="none" /> : null}
       {msg ? <Note kind="ok">{msg}</Note> : null}
@@ -139,7 +146,8 @@ export function OpsPage({ name, query = {}, id, footer }: { name: string; query?
       <PullActionsList<Block> data={blocks} keyExtractor={(_b, i) => String(i)} header={header} actions={actions} onAction={onAction} onRefresh={() => load(q)} hasSearch onSearch={() => setShowSearch((s) => !s)}
         renderItem={({ item }) => <View style={{ paddingHorizontal: space.l, paddingVertical: space.s }}><BlockView b={item} run={run} /></View>}
         ListEmptyComponent={search ? <Empty title="No match" body="Try other words." /> : null} ListFooterComponent={<View style={{ padding: space.l, gap: space.m }}>{err ? <><Note kind="bad">{err.text}</Note><Button kind="quiet" title="Try again" onPress={() => load(q)} /></> : null}{footer}<View style={{ height: space.xxl }} /></View>} />
-      <ActSheet act={act} onClose={() => setAct(null)} onDone={(m) => { setAct(null); setMsg(m); load(q); }} />
+      <ActSheet act={act} post={post} onClose={() => setAct(null)} onDone={(m) => { setAct(null); setMsg(m); load(q); }} />
+      {money.sheet}
       <Sheet open={filter} onClose={() => setFilter(false)} title="Show">
         {page?.tabs?.items.map((t) => <Button key={t.value} kind={t.value === page.tabs!.current ? 'primary' : 'quiet'} title={t.label} onPress={() => { setQ((x) => ({ ...x, [page.tabs!.param]: t.value })); setFilter(false); }} />)}
       </Sheet>

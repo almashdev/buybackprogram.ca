@@ -2,6 +2,9 @@ import 'server-only';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { UUID } from '../contract';
 import { learn } from '@/features/learn/server';
+import { env } from '@/lib/env';
+import { filesHandlers } from './files-pdf';
+import { staffOpsAdminHandlers } from './staff-ops-admin-routes';
 import { BUSINESS_VIEWS, DAYS, LEAD_SCOPES, SALE_VIEWS, byCity, def, htmlBlocks, parsePriceCsv, pickOf, portalRoles, readAct, withOptions, type ActionDef } from './staff-sales-shape';
 
 // REQ-094: the Sales desk and the pages every staff member shares (home, leads, chats, to-dos, sales, scorecard, academy, guide).
@@ -31,6 +34,11 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
     fields = q ? fields.filter((x) => !['model', 'storage', 'condition'].includes(x.k)) : fields.map((x) => x.k === 'model' ? { ...x, kind: 'pick' as const, options: models.map((m) => ({ value: m.slug, label: m.name })), init: d.model ?? '' } : x.k === 'storage' ? { ...x, init: d.storage ?? '' } : x.k === 'condition' ? { ...x, init: d.condition ?? 'good' } : x);
     out.push(def('offer_create', { lead_id: id }, { fields }));
   }
+  if (role === 'admin' && l.phone && Array.isArray(l.phone_people)) {
+    const seen = Array.isArray(l.phone_unlocks) ? (l.phone_unlocks as Array<{ staff_id: string; name: string }>) : [];
+    for (const u of seen) out.push(def('lead_phone_hide', { id, to: u.staff_id }, { label: `Hide the phone from ${u.name}` }));
+    for (const x of (l.phone_people as Array<{ id: string; name: string }>).filter((x) => !seen.some((u) => u.staff_id === x.id))) out.push(def('lead_phone_unlock', { id, to: x.id }, { label: `Show the phone to ${x.name}` }));
+  }
   out.push(def('lead_note_add', { id }, { fields: def('lead_note_add').fields.map((x) => x.k === 'kind' ? { ...x, init: l.has_phone && !l.first_reply_at ? 'call' : 'note' } : x) }));
   if (open) out.push(def('lead_set_status', { id }, { fields: def('lead_set_status').fields.map((x) => x.k === 'status' ? { ...x, init: String(l.status) } : x) }));
   return out;
@@ -50,11 +58,14 @@ function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
   }
   if (sales) out.push(def('sale_message_send', { id }), def('sale_text_send', { id }));
   out.push(def('sale_note_add', { id }));
+  if (admin) out.push(def('payout_correct', { sale_id: id }));
   if (sales && ['requested', 'offered', 'accepted', 'label_sent', 'dropoff_booked'].includes(status)) out.push(def('offer_withdraw', { id }));
   return out;
 }
 
 export const staffSalesHandlers: Handler[] = [
+  ...filesHandlers,
+  ...staffOpsAdminHandlers,
   get('/staff/me', async (c) => { const w = await me(c); return { name: w.name ?? null, roles: [...new Set([...portalRoles(w.role), ...(w.owner ? ['admin'] : [])])] }; }),
 
   // /staff: the hub. The counts, the greeting, the newest leads and the open to-dos, each read on its own (one failed read leaves its part empty).
@@ -64,7 +75,7 @@ export const staffSalesHandlers: Handler[] = [
   }),
   { method: 'POST', pattern: '/staff/desk/act', auth: 'staff', perMinute: 60, write: true, run: async (c) => {
     const a = readAct(c.body); if (!a.ok) throw new MobileError(a.message, 'bad_request', 400);
-    const r = await c.asStaff<Row>('staff_do', a.name, a.p);
+    const r = await c.asStaff<Row>(a.admin ? 'admin_do' : 'staff_do', a.name, a.p);
     return { ok: true, message: a.done, result: r && typeof r === 'object' ? r : {} };
   } },
 
@@ -85,7 +96,7 @@ export const staffSalesHandlers: Handler[] = [
   get('/staff/prices', async (c) => {
     const t = c.query.get('type') ?? ''; const type = /^[a-z-]{2,40}$/.test(t) ? t : 'iphone';
     const [d, who] = await Promise.all([read<{ rows: Row[]; types: Row[]; max_age_days: number }>(c, 'prices_list', { type }), me(c)]);
-    return { type, role: who.role, ...d, actions: { reviewed: def('prices_reviewed', { type }), set: def('price_set', { model: '-', storage: '-', condition: '-' }) } };
+    return { type, role: who.role, ...d, actions: { reviewed: def('prices_reviewed', { type }), set: def('price_set', { model: '-', storage: '-', condition: '-' }), add_model: who.role === 'admin' ? def('model_save', { type }) : null } };
   }),
   { method: 'POST', pattern: '/staff/prices/import', auth: 'staff', perMinute: 10, write: true, run: async (c) => {
     const r = parsePriceCsv(String((c.body as { csv?: unknown })?.csv ?? '').slice(0, 200000)); if (!r.ok) throw new MobileError(r.message, 'bad_request', 400);
@@ -112,7 +123,8 @@ export const staffSalesHandlers: Handler[] = [
     const id = uuid(c);
     const [s, ev, who] = await Promise.all([read<Row | null>(c, 'sale_get', { id }), read<{ missing_count: number; devices: Row[] }>(c, 'deduction_evidence', { sale_id: id }).catch(() => null), me(c)]);
     if (!s) throw new MobileError('That sale was not found.', 'not_found', 404);
-    const { token: _t, ...rest } = s; void _t; // the seller's own page link (a capability) stays on the site
+    const { token: _t, ...rest } = s; // the seller's own page link (a capability) stays on the site; only the signed bill's PDF address goes out, as the site's staff page shows it
+    const bill_url = s.signed && typeof _t === 'string' && /^[\w-]{20,}$/.test(_t) ? `${env.appUrl}/sale/${_t}/bill-of-sale` : null;
     const admin = who.role === 'admin', intake = admin || who.role === 'intake', status = String(s.status);
     const devs = ((s.devices as Row[]) ?? []);
     const grades = ((s.grades as Array<{ id: string; label: string }>) ?? []);
@@ -126,7 +138,7 @@ export const staffSalesHandlers: Handler[] = [
       if (intake && d.graded_at && d.imei_check !== 'clear' && (d.imei_check !== 'flagged' || admin)) list.push(def('imei_check_set', { device_id: did }, { fields: def('imei_check_set').fields.filter((x) => x.k !== 'reason' || d.imei_check === 'flagged') }));
       deviceActions[did] = list;
     }
-    return { sale: rest, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
+    return { sale: rest, bill_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
   }),
 
   get('/staff/chats', async (c) => read(c, 'chats_list')),
@@ -137,7 +149,13 @@ export const staffSalesHandlers: Handler[] = [
   }, 120),
   get('/staff/unanswered', async (c) => read(c, 'unanswered_list')),
   get('/staff/todos', async (c) => ({ rows: await read<Row[]>(c, 'todos_list'), add: def('todo_add'), close: def('todo_close'), snooze: def('todo_snooze') })),
-  get('/staff/model', async (c) => { const w = await me(c); if (w.role !== 'admin' && w.role !== 'finance') throw new MobileError('This page is for Finance and Admin.', 'refused', 403); return read(c, 'finance_model'); }),
+  get('/staff/model', async (c) => {
+    const w = await me(c); if (w.role !== 'admin' && w.role !== 'finance') throw new MobileError('This page is for Finance and Admin.', 'refused', 403);
+    const d = await read<{ assumptions?: Array<{ key: string; unit: string; value: number | string }> }>(c, 'finance_model');
+    // an Admin changes an assumption here, as on the site (dollars for a cents value, the number as typed otherwise)
+    const set = w.role === 'admin' ? Object.fromEntries((d.assumptions ?? []).map((a) => [a.key, a.unit === 'cents' ? def('finance_assumption_set_cents', { key: a.key }, { fields: [{ ...def('finance_assumption_set_cents').fields[0]!, init: String(Number(a.value) / 100) }] }) : def('finance_assumption_set', { key: a.key }, { fields: [{ ...def('finance_assumption_set').fields[0]!, init: String(a.value) }] })])) : null;
+    return { ...d, set };
+  }),
   get('/staff/activity', async (c) => { const a = c.query.get('actor') ?? ''; const actor = UUID.test(a) ? a : null; return { actor, rows: await read<Row[]>(c, 'activity_list', actor ? { actor } : {}), bug: def('bug_report_add', { path: '/staff' }) }; }),
   get('/staff/scorecard', async (c) => {
     const [d, tips] = await Promise.all([read<Row>(c, 'scorecard'), settle(read(c, 'my_tips'), { total_cents: 0, month_cents: 0, rows: [] })]);
