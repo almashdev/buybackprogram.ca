@@ -29,7 +29,12 @@ export async function readCall(req: Request, limit: number, bucket: string): Pro
   if (!(await allowed(`m:POST${bucket}:${a.who.key_id}`, null, 20, '1 minute'))) return bad('Too many tries. Wait a minute and try again.', 'rate', 429);
   if (Number(req.headers.get('content-length') ?? 0) > limit) return bad('That file is too large.', 'bad_request', 413);
   void who;
-  const text = await req.text().catch(() => '');
+  // read with a running cap: a chunked body with no length header is never buffered past the limit
+  let text = '';
+  if (req.body) {
+    const rd = req.body.getReader(), dec = new TextDecoder(); let n = 0;
+    for (;;) { const { done, value } = await rd.read().catch(() => ({ done: true, value: undefined })); if (done) break; n += value!.length; if (n > limit) { await rd.cancel().catch(() => {}); return bad('That file is too large.', 'bad_request', 413); } text += dec.decode(value, { stream: true }); }
+  }
   if (text.length > limit) return bad('That file is too large.', 'bad_request', 413);
   let body: unknown = null;
   try { body = JSON.parse(text); } catch { /* answered below */ }

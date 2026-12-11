@@ -3,7 +3,7 @@
 // staff member and one file, and lasts ten minutes. The route re-checks the role and reads the data as that person.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export const PDF_SECONDS = 10 * 60;
+export const PDF_SECONDS = 2 * 60;
 const MIN_SECRET = 32;
 export type PdfWhat = { k: 'statement'; month: string } | { k: 'accounting'; view: string; from?: string; to?: string; account?: string };
 const sign = (body: string, secret: string) => createHmac('sha256', secret).update(body).digest('base64url');

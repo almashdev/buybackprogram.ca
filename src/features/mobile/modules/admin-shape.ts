@@ -119,7 +119,7 @@ export function buildParams(def: ActionDef, values: Record<string, unknown>): { 
 export function readDo(b: unknown, money = false): { ok: true; key: string; values: Record<string, unknown> } | { ok: false; message: string } {
   const o = b && typeof b === 'object' ? (b as Record<string, unknown>) : {};
   const key = typeof o.action === 'string' ? o.action : '';
-  const known = money ? Object.prototype.hasOwnProperty.call(MONEY_ACTIONS, key) : (key in ACTIONS || (SPECIAL as readonly string[]).includes(key));
+  const known = money ? Object.prototype.hasOwnProperty.call(MONEY_ACTIONS, key) : (Object.prototype.hasOwnProperty.call(ACTIONS, key) || (SPECIAL as readonly string[]).includes(key));
   if (!known) return { ok: false, message: 'That action is not available.' };
   const v = o.values && typeof o.values === 'object' && !Array.isArray(o.values) ? (o.values as Record<string, unknown>) : {};
   const values: Record<string, unknown> = {};
