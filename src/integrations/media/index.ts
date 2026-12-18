@@ -1,5 +1,6 @@
 import 'server-only';
 import { aiAvailable, aiChat } from '@almash/kit/ai';
+import { aiSpend } from '@/server/ai-spend';
 
 // Media services, one adapter each, with a fake: photo touch-ups (plain image processing), photo reading (the server's
 // own picture model), short video rendering (a render service) and Google Drive folder listing. With the key set the real
@@ -40,7 +41,7 @@ export async function readPhoto(bytes: Uint8Array, _contentType: string, kind: R
   const m = visionMode();
   if (m === 'off') throw new NotSetUp('The picture-reading model');
   if (m === 'fake') return FAKE_READ[kind];
-  const r = await aiChat(process.env, { system: 'You read photos for a business that buys used devices.', user: `${ASK[kind]} Reply with JSON only.`, images: [b64(bytes)], format: 'json', maxTokens: 300, temperature: 0 }, { vision: true, timeoutMs: 300_000 });
+  const r = await aiChat(process.env, { system: 'You read photos for a business that buys used devices.', user: `${ASK[kind]} Reply with JSON only.`, images: [b64(bytes)], format: 'json', maxTokens: 300, temperature: 0 }, { vision: true, timeoutMs: 300_000, purpose: 'photo_read', background: true, spend: aiSpend });
   if (!r.ok) throw new Error(r.message);
   try { const o = JSON.parse(r.content) as Record<string, unknown>; return Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, String(v).slice(0, 80)])); }
   catch { return {}; }
