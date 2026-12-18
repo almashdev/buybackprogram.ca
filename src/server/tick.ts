@@ -1,3 +1,4 @@
+import { runMarket } from './market-jobs';
 import 'server-only';
 import { type Job } from '@almash/kit/platform';
 import { tickWithHeal } from '@almash/kit/heal';
@@ -48,6 +49,7 @@ export const JOBS: Job[] = [
   { name: 'notes', every: 60, run: () => runNotes() },
   { name: 'gsc', every: 30, run: syncSearchConsole },
   { name: 'price_review', dailyAt: '08:00', run: () => rpc('price_review_todo') },
+  { name: 'market', dailyAt: '05:20', run: () => runMarket() },
   { name: 'digests', dailyAt: '07:45', run: () => rpc('digests_send') },
   { name: 'data_health', dailyAt: '02:40', run: () => rpc('data_health_run') },
   { name: 'files_purge', every: 60, run: () => purgeFiles() },
