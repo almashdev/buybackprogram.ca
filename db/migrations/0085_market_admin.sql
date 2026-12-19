@@ -29,7 +29,21 @@ begin
 end $$;
 revoke all on function app.market_pin_set(jsonb) from public, anon, authenticated;
 
+-- A sample added by a person is always a Marketplace sample (the source the browser sends is ignored), at most market_sample_daily_cap
+-- a day and 5 a minute per person. The jobs call market_sample_add directly with their own source.
+insert into app.setting (key, value, label, grp, is_public) values
+  ('market_sample_daily_cap', '30', 'Most market samples one staff member may add in a day', 'pricing', false);
+create function app.market_sample_staff(p jsonb, p_staff uuid) returns jsonb
+language plpgsql security definer set search_path = app, pg_temp as $$
+begin
+  if not app.rate_check('market_sample_min:' || p_staff, 5, '1 minute') then raise exception 'Too many samples at once. Wait a minute and try again.' using errcode = 'P0001'; end if;
+  if not app.rate_check('market_sample_day:' || p_staff, greatest(1, app.setting_num('market_sample_daily_cap', 30)::integer), '1 day') then
+    raise exception 'You reached the daily limit for samples. Try again tomorrow.' using errcode = 'P0001'; end if;
+  return app.market_sample_add(p || jsonb_build_object('source', 'manual_marketplace'));
+end $$;
+revoke all on function app.market_sample_staff(jsonb, uuid) from public, anon, authenticated, service_role;
+
 select pg_temp.patch_fn('app.door(uuid, text, text, text, jsonb)'::regprocedure, $old$    when 'staff_do:price_market_sample' then return app.market_sample_add(p);$old$,
-  $new$    when 'staff_do:price_market_sample' then return app.market_sample_add(p);
+  $new$    when 'staff_do:price_market_sample' then return app.market_sample_staff(p, p_staff);
     when 'staff_do:price_market_pin' then return app.market_pin_set(p);$new$);
 update app.schema_marker set version = 85, applied_at = now();

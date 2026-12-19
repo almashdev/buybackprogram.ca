@@ -36,3 +36,27 @@ test('robots.txt: the longest rule wins and the named agent group beats *', () =
   assert.equal(robotsAllows('User-agent: *\nDisallow: /\n', 'PriceSampleBot/1.0', '/anything'), false);
   assert.equal(robotsAllows('', 'PriceSampleBot/1.0', '/anything'), true);
 });
+
+const L = (title: string, description: string, cents = 64000) => ({ id: '9001', title, description, cents });
+test('a price outside $10 to $5,000 is dropped', () => {
+  assert.equal(kijijiSample(L('iPhone 16 128GB', '', 999), MODELS), null);
+  assert.equal(kijijiSample(L('iPhone 16 128GB', '', 500001), MODELS), null);
+  assert.equal(kijijiSample(L('iPhone 16 128GB', '', 1000), MODELS)?.priceCents, 1000);
+});
+test('skip words in the description drop the listing, unless negated', () => {
+  assert.equal(kijijiSample(L('iPhone 16 128GB', 'Sold for parts, cracked screen'), MODELS), null);
+  assert.equal(kijijiSample(L('iPhone 16 128GB', 'icloud locked'), MODELS), null);
+  assert.equal(kijijiSample(L('iPhone 16 128GB', 'Broken speaker'), MODELS), null);
+  assert.equal(kijijiSample(L('iPhone 16 128GB', 'Unlocked, not locked to any carrier, no cracks, not broken. Please read the photos.'), MODELS)?.condition, 'good');
+});
+test('fair needs the phone to be fair: no scratches and a fair price are not fair condition', () => {
+  assert.equal(kijijiSample(L('iPhone 16 128GB', 'No scratches at all'), MODELS)?.condition, 'good');
+  assert.equal(kijijiSample(L('iPhone 16 128GB', 'Fair price, firm'), MODELS)?.condition, 'good');
+  assert.equal(kijijiSample(L('iPhone 16 128GB', 'Asking a fair price'), MODELS)?.condition, 'good');
+  assert.equal(kijijiSample(L('iPhone 16 128GB', 'Fair condition, some wear'), MODELS)?.condition, 'fair');
+  assert.equal(kijijiSample(L('iPhone 16 128GB', 'Light scratches on the back'), MODELS)?.condition, 'fair');
+});
+test('storage reads 1TB and 2TB', () => {
+  assert.equal(kijijiSample(L('iPhone 16 Pro 1TB', ''), MODELS)?.storage, '1TB');
+  assert.equal(kijijiSample(L('iPhone 16 Pro Max 2 TB', ''), MODELS)?.storage, '2TB');
+});

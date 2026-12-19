@@ -1,13 +1,18 @@
 // REQ-106: Kijiji search pages to price samples. Pure code (no network), so it is tested on a saved page. Kijiji puts its
 // search results in the page as embedded JSON (the __NEXT_DATA__ script); each result has an id, a title, a description and a
 // price in cents. Anything that is not a fixed price, or not a clean listing of a model we price, is dropped.
-import { matchTitle, type Sample } from './parse.ts';
+import { matchTitle, unNegated, type Sample } from './parse.ts';
 
 export interface KijijiListing { id: string; title: string; description: string; cents: number }
 
 const NEW_IN_BOX = /\b(brand new|sealed|new in box|nib|unopened)\b/i;
 const LIKE_NEW = /\b(like new|mint|pristine|excellent)\b/i;
-const FAIR = /\b(fair|scratched|scratches|worn|cracked back|heavy wear|dented)\b/i;
+const FAIR = /\b(fair(?!\s+(?:price|deal|offer|trade|enough|and|value|market|amount|asking))|scratched|scratches|worn|cracked back|heavy wear|dented)\b/i;
+// "fair" after these words is about the price, and "no scratches" is not a scratched phone
+const FAIR_PRICE = /\b(?:price|offer|asking|firm|reasonable|a|is|very|at|for)\s+fair\b/gi;
+const NO_WEAR = /\b(?:no|not|without|zero|free of)\s+(?:any\s+|visible\s+)?(?:scratch\w*|wear|worn|dents?|dented)\b/gi;
+/** The price range the database accepts for a sample (app.market_sample_add): $10 to $5,000. */
+export const SAMPLE_MIN_CENTS = 1000, SAMPLE_MAX_CENTS = 500000;
 
 /** Every listing with a fixed price in the page's embedded JSON, in page order, one per id. */
 export function parseKijijiPage(html: string): KijijiListing[] {
@@ -37,9 +42,10 @@ export function parseKijijiPage(html: string): KijijiListing[] {
 export function kijijiSample(l: KijijiListing, models: ReadonlyArray<{ slug: string; name: string }>): Sample | null {
   const text = `${l.title} ${l.description}`;
   if (NEW_IN_BOX.test(text)) return null;
-  const m = matchTitle(l.title, models);
+  if (!Number.isInteger(l.cents) || l.cents < SAMPLE_MIN_CENTS || l.cents > SAMPLE_MAX_CENTS) return null;
+  const m = matchTitle(l.title, models, l.description);
   if (!m) return null;
-  const condition = FAIR.test(text) ? 'fair' : LIKE_NEW.test(text) ? 'like-new' : 'good';
+  const condition = FAIR.test(unNegated(text).replace(NO_WEAR, ' ').replace(FAIR_PRICE, ' ')) ? 'fair' : LIKE_NEW.test(text) ? 'like-new' : 'good';
   return { ...m, condition, priceCents: l.cents, ref: `kijiji-${l.id}` };
 }
 

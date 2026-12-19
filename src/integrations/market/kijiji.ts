@@ -17,6 +17,7 @@ export function searchPath(name: string): string {
   return `/b-cell-phone/canada/${words}/k0c760l0`;
 }
 
+export class KijijiHttp extends Error { constructor(readonly status: number) { super(`kijiji ${status}`); } }
 export class KijijiClosed extends Error { constructor(why: string) { super(`Kijiji is not read: ${why}`); } }
 
 /** Reads robots.txt once. Answers a function that says whether a path may be fetched; throws when the file cannot be read. */
@@ -33,6 +34,6 @@ export async function searchKijiji(allowed: (path: string) => boolean, name: str
   const path = searchPath(name);
   if (!allowed(path)) return [];
   const r = await fetch(`${HOST}${path}`, { signal: AbortSignal.timeout(30_000), redirect: 'error', headers: { 'user-agent': KIJIJI_UA, accept: 'text/html', 'accept-language': 'en-CA' } });
-  if (!r.ok) throw new Error(`kijiji ${r.status}`);
+  if (!r.ok) throw new KijijiHttp(r.status);
   return parseKijijiPage((await r.text()).slice(0, 5_000_000));
 }

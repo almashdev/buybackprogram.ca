@@ -48,3 +48,22 @@ select test.eq('Sales may read the market list through the door', jsonb_array_le
 select test.throws('Intake may not pin', format($$select app.door(%L, 'aal2', 'staff_do', 'price_market_pin', '{"model":"iphone-16","storage":"128GB","condition":"good","pinned":true}')$$, test.id('staff:mk_intake')), 'Sales and administrators');
 select test.throws('Intake may not add a sample', format($$select app.door(%L, 'aal2', 'staff_do', 'price_market_sample', '{}')$$, test.id('staff:mk_intake')), 'Sales and administrators');
 select test.eq('the web role cannot run the pin function directly', has_function_privilege('service_role', 'app.market_pin_set(jsonb)', 'execute'), false);
+
+-- A person's sample is always a Marketplace sample, and one person has a daily cap (setting) and a per-minute limit.
+select app.door(test.id('staff:mk_sales'), 'aal2', 'staff_do', 'price_market_sample', '{"model":"iphone-16","storage":"128GB","condition":"good","price_cents":61000,"source":"ebay","ref":"mk-src-1"}');
+select test.eq('a client source is ignored', (select source from app.market_sample where ref = 'mk-src-1'), 'manual_marketplace');
+do $$
+declare i integer; v_msg text;
+begin
+  for i in 1..4 loop
+    perform app.door(test.id('staff:mk_sales'), 'aal2', 'staff_do', 'price_market_sample', jsonb_build_object('model', 'iphone-16', 'storage', '128GB', 'condition', 'good', 'price_cents', 61000 + i));
+  end loop;
+  begin
+    perform app.door(test.id('staff:mk_sales'), 'aal2', 'staff_do', 'price_market_sample', '{"model":"iphone-16","storage":"128GB","condition":"good","price_cents":62000}');
+    raise exception 'the sixth sample in a minute was not refused';
+  exception when sqlstate 'P0001' then get stacked diagnostics v_msg = message_text; if v_msg not like 'Too many%' then raise; end if; end;
+end $$;
+delete from app.rate_limit_hits where key like 'market_sample_min:%';
+update app.setting set value = '5' where key = 'market_sample_daily_cap';
+select test.throws('past the daily cap is refused', format($$select app.door(%L, 'aal2', 'staff_do', 'price_market_sample', '{"model":"iphone-16","storage":"128GB","condition":"good","price_cents":63000}')$$, test.id('staff:mk_sales')), 'daily limit');
+select test.eq('the web role cannot run the staff sample function directly', has_function_privilege('service_role', 'app.market_sample_staff(jsonb, uuid)', 'execute'), false);

@@ -20,7 +20,7 @@ export async function MarketPrices() {
         { head: 'Offer', num: true, cell: (r) => cad(r.offer_cents) },
         { head: 'Listing', num: true, cell: (r) => cad(r.listing_cents) },
         { head: 'In the table', num: true, cell: (r) => <>{r.price_cents === null ? 'not set' : cad(r.price_cents)}{r.pinned ? <> <Badge tone="ok">pinned</Badge></> : null}</> },
-        { head: 'Pin', cell: (r) => r.price_cents === null ? null : <ActForm call="staff_do" name="price_market_pin" inline hidden={{ model: r.slug, storage: r.storage, condition: r.condition, 'b:pinned': String(!r.pinned) }} label={r.pinned ? 'Unpin' : 'Pin'} done={r.pinned ? 'Unpinned.' : 'Pinned.'} /> }]} />
+        { head: 'Pin', cell: (r) => r.price_cents === null ? null : <ActForm call="staff_do" name="price_market_pin" inline hidden={{ model: r.slug, storage: r.storage, condition: r.condition, 'b:pinned': String(!r.pinned) }} label={r.pinned ? 'Unpin' : 'Pin'} confirm={r.pinned ? 'Unpin this price? The daily job may change it again.' : undefined} done={r.pinned ? 'Unpinned.' : 'Pinned.'} /> }]} />
     </Card>
     <Card title="Add a Marketplace sample">
       <p className="pm">A price you saw on Marketplace or anywhere else. It counts with the other samples at the next daily run.</p>
