@@ -1,5 +1,7 @@
 import 'server-only';
 import { refusalMessage } from '@almash/kit/db';
+import { escalationFor } from '@almash/kit/chat';
+import { HOLD } from '@/features/chat/topics';
 import { answerFromFaq, type Faq } from '@/integrations/llm';
 import { allowed, clientKey } from './forms';
 import { rpc } from './db';
@@ -15,7 +17,10 @@ export async function chatSend(b: { token?: unknown; body?: unknown; visitor?: u
   try {
     const r = await rpc<{ token: string; needs_ai: boolean; faq?: Faq[]; facts?: Record<string, unknown> }>('chat_send', { p: { token: typeof b.token === 'string' ? b.token : null, body,
       visitor: typeof b.visitor === 'string' ? b.visitor.slice(0, 64) : null, path: typeof b.path === 'string' ? b.path.slice(0, 300) : null } });
-    if (r.needs_ai) await aiAnswer(r.token, body, r.faq ?? [], r.facts ?? {});
+    // Instant reply (REQ-103): a payment or legal question reads a fixed answer at once, then a person takes over
+    const why = r.needs_ai ? escalationFor(body) : null;
+    if (why && HOLD[why]) { await rpc('chat_bot_say', { p_token: r.token, p_body: HOLD[why], p_source: 'faq' }); await rpc('chat_handoff', { p_token: r.token, p_why: `instant reply: ${why}` }); }
+    else if (r.needs_ai) await aiAnswer(r.token, body, r.faq ?? [], r.facts ?? {});
     return { ok: true, token: r.token };
   } catch (e) { return { ok: false, message: refusalMessage(e) }; }
 }

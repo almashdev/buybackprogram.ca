@@ -22,6 +22,8 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 
 > Tip: ten or more devices? Choose 10 or more and send the business form instead. A person replies with a bulk offer.
 
+> Tip: An Apple Hide My Email address may not get our messages. Use your real email address so your offer reaches you.
+
 ## Accept and sign your offer {#accept}
 > blurb: Your private link.
 

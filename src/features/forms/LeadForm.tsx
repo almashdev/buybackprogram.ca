@@ -1,4 +1,5 @@
 'use client';
+import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
@@ -71,7 +72,7 @@ export function LeadForm({ kind, quote, modelName, item, dropoff = true, siteKey
       {quote ? <p className="sm:col-span-2 rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy text-sm"><b>{quote.price}</b> for your {quote.model_name}, {quote.storage}, {quote.condition_label}. This quote is carried into your request.</p> : null}
       <div><label className={label} htmlFor={`${id}n`}>Your name</label><input className={input} id={`${id}n`} name="name" autoComplete="name" maxLength={120} /></div>
       {kind === 'bulk' ? <div><label className={label} htmlFor={`${id}c`}>Company name</label><input className={input} id={`${id}c`} name="company" autoComplete="organization" maxLength={160} /></div> : null}
-      <div><label className={label} htmlFor={`${id}e`}>Email address</label><input className={input} id={`${id}e`} name="email" type="email" autoComplete="email" maxLength={254} /></div>
+      <div><label className={label} htmlFor={`${id}e`}>Email address</label><input className={input} id={`${id}e`} name="email" type="email" autoComplete="email" maxLength={254} /><AppleRelayNote inputId={`${id}e`} className="text-xs text-gray-600" /></div>
       <div><label className={label} htmlFor={`${id}p`}>Phone number</label><input className={input} id={`${id}p`} name="phone" type="tel" autoComplete="tel" maxLength={40} /></div>
       {(kind === 'sell' || kind === 'ask_us') && !quote ? <div className="sm:col-span-2"><label className={label} htmlFor={`${id}m`}>Device model</label><input className={input} id={`${id}m`} name="model_name" defaultValue={modelName} placeholder="For example iPhone 13 Pro, 256GB" maxLength={80} /></div> : null}
       {kind === 'sell' ? <div><label className={label} htmlFor={`${id}b`}>Bonus code (optional)</label><input className={input} id={`${id}b`} name="bonus_code" autoCapitalize="characters" maxLength={16} /></div> : null}

@@ -7,6 +7,7 @@ import { HIT, radius, space, type } from '../../theme';
 import { FormBlock } from './FormBlock';
 import { dayMonth, QTY } from './pub';
 import { leadFormFor } from './leadForms';
+import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 type Cond = Catalogue['conditions'][number] & { checklist?: string[] };
 type Q = { ask_us: boolean; quote_id?: string; unit_price_cents?: number; valid_until?: string; model_name?: string };
@@ -67,7 +68,7 @@ export function Estimator({ preset, path }: { preset?: string | null; path: stri
           <Text style={{ color: '#F59E0B', fontSize: type.display, fontWeight: '700' }}>{price}{qty !== '1' ? <Text style={{ fontSize: type.body, color: 'rgba(255,255,255,0.7)' }}> each</Text> : null}</Text>
           <Text style={{ color: 'rgba(255,255,255,0.7)', textAlign: 'center' }}>Held until {quote.valid_until ? dayMonth(quote.valid_until) : ''}. We confirm the final offer when we inspect the device.</Text>
           {!claim ? <Button kind="accent" title="Claim this offer" onPress={() => setClaim(true)} /> : null}
-          {!claim && !kept ? <View style={{ alignSelf: 'stretch', gap: space.s }}><Field label="Email me this quote" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
+          {!claim && !kept ? <View style={{ alignSelf: 'stretch', gap: space.s }}><><Field label="Email me this quote" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />{isAppleRelay(email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}</>
             <Button kind="quiet" title="Save" disabled={!email.trim()} onPress={async () => { const r = await api.post('public', '/quote/keep', { quote_id: quote.quote_id, email }); if (r.ok) setKept(true); else setErr(r.error); }} /></View> : null}
           {kept ? <Text style={{ color: 'rgba(255,255,255,0.7)' }}>Saved. We will email you the quote.</Text> : null}
           {!claim && site?.phone_box_on ? (callMsg ? <Text style={{ color: 'rgba(255,255,255,0.8)' }}>{callMsg}</Text> : <View style={{ alignSelf: 'stretch', gap: space.s }}>
