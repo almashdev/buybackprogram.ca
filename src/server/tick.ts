@@ -69,6 +69,8 @@ export const JOBS: Job[] = [
   { name: 'rewards', dailyAt: '09:10', run: () => rpc('rewards_tick') },
   { name: 'trim', dailyAt: '03:55', run: () => rpc('trim_storage') },
   { name: 'site_calls', run: () => rpc('site_calls_tick') },
+  // REQ-108 (0082): a chat message with no reply in 10 minutes opens one To do
+  { name: 'reply-watch', every: 1, run: () => rpc('reply_watch') },
   { name: 'photo_edits', every: 5, run: () => runPhotoEdits() },
   { name: 'marketing_photos', every: 10, run: () => runMarketingPhotos() },
   { name: 'drive_imports', every: 10, run: () => runDriveImports() },

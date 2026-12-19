@@ -14,6 +14,7 @@ import AdminDeck from './AdminDeck';
 import AdminGuides from './AdminGuides';
 import AdminAcademy from './AdminAcademy';
 import AdminSelfHealing from './AdminSelfHealing';
+import AdminReplyChannels from './AdminReplyChannels';
 import AdminInvestors from './AdminInvestors';
 import InvestorHome from './InvestorHome';
 import InvestorUpdates from './InvestorUpdates';
@@ -21,4 +22,4 @@ import InvestorDocuments from './InvestorDocuments';
 import InvestorSignIn from './InvestorSignIn';
 
 /** Screen name (the file name in parity.json) to component, for the admin part of the site. */
-export const adminScreens: Record<string, ScreenComponent> = { AdminOverview, AdminSeller, AdminStaffAccess, AdminSettings, AdminKpis, AdminGrowth, AdminMarketing, AdminSeo, AdminHealth, AdminUsage, AdminApi, AdminDeck, AdminGuides, AdminAcademy, AdminSelfHealing, AdminInvestors, InvestorHome, InvestorUpdates, InvestorDocuments, InvestorSignIn };
+export const adminScreens: Record<string, ScreenComponent> = { AdminOverview, AdminSeller, AdminStaffAccess, AdminSettings, AdminKpis, AdminGrowth, AdminMarketing, AdminSeo, AdminHealth, AdminUsage, AdminApi, AdminDeck, AdminGuides, AdminAcademy, AdminSelfHealing, AdminReplyChannels, AdminInvestors, InvestorHome, InvestorUpdates, InvestorDocuments, InvestorSignIn };
