@@ -22,9 +22,16 @@ export async function POST(req: Request): Promise<Response> {
       await store().put(path, shot.bytes, shot.mime);
       screenshots.push({ path, mime: shot.mime, bytes: shot.bytes.length, kind: shot.kind });
     }
-  } catch { return say({ ok: false, message: 'The pictures could not be saved just now. Send the report again in a minute.' }, 503); }
+  } catch {
+    await Promise.all(screenshots.map((x) => store().delete(x.path).catch(() => undefined)));
+    return say({ ok: false, message: 'The pictures could not be saved just now. Send the report again in a minute.' }, 503);
+  }
   try {
     await door({ id: s.id, aal: s.aal }, 'staff_do', 'bug_report', { ...r.report, portal: s.role === 'admin' ? 'admin' : 'staff', screenshots });
     return say({ ok: true });
-  } catch (e) { return say({ ok: false, message: e instanceof Error ? e.message : 'The report could not be sent.' }, 422); }
+  } catch (e) {
+    // the report was refused (the daily limit, a bad field): the pictures stored for it are removed, not left behind
+    await Promise.all(screenshots.map((x) => store().delete(x.path).catch(() => undefined)));
+    return say({ ok: false, message: e instanceof Error ? e.message : 'The report could not be sent.' }, 422);
+  }
 }

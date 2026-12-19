@@ -1,7 +1,10 @@
 -- 0084 REQ-055: the kit's Report a bug (what happened, expected, steps, how bad, page, the browser's last errors, up to six
 -- pictures) replaces the one-box report, so the button, its dialog and the What's new pop-up are the same parts as every
 -- other business and fit a phone. From the kit's sql/bug-report.sql.tmpl, without the hub-inbox functions (this business
--- lists open reports on Site health and Admin > Bug reports). docs/changes/0084_bug_reports.md.
+-- lists open reports on Site health and Admin > Bug reports). docs/changes/2026-12-19-0084_bug_reports.md.
+-- The old table is kept, renamed app.bug_report_v1: nothing is dropped here. Its removal is a later release, after the
+-- copied rows are checked on the live data. A short old report gets the marker " (a short report from the old form)"
+-- after its own words (the new table needs 30 characters); the copy stops with an error if any old row would be skipped.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
 begin
@@ -173,23 +176,40 @@ select pg_temp.patch_fn('app.bug_report_create(uuid, jsonb)'::regprocedure,
   $n$  perform app.emit('bug.reported', 'bug', null, '{}'::jsonb, 'Bug report filed', '/staff/bug-reports/' || b.id);
   return jsonb_build_object('id', b.id, 'number', 'BR-' || b.number);$n$);
 
--- the old one-box form (web Activity page and the phone app) keeps working: it files a full report
+-- the old one-box form (web Activity page and the phone app) keeps working: it files a full report. The new table needs
+-- 30 characters, so a short body gets the same readable marker the copy of the old rows uses.
 create or replace function app.bug_report_add(p jsonb) returns jsonb
-language sql security definer set search_path = app, pg_temp as $$
-  select app.bug_report_create(app.staff_now(), jsonb_build_object('happened', p ->> 'body', 'severity', 'annoying', 'page_path', coalesce(nullif(left(p ->> 'path', 300), ''), '/staff'), 'portal', 'staff'))
-$$;
+language plpgsql security definer set search_path = app, pg_temp as $$
+declare v_body text := btrim(coalesce(p ->> 'body', ''));
+begin
+  if char_length(v_body) < 5 then raise exception 'Describe what went wrong in a sentence or two.' using errcode = 'P0001'; end if;
+  if char_length(v_body) < 30 then v_body := v_body || ' (a short report from the old form)'; end if;
+  return jsonb_build_object('ok', true) || app.bug_report_create(app.staff_now(), jsonb_build_object('happened', left(v_body, 4000), 'severity', 'annoying',
+    'page_path', coalesce(nullif(left(p ->> 'path', 300), ''), '/staff'), 'portal', 'staff'));
+end $$;
 
--- the old rows: a report by someone who has since left keeps the first Admin as its reporter
+-- the old rows: a report by someone who has since left keeps the first Admin as its reporter. If an old row has no
+-- reporter and there is no Admin, the migration stops: no old report is lost.
+do $$ begin
+  if exists (select 1 from app.bug_report_v1 where staff_id is null) and not exists (select 1 from app.staff where role = 'admin') then
+    raise exception 'old bug reports have no reporter and there is no Admin to take them: nothing was copied';
+  end if;
+end $$;
 insert into app.bug_report (reporter_id, portal, happened, page_path, severity, status, created_at, updated_at, context)
 select coalesce(v.staff_id, (select id from app.staff where role = 'admin' order by created_at limit 1)), 'staff',
-       rpad(v.body, 30, '.'), coalesce(nullif(split_part(split_part(coalesce(v.path, ''), '?', 1), '#', 1), ''), '/'), 'annoying',
+       case when char_length(btrim(v.body)) < 30 then btrim(v.body) || ' (a short report from the old form)' else btrim(v.body) end,
+       coalesce(nullif(split_part(split_part(coalesce(v.path, ''), '?', 1), '#', 1), ''), '/'), 'annoying',
        case when v.status = 'open' then 'new' else 'fixed' end, v.at, v.at, jsonb_build_object('from', 'release 1 report')
-  from app.bug_report_v1 v
- where coalesce(v.staff_id, (select id from app.staff where role = 'admin' order by created_at limit 1)) is not null;
-drop table app.bug_report_v1;
+  from app.bug_report_v1 v;
+do $$ begin
+  if (select count(*) from app.bug_report where context ->> 'from' = 'release 1 report') <> (select count(*) from app.bug_report_v1) then
+    raise exception 'not every old bug report was copied';
+  end if;
+end $$;
 
 -- every access goes through the door; the service role holds no table grant and no direct call
 revoke all on app.bug_report from service_role;
+revoke all on app.bug_report_v1 from public, anon, authenticated, service_role;
 do $$ declare f text; begin
   foreach f in array array['app.bug_report_staff(uuid)', 'app.bug_report_row(app.bug_report, boolean)', 'app.bug_reports_read(uuid, jsonb)', 'app.bug_report_create(uuid, jsonb)', 'app.bug_report_update(uuid, jsonb)'] loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
