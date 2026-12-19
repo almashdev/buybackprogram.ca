@@ -17,6 +17,8 @@
   "/staff/todos": "StaffTodos",
   "/staff/model": "StaffModel",
   "/staff/activity": "StaffActivity",
+  "/staff/bug-reports": "StaffBugReports",
+  "/staff/bug-reports/[id]": "StaffBugReport",
   "/staff/scorecard": "StaffScorecard",
   "/staff/academy": "StaffAcademy",
   "/staff/academy/[slug]": "StaffAcademySection",

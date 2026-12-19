@@ -91,6 +91,8 @@
   "/staff/accounting": "Accounting",
   "/staff/activity": "StaffActivity",
   "/staff/alerts": "Alerts",
+  "/staff/bug-reports": "StaffBugReports",
+  "/staff/bug-reports/[id]": "StaffBugReport",
   "/staff/business": "StaffBusiness",
   "/staff/chats": "StaffChats",
   "/staff/chats/[id]": "StaffChat",

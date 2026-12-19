@@ -90,7 +90,7 @@ jobs:
           curl -fsS http://localhost:3000/ -o /dev/null
           curl -fsSI http://localhost:3000/sign-in | grep -i '^content-security-policy'
           ALMASH_CONTRACT_KEY_ID=ci ALMASH_CONTRACT_SECRET=ci-secret-ci-secret-ci-secret node node_modules/@almash/kit/bin/contract-test.mjs http://localhost:3000
-          SMOKE_BASE=http://localhost:3000 npm run smoke
+          SMOKE_BASE=http://localhost:3000 CHROME_PATH="$(command -v google-chrome || command -v chromium)" npm run smoke
       # 7b. browser end-to-end: the seller self-test with fake sensors, and the layout of every device test screen at
       #     320, 375, 768, 1280 and 1440 wide (the runner's own Chrome over the DevTools protocol, nothing to install)
       - name: Self-test e2e

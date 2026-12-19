@@ -45,7 +45,7 @@
   .pmenu__toggle { display: inline-flex; margin-left: auto; position: sticky; top: 0; z-index: 1; padding: .55rem .9rem; min-height: 44px; border-radius: 6px; border: 1px solid rgba(255,255,255,.4); background: var(--p-navy); color: #fff; font-weight: 700; }
   .pmenu > :not(.pmenu__toggle):not(.pnav__brand) { display: none; }
   .pmenu.is-open { position: fixed; inset: 0; z-index: 48; overflow-y: auto; overscroll-behavior: contain; flex-direction: column; flex-wrap: nowrap; align-items: stretch; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
-  .pmenu.is-open > a { display: flex; } .pmenu.is-open > p, .pmenu.is-open > div { display: block; }
+  .pmenu.is-open > a:not(.pmenu__toggle):not(.pnav__brand) { display: flex; } .pmenu.is-open > p:not(.pmenu__toggle):not(.pnav__brand), .pmenu.is-open > div:not(.pmenu__toggle):not(.pnav__brand) { display: block; }
 }
 
 /* release 46 port: the phone net. At 375 and 320 px every panel (the open menu, the learn screens, a form row) stays
@@ -85,3 +85,6 @@ html, body { overflow-x: clip; }
 /* A wide table scrolls inside its own box instead of widening the page (grid children may shrink below their content). */
 .pmain, .pc { min-width: 0; } .pscroll { max-width: 100%; }
 .pscroll { position: relative; }
+
+/* REQ-055: What's new and Report a bug sit at the top of the page (not inside the phone menu, where a closed menu hid the pop-up too) */
+.ptools { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; margin-bottom: .75rem; }
