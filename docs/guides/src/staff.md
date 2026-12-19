@@ -77,6 +77,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 4. To change many rows at once, paste rows under **Import prices** and press **Import prices**. A bad row is named and nothing is changed until every row is right.
 5. To buy a new model, fill **Add a model** and press **Save model**.
 
+6. To see what used iPhones sell for, open **Market prices**. Each row shows the market median, the samples behind it by source, the offer and listing price it gives and the price in the table. Press **Pin** on a table price to stop the daily job changing it, or **Unpin** to let the market move it again. To add a price you saw on Marketplace, fill **Add a Marketplace sample** and press **Add the sample**.
+
 > Watch out: a model with no current price shows "Ask us" to sellers and drops out of search. Keep the table reviewed.
 
 ## Receive and inspect a device {#intake}

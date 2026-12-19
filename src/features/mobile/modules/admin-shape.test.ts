@@ -104,6 +104,17 @@ test('investor documents: a PDF can be added from the phone and every version op
   assert.match(inv, /"name":"file","label":"Choose a PDF","kind":"pdf"/);
   assert.doesNotMatch(inv, /[\u2013\u2014]/);
 });
+test('market prices: a row shows both prices and pin, the sample form is a known action', () => {
+  const row = { model: 'iPhone 16', slug: 'iphone-16', storage: '128GB', condition: 'good', median_cents: 64000, p25_cents: 60000, p75_cents: 68000, samples: 9, sources: { ebay: 6, kijiji: 3 }, offer_cents: 38500, listing_cents: 57500, enough: true, updated_at: '2026-12-19T10:20:00Z', price_cents: 40000, pinned: false };
+  const pg = P.marketPricesPage([row, { ...row, storage: '256GB', price_cents: null, enough: false }], [['iphone-16', 'iPhone 16']]);
+  assert.ok(known(pg));
+  const j = JSON.stringify(pg);
+  assert.match(j, /Samples 9 \(eBay 6, Kijiji 3\)/); assert.match(j, /Offer \$385, listing \$575/); assert.match(j, /"key":"market_pin","label":"Pin","hidden":\{"model":"iphone-16","storage":"128GB","condition":"good","pinned":true\}/);
+  assert.match(j, /"text":"Few samples","tone":"warn"/); assert.match(j, /In the table: not set/);
+  assert.equal((j.match(/"key":"market_pin"/g) ?? []).length, 1, 'a row with no table price has no pin button');
+  assert.deepEqual(buildParams(ACTIONS.market_sample_add!, { model: 'iphone-16', storage: '128GB', condition: 'good', price_cents: '640', source: 'manual_marketplace' }), { ok: true, p: { model: 'iphone-16', storage: '128GB', condition: 'good', price_cents: 64000, source: 'manual_marketplace' } });
+  assert.doesNotMatch(j, /[\u2013\u2014]/);
+});
 test('reply channels: a row a channel with the kit words, a late one warns', () => {
   const row = { channel: 'chat', label: 'Live chat', on: true, connected: true, missing: null, window_minutes: 10, last_in: '2026-12-19T06:00:00Z', last_reply: null, code_7d: 0, assistant_7d: 1, person_7d: 2, unanswered: 1 };
   const pg = P.replyChannelsPage([row], new Date('2026-12-19T06:30:00Z'));

@@ -1,6 +1,7 @@
 import 'server-only';
 import type { DoorCall } from '@almash/kit/db';
 import { adminArchive, adminSaveDocument, adminSaveInvestor, adminSendLink, adminRead } from '@almash/kit/investor';
+import type { MarketRow } from '@/lib/market-words';
 import type { ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import { crawlerVerdict, type HealStatus } from '@almash/kit/heal';
 import { parseAdminChange, scenesText, learnError, type AcademyAdminData } from '@almash/kit/learn';
@@ -60,6 +61,10 @@ const LOADERS: Record<string, Loader> = {
     const s = await rpc<HealStatus>('heal_status', { p_by: me(c) });
     return P.healingPage({ counts: s.counts, incidents: s.incidents, playbooks: s.playbooks, actions: s.actions, server: s.server, note: s.note,
       ...(s.crawlers ? { crawlers: { verdict: crawlerVerdict(s.crawlers), day: s.crawlers.day, failing: s.crawlers.failing } } : {}) });
+  },
+  'market-prices': async (c) => {
+    const [list, prices] = await Promise.all([as<MarketRow[]>(c, 'staff_read', 'price_market'), as<{ rows: Array<{ model: string; model_name: string }> }>(c, 'staff_read', 'prices_list', { type: 'iphone' })]);
+    return P.marketPricesPage(list, [...new Map(prices.rows.map((r) => [r.model, r.model_name])).entries()]);
   },
   'reply-channels': async () => P.replyChannelsPage(await rpc<ReplyChannelRow[]>('reply_channel_matrix', {}), new Date()),
   deck: async () => P.deckPage(deck as never, updates as never),

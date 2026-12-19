@@ -25,6 +25,9 @@
         },
         {
           "caption": "Set a price, or press These prices are current after a review. Use Import prices for many rows."
+        },
+        {
+          "caption": "Market prices shows what used iPhones sell for, with the offer and listing price it gives. Pin a table price to stop the daily job changing it."
         }
       ]
     },
