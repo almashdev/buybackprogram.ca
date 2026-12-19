@@ -1,4 +1,5 @@
 'use client';
+import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useState } from 'react';
 import type { Catalogue } from '@/server/site';
 import { LeadForm, type QuoteCarry } from '@/features/forms/LeadForm';
@@ -78,7 +79,7 @@ export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Cat
           <p className="text-white/70 text-sm mb-6">Held until {quote.valid_until ? dayMonth(quote.valid_until) : ''}. We confirm the final offer when we inspect the device.</p>
           {!claim ? <button type="button" onClick={() => { setClaim(true); track('cta_click', { via: 'claim_offer' }); }} className="bg-amber text-navy font-semibold px-8 py-3 rounded-lg hover:bg-amber-light transition-colors">Claim this offer</button> : null}
           {!claim && !kept ? <form className="mt-5 flex flex-col sm:flex-row gap-2 justify-center" onSubmit={async (e) => { e.preventDefault(); const email = String(new FormData(e.currentTarget).get('email') ?? ''); const r = await fetch('/api/quote/keep', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ quote_id: quote.quote_id, email }) }); if (r.ok) setKept(true); else setError('That email address does not look right.'); }}>
-            <label className="sr-only" htmlFor="est-keep">Email address</label><input id="est-keep" name="email" type="email" required placeholder="Email me this quote" className="px-4 py-2 rounded-lg text-navy bg-white" /><button className="px-4 py-2 rounded-lg border border-white/40 text-white font-semibold">Save</button></form> : null}
+            <label className="sr-only" htmlFor="est-keep">Email address</label><input id="est-keep" name="email" type="email" required placeholder="Email me this quote" className="px-4 py-2 rounded-lg text-navy bg-white" /><AppleRelayNote inputId="est-keep" className="text-xs text-white/80" /><button className="px-4 py-2 rounded-lg border border-white/40 text-white font-semibold">Save</button></form> : null}
           {kept ? <p className="text-white/70 text-sm mt-4">Saved. We will email you the quote.</p> : null}
           {!claim && phoneBox ? <PhoneBox quoteId={quote.quote_id} /> : null}
         </div>

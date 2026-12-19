@@ -1,4 +1,5 @@
 'use client';
+import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -117,7 +118,7 @@ export default function GameGate() {
                 <p><strong>{draw.prize.label}</strong>. Tell us where to send your code.</p>
                 <form onSubmit={claim}>
                   <label className="field">First name<input type="text" name="first_name" autoComplete="given-name" maxLength={60} /></label>
-                  <label className="field">Email address<input type="email" name="email" autoComplete="email" required /></label>
+                  <label className="field">Email address<input id="bb-game" type="email" name="email" autoComplete="email" required /></label><AppleRelayNote inputId="bb-game" className="text-xs" />
                   <label className="field" style={{ display: 'flex', gap: '.5rem' }}><input type="checkbox" name="marketing" style={{ width: 'auto', marginTop: '.2rem' }} /> Also send me price updates. Unsubscribe in one click.</label>
                   {err ? <p className="note bad" role="alert">{err}</p> : null}
                   <button className="btn" disabled={busy}>{busy ? 'Sending' : 'Send my code'}</button>

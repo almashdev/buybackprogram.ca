@@ -1,4 +1,5 @@
 'use client';
+import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { StreetInput, usePostalFill } from '@/features/forms/AddressFill';
@@ -59,7 +60,7 @@ export function AcceptForm({ target, bulk, company, price, methods, route, dropo
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2"><label className={label} htmlFor="a-name">Full legal name (this is your signature)</label><input id="a-name" name="name" className={input} autoComplete="name" maxLength={120} /></div>
         {bulk ? <div className="sm:col-span-2"><label className={label} htmlFor="a-title">{`Your role at ${company ?? 'the company'} (for example Office manager or IT lead)`}</label><input id="a-title" name="signer_title" className={input} autoComplete="organization-title" maxLength={80} /></div> : null}
-        {!email ? <div className="sm:col-span-2"><label className={label} htmlFor="a-email">Email address</label><input id="a-email" name="email" type="email" className={input} autoComplete="email" /></div> : null}
+        {!email ? <div className="sm:col-span-2"><label className={label} htmlFor="a-email">Email address</label><input id="a-email" name="email" type="email" className={input} autoComplete="email" /><AppleRelayNote inputId="a-email" className="text-xs text-gray-600" /></div> : null}
         <div className="sm:col-span-2"><label className={label} htmlFor="a-line1">{bulk ? 'Company street address' : 'Street address'}</label><StreetInput id="a-line1" className={input} maxLength={120} /></div>
         <div><label className={label} htmlFor="a-city">City</label><input id="a-city" name="city" className={input} autoComplete="address-level2" maxLength={80} /></div>
         <div className="grid grid-cols-2 gap-3"><div><label className={label} htmlFor="a-prov">Province</label><select id="a-prov" name="province" className={input} defaultValue="ON" autoComplete="address-level1">{PROVINCES.map((p) => <option key={p}>{p}</option>)}</select></div>

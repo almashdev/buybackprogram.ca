@@ -5,6 +5,7 @@ import { useNav } from '../../nav';
 import { Button, Field, H2, Note, P, Pressy, success, useTheme } from '../../ui';
 import { HIT, radius, space, type } from '../../theme';
 import { formProblems, type FormField } from './pub';
+import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 type Form = { id: string; title?: string; fields: FormField[]; submit: string; done: string };
 const KEYBOARD: Partial<Record<NonNullable<FormField['kind']>, 'email-address' | 'phone-pad' | 'numeric'>> = { email: 'email-address', phone: 'phone-pad', number: 'numeric' };
@@ -48,8 +49,11 @@ export function FormBlock({ form, path, extra, omit = [], intro, initial = {} }:
           })}</View>
         </View>
       ) : (
-        <Field key={f.name} label={f.label} value={v[f.name] ?? ''} placeholder={f.hint} onChangeText={(t) => setV({ ...v, [f.name]: t })} keyboardType={f.kind ? KEYBOARD[f.kind] : undefined}
-          autoCapitalize={f.kind === 'email' ? 'none' : undefined} autoCorrect={f.kind === 'email' ? false : undefined} multiline={f.kind === 'long'} maxLength={f.kind === 'long' ? 4000 : 160} />
+        <View key={f.name} style={{ gap: 4 }}>
+          <Field label={f.label} value={v[f.name] ?? ''} placeholder={f.hint} onChangeText={(t) => setV({ ...v, [f.name]: t })} keyboardType={f.kind ? KEYBOARD[f.kind] : undefined}
+            autoCapitalize={f.kind === 'email' ? 'none' : undefined} autoCorrect={f.kind === 'email' ? false : undefined} multiline={f.kind === 'long'} maxLength={f.kind === 'long' ? 4000 : 160} />
+          {f.kind === 'email' && isAppleRelay(v[f.name] ?? '') ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
+        </View>
       ))}
       {problems.length ? <View accessibilityLiveRegion="polite" style={{ gap: 2 }}>{problems.map((p) => <Note key={p} kind="bad">{p}</Note>)}</View> : <P quiet>We reply by email or phone. See our privacy policy.</P>}
       <Button title={busy ? 'Sending' : form.submit} busy={busy} onPress={send} />

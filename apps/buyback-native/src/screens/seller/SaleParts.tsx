@@ -6,6 +6,7 @@ import { useNav } from '../../nav';
 import { Check, Pick, Section, useFileUrl } from './kit';
 import { Qr } from './Draw';
 import type { ResultSet, SaleVM, TestVM } from './types';
+import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 export type ActFn = (body: Record<string, unknown>) => Promise<unknown>;
 const PROVINCES = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'NT', 'YT', 'NU'].map((p) => ({ value: p, label: p }));
@@ -60,7 +61,7 @@ export function AcceptCard({ a, act, busy, sellerEmail }: { a: NonNullable<SaleV
         <H2>{a.heading}</H2>
         <Field label="Full legal name (this is your signature)" value={name} onChangeText={setName} autoComplete="name" maxLength={120} />
         {a.bulk ? <Field label={`Your role at ${a.company ?? 'the company'} (for example Office manager or IT lead)`} value={title} onChangeText={setTitle} maxLength={80} /> : null}
-        {!a.email ? <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" /> : null}
+        {!a.email ? <><Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />{isAppleRelay(email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}</> : null}
         <Field label={a.bulk ? 'Company street address' : 'Street address'} value={line1} onChangeText={setLine1} autoComplete="street-address" maxLength={120} />
         <Field label="City" value={city} onChangeText={setCity} maxLength={80} />
         <Pick label="Province" value={prov} options={PROVINCES} onChange={setProv} />

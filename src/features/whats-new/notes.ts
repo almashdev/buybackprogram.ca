@@ -2,6 +2,11 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-19-ports', date: '2026-12-19', summary: 'The chat answers a payment or legal question at once.',
+    items: [
+      'A chat question about a payment or a legal matter gets a fixed answer at once, and a person still takes over.',
+      'A form that takes an email warns when it is an Apple Hide My Email address, which may not get our messages.'
+    ] },
   { release: 'p2026-12-19-market', date: '2026-12-19', summary: 'Market prices shows what used iPhones sell for.',
     items: [
       'Market prices (Sales menu, and Admin menu) shows the market median, the offer and listing price and the price in the table for each iPhone.',
