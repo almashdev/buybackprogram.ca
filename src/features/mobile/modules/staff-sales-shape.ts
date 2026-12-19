@@ -57,6 +57,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   chat_close: A('Close the chat', { id: 'uuid' }, [], 'Closed. The visitor gets the transcript when they gave an email.'),
   staff_mode_set: A('Save', {}, [f('mode', 'Working today', 'pick', { options: [{ value: 'office', label: 'At the office' }, { value: 'remote', label: 'Remote' }, { value: 'off', label: 'Off today' }], init: 'office' })], 'Saved.'),
   bug_report_add: A('Send report', { path: 'str' }, [f('body', 'What went wrong, and on which page?', 'long', { max: 4000, required: true })], 'Thanks. An admin will see it under Site health.'),
+  bug_report_update: { ...A('Save', { id: 'uuid' }, [f('status', 'Status', 'pick', { options: [{ value: 'new', label: 'new' }, { value: 'triaged', label: 'triaged' }, { value: 'fixed', label: 'fixed' }, { value: 'wont_fix', label: 'wont fix' }], init: 'new' }), f('fixed_in', 'Fixed in', 'text', { max: 40 }), f('note', 'Note', 'long', { max: 8000 })], 'Saved.'), admin: true },
   // Admin and second-person actions the website's Finance, Sales and Admin pages offer (REQ-094). The database checks the role on each. They move no money out.
   payout_correct: { ...A('Record a correction', { sale_id: 'uuid' }, [f('amount_cents', 'Amount in dollars (minus for money to recover)', 'cents'), f('note', 'Reason', 'text', { max: 300 })], 'Recorded. A second person approves it.'), admin: true },
   finance_assumption_set: { ...A('Save', { key: 'code' }, [f('value', 'Value', 'text', { max: 40 })], 'Saved.'), admin: true },
@@ -123,6 +124,7 @@ export const pickOf = <T extends string>(v: string | null | undefined, allowed: 
 export const LEAD_SCOPES = ['open', 'pool', 'mine', 'closed'] as const;
 export const SALE_VIEWS = ['offers', 'coming', 'here', 'done', 'ended'] as const;
 export const DAYS = ['7', '30', '90'] as const;
+export const BUG_STATUSES = ['open', 'new', 'triaged', 'fixed', 'wont_fix'] as const;
 export const BUSINESS_VIEWS = ['open', 'all'] as const;
 
 /** The price-import CSV the website takes (header row model, storage, condition, price); the rows or a plain message. */

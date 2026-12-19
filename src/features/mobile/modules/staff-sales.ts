@@ -5,7 +5,7 @@ import { learn } from '@/features/learn/server';
 import { env } from '@/lib/env';
 import { filesHandlers } from './files-pdf';
 import { staffOpsAdminHandlers } from './staff-ops-admin-routes';
-import { BUSINESS_VIEWS, DAYS, LEAD_SCOPES, SALE_VIEWS, byCity, def, htmlBlocks, parsePriceCsv, pickOf, portalRoles, readAct, withOptions, type ActionDef } from './staff-sales-shape';
+import { BUG_STATUSES, BUSINESS_VIEWS, DAYS, LEAD_SCOPES, SALE_VIEWS, byCity, def, htmlBlocks, parsePriceCsv, pickOf, portalRoles, readAct, withOptions, type ActionDef } from './staff-sales-shape';
 
 // REQ-094: the Sales desk and the pages every staff member shares (home, leads, chats, to-dos, sales, scorecard, academy, guide).
 // Each handler reads with the same staff_read name the website page uses and the database checks the role. A write goes through
@@ -157,6 +157,15 @@ export const staffSalesHandlers: Handler[] = [
     return { ...d, set };
   }),
   get('/staff/activity', async (c) => { const a = c.query.get('actor') ?? ''; const actor = UUID.test(a) ? a : null; return { actor, rows: await read<Row[]>(c, 'activity_list', actor ? { actor } : {}), bug: def('bug_report_add', { path: '/staff' }) }; }),
+  // Bug reports: the site's staff_read bug_reports (own reports for every role, every report for Admin; the database decides). Triage is the site's admin_do bug_report_update.
+  get('/staff/bug-reports', async (c) => { const status = pickOf(c.query.get('status'), BUG_STATUSES, 'open'); const [d, who] = await Promise.all([read<{ reports: Row[]; counts: Row }>(c, 'bug_reports', { status }), me(c)]); return { status, role: who.role, ...d }; }),
+  get('/staff/bug-reports/:id', async (c) => {
+    const id = uuid(c);
+    const [b, who] = await Promise.all([read<Row | null>(c, 'bug_reports', { id }).catch(() => null), me(c)]);
+    if (!b) throw new MobileError('That report was not found.', 'not_found', 404);
+    const f = def('bug_report_update').fields;
+    return { report: b, role: who.role, triage: who.role === 'admin' ? def('bug_report_update', { id }, { fields: f.map((x) => x.k === 'status' ? { ...x, init: String(b.status) } : x.k === 'fixed_in' ? { ...x, init: String(b.fixed_in ?? '') } : { ...x, init: String(b.admin_notes ?? '') }) }) : null };
+  }),
   get('/staff/scorecard', async (c) => {
     const [d, tips] = await Promise.all([read<Row>(c, 'scorecard'), settle(read(c, 'my_tips'), { total_cents: 0, month_cents: 0, rows: [] })]);
     return { ...d, tips, mode: def('staff_mode_set', {}, { fields: def('staff_mode_set').fields.map((x) => ({ ...x, init: String(d.mode_today ?? 'office') })) }) };

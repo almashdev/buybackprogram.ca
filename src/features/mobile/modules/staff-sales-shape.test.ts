@@ -51,3 +51,8 @@ test('byCity puts hot cities first', () => {
   const r = byCity([{ city: 'Ajax', region: 'ON', level: 'cold' }, { city: 'Ajax', region: 'ON', level: 'cold' }, { city: 'Toronto', region: 'ON', level: 'hot' }, { city: null, region: null, level: 'warm' }]);
   assert.equal(r[0]!.place, 'Toronto, ON'); assert.equal(r[1]!.total, 2); assert.equal(r[2]!.place, 'Not known');
 });
+test('bug_report_update is an Admin action with the site form fields', () => {
+  const r = readAct({ name: 'bug_report_update', hidden: { id: ID }, values: { status: 'wont_fix', fixed_in: '', note: 'Not a bug' } });
+  assert.ok(r.ok); if (r.ok) { assert.equal(r.admin, true); assert.deepEqual(r.p, { id: ID, status: 'wont_fix', fixed_in: '', note: 'Not a bug' }); }
+  assert.equal(readAct({ name: 'bug_report_update', hidden: { id: 'x' }, values: {} }).ok, false);
+});
