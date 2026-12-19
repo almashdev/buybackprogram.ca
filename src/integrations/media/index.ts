@@ -8,7 +8,7 @@ import { aiSpend } from '@/server/ai-spend';
 // nothing fake ever reaches a page. Only fixed provider hosts are called, never an address a person typed.
 export type Mode = 'real' | 'fake' | 'off';
 const e = (k: string) => (process.env[k] ?? '').trim();
-const testing = () => ['ci', 'local', 'development', 'test'].includes(e('APP_ENV'));
+export const testing = () => ['ci', 'local', 'development', 'test'].includes(e('APP_ENV'));
 export const modeFor = (key: string): Mode => (e(key) ? 'real' : testing() ? 'fake' : 'off');
 export class NotSetUp extends Error { constructor(what: string) { super(`${what} is not set up yet`); } }
 

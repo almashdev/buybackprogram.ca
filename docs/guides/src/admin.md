@@ -239,6 +239,16 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 
 > Important: money is never fixed automatically. A failing payout, ledger or statement job always comes to you.
 
+## Market prices {#market-prices}
+> blurb: What used iPhones sell for, and the offer and listing price that gives.
+
+**Market prices** shows one row for each iPhone model, storage and condition: the market median, how many samples sit behind it (from eBay, Kijiji, our own buys and Marketplace samples you add), when it was worked out, the offer and listing price it gives, and the price in the price table. The daily job reads eBay (when the key is set) and Kijiji at a slow pace, and never Facebook Marketplace. The offer and listing factors are in **Settings**, pricing.
+
+1. To stop the daily job changing a table price, press **Pin** on its row. **Unpin** lets the market move it again. Setting a price by hand also pins it.
+2. To add a price you saw on Marketplace, fill **Add a Marketplace sample** and press **Add the sample**. It counts at the next daily run.
+
+> Note: a row with few samples is marked, and the job leaves its table price alone. Sales has the same page.
+
 ## Reply channels {#reply-channels}
 > blurb: Each way customers write to us, and who waits too long.
 

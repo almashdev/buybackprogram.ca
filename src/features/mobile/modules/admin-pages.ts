@@ -2,6 +2,7 @@
 // names, same shapes) and returns the page model the app draws, with the website's own words. Pure code, unit tested.
 import { shortWhen } from '../../../lib/dates.ts';
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
+import { SAMPLE_CONDITIONS, sourceMix, type MarketRow } from '../../../lib/market-words.ts';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
 
 export const when = (iso: string | null | undefined): string => shortWhen(iso);
@@ -317,6 +318,21 @@ export function replyChannelsPage(list: ReplyChannelRow[], now: Date): AdminPage
   return { title: 'Reply channels', purpose: 'Every message gets a reply within its window. A late one opens a To do.', blocks: [
     card('Channels', [rows('No reply channels yet.', list.map((r) => { const h = replyHealth(r); return { title: r.label, badge: { text: HEALTH_WORDS[h], tone: (h === 'ok' ? 'ok' : h === 'off' ? 'muted' : 'warn') as Tone },
       lines: lines(r.missing && !r.connected ? r.missing : null, `Last message in ${ago(r.last_in, now)}, last reply ${ago(r.last_reply, now)}`, `This week: ${r.code_7d} by code, ${r.assistant_7d} by the assistant, ${r.person_7d} by a person`, `Waiting over ${r.window_minutes} min: ${r.unanswered}`) }; }))])
+  ] };
+}
+
+// ------------------------------------------------------------------ Market prices (REQ-106, same words as the website page; Admin and Sales)
+export function marketPricesPage(list: MarketRow[], models: Array<[string, string]>): AdminPage {
+  return { title: 'Market prices', purpose: 'What used iPhones sell for on the market, the offer and listing price that gives, and the price we pay now.', blocks: [
+    card('Market prices', [
+      p('Offer is the market median times the offer factor, listing is the median times the listing factor (both are Admin settings). A row with too few samples is marked and the daily job leaves its table price alone. Pin a table price to stop the job changing it.'),
+      rows('No market prices yet. The daily job fills this in, or add a sample below.', list.map((r): Row => ({ title: `${r.model}, ${r.storage}, ${r.condition}`,
+        ...(r.pinned ? { badge: { text: 'Pinned', tone: 'ok' as Tone } } : !r.enough ? { badge: { text: 'Few samples', tone: 'warn' as Tone } } : {}),
+        lines: lines(`Market median ${cad(r.median_cents)}`, `Samples ${r.samples} (${sourceMix(r.sources)})`, `Updated ${when(r.updated_at)}`, `Offer ${cad(r.offer_cents)}, listing ${cad(r.listing_cents)}`, `In the table: ${r.price_cents === null ? 'not set' : cad(r.price_cents)}`),
+        ...(r.price_cents === null ? {} : { acts: [{ key: 'market_pin', label: r.pinned ? 'Unpin' : 'Pin', hidden: { model: r.slug, storage: r.storage, condition: r.condition, pinned: !r.pinned }, done: r.pinned ? 'Unpinned.' : 'Pinned.' }] }) })))]),
+    card('Add a Marketplace sample', [
+      p('A price you saw on Marketplace or anywhere else. It counts with the other samples at the next daily run.'),
+      form('sample', { key: 'market_sample_add', label: 'Add the sample', hidden: { source: 'manual_marketplace' }, done: 'Added. It counts at the next daily run.', fields: [pick('model', 'Model', models), text('storage', 'Storage (for example 128GB)', { max: 8, required: true }), pick('condition', 'Condition', SAMPLE_CONDITIONS.map((c): [string, string] => [c.value, c.label]), 'good'), { name: 'price_cents', label: 'Price in dollars', kind: 'money', required: true }] })])
   ] };
 }
 

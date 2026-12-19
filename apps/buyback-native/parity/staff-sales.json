@@ -5,6 +5,7 @@
   "/staff/leads/[id]": "StaffLead",
   "/staff/quotes": "StaffQuotes",
   "/staff/business": "StaffBusiness",
+  "/staff/market-prices": "StaffMarketPrices",
   "/staff/prices": "StaffPrices",
   "/staff/visitors": "StaffVisitors",
   "/staff/live-map": "StaffLiveMap",
