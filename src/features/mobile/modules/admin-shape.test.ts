@@ -104,3 +104,10 @@ test('investor documents: a PDF can be added from the phone and every version op
   assert.match(inv, /"name":"file","label":"Choose a PDF","kind":"pdf"/);
   assert.doesNotMatch(inv, /[\u2013\u2014]/);
 });
+test('reply channels: a row a channel with the kit words, a late one warns', () => {
+  const row = { channel: 'chat', label: 'Live chat', on: true, connected: true, missing: null, window_minutes: 10, last_in: '2026-12-19T06:00:00Z', last_reply: null, code_7d: 0, assistant_7d: 1, person_7d: 2, unanswered: 1 };
+  const pg = P.replyChannelsPage([row], new Date('2026-12-19T06:30:00Z'));
+  assert.ok(known(pg));
+  assert.match(JSON.stringify(pg), /"text":"Waiting too long","tone":"warn"/); assert.match(JSON.stringify(pg), /Last message in 30 min ago, last reply never/);
+  assert.doesNotMatch(JSON.stringify(pg), /[\u2013\u2014]/);
+});

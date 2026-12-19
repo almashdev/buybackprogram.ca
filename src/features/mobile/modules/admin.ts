@@ -1,6 +1,7 @@
 import 'server-only';
 import type { DoorCall } from '@almash/kit/db';
 import { adminArchive, adminSaveDocument, adminSaveInvestor, adminSendLink, adminRead } from '@almash/kit/investor';
+import type { ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import { crawlerVerdict, type HealStatus } from '@almash/kit/heal';
 import { parseAdminChange, scenesText, learnError, type AcademyAdminData } from '@almash/kit/learn';
 import { deck } from '@/content/deck';
@@ -60,6 +61,7 @@ const LOADERS: Record<string, Loader> = {
     return P.healingPage({ counts: s.counts, incidents: s.incidents, playbooks: s.playbooks, actions: s.actions, server: s.server, note: s.note,
       ...(s.crawlers ? { crawlers: { verdict: crawlerVerdict(s.crawlers), day: s.crawlers.day, failing: s.crawlers.failing } } : {}) });
   },
+  'reply-channels': async () => P.replyChannelsPage(await rpc<ReplyChannelRow[]>('reply_channel_matrix', {}), new Date()),
   deck: async () => P.deckPage(deck as never, updates as never),
   academy: async (c) => {
     const d = await learn.admin(me(c)) as AcademyAdminData;

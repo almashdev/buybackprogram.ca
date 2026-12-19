@@ -1,6 +1,7 @@
 // REQ-094, Admin slice: one builder per Admin page. Each takes what the website page reads from the database (same door
 // names, same shapes) and returns the page model the app draws, with the website's own words. Pure code, unit tested.
 import { shortWhen } from '../../../lib/dates.ts';
+import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
 
 export const when = (iso: string | null | undefined): string => shortWhen(iso);
@@ -308,6 +309,14 @@ export function healingPage(s: HealStatusLite): AdminPage {
       acts: [{ key: 'heal_toggle', label: x.enabled ? 'Switch off' : 'Switch on', hidden: { id: x.id, enabled: !x.enabled }, done: x.enabled ? 'Switched off.' : 'Switched on.' }] })))]),
     ...(s.crawlers ? [card('Search engine crawlers (24 hours)', [p(s.crawlers.verdict), rows('', s.crawlers.day.map((d) => ({ title: d.engine === 'google' ? 'Googlebot' : 'Bingbot', lines: [`${d.hits} visits, ${d.avg_ms} ms on average, ${d.e5xx} server errors, ${d.slow} slow`] }))), rows('', s.crawlers.failing.map((f) => ({ title: f.path, lines: [`${f.count} answers ${f.status}, last ${when(f.last)}`] })))])] : []),
     card('The server', [p(s.server.reported_at ? `Last report ${when(s.server.reported_at)}: build ${s.server.web_tag ?? 'unknown'}, ${s.server.web_health ?? 'health unknown'}, disk ${s.server.disk_pct ?? '?'}% used, certificate ${s.server.cert_days ?? '?'} days left.` : 'The heal agent on the server has not reported yet. Server fixes wait until it does.'), p(s.note)])
+  ] };
+}
+
+// ------------------------------------------------------------------ Reply channels (REQ-108, kit reply-watch model: same words as the website table)
+export function replyChannelsPage(list: ReplyChannelRow[], now: Date): AdminPage {
+  return { title: 'Reply channels', purpose: 'Every message gets a reply within its window. A late one opens a To do.', blocks: [
+    card('Channels', [rows('No reply channels yet.', list.map((r) => { const h = replyHealth(r); return { title: r.label, badge: { text: HEALTH_WORDS[h], tone: (h === 'ok' ? 'ok' : h === 'off' ? 'muted' : 'warn') as Tone },
+      lines: lines(r.missing && !r.connected ? r.missing : null, `Last message in ${ago(r.last_in, now)}, last reply ${ago(r.last_reply, now)}`, `This week: ${r.code_7d} by code, ${r.assistant_7d} by the assistant, ${r.person_7d} by a person`, `Waiting over ${r.window_minutes} min: ${r.unanswered}`) }; }))])
   ] };
 }
 

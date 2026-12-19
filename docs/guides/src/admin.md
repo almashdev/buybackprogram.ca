@@ -239,6 +239,11 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 
 > Important: money is never fixed automatically. A failing payout, ledger or statement job always comes to you.
 
+## Reply channels {#reply-channels}
+> blurb: Each way customers write to us, and who waits too long.
+
+**Reply channels** lists each way customers write to us (now the live chat). For each one it shows when the last message came in, when the last reply went out, who answered this week (code, the assistant or a person) and how many messages waited past the window. A message with no reply in 10 minutes also opens a To do for Admins. Answer the customer, and the row is good again.
+
 ## Emails to you {#emails-to-you}
 > blurb: One daily email instead of many.
 
