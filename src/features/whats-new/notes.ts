@@ -8,6 +8,6 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Unanswered shows every lead and chat still waiting for a reply, oldest first, late ones marked.',
       'Reviews: ratings after a payout, with an alert for a low one.',
       'The chat assistant and the staff assistant now run on our own server model.',
-      'Report a bug is in the menu; your reports are under Activity.'
+      'Report a bug is at the top of every page; your reports are under Bug reports.'
     ] }
 ];

@@ -5,6 +5,7 @@
 // portal page as Admin, Sales and Intake with a signed session.
 //   SMOKE_BASE=http://localhost:3107 DATABASE_URL=... SESSION_SECRET=... INTERNAL_KEY_ID=... INTERNAL_KEY_SECRET=... TICK_SECRET=... node scripts/smoke.mjs
 import net from 'node:net';
+import { execFile } from 'node:child_process';
 import postgres from 'postgres';
 import { signRequest } from '@almash/kit/src/internal/sign.ts';
 import { cookieName, newSession, seal } from '@almash/kit/src/sso/session.ts';
@@ -164,12 +165,16 @@ const session = async (label, role) => {
 };
 const admin = await session('admin', 'admin'), sales = await session('sales', 'sales'), intake = await session('intake', 'intake');
 const leadId = (await sql`select id from app.lead where email = ${email}`)[0].id;
-const ALL = ['/staff', '/staff/todos', '/staff/alerts', '/staff/activity', '/staff/guide', '/staff/academy'];
+const ALL = ['/staff', '/staff/todos', '/staff/alerts', '/staff/activity', '/staff/bug-reports', '/staff/guide', '/staff/academy'];
 const SALES = ['/staff/leads', '/staff/leads?scope=pool', `/staff/leads/${leadId}`, '/staff/prices', '/staff/prices?type=ipad', '/staff/quotes', '/staff/visitors', `/staff/visitors?vid=${vid}`];
 const ADMIN = ['/admin', '/admin/settings', '/admin/health', '/admin/self-healing', '/admin/seo', '/admin/academy', '/admin/deck'];
 for (const p of [...ALL, ...SALES, ...ADMIN]) { const r = await get(p, { cookie: admin.cookie }); const t = await r.text(); ok(`Admin: ${p} answers 200`, r.status === 200 && t.includes('<h1'), String(r.status)); ok(`Admin: ${p} is noindex`, /noindex/.test((r.headers.get('x-robots-tag') ?? '') + t)); }
 for (const p of [...ALL, ...SALES]) ok(`Sales: ${p} answers 200`, (await get(p, { cookie: sales.cookie })).status === 200);
 for (const p of ADMIN) ok(`Sales: ${p} is closed`, [302, 307].includes((await get(p, { cookie: sales.cookie })).status));
+// What's new and Report a bug fit a phone (REQ-055): the kit check opens both dialogs at 360 and 1440 px, as every staff role
+// (run as a child process, not spawnSync: a blocked event loop lets the server close idle keep-alive sockets)
+const widgetsFit = async (label, who) => { const w = await new Promise((done) => execFile('node', ['node_modules/@almash/kit/bin/portal-widgets-width.mjs', '--page', '/staff'], { env: { ...process.env, BASE_URL: BASE, PORTAL_COOKIE: who.cookie, NO_PROXY: 'localhost,127.0.0.1', no_proxy: 'localhost,127.0.0.1' } }, (err, stdout, stderr) => done({ status: err ? 1 : 0, out: `${stdout}${stderr}`.trim().slice(0, 600) }))); ok(`${label}: What's new and Report a bug fit a phone at 360 px`, w.status === 0, w.out); };
+for (const [label, who] of [['Admin', admin], ['Sales', sales], ['Intake', intake]]) await widgetsFit(label, who);
 for (const p of ALL) ok(`Intake: ${p} answers 200`, (await get(p, { cookie: intake.cookie })).status === 200);
 for (const p of [...SALES.slice(0, 1), ...ADMIN.slice(0, 1)]) ok(`Intake: ${p} is closed`, [302, 307].includes((await get(p, { cookie: intake.cookie })).status));
 const detail = await (await get(`/staff/leads/${leadId}`, { cookie: sales.cookie })).text();
@@ -183,6 +188,7 @@ ok('the live endpoint is staff only', (await get('/api/live?t=leads')).status ==
 
 // 8. release 2: offer, accept and sign, intake, ID, payout, over HTTP where a person or the hub would use it
 const finance = await session('finance', 'finance');
+await widgetsFit('Finance', finance);
 const j = (o) => sql.json(o);
 const sellRow = async (who, call, name, p = {}) => (await sql`select app.door(${who.id}, 'aal2', ${call}, ${name}, ${j(p)}) r`)[0].r;
 await sql`update app.lead set owner_id = ${sales.id} where id = ${leadId}`;
