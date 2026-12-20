@@ -6,7 +6,7 @@ import { ask, requireAdmin } from '@/server/staff';
 interface Prize { id: string; label: string; short: string; cents: number; min_sale_cents: number; weight: number; active: boolean; odds_pct: number | null }
 interface Partner { id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; active: boolean; token: string; leads: number; sales_paid: number; owed_cents: number; paid_cents: number }
 interface Campaign { id: string; subject: string; audience: string; status: string; created_at: string; sent_at: string | null; queued: number; sent: number }
-interface Post { id: string; body: string; link: string | null; channels: string[]; publish_at: string; status: string; error: string | null }
+interface Post { id: string; body: string; link: string | null; channels: string[]; publish_at: string; status: string; error: string | null; pillar: string | null }
 interface Usage { today: Array<{ feature: string; calls: number; cents: number; refused: number; paused: boolean }>; days: Array<{ day: string; feature: string; cents: number }>; cap_cents: number; enabled: boolean }
 const AUD: Record<string, string> = { all: 'Everyone who agreed to email', sellers: 'Sellers with an account', leads_no_sale: 'People who asked but did not sell' };
 
@@ -37,7 +37,20 @@ export default async function Growth() {
         </ActForm>
         <Table caption="Social posts" rows={social.rows} empty="No posts yet." cols={[{ head: 'Post', cell: (p) => p.body.slice(0, 140) }, { head: 'Where', cell: (p) => p.channels.join(', ') }, { head: 'When', cell: (p) => when(p.publish_at) },
           { head: 'State', cell: (p) => <Badge tone={p.status === 'posted' ? 'ok' : p.status === 'failed' ? 'bad' : 'muted'}>{p.status}</Badge> },
-          { head: '', cell: (p) => p.status === 'scheduled' ? <ActForm call="admin_do" name="social_cancel" hidden={{ id: p.id }} label="Cancel" inline done="Cancelled." /> : p.error ?? null }]} /></Card>
+          { head: '', cell: (p) => p.status === 'scheduled' ? <ActForm call="admin_do" name="social_cancel" hidden={{ id: p.id }} label="Cancel" inline done="Cancelled." /> : p.error ?? null }]} />
+        {social.rows.some((p) => p.status === 'draft') ? <>
+          <h3 className="pl" style={{ marginTop: '1rem' }}>The plan to approve</h3>
+          <p className="pm">Next month&apos;s posts are written on the plan day from our models and pages. Edit any of them, then approve: only an approved post is sent, at its time.</p>
+          {social.rows.filter((p) => p.status === 'draft').map((p) => (
+            <div key={p.id} style={{ borderTop: '1px solid var(--p-line)', padding: '.75rem 0' }}>
+              <p className="pm"><strong>{when(p.publish_at)}</strong> · {p.pillar ?? 'Post'}{p.link ? ` · ${p.link}` : ''}</p>
+              <ActForm call="admin_do" name="social_plan_decide" hidden={{ id: p.id, do: 'save' }} label="Save the edit" done="Saved.">
+                <label className="pl" htmlFor={`spd-${p.id}`}>Post</label><textarea id={`spd-${p.id}`} name="body" className="pi" rows={3} maxLength={2000} defaultValue={p.body} />
+              </ActForm>
+              <ActForm call="admin_do" name="social_plan_decide" hidden={{ id: p.id, do: 'approve' }} label="Approve" variant="primary" inline done="Approved: it goes out at its time." />
+              <ActForm call="admin_do" name="social_plan_decide" hidden={{ id: p.id, do: 'reject' }} label="Do not use" inline done="Set aside." />
+            </div>))}
+        </> : null}</Card>
 
       <Card title="Referral partners"><p className="pm" style={{ marginBottom: '.5rem' }}>Off until you add one. A partner shares their link; a request that arrives through it within 30 days is tied to them, and each paid sale earns their commission per device. They see their own page by private link, with no seller details.</p>
         <ActForm call="admin_do" name="partner_save" label="Add or update a partner" done="Saved.">

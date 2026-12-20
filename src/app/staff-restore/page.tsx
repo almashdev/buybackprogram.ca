@@ -24,7 +24,7 @@ export default async function StaffRestore() {
   if (!s.suspended) redirect('/staff');
   const r = await rpc<{ requested_at?: string }>('staff_restore_request_state', { p_staff: s.id }).catch(() => ({} as { requested_at?: string }));
   return (
-    <main className="portal" style={{ display: 'block', minHeight: '100vh', padding: '3rem 1rem' }}>
+    <main className="portal" style={{ display: 'block', minHeight: '100dvh', padding: '3rem 1rem' }}>
       <div className="pc" style={{ maxWidth: '34rem', margin: '0 auto' }}>
         <h1 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '.75rem' }}>You no longer have access</h1>
         <p className="pm" style={{ marginBottom: '1rem' }}>Your portal access was paused because it was not used for several days in a row. Ask for it back and an Admin will restore it. You will get an email the moment it is back.</p>
