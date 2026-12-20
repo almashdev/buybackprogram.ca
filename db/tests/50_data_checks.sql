@@ -1,7 +1,8 @@
 -- 0088 REQ-029: the data check registry. Each check shows for a test seller and sale, the person's account reads the same
 -- list, staff answer warnings and remind once a day; a blocking check cannot be put off.
 select test.suite('50 data checks');
-insert into app.staff (id, email, name, role) values (test.id('staff:dc_adm'), 'dc-adm@example.test', 'Ada Admin', 'admin'), (test.id('staff:dc_int'), 'dc-int@example.test', 'Ira Intake', 'intake') on conflict (id) do nothing;
+insert into app.staff (id, email, name, role) values (test.id('staff:dc_adm'), 'dc-adm@example.test', 'Ada Admin', 'admin'), (test.id('staff:dc_int'), 'dc-int@example.test', 'Ira Intake', 'intake'),
+  (test.id('staff:dc_sal'), 'dc-sal@example.test', 'Sam Sales', 'sales') on conflict (id) do nothing;
 insert into app.seller (id, email, name, phone, address, payout_method) values
   (test.id('dc:seller'), 'dc-seller@example.test', 'Robin', '+1 555 0100', '{"line1":"1 Test Street","city":"Toronto","province":"ON","postal":"V5K 0A1"}', null),
   (test.id('dc:good'), 'dc-good@example.test', 'Pat Lee', '+1 416 555 0123', '{"line1":"2 Test Street","city":"Toronto","province":"ON","postal":"M5V 2T6"}', 'etransfer');
@@ -27,7 +28,10 @@ select test.ok('the staff list shows the seller and the sale', app.door(test.id(
 select test.throws('a blocking check cannot be put off', format($$select app.door(%L, 'aal2', 'staff_do', 'data_check_answer', jsonb_build_object('key', 'sale_agreement', 'subject_id', %L, 'answer', 'later'))$$, test.id('staff:dc_adm'), test.id('dc:sale')), '%has to be fixed%');
 select test.throws('It is correct needs a reason', format($$select app.door(%L, 'aal2', 'staff_do', 'data_check_answer', jsonb_build_object('key', 'seller_phone', 'subject_id', %L, 'answer', 'correct'))$$, test.id('staff:dc_adm'), test.id('dc:seller')), '%Say why%');
 select app.door(test.id('staff:dc_adm'), 'aal2', 'staff_do', 'data_check_answer', jsonb_build_object('key', 'seller_phone', 'subject_id', test.id('dc:seller'), 'answer', 'correct', 'reason', 'A test number confirmed by phone'));
-select app.door(test.id('staff:dc_int'), 'aal2', 'staff_do', 'data_check_answer', jsonb_build_object('key', 'seller_name', 'subject_id', test.id('dc:seller'), 'answer', 'later'));
+-- 0089: Intake reads the checks but does not answer them or email the seller
+select test.throws('Intake cannot answer a check', format($$select app.door(%L, 'aal2', 'staff_do', 'data_check_answer', jsonb_build_object('key', 'seller_name', 'subject_id', %L, 'answer', 'later'))$$, test.id('staff:dc_int'), test.id('dc:seller')), '%Sales, Finance and Admin%');
+select test.throws('Intake cannot email the seller', format($$select app.door(%L, 'aal2', 'staff_do', 'data_check_remind', jsonb_build_object('id', %L, 'subject', 'seller'))$$, test.id('staff:dc_int'), test.id('dc:seller')), '%Sales, Finance and Admin%');
+select app.door(test.id('staff:dc_sal'), 'aal2', 'staff_do', 'data_check_answer', jsonb_build_object('key', 'seller_name', 'subject_id', test.id('dc:seller'), 'answer', 'later'));
 select test.eq('a warning marked correct or put off leaves the list, also in the seller account', (select string_agg(i ->> 'key', ',' order by i ->> 'key') from jsonb_array_elements(app.seller_home(test.id('dc:seller')) -> 'data_checks') i), 'sale_agreement,seller_payout,seller_postal');
 update app.seller set phone = '+1 555 0199' where id = test.id('dc:seller');
 select test.ok('a changed value opens the check again', exists (select 1 from jsonb_array_elements(app.data_issues_of('seller', test.id('dc:seller'))) i where i ->> 'key' = 'seller_phone'));
@@ -36,8 +40,13 @@ select app.door(test.id('staff:dc_adm'), 'aal2', 'staff_do', 'data_check_remind'
 select test.ok('the reminder emails the seller what to fix', exists (select 1 from app.notification_outbox where code = 'seller_data_check' and to_address = 'dc-seller@example.test' and vars ->> 'check_items' like '%postal code%'));
 select test.ok('the reminder reopens a put off warning', exists (select 1 from jsonb_array_elements(app.data_issues_of('seller', test.id('dc:seller'))) i where i ->> 'key' = 'seller_name'));
 select test.throws('one reminder a day', format($$select app.door(%L, 'aal2', 'staff_do', 'data_check_remind', jsonb_build_object('id', %L, 'subject', 'seller'))$$, test.id('staff:dc_adm'), test.id('dc:seller')), '%in the last day%');
-select app.door(test.id('staff:dc_adm'), 'aal2', 'staff_do', 'data_check_remind', jsonb_build_object('id', test.id('dc:sale'), 'subject', 'sale'));
+-- 0089: the limit is on the seller, whichever path staff use
+select test.throws('the same seller through a sale waits a day', format($$select app.door(%L, 'aal2', 'staff_do', 'data_check_remind', jsonb_build_object('id', %L, 'subject', 'sale'))$$, test.id('staff:dc_adm'), test.id('dc:sale')), '%in the last day%');
+select test.ok('so the seller got one email', (select count(*) from app.notification_outbox where code = 'seller_data_check' and to_address = 'dc-seller@example.test') = 1);
+update app.data_check_reminder set sent_at = now() - interval '21 hours' where subject = 'seller' and subject_id = test.id('dc:seller');
+select app.door(test.id('staff:dc_sal'), 'aal2', 'staff_do', 'data_check_remind', jsonb_build_object('id', test.id('dc:sale'), 'subject', 'sale'));
 select test.ok('a sale reminder goes to its seller', (select count(*) from app.notification_outbox where code = 'seller_data_check' and to_address = 'dc-seller@example.test') = 2);
+select test.throws('and the seller path waits a day after the sale one', format($$select app.door(%L, 'aal2', 'staff_do', 'data_check_remind', jsonb_build_object('id', %L, 'subject', 'seller'))$$, test.id('staff:dc_adm'), test.id('dc:seller')), '%in the last day%');
 select app.door(test.id('staff:dc_adm'), 'aal2', 'staff_do', 'data_check_answer', jsonb_build_object('key', 'sale_name_mismatch', 'subject_id', test.id('dc:sale2'), 'answer', 'correct', 'reason', 'The seller signed with a married name'));
 select test.throws('nothing open, nothing sent', format($$select app.door(%L, 'aal2', 'staff_do', 'data_check_remind', jsonb_build_object('id', %L, 'subject', 'sale'))$$, test.id('staff:dc_adm'), test.id('dc:sale2')), '%Nothing is open%');
 select test.eq('no browser or web role runs the functions or reads the tables', has_function_privilege('service_role', 'app.data_check_answer_staff(jsonb)', 'execute') or has_function_privilege('anon', 'app.data_issues_of(text, uuid)', 'execute')
