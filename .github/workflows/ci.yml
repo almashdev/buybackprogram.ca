@@ -73,6 +73,8 @@ jobs:
       # 3. migrations are history; the schema marker matches the newest one
       - name: Migration guard
         run: node node_modules/@almash/kit/bin/check-migrations.mjs
+      - name: Notification registry (REQ-030)
+        run: node node_modules/@almash/kit/bin/check-notification-registry.mjs
       # 4. unit tests
       - run: npm test
       # 5. database suite: every migration, then every db/tests/*.sql (they use src/sql/test-helpers.sql from the kit)
