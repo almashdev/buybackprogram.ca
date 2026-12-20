@@ -2,7 +2,7 @@
 export interface Cta { label: string; to: string }
 export interface Method { id: string; label: string; detail_label: string | null }
 export interface Me { name: string | null; first_name: string; email: string; has_password: boolean; terms_due: boolean; unread: number }
-export interface HomeVM { title: string; terms_due: boolean; unread_note: string | null; waiting_note: string | null; id_note: string | null; sales: Array<{ id: string; title: string; amount: string; status: string; meta: string }>; requests: Array<{ token: string; text: string }>; codes: string[]; paid_line: string }
+export interface HomeVM { title: string; terms_due: boolean; unread_note: string | null; waiting_note: string | null; id_note: string | null; sales: Array<{ id: string; title: string; amount: string; status: string; meta: string }>; requests: Array<{ token: string; text: string }>; codes: string[]; paid_line: string; checks?: Array<{ key: string; blocking: boolean; text: string }> }
 export interface UpdatesVM { intro: string; empty: string; rows: Array<{ id: string; title: string; body: string; when: string; fresh: boolean; urgent: boolean; link: Cta | null }> }
 export interface RewardsVM { lead: string; tier: string; summary: string; next: string | null; tiers: Array<{ label: string; text: string }>; codes: string[]; no_codes: string; birthday: string | null; months: Array<{ value: string; label: string }> }
 export interface ProfileVM { email: string; phone: string; payout_method: string; payout_detail: string; methods: Method[]; show_bank: boolean; bank_line: string | null; has_bank: boolean; has_password: boolean }

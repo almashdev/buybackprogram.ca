@@ -286,3 +286,23 @@ export function accountingPage(views: Record<string, string>, view: string, d: {
     tabs: { param: 'view', current: view, items: Object.entries(views).map(([value, label]) => ({ value, label })) }, share: [{ label: 'Download CSV', filename: `buyback-${view}-${String(d.from)}-${String(d.to)}.csv`, text: csv }],
     pdfs: [{ label: 'Download PDF', title: views[view] ?? 'Accounting', what: { kind: 'accounting', view, ...(typeof d.from === 'string' ? { from: d.from } : {}), ...(typeof d.to === 'string' ? { to: d.to } : {}), ...(q.account ? { account: q.account } : {}) } }], primary: view === 'journal' ? 'Write a manual entry' : undefined, blocks };
 }
+
+// ---- Data checks (REQ-029): sellers and sales with something missing or not matching, with the answers and the reminder
+export interface CheckIssue { key: string; severity: string; message: string; fix: string }
+export interface CheckRow { id: string; name?: string; code?: string; title?: string; sale_id?: string; issues: CheckIssue[]; reminded_at: string | null }
+export function checkActs(i: CheckIssue, subjectId: string): Act[] {
+  return i.severity === 'blocking' ? [] : [
+    { name: 'data_check_answer', label: 'Remind me later', kind: 'quiet', done: 'Put off for now.', values: { key: i.key, subject_id: subjectId, answer: 'later' } },
+    { name: 'data_check_answer', label: 'It is correct', kind: 'quiet', done: 'Marked correct.', values: { key: i.key, subject_id: subjectId, answer: 'correct' }, fields: [f('reason', 'Why it is correct', 'text', { required: true })] }];
+}
+const remindAct = (subject: 'seller' | 'sale', id: string): Act => ({ name: 'data_check_remind', label: 'Email the seller what to fix', done: 'Reminder sent.', values: { id, subject } });
+export function dataChecksPage(d: { sellers: CheckRow[]; sales: CheckRow[] }): Page {
+  const items = (rows: CheckRow[], subject: 'seller' | 'sale'): Item[] => rows.flatMap((r) => [
+    ...r.issues.map((i) => ({ key: `${r.id}:${i.key}`, title: `${subject === 'sale' ? `${r.code}: ${r.title}` : r.name ?? 'Seller'}: ${i.message}`, lines: [i.fix],
+      to: subject === 'sale' ? `/staff/sales/${r.id}` : r.sale_id ? `/staff/sales/${r.sale_id}` : undefined,
+      badges: [badge(i.severity === 'blocking' ? 'must fix' : 'check', i.severity === 'blocking' ? 'bad' : 'warm')], acts: checkActs(i, r.id) })),
+    { key: `${r.id}:remind`, title: `${subject === 'sale' ? r.code : r.name ?? 'Seller'}: remind the seller`, lines: [r.reminded_at ? `Last reminder ${when(r.reminded_at)}.` : 'Not reminded yet.'], acts: [remindAct(subject, r.id)] }]);
+  return { title: 'Data checks', purpose: 'Details that are missing or do not match. Must fix ones stop the payout; the others are warnings to check with the seller.', blocks: [
+    { t: 'list', title: 'Sales', empty: 'Every sale under way checks out.', items: items(d.sales, 'sale') },
+    { t: 'list', title: 'Sellers', empty: 'Every seller with a recent sale checks out.', items: items(d.sellers, 'seller') }] };
+}

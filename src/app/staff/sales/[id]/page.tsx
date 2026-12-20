@@ -7,12 +7,13 @@ import { Upload } from '@/features/seller/forms';
 import { BulkCard } from '@/features/bulk/BulkCard';
 import { SaleMedia } from '@/features/media/SaleMedia';
 import { ask, requireStaff } from '@/server/staff';
+import { SaleDataChecks } from '@/features/data-checks/StaffDataChecks';
 
 interface Device { id: string; n: number; model_name: string; storage: string | null; quoted_condition: string; graded_condition: string | null; unit_cents: number; final_unit_cents: number | null; imei: string | null; serial: string | null; lock_state: string; wiped: boolean; note: string | null;
   imei_check: 'pending' | 'clear' | 'flagged'; imei_check_note: string | null; missing: boolean; test_needed: boolean; test_done: boolean; accessory_cut_cents: number; self_test: { status: string; pass: number; fail: number; skipped: number } | null; graded_by: string | null; graded_at: string | null }
 type Full = SaleRow & { token: string | null; bonus_cents: number; offered_at: string | null; accepted_at: string | null; accepted_by: string | null; carrier: string | null; tracking: string | null; dropoff_at: string | null; inspected_at: string | null;
   final_offer_reason: string | null; return_reason: string | null; return_due_by: string | null; return_tracking: string | null; paid_at: string | null; cancelled_reason: string | null; email: string | null; phone: string | null; address: Record<string, string | null> | null; seller_id: string | null;
-  payout_method: string | null; payout_detail: string | null; identity: string; signed: { at: string; name: string } | null; blockers: string[]; devices: Device[]; grades: Array<{ id: string; label: string; checklist: string[] }>;
+  payout_method: string | null; payout_detail: string | null; data_checks: unknown; identity: string; signed: { at: string; name: string } | null; blockers: string[]; devices: Device[]; grades: Array<{ id: string; label: string; checklist: string[] }>;
   documents: Array<{ id: string; kind: string; at: string; by_staff: boolean }>; payouts: Array<{ id: string; kind: string; amount_cents: number; status: string; method: string | null; sent_at: string | null; reference: string | null; needs_approval: boolean; fail_reason: string | null }>;
   history: Array<{ to: string; at: string; by: string }>; notes: Array<{ id: string; body: string; at: string; author: string | null }>; messages: Array<{ id: string; sender: string; body: string; at: string; staff: string | null }>; texts: Array<{ body: string; at: string; status: string; by: string }>;
   dropoff_address: string };
@@ -35,6 +36,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
         {sales && ['requested', 'expired', 'declined'].includes(s.status) ? <ActForm call="staff_do" name="offer_send" hidden={{ id }} label={s.status === 'requested' ? 'Send the offer' : 'Reopen and send again'} variant="primary" done="Sent." /> : null}
         {sales && ['requested', 'offered'].includes(s.status) ? <ActForm call="staff_do" name="offer_accept_staff" hidden={{ id }} label="Accepted by phone" confirm="Mark this offer as accepted for the seller? They get the link to sign the bill of sale." done="Accepted. The seller signs from the emailed link." /> : null}
       </Head>
+      <SaleDataChecks issues={s.data_checks} who={`${s.code}, ${s.seller_name ?? 'seller'}`} saleId={s.id} sellerId={s.seller_id} />
       <div className="pgrid">
         <div>
           <Card title="Sale">

@@ -22,7 +22,9 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   resale_save: { id: 'uuid', device_id: 'uuid', title: 'text', storage: 'text', condition: 'text', colour: 'text', price_cents: 'cents', description: 'long' },
   resale_status: { id: 'uuid', to: ['draft', 'listed', 'reserved', 'sold'] },
   ledger_entry: { posted_on: 'date', memo: 'text', ref: 'text', action: ['reverse'], id: 'text', ...Object.fromEntries(ACCOUNTS.map((k) => [k, 'text' as const])) },
-  ledger_period: { month: 'date', action: ['reopen'] }
+  ledger_period: { month: 'date', action: ['reopen'] },
+  data_check_answer: { key: 'text', subject_id: 'uuid', answer: ['later', 'correct'], reason: 'text' },
+  data_check_remind: { id: 'uuid', subject: ['seller', 'sale'] }
 };
 /** Money out. Never in ACTIONS: these run only on POST /staff/ops/money/do, which needs the five minute elevation token. */
 export const MONEY_ACTIONS: Record<string, Record<string, FieldType>> = {

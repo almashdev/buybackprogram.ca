@@ -11,5 +11,6 @@
   "/staff/disputes/[id]": "Dispute",
   "/staff/risk": "Risk",
   "/staff/reviews": "Reviews",
-  "/staff/shop": "Shop"
+  "/staff/shop": "Shop",
+  "/staff/data-checks": "DataChecks"
 }

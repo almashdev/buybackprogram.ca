@@ -7,7 +7,7 @@ import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/ledger
 import { STAFF_TOPICS, topicLabel } from '@/features/push/topics';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { UUID } from '../contract';
-import { accountingPage, alertsPage, commissionsPage, connectPage, disputePage, disputesPage, identityPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
+import { accountingPage, alertsPage, dataChecksPage, type CheckRow, commissionsPage, connectPage, disputePage, disputesPage, identityPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
   type AlertRow, type ApiKey, type Banks, type Code, type CommissionsData, type DisputeRow, type IdCheck, type MoneyData, type Pack, type PayoutsData, type Review, type RiskRow, type ShopData, type Tips } from './staff-ops-pages';
 import { isMonth, monthOf, shapeAction } from './staff-ops-shape';
 import type { Page } from './staff-ops-model';
@@ -54,6 +54,7 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
     const [me, r, codes] = await Promise.all([whoami(c), c.asStaff<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), c.asStaff<Code[]>('staff_read', 'bonus_codes_list')]);
     return reviewsPage(r, codes, { id: me.id, role: me.role });
   },
+  data_checks: async (c) => dataChecksPage(await c.asStaff<{ sellers: CheckRow[]; sales: CheckRow[] }>('staff_read', 'data_checks')),
   shop: async (c) => shopPage(await c.asStaff<ShopData>('staff_read', 'resale_list')),
   connect: async (c) => connectPage(await c.asStaff<{ rows: ApiKey[]; enabled: boolean }>('staff_read', 'api_keys_list'), `${env.appUrl}/api/mcp`),
   accounting: async (c) => {

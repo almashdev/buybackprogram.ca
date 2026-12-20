@@ -138,7 +138,13 @@ export const staffSalesHandlers: Handler[] = [
       if (intake && d.graded_at && d.imei_check !== 'clear' && (d.imei_check !== 'flagged' || admin)) list.push(def('imei_check_set', { device_id: did }, { fields: def('imei_check_set').fields.filter((x) => x.k !== 'reason' || d.imei_check === 'flagged') }));
       deviceActions[did] = list;
     }
-    return { sale: rest, bill_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
+    // REQ-029: the sale's and its seller's data checks with the answers (warnings only) and the reminder, as the website's pop-up
+    const checks = ((s.data_checks as Array<{ key: string; severity: string; message: string; fix: string }>) ?? []).map((i) => {
+      const subjectId = i.key.startsWith('sale_') ? id : String(s.seller_id ?? '');
+      return { ...i, acts: i.severity === 'blocking' || !subjectId ? [] : [def('data_check_later', { key: i.key, subject_id: subjectId, answer: 'later' }), def('data_check_correct', { key: i.key, subject_id: subjectId, answer: 'correct' })] };
+    });
+    const checks_remind = checks.length && s.seller_id ? def('data_check_remind', { id, subject: 'sale' }) : null;
+    return { checks, checks_remind, sale: rest, bill_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
   }),
 
   get('/staff/chats', async (c) => read(c, 'chats_list')),
