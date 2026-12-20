@@ -1,0 +1,40 @@
+import Link from 'next/link';
+import { readIssues } from '@almash/kit/data-checks';
+import { Badge, Card, Head, when } from '@/features/portal/ui';
+import { AnswerForms, RemindForm, type CheckSubject } from '@/features/data-checks/StaffDataChecks';
+import { ask, requireStaff } from '@/server/staff';
+
+interface Row { id: string; name?: string; code?: string; title?: string; sale_id?: string; issues: unknown; reminded_at: string | null }
+
+function Rows({ rows, subject, empty }: { rows: Row[]; subject: CheckSubject; empty: string }) {
+  if (!rows.length) return <p className="pm">{empty}</p>;
+  return (
+    <ul className="space-y-4" data-testid={`check-${subject}s`}>{rows.map((r) => {
+      const href = subject === 'sale' ? `/staff/sales/${r.id}` : r.sale_id ? `/staff/sales/${r.sale_id}` : null;
+      const title = subject === 'sale' ? `${r.code}: ${r.title}` : r.name ?? 'Seller';
+      return (
+        <li key={r.id}>
+          <p>{href ? <Link href={href}><b>{title}</b></Link> : <b>{title}</b>}{r.reminded_at ? <span className="pm"> Last reminder {when(r.reminded_at)}.</span> : null}</p>
+          <ul className="space-y-2">{readIssues(r.issues).map((i) => (
+            <li key={i.key} data-check={i.key}><Badge tone={i.severity === 'blocking' ? 'bad' : 'warm'}>{i.severity === 'blocking' ? 'Must fix' : 'Check'}</Badge> {i.message} <span className="pm">{i.fix}</span>
+              {i.severity !== 'blocking' ? <AnswerForms issue={i} subjectId={r.id} /> : null}</li>))}</ul>
+          <RemindForm subject={subject} id={r.id} />
+        </li>);
+    })}</ul>);
+}
+
+// Records with something missing or wrong (REQ-029): a seller with no payout details for a sale under way, a bill of sale
+// not signed or signed in another name, a bank account in another name, a phone or postal code that does not fit. Every
+// staff role sees the list; warnings can be put off or marked correct with the reason, and staff email the seller what
+// to fix at most once a day. The seller sees the same list in their account.
+export default async function DataChecks() {
+  await requireStaff('/staff/data-checks');
+  const d = await ask<{ sellers: Row[]; sales: Row[] }>('staff_read', 'data_checks');
+  return (
+    <>
+      <Head title="Data checks" purpose="Details that are missing or do not match. Must fix ones stop the payout; the others are warnings to check with the seller." />
+      <Card title="Sales"><Rows rows={d.sales} subject="sale" empty="Every sale under way checks out." /></Card>
+      <Card title="Sellers"><Rows rows={d.sellers} subject="seller" empty="Every seller with a recent sale checks out." /></Card>
+    </>
+  );
+}

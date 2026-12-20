@@ -5,10 +5,11 @@ export interface Method { id: string; label: string; detail_label: string | null
 export interface Cta { label: string; to: string }
 
 // ---------------------------------------------------------------- the account home (src/app/account/page.tsx)
-interface HomeIn { name: string | null; email: string; identity: string; paid_cents: number; payout_method: string | null;
+interface HomeIn { data_checks?: Array<{ key: string; severity: string; message: string; fix: string }>; name: string | null; email: string; identity: string; paid_cents: number; payout_method: string | null;
   sales: Array<{ id: string; code: string; title: string; status: string; offer_cents: number; final_cents: number | null; created_at: string }>; requests: Array<{ token: string; created_at: string; device: string | null }> }
 export interface HomeVM { title: string; terms_due: boolean; unread_note: string | null; waiting_note: string | null; id_note: string | null;
-  sales: Array<{ id: string; title: string; amount: string; status: string; meta: string }>; requests: Array<{ token: string; text: string }>; codes: string[]; paid_line: string }
+  sales: Array<{ id: string; title: string; amount: string; status: string; meta: string }>; requests: Array<{ token: string; text: string }>; codes: string[]; paid_line: string;
+  /** REQ-029: what to fix on the account or a sale under way (the site's data check pop-up). */ checks: Array<{ key: string; blocking: boolean; text: string }> }
 export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean; unread: number; codes: Array<{ code: string; cents: number; min_sale_cents: number; expires_at: string }> }): HomeVM {
   const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
   return {
@@ -20,6 +21,7 @@ export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean
     sales: h.sales.map((s) => ({ id: s.id, title: s.title, amount: dollars(s.final_cents ?? s.offer_cents), status: STATUS[s.status] ?? s.status, meta: `${s.code}, ${longDate(s.created_at)}` })),
     requests: h.requests.map((r) => ({ token: r.token, text: `${r.device ?? 'Your request'}, sent ${longDate(r.created_at)}` })),
     codes: o.codes.map((c) => `${c.code}: ${dollars(c.cents)} extra on your next sale${c.min_sale_cents ? ` of ${dollars(c.min_sale_cents)} or more` : ''}, good until ${longDate(c.expires_at)}. It is added to your offer by itself.`),
+    checks: (h.data_checks ?? []).map((i) => ({ key: i.key, blocking: i.severity === 'blocking', text: `${i.severity === 'blocking' ? 'Must fix: ' : ''}${i.message} ${i.fix}`.trim() })),
     paid_line: `Paid to you so far: ${dollars(h.paid_cents)}. Signed in as ${h.email}.`
   };
 }

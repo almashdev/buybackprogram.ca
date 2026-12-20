@@ -20,6 +20,9 @@ const A = (label: string, hidden: ActionSpec['hidden'], fields: Field[], done: s
 export const ACTIONS: Record<string, ActionSpec> = {
   greeting_set: A('Save', {}, [f('greeting_name', 'Name to greet you by', 'text', { max: 40 })], 'Saved.'),
   todo_close: A('Done', { id: 'uuid' }, [], 'Saved.'),
+  data_check_later: A('Remind me later', { key: 'str', subject_id: 'uuid', answer: 'str' }, [], 'Put off for now.', { as: 'data_check_answer', variant: 'ghost' }),
+  data_check_correct: A('It is correct', { key: 'str', subject_id: 'uuid', answer: 'str' }, [f('reason', 'Why it is correct', 'text', { max: 300, required: true })], 'Marked correct.', { as: 'data_check_answer', variant: 'ghost' }),
+  data_check_remind: A('Email the seller what to fix', { id: 'uuid', subject: 'str' }, [], 'Reminder sent.', { variant: 'ghost' }),
   todo_snooze: A('Tomorrow', { id: 'uuid', days: 'int' }, [], 'Saved.'),
   todo_add: A('Add', {}, [f('title', 'Title', 'text', { max: 200, required: true }), f('due', 'Due', 'date')], 'Added.'),
   lead_claim: A('Claim this lead', { id: 'uuid' }, [], 'It is yours.', { variant: 'primary' }),

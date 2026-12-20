@@ -34,7 +34,7 @@ export function StaffSales({ query }: ScreenProps) {
   );
 }
 
-interface SaleData { sale: R; bill_url: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
+interface SaleData { checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; sale: R; bill_url: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
 /** /staff/sales/[id]: one sale for every role. Each role gets the actions that are its own; the database enforces the same split. */
 export function StaffSale({ params }: ScreenProps) {
   const id = params.id ?? ''; const s = useLoad<SaleData>(`/staff/sale-desk/${encodeURIComponent(id)}`, 30000); const { open, openPdf } = useNav();
@@ -47,6 +47,9 @@ export function StaffSale({ params }: ScreenProps) {
         <Screen>
           <H1>{`${x.code}: ${x.title}`}</H1>
           <Tone tone={TONE[x.status] ?? 'muted'}>{STATUS[x.status] ?? x.status}</Tone>{x.next ? <P quiet>{`Next: ${x.next}.`}</P> : null}
+          {d.checks?.length ? <Section title={d.checks.some((i) => i.severity === 'blocking') ? 'Fix before going on' : 'Please check'} warn>
+            {d.checks.map((i) => <Card key={i.key}><P>{`${i.severity === 'blocking' ? 'Must fix: ' : ''}${i.message}`}</P><P quiet>{i.fix}</P>{i.acts.map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}</Card>)}
+            {d.checks_remind ? <ActionForm a={d.checks_remind} quiet onDone={done} /> : null}</Section> : null}
           {act('offer_send', 'offer_accept_staff').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}
           <Section title="Sale"><Kv rows={[['Offer', `${cad(x.offer_cents)}${x.bonus_cents ? ` (includes ${cad(x.bonus_cents)} for accessories)` : ''}`], ['Final price', x.final_cents !== null ? cad(x.final_cents) : null], ['Seller', x.seller_name], ['Email', x.email], ['Phone', x.phone], ['Address', addr],
             ['Route', x.route === 'dropoff' ? 'Drop-off' : x.route === 'pickup' ? 'Courier pickup' : 'Mail-in'], ['Offer sent', when(x.offered_at)], ['Offer ends', x.status === 'offered' ? when(x.expires_at) : null], ['Accepted', x.accepted_at ? `${when(x.accepted_at)}${x.accepted_by === 'seller' ? ', online by the seller' : ', by staff'}` : null],

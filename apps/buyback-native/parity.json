@@ -100,6 +100,7 @@
   "/staff/commissions": "Commissions",
   "/staff/connect": "Connect",
   "/staff/dashboard": "StaffDashboard",
+  "/staff/data-checks": "DataChecks",
   "/staff/disputes": "Disputes",
   "/staff/disputes/[id]": "Dispute",
   "/staff/guide": "StaffGuide",

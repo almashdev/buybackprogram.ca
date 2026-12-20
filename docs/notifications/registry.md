@@ -52,6 +52,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `sell_continue_request` | seller | transactional | A visitor saved a quote with an email address and did not finish the sell request. | yes |
 | `sell_request_received` | seller | transactional | A visitor sends a sell request from the estimator or the offer form. | yes |
 | `seller_account_created` | seller | transactional | A seller accepts their first offer. | yes |
+| `seller_data_check` | seller | transactional | Staff remind a seller of details to check on the account or a sale (at most once a day). | yes |
 | `seller_identity_approved` | seller | transactional | Finance approve an ID. | yes |
 | `seller_identity_needed` | seller | transactional | A seller signs and has no approved ID check. | yes |
 | `seller_identity_rejected` | seller | transactional | Finance reject an ID. | yes |
@@ -81,6 +82,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_member_suspended` | staff_admin | transactional | A staff account was suspended after days without the portal. | yes |
 | `staff_offer_accepted` | staff_sales | transactional | A seller accepts an offer and signs. | yes |
 | `staff_offer_declined` | staff_sales | transactional | A seller declines an offer. | yes |
+| `staff_outside_review` | staff_sales | transactional | A new review shows on the business profile. Urgent tier for 1 or 2 stars. | yes |
 | `staff_payout_due` | staff_finance | transactional | The final price of a sale is settled. | yes |
 | `staff_payout_late` | staff_finance | transactional | A payout passes the promised time with nothing blocking it. | yes |
 | `staff_restore_requested` | staff_admin | transactional | A suspended staff member asked for access back. | yes |

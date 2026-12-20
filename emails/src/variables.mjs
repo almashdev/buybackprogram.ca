@@ -10,7 +10,7 @@ export const SAMPLES = {
   sale_code: 'BB-7K3M9Q', sale_token: 'sample-sale-token', sale_id: '00000000-0000-4000-8000-000000000002', offer_price: '$305', final_price: '$260', offer_valid_until: 'November 20',
   payout_time: 'within one business day of you accepting the final offer', tracking: '1234567890123456', carrier: 'Canada Post', dropoff_address: '100 Example Street, Toronto', dropoff_time: 'November 18, 2:30 pm',
   reason: 'Scratches on the back glass, so the grade is Good.', return_tracking: 'RT123456789CA', return_days: '7', signed_at: 'November 14, 2026 at 3:05 pm', answer_by: 'November 27', amount: '$260',
-  payout_method: 'Interac e-Transfer', reference: '1234XY', message: 'Your label is on its way. Let me know if you have any questions.', staff_first_name: 'Dana', link_token: 'sample-link-token', what: 'Your payout details were changed',
+  payout_method: 'Interac e-Transfer', reference: '1234XY', message: 'Your label is on its way. Let me know if you have any questions.', staff_first_name: 'Dana', link_token: 'sample-link-token', what: 'Your payout details were changed', display_name: 'Sam T.', check_items: 'The postal code is not in the province on the address.',
   day: 'November 14', item_count: '2', items: [{ label: 'Leads in the open pool', count: '3', url: 'https://buybackprogram.ca/staff/leads?scope=pool' }, { label: 'Offers that expire in two days', count: '1', url: 'https://buybackprogram.ca/staff/sales' }],
   unsubscribe_url: 'https://buybackprogram.ca/unsubscribe/sample',
   other_email: 'robin.old@example.test', service_label: 'Texts sent', used_text: '170 texts', limit_text: '200 texts', pct: '85', money_text: '$2.55', has_money: true, at_limit: false,

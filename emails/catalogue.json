@@ -633,6 +633,19 @@
   ]
  },
  {
+  "code": "seller_data_check",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Staff remind a seller of details to check on the account or a sale (at most once a day).",
+  "timing": "When staff send it",
+  "subject": "A detail to check on your BuyBack Program account",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "check_items",
+   "first_name"
+  ]
+ },
+ {
   "code": "seller_identity_approved",
   "audience": "seller",
   "category": "transactional",
@@ -1059,6 +1072,20 @@
    "reason",
    "sale_code",
    "sale_id"
+  ]
+ },
+ {
+  "code": "staff_outside_review",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A new review shows on the business profile. Urgent tier for 1 or 2 stars.",
+  "timing": "When the profile reviews sync",
+  "subject": "New {{rating}} star review on the business profile",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "display_name",
+   "rating",
+   "review_text"
   ]
  },
  {

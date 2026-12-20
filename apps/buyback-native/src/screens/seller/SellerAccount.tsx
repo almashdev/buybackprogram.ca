@@ -34,6 +34,7 @@ function Home() {
           {h.unread_note ? <Card onPress={() => open('/account/updates')}><Text style={{ color: c.text, fontWeight: '600' }}>{h.unread_note}</Text></Card> : null}
           {h.waiting_note ? <Note kind="warn">{h.waiting_note}</Note> : null}
           {h.id_note ? <P>{h.id_note}</P> : null}
+          {h.checks?.length ? <Card><H2>Please check</H2>{h.checks.map((x) => <Note key={x.key} kind={x.blocking ? 'bad' : 'warn'}>{x.text}</Note>)}{link('Open Payout details and password', '/account/profile')}</Card> : null}
           <H2>Your sales</H2>
         </>
       )}

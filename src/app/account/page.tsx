@@ -5,8 +5,11 @@ import { acceptTerms, signOut } from '@/features/seller/actions';
 import { rpc } from '@/server/db';
 import { requireSeller } from '@/server/seller';
 import { dollars, longDate } from '@/server/site';
+import '@almash/kit/data-checks/data-checks.css';
+import { readIssues } from '@almash/kit/data-checks';
+import { DataCheckPopup } from '@almash/kit/data-checks/popup';
 
-interface Home { name: string | null; email: string; identity: string; paid_cents: number; payout_method: string | null;
+interface Home { data_checks?: unknown; name: string | null; email: string; identity: string; paid_cents: number; payout_method: string | null;
   sales: Array<{ id: string; code: string; title: string; status: string; offer_cents: number; final_cents: number | null; created_at: string }>; requests: Array<{ token: string; created_at: string; device: string | null }> }
 const STATUS: Record<string, string> = { offered: 'Offer waiting for you', accepted: 'Accepted', label_sent: 'Label sent', dropoff_booked: 'Drop-off booked', received: 'Received', inspected: 'Inspected, payout on its way', final_offer_sent: 'Final offer waiting for you',
   final_offer_accepted: 'Payout on its way', paid_out: 'Paid', closed: 'Paid', declined: 'Declined', expired: 'Offer expired', return_due: 'Being sent back', returned: 'Sent back', cancelled: 'Cancelled', requested: 'Being prepared' };
@@ -19,6 +22,8 @@ export default async function Account() {
   return (
     <Page title={`${me.first_name === 'there' ? 'Your' : `${me.first_name}, your`} account`} trail={[['Home', '/'], ['Your account']]}>
       <div className="max-w-[760px] space-y-6">
+        {/* REQ-029: what to fix on the account or a sale under way, the same list staff see (kit data-checks) */}
+        {readIssues(h.data_checks).length ? <DataCheckPopup issues={readIssues(h.data_checks)} who="your account"><Link className="underline" href="/account/profile">Open Payout details and password</Link></DataCheckPopup> : null}
         {me.terms_due ? <form action={acceptTerms} className="rounded-lg border border-amber bg-amber/10 px-4 py-3 text-sm text-navy flex flex-wrap items-center gap-3"><span>Our terms of use have changed. One tap accepts them. <Link className="underline" href="/terms">Read the full terms</Link></span><button data-bm="primary" className="bg-amber text-navy font-semibold px-4 py-2 rounded-lg btn--sm" data-testid="terms-accept">Accept new terms</button></form> : null}
         {n.unread ? <p className="rounded-lg border border-border bg-card px-4 py-3 text-navy"><Link className="underline font-semibold" href="/account/updates">{n.unread === 1 ? 'You have one new update' : `You have ${n.unread} new updates`}</Link></p> : null}
         {waiting.length ? <p className="rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy"><b>{waiting.length === 1 ? 'One sale is' : `${waiting.length} sales are`} waiting for your answer.</b></p> : null}

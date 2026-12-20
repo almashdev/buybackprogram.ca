@@ -103,6 +103,9 @@ test('home: waiting count, unread note, id note and bonus codes', () => {
   assert.match(v.codes[0]!, /^TESTBONUS: \$10 extra on your next sale of \$100 or more, good until February 1, 2026/);
   assert.equal(v.paid_line, 'Paid to you so far: $50. Signed in as sam@example.com.');
   assert.equal(shapeHome(h, { first_name: 'there', terms_due: false, unread: 1, codes: [] }).title, 'Your account');
+  assert.deepEqual(v.checks, []);
+  const c = shapeHome({ ...h, data_checks: [{ key: 'seller_payout', severity: 'blocking', message: 'No payout method is chosen.', fix: 'Choose how to be paid.' }] }, { first_name: 'Sam', terms_due: false, unread: 0, codes: [] });
+  assert.deepEqual(c.checks, [{ key: 'seller_payout', blocking: true, text: 'Must fix: No payout method is chosen. Choose how to be paid.' }]);
 });
 test('updates, rewards, profile', () => {
   const u = shapeUpdates({ unread: 1, rows: [{ id: '1', title: 'T', body: 'B', link: '/account/profile', urgent: true, at: '2026-01-02T15:00:00Z', read: false }, { id: '2', title: 'T2', body: 'B2', link: 'https://x.test', urgent: false, at: '2026-01-02T15:00:00Z', read: true }] });
