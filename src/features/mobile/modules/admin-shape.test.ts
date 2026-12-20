@@ -90,7 +90,11 @@ test('partner pay and campaign send are money actions: only on their own list', 
   assert.equal(readDo({ action: 'constructor' }, true).ok, false);
   assert.deepEqual(buildParams(MONEY_ACTIONS.partner_pay!, { id: 'p', reference: 'R1', junk: 1 }), { ok: true, p: { id: 'p', reference: 'R1' } });
   const growth = JSON.stringify(P.growthPage({ g: { prizes: [], stats: { plays_30d: 0, claims_30d: 0, codes_used: 0, bonus_paid_cents: 0 } }, partners: [{ id: 'p1', name: 'A', slug: 'a', contact_email: null, commission_cents: 100, active: true, token: 't', leads: 0, sales_paid: 0, owed_cents: 500, paid_cents: 0 }],
-    c: { rows: [{ id: 'c1', subject: 'S', audience: 'all', status: 'draft', created_at: '', sent_at: null, queued: 0, sent: 0 }], reach: {}, per_day: 100 }, ai: { today: [], days: [], cap_cents: 0, enabled: false }, social: { rows: [], per_day: 1, on: false } }, 'https://example.test'));
+    c: { rows: [{ id: 'c1', subject: 'S', audience: 'all', status: 'draft', created_at: '', sent_at: null, queued: 0, sent: 0 }], reach: {}, per_day: 100 }, ai: { today: [], days: [], cap_cents: 0, enabled: false }, social: { rows: [], per_day: 1, on: false },
+    plan: { month: '2027-03-01', months: ['2027-03-01'], counts: { draft: 2 }, formats: { photo: 2 }, rows: [{ id: 'a1', channel: 'facebook', day: '2027-03-01', time: '18:00', pillar: 'How selling works', format: 'photo', caption: 'Selling a phone with us is quick.', path: null, status: 'draft', by: null, posted_url: null }, { id: 'a2', channel: 'facebook', day: '2027-03-04', time: '18:00', pillar: 'Business fleets', format: 'photo', caption: 'Upgrading your company phones?', path: null, status: 'approved', by: 'Pat', posted_url: null }] } }, 'https://example.test'));
+  assert.match(growth, /"key":"social_decide","label":"Approve","hidden":\{"id":"a1","do":"approve"\}/);
+  assert.match(growth, /"key":"social_decide","label":"Mark as posted","hidden":\{"id":"a2","do":"posted"\}/);
+  assert.doesNotMatch(growth, /"hidden":\{"id":"a2","do":"approve"\}/);
   assert.match(growth, /"key":"partner_pay","label":"Mark paid","money":true/);
   assert.match(growth, /"key":"campaign_send","label":"Send","money":true/);
 });

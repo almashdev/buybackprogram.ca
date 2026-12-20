@@ -2,6 +2,7 @@
 // names, same shapes) and returns the page model the app draws, with the website's own words. Pure code, unit tested.
 import { shortWhen } from '../../../lib/dates.ts';
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
+import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, STATE_WORDS, channelName, formatName, monthName, planSummary, postActions, type SocialPlan } from '@almash/kit/social/model';
 import { SAMPLE_CONDITIONS, sourceMix, type MarketRow } from '../../../lib/market-words.ts';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
 
@@ -108,10 +109,12 @@ export interface Partner { id: string; name: string; slug: string; contact_email
 export interface Campaign { id: string; subject: string; audience: string; status: string; created_at: string; sent_at: string | null; queued: number; sent: number }
 export interface Post { id: string; body: string; link: string | null; channels: string[]; publish_at: string; status: string; error: string | null }
 export interface AiUsage { today: Array<{ feature: string; calls: number; cents: number; refused: number; paused: boolean }>; days: unknown[]; cap_cents: number; enabled: boolean }
-export interface GrowthData { g: { prizes: Prize[]; stats: { plays_30d: number; claims_30d: number; codes_used: number; bonus_paid_cents: number } }; partners: Partner[]; c: { rows: Campaign[]; reach: Record<string, number>; per_day: number }; ai: AiUsage; social: { rows: Post[]; per_day: number; on: boolean } }
+export interface GrowthData { g: { prizes: Prize[]; stats: { plays_30d: number; claims_30d: number; codes_used: number; bonus_paid_cents: number } }; partners: Partner[]; c: { rows: Campaign[]; reach: Record<string, number>; per_day: number }; ai: AiUsage; social: { rows: Post[]; per_day: number; on: boolean }; plan: SocialPlan }
 export const AUD: Record<string, string> = { all: 'Everyone who agreed to email', sellers: 'Sellers with an account', leads_no_sale: 'People who asked but did not sell' };
+const SOCIAL_DONE: Record<string, string> = { save: 'Saved as a draft: approve it again.', regenerate: 'Written again. Read it, then approve it.', approve: 'Approved: it goes out at its time.', reject: 'Set aside.', posted: 'Marked as posted.' };
 export function growthPage(d: GrowthData, appUrl: string): AdminPage {
-  const { g, partners, c, ai, social } = d;
+  const { g, partners, c, ai, social, plan } = d;
+  const drafts = plan.rows.filter((x) => x.status === 'draft');
   return { title: 'Growth', purpose: 'The prize game, referral partners, campaigns and the assistant. Every amount here is paid on top of a sale, never instead of one.', blocks: [
     card('Prize game', [{ t: 'kv', rows: [['Games shown and played, 30 days', String(g.stats.plays_30d)], ['Codes claimed, 30 days', String(g.stats.claims_30d)], ['Codes used on a sale', String(g.stats.codes_used)], ['Bonus paid out', cad(g.stats.bonus_paid_cents)]] },
       p('The database draws each prize by its weight. Turn the game on or off, and set when it shows, in Settings, games. A weight of 0 takes a prize off the wheel.'),
@@ -120,10 +123,18 @@ export function growthPage(d: GrowthData, appUrl: string): AdminPage {
     card('Social posts', [p(`Write a post, choose the time and it goes to the Facebook page and, with a picture, to Instagram. Up to ${social.per_day} a day; switch posting off in Settings, growth. Plain words, no long dashes, our own prices only.`),
       form('social', { key: 'social_save', label: 'Schedule the post', done: 'Scheduled.', fields: [text('body', 'Post', { kind: 'long', required: true, max: 2000, hint: 'Prices for the iPhone 14 went up this week. See yours in a minute.' }), text('link', 'Link on our site (optional)', { hint: 'https://buybackprogram.ca/worth/iphone-14' }), text('image_url', 'Picture link (needed for Instagram)', { hint: 'https://' }),
         { name: 'channels', label: 'Where', kind: 'pick', value: 'facebook', options: [{ value: 'facebook', label: 'Facebook' }, { value: 'facebook,instagram', label: 'Facebook and Instagram' }, { value: 'instagram', label: 'Instagram' }] }, { name: 'publish_at', label: 'When (Toronto time)', kind: 'time', required: true, hint: '2026-12-01 14:30' }] }),
-      rows('No posts yet.', social.rows.map((x) => ({ title: x.body.slice(0, 140), badge: { text: x.status, tone: x.status === 'posted' ? 'ok' as Tone : x.status === 'failed' ? 'bad' as Tone : 'muted' as Tone }, lines: lines(ln('Where', x.channels.join(', ')), ln('When', when(x.publish_at)), ln('Error', x.error)),
-        ...(x.status === 'scheduled' ? { acts: [{ key: 'social_cancel', label: 'Cancel', hidden: { id: x.id }, done: 'Cancelled.' }] } : {}),
-        ...(x.status === 'draft' ? { acts: [{ key: 'social_plan_decide', label: 'Save the edit', hidden: { id: x.id, do: 'save' }, done: 'Saved.', fields: [text('body', 'Post', { kind: 'long', value: x.body, max: 2000 })] },
-          { key: 'social_plan_decide', label: 'Approve', hidden: { id: x.id, do: 'approve' }, done: 'Approved: it goes out at its time.' }, { key: 'social_plan_decide', label: 'Do not use', hidden: { id: x.id, do: 'reject' }, done: 'Set aside.' }] } : {}) })))]),
+      rows('No posts yet.', social.rows.filter((x) => x.status !== 'draft').map((x) => ({ title: x.body.slice(0, 140), badge: { text: x.status, tone: x.status === 'posted' ? 'ok' as Tone : x.status === 'failed' ? 'bad' as Tone : 'muted' as Tone }, lines: lines(ln('Where', x.channels.join(', ')), ln('When', when(x.publish_at)), ln('Error', x.error)),
+        ...(x.status === 'scheduled' ? { acts: [{ key: 'social_cancel', label: 'Cancel', hidden: { id: x.id }, done: 'Cancelled.' }] } : {}) })))]),
+    // the social plan from the kit (almash REQ-008, REQ-078): the same words and actions as the web page
+    card(`Social plan: ${monthName(plan.month)}`, [p(`${SOCIAL_INTRO} An approved post goes to the Facebook page at its time by itself.`), p(planSummary(plan)),
+      ...(drafts.length > 1 ? [rows('', [{ title: `${drafts.length} drafts to approve`, acts: [{ key: 'social_decide', label: `Approve all ${drafts.length} drafts`, hidden: { id: drafts[0]!.id, do: 'approve_all' }, done: 'Every draft is approved.' }] }])] : []),
+      rows(SOCIAL_EMPTY, plan.rows.map((x) => {
+        const acts = postActions(x.status);
+        return { title: `${x.day} at ${x.time} · ${channelName(x.channel)} · ${formatName(x.format)} · ${x.pillar}`, badge: { text: STATE_WORDS[x.status] ?? x.status, tone: x.status === 'posted' || x.status === 'approved' ? 'ok' as Tone : 'muted' as Tone },
+          lines: lines(x.caption, ln('Link', x.path), ln('By', x.by), ln('Post', x.posted_url)),
+          acts: acts.map((a) => ({ key: 'social_decide', label: ACTION_WORDS[a], hidden: { id: x.id, do: a }, done: SOCIAL_DONE[a],
+            ...(a === 'save' ? { fields: [text('caption', 'Post', { kind: 'long', value: x.caption, max: 2200 })] } : a === 'posted' ? { fields: [text('url', 'Link to the post (optional)', { hint: 'https://' })] } : {}) })) };
+      }))]),
     card('Referral partners', [p('Off until you add one. A partner shares their link; a request that arrives through it within 30 days is tied to them, and each paid sale earns their commission per device. They see their own page by private link, with no seller details.'),
       form('partner', { key: 'partner_save', label: 'Add or update a partner', done: 'Saved.', fields: [text('name', 'Name', { max: 80 }), text('slug', 'Link name (letters, digits, dashes)', { max: 40, hint: 'for-example-repair-shop' }), text('contact_email', 'Contact email', { kind: 'email' }), text('commission_cents', 'Commission per paid device, in dollars', { kind: 'money' })] }),
       rows('No partners yet.', partners.map((x) => ({ title: x.name, lines: lines(`${appUrl}/?ref=${x.slug}`, ln('Leads', x.leads), ln('Paid sales', x.sales_paid), ln('Owed', cad(x.owed_cents)), ln('Paid', cad(x.paid_cents))),

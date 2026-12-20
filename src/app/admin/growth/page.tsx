@@ -1,3 +1,5 @@
+import '@almash/kit/social/social.css';
+import { SocialPlanView, SOCIAL_INTRO, type SocialFormProps, type SocialPlan } from '@almash/kit/social';
 import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
 import { env } from '@/lib/env';
@@ -10,11 +12,19 @@ interface Post { id: string; body: string; link: string | null; channels: string
 interface Usage { today: Array<{ feature: string; calls: number; cents: number; refused: number; paused: boolean }>; days: Array<{ day: string; feature: string; cents: number }>; cap_cents: number; enabled: boolean }
 const AUD: Record<string, string> = { all: 'Everyone who agreed to email', sellers: 'Sellers with an account', leads_no_sale: 'People who asked but did not sell' };
 
-// Growth, for Admin: the prize game, referral partners, email campaigns and the assistant's daily allowance.
-export default async function Growth() {
+const DONE: Record<string, string> = { save: 'Saved as a draft: approve it again.', regenerate: 'Written again. Read it, then approve it.', approve: 'Approved: it goes out at its time.', approve_all: 'Every draft is approved.', reject: 'Set aside.', posted: 'Marked as posted.' };
+// The social plan's buttons (kit social, almash REQ-008, REQ-078): each one is a door call admin_do social_decide.
+function SocialForm({ label, hidden, quiet, children }: SocialFormProps) {
+  return <ActForm call="admin_do" name="social_decide" hidden={hidden} label={label} variant={quiet ? 'ghost' : 'primary'} done={DONE[hidden.do]}>{children}</ActForm>;
+}
+
+// Growth, for Admin: the prize game, referral partners, email campaigns, social posts and the plan, and the assistant's daily allowance.
+export default async function Growth({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   await requireAdmin('/admin/growth');
-  const [g, partners, c, ai, social] = await Promise.all([ask<{ prizes: Prize[]; stats: { plays_30d: number; claims_30d: number; codes_used: number; bonus_paid_cents: number } }>('admin_read', 'games_admin'),
-    ask<Partner[]>('admin_read', 'partners_list'), ask<{ rows: Campaign[]; reach: Record<string, number>; per_day: number }>('admin_read', 'campaigns_list'), ask<Usage>('admin_read', 'ai_usage'), ask<{ rows: Post[]; per_day: number; on: boolean }>('admin_read', 'social_list')]);
+  const sp = await searchParams;
+  const [g, partners, c, ai, social, plan] = await Promise.all([ask<{ prizes: Prize[]; stats: { plays_30d: number; claims_30d: number; codes_used: number; bonus_paid_cents: number } }>('admin_read', 'games_admin'),
+    ask<Partner[]>('admin_read', 'partners_list'), ask<{ rows: Campaign[]; reach: Record<string, number>; per_day: number }>('admin_read', 'campaigns_list'), ask<Usage>('admin_read', 'ai_usage'), ask<{ rows: Post[]; per_day: number; on: boolean }>('admin_read', 'social_list'),
+    ask<SocialPlan>('admin_read', 'social_plan', /^\d{4}-\d{2}-\d{2}$/.test(sp.month ?? '') ? { month: sp.month } : {})]);
   return (
     <>
       <Head title="Growth" purpose="The prize game, referral partners, campaigns and the assistant. Every amount here is paid on top of a sale, never instead of one." />
@@ -35,22 +45,13 @@ export default async function Growth() {
           <label className="pl" htmlFor="sp-c">Where</label><select id="sp-c" name="j:channels" className="pi" defaultValue='["facebook"]'><option value='["facebook"]'>Facebook</option><option value='["facebook","instagram"]'>Facebook and Instagram</option><option value='["instagram"]'>Instagram</option></select>
           <label className="pl" htmlFor="sp-t">When (Toronto time)</label><input id="sp-t" name="publish_at" type="datetime-local" className="pi" required />
         </ActForm>
-        <Table caption="Social posts" rows={social.rows} empty="No posts yet." cols={[{ head: 'Post', cell: (p) => p.body.slice(0, 140) }, { head: 'Where', cell: (p) => p.channels.join(', ') }, { head: 'When', cell: (p) => when(p.publish_at) },
+        <Table caption="Social posts" rows={social.rows.filter((p) => p.status !== 'draft')} empty="No posts yet." cols={[{ head: 'Post', cell: (p) => p.body.slice(0, 140) }, { head: 'Where', cell: (p) => p.channels.join(', ') }, { head: 'When', cell: (p) => when(p.publish_at) },
           { head: 'State', cell: (p) => <Badge tone={p.status === 'posted' ? 'ok' : p.status === 'failed' ? 'bad' : 'muted'}>{p.status}</Badge> },
           { head: '', cell: (p) => p.status === 'scheduled' ? <ActForm call="admin_do" name="social_cancel" hidden={{ id: p.id }} label="Cancel" inline done="Cancelled." /> : p.error ?? null }]} />
-        {social.rows.some((p) => p.status === 'draft') ? <>
-          <h3 className="pl" style={{ marginTop: '1rem' }}>The plan to approve</h3>
-          <p className="pm">Next month&apos;s posts are written on the plan day from our models and pages. Edit any of them, then approve: only an approved post is sent, at its time.</p>
-          {social.rows.filter((p) => p.status === 'draft').map((p) => (
-            <div key={p.id} style={{ borderTop: '1px solid var(--p-line)', padding: '.75rem 0' }}>
-              <p className="pm"><strong>{when(p.publish_at)}</strong> · {p.pillar ?? 'Post'}{p.link ? ` · ${p.link}` : ''}</p>
-              <ActForm call="admin_do" name="social_plan_decide" hidden={{ id: p.id, do: 'save' }} label="Save the edit" done="Saved.">
-                <label className="pl" htmlFor={`spd-${p.id}`}>Post</label><textarea id={`spd-${p.id}`} name="body" className="pi" rows={3} maxLength={2000} defaultValue={p.body} />
-              </ActForm>
-              <ActForm call="admin_do" name="social_plan_decide" hidden={{ id: p.id, do: 'approve' }} label="Approve" variant="primary" inline done="Approved: it goes out at its time." />
-              <ActForm call="admin_do" name="social_plan_decide" hidden={{ id: p.id, do: 'reject' }} label="Do not use" inline done="Set aside." />
-            </div>))}
-        </> : null}</Card>
+      </Card>
+
+      <Card title="Social plan"><p className="pm" style={{ marginBottom: '.5rem' }}>{SOCIAL_INTRO} An approved post goes to the Facebook page at its time by itself.</p>
+        <SocialPlanView plan={plan} origin={env.appUrl} monthHref={(m) => `/admin/growth?month=${m}`} Form={SocialForm} /></Card>
 
       <Card title="Referral partners"><p className="pm" style={{ marginBottom: '.5rem' }}>Off until you add one. A partner shares their link; a request that arrives through it within 30 days is tied to them, and each paid sale earns their commission per device. They see their own page by private link, with no seller details.</p>
         <ActForm call="admin_do" name="partner_save" label="Add or update a partner" done="Saved.">
