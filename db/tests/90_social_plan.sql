@@ -38,3 +38,13 @@ select test.throws('Intake cannot decide from the hub', format($$select app.inte
 select app.door(test.id('staff:sp_admin'), 'aal2', 'admin_do', 'social_decide', jsonb_build_object('id', id, 'do', 'reject')) from app.social_plan_post where month = '2027-03-01' and status = 'draft';
 select test.ok('when nothing waits the To-do closes', not exists (select 1 from app.todo where source = 'social_plan:2027-03-01' and done_at is null));
 select test.eq('the Growth list shows the pillar', (select count(*)::int from jsonb_array_elements(app.social_list('{}') -> 'rows') r where r ? 'pillar'), (select count(*)::int from jsonb_array_elements(app.social_list('{}') -> 'rows')));
+-- review fixes: staff cancel on Growth sets the plan post aside for good; approve all leaves a past draft as a draft
+select app.social_generate('{"month": "2027-06-01"}');
+select id as d6 from app.social_plan_post where month = '2027-06-01' order by day limit 1 \gset
+select app.door(test.id('staff:sp_admin'), 'aal2', 'admin_do', 'social_decide', jsonb_build_object('id', :'d6', 'do', 'approve'));
+select app.door(test.id('staff:sp_admin'), 'aal2', 'admin_do', 'social_cancel', jsonb_build_object('id', (select id from app.social_post where plan_post_id = :'d6')));
+select test.eq('a post cancelled on Growth is set aside in the plan', (select status from app.social_plan_post where id = :'d6'), 'rejected');
+select app.door(test.id('staff:sp_admin'), 'aal2', 'admin_do', 'social_decide', jsonb_build_object('id', (select id from app.social_plan_post where month = '2027-06-01' and status = 'draft' limit 1), 'do', 'approve'));
+select test.eq('and a later decision does not schedule it again', (select status from app.social_post where plan_post_id = :'d6'), 'cancelled');
+select app.door(test.id('staff:sp_admin'), 'aal2', 'admin_do', 'social_decide', jsonb_build_object('id', (select id from app.social_plan_post where month = '2026-01-01' limit 1), 'do', 'approve_all'));
+select test.eq('approve all leaves past drafts as drafts', (select count(*)::int from app.social_plan_post where month = '2026-01-01' and status = 'draft'), 12);

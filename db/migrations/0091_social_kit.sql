@@ -267,11 +267,14 @@ begin
    where sp.plan_post_id = s.id and s.month = p_month and s.status <> 'approved' and sp.status in ('draft', 'scheduled');
 end $$;
 
--- the publisher sent it: the plan post reads posted
+-- the publisher sent it: the plan post reads posted. Staff cancelled it on Growth: the plan post is set aside, so a later
+-- decision in that month never schedules it again.
 create function app.social_plan_sent() returns trigger language plpgsql set search_path = app, pg_temp as $$
 begin
   if new.plan_post_id is not null and new.status = 'posted' and old.status is distinct from 'posted' then
     update app.social_plan_post set status = 'posted', posted_at = coalesce(new.posted_at, now()) where id = new.plan_post_id and status = 'approved';
+  elsif new.plan_post_id is not null and new.status = 'cancelled' and old.status = 'scheduled' then
+    update app.social_plan_post set status = 'rejected', decided_by = app.staff_now(), decided_at = now() where id = new.plan_post_id and status = 'approved';
   end if;
   return new;
 end $$;
@@ -295,6 +298,12 @@ begin
       raise exception 'Use a comma or a full stop instead of a long dash.' using errcode = 'P0001'; end if;
     if p ->> 'do' = 'approve' and (s.day + s.post_time) at time zone 'America/Toronto' < now() then
       raise exception 'Its time has passed: set it aside and write a new post.' using errcode = 'P0001'; end if;
+    -- approve all leaves a draft whose time has passed as a draft (it could never be sent)
+    if p ->> 'do' = 'approve_all' then
+      update app.social_plan_post x set status = 'draft', decided_by = null, decided_at = null
+       where x.month = s.month and x.status = 'approved' and x.decided_at = now() and (x.day + x.post_time) at time zone 'America/Toronto' < now()
+         and not exists (select 1 from app.social_post sp where sp.plan_post_id = x.id and sp.status in ('scheduled', 'posted', 'failed'));
+    end if;
     perform app.social_plan_send(s.month);
     perform app.live_bump(array['todos']);
   elsif p_event = 'cleared' then
@@ -312,6 +321,11 @@ select sp.id, sp.plan_month, 'facebook', (sp.publish_at at time zone 'America/To
   from app.social_post sp where sp.plan_month is not null
 on conflict do nothing;
 update app.social_post sp set plan_post_id = sp.id where sp.plan_month is not null and exists (select 1 from app.social_plan_post n where n.id = sp.id);
+do $$ begin
+  if exists (select 1 from app.social_post where plan_month is not null and plan_post_id is null) then
+    raise exception 'a 0090 plan row was not copied (two posts on one day?): copy it by hand before this migration';
+  end if;
+end $$;
 
 -- the 0090 image's door name answers through the kit (body is the caption)
 create or replace function app.social_plan_decide(p jsonb) returns jsonb language sql security definer set search_path = app, pg_temp as $$
