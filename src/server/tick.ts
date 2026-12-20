@@ -49,6 +49,7 @@ export const JOBS: Job[] = [
   { name: 'notes', every: 60, run: () => runNotes() },
   { name: 'gsc', every: 30, run: syncSearchConsole },
   { name: 'price_review', dailyAt: '08:00', run: () => rpc('price_review_todo') },
+  { name: 'social_plan', dailyAt: '07:15', run: () => rpc('social_plan_job') },
   { name: 'market', dailyAt: '05:20', run: () => runMarket() },
   { name: 'digests', dailyAt: '07:45', run: () => rpc('digests_send') },
   { name: 'data_health', dailyAt: '02:40', run: () => rpc('data_health_run') },
