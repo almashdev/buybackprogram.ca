@@ -34,7 +34,7 @@ export const ACTIONS: Record<string, ActionDef> = {
   game_prize_save: def('admin_do', 'game_prize_save', { id: 's', cents: '$', min_sale_cents: '$', weight: 's' }),
   social_save: def('admin_do', 'social_save', { body: 's', link: 's', image_url: 's', channels: 'l', publish_at: 't' }),
   social_cancel: def('admin_do', 'social_cancel', { id: 's' }),
-  social_plan_decide: def('admin_do', 'social_plan_decide', { id: 's', do: 's', body: 's' }),
+  social_decide: def('admin_do', 'social_decide', { id: 's', do: 's', caption: 's', url: 's' }),
   partner_save: def('admin_do', 'partner_save', { name: 's', slug: 's', contact_email: 's', commission_cents: '$' }),
   campaign_save: def('admin_do', 'campaign_save', { subject: 's', heading: 's', body: 's', button_label: 's', button_path: 's', audience: 's' }),
   event_save: def('admin_do', 'event_save', { title: 's', slug: 's', summary: 's', body: 's', starts_at: 't', ends_at: 't', place_name: 's', address: 's', town: 's' }),

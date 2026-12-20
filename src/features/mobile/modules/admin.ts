@@ -44,8 +44,8 @@ const LOADERS: Record<string, Loader> = {
   },
   kpis: async (c) => P.kpisPage(await as(c, 'admin_read', 'kpi_board') as never),
   growth: async (c) => {
-    const [g, partners, cm, ai, social] = await Promise.all([as(c, 'admin_read', 'games_admin'), as(c, 'admin_read', 'partners_list'), as(c, 'admin_read', 'campaigns_list'), as(c, 'admin_read', 'ai_usage'), as(c, 'admin_read', 'social_list')]);
-    return P.growthPage({ g, partners, c: cm, ai, social } as never, env.appUrl);
+    const [g, partners, cm, ai, social, plan] = await Promise.all([as(c, 'admin_read', 'games_admin'), as(c, 'admin_read', 'partners_list'), as(c, 'admin_read', 'campaigns_list'), as(c, 'admin_read', 'ai_usage'), as(c, 'admin_read', 'social_list'), as(c, 'admin_read', 'social_plan')]);
+    return P.growthPage({ g, partners, c: cm, ai, social, plan } as never, env.appUrl);
   },
   marketing: async (c) => P.marketingPage(await as(c, 'admin_read', 'marketing_view') as never, env.appUrl),
   seo: async (c) => {
