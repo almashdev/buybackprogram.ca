@@ -51,6 +51,10 @@ jobs:
       - run: npm ci
       - name: Text check (dashes, focused tests, secrets)
         run: bash node_modules/@almash/kit/bin/check-text.sh
+      - name: Guides, academy and investor deck match the screens (REQ-054)
+        run: npm run learn:check
+      - name: Old features still in place (REQ-053)
+        run: npm run check:old-features
       - run: npm run lint
       - run: npm run typecheck
       # the phone app is checked on its own: its types, then its API client tests

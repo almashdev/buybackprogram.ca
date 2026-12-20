@@ -11,6 +11,7 @@ step() { echo; echo "== $1"; }
 step "text check"; bash node_modules/@almash/kit/bin/check-text.sh
 step "check-in wording"; node node_modules/@almash/kit/bin/check-checkin-wording.mjs
 step "learn check"; npm run -s learn:check
+step "old features"; npm run -s check:old-features
 step "emails current"; node emails/build.mjs --check
 step "lint"; heavy npm run -s lint
 step "types"; heavy npm run -s typecheck
