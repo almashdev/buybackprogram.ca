@@ -25,8 +25,8 @@ function Rows({ rows, subject, empty }: { rows: Row[]; subject: CheckSubject; em
 
 // Records with something missing or wrong (REQ-029): a seller with no payout details for a sale under way, a bill of sale
 // not signed or signed in another name, a bank account in another name, a phone or postal code that does not fit. Every
-// staff role sees the list; warnings can be put off or marked correct with the reason, and staff email the seller what
-// to fix at most once a day. The seller sees the same list in their account.
+// staff role sees the list; Sales, Finance and Admin put a warning off or mark it correct with the reason, and email the
+// seller what to fix at most once a day (0089). The seller sees the same list in their account.
 export default async function DataChecks() {
   await requireStaff('/staff/data-checks');
   const d = await ask<{ sellers: Row[]; sales: Row[] }>('staff_read', 'data_checks');
