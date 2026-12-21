@@ -1,4 +1,5 @@
 import { ActForm } from '@/features/portal/Act';
+import { rewriteReasonText } from '@almash/kit/seo';
 import { gscConfig } from '@/integrations/search';
 import { Badge, Card, Table, when } from './ui';
 
@@ -49,7 +50,7 @@ export function SearchConsole({ gsc, saved }: { gsc: Gsc; saved?: string }) {
           </Card>
           <Card title="Top pages"><Table caption="Top pages" rows={gsc.pages} empty="No figures yet." cols={[{ head: 'Page', cell: (p) => p.path }, { head: 'Clicks', cell: (p) => p.clicks, num: true }, { head: 'Shown', cell: (p) => p.impressions, num: true }, { head: 'Click rate', cell: (p) => pct(p.ctr), num: true }, { head: 'Position', cell: (p) => pos(p.position), num: true }]} /></Card>
           <Card title="Top searches"><Table caption="Top searches" rows={gsc.queries} empty="No figures yet." cols={[{ head: 'Search', cell: (p) => p.query }, { head: 'Page', cell: (p) => p.page }, { head: 'Clicks', cell: (p) => p.clicks, num: true }, { head: 'Shown', cell: (p) => p.impressions, num: true }, { head: 'Position', cell: (p) => pos(p.position), num: true }]} /></Card>
-          <Card title="Pages worth writing again"><Table caption="Pages worth writing again" rows={gsc.rewrite} empty="None right now. A page lands here when it ranks at position 8 to 20, or is shown often and rarely clicked." cols={[{ head: 'Page', cell: (p) => p.path }, { head: 'Why', cell: (p) => (p.reason === 'position' ? 'Close to page one' : 'Shown, rarely clicked') }, { head: 'Shown', cell: (p) => p.impressions, num: true }, { head: 'Searches', cell: (p) => p.queries.map((x) => x.query).join(', ') }]} /></Card>
+          <Card title="Pages worth writing again"><Table caption="Pages worth writing again" rows={gsc.rewrite} empty="None right now. A page lands here when it ranks at position 8 to 20, or is shown often and rarely clicked." cols={[{ head: 'Page', cell: (p) => p.path }, { head: 'Why', cell: (p) => rewriteReasonText(p.reason) }, { head: 'Shown', cell: (p) => p.impressions, num: true }, { head: 'Searches', cell: (p) => p.queries.map((x) => x.query).join(', ') }]} /></Card>
         </>)}
     </>
   );
