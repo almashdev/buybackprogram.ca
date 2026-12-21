@@ -19,7 +19,8 @@ const TITLES: Record<GameKind, { title: string; pitch: string }> = {
   coin: { title: 'Flip for a bonus', pitch: 'Call heads or tails. Every flip wins.' },
   dice: { title: 'Roll for a bonus', pitch: 'Roll the dice. Every roll wins extra on your sale.' },
   slots: { title: 'Pull for a bonus', pitch: 'Three reels. Every pull wins.' },
-  mystery: { title: 'Pick a box', pitch: 'Three boxes. Every box holds a bonus.' }
+  mystery: { title: 'Pick a box', pitch: 'Three boxes. Every box holds a bonus.' },
+  jar: { title: 'Guess the cookies', pitch: 'Guess how many cookies are in the jar. Every guess wins a bonus.' }
 };
 const KEY = 'bb.game', VISIT = 'bb.visit';
 const read = <T,>(s: Storage, k: string, d: T): T => { try { return JSON.parse(s.getItem(k) ?? '') as T; } catch { return d; } };
