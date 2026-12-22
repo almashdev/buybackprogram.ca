@@ -2,7 +2,7 @@ import 'server-only';
 import { after } from 'next/server';
 import { e164 } from '@almash/kit/comms';
 import { refusalMessage } from '@almash/kit/db';
-import { normaliseEmail } from '@almash/kit/track';
+import { normaliseEmail, pageField } from '@almash/kit/track';
 import { rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
 import { runMail } from '@/server/mail';
@@ -57,7 +57,7 @@ export const publicHandlers: Handler[] = [
     const phone = typeof b.phone === 'string' ? e164(b.phone) : null;
     if (!phone) throw new MobileError('Enter a mobile number with the area code.', 'bad_request', 400);
     try {
-      const p = { phone, ip_key: who.key, quote_id: uuid(b.quote_id), path: typeof b.path === 'string' ? b.path.slice(0, 300) : null, visitor: null };
+      const p = { phone, ip_key: who.key, quote_id: uuid(b.quote_id), path: pageField(b.path) ?? null, visitor: null };
       return now ? await rpc('site_call_start', { p }) : await rpc('phone_box', { p });
     } catch (e) { throw new MobileError(refusalMessage(e), 'refused', 400); }
   } }

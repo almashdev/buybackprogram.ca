@@ -1,3 +1,4 @@
+import { pageField } from '@almash/kit/track';
 import 'server-only';
 import { refusalMessage } from '@almash/kit/db';
 import { escalationFor } from '@almash/kit/chat';
@@ -16,7 +17,7 @@ export async function chatSend(b: { token?: unknown; body?: unknown; visitor?: u
   const body = typeof b.body === 'string' ? b.body.slice(0, 1000) : '';
   try {
     const r = await rpc<{ token: string; needs_ai: boolean; faq?: Faq[]; facts?: Record<string, unknown> }>('chat_send', { p: { token: typeof b.token === 'string' ? b.token : null, body,
-      visitor: typeof b.visitor === 'string' ? b.visitor.slice(0, 64) : null, path: typeof b.path === 'string' ? b.path.slice(0, 300) : null } });
+      visitor: typeof b.visitor === 'string' ? b.visitor.slice(0, 64) : null, path: pageField(b.path) ?? null } });
     // Instant reply (REQ-103): a payment or legal question reads a fixed answer at once, then a person takes over
     const why = r.needs_ai ? escalationFor(body) : null;
     if (why && HOLD[why]) { await rpc('chat_bot_say', { p_token: r.token, p_body: HOLD[why], p_source: 'faq' }); await rpc('chat_handoff', { p_token: r.token, p_why: `instant reply: ${why}` }); }
