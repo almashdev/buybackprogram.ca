@@ -47,7 +47,7 @@ export async function buyMetadata(parts: string[]): Promise<Metadata> {
   return pageMeta(SITE, { title: w.title, description: description.length < 70 ? `${description} Every device is checked by hand.` : description, path: pathOf(a), noindex: !index }) as Metadata;
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function BuyShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <header className="bg-navy px-6 py-4"><div className="max-w-[1100px] mx-auto flex items-center justify-between"><Link href="/buy" aria-label="Used devices in stock"><Wordmark /></Link><Link className="text-white/80 hover:text-amber text-sm" href="/shop">Shop</Link></div></header>
@@ -72,7 +72,7 @@ export async function BuyPage({ parts }: { parts: string[] }) {
   const tail: string[] = [...(g ? [g] : []), ...(place ? [place.name] : [])];
   const trail: Array<readonly [string, string?]> = [['Home', '/'], ['Used devices', '/buy'], tail.length ? [name, `/buy/${a.model}`] : [name], ...tail.map((t, k) => (k === tail.length - 1 ? [t] as const : [t, `/buy/${a.model}/${a.grade}`] as const))];
   return (
-    <Shell>
+    <BuyShell>
       <section className="bg-navy px-6 pb-12 pt-6"><div className="max-w-[1100px] mx-auto"><h1 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold">{w.title}</h1>
         <p className="text-white/70 text-lg mt-3 max-w-2xl">{stock.length ? `${stock.length} in stock, from ${dollars(Math.min(...stock.map((i) => i.price_cents)))}. Each device is graded and tested before it is listed.` : `Not in stock right now. Look at what is.`}{place && !ok ? ` Delivery to ${place.country} is coming soon.` : ''}</p></div></section>
       <div className="max-w-[1100px] mx-auto px-6 py-12">
@@ -86,7 +86,7 @@ export async function BuyPage({ parts }: { parts: string[] }) {
         </ul></nav> : null}
       </div>
       <Ld trail={trail} path={path} />
-    </Shell>
+    </BuyShell>
   );
 }
 
@@ -96,11 +96,11 @@ export async function BuyHub() {
   const models = new Map(cat.types.flatMap((t) => t.models.map((m) => [m.slug, m.name] as const)));
   const list = combos(models, items).filter((c) => !c.grade);
   return (
-    <Shell>
+    <BuyShell>
       <section className="bg-navy px-6 pb-12 pt-6"><div className="max-w-[1100px] mx-auto"><h1 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold">Used phones, tablets and laptops in stock</h1><p className="text-white/70 text-lg mt-3 max-w-2xl">Every device is graded and tested before it is listed.</p></div></section>
       <div className="max-w-[1100px] mx-auto px-6 py-12">{list.length ? <ul className="flex flex-wrap gap-3">{list.map((c) => <li key={c.model}><Link className={chip} href={`/buy/${c.model}`}>{models.get(c.model)}</Link></li>)}</ul> : <p className="text-grey-text">Nothing is in stock right now. <Link className="underline text-navy" href="/shop">See the shop</Link>.</p>}</div>
       <Ld trail={[['Home', '/'], ['Used devices']]} path="/buy" />
-    </Shell>
+    </BuyShell>
   );
 }
 export const buyHubMetadata = (): Metadata => pageMeta(SITE, { title: 'Used phones, tablets and laptops in stock', description: 'Used phones, tablets and laptops, each one graded and tested before it is listed. See what is in stock now and what it costs.', path: '/buy' }) as Metadata;
