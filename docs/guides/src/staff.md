@@ -43,6 +43,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 4. Press **Call**. The call opens in the Almash hub and goes out from the shared number.
 5. After the call, write what happened under **Log a contact or a note** and press **Save**.
 6. If you cannot work it, press **Release to the pool** so someone else picks it up.
+7. Press **Lead dashboard** at the top of Leads to see how sellers reached us (form, call, chat, game) and what was paid: today, 7, 30 or 90 days, or all time.
 
 > Tip: a seller who left a phone number gets a call first. The lead page says so until the first reply is logged.
 
