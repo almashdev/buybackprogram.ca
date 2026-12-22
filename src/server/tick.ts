@@ -44,6 +44,7 @@ export const JOBS: Job[] = [
   { name: 'sales', run: () => rpc('sales_tick') },
   { name: 'texts', run: () => runTexts() },
   { name: 'push', run: () => runPush() },
+  { name: 'lens', every: 60, run: () => rpc('lens_housekeeping') },
   { name: 'site_checks', every: 5, run: () => rpc('site_checks_run') },
   { name: 'indexnow', every: 10, run: indexNow },
   { name: 'notes', every: 60, run: () => runNotes() },

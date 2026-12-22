@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BugReportButton } from '@almash/kit/bug-report/button';
+import { VoiceEnhancer } from '@almash/kit/dictation/enhancer';
 import '@almash/kit/bug-report/bug-report.css';
 import { StaffGuide } from '@/features/guide-me/Help';
 import { headers } from 'next/headers';
@@ -21,7 +22,7 @@ const SALES = [['/staff/leads', 'Leads'], ['/staff/business', 'Business'], ['/st
 const INTAKE = [['/staff/intake', 'Intake']] as const;
 const FINANCE = [['/staff/payouts', 'Payouts'], ['/staff/identity', 'ID checks'], ['/staff/risk', 'Risk'], ['/staff/money', 'Money'], ['/staff/accounting', 'Accounting'], ['/staff/disputes', 'Disputes'], ['/staff/model', 'Finance model']] as const;
 const ALL = [['/staff/todos', 'To do'], ['/staff/data-checks', 'Data checks'], ['/staff/alerts', 'Alerts'], ['/staff/activity', 'Activity'], ['/staff/guide', 'Guide'], ['/staff/academy', 'Academy'], ['/staff/scorecard', 'Scorecard'], ['/staff/connect', 'Connect an assistant']] as const;
-const ADMIN = [['/admin', 'Overview'], ['/admin/settings', 'Settings'], ['/admin/seo', 'Search'], ['/admin/health', 'Site health'], ['/admin/self-healing', 'Self-healing'], ['/admin/reply-channels', 'Reply channels'], ['/admin/market-prices', 'Market prices'], ['/admin/usage', 'Usage'], ['/admin/staff-access', 'Staff access'], ['/admin/kpis', 'KPIs'], ['/admin/api', 'API and connector'], ['/admin/growth', 'Growth'], ['/admin/marketing', 'Marketing'], ['/admin/guides', 'Guides and languages'], ['/admin/academy', 'Academy setup'], ['/admin/deck', 'Investor deck'], ['/admin/investors', 'Investors']] as const;
+const ADMIN = [['/admin', 'Overview'], ['/admin/settings', 'Settings'], ['/admin/seo', 'Search'], ['/admin/health', 'Site health'], ['/admin/self-healing', 'Self-healing'], ['/admin/reply-channels', 'Reply channels'], ['/admin/lens', 'Lens'], ['/admin/market-prices', 'Market prices'], ['/admin/usage', 'Usage'], ['/admin/staff-access', 'Staff access'], ['/admin/kpis', 'KPIs'], ['/admin/api', 'API and connector'], ['/admin/growth', 'Growth'], ['/admin/marketing', 'Marketing'], ['/admin/guides', 'Guides and languages'], ['/admin/academy', 'Academy setup'], ['/admin/deck', 'Investor deck'], ['/admin/investors', 'Investors']] as const;
 export async function Shell({ children }: { children: React.ReactNode }) {
   const me = await requireStaff();
   // one round of reads after the sign-in check (ported from CarmaCars release 48 speed): the academy gate (off unless an
@@ -59,6 +60,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       </PortalMenu>
       <main className="pmain"><div className="ptools" data-guide="bug-open"><WhatsNew /><BugReportButton portal={me.role === 'admin' ? 'admin' : 'staff'} mineHref="/staff/bug-reports" buttonClass="pb" primaryClass="pb pb--primary" /></div>{lost.lost.length && !lost.devices ? <div className="pc pc--warn" role="status" data-testid="alerts-stopped"><p className="pm">Phone alerts stopped on your {lost.lost[0]?.device ?? "phone"}. Open the BuyBack app and turn them on again on <Link href="/staff/alerts">Alerts</Link>.</p></div> : null}{usage.length ? <div className="pc pc--warn" role="status">{usage.map((u) => <p key={u.text} className="pm"><Link href="/admin/usage">{u.text}</Link></p>)}</div> : null}{children}</main>
       <PushKeeper />
+      <VoiceEnhancer buttonClass="pb" />
       <Assistant />
       <Stuck on={stuck.on} idleMinutes={stuck.idle_minutes} errors={stuck.errors} />
       <Live topics={['leads', 'todos', 'alerts', 'visitors', 'prices', 'activity', 'sales', 'intake', 'payouts', 'identity', 'chats', 'reviews', 'risk']} />

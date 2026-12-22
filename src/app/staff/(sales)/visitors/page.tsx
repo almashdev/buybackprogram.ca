@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import '@almash/kit/lens/lens.css';
+import { LensPanel } from '@almash/kit/lens';
 import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Table, when } from '@/features/portal/ui';
 import { ask, requireSales } from '@/server/staff';
@@ -9,7 +11,7 @@ const cols = [{ head: 'Last seen', cell: (v: V) => when(v.last_at) }, { head: 'S
   { head: 'Pages', num: true, cell: (v: V) => v.pages }, { head: 'Intent', cell: (v: V) => <Badge tone={v.level === 'hot' ? 'hot' : v.level === 'warm' ? 'warm' : 'muted'}>{v.level} {v.score}</Badge> },
   { head: '', cell: (v: V) => <>{v.lead_id && v.lead_open ? <ActForm call="staff_do" name="lead_claim" hidden={{ id: v.lead_id }} label="Take the lead" inline go={`/staff/leads/${v.lead_id}`} /> : v.lead_id ? <Link href={`/staff/leads/${v.lead_id}`}>Lead</Link> : null} <Link href={`/staff/visitors?vid=${v.vid}`}>History</Link></> }];
 export default async function Visitors({ searchParams }: { searchParams: Promise<{ vid?: string }> }) {
-  await requireSales();
+  const staff = await requireSales();
   const vid = (await searchParams).vid;
   const [d, hist] = await Promise.all([ask<{ live: V[]; recent: V[]; today: number }>('staff_read', 'visitors_live'), vid && /^[A-Za-z0-9-]{8,64}$/.test(vid) ? ask<Array<{ at: string; kind: string; path: string; detail: Record<string, string> }>>('staff_read', 'visitor_history', { vid }) : null]);
   return (
@@ -18,6 +20,7 @@ export default async function Visitors({ searchParams }: { searchParams: Promise
       {hist ? <Card title="Visitor history"><Table caption="Visitor history" rows={hist} empty="No history for this visitor." cols={[{ head: 'When', cell: (h) => when(h.at) }, { head: 'What', cell: (h) => h.kind.replace(/_/g, ' ') }, { head: 'Page', cell: (h) => h.path }, { head: 'Detail', cell: (h) => Object.entries(h.detail).map(([k, v]) => `${k}: ${v}`).join(', ') }]} /></Card> : null}
       <Card title="On the site now"><Table caption="Live visitors" rows={d.live} cols={cols} empty="Nobody is on the site right now." /></Card>
       <Card title="Recent visits"><Table caption="Recent visits" rows={d.recent} cols={cols} empty="No visits yet." /></Card>
+      <Card title="Lens"><LensPanel admin={staff.role === 'admin'} /></Card>
     </>
   );
 }

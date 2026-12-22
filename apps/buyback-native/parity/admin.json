@@ -11,6 +11,7 @@
   "/admin/marketing": "AdminMarketing",
   "/admin/sellers/[id]": "AdminSeller",
   "/admin/market-prices": "AdminMarketPrices",
+  "/admin/lens": "AdminLens",
   "/admin/reply-channels": "AdminReplyChannels",
   "/admin/self-healing": "AdminSelfHealing",
   "/admin/seo": "AdminSeo",

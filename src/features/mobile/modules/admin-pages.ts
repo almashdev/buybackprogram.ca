@@ -1,6 +1,7 @@
 // REQ-094, Admin slice: one builder per Admin page. Each takes what the website page reads from the database (same door
 // names, same shapes) and returns the page model the app draws, with the website's own words. Pure code, unit tested.
 import { shortWhen } from '../../../lib/dates.ts';
+import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model';
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, STATE_WORDS, channelName, formatName, monthName, planSummary, postActions, type SocialPlan } from '@almash/kit/social/model';
 import { SAMPLE_CONDITIONS, sourceMix, type MarketRow } from '../../../lib/market-words.ts';
@@ -331,6 +332,17 @@ export function replyChannelsPage(list: ReplyChannelRow[], now: Date): AdminPage
   return { title: 'Reply channels', purpose: 'Every message gets a reply within its window. A late one opens a To do.', blocks: [
     card('Channels', [rows('No reply channels yet.', list.map((r) => { const h = replyHealth(r); return { title: r.label, badge: { text: HEALTH_WORDS[h], tone: (h === 'ok' ? 'ok' : h === 'off' ? 'muted' : 'warn') as Tone },
       lines: lines(r.missing && !r.connected ? r.missing : null, `Last message in ${ago(r.last_in, now)}, last reply ${ago(r.last_reply, now)}`, `This week: ${r.code_7d} by code, ${r.assistant_7d} by the assistant, ${r.person_7d} by a person`, `Waiting over ${r.window_minutes} min: ${r.unanswered}`) }; }))])
+  ] };
+}
+
+// ------------------------------------------------------------------ Lens (REQ-112, kit lens model: same words as the website page; replays, heat maps and the Watch page stay on the website)
+export interface LensOverview { totals: { views: number; sessions: number; rage: number; dead: number; avg_depth: number };
+  pages: Array<{ path: string; device: LensDevice; views: number; rage: number; dead: number }>; channels: Array<{ channel: string; group: string; sessions: number }> }
+export function lensPage(d: LensOverview): AdminPage {
+  return { title: 'Lens', purpose: "Where people click, where they get stuck and how far they read on the public pages. Replays and the Watch page are on the website.", blocks: [
+    card('Last 7 days', [p(`${d.totals.views} page views in ${d.totals.sessions} visits, read ${d.totals.avg_depth}% on average`), p(`${d.totals.rage} rage clicks, ${d.totals.dead} dead clicks`)]),
+    card('Pages where people get stuck', [rows('No page has a stuck click yet.', d.pages.map((x): Row => ({ title: pageName(x), badge: { text: `${x.rage} rage, ${x.dead} dead`, tone: 'warn' as Tone }, lines: [`${x.views} views`] })))]),
+    card('Where visits came from', [rows('No visits kept yet.', d.channels.map((c): Row => ({ title: CHANNEL_LABEL[c.channel] ?? c.channel, lines: [`${c.sessions} visits${c.group === 'ai' ? ', an AI answer engine' : ''}`] })))])
   ] };
 }
 

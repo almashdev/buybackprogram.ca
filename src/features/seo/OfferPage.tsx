@@ -8,6 +8,7 @@ import { catalogue, dollars, longDate, siteFacts, type SiteFacts } from '@/serve
 import { VizBoard, VizFaq, type VizLink, type VizSection } from '@almash/kit/seo-viz';
 import { linksSection, placeSection, priceSection } from './viz';
 import { seoPage, type SeoPage } from './data';
+import { priceGaps } from './price-gaps';
 import { publicReviews } from '@/server/reviews';
 import { ShareButton } from '@/features/app-shell/ShareButton';
 
@@ -44,9 +45,10 @@ export async function offerMetadata(a: OfferArgs): Promise<Metadata> {
 
 function faqFor(a: OfferArgs, d: SeoPage, s: SiteFacts) {
   const name = d.model!.name; const out: Array<{ question: string; answer: string }> = [];
-  if (d.top_price_cents) out.push({ question: `How much is a used ${name} worth?`, answer: `Our current offer for ${an(name)} ${name} is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition. The price table was last set on ${longDate(d.updated_on)}.` });
+  if (d.top_price_cents) out.push({ question: `How much is a used ${name} worth?`, answer: `Our current offer for ${an(name)} ${name} is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition. The ${name} price table was last set on ${longDate(d.updated_on)}.` });
   const top = d.prices.reduce<SeoPage['prices'][number] | null>((b, p) => (!b || p.price_cents > b.price_cents ? p : b), null);
-  if (top) out.push({ question: `What is the most you pay for ${an(name)} ${name}?`, answer: `${dollars(top.price_cents)}, for the ${top.storage} in ${top.label.toLowerCase()} condition, set on ${longDate(top.set_on)}.` });
+  if (top) out.push({ question: `What is the most you pay for ${an(name)} ${name}?`, answer: `${dollars(top.price_cents)}, for the ${top.storage} in ${top.label.toLowerCase()} condition. That ${name} price was set on ${longDate(top.set_on)}.` });
+  out.push(...priceGaps(name, an(name), d.prices));
   const broken = d.prices.filter((p) => p.condition === 'broken');
   if (broken.length) out.push({ question: `Do you buy a broken or cracked ${name}?`, answer: `Yes. Our current offer for a broken or cracked ${name} is ${dollars(Math.min(...broken.map((p) => p.price_cents)))} to ${dollars(Math.max(...broken.map((p) => p.price_cents)))} by storage.` });
   if (a.place && d.place) out.push({ question: `How do I send my ${name} from ${d.place.name}?`, answer: `Mail it with the prepaid label we email you. A parcel from ${d.place.name} usually takes ${d.place.days_min} to ${d.place.days_max} business days to reach us.` });
@@ -74,7 +76,7 @@ export async function OfferPage(a: OfferArgs) {
     m.intro && !a.place && !a.storage ? { id: 'about', heading: `About the ${m.name}`, icon: 'phone', paras: [m.intro] } : null,
     d.prices.length ? priceSection({ name: m.name, an: an(m.name), prices: d.prices, storages, conds, one: w.one ?? null, low: d.low_price_cents, top: d.top_price_cents, updated: d.updated_on, history: a.place ? null : d.history,
       paras: a.place ? [`From ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition, the same offer wherever you mail it from.`]
-        : [`These are the prices we pay today for an unlocked ${m.name}. A carrier-locked device is offered a little less. ${m.synonyms.length ? `Also searched as: ${m.synonyms.join(', ')}.` : ''}`.trim()],
+        : [`These are the prices we pay today for an unlocked ${m.name}. A carrier-locked ${m.name} is offered a little less. ${m.synonyms.length ? `Also searched as: ${m.synonyms.join(', ')}.` : ''}`.trim()],
       links: [...(a.place ? [{ href: `/worth/${m.slug}`, label: `See the ${m.name} price table` }] : [{ href: '/devices#conditions', label: 'How we grade condition' }]), ...priceLinks] }) : null,
     d.place ? placeSection({ heading: `Selling from ${d.place.name}`, place: d.place.name, served: true, population: d.place.population, daysMin: d.place.days_min, daysMax: d.place.days_max, estimate: !d.place.carrier_confirmed, payout: s.payout_time_text, sellers: d.place.sellers_paid, paras: [
       ...(d.place.area && d.place.area !== d.place.name ? [`${d.place.name} is in ${d.place.area}, Ontario. We buy by mail from anywhere in the province.`] : []),
