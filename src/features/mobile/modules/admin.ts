@@ -66,6 +66,7 @@ const LOADERS: Record<string, Loader> = {
     const [list, prices] = await Promise.all([as<MarketRow[]>(c, 'staff_read', 'price_market'), as<{ rows: Array<{ model: string; model_name: string }> }>(c, 'staff_read', 'prices_list', { type: 'iphone' })]);
     return P.marketPricesPage(list, [...new Map(prices.rows.map((r) => [r.model, r.model_name])).entries()]);
   },
+  lens: async (c) => P.lensPage(await rpc<P.LensOverview>('lens_read', { p_by: me(c), p_aal: 'aal2', p_name: 'lens_overview', p: { days: 7 } })),
   'reply-channels': async () => P.replyChannelsPage(await rpc<ReplyChannelRow[]>('reply_channel_matrix', {}), new Date()),
   deck: async () => P.deckPage(deck as never, updates as never),
   academy: async (c) => {

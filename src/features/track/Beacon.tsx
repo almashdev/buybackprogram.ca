@@ -48,6 +48,6 @@ export function Beacon() {
   useEffect(() => { track('page_view'); partnerRef(); }, [path]);
   // the cookie notice is the kit's one compact bar (REQ-096)
   return <CookieBar text="We count visits ourselves to improve the site. No advertising trackers."
-    decided={() => read('bb_consent') !== null} onChoice={(c) => write('bb_consent', c === 'all' ? 'analytics' : 'essential')}
+    decided={() => read('bb_consent') !== null} onChoice={(c) => { write('bb_consent', c === 'all' ? 'analytics' : 'essential'); window.dispatchEvent(new Event('almash:consent')); }}
     privacyHref="/privacy" hideOn={/^\/(staff|admin|portal)(\/|$)/} />;
 }

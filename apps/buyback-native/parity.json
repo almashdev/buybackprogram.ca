@@ -20,6 +20,7 @@
   "/admin/kpis": "AdminKpis",
   "/admin/market-prices": "AdminMarketPrices",
   "/admin/marketing": "AdminMarketing",
+  "/admin/lens": "AdminLens",
   "/admin/reply-channels": "AdminReplyChannels",
   "/admin/self-healing": "AdminSelfHealing",
   "/admin/sellers/[id]": "AdminSeller",

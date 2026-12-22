@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { Beacon } from '@/features/track/Beacon';
+import { Lens } from '@/features/track/Lens';
 import { PublicExtras } from '@/features/chat/PublicExtras';
 import { StaleBuildListener } from '@/lib/client-error/Recover';
 import { ORIGIN } from '@/lib/site-seo';
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <ButtonMotion />
         {children}
         <Beacon />
+        <Lens />
         <PublicExtras />
         <StaleBuildListener />
         <AppShellMount />
