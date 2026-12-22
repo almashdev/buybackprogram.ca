@@ -1,5 +1,5 @@
 import { addressKey } from '@almash/kit/security';
-import { DEFAULT_KINDS, DEFAULT_WEIGHTS, intentScore, isBot, type SignalEvent } from '@almash/kit/track';
+import { DEFAULT_KINDS, DEFAULT_WEIGHTS, intentScore, isBot, type SignalEvent, pageField } from '@almash/kit/track';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/request-safety';
 import { rpc } from '@/server/db';
@@ -26,11 +26,11 @@ export async function POST(req: Request) {
     const o = e as Record<string, unknown>;
     if (!o || typeof o.k !== 'string' || !KINDS.has(o.k)) return [];
     const d = o.d && typeof o.d === 'object' ? Object.fromEntries(Object.entries(o.d as Record<string, unknown>).filter(([k, v]) => DETAIL.has(k) && typeof v === 'string').map(([k, v]) => [k, String(v).slice(0, 60)])) : {};
-    return [{ k: o.k, p: str(o.p, 500) ?? '/', d }];
+    return [{ k: o.k, p: pageField(o.p, 500) ?? '/', d }];
   });
   const utm = b.utm && typeof b.utm === 'object' ? Object.fromEntries(Object.entries(b.utm as Record<string, unknown>).filter(([k, v]) => /^(source|medium|campaign|term|content)$/.test(k) && typeof v === 'string').map(([k, v]) => [k, String(v).slice(0, 80)])) : {};
   try {
-    const r = await rpc<{ level?: string; events?: Array<{ k: string; at: number }> }>('track_batch', { p: { sid: b.sid, vid, device: str(b.device, 20), ref: str(b.ref, 300), landing: str(b.landing, 500), utm, end: b.end === '1' ? '1' : '0', events } });
+    const r = await rpc<{ level?: string; events?: Array<{ k: string; at: number }> }>('track_batch', { p: { sid: b.sid, vid, device: str(b.device, 20), ref: pageField(b.ref), landing: pageField(b.landing, 500), utm, end: b.end === '1' ? '1' : '0', events } });
     // the city Cloudflare reports (visitor location headers), rounded in the database; never the address
     const city = req.headers.get('cf-ipcity'), lat = req.headers.get('cf-iplatitude'), lng = req.headers.get('cf-iplongitude');
     if ((city || lat) && events.some((e) => e.k === 'page_view')) await rpc('visitor_place', { p: { sid: b.sid, city: city?.slice(0, 80) ?? null, region: req.headers.get('cf-region-code')?.slice(0, 10) ?? null, country: req.headers.get('cf-ipcountry'), lat, lng } });

@@ -1,7 +1,7 @@
 import 'server-only';
 import { headers } from 'next/headers';
 import { addressKey, LIMITS, verifyTurnstile } from '@almash/kit/security';
-import { cleanLead, dedupeKey } from '@almash/kit/track';
+import { cleanLead, dedupeKey, pageField } from '@almash/kit/track';
 import { refusalMessage } from '@almash/kit/db';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/request-safety';
@@ -37,7 +37,7 @@ export async function submitLead(raw: Record<string, unknown>): Promise<FormResu
       kind, form: kind, item: kind === 'buy' && typeof raw.item === 'string' && /^S[0-9]{4,8}$/.test(raw.item) ? raw.item : null, name: c.lead.name, email: c.lead.email, phone: c.lead.phone, message: c.lead.message, consent_marketing: c.lead.consent_marketing,
       quote_id: s(raw.quote_id, 36), company: s(raw.company, 160), device_count: s(raw.device_count, 20), device_types: s(raw.device_types, 200), heard_from: s(raw.heard_from, 80), bonus_code: kind === 'sell' ? bonus : null,
       device: { model_name: s(raw.model_name, 80), storage: s(raw.storage, 10), condition_label: s(raw.condition_label, 40), route: raw.route === 'dropoff' ? 'dropoff' : raw.route === 'mail' ? 'mail' : null },
-      path: s(raw.path, 300), visitor: s(raw.vid, 64), referrer: s(raw.referrer, 300), utm, dedupe_key: dedupeKey({ email: c.lead.email, phone: c.lead.phone, form: `${kind}:${s(raw.quote_id, 36) ?? s(raw.item, 10) ?? s(raw.model_name, 80) ?? ''}`, brand: 'buyback' })
+      path: pageField(raw.path) ?? null, visitor: s(raw.vid, 64), referrer: pageField(raw.referrer) ?? null, utm, dedupe_key: dedupeKey({ email: c.lead.email, phone: c.lead.phone, form: `${kind}:${s(raw.quote_id, 36) ?? s(raw.item, 10) ?? s(raw.model_name, 80) ?? ''}`, brand: 'buyback' })
     } });
     return { ok: true, token: r.token, id: r.id };
   } catch (e) { return { ok: false, message: refusalMessage(e) }; }
