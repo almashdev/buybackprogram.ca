@@ -11,7 +11,7 @@ State today: the build is complete for releases 1 to 5 (part 1); the full check 
 
 | # | Area | Exactly what to click | Browser or laptop on | Unblocks |
 |---|---|---|---|---|
-| 1 | Domain and DNS | Sign in to Cloudflare in the CarmaCars Chrome profile when Claude asks. If `buybackprogram.ca` is not a Cloudflare zone yet: at the registrar, replace the two nameservers with the two Cloudflare shows (2 minutes). Claude then makes every record by API: `@` and `www` and `api` A or CNAME (proxied) to the Almash server, SES DKIM (3 CNAMEs), `mail` MX and SPF, `_dmarc`, Resend records, Search Console TXT; SSL Full (strict); the Turnstile widget | Yes | Everything below |
+| 1 | Domain and DNS | Sign in to Cloudflare in the CarmaCars Chrome profile when Claude asks. If `buybackprogram.ca` is not a Cloudflare zone yet: at the registrar, replace the two nameservers with the two Cloudflare shows (2 minutes). Claude then makes every record by API: `@` and `www` and `api` A or CNAME (proxied) to the Almash server, SES DKIM (3 CNAMEs), `mail` MX and SPF, `_dmarc`, Search Console TXT; SSL Full (strict); the Turnstile widget | Yes | Everything below |
 | 2 | Hosting | Open hub.almash.ca, approve your own BuyBack Admin membership, set the BuyBack break-glass password and its authenticator code. In GitHub (repo settings > Environments > production) confirm the `DEPLOY_HOST` variable is the Almash server's IP (not the CarmaCars server) when Claude asks; Claude adds `PUBLIC_HOST`, `DEPLOY_SSH_KEY` and `TURNSTILE_SITE_KEY` | Yes | Staff sign-in, deploys |
 | 3 | Payment account | No card payments come in, so no Stripe account. In the BuyBack business bank account: set the Interac e-Transfer daily sending limit high enough for a day of payouts and add each Finance person as a user with their own login | Yes | Seller payouts |
 | 4 | Email domain | Sign in to AWS when Claude asks (skip if the Almash admin key was already pasted for another brand) and click Submit on the SES production access form (Canada Central). Paste the API key of the BuyBack Resend account, or create a free one | Yes | Every email |
@@ -43,7 +43,6 @@ Server env file `/opt/almash/env/buyback.env` (names in `.env.example`). Status:
 | `VISITOR_SALT`, `UNSUBSCRIBE_SECRET` | Random | Claude: `almash secret new` |
 | `TURNSTILE_SECRET`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Bot check on public forms (the site key is read at run time) | Step 1 |
 | `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY`, `AWS_SES_REGION` (`ca-central-1`), `AWS_SES_CONFIGURATION_SET`, `SES_SNS_TOPIC_ARN` | Sending and bounce handling | Step 4 |
-| `RESEND_API_KEY` | Marketing email and the fallback sender | Step 4 |
 | `STORAGE_DIR` (`/data/buyback/files`) or `STORAGE_S3_*` | ID and device photos | Nothing (folder mounted by the deploy) |
 | `PAGE_CACHE_DIR` (`/data/page-cache`), `DATA_DIR` (`/data`) | Page store and the disk figure | Nothing (defaults) |
 | `BREAK_GLASS` (`off`) | Local Admin sign-in only when the hub is down | Nothing |

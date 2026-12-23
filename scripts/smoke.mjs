@@ -109,7 +109,7 @@ ok('the grid sitemap is an index of files', gridIdx.includes('<sitemapindex') &&
 ok('a grid sitemap file lists offer pages', (await (await get('/sitemaps/core-1.xml')).text()).includes('/offer/'));
 ok('robots lists the grid sitemap', /Sitemap: .*\/sitemap-grid\.xml/.test(robots));
 ok('llms.txt is served', (await (await get('/llms.txt')).text()).startsWith('# BuyBack Program'));
-ok('the share image works', (await get('/og?title=Test')).status === 200);
+ok('the share image is a PNG (REQ-090)', (await get('/og?title=Test')).headers.get('content-type') === 'image/png');
 // the origin page store and the near-duplicate check (SEO_PAGES.md sections 2 and 3)
 if (e.SMOKE_ENTRY === '1') {
   const a = await get('/worth/iphone-14'), b = await get('/worth/iphone-14');
