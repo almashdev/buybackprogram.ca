@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { Said } from '@almash/kit/ui/said';
 
 // Staff: the photos of one device for sale, add (JPEG or PNG) or remove. The server reads the real type from the bytes;
 // the checks here only save a wasted upload.
@@ -33,7 +34,7 @@ export function ShopPhotos({ itemId, photos, max }: { itemId: string; photos: st
       {photos.length < max ? <><label className="pl" htmlFor={`ph-${itemId}`}>Add a photo (JPEG or PNG, up to 12 MB)</label>
         <input ref={input} id={`ph-${itemId}`} type="file" accept="image/jpeg,image/png" disabled={state.busy} onChange={(e) => add(e.target.files?.[0])} className="pi" /></> : null}
       {state.busy ? <p role="status" className="pm">Saving</p> : null}
-      {state.message ? <p role={state.ok ? 'status' : 'alert'} className={state.ok ? 'pf__ok' : 'pf__err'}>{state.message}</p> : null}
+      {state.ok ? <Said text={state.message} at={state} className="pf__ok" /> : state.message ? <p role="alert" className="pf__err">{state.message}</p> : null}
     </div>
   );
 }

@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { doorAction, importPrices, type ActState } from './actions';
+import { Said } from '@almash/kit/ui/said';
 
 const START: ActState = { ok: false, message: '' };
 /** A staff form: hidden fields name the door call, children are the inputs. The answer shows beside the button. */
@@ -17,7 +18,7 @@ export function ActForm({ call, name, hidden = {}, label, children, done, go, co
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
       <span className="pf__end"><button className={`pb pb--${variant} btn--sm`} data-bm={variant === 'primary' ? 'primary' : variant === 'ghost' ? 'ghost' : undefined} data-guide={guide} disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Working' : label}</button>
-        {state.message ? <span role={state.ok ? 'status' : 'alert'} className={state.ok ? 'pf__ok' : 'pf__err'}>{state.message}</span> : null}</span>
+        {state.ok ? <Said text={state.message} at={state} className="pf__ok" /> : state.message ? <span role="alert" className="pf__err">{state.message}</span> : null}</span>
     </form>
   );
 }
@@ -27,7 +28,7 @@ export function ImportForm() {
     <form action={action} className="pf">
       <label className="pl" htmlFor="csv">Paste CSV (model, storage, condition, price)</label>
       <textarea id="csv" name="csv" rows={5} className="pi" placeholder={'model,storage,condition,price\niphone-13,128GB,good,305'} />
-      <span className="pf__end"><button className="pb pb--ghost" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Importing' : 'Import prices'}</button>{state.message ? <span role={state.ok ? 'status' : 'alert'} className={state.ok ? 'pf__ok' : 'pf__err'}>{state.message}</span> : null}</span>
+      <span className="pf__end"><button className="pb pb--ghost" disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Importing' : 'Import prices'}</button>{state.ok ? <Said text={state.message} at={state} className="pf__ok" /> : state.message ? <span role="alert" className="pf__err">{state.message}</span> : null}</span>
     </form>
   );
 }
