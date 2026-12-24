@@ -99,7 +99,7 @@ export function readySteps(s: StepSale): ReadyStep[] | null {
 }
 
 // ---- a sell request before there is an offer --------------------------------------------------------------------------
-export function nextForRequest(r: { status: 'received' | 'replied' | 'accepted' | 'closed'; can_accept_now: boolean; quote: { valid_until: string; expired: boolean } | null; list?: { valid_until: string | null; expired: boolean } | null }, reply: string | null): NextStep {
+export function nextForRequest(r: { status: 'received' | 'replied' | 'accepted' | 'closed'; can_accept_now: boolean; quote: { valid_until: string; expired: boolean } | null; list?: { valid_until: string | null; expired?: boolean } | null }, reply: string | null): NextStep {
   const out = (title: string, x: Partial<NextStep> = {}): NextStep => ({ title, you: [], we: null, by: null, track: null, cta: null, ...x });
   const accept: Todo[] = r.can_accept_now ? [{ text: 'Accept your quote now, or wait for our reply.', link: { label: 'Go to my quote', to: '#accept' } }] : [];
   const held = r.quote ?? r.list, by = held?.valid_until && !held.expired ? stop(`Your quote is held until ${longDate(held.valid_until)}`) : null;

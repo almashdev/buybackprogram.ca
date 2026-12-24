@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Text, View } from 'react-native';
 import type { Catalogue } from '../../api';
 import { api } from '../../session';
-import { Button, Card, Field, Note, P, Pressy, Skeleton, useTheme } from '../../ui';
+import { Button, Card, Field, Icon, Note, P, Pressy, Row, SearchBox, Sheet, Skeleton, useTheme } from '../../ui';
 import { HIT, radius, space, type } from '../../theme';
 import { FormBlock } from './FormBlock';
 import { PriceWatch } from './PriceWatch';
@@ -18,7 +18,7 @@ const MAX = 2000;
 
 const Chip = ({ on, label, sub, set, disabled }: { on: boolean; label: string; sub?: string; set: () => void; disabled?: boolean }) => {
   const { c } = useTheme();
-  return <Pressy role="button" label={sub ? `${label}: ${sub}` : label} disabled={disabled} onPress={set}><View style={{ minHeight: HIT, justifyContent: 'center', paddingHorizontal: space.m, paddingVertical: sub ? space.s : 0, borderRadius: radius.inner, borderWidth: 1, borderColor: on ? c.accent : c.line, backgroundColor: on ? 'rgba(245,158,11,0.1)' : c.card, opacity: disabled ? 0.5 : 1 }}><Text style={{ color: c.text, fontSize: type.body, fontWeight: on ? '600' : '400' }}>{label}</Text>{sub ? <Text style={{ color: c.text2, fontSize: type.small }}>{sub}</Text> : null}</View></Pressy>;
+  return <Pressy role="button" label={sub ? `${label}: ${sub}` : label} disabled={disabled} onPress={set}><View accessibilityState={{ selected: on }} style={{ minHeight: HIT, minWidth: 56, alignItems: sub ? 'flex-start' : 'center', justifyContent: 'center', paddingHorizontal: space.m, paddingVertical: sub ? space.s : 0, borderRadius: radius.inner, borderWidth: 1, borderColor: on ? c.accent : c.line, backgroundColor: on ? 'rgba(245,158,11,0.1)' : c.card, opacity: disabled ? 0.5 : 1 }}><Text style={{ color: c.text, fontSize: type.body, fontWeight: on ? '600' : '400' }}>{label}</Text>{sub ? <Text style={{ color: c.text2, fontSize: type.small }}>{sub}</Text> : null}</View></Pressy>;
 };
 const Label = ({ t }: { t: string }) => { const { c } = useTheme(); return <Text style={{ color: c.text2, fontSize: type.small, fontWeight: '600' }}>{t}</Text>; };
 const white = (a: number) => `rgba(255,255,255,${a})`;
@@ -32,6 +32,7 @@ export function Estimator({ preset, spec, path }: { preset?: string | null; spec
   const [typeId, setTypeId] = useState(''); const [model, setModel] = useState(''); const [storage, setStorage] = useState(''); const [locked, setLocked] = useState(''); const [cond, setCond] = useState(''); const [qty, setQty] = useState(1);
   const [list, setList] = useState<QuoteList | null>(null); const [editing, setEditing] = useState<number | null>(null); const [open, setOpen] = useState(true); const [compare, setCompare] = useState(false); const [watch, setWatch] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [saved, setSaved] = useState<QuoteRef[] | null>(null); const [claim, setClaim] = useState(false); const [sent, setSent] = useState(false);
+  const [picking, setPicking] = useState(false); const [find, setFind] = useState('');
   const [email, setEmail] = useState(''); const [kept, setKept] = useState(false); const [phone, setPhone] = useState(''); const [callMsg, setCallMsg] = useState(''); const [callBusy, setCallBusy] = useState(false);
   const pop = useRef(new Animated.Value(reduce ? 1 : 0)).current; const filled = useRef(false);
   const load = () => { setLoadErr(null); api.catalogue().then((r) => (r.ok ? setCat(r.data) : setLoadErr(r.error))); api.get<SiteInfo>('public', '/public/site').then((r) => { if (r.ok) setSite(r.data); }); };
@@ -53,7 +54,7 @@ export function Estimator({ preset, spec, path }: { preset?: string | null; spec
   useEffect(() => { if (list && !reduce) { pop.setValue(0); Animated.timing(pop, { toValue: 1, duration: 240, useNativeDriver: true }).start(); } }, [list, reduce, pop]);
   if (loadErr) return <Card><Note kind="bad">{loadErr}</Note><Button kind="quiet" title="Try again" onPress={load} /></Card>;
   if (!cat) return <Card><Skeleton lines={5} /></Card>;
-  const all = cat.types.flatMap((t) => t.models), models = cat.types.find((t) => t.id === typeId)?.models ?? []; const m = models.find((x) => x.slug === model);
+  const all = cat.types.flatMap((t) => t.models), models = cat.types.find((t) => t.id === typeId)?.models ?? []; const m = models.find((x) => x.slug === model), shown = models.filter((x) => x.name.toLowerCase().includes(find.trim().toLowerCase()));
   const sizes = m?.storages.length ? m.storages : m?.sizes ?? []; // no price yet: the size still goes with the question
   const ready = !!(typeId && model && cond && locked && (storage || (m && !sizes.length)));
   const progress = !open ? 3 : (typeId ? 1 : 0) + (model ? 1 : 0) + (storage && locked && cond ? 1 : 0);
@@ -85,10 +86,12 @@ export function Estimator({ preset, spec, path }: { preset?: string | null; spec
       <View accessibilityElementsHidden style={{ flexDirection: 'row', gap: space.s }}>{[1, 2, 3].map((s) => <View key={s} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: s <= progress ? c.accent : c.line }} />)}</View>
       {open && !sent ? <>
         {list ? <Text accessibilityRole="header" style={{ color: c.text, fontSize: type.h3, fontWeight: '600' }}>{editing === null ? 'Add another device' : `Change ${list.lines[editing]?.model_name ?? 'this device'}`}</Text> : null}
-        <Label t="Device type" /><View style={{ gap: space.s }}>{cat.types.map((t) => <Chip key={t.id} on={t.id === typeId} label={t.name} set={() => { setTypeId(t.id); setModel(''); setStorage(''); }} />)}</View>
-        {typeId ? <><Label t="Model" /><View style={{ gap: space.s }}>{models.map((x) => <Chip key={x.slug} on={x.slug === model} label={x.name} set={() => { setModel(x.slug); setStorage(''); }} />)}</View></> : null}
-        {m ? <><Label t="Storage" />{sizes.length ? <View style={{ gap: space.s }}>{sizes.map((x) => <Chip key={x} on={x === storage} label={x} set={() => setStorage(x)} />)}</View> : <P quiet>Ask us for this model</P>}
-          <Label t="Carrier locked?" /><View style={{ gap: space.s }}><Chip on={locked === 'unlocked'} label="Unlocked" set={() => setLocked('unlocked')} /><Chip on={locked === 'locked'} label="Carrier locked" set={() => setLocked('locked')} /></View>
+        <Label t="Device type" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{cat.types.map((t) => <View key={t.id} style={{ flexBasis: '45%', flexGrow: 1 }}><Chip on={t.id === typeId} label={t.name} set={() => { setTypeId(t.id); setModel(''); setStorage(''); setFind(''); setPicking(true); }} /></View>)}</View>
+        {typeId ? <><Label t="Model" /><Pressy label={m ? `Model: ${m.name}. Change it` : 'Choose the model'} onPress={() => { setFind(''); setPicking(true); }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: HIT, paddingHorizontal: space.m, borderRadius: radius.inner, borderWidth: 1, borderColor: m ? c.accent : c.line, backgroundColor: m ? 'rgba(245,158,11,0.1)' : c.card }}><Text style={{ color: c.text, fontSize: type.body, fontWeight: m ? '600' : '400' }}>{m?.name ?? 'Choose the model'}</Text><Icon name="down" size={18} color={c.text2} /></View></Pressy>
+        <Sheet open={picking} onClose={() => setPicking(false)} title="Choose the model">{models.length > 8 ? <SearchBox label="Search models" value={find} onChange={setFind} /> : null}
+          <View>{shown.map((x, k) => <Row key={x.slug} title={x.name} trailing={x.slug === model ? 'Chosen' : undefined} last={k === shown.length - 1} onPress={() => { setModel(x.slug); setStorage(''); setPicking(false); }} />)}</View>{shown.length ? null : <P quiet>No model matches. Try fewer letters, or ask us from the Contact page.</P>}</Sheet></> : null}
+        {m ? <><Label t="Storage" />{sizes.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{sizes.map((x) => <Chip key={x} on={x === storage} label={x} set={() => setStorage(x)} />)}</View> : <P quiet>Ask us for this model</P>}
+          <Label t="Carrier locked?" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}><Chip on={locked === 'unlocked'} label="Unlocked" set={() => setLocked('unlocked')} /><Chip on={locked === 'locked'} label="Carrier locked" set={() => setLocked('locked')} /></View>
           <Label t="Condition" /><View style={{ gap: space.s }}>{conds.map((x) => <View key={x.id} style={{ gap: space.s }}><Chip on={x.id === cond} label={x.label} sub={x.summary} set={() => setCond(x.id)} />
             {x.id === cur?.id || compare ? <View style={{ backgroundColor: c.surface, borderRadius: radius.inner, padding: space.m, gap: 2 }}><Text style={{ color: c.text, fontWeight: '600' }}>{`${x.label} means`}</Text>{(x.checklist ?? []).map((t) => <Text key={t} style={{ color: c.text2, fontSize: type.small }}>{`• ${t}`}</Text>)}</View> : null}</View>)}</View>
           <Button kind="quiet" title={compare ? 'Hide the comparison' : 'Not sure? Compare the conditions'} onPress={() => setCompare(!compare)} /></> : null}
@@ -118,7 +121,7 @@ export function Estimator({ preset, spec, path }: { preset?: string | null; spec
           {!claim ? <Button kind="accent" title={kind === 'bulk' ? 'Send my list to the business team' : kind === 'ask_us' ? 'Ask for an offer' : 'Claim this offer'} onPress={() => setClaim(true)} /> : null}
           {!open ? <Button kind="quiet" title="Add another device" onPress={() => ask(null, null)} /> : null}
           {!claim && !kept && only?.quote_id && kind === 'sell' ? <View style={{ gap: space.s }}><Field label="Email me this quote" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />{isAppleRelay(email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
-            <Button kind="quiet" title="Save" disabled={!email.trim()} onPress={async () => { const r = await api.post('public', '/quote/keep', { quote_id: only.quote_id, email }); if (r.ok) setKept(true); else setErr(r.error); }} /></View> : null}
+            <Button kind="quiet" title="Email it to me" disabled={!email.trim()} onPress={async () => { const r = await api.post('public', '/quote/keep', { quote_id: only.quote_id, email }); if (r.ok) setKept(true); else setErr(r.error); }} /></View> : null}
           {kept ? <Text style={{ color: white(0.7) }}>Saved. We will email you the quote.</Text> : null}
           {!claim && total && site?.phone_box_on ? (callMsg ? <Text style={{ color: white(0.8) }}>{callMsg}</Text> : <View style={{ gap: space.s }}>
             <Field label="Prefer a call? Your mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" />

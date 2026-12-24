@@ -3,14 +3,14 @@ import { Text, View } from 'react-native';
 import { H1, H2, P, Row, Screen, Button, Card, Note, Photo, Reveal, useTheme } from '../../../ui';
 import { space, type } from '../../../theme';
 import { useNav } from '../../../nav';
-import { api } from '../../../session';
+import { api, site as SITE } from '../../../session';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, useLoad, type ActionDef } from './kit';
-import { cad, matches, when } from './logic';
+import { cad, day, matches, when } from './logic';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>;
-const SITE = 'https://buybackprogram.ca';
+
 
 /** /staff/model: the finance model for Finance and Admin: assumptions, forecast and actuals. (The sheets download on the site; here the figures are shown.) */
 export function StaffModel(_p: ScreenProps) {
@@ -20,9 +20,9 @@ export function StaffModel(_p: ScreenProps) {
       <Screen>
         <H1>Finance model</H1><P quiet>A forecast from the assumptions below, with the real figures of each month beside it once the month is over (taken on the 2nd from the statement).</P>
         <Section title="Assumptions">{d.assumptions.map((a: R) => <Card key={a.key}><Row title={a.label} trailing={a.unit === 'cents' ? cad(a.value) : a.unit === 'pct' ? `${a.value}%` : String(a.value)} />{d.set?.[a.key] ? <ActionForm a={d.set[a.key] as ActionDef} quiet onDone={s.reload} /> : null}</Card>)}</Section>
-        <Section title="Forecast and actuals">{d.forecast.map((f: R) => { const a = act.get(f.month); return <Row key={f.month} title={String(f.month).slice(0, 7)} detail={`Devices ${f.devices}${a ? ` (${a.devices})` : ''} · Paid out ${cad(f.bought_cents)} · Sales ${cad(f.sold_cents)} · Costs ${cad(f.costs_cents)}`} trailing={`${cad(f.net_cents)}${a ? ` (${cad(a.net_cents)})` : ''}`} />; })}
+        <Section title="Forecast and actuals">{d.forecast.map((f: R) => { const a = act.get(f.month); return <Row key={f.month} title={day(String(f.month).slice(0, 7))} detail={`Devices ${f.devices}${a ? ` (${a.devices})` : ''} · Paid out ${cad(f.bought_cents)} · Sales ${cad(f.sold_cents)} · Costs ${cad(f.costs_cents)}`} trailing={`${cad(f.net_cents)}${a ? ` (${cad(a.net_cents)})` : ''}`} />; })}
           <P quiet>Figures in brackets are the month's actuals. Devices bought are stock until resold, so a month's actual net is cash, not profit.</P></Section>
-        <Section title="Past months">{d.actuals.length ? d.actuals.map((a: R) => <Row key={a.month} title={String(a.month).slice(0, 7)} detail={`Devices ${a.devices} · Paid out ${cad(a.bought_cents)} · Sales ${cad(a.sold_cents)} · Costs ${cad(a.costs_cents)}`} trailing={cad(a.net_cents)} />) : <P quiet>The first month is taken on the 2nd of next month.</P>}</Section>
+        <Section title="Past months">{d.actuals.length ? d.actuals.map((a: R) => <Row key={a.month} title={day(String(a.month).slice(0, 7))} detail={`Devices ${a.devices} · Paid out ${cad(a.bought_cents)} · Sales ${cad(a.sold_cents)} · Costs ${cad(a.costs_cents)}`} trailing={cad(a.net_cents)} />) : <P quiet>The first month is taken on the 2nd of next month.</P>}</Section>
       </Screen>); }}</Load>
   );
 }
@@ -37,7 +37,7 @@ export function StaffActivity({ query }: ScreenProps) {
         header={<><H1>Activity</H1><P quiet>What happened, newest first. Pick a person to see only their activity.</P>
           {actor ? <Button kind="quiet" title="Show everyone" onPress={() => setActor('')} /> : null}
           {query.bug ? <Section title="Report a bug"><ActionForm a={d.bug} quiet /></Section> : null}</>}
-        render={(a) => <Card onPress={a.url ? () => open(a.url) : undefined}><Row title={a.summary} detail={when(a.at)} trailing={a.actor_name} />
+        render={(a) => <Card><Row title={a.summary} detail={when(a.at)} trailing={a.actor_name} onPress={a.url ? () => open(a.url) : undefined} />
           {/^[0-9a-f-]{36}$/.test(a.actor) ? <Button kind="quiet" title={`Only ${a.actor_name}`} onPress={() => setActor(a.actor)} /> : null}</Card>} />
     )}</Load>
   );
@@ -96,12 +96,11 @@ function Visual({ v }: { v: R }) {
 
 /** /staff/academy/[slug]: the lessons of one section and its quiz. */
 export function StaffAcademySection({ params }: ScreenProps) {
-  const s = useLoad<R>(`/staff/academy/${encodeURIComponent(params.slug ?? '')}`); const { back } = useNav();
+  const s = useLoad<R>(`/staff/academy/${encodeURIComponent(params.slug ?? '')}`);
   const [ans, setAns] = useState<Record<number, number>>({}); const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
   return (
     <Load s={s}>{(x) => { const last = x.last; return (
       <Screen>
-        <Button kind="quiet" title="Academy" onPress={back} />
         <H1>{x.title}</H1><Tone tone={SS[x.status] ?? 'muted'}>{SN[x.status] ?? x.status}</Tone>{x.blurb ? <P quiet>{x.blurb}</P> : null}
         {x.lessons.map((l: R, i: number) => (
           <Section key={l.id} title={`Lesson ${i + 1}: ${l.title}${l.seen ? ' (read)' : ''}`}>

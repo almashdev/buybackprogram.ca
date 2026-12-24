@@ -154,4 +154,4 @@ select pg_temp.patch_fn('app.model_save(jsonb)'::regprocedure, $o$  returning id
     update app.device_model set storages = string_to_array(upper(regexp_replace(p ->> 'storages', '\s', '', 'g')), ',') where id = v_id;
   end if;$n$);
 
-update app.schema_marker set version = 98, applied_at = now();
+update app.schema_marker set version = 99, applied_at = now();

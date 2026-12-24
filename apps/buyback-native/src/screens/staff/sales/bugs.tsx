@@ -4,6 +4,7 @@ import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, useLoad, type ActionDef } from './kit';
 import { matches, when, words } from './logic';
+import { DataPhoto } from './files';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>;
@@ -27,7 +28,7 @@ export function StaffBugReports({ query }: ScreenProps) {
   );
 }
 
-/** /staff/bug-reports/[id]: one report. An Admin triages it here. The pictures open on the website (they need the site sign-in). */
+/** /staff/bug-reports/[id]: one report. An Admin triages it here. */
 export function StaffBugReport({ params }: ScreenProps) {
   const s = useLoad<{ report: R; role: string; triage: ActionDef | null }>(`/staff/bug-reports/${params.id}`, 30000);
   return (
@@ -35,7 +36,7 @@ export function StaffBugReport({ params }: ScreenProps) {
       <Screen>
         <H1>{`Bug report ${b.number}`}</H1><P quiet>{`Sent ${when(b.created_at)} by ${b.reporter?.name ?? 'staff'} from ${b.page_path}. Status: ${words(b.status)}.`}</P>
         <Section title="What happened"><Kv rows={[['What happened', b.happened], ['Expected', b.expected], ['Steps', b.steps]]} /></Section>
-        {b.screenshots?.length ? <Section title="Pictures"><P quiet>{`${b.screenshots.length} picture${b.screenshots.length === 1 ? '' : 's'} sent with this report. Open the report on the website to see them.`}</P></Section> : null}
+        {b.screenshots?.length ? <Section title="Pictures">{b.screenshots.map((_: R, i: number) => <DataPhoto key={i} path={`/staff/bug-reports/${b.id}/shot/${i}`} alt={`Picture ${i + 1}`} />)}</Section> : null}
         {b.client_logs?.length ? <Section title="The browser's last errors">{b.client_logs.map((l: R, i: number) => <P key={i} quiet>{`${l.kind}: ${l.msg}${l.url ? ` (${l.url})` : ''}`}</P>)}</Section> : null}
         {d.triage ? <Section title="Triage"><ActionForm a={d.triage} onDone={s.reload} /></Section> : b.admin_notes ? <Section title="Note from an Admin"><P>{b.admin_notes}</P></Section> : null}
       </Screen>); }}</Load>

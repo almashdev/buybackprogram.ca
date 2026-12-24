@@ -1,8 +1,8 @@
 # BuyBack Program store listing
 
-The text lives in `apps/buyback/store` (one file a field, in the layout the stores' upload tools use) and is checked against each store's limits on every push (`node apps/buyback/scripts/check-app.mjs`). It was written for BuyBack Program; nothing is copied from another brand.
+The text lives in `apps/buyback-native/store` (one file a field, in the layout the stores' upload tools use) and is checked against each store's limits by `node node_modules/@almash/kit/bin/native-store-check.mjs`. The copy in `apps/buyback/store` belongs to the older shell and goes when that folder is deleted. It was written for BuyBack Program; nothing is copied from another brand.
 
-| Field | App Store (`apps/buyback/store/ios/en-CA`) | Google Play (`apps/buyback/store/android/en-CA`) |
+| Field | App Store (`apps/buyback-native/store/ios/en-CA`) | Google Play (`apps/buyback-native/store/android/en-CA`) |
 |---|---|---|
 | Name | `name.txt`: BuyBack Program (30 max) | `title.txt`: BuyBack Program: sell phones (30 max) |
 | Subtitle or short description | `subtitle.txt`: Sell your phone for cash (30 max) | `short_description.txt` (80 max) |
@@ -11,17 +11,17 @@ The text lives in `apps/buyback/store` (one file a field, in the layout the stor
 | Promotional text | `promotional_text.txt` (170 max) | none |
 | What is new | `release_notes.txt` | `changelogs/1.txt` (500 max) |
 | Links | `support_url.txt`, `marketing_url.txt`, `privacy_url.txt` | set in the console: the same three pages |
-| Graphics | Icon from `assets/icon-only.png` | `play-icon-512.png`, `feature-graphic.png` |
+| Graphics | `app-icon-1024.png` (the same picture as the app's icon) | `play-icon-512.png`, `feature-graphic.png` |
 
 Category: Shopping (primary), Finance (secondary). Age rating: 4+ on the App Store, Everyone on Google Play. Price: free. Countries: Canada.
 
 ## One app for every role
 
-One app, **BuyBack Program**, on both stores. A signed-in seller lands on their account; staff land on the staff portal after the hub sign-in, and Intake staff open on the intake bench. The listing speaks to sellers only.
+One app, **BuyBack Program**, on both stores. Everyone starts on the public tabs. A signed-in seller also has the account; staff add the phone key an Admin made for them and get the portal of their role (Sales, Intake, Finance or Admin). The listing speaks to sellers only, and no staff screen is in the screenshots.
 
 ## Native value (Apple guideline 4.2 and 4.3)
 
-The app is not a bare web view: alerts through the phone's notification service with topics the seller chooses (offer ready, offer ending, label ready, device received, final offer, payout sent); the phone's camera for device and ID photos on the sale page; Face ID, Touch ID or fingerprint unlock; universal links and app links from emails and texts; the share sheet on model pages; haptics; a bundled offline screen. Other Almash apps publish from the same developer account, so the review notes say what BuyBack Program is and how it differs: a device buyback service that pays people for used phones, tablets and laptops, with its own price table, accounts and brand.
+Every screen is a native screen; there is no web view. The seller's phone test runs on the device being sold (touch, several fingers, colours, vibration). The phone's camera takes the device and ID photos. Alerts come through the phone's notification service with topics the seller chooses. Face ID, Touch ID or a fingerprint unlocks the app. Links from emails and texts open the app. It has its own layouts for a phone, a tablet and landscape, and for dark mode. Other Almash apps publish from the same developer account, so the review notes say what BuyBack Program is: a device buyback service that pays people for used phones, tablets and laptops, with its own price table, accounts and brand.
 
 ## Privacy answers (both stores)
 
@@ -37,22 +37,12 @@ The app is not a bare web view: alerts through the phone's notification service 
 
 Tracking across other companies' apps and sites: none. Account deletion: in the app, Your account, Payout details and password, Delete my account.
 
-## Screenshots (to capture from the live site inside the app frame)
+## Screenshots
 
-Sizes: iPhone 6.9 inch (1320 x 2868), iPad 13 inch only if the iPad build is offered, Android phone (1080 x 1920 or taller). Five screens, each with a short caption:
+Sizes: iPhone 6.9 inch (1320 x 2868), iPad 13 inch (2064 x 2752, needed because the app runs on iPad) and Android phone (1080 x 1920). The five screens, their order and their captions are in `apps/buyback-native/store/screenshots.json`; the finished pictures are in `store/screenshots/<device>/`.
 
-1. The estimator with a model picked and the price shown. Caption: "See your price in seconds."
-2. The offer with Accept and the one-page bill of sale. Caption: "Accept and sign in the app."
-3. The sale page with the prepaid label and tracking. Caption: "Ship it free with our label."
-4. The account with updates and a payout sent. Caption: "Every sale and payout in one place."
-5. Alerts and app lock on the profile. Caption: "Alerts and face unlock, on your phone."
+The pictures there now were made on Dec 24 from the app's own screens drawn in a test browser, with a made-up seller (`example.test`). They show the real layout and text, but not a phone's status bar. Take them again from the first TestFlight build: capture the five screens as the demo seller into `<captures>/<device>/01.png` to `05.png`, then run `node apps/buyback-native/scripts/store-shots.mjs <captures>`, which adds the captions and sets the exact sizes.
 
-## Review notes (paste into both stores)
+## Review notes
 
-> BuyBack Program buys used phones, tablets and laptops from people in Canada. A seller gets an instant quote from our price table, accepts an offer, ships or drops off the device, and is paid by Interac e-Transfer after inspection. No goods or services are sold in the app, so in-app purchase does not apply.
->
-> Native features to try: alerts (Your account, Payout details and password, Alerts on this phone, Turn alerts on, Send a test alert); the camera when adding a device or ID photo on a sale; face or fingerprint unlock (App lock on the same page); the share sheet on any model page; account deletion (Delete my account on the same page).
->
-> A demo account is in the sign-in fields below.
-
-Before submitting: create the demo account on the live site with one sample sale at the offer step, and put its password in the stores' sign-in fields, never in this file. Export compliance (App Store): the app uses only standard HTTPS, so the exemption applies (the build sets `ITSAppUsesNonExemptEncryption` to false).
+The text is `apps/buyback-native/store/review_notes.txt`. Before submitting: make the demo seller account on the live site with one sample sale at the offer step, and put its password in the stores' sign-in fields, never in a file.

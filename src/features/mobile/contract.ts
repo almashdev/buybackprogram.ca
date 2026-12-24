@@ -9,6 +9,12 @@
 //    It acts as that one staff member inside their role; only a key that may write can receive a device or save a check.
 
 export const MOBILE_API_VERSION = 1;
+/** Why a phone key was turned away. Only a key that is no longer good signs the phone out: a busy minute or the switch in Settings must not. */
+export const keyRefusal = (a: { status: number; message: string } | null): [string, 'auth' | 'rate' | 'refused', number] =>
+  a?.status === 429 ? ['Too many calls this minute. Wait a little and try again.', 'rate', 429] : a?.status === 403 ? [a.message, 'refused', 403] : ['Sign in again with your phone key.', 'auth', 401];
+
+/** An answer as JSON. A time ends in "p.m.", so a sentence that ends with one must not get a second full stop. */
+export const answerJson = (v: unknown): string => JSON.stringify(v).replace(/\b([ap]\.m\.)\.(?!\.)/g, '$1');
 /** The oldest app build this server still serves; an older app shows "Update BuyBack" (the store link). */
 export const MOBILE_MIN_BUILD = 1;
 
@@ -71,7 +77,7 @@ export function readQuote(b: unknown): { ok: true; v: QuoteBody } | { ok: false;
 }
 
 const OUT = ['pass', 'fail', 'skipped', 'unsupported'] as const;
-export interface Answer { item: string; outcome: (typeof OUT)[number] | null; choice: string | null; value: Record<string, string | number | boolean>; skip_reason: string | null }
+export interface Answer { item: string; outcome: (typeof OUT)[number] | null; choice: string | null; value: Record<string, string | number | boolean>; skip_reason: string | null; doc_ids: string[] | null; scale_shown: boolean; retested: boolean }
 /** One answer of a test, self or staff: the item, how it went (an outcome or one of the item's choices), a small value and a skip reason. */
 export function readAnswer(b: unknown): { ok: true; v: Answer & { text: string; number: string } } | { ok: false; message: string } {
   const o = obj(b); const item = s(o.item, 50); const choice = s(o.choice, 30); const outcome = s(o.outcome, 12);
@@ -83,7 +89,8 @@ export function readAnswer(b: unknown): { ok: true; v: Answer & { text: string; 
   const v = obj(o.value);
   if (v.manual === true) value.manual = true;
   const text = s(o.text, 80), number = s(o.number, 8);
-  return { ok: true, v: { item, outcome: (outcome || null) as Answer['outcome'], choice: choice || null, value, skip_reason: s(o.skip_reason, 300) || null, text, number } };
+  return { ok: true, v: { item, outcome: (outcome || null) as Answer['outcome'], choice: choice || null, value, skip_reason: s(o.skip_reason, 300) || null, text, number,
+    doc_ids: Array.isArray(o.doc_ids) ? o.doc_ids.filter((d): d is string => typeof d === 'string' && UUID.test(d)).slice(0, 12) : null, scale_shown: o.scale_shown === true, retested: o.retested === true } };
 }
 /** A phone's alert registration: its Firebase token, the platform and a short device name. */
 export function readPush(b: unknown): { ok: true; v: { token: string; platform: 'ios' | 'android'; device: string } } | { ok: false; message: string } {

@@ -8,7 +8,7 @@
     "ios": "expo run:ios",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types --no-warnings src/**/*.test.ts"
+    "test": "node --test --experimental-strip-types --no-warnings 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@almash/kit": "github:almashdev/almash#kit-v0.50.0",

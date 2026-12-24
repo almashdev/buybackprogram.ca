@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { H1, P, Row, Screen, Button, Card, Note } from '../../../ui';
+import { Disclosure, H1, P, Row, Screen, Button, Card, Note } from '../../../ui';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, intent, useLoad, type ActionDef } from './kit';
@@ -18,12 +18,12 @@ export function StaffLeads({ query }: ScreenProps) {
       <Pulled data={d.rows} keyOf={(l) => l.id} reload={s.reload} searchLabel="Search leads" search={(l, q) => matches([l.name, l.email, l.company, what(l), l.owner_name, l.next_step], q)}
         actions={[{ id: 'pool', label: 'Open pool' }, { id: 'mine', label: 'Mine' }, { id: 'open', label: 'All open' }]} onAction={setScope}
         empty={{ title: 'No leads in this view.' }}
-        header={<><H1>Leads</H1><P quiet>Every enquiry from the site, newest first. Claim one from the open pool, call first when there is a number, then log the contact.</P>
+        header={<><H1>Leads</H1><P quiet>Newest first. Claim one, call first, then log the contact.</P>
           <Chips value={scope} onPick={setScope} items={[{ id: 'open', label: 'All open', n: d.counts.open }, { id: 'pool', label: 'Open pool', n: d.counts.pool }, { id: 'mine', label: 'Mine', n: d.counts.mine }, { id: 'closed', label: 'Closed' }]} /></>}
         render={(l) => (
           <Card onPress={() => open(`/staff/leads/${l.id}`)}>
             <Row title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={[what(l), cad(l.value_cents)].filter(Boolean).join(' · ')} trailing={when(l.created_at)} />
-            <P quiet>{l.status}{l.owner_name ? ` · ${l.owner_name}` : ' · open pool'}{l.next_step ? ` · ${l.next_step}` : ''}</P>
+            <P quiet>{l.status.charAt(0).toUpperCase() + l.status.slice(1)}{l.owner_name ? ` · ${l.owner_name}` : ' · open pool'}{l.next_step ? ` · ${l.next_step}` : ''}</P>
             {intent(l.intent_level, l.intent_score)}{lateLead(l) ? <Tone tone="bad">reply overdue</Tone> : null}
           </Card>)} />
     )}</Load>
@@ -33,7 +33,7 @@ export function StaffLeads({ query }: ScreenProps) {
 interface LeadData { lead: R; scripts: R[]; person: R | null; source: R | null; role: string; actions: ActionDef[]; merge: ActionDef[] }
 /** /staff/leads/[id]: the request, the offer step, where it came from, notes and the call helper. */
 export function StaffLead({ params }: ScreenProps) {
-  const s = useLoad<LeadData>(`/staff/leads/${encodeURIComponent(params.id ?? '')}`, 30000); const { open } = useNav(); const [script, setScript] = useState('');
+  const s = useLoad<LeadData>(`/staff/leads/${encodeURIComponent(params.id ?? '')}`, 30000); const { open } = useNav();
   return (
     <Load s={s}>{(d) => {
       const l = d.lead, q = l.quote, src = d.source, person = d.person, act = (n: string) => d.actions.filter((a) => a.name === n);
@@ -54,7 +54,8 @@ export function StaffLead({ params }: ScreenProps) {
               ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Closed because', l.outcome_reason]]} />
             {l.phone && full ? <Button kind="quiet" title={`Call ${l.phone}`} onPress={() => open(`tel:${String(l.phone).replace(/[^+\d]/g, '')}`)} /> : null}
             {act('lead_phone_ask').map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
-            {['lead_phone_unlock', 'lead_phone_hide'].flatMap(act).map((a) => <ActionForm key={`${a.name}${a.hidden.to}`} a={a} onDone={done} quiet />)}
+            {act('lead_phone_unlock').length ? <Disclosure title="Show the phone number to a colleague">{act('lead_phone_unlock').map((a, i) => <ActionForm key={i} a={a} onDone={done} quiet />)}</Disclosure> : null}
+            {act('lead_phone_hide').map((a, i) => <ActionForm key={i} a={a} onDone={done} quiet />)}
             {l.phone_ask_open ? <P quiet>You asked an Admin to show the number.</P> : null}
             {l.visitor ? <Button kind="quiet" title="See what they looked at" onPress={() => open(`/staff/visitors?vid=${l.visitor}`)} /> : null}
           </Section>
@@ -79,8 +80,7 @@ export function StaffLead({ params }: ScreenProps) {
           </Section>
           <Section title="Call helper">
             <P quiet>Greet with your own name. Do not say a business name first.</P>
-            {d.scripts.map((x) => <Card key={x.code}><Row title={x.title} onPress={() => setScript(script === x.code ? '' : x.code)} />
-              {script === x.code ? (x.body.steps ? x.body.steps.map((t: string, i: number) => <P key={t}>{`${i + 1}. ${t}`}</P>) : <P>{x.body.a}</P>) : null}</Card>)}
+            {d.scripts.map((x) => <Disclosure key={x.code} title={x.title}>{x.body.steps ? x.body.steps.map((t: string, i: number) => <P key={t}>{`${i + 1}. ${t}`}</P>) : <P>{x.body.a}</P>}</Disclosure>)}
           </Section>
         </Screen>
       );

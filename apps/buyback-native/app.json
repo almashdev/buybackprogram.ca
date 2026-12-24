@@ -4,7 +4,7 @@
     "slug": "buyback",
     "scheme": "buyback",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "../buyback/assets/icon-only.png",
     "userInterfaceStyle": "automatic",
     "splash": {
@@ -16,6 +16,7 @@
       "bundleIdentifier": "ca.buybackprogram.app",
       "buildNumber": "1",
       "supportsTablet": true,
+      "requireFullScreen": false,
       "associatedDomains": [
         "applinks:buybackprogram.ca"
       ],
@@ -23,9 +24,9 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSFaceIDUsageDescription": "BuyBack uses Face ID to unlock the staff tools on this phone.",
-        "NSCameraUsageDescription": "BuyBack uses the camera to scan the code on a packing slip and to photograph your ID and device when you sell.",
-        "NSPhotoLibraryUsageDescription": "BuyBack lets you choose an existing photo of your ID or device, or a shop photo, from your library."
+        "NSFaceIDUsageDescription": "BuyBack uses Face ID to keep your account on this phone private.",
+        "NSCameraUsageDescription": "BuyBack uses the camera to scan the code on a packing slip and to photograph your ID and your device for a sale.",
+        "NSPhotoLibraryUsageDescription": "BuyBack lets you choose an existing photo of your ID or device from your library, to add to a sale or to the shop."
       },
       "googleServicesFile": "./GoogleService-Info.plist"
     },
@@ -113,20 +114,20 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "BuyBack uses Face ID to unlock the staff tools on this phone."
+          "faceIDPermission": "BuyBack uses Face ID to keep your account on this phone private."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "BuyBack uses the camera to scan the code on a packing slip and to photograph your ID and device when you sell.",
+          "cameraPermission": "BuyBack uses the camera to scan the code on a packing slip and to photograph your ID and your device for a sale.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "BuyBack lets you choose an existing photo of your ID or device, or a shop photo, from your library."
+          "photosPermission": "BuyBack lets you choose an existing photo of your ID or device from your library, to add to a sale or to the shop."
         }
       ],
       "react-native-blob-util"

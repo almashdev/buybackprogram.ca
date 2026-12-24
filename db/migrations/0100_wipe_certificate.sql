@@ -150,4 +150,4 @@ revoke all on function app.sale_ready_tick(uuid, jsonb) from public, anon, authe
 select pg_temp.patch_fn('app.seller_act(text,uuid,uuid,text,jsonb)'::regprocedure, $o$    when 'tip' then$o$, $n$    when 'ready' then return app.sale_ready_tick(v, p);
     when 'tip' then$n$);
 
-update app.schema_marker set version = 99, applied_at = now();
+update app.schema_marker set version = 100, applied_at = now();

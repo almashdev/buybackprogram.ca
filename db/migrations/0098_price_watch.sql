@@ -148,4 +148,4 @@ select pg_temp.patch_fn('app.purge_small()'::regprocedure, $o$  delete from app.
 
 revoke all on function app.price_watch_add(jsonb), app.price_watch_rows(text[]), app.price_watch_open(text), app.price_watch_stop(text, uuid), app.seller_emails(uuid), app.seller_price_watches(uuid), app.seller_price_watch_stop(uuid, uuid), app.price_watch_tick() from public, anon, authenticated, service_role;
 grant execute on function app.price_watch_add(jsonb), app.price_watch_open(text), app.price_watch_stop(text, uuid), app.seller_price_watches(uuid), app.seller_price_watch_stop(uuid, uuid), app.price_watch_tick() to service_role;
-update app.schema_marker set version = 97, applied_at = now();
+update app.schema_marker set version = 98, applied_at = now();

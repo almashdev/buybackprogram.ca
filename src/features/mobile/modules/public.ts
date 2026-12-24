@@ -3,6 +3,7 @@ import { after } from 'next/server';
 import { e164 } from '@almash/kit/comms';
 import { refusalMessage } from '@almash/kit/db';
 import { normaliseEmail, pageField } from '@almash/kit/track';
+import { chatSend, chatView } from '@/server/chat';
 import { rpc } from '@/server/db';
 import { cleanItems, WATCH_CONSENT } from '@/lib/quote-list';
 import { addPriceWatch, allowed, clientKey } from '@/server/forms';
@@ -31,6 +32,14 @@ export const publicHandlers: Handler[] = [
   { method: 'GET', pattern: '/public/site', auth: 'public', perMinute: 60, run: async () => {
     const s = await siteFacts();
     return { name: s.site_name, phone: s.site_phone || null, whatsapp: s.site_whatsapp || null, email: s.site_email || null, phone_box_on: s.phone_box_on, dropoff_enabled: s.dropoff_enabled, bulk_threshold: s.bulk_threshold, reply_time: s.reply_time_text, fr_on: s.lang_fr_on, watch_consent: WATCH_CONSENT };
+  } },
+  // The live chat of the site: the same lines, the same answers, the same people. The token of a chat is kept on the phone.
+  { method: 'GET', pattern: '/chat', auth: 'public', perMinute: 30, run: async () => ({ on: await rpc<boolean>('setting_bool', { p_key: 'chat_enabled', p_default: true }).catch(() => false), greeting: await rpc<string>('setting_text', { p_key: 'chat_greeting', p_default: '' }).catch(() => '') }) },
+  { method: 'GET', pattern: '/chat/:token', auth: 'public', perMinute: 60, run: async (c) => { const v = await chatView(c.params.token!); if (!v) throw new MobileError('That chat has ended. Send a line to start a new one.', 'not_found', 404); return v; } },
+  { method: 'POST', pattern: '/chat', auth: 'public', perMinute: 20, write: true, run: async (c) => {
+    const b = obj(c.body); const r = await chatSend({ token: b.token, body: b.body, path: '/app' });
+    if (!r.ok) throw new MobileError(r.message, 'refused', 422);
+    return { token: r.token };
   } },
   { method: 'GET', pattern: '/search', auth: 'public', perMinute: 30, run: async (c) => ({ results: await siteSearch((c.query.get('q') ?? '').trim().slice(0, 80)) }) },
   // Every public form (sell request, bulk, contact, ask us, buy a device): same rules as POST /api/lead on the site.

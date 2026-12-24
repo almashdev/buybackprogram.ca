@@ -1,57 +1,41 @@
 import { useEffect, useState } from 'react';
-import { Switch, Text, View } from 'react-native';
-import { api, biometricOn, clearAll, setBiometric } from '../session';
+import { Alert, Switch, Text, View } from 'react-native';
+import { api, biometricOn, clearStaff, setBiometric } from '../session';
 import { useMe } from '../auth';
 import { useNav } from '../nav';
+import { isStaff } from '../portals/menu';
 import { turnOffAlerts, turnOnAlerts } from '../push';
-import { Button, Card, H1, H2, Note, Row, Screen, useTheme } from '../ui';
-import { space } from '../theme';
-import type { ScreenProps } from './types';
+import { Button, Card, Group, H1, Note, P, Screen, useTheme } from '../ui';
+import { space, type } from '../theme';
 import { thisToken } from './staff/ops/token';
 
-/** Where each staff tool lives, and who may open it (the website shows the same pages to the same roles; the database checks again). */
-const TOOLS: Array<{ to: string; label: string; detail: string; roles: string[] }> = [
-  { to: '/staff/alerts', label: 'Alerts', detail: 'New leads, unclaimed leads, hot visitors and site checks.', roles: ['intake', 'finance', 'sales', 'admin'] },
-  { to: '/staff/data-checks', label: 'Data checks', detail: 'Details missing or not matching on sellers and sales.', roles: ['intake', 'finance', 'sales', 'admin'] },
-  { to: '/staff/identity', label: 'ID checks', detail: 'Compare the ID with the name on the bill of sale.', roles: ['finance', 'admin'] },
-  { to: '/staff/risk', label: 'Risk', detail: 'Devices held after their IMEI check.', roles: ['finance', 'admin'] },
-  { to: '/staff/accounting', label: 'Accounting', detail: "BuyBack's own books.", roles: ['finance', 'admin'] },
-  { to: '/staff/commissions', label: 'Commissions', detail: 'An amount for every paid device on the sales you own.', roles: ['sales', 'admin'] },
-  { to: '/staff/reviews', label: 'Reviews and bonus codes', detail: 'Publish reviews from paid sellers and make bonus codes.', roles: ['sales', 'admin'] },
-  { to: '/staff/shop', label: 'Shop', detail: 'Devices for sale on the public shop.', roles: ['intake', 'sales', 'admin'] },
-  { to: '/staff/connect', label: 'Connect an assistant', detail: 'An assistant that works as you, and what you connected.', roles: ['intake', 'finance', 'sales', 'admin'] }
-];
-export const toolsFor = (roles: string[]) => TOOLS.filter((t) => t.roles.some((r) => roles.includes(r)));
-
-/** The app's settings: staff tools, help and legal pages (native screens), phone alerts, Face ID or fingerprint unlock, and disconnecting this phone. Shown from the More or Settings tab. */
-export function Settings(_: Partial<ScreenProps>) {
-  const { c } = useTheme(); const { open } = useNav(); const { roles, refresh } = useMe();
-  const staff = roles.some((r) => ['intake', 'finance', 'sales', 'admin'].includes(r));
-  const [bio, setBio] = useState(false); const [alerts, setAlerts] = useState(false); const [msg, setMsg] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+/** This app's own settings: alerts, Face ID or fingerprint, help and legal pages, and taking the staff key off this phone. A seller's alerts and account live under Account, Payout details. */
+export function Settings() {
+  const { c } = useTheme(); const { open } = useNav(); const { roles, refresh, staffName } = useMe();
+  const staff = isStaff(roles), seller = roles.includes('seller');
+  const [bio, setBio] = useState(false); const [alerts, setAlerts] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null); const [busy, setBusy] = useState(false);
   useEffect(() => {
     biometricOn().then(setBio).catch(() => {});
     if (staff) thisToken().then((t) => (t ? api.get<{ this_device: boolean }>('staff', `/staff/ops/push-state?token=${encodeURIComponent(t)}`) : null)).then((r) => { if (r?.ok) setAlerts(r.data.this_device); }).catch(() => {});
   }, [staff]);
-  const switchRow = (label: string, value: boolean, on: (v: boolean) => void) => (
-    <Card><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}>
-      <Text style={{ flex: 1, fontSize: 16, color: c.text }}>{label}</Text><Switch value={value} onValueChange={on} accessibilityLabel={label} />
-    </View></Card>
+  const row = (label: string, value: boolean, on: (v: boolean) => void) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m, minHeight: 44 }}>
+      <Text style={{ flex: 1, fontSize: type.body, color: c.text }}>{label}</Text><Switch value={value} onValueChange={on} accessibilityLabel={label} />
+    </View>
   );
+  const leave = async () => { setBusy(true); try { await turnOffAlerts(); } catch { /* the key is removed anyway */ } await clearStaff(); await refresh(); setBusy(false); };
   return (
     <Screen>
-      <H1>Settings</H1>
-      {staff ? <><H2>Staff tools</H2><Card>{toolsFor(roles).map((t) => <Row key={t.to} title={t.label} detail={t.detail} onPress={() => open(t.to)} />)}</Card></> : null}
-      {staff ? switchRow('Phone alerts for new sales and returns', alerts, async (v) => { if (v) { const r = await turnOnAlerts(); setMsg(r.message); setAlerts(r.ok); } else { await turnOffAlerts(); setAlerts(false); } }) : null}
-      {staff ? switchRow('Unlock with Face ID or fingerprint', bio, async (v) => { if (await setBiometric(v)) setBio(v); else setMsg('Face ID or a fingerprint is not set up on this phone.'); }) : null}
-      <H2>Help and legal</H2>
-      <Card>
-        <Row title="Help" onPress={() => open('/contact')} />
-        <Row title="Privacy" onPress={() => open('/privacy')} />
-        <Row title="Terms" onPress={() => open('/terms')} />
-      </Card>
-      {msg ? <Note kind="warn">{msg}</Note> : null}
-      {!staff ? <Button kind="quiet" title="Staff sign-in" onPress={() => open('/staff/connect')} /> : null}
-      {staff ? <Button title="Disconnect this phone" busy={busy} onPress={async () => { setBusy(true); try { await turnOffAlerts(); } catch { /* the key is removed anyway */ } await clearAll(); await refresh(); setBusy(false); }} /> : null}
+      <H1>App settings</H1>
+      {staff || seller ? <Card>
+        {staff ? row('Phone alerts for new work', alerts, async (v) => { if (v) { const r = await turnOnAlerts(); setMsg({ ok: r.ok, text: r.message }); setAlerts(r.ok); } else { await turnOffAlerts(); setAlerts(false); setMsg({ ok: true, text: 'Alerts are off for this phone.' }); } }) : null}
+        {row('Unlock with Face ID or fingerprint', bio, async (v) => { if (await setBiometric(v)) { setBio(v); setMsg(null); } else setMsg({ ok: false, text: 'Face ID or a fingerprint is not set up on this phone.' }); })}
+        {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
+      </Card> : <P quiet>Sign in under Account to turn on alerts and Face ID.</P>}
+      {seller ? <Group title="Your account" items={[{ title: 'Payout details, alerts and password', icon: 'user', onPress: () => open('/account/profile') }, { title: 'Delete my account', icon: 'close', detail: 'At the end of the same page', onPress: () => open('/account/profile') }]} /> : null}
+      <Group title="Help and legal" items={[{ title: 'Chat with us', icon: 'chat', onPress: () => open('/app/chat') }, { title: 'Contact', icon: 'phone', onPress: () => open('/contact') }, { title: 'Privacy policy', icon: 'shield', onPress: () => open('/privacy') }, { title: 'Terms of use', icon: 'doc', onPress: () => open('/terms') }]} />
+      {staff ? <><P quiet>{`Signed in to the staff tools${staffName ? ` as ${staffName}` : ''}.`}</P>
+        <Button kind="quiet" title="Sign out of the staff tools" busy={busy} onPress={() => { Alert.alert('Sign out of the staff tools?', 'This phone forgets its key. You need a new key from an Admin to come back.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: leave }]); }} /></> : null}
     </Screen>
   );
 }

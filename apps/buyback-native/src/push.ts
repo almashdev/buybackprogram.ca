@@ -28,6 +28,15 @@ export async function turnOnAlerts(who: Who = 'staff'): Promise<{ ok: boolean; m
   if (!r.ok) return { ok: false, message: r.error };
   return { ok: true, message: 'Alerts are on for this phone.' };
 }
+/** Runs `go` with the page of an alert the person tapped, whether the app was closed, in the background or open. Returns the stop function. */
+export function onAlertTap(go: (url: string) => void): () => void {
+  let last = '';
+  const take = (id: string | undefined, url: unknown) => { if (typeof url !== 'string' || !url || (id && id === last)) return; last = id ?? ''; go(url); };
+  messaging().getInitialNotification().then((m) => take(m?.messageId, m?.data?.url)).catch(() => {});
+  const fcm = messaging().onNotificationOpenedApp((m) => take(m.messageId, m.data?.url));
+  const local = Notifications.addNotificationResponseReceivedListener((r) => take(r.notification.request.identifier, r.notification.request.content.data?.url));
+  return () => { fcm(); local.remove(); };
+}
 let stopRefresh: (() => void) | null = null;
 /** Re-register on every start and whenever Firebase rotates the token, so alerts never stop silently. */
 export async function refreshAlerts(who: Who = 'staff'): Promise<void> {

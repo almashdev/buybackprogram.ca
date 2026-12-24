@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MOBILE_ROUTES, bearerKey, matchRoute, readAnswer, readCode, readQuote } from './contract.ts';
+import { MOBILE_ROUTES, answerJson, bearerKey, keyRefusal, matchRoute, readAnswer, readCode, readQuote } from './contract.ts';
 
 test('every route matches itself, and write routes are staff routes', () => {
   for (const r of MOBILE_ROUTES) {
@@ -47,9 +47,20 @@ test('an answer needs an item and how it went; only the manual flag survives fro
   assert.equal(readAnswer({ item: 'speaker', outcome: 'great' }).ok, false);
   const a = readAnswer({ item: 'speaker', outcome: 'pass', value: { manual: true, evil: 'x' } });
   assert.deepEqual(a.ok && a.v.value, { manual: true });
+  const id = '00000000-0000-4000-8000-000000000001', b = readAnswer({ item: 'id_imei', outcome: 'pass', text: '490154203237518', doc_ids: [id, 'x', 5], scale_shown: true, retested: 'yes' });
+  assert.ok(b.ok); assert.deepEqual([b.v.text, b.v.doc_ids, b.v.scale_shown, b.v.retested], ['490154203237518', [id], true, false]);
 });
 test('a sale code is BB- and letters or digits', () => {
   assert.equal(readCode({ code: 'bb-7k3m9q' }), 'BB-7K3M9Q');
   assert.equal(readCode({ code: 'x; drop' }), null);
   assert.equal(readCode({}), null);
+});
+test('a sentence that ends with a time gets one full stop', () => {
+  assert.equal(answerJson({ a: 'Held until Dec 29, 3:18 p.m.. Then it ends.', b: ['9 a.m..'] }), '{"a":"Held until Dec 29, 3:18 p.m. Then it ends.","b":["9 a.m."]}');
+  assert.equal(answerJson({ a: 'At 9 a.m. today.' }), '{"a":"At 9 a.m. today."}');
+});
+test('a busy minute or the API switch never signs a phone out', () => {
+  assert.deepEqual(keyRefusal({ status: 429, message: 'x' }).slice(1), ['rate', 429]);
+  assert.deepEqual(keyRefusal({ status: 403, message: 'API access is switched off.' }), ['API access is switched off.', 'refused', 403]);
+  assert.deepEqual([keyRefusal(null)[1], keyRefusal({ status: 401, message: 'x' })[1]], ['auth', 'auth']);
 });
