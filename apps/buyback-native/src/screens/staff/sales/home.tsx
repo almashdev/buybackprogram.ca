@@ -32,7 +32,7 @@ export function StaffToday(_p: ScreenProps) {
       const admin = d.role === 'admin', sales = admin || d.role === 'sales', intake = admin || d.role === 'intake', fin = admin || d.role === 'finance';
       const L = t.leads ?? {}, S = t.sales ?? {}, Y = t.payouts ?? {};
       return (
-        <Screen>
+        <Screen onRefresh={s.reload}>
           <H1>{d.greeting ? `${d.greeting.part}, ${d.greeting.name}` : 'Today'}</H1>
           <P quiet>What needs you now.</P>
           {d.news ? <Section title="What's new"><P>{d.news.summary}</P>{d.news.items.map((x) => <P key={x} quiet>{`\u2022 ${x}`}</P>)}<ActionForm a={d.news.act} quiet onDone={done} /></Section> : null}

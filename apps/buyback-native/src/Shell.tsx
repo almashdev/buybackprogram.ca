@@ -4,15 +4,16 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from './session';
 import { useMe } from './auth';
-import { PageFrame, Route, useNav, useReturn } from './nav';
+import { Route, TabFrame, useNav, useReturn } from './nav';
+import { BAR, sideTabs } from './layout';
 import { Group, Icon, Pressy, Sheet, useTheme, type IconName } from './ui';
 import { HIT, space, type } from './theme';
-import { isStaff, portalsFor, startPortal, type Portal, type Tab } from './portals/menu';
+import { isList, isStaff, portalsFor, startPortal, type Portal, type Tab } from './portals/menu';
 import { More } from './screens/More';
 import { People, Reports } from './screens/admin/Tabs';
 
-// The app's frame: a bar with the portal's name, the pages, and the tabs. The tabs sit at the bottom on a phone and down the side on a
-// tablet, on an unfolded phone and on a phone held sideways, where height is short.
+// The app's frame: a bar with the portal's name, the pages, and the tabs. The tabs sit at the bottom of a narrow window and down the side of a
+// wide or low one (./layout), worked out at every drawing, so a phone that folds or opens keeps its page and only the frame moves.
 const Tabs = createBottomTabNavigator<Record<string, { hash: string; n: number } | undefined>>();
 type Counts = Partial<Record<NonNullable<Tab['badge']>, number>>;
 
@@ -35,10 +36,10 @@ function BarButton({ icon, label, onPress, dot }: { icon: IconName; label: strin
 }
 
 function TopBar({ portal, all, pick, counts, seller }: { portal: Portal; all: Portal[]; pick: (p: Portal) => void; counts: Counts; seller: boolean }) {
-  const { c } = useTheme(); const i = useSafeAreaInsets(); const { open } = useNav(); const [sheet, setSheet] = useState(false);
+  const { c } = useTheme(); const i = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const { open } = useNav(); const [sheet, setSheet] = useState(false);
   const name = <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: HIT }}><Text accessibilityRole="header" style={{ color: c.text, fontSize: type.h3, fontWeight: '700' }}>{portal.id === 'public' ? 'BuyBack Program' : portal.label}</Text>{all.length > 1 ? <Icon name="down" size={18} color={c.text2} /> : null}</View>;
   return (
-    <View style={{ paddingTop: i.top, paddingRight: i.right, backgroundColor: c.bg }}>
+    <View style={{ paddingTop: i.top, paddingLeft: sideTabs(width, height) ? 0 : i.left, paddingRight: i.right, backgroundColor: c.bg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: space.l, paddingRight: space.s, minHeight: 48 }}>
         {all.length > 1 ? <Pressy label={`${portal.label} portal. Change portal`} onPress={() => setSheet(true)}>{name}</Pressy> : name}
         <View style={{ flexDirection: 'row' }}>
@@ -54,23 +55,25 @@ function TopBar({ portal, all, pick, counts, seller }: { portal: Portal; all: Po
 }
 
 function TabBody({ portal, tab, route }: { portal: Portal; tab: Tab; route: { params?: { hash?: string; n?: number } } }) {
-  return <PageFrame>{tab.path ? <Route path={tab.path} hash={route.params?.hash} n={route.params?.n} /> : tab.id === 'reports' ? <Reports /> : tab.id === 'people' ? <People /> : <More portal={portal} />}</PageFrame>;
+  const { roles } = useMe();
+  return <TabFrame master={isList(tab, roles)}>{tab.path ? <Route path={tab.path} hash={route.params?.hash} n={route.params?.n} /> : tab.id === 'reports' ? <Reports /> : tab.id === 'people' ? <People /> : <More portal={portal} />}</TabFrame>;
 }
 
 export function Shell() {
-  const { roles } = useMe(); const { c } = useTheme(); const { portal: chosen, setPortal } = useNav(); const { width, height } = useWindowDimensions(); const i = useSafeAreaInsets();
+  const { roles } = useMe(); const { c } = useTheme(); const { portal: chosen, setPortal } = useNav(); const { width, height, fontScale } = useWindowDimensions(); const i = useSafeAreaInsets();
   const key = roles.join(); const all = useMemo(() => portalsFor(key.split(',')), [key]);
   const portal = all.find((p) => p.id === chosen?.id) ?? all.find((p) => p.id === startPortal(roles)) ?? all[0]!;
   useEffect(() => { setPortal(all.find((p) => p.id === startPortal(key.split(','))) ?? all[0]!); }, [key, all, setPortal]);
   const counts = useCounts(isStaff(roles));
-  const side = width >= 768 || (width > height && width >= 600); const short = height < 480;
+  const side = sideTabs(width, height), short = height < 480;
+  const big = Math.min(Math.max(fontScale, 1), 1.3); // larger text: the bar grows with its labels, up to where five of them still fit
   return (
     <Tabs.Navigator key={portal.id} backBehavior="initialRoute" screenOptions={{
       header: () => <TopBar portal={portal} all={all} pick={setPortal} counts={counts} seller={roles.includes('seller')} />,
       tabBarPosition: side ? 'left' : 'bottom', tabBarVariant: side ? 'material' : 'uikit', tabBarLabelPosition: 'below-icon',
       tabBarActiveTintColor: c.ink, tabBarInactiveTintColor: c.text2, tabBarActiveBackgroundColor: side ? c.surface : undefined, tabBarHideOnKeyboard: true,
-      tabBarStyle: side ? { backgroundColor: c.card, borderColor: c.line, minWidth: 88 + i.left, paddingTop: short ? 0 : undefined } : { backgroundColor: c.card, borderTopColor: c.line, height: 56 + i.bottom },
-      tabBarItemStyle: side && short ? { height: 60, marginVertical: 0 } : undefined, tabBarLabelStyle: { fontSize: 11, fontWeight: '600' }, sceneStyle: { backgroundColor: c.bg }, tabBarBadgeStyle: { backgroundColor: c.accent, color: '#0F1B2D' }
+      tabBarStyle: side ? { backgroundColor: c.card, borderColor: c.line, width: BAR + i.left, paddingTop: short ? i.top : undefined } : { backgroundColor: c.card, borderTopColor: c.line, height: Math.round(40 + 16 * big) + i.bottom, paddingLeft: i.left, paddingRight: i.right },
+      tabBarItemStyle: side && short ? { height: 60, marginVertical: 0 } : undefined, tabBarAllowFontScaling: false, tabBarLabelStyle: { fontSize: 11 * big, fontWeight: '600' }, sceneStyle: { backgroundColor: c.bg }, tabBarBadgeStyle: { backgroundColor: c.accent, color: '#0F1B2D' }
     }}>
       {portal.tabs.map((t) => (
         <Tabs.Screen key={t.id} name={t.id} options={{ title: t.label, tabBarIcon: ({ color }) => <Icon name={t.icon} size={23} color={color} />, tabBarBadge: t.badge && counts[t.badge] ? counts[t.badge]! > 99 ? '99+' : counts[t.badge] : undefined }}>

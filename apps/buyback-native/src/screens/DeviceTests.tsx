@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Modal, PanResponder, Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, P } from '../ui';
 import { space } from '../theme';
 
@@ -9,7 +10,7 @@ const COLS = 6, ROWS = 10, N = COLS * ROWS;
 
 /** Drag a finger over every square of the whole screen. After 12 seconds the squares that stay grey can be reported. */
 export function TouchGrid({ done }: { done: Done }) {
-  const [open, setOpen] = useState(false); const [hit, setHit] = useState<ReadonlySet<number>>(new Set()); const [stuck, setStuck] = useState(false); const size = useRef({ w: 1, h: 1 });
+  const [open, setOpen] = useState(false); const [hit, setHit] = useState<ReadonlySet<number>>(new Set()); const [stuck, setStuck] = useState(false); const size = useRef({ w: 1, h: 1 }); const inset = useSafeAreaInsets();
   const mark = (x: number, y: number) => { const c = Math.floor((x / size.current.w) * COLS), r = Math.floor((y / size.current.h) * ROWS); if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return; setHit((h) => (h.has(r * COLS + c) ? h : new Set(h).add(r * COLS + c))); };
   const pan = useRef(PanResponder.create({ onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: () => true, onPanResponderGrant: (_e, g) => mark(g.x0, g.y0), onPanResponderMove: (_e, g) => mark(g.moveX, g.moveY) })).current;
   useEffect(() => { if (!open) return; const t = setTimeout(() => setStuck(true), 12_000); return () => clearTimeout(t); }, [open]);
@@ -17,11 +18,11 @@ export function TouchGrid({ done }: { done: Done }) {
   return (
     <>
       <Button title="Start the touch test" onPress={() => { setHit(new Set()); setStuck(false); setOpen(true); }} />
-      <Modal visible={open} animationType="none" statusBarTranslucent onRequestClose={() => setOpen(false)}>
+      <Modal visible={open} animationType="none" supportedOrientations={['portrait', 'landscape']} statusBarTranslucent onRequestClose={() => setOpen(false)}>
         <View {...pan.panHandlers} accessibilityLabel="Touch test" onLayout={(e) => { size.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }; }} style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#fff' }}>
           {Array.from({ length: N }, (_, i) => <View key={i} pointerEvents="none" style={{ width: `${100 / COLS}%`, height: `${100 / ROWS}%`, backgroundColor: hit.has(i) ? '#F5A524' : '#E8ECF1', borderWidth: 1, borderColor: '#fff' }} />)}
         </View>
-        {stuck ? <View style={{ position: 'absolute', left: space.l, right: space.l, bottom: 40 }}><Button title={`${N - hit.size} squares will not fill`} onPress={() => { setOpen(false); done({ outcome: 'fail' }); }} /></View> : null}
+        {stuck ? <View style={{ position: 'absolute', left: space.l + inset.left, right: space.l + inset.right, bottom: space.l + inset.bottom }}><Button title={`${N - hit.size} squares will not fill`} onPress={() => { setOpen(false); done({ outcome: 'fail' }); }} /></View> : null}
       </Modal>
     </>
   );
@@ -30,7 +31,7 @@ export function TouchGrid({ done }: { done: Done }) {
 export function MultiTouch({ done }: { done: Done }) {
   const [max, setMax] = useState(0);
   useEffect(() => { if (max >= 5) done({ outcome: 'pass' }); }, [max, done]);
-  const on = (e: { nativeEvent: { touches: unknown[] } }) => { const n = e.nativeEvent.touches.length; setMax((m) => Math.max(m, n)); };
+  const on = (e: { nativeEvent: { touches: ArrayLike<unknown> } }) => { const n = e.nativeEvent.touches.length; setMax((m) => Math.max(m, n)); };
   return (
     <>
       <View onStartShouldSetResponder={() => true} onTouchStart={on} onTouchMove={on} accessibilityLabel={`${max} fingers felt`} style={{ height: 220, borderRadius: 14, borderWidth: 2, borderStyle: 'dashed', borderColor: '#8794A6', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 56, fontWeight: '700', color: '#8794A6' }}>{max}</Text></View>
@@ -47,7 +48,7 @@ export function Colours({ greys, seen }: { greys?: boolean; seen: () => void }) 
     <>
       <P quiet>Turn the brightness up. Tap the screen to move to the next colour.</P>
       <Button title="Show the colours" onPress={() => setI(0)} />
-      <Modal visible={i >= 0} animationType="none" statusBarTranslucent onRequestClose={next}><Pressable accessibilityRole="button" accessibilityLabel="Next colour" onPress={next} style={[StyleSheet.absoluteFill, { backgroundColor: list[Math.max(i, 0)] }]} /></Modal>
+      <Modal visible={i >= 0} animationType="none" supportedOrientations={['portrait', 'landscape']} statusBarTranslucent onRequestClose={next}><Pressable accessibilityRole="button" accessibilityLabel="Next colour" onPress={next} style={[StyleSheet.absoluteFill, { backgroundColor: list[Math.max(i, 0)] }]} /></Modal>
     </>
   );
 }

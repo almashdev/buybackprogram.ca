@@ -1,12 +1,13 @@
 // The app's one component set. Most pieces come from the kit (REQ-094). Those drawn here decide whether the app feels native: Screen (clear
 // of the notch, the home bar and the keyboard), Sheet (scrolls, and rises with the keyboard), Row, Group and Details (lists as in the phone's
 // own Settings), Chips and Segments (choices), SearchBox, and the plain states (Trouble, Empty, Photo). Screens import only this file.
-import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
-import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
+import { Animated, FlatList, Image, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type FlatListProps } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card as KitCard, H2, P, Pressy } from '@almash/kit/native-app/ui';
 import { HIT, radius, space, type, useTheme } from '@almash/kit/native-app/theme';
-import { PullActionsList as KitList } from '@almash/kit/native-app/PullActions';
+import { defaultPull, onRelease, pullPhase, resist, trayIndex, type PullAction, type PullPhase } from '@almash/kit/native-app/pull-actions';
 import { Icon, type IconName } from './icons';
 
 export { Badge, Button, Field, H1, H2, Note, P, Pressy, Reveal, Skeleton, success } from '@almash/kit/native-app/ui';
@@ -16,20 +17,65 @@ export { Icon, type IconName } from './icons';
 /** The space a screen keeps free at its end for the home bar. A tab has the tab bar there, so it needs none; the navigator sets it. */
 export const EndPad = createContext(0);
 
-type ListProps<T> = ComponentProps<typeof KitList<T>>;
-/** The kit's pull-down list. The kit keeps the callbacks of its first drawing, so a pull after a filter change would reload the old filter:
- *  these always run the newest ones, and the list starts afresh when its actions change. */
-export function PullActionsList<T>(p: ListProps<T>) {
-  const now = useRef(p); now.current = p; const end = useContext(EndPad);
-  return <KitList<T> key={(p.actions ?? []).map((a) => a.id).join()} keyboardShouldPersistTaps="handled" {...p} contentContainerStyle={[{ paddingBottom: space.xl + end }, p.contentContainerStyle]}
-    onAction={(id) => now.current.onAction(id)} onRefresh={() => now.current.onRefresh()} onSearch={() => now.current.onSearch?.()} />;
+/** How many sheets and full-screen windows are open. A drag inside one also reaches the list it was opened from, so a list does not pull while one is. */
+let over = 0;
+export function usePullHold(open: boolean) { useEffect(() => { if (!open) return; over++; return () => { over--; }; }, [open]); }
+
+type Parts = 'refreshControl' | 'onScroll' | 'onRefresh' | 'ListEmptyComponent' | 'ListFooterComponent' | 'ListHeaderComponent';
+type ListProps<T> = Omit<FlatListProps<T>, Parts> & {
+  actions?: PullAction[]; onAction: (id: string) => void; onRefresh: () => Promise<unknown> | void; header?: ReactNode; listRef?: Ref<FlatList<T>>;
+  ListEmptyComponent?: ReactElement | null; ListFooterComponent?: ReactElement | null;
+};
+/** The pull-down list: pull to refresh, pull further and hold for the actions. The rules (how far, which action) are the kit's; the gesture is drawn
+ *  here because the kit's own list (0.50) also pulls on a drag inside a sheet it opened, on a drag that only reached the top halfway, and keeps
+ *  the callbacks of its first drawing. Here a pull counts only when the finger went down with the list at its top and nothing open over it. */
+export function PullActionsList<T>({ actions = [], onAction, onRefresh, header, listRef, contentContainerStyle, ListEmptyComponent, ListFooterComponent, ...list }: ListProps<T>) {
+  const { c, reduce } = useTheme(); const end = useContext(EndPad);
+  const now = useRef({ actions, onAction, onRefresh }); now.current = { actions, onAction, onRefresh };
+  const top = useRef(true), began = useRef(true), since = useRef<number | null>(null), box = useRef<ComponentRef<typeof View>>(null), at = useRef({ x: 0, w: 360 });
+  const y = useRef(new Animated.Value(0)).current; const [phase, setPhase] = useState<PullPhase>('idle'); const [slot, setSlot] = useState(-1);
+  const pan = useRef((() => {
+    const cfg = () => ({ ...defaultPull, hasSearch: false, actions: now.current.actions });
+    const held = () => (since.current === null ? 0 : Date.now() - since.current);
+    const phaseAt = (dy: number) => pullPhase(cfg(), dy, held(), { atTop: began.current && top.current, modal: over > 0 });
+    const stop = () => { since.current = null; setPhase('idle'); setSlot(-1); Animated.timing(y, { toValue: 0, duration: 200, useNativeDriver: true }).start(); };
+    return PanResponder.create({
+      onStartShouldSetPanResponderCapture: () => { began.current = top.current && over === 0; return false; },
+      onMoveShouldSetPanResponder: (_e, g) => began.current && top.current && over === 0 && g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderGrant: () => { box.current?.measureInWindow((x, _y, w) => { at.current = { x, w }; }); },
+      onPanResponderMove: (_e, g) => {
+        if (g.dy < defaultPull.trayAt) since.current = null; else since.current ??= Date.now();
+        const next = phaseAt(g.dy);
+        setPhase((p) => { if (p !== next && (next === 'refresh' || next === 'tray')) Haptics.selectionAsync().catch(() => {}); return next; });
+        if (next === 'tray') setSlot(trayIndex(g.moveX - at.current.x, at.current.w, now.current.actions.length));
+        y.setValue(reduce ? 0 : resist(g.dy));
+      },
+      onPanResponderRelease: (_e, g) => {
+        const r = onRelease(cfg(), phaseAt(g.dy), g.dy, g.moveX - at.current.x, at.current.w); stop();
+        if (r.kind === 'refresh') Promise.resolve(now.current.onRefresh()).catch(() => {}); else if (r.kind === 'action') now.current.onAction(r.id);
+      },
+      onPanResponderTerminate: stop
+    });
+  })()).current;
+  return (
+    <View ref={box} style={{ flex: 1 }} {...pan.panHandlers}>
+      {phase === 'tray' ? <View accessibilityLiveRegion="polite" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, flexDirection: 'row', gap: space.s, padding: space.m }}>
+        {actions.map((a, i) => <View key={a.id} style={{ flex: 1, minHeight: HIT, alignItems: 'center', justifyContent: 'center', borderRadius: radius.inner, backgroundColor: i === slot ? c.ink : c.surface }}><Text numberOfLines={1} style={{ color: i === slot ? c.onInk : c.text, fontSize: type.small, fontWeight: '600' }}>{a.label}</Text></View>)}
+      </View> : phase === 'refresh' ? <Text style={{ position: 'absolute', top: space.s, alignSelf: 'center', color: c.text2, fontSize: type.small }}>Release to refresh</Text> : null}
+      <Animated.View style={{ flex: 1, transform: [{ translateY: y }] }}>
+        <FlatList<T> ref={listRef} keyboardShouldPersistTaps="handled" {...list} contentContainerStyle={[{ paddingBottom: space.xl + end }, contentContainerStyle]} ListHeaderComponent={header ? <>{header}</> : undefined}
+          ListEmptyComponent={ListEmptyComponent ?? undefined} ListFooterComponent={ListFooterComponent ?? undefined} onScroll={(e) => { top.current = e.nativeEvent.contentOffset.y <= 0; }} scrollEventThrottle={16} />
+      </Animated.View>
+    </View>
+  );
 }
 
-export function Screen({ children, scroll = true, pad = true }: { children: ReactNode; scroll?: boolean; pad?: boolean }) {
-  const { c } = useTheme(); const end = useContext(EndPad);
+export function Screen({ children, scroll = true, pad = true, onRefresh }: { children: ReactNode; scroll?: boolean; pad?: boolean; onRefresh?: () => Promise<unknown> | void }) {
+  const { c } = useTheme(); const end = useContext(EndPad); const [busy, setBusy] = useState(false);
+  const pull = async () => { setBusy(true); await onRefresh?.(); setBusy(false); };
   const inner = { padding: pad ? space.l : 0, gap: space.m, paddingBottom: (pad ? space.xl : 0) + end };
   if (!scroll) return <View style={[{ flex: 1, backgroundColor: c.bg }, inner]}>{children}</View>;
-  return <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentInsetAdjustmentBehavior="never">{children}</ScrollView>;
+  return <ScrollView refreshControl={onRefresh ? <RefreshControl refreshing={busy} onRefresh={pull} tintColor={c.text2} /> : undefined} style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentInsetAdjustmentBehavior="never">{children}</ScrollView>;
 }
 
 // A phone shows one sheet at a time and opens the next only from inside the one on screen. A question that can come from any
@@ -40,16 +86,17 @@ export function OverSheets({ node, children }: { node: ReactNode; children: Reac
   return <Over.Provider value={{ node, held }}>{children}{n === 0 ? <Over.Provider value={null}>{node}</Over.Provider> : null}</Over.Provider>;
 }
 
-/** A bottom sheet for choices, forms and confirmations: at most 85% of the screen, scrolls inside, stays above the keyboard, and is a centred panel on a tablet. */
+/** A bottom sheet for choices, forms and confirmations: at most 85% of the screen, scrolls inside, stays above the keyboard and clear of a side inset, and is a centred panel in a wide window. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const { c, reduce } = useTheme(); const { height, width } = useWindowDimensions(); const inset = useSafeAreaInsets();
   const wide = width >= 768; const over = useContext(Over), held = over?.held;
+  usePullHold(open);
   useEffect(() => { if (!open || !held) return; held(1); return () => held(-1); }, [open, held]);
   return (
     <Modal visible={open} transparent animationType={reduce ? 'fade' : 'slide'} onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']} statusBarTranslucent>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center' }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center', paddingLeft: wide ? inset.left : 0, paddingRight: wide ? inset.right : 0 }}>
         <Pressable accessibilityLabel="Close" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.45)' }]} />
-        <View accessibilityViewIsModal style={{ width: '100%', maxWidth: 560, maxHeight: height * 0.85 - (wide ? 0 : inset.top / 2), backgroundColor: c.card, borderTopLeftRadius: radius.outer, borderTopRightRadius: radius.outer, borderBottomLeftRadius: wide ? radius.outer : 0, borderBottomRightRadius: wide ? radius.outer : 0 }}>
+        <View accessibilityViewIsModal style={{ width: '100%', maxWidth: 560 + (wide ? 0 : inset.left + inset.right), paddingLeft: wide ? 0 : inset.left, paddingRight: wide ? 0 : inset.right, maxHeight: height * 0.85 - (wide ? 0 : inset.top / 2), backgroundColor: c.card, borderTopLeftRadius: radius.outer, borderTopRightRadius: radius.outer, borderBottomLeftRadius: wide ? radius.outer : 0, borderBottomRightRadius: wide ? radius.outer : 0 }}>
           {wide ? null : <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: c.line, marginTop: space.s }} />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingLeft: space.l, paddingRight: space.s, paddingTop: space.s }}>
             <View style={{ flex: 1 }}><H2>{title}</H2></View>

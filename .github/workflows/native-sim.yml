@@ -10,8 +10,15 @@ concurrency:
   group: "native-sim-${{ github.ref }}"
   cancel-in-progress: true
 jobs:
+  probe: # temporary: which Macs exist and which Xcode they have
+    strategy: { fail-fast: false, matrix: { mac: [xcode-27, macos-26, macos-27, macos-latest] } }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 6
+    steps:
+      - run: |
+          sw_vers; uname -m; xcodebuild -version; ls -d /Applications/Xcode*; xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -iE "duo|iPad Pro 13|iPhone 1[78]"; df -h / | tail -1; which brew psql node; sysctl -n hw.ncpu hw.memsize
   ios:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     defaults: { run: { working-directory: apps/buyback-native } }
     steps:

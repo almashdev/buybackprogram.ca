@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
-import messaging from '@react-native-firebase/messaging';
+import { getInitialNotification, getMessaging, getToken, onNotificationOpenedApp, onTokenRefresh, registerDeviceForRemoteMessages } from '@react-native-firebase/messaging';
 import { api, platform } from './session';
 
 /** Whose alerts: a staff phone key (the default) or the signed-in seller. Same server tables, different routes. */
@@ -14,8 +14,8 @@ const register = (who: Who, token: string) => api.post<Record<string, unknown>>(
 Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: true }) });
 
 async function fcmToken(): Promise<string> {
-  if (platform === 'ios') await messaging().registerDeviceForRemoteMessages();
-  return messaging().getToken();
+  if (platform === 'ios') await registerDeviceForRemoteMessages(getMessaging());
+  return getToken(getMessaging());
 }
 const device = () => Device.modelName ?? 'Phone';
 
@@ -32,8 +32,8 @@ export async function turnOnAlerts(who: Who = 'staff'): Promise<{ ok: boolean; m
 export function onAlertTap(go: (url: string) => void): () => void {
   let last = '';
   const take = (id: string | undefined, url: unknown) => { if (typeof url !== 'string' || !url || (id && id === last)) return; last = id ?? ''; go(url); };
-  messaging().getInitialNotification().then((m) => take(m?.messageId, m?.data?.url)).catch(() => {});
-  const fcm = messaging().onNotificationOpenedApp((m) => take(m.messageId, m.data?.url));
+  getInitialNotification(getMessaging()).then((m) => take(m?.messageId, m?.data?.url)).catch(() => {});
+  const fcm = onNotificationOpenedApp(getMessaging(), (m) => take(m.messageId, m.data?.url));
   const local = Notifications.addNotificationResponseReceivedListener((r) => take(r.notification.request.identifier, r.notification.request.content.data?.url));
   return () => { fcm(); local.remove(); };
 }
@@ -43,7 +43,7 @@ export async function refreshAlerts(who: Who = 'staff'): Promise<void> {
   const p = await Notifications.getPermissionsAsync();
   if (p.granted && Device.isDevice) await register(who, await fcmToken());
   stopRefresh?.();
-  stopRefresh = messaging().onTokenRefresh((t) => { void register(who, t); });
+  stopRefresh = onTokenRefresh(getMessaging(), (t) => { void register(who, t); });
 }
 export async function turnOffAlerts(who: Who = 'staff'): Promise<void> {
   const t = Device.isDevice ? await fcmToken().catch(() => null) : null;

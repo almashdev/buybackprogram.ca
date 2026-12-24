@@ -68,6 +68,18 @@ export function groupsFor(menu: MenuGroup[], roles: string[], portal?: Portal): 
   return menu.map((g) => ({ ...g, items: g.items.filter((i) => i.roles.some((r) => roles.includes(r)) && !tabs.has(i.to)) })).filter((g) => g.items.length > 0);
 }
 
+/** The tabs that are a list or a menu: in a wide window the page of a row opens beside them. The account tab is one only for a signed-in seller. */
+const LISTS = new Set(['/devices', '/shop', '/staff/leads', '/staff/chats', '/staff/sales', '/staff/intake', '/staff/todos', '/staff/alerts', '/staff/payouts', '/staff/disputes']);
+export const isList = (t: Tab, roles: string[]) => (t.path === '/account' ? roles.includes('seller') : t.path ? LISTS.has(t.path) : t.id === 'more');
+/** The list a page belongs to, when this person may open that list: "/staff/leads/12" stands beside "/staff/leads". */
+export function listOf(to: string, roles: string[]): string | null {
+  const m = /^(\/staff\/(?:leads|chats|sales|disputes|bug-reports|academy)|\/account\/sales|\/guides|\/blog|\/notes|\/events|\/shop)\/[^/?#]+$/.exec(to.split(/[?#]/)[0]!);
+  if (!m) return null;
+  if (m[1] === '/account/sales') return roles.includes('seller') ? '/account' : null;
+  const row = STAFF_MENU.flatMap((g) => g.items).find((i) => i.to === m[1]);
+  return !m[1]!.startsWith('/staff/') || row?.roles.some((r) => roles.includes(r)) ? m[1]! : null;
+}
+
 export type Link = { to: string; label: string; icon: IconName };
 /** The customer side's More tab: the site's footer links, in groups. */
 export const PUBLIC_MENU: Array<{ title: string; items: Link[] }> = [
