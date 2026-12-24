@@ -69,7 +69,8 @@ export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Cat
 
   const models = cat.types.find((t) => t.id === type)?.models ?? [];
   const m = models.find((x) => x.slug === model);
-  const ready = !!(type && model && condition && locked && (storage || (m && !m.storages.length)));
+  const sizes = m?.storages.length ? m.storages : m?.sizes ?? []; // no price yet: the size still goes with the question
+  const ready = !!(type && model && condition && locked && (storage || (m && !sizes.length)));
   const progress = !open ? 3 : (type ? 1 : 0) + (model ? 1 : 0) + (storage && locked && condition ? 1 : 0);
   const refs = list?.lines.map(refOf) ?? [];
 
@@ -114,7 +115,7 @@ export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Cat
           <div><label className={label} htmlFor="est-model">Model</label>
             <select id="est-model" className={field} value={model} disabled={!type} onChange={(e) => { setModel(e.target.value); setStorage(''); }}><option value="">Select model</option>{models.map((x) => <option key={x.slug} value={x.slug}>{x.name}</option>)}</select></div>
           <div><label className={label} htmlFor="est-storage">Storage</label>
-            <select id="est-storage" className={field} value={storage} disabled={!m?.storages.length} onChange={(e) => setStorage(e.target.value)}><option value="">{m && !m.storages.length ? 'Ask us for this model' : 'Select storage'}</option>{(m?.storages ?? []).map((s) => <option key={s}>{s}</option>)}</select></div>
+            <select id="est-storage" className={field} value={storage} disabled={!sizes.length} onChange={(e) => setStorage(e.target.value)}><option value="">{m && !sizes.length ? 'Ask us for this model' : 'Select storage'}</option>{sizes.map((s) => <option key={s}>{s}</option>)}</select></div>
           <div><label className={label} htmlFor="est-lock">Carrier locked?</label>
             <select id="est-lock" className={field} value={locked} onChange={(e) => setLocked(e.target.value)}><option value="">Select option</option><option value="unlocked">Unlocked</option><option value="locked">Carrier locked</option></select></div>
           <fieldset className="md:col-span-2"><legend className={label}>Condition</legend>

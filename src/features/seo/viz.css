@@ -3,3 +3,12 @@
 .vz, .vz-faq { --vz-accent: var(--amber); --vz-ink: var(--navy); --vz-line: rgb(15 27 45 / 0.12); --vz-glance-bg: linear-gradient(150deg, var(--navy), var(--navy-mid)); color: var(--navy); font-family: var(--vz-font-text); }
 .vz { margin-bottom: 3rem; }
 .vz-time__when { color: var(--amber-ink); }
+/* The kit's board left empty cells beside its wide cards and ragged bottoms: here each row fills its width and its cards share a height. */
+@media (min-width: 52rem) {
+  .vz-board { display: flex; flex-wrap: wrap; align-items: stretch; }
+  .vz-board > * { flex: 1 1 calc(50% - 1rem); } .vz-board > .vz-card--wide { flex-basis: 100%; }
+}
+@media (min-width: 80rem) { .vz-board > * { flex-basis: 30%; } .vz-board > .vz-card--wide { flex-basis: 60%; } }
+.vz-chips + .vz-more { margin-top: .75rem; }
+/* phones: a tile's icon sits above its value, so a long number or two words keep the tile's full width (2,794,356 broke in two) */
+@media (max-width: 39.99rem) { .vz-stat { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ico" "v" "l" "m"; } .vz-stat__v b { font-size: 1.125rem; overflow-wrap: break-word; } }

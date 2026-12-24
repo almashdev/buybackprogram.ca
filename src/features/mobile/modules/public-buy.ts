@@ -3,7 +3,7 @@ import { catalogue, dollars } from '@/server/site';
 import { shopList } from '@/server/shop';
 import { buyCombos } from '@/server/buy';
 import { parse as parseBuy, pathOf as buyPath, stockFor, type Grade } from '@/lib/seo/buy';
-import { buyBoard } from '@/lib/seo/buy-blocks';
+import { buyBoard, checklist, grades, howItGoes } from '@/lib/seo/buy-blocks';
 import { placeBySlug, placeIndex, served, type Place } from '@/lib/seo/world';
 import type { Block, PageDoc } from '../doc';
 import { vizAll, page, type PageAnswer } from './public-doc';
@@ -27,7 +27,7 @@ export async function buy(parts: string[]): Promise<PageAnswer | null> {
   const others = combos(models, items).filter((c) => !c.grade && c.model !== a.model).map((c) => ({ href: `/buy/${c.model}${a.place ? `/in/${a.place}` : ''}`, label: models.get(c.model)! }));
   const board = buyBoard({ name, stock, gradeLabel: (id) => gl(id as Grade), conditions: cat.conditions, others }, place ? ref(place) : null, near.map(ref));
   const tail = [...(g ? [g] : []), ...(place ? [place.name] : [])];
-  const lead = `${stock.length ? `${stock.length} in stock, from ${dollars(Math.min(...stock.map((i) => i.price_cents)))}. Each device is graded and tested before it is listed.` : 'Not in stock right now. Look at what is.'}${place && !ok ? ` Delivery to ${place.country} is coming soon.` : ''}`;
+  const lead = `${stock.length ? `${stock.length} in stock, from ${dollars(Math.min(...stock.map((i) => i.price_cents)))}. Each device is graded and tested before it is listed.` : 'We add devices as they pass inspection, each one graded and tested.'}${place && !ok ? ` Delivery to ${place.country} is coming soon.` : ''}`;
   return page(buyPath(a), title, lead, [['Home', '/'], ['Used devices', '/buy'], tail.length ? [name, `/buy/${a.model}`] : [name], ...tail.map((t) => [t] as const)], [
     ...(stock.length ? [{ t: 'cards', items: stock.slice(0, 12).map((i) => ({ title: i.title, text: `${i.storage ? `${i.storage}. ` : ''}${dollars(i.price_cents)}`, badge: gl(i.condition), to: `/shop/${i.number.toLowerCase()}` })) } as Block]
       : [{ t: 'note', kind: 'warn', text: 'None in stock right now.' } as Block, { t: 'links', items: [{ label: 'See the shop', to: '/shop' }] } as Block]),
@@ -37,11 +37,10 @@ export async function buy(parts: string[]): Promise<PageAnswer | null> {
 
 
 export async function buyHub(): Promise<PageDoc> {
-  const [cat, combos] = await Promise.all([catalogue(), buyCombos()]);
+  const [cat, combos, items] = await Promise.all([catalogue(), buyCombos(), shopList()]);
   const names = new Map(cat.types.flatMap((t) => t.models.map((m) => [m.slug, m.name] as const)));
-  const list = combos.filter((c) => !c.grade);
-  return page('/buy', 'Used phones, tablets and laptops in stock', 'Every device is graded and tested before it is listed.', [['Home', '/'], ['Used devices']], list.length
-    ? [{ t: 'links', items: list.map((c) => ({ label: names.get(c.model) ?? c.model, to: `/buy/${c.model}` })) }]
-    : [{ t: 'p', text: 'Nothing is in stock right now.' }, { t: 'links', items: [{ label: 'See the shop', to: '/shop' }] }]);
+  const cards = combos.filter((c) => !c.grade).map((c) => { const name = names.get(c.model) ?? c.model, of = stockFor(name, items, null, [...names.values()]); return { title: name, text: `${of.length} in stock, from ${dollars(Math.min(...of.map((i) => i.price_cents)))}`, to: `/buy/${c.model}` }; });
+  const more = [howItGoes(), checklist(), grades({ name: '', stock: [], gradeLabel: (id) => id, conditions: cat.conditions, others: [] })].filter((s) => s !== null);
+  return page('/buy', 'Used phones, tablets and laptops in stock', 'Every device is graded and tested before it is listed.', [['Home', '/'], ['Used devices']], [
+    ...(cards.length ? [{ t: 'cards', items: cards } as Block] : [{ t: 'p', text: 'Nothing is in stock right now. We add devices as they pass inspection.' } as Block, { t: 'links', items: [{ label: 'See the shop', to: '/shop' }] } as Block]), ...vizAll(more)]);
 }
-

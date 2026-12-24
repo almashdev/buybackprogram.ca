@@ -7,8 +7,8 @@ import { ask } from '@/server/staff';
 // samples behind it by source, when it was last worked out, the offer and listing price it gives, the price in the table and
 // whether it is pinned (a pinned price is never changed by the daily job). Also the form for a manual Marketplace sample.
 export async function MarketPrices() {
-  const [rows, prices] = await Promise.all([ask<MarketRow[]>('staff_read', 'price_market'), ask<{ rows: Array<{ model: string; model_name: string }> }>('staff_read', 'prices_list', { type: 'iphone' })]);
-  const models = [...new Map(prices.rows.map((r) => [r.model, r.model_name])).entries()];
+  const [rows, prices] = await Promise.all([ask<MarketRow[]>('staff_read', 'price_market'), ask<{ models: Array<{ slug: string; name: string }> }>('staff_read', 'prices_list', { type: 'iphone' })]);
+  const models = prices.models.map((m) => [m.slug, m.name] as const);
   return (<>
     <Card title="Market prices">
       <p className="pm">Offer is the market median times the offer factor, listing is the median times the listing factor (both are Admin settings). A row with too few samples is marked and the daily job leaves its table price alone. Pin a table price to stop the job changing it.</p>

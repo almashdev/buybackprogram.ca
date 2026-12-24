@@ -7,7 +7,7 @@ export type { Answer, ApiError };
 export const API_VERSION = 1;
 
 export interface Meta { version: number; min_build: number; site: string; name: string; phone: string | null; email: string | null; payout_time: string | null; payout_methods: string | null; quote_valid_days: number | null; help: string; privacy: string; terms: string; sell: string; account: string }
-export interface Model { slug: string; name: string; storages: string[] }
+export interface Model { slug: string; name: string; storages: string[]; sizes?: string[]; top_cents?: number | null }
 export interface DeviceType { id: string; name: string; plural: string; models: Model[] }
 export interface Condition { id: string; label: string; summary: string }
 export interface Catalogue { types: DeviceType[]; conditions: Condition[]; bulk_threshold: number; quote_valid_days: number }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitEyebrow, anchorOf, blockAnchor, isPhoneLink, presetModel, presetSpec, formProblems, isRedirect } from './pub.ts';
+import { splitEyebrow, anchorOf, blockAnchor, isPhoneLink, presetModel, presetSpec, formProblems, isRedirect, findModels, type Block } from './pub.ts';
 
 test('eyebrow, anchors and links', () => {
   assert.deepEqual(splitEyebrow('Instant quote\nWhat is it worth?'), { eyebrow: 'Instant quote', heading: 'What is it worth?' });
@@ -25,4 +25,10 @@ test('form problems use the site words', () => {
   const f = [{ name: 'name', label: 'Your name', required: true }, { name: 'email', label: 'Email address' }, { name: 'phone', label: 'Phone number' }];
   assert.deepEqual(formProblems(f, {}), ['Your name is missing.', 'An email address or a phone number is missing.']);
   assert.deepEqual(formProblems(f, { name: 'Pat Example', phone: '555 0100' }), []);
+});
+test('typing a model keeps the headings that still have a match and hides the rest of the page', () => {
+  const blocks: Block[] = [{ t: 'hero', title: 'Devices' }, { t: 'h2', text: 'iPhones' }, { t: 'links', items: [{ label: 'iPhone 15: up to $650', to: '/worth/iphone-15' }, { label: 'iPhone 13: up to $450', to: '/worth/iphone-13' }] }, { t: 'h2', text: 'Pixels' }, { t: 'links', items: [{ label: 'Pixel 8: ask us', to: '/worth/pixel-8' }] }, { t: 'p', text: 'x' }];
+  assert.equal(findModels(blocks, ' '), blocks);
+  assert.deepEqual(findModels(blocks, 'iphone15'), [{ t: 'h2', text: 'iPhones' }, { t: 'links', items: [{ label: 'iPhone 15: up to $650', to: '/worth/iphone-15' }] }]);
+  assert.deepEqual(findModels(blocks, '650'), []);
 });

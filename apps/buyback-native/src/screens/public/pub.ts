@@ -24,6 +24,13 @@ export function splitEyebrow(text: string): { eyebrow: string | null; heading: s
 }
 /** An in-page link ("#estimator", "#form-bulk") as its anchor, else null. */
 export const anchorOf = (to: string): string | null => (to.startsWith('#') ? to.slice(1) : null);
+const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\+/g, ' plus ').replace(/["”]/g, ' inch ').replace(/[^a-z0-9.]+/g, ' ').trim();
+/** The model lists of a page (a heading and the links under it) cut down to what was typed; the rest of the page steps aside while a person types. Same match as the site's box (src/features/models/groups.ts). */
+export function findModels(blocks: Block[], typed: string): Block[] {
+  const words = plain(typed).split(' ').filter(Boolean); if (!words.length) return blocks;
+  const hit = (label: string) => { const n = plain(label.split(':')[0]!); return words.every((w) => ` ${n}`.includes(` ${w}`) || n.replace(/ /g, '').includes(w)); };
+  return blocks.flatMap((b, i): Block[] => { const next = blocks[i + 1]; if (b.t !== 'h2' || next?.t !== 'links') return []; const items = next.items.filter((x) => hit(x.label)); return items.length ? [b, { t: 'links', items }] : []; });
+}
 /** The anchor name of a block, for in-page links. */
 export function blockAnchor(b: Block): string | null {
   if (b.t === 'estimator') return 'estimator';

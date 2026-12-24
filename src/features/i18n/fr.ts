@@ -5,7 +5,7 @@ export const frDate = (d: string | null) => (d ? new Date(`${d.slice(0, 10)}T12:
 /** The French pair of the questions on /faq. No price, delay or area comes from here: those stay on the English page and the database. */
 export const FR_FAQ: Array<{ question: string; answer: string }> = [
   { question: 'Quand vais-je recevoir mon offre?', answer: 'L’estimateur donne un prix tout de suite. Après l’envoi de votre demande de vente, nous confirmons l’offre pendant les heures d’ouverture.' },
-  { question: 'Comment suis-je payé?', answer: 'Par virement Interac, dès que vous acceptez l’offre finale.' },
+  { question: 'Comment suis-je payé?', answer: 'Par virement Interac, après votre acceptation de l’offre finale.' },
   { question: 'Quels appareils achetez-vous?', answer: 'Nous achetons les iPhone, les téléphones Samsung Galaxy et Google Pixel, certains autres téléphones Android, les iPad et les MacBook. Nous n’achetons pas les montres connectées ni les écouteurs pour le moment. En cas de doute, écrivez-nous.' },
   { question: 'Achetez-vous les appareils brisés ou fissurés?', answer: 'Oui. Nous achetons les appareils dans tous les états, y compris avec un écran fissuré ou qui ne fonctionnent pas tout à fait. L’offre tient compte de l’état. Un appareil dont le verrouillage d’activation est encore actif ne peut pas être acheté.' },
   { question: 'Puis-je vendre plusieurs téléphones à la fois?', answer: 'Oui. Pour plusieurs appareils, utilisez la section entreprise: vous obtenez une seule offre globale.' },
@@ -21,8 +21,9 @@ export const FR = {
     ['Obtenez votre offre', 'Choisissez le modèle, le stockage et l’état. Le prix vient de notre grille de prix, revue chaque semaine.'],
     ['Envoyez l’appareil', 'Nous vous envoyons une étiquette prépayée par courriel. Emballez l’appareil et déposez le colis.'],
     ['Inspection et effacement', 'Une personne vérifie l’appareil et efface vos données. Si l’état diffère, vous recevez une nouvelle offre avant tout changement.'],
-    ['Soyez payé', 'Vous êtes payé par virement Interac dès que vous acceptez l’offre finale.']
+    ['Soyez payé', 'Vous êtes payé par virement Interac après votre acceptation de l’offre finale.']
   ] as const,
+  noPrice: 'Nous n’avons pas encore de prix en ligne pour ce modèle. Écrivez-nous et une personne vous répond avec une offre.',
   devicesTitle: 'Appareils que nous achetons',
   ctaQuote: 'Obtenir mon offre (en anglais)',
   noteEnglish: 'Le formulaire d’offre et votre compte sont en anglais pour le moment. Nos prix sont les mêmes dans les deux langues.'

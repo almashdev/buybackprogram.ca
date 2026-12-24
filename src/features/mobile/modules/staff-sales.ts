@@ -98,7 +98,7 @@ export const staffSalesHandlers: Handler[] = [
   get('/staff/prices', async (c) => {
     const t = c.query.get('type') ?? ''; const type = /^[a-z-]{2,40}$/.test(t) ? t : 'iphone';
     const [d, who] = await Promise.all([read<{ rows: Row[]; types: Row[]; max_age_days: number }>(c, 'prices_list', { type }), me(c)]);
-    return { type, role: who.role, ...d, actions: { reviewed: def('prices_reviewed', { type }), set: def('price_set', { model: '-', storage: '-', condition: '-' }), add_model: who.role === 'admin' ? def('model_save', { type }) : null } };
+    return { type, role: who.role, ...d, actions: { reviewed: def('prices_reviewed', { type }), set: def('price_set', { model: '-', storage: '-', condition: '-' }), model_set: def('prices_model_set', { model: '-' }), add_model: who.role === 'admin' ? def('model_save', { type }) : null } };
   }),
   { method: 'POST', pattern: '/staff/prices/import', auth: 'staff', perMinute: 10, write: true, run: async (c) => {
     const r = parsePriceCsv(String((c.body as { csv?: unknown })?.csv ?? '').slice(0, 200000)); if (!r.ok) throw new MobileError(r.message, 'bad_request', 400);

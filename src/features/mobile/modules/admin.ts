@@ -63,8 +63,8 @@ const LOADERS: Record<string, Loader> = {
       ...(s.crawlers ? { crawlers: { verdict: crawlerVerdict(s.crawlers), day: s.crawlers.day, failing: s.crawlers.failing } } : {}) });
   },
   'market-prices': async (c) => {
-    const [list, prices] = await Promise.all([as<MarketRow[]>(c, 'staff_read', 'price_market'), as<{ rows: Array<{ model: string; model_name: string }> }>(c, 'staff_read', 'prices_list', { type: 'iphone' })]);
-    return P.marketPricesPage(list, [...new Map(prices.rows.map((r) => [r.model, r.model_name])).entries()]);
+    const [list, prices] = await Promise.all([as<MarketRow[]>(c, 'staff_read', 'price_market'), as<{ models: Array<{ slug: string; name: string }> }>(c, 'staff_read', 'prices_list', { type: 'iphone' })]);
+    return P.marketPricesPage(list, prices.models.map((m): [string, string] => [m.slug, m.name]));
   },
   lens: async (c) => P.lensPage(await rpc<P.LensOverview>('lens_read', { p_by: me(c), p_aal: 'aal2', p_name: 'lens_overview', p: { days: 7 } })),
   'reply-channels': async () => P.replyChannelsPage(await rpc<ReplyChannelRow[]>('reply_channel_matrix', {}), new Date()),

@@ -54,7 +54,8 @@ export function Estimator({ preset, spec, path }: { preset?: string | null; spec
   if (loadErr) return <Card><Note kind="bad">{loadErr}</Note><Button kind="quiet" title="Try again" onPress={load} /></Card>;
   if (!cat) return <Card><Skeleton lines={5} /></Card>;
   const all = cat.types.flatMap((t) => t.models), models = cat.types.find((t) => t.id === typeId)?.models ?? []; const m = models.find((x) => x.slug === model);
-  const ready = !!(typeId && model && cond && locked && (storage || (m && !m.storages.length)));
+  const sizes = m?.storages.length ? m.storages : m?.sizes ?? []; // no price yet: the size still goes with the question
+  const ready = !!(typeId && model && cond && locked && (storage || (m && !sizes.length)));
   const progress = !open ? 3 : (typeId ? 1 : 0) + (model ? 1 : 0) + (storage && locked && cond ? 1 : 0);
   const conds = cat.conditions as Cond[], cur = conds.find((x) => x.id === cond), refs = list?.lines.map(refOf) ?? [];
   const apply = async (items: QuoteRef[], after?: () => void) => {
@@ -86,7 +87,7 @@ export function Estimator({ preset, spec, path }: { preset?: string | null; spec
         {list ? <Text accessibilityRole="header" style={{ color: c.text, fontSize: type.h3, fontWeight: '600' }}>{editing === null ? 'Add another device' : `Change ${list.lines[editing]?.model_name ?? 'this device'}`}</Text> : null}
         <Label t="Device type" /><View style={{ gap: space.s }}>{cat.types.map((t) => <Chip key={t.id} on={t.id === typeId} label={t.name} set={() => { setTypeId(t.id); setModel(''); setStorage(''); }} />)}</View>
         {typeId ? <><Label t="Model" /><View style={{ gap: space.s }}>{models.map((x) => <Chip key={x.slug} on={x.slug === model} label={x.name} set={() => { setModel(x.slug); setStorage(''); }} />)}</View></> : null}
-        {m ? <><Label t="Storage" />{m.storages.length ? <View style={{ gap: space.s }}>{m.storages.map((x) => <Chip key={x} on={x === storage} label={x} set={() => setStorage(x)} />)}</View> : <P quiet>Ask us for this model</P>}
+        {m ? <><Label t="Storage" />{sizes.length ? <View style={{ gap: space.s }}>{sizes.map((x) => <Chip key={x} on={x === storage} label={x} set={() => setStorage(x)} />)}</View> : <P quiet>Ask us for this model</P>}
           <Label t="Carrier locked?" /><View style={{ gap: space.s }}><Chip on={locked === 'unlocked'} label="Unlocked" set={() => setLocked('unlocked')} /><Chip on={locked === 'locked'} label="Carrier locked" set={() => setLocked('locked')} /></View>
           <Label t="Condition" /><View style={{ gap: space.s }}>{conds.map((x) => <View key={x.id} style={{ gap: space.s }}><Chip on={x.id === cond} label={x.label} sub={x.summary} set={() => setCond(x.id)} />
             {x.id === cur?.id || compare ? <View style={{ backgroundColor: c.surface, borderRadius: radius.inner, padding: space.m, gap: 2 }}><Text style={{ color: c.text, fontWeight: '600' }}>{`${x.label} means`}</Text>{(x.checklist ?? []).map((t) => <Text key={t} style={{ color: c.text2, fontSize: type.small }}>{`• ${t}`}</Text>)}</View> : null}</View>)}</View>

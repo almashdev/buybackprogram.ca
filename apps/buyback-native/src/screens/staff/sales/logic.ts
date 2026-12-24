@@ -22,6 +22,11 @@ export function sortUnanswered<T extends { kind: string; waiting_since: string }
   return [...rows].sort((a, b) => (Number(a.kind !== 'chat') - Number(b.kind !== 'chat')) || Date.parse(a.waiting_since) - Date.parse(b.waiting_since));
 }
 export const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : '');
+/** The price form of one model on /staff/prices: only the sizes and conditions that have no price yet. */
+export function modelPriceForm<F extends { k: string }, T extends { fields: F[] }>(a: T, m: { left: Array<{ storage: string; conditions: string[] }> }): T {
+  const want = new Set(m.left.flatMap((l) => l.conditions.map((c) => `c_${l.storage.toLowerCase()}_${c.replace(/-/g, '_')}`)));
+  return { ...a, fields: a.fields.filter((f) => want.has(f.k)) };
+}
 /** The case-insensitive match the search field uses. */
 export const matches = (hay: Array<string | null | undefined>, q: string) => { const n = q.trim().toLowerCase(); return n === '' || hay.some((h) => (h ?? '').toLowerCase().includes(n)); };
 export const lateLead = (l: { status?: string; first_reply_at?: string | null; first_reply_due_at?: string | null }, now = Date.now()) => l.status === 'new' && !l.first_reply_at && !!l.first_reply_due_at && Date.parse(l.first_reply_due_at) < now;

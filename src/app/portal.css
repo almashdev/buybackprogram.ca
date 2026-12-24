@@ -94,3 +94,10 @@ html, body { overflow-x: clip; }
   --akal-ink: var(--p-navy); --akal-line: var(--p-line); --akal-muted: var(--p-mid); --akal-surface: #fff; --akal-accent: #1D4ED8; --akal-urgent: var(--p-bad); --akal-radius: 10px;
   --akld-ink: var(--p-navy); --akld-line: var(--p-line); --akld-muted: var(--p-mid); --akld-surface: #fff; --akld-accent: #1D4ED8; --akld-second: #92400E; --akld-third: var(--p-ok); --akld-radius: 10px;
 }
+
+/* Price table, "Models with no price": one folded row for each model, its size and condition boxes inside. */
+.pnp { border-top: 1px solid var(--p-line); }
+.pnp summary { cursor: pointer; min-height: 2.75rem; padding: .65rem 0; }
+.pnp .pf { padding-bottom: 1rem; }
+.pnp__row { border: 0; padding: 0; margin: 0 0 .75rem; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .5rem; max-width: 40rem; }
+.pnp__row label { display: block; } .pnp__row .pi { width: 100%; }

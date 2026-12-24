@@ -19,6 +19,10 @@ const f = (k: string, label: string, kind: Kind, extra: Partial<Field> = {}): Fi
 const A = (label: string, hidden: ActionSpec['hidden'], fields: Field[], done: string, extra: Partial<ActionSpec> = {}): ActionSpec => ({ label, hidden, fields, done, ...extra });
 
 /** Every staff action the Sales desk can run. The names are the database's staff_do names the website's forms use. */
+/** The box of one size and condition in a "prices of one model" form (staff_do:prices_model_set reads these keys). */
+export const priceKey = (storage: string, condition: string): string => `c_${storage.toLowerCase()}_${condition.replace(/-/g, '_')}`;
+const SIZES = ['16GB', '32GB', '64GB', '128GB', '256GB', '512GB', '1TB', '2TB', '4TB', '8TB', '16TB'];
+const GRADES = ['like-new', 'good', 'fair', 'broken'];
 export const ACTIONS: Record<string, ActionSpec> = {
   greeting_set: A('Save', {}, [f('greeting_name', 'Name to greet you by', 'text', { max: 40 })], 'Saved.'),
   todo_close: A('Done', { id: 'uuid' }, [], 'Saved.'),
@@ -38,6 +42,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   lead_note_add: A('Save', { id: 'uuid' }, [f('kind', 'What was it?', 'pick', { options: [{ value: 'call', label: 'Call' }, { value: 'email', label: 'Email' }, { value: 'text', label: 'Text' }, { value: 'note', label: 'Note only' }], init: 'note' }), f('body', 'Note', 'long', { max: 2000 })], 'Logged.'),
   lead_set_status: A('Update status', { id: 'uuid' }, [f('status', 'Status', 'pick', { options: ['new', 'contacted', 'qualified', 'quoted', 'won', 'lost', 'spam'].map((v) => ({ value: v, label: v })) }), f('reason', 'Reason (needed for lost)', 'text', { max: 300 })], 'Saved.'),
   price_set: A('Set', { model: 'code', storage: 'code', condition: 'code' }, [f('price_cents', 'New price in dollars', 'cents', { required: true }), f('active', 'Buying', 'bool')], 'Set.'),
+  prices_model_set: A('Save prices', { model: 'code' }, SIZES.flatMap((s) => GRADES.map((g) => f(priceKey(s, g), `${s}, ${g.replace('-', ' ')}, in dollars`, 'cents'))), 'Saved. They are on the site now.', { variant: 'primary' }),
   prices_reviewed: A('These prices are current', { type: 'code' }, [], 'Confirmed.', { variant: 'primary', confirm: 'Confirm every active price of this device type as current today?' }),
   sale_walk_in: A('Start the sale', {}, [f('name', "Seller's full name", 'text', { max: 120 }), f('email', 'Email address', 'text', { max: 200 }), f('phone', 'Mobile number (optional, with +1)', 'text', { max: 30 }), f('model', 'Model address (for example iphone-13)', 'text', { max: 80 }),
     f('storage', 'Storage (for example 128GB)', 'text', { max: 8 }), f('condition', 'Condition', 'pick', { options: COND, init: 'like-new' })], 'Started. Open it from Offers out.'),
@@ -67,7 +72,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   payout_correct: { ...A('Record a correction', { sale_id: 'uuid' }, [f('amount_cents', 'Amount in dollars (minus for money to recover)', 'cents'), f('note', 'Reason', 'text', { max: 300 })], 'Recorded. A second person approves it.'), admin: true },
   finance_assumption_set: { ...A('Save', { key: 'code' }, [f('value', 'Value', 'text', { max: 40 })], 'Saved.'), admin: true },
   finance_assumption_set_cents: { ...A('Save', { key: 'code' }, [f('value', 'Value in dollars', 'cents')], 'Saved.'), admin: true, as: 'finance_assumption_set' },
-  model_save: { ...A('Save model', { type: 'code' }, [f('name', 'Model name', 'text', { max: 80 }), f('brand', 'Brand', 'text', { max: 40 })], 'Saved. Add its prices above or by import.'), admin: true },
+  model_save: { ...A('Save model', { type: 'code' }, [f('name', 'Model name', 'text', { max: 80 }), f('brand', 'Brand', 'text', { max: 40 }), f('storages', 'Storage sizes (for example 128GB, 256GB)', 'text', { max: 80 })], 'Saved. Add its prices under Models with no price.'), admin: true },
   lead_phone_unlock: { ...A('Show the phone', { id: 'uuid', to: 'uuid' }, [f('reason', 'Reason (optional)', 'text', { max: 300 })], 'Shown.'), admin: true },
   lead_phone_hide: { ...A('Hide it again', { id: 'uuid', to: 'uuid' }, [], 'Hidden.'), admin: true }
 };
