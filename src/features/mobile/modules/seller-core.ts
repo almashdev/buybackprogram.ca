@@ -37,7 +37,7 @@ export function readLinkUse(b: unknown): { token: string; purpose: 'sign_in' | '
 export const PURPOSE: Record<string, 'sign_in' | 'reset' | 'set_password'> = { in: 'sign_in', reset: 'reset', set: 'set_password' };
 export const linkPurpose = (p: string | null | undefined) => PURPOSE[p ?? 'in'] ?? 'sign_in';
 
-export const ACTIONS = ['accept', 'decline', 'final_accept', 'final_decline', 'message', 'tip', 'test_start'] as const;
+export const ACTIONS = ['accept', 'decline', 'final_accept', 'final_decline', 'message', 'tip', 'test_start', 'ready'] as const;
 export type Action = (typeof ACTIONS)[number];
 /** The parameters the site's sellerAct builds for the database function seller_act, from the app's JSON body. */
 export function readAct(body: unknown, who: { key: string | null; ua: string | null }): { ok: true; action: Action; p: Record<string, unknown> } | { ok: false; message: string } {
@@ -51,11 +51,12 @@ export function readAct(body: unknown, who: { key: string | null; ua: string | n
     ip_key: who.key, ua: who.ua
   } : action === 'final_accept' ? { name: str(o.name, 120), declares: { seen: d.seen === true }, ip_key: who.key, ua: who.ua }
     : action === 'test_start' ? { n: Number(str(String(o.n ?? ''), 2) ?? 1) || 1 }
+    : action === 'ready' ? { key: str(o.key, 20), on: o.on === true }
     : action === 'decline' ? { reason: str(o.reason) } : action === 'message' ? { body: str(o.body, 4000) }
     : action === 'tip' ? { cents: str(o.dollars, 12) ? Math.round(Number(str(o.dollars, 12)!.replace(/[$,\s]/g, '')) * 100) : Number(str(String(o.cents ?? ''), 12)) } : {};
   return { ok: true, action: action as Action, p };
 }
-export const ACT_DONE: Record<Action, string> = { message: 'Sent. We reply by email.', accept: 'Signed. Thank you.', tip: 'Thank you. The team will see it.', test_start: 'Your test code is ready.', final_accept: 'Signed. Thank you.', decline: 'Saved.', final_decline: 'Saved.' };
+export const ACT_DONE: Record<Action, string> = { message: 'Sent. We reply by email.', accept: 'Signed. Thank you.', tip: 'Thank you. The team will see it.', test_start: 'Your test code is ready.', final_accept: 'Signed. Thank you.', decline: 'Saved.', final_decline: 'Saved.', ready: 'Saved.' };
 
 export function readProfile(b: unknown) { const o = obj(b); return { payout_method: str(o.payout_method, 20), payout_detail: str(o.payout_detail, 200), phone: str(o.phone, 20) }; }
 export function readBank(b: unknown): { ok: true; digits: string; holder: string; institution_no: string; transit_no: string } | { ok: false; message: string } {

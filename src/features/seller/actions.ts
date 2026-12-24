@@ -24,7 +24,7 @@ const mailSoon = () => after(() => runMail().catch(() => undefined));
 // from the private link or from the signed-in seller; the database checks it again and holds every rule.
 export async function sellerAct(_prev: SellerState, f: FormData): Promise<SellerState> {
   const action = String(f.get('_action'));
-  if (!['accept', 'decline', 'final_accept', 'final_decline', 'message', 'tip', 'test_start'].includes(action)) return { ok: false, message: 'That action is not available.' };
+  if (!['accept', 'decline', 'final_accept', 'final_decline', 'message', 'tip', 'test_start', 'ready'].includes(action)) return { ok: false, message: 'That action is not available.' };
   const token = str(f, '_token', 80), id = str(f, '_id', 36);
   const seller = token ? null : await getSeller();
   if (token ? !TOKEN.test(token) : !seller || !id || !UUID.test(id)) return { ok: false, message: 'That sale was not found.' };
@@ -37,11 +37,12 @@ export async function sellerAct(_prev: SellerState, f: FormData): Promise<Seller
     ip_key: who.key, ua: who.ua
   } : action === 'final_accept' ? { name: str(f, 'name', 120), declares: { seen: f.get('d_seen') === 'on' }, ip_key: who.key, ua: who.ua }
     : action === 'test_start' ? { n: Number(str(f, 'n', 2) ?? 1) || 1 }
+    : action === 'ready' ? { key: str(f, 'key', 20), on: f.get('on') === 'true' }
     : action === 'decline' ? { reason: str(f, 'reason') } : action === 'message' ? { body: str(f, 'body', 4000) }
     : action === 'tip' ? { cents: str(f, 'dollars', 12) ? Math.round(Number(str(f, 'dollars', 12)!.replace(/[$,\s]/g, '')) * 100) : Number(str(f, 'cents', 12)) } : {};
   try { await rpc('seller_act', { p_token: token, p_seller: seller?.id ?? null, p_id: token ? null : id, p_action: action, p }); }
   catch (e) { return { ok: false, message: refusalMessage(e) }; }
-  mailSoon();
+  if (action !== 'ready') mailSoon();
   revalidatePath('/sale', 'layout'); revalidatePath('/account', 'layout');
   return { ok: true, message: action === 'message' ? 'Sent. We reply by email.' : action === 'accept' ? 'Signed. Thank you.' : action === 'tip' ? 'Thank you. The team will see it.' : action === 'test_start' ? 'Your test code is ready.' : action === 'final_accept' ? 'Signed. Thank you.' : 'Saved.' };
 }

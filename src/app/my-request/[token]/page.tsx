@@ -2,6 +2,8 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { SellerForm } from '@/features/seller/forms';
+import { NextCard } from '@/features/seller/NextCard';
+import { nextForRequest } from '@/features/seller/next-step';
 import { Page } from '@/components/Chrome';
 import { rpc } from '@/server/db';
 import { dollars, longDate, siteFacts } from '@/server/site';
@@ -10,7 +12,6 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Your request | BuyBack Program', robots: { index: false, follow: false } };
 interface Quote { unit_price_cents: number; quantity: number; valid_until: string; expired: boolean; model_name: string; storage: string; condition_label: string }
 interface Req { kind: string; created_at: string; device: Record<string, string | undefined>; company: string | null; first_name: string; status: 'received' | 'replied' | 'accepted' | 'closed'; quote: Quote | null; sale_token: string | null; can_accept_now: boolean }
-const STATUS = { received: ['Received', 'We have your request. A person replies soon.'], replied: ['We replied', 'Check your email or phone for our message.'], accepted: ['Accepted', 'Your offer is accepted. We will be in touch with the next step.'], closed: ['Closed', 'This request is closed. Start a new quote any time.'] } as const;
 // The seller's own page, opened with the private link from the confirmation email. A saved quote opens here too.
 export default async function MyRequest({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -27,17 +28,16 @@ export default async function MyRequest({ params }: { params: Promise<{ token: s
   const r = await rpc<Req | null>('my_request', { p_token: token });
   if (!r) notFound();
   if (r.sale_token) redirect(`/sale/${r.sale_token}`); // the offer exists: its page has everything
-  const [label, text] = STATUS[r.status];
   return (
     <Page title={r.first_name ? `${r.first_name}, here is your request` : 'Your request'} trail={trail}>
       <div className="max-w-[640px] space-y-6">
-        <p className="rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy"><b>{label}.</b> {text}</p>
-        <dl className="grid grid-cols-[10rem_1fr] gap-y-3 text-sm"><dt className="text-grey-text">Sent on</dt><dd className="text-navy">{longDate(r.created_at)}</dd>
+        <NextCard n={nextForRequest(r, s.reply_time_text)} />
+        <dl className="grid grid-cols-[6rem_1fr] sm:grid-cols-[10rem_1fr] gap-y-3 text-sm"><dt className="text-grey-text">Sent on</dt><dd className="text-navy">{longDate(r.created_at)}</dd>
           {r.company ? <><dt className="text-grey-text">Company</dt><dd className="text-navy">{r.company}</dd></> : null}
           {r.device.model_name ? <><dt className="text-grey-text">Device</dt><dd className="text-navy">{[r.device.model_name, r.device.storage, r.device.condition_label].filter(Boolean).join(', ')}</dd></> : null}
           {r.device.device_count ? <><dt className="text-grey-text">Devices</dt><dd className="text-navy">{r.device.device_count}</dd></> : null}
           {r.quote ? <><dt className="text-grey-text">Your quote</dt><dd className="text-navy font-semibold">{dollars(r.quote.unit_price_cents)}{r.quote.quantity > 1 ? ' each' : ''}, held until {longDate(r.quote.valid_until)}</dd></> : null}</dl>
-        {r.can_accept_now && r.quote ? <section className="rounded-xl border border-amber bg-amber/5 p-6"><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-2">Ready to sell? Accept your quote now</h2>
+        {r.can_accept_now && r.quote ? <section id="accept" className="rounded-xl border border-amber bg-amber/5 p-6"><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-2">Ready to sell? Accept your quote now</h2>
           <p className="text-grey-text text-sm mb-4">Take {dollars(r.quote.unit_price_cents * r.quote.quantity)} today without waiting for our reply. You sign the bill of sale on the next page, then we send your prepaid label. We confirm the price when we inspect the device.</p>
           <SellerForm use="acceptNow" button="Accept this quote" hidden={{ _token: token }} /></section> : null}
         <p className="text-grey-text text-sm">Questions? Reply to our email{s.site_email ? <> or write to <a className="underline" href={`mailto:${s.site_email}`}>{s.site_email}</a></> : null}. We reply {s.reply_time_text}.</p>

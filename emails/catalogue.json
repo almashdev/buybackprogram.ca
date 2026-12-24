@@ -221,6 +221,22 @@
   ]
  },
  {
+  "code": "data_wipe_certificate",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "The sale is paid and every device we bought is recorded as erased.",
+  "timing": "At once, right after the payout email or when Intake record the erasure later",
+  "subject": "Your data-wipe certificate for sale {{sale_code}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "certificate_code",
+   "device_name",
+   "first_name",
+   "sale_code",
+   "sale_token"
+  ]
+ },
+ {
   "code": "device_dropoff_booked",
   "audience": "seller",
   "category": "transactional",

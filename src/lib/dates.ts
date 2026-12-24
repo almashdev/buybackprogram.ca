@@ -23,3 +23,5 @@ export const dayMonth = (iso: string | number | Date | null | undefined): string
 export const shortWhen = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${SHORT[p.m - 1]} ${p.d}, ${clock(p)}` : ''; };
 /** "November 14, 3:05 p.m." */
 export const longWhen = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${MONTHS[p.m - 1]} ${p.d}, ${clock(p)}` : ''; };
+/** End a sentence with one full stop: "3:05 p.m." stays as it is. */
+export const stop = (t: string): string => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);

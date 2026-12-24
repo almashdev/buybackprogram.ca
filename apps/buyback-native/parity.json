@@ -43,6 +43,7 @@
   "/cancellation": "InfoPage",
   "/careers": "InfoPage",
   "/cash-for/[...slug]": "ModelPage",
+  "/certificate/[code]": "InfoPage",
   "/compare": "Compare",
   "/compare/[channel]/[model]": "Compare",
   "/contact": "Contact",

@@ -1,3 +1,4 @@
+import { stop } from '@/lib/dates';
 import Link from 'next/link';
 import { readIssues } from '@almash/kit/data-checks';
 import { Badge, Card, Head, when } from '@/features/portal/ui';
@@ -14,7 +15,7 @@ function Rows({ rows, subject, empty }: { rows: Row[]; subject: CheckSubject; em
       const title = subject === 'sale' ? `${r.code}: ${r.title}` : r.name ?? 'Seller';
       return (
         <li key={r.id}>
-          <p>{href ? <Link href={href}><b>{title}</b></Link> : <b>{title}</b>}{r.reminded_at ? <span className="pm"> Last reminder {when(r.reminded_at)}.</span> : null}</p>
+          <p>{href ? <Link href={href}><b>{title}</b></Link> : <b>{title}</b>}{r.reminded_at ? <span className="pm"> Last reminder {stop(when(r.reminded_at))}</span> : null}</p>
           <ul className="space-y-2">{readIssues(r.issues).map((i) => (
             <li key={i.key} data-check={i.key}><Badge tone={i.severity === 'blocking' ? 'bad' : 'warm'}>{i.severity === 'blocking' ? 'Must fix' : 'Check'}</Badge> {i.message} <span className="pm">{i.fix}</span>
               {i.severity !== 'blocking' ? <AnswerForms issue={i} subjectId={r.id} /> : null}</li>))}</ul>

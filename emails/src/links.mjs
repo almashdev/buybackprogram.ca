@@ -15,6 +15,8 @@ export const PATHS = {
   staff_home: '/staff',
   sale: '/sale/{{sale_token}}',
   sale_statement: '/sale/{{sale_token}}/statement',
+  sale_certificate: '/sale/{{sale_token}}/certificate',
+  certificate: '/certificate/{{certificate_code}}',
   sale_review: '/sale/{{sale_token}}/review',
   worth_model: '/worth/{{model_slug}}',
   staff_reviews: '/staff/reviews',

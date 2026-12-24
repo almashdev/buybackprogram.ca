@@ -75,7 +75,7 @@ export function SelfTest({ token, modelName, items, initial, finished }: { token
       {item.help ? <p className="text-sm text-grey-text">{item.help}</p> : null}
       <Widget key={item.key} item={item} caps={caps} token={token} done={(r) => void done(r)} />
       {err ? <p role="alert" className="text-sm text-destructive" data-testid="error">{err}</p> : null}
-      <details className="text-sm"><summary className="cursor-pointer underline text-grey-text" data-testid="skip-open">Skip this test</summary>
+      <details key={`skip-${item.key}`} className="text-sm"><summary className="cursor-pointer underline text-grey-text" data-testid="skip-open">Skip this test</summary>
         <div className="mt-3 space-y-2"><label className="block text-sm font-medium text-navy" htmlFor="skip-reason">Why are you skipping it?</label>
           <input id="skip-reason" className="w-full px-4 py-3 rounded-lg border border-border bg-card text-navy" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="skip-reason" />
           <button type="button" className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg disabled:opacity-60" data-testid="skip" disabled={busy || reason.trim().length < 5} title={busy ? 'One moment: this is still working.' : reason.trim().length < 5 ? 'Write the reason first (5 characters or more).' : undefined} onClick={() => void done({ outcome: 'skipped', skip_reason: reason.trim() })}>Skip with this reason</button></div></details>

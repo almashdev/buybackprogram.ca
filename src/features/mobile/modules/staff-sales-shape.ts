@@ -17,6 +17,7 @@ const f = (k: string, label: string, kind: Kind, extra: Partial<Field> = {}): Fi
 const A = (label: string, hidden: ActionSpec['hidden'], fields: Field[], done: string, extra: Partial<ActionSpec> = {}): ActionSpec => ({ label, hidden, fields, done, ...extra });
 
 /** Every staff action the Sales desk can run. The names are the database's staff_do names the website's forms use. */
+const WIPE_OPTS = [{ value: '', label: 'Not erased yet' }, { value: 'factory_reset', label: 'Factory reset, and I checked it starts as new' }, { value: 'drive_erased', label: 'Drive erased with an erase tool' }, { value: 'destroyed', label: 'Destroyed (cannot be sold after this)' }];
 export const ACTIONS: Record<string, ActionSpec> = {
   greeting_set: A('Save', {}, [f('greeting_name', 'Name to greet you by', 'text', { max: 40 })], 'Saved.'),
   todo_close: A('Done', { id: 'uuid' }, [], 'Saved.'),
@@ -52,7 +53,8 @@ export const ACTIONS: Record<string, ActionSpec> = {
   intake_missing: A('Not in the shipment', { device_id: 'uuid', missing: 'str' }, [], 'Saved.'),
   intake_grade: A('Save the grade', { device_id: 'uuid' }, [f('condition', 'Grade against the checklist', 'pick'), f('imei', 'IMEI (dial *#06#), 15 digits', 'text', { max: 20 }), f('serial', 'Serial number (when there is no IMEI)', 'text', { max: 24 }),
     f('lock_state', 'Is it locked?', 'pick', { init: 'none', options: [{ value: 'none', label: 'No lock' }, { value: 'activation_lock', label: 'Activation lock is on (cannot be bought)' }, { value: 'managed', label: 'Managed by a company or school (cannot be bought)' }, { value: 'passcode', label: 'Passcode set, cannot open (cannot be bought)' }] }),
-    f('wiped', 'Erased and signed out', 'bool'), f('note', 'What you found (the seller reads this)', 'text', { max: 500 })], 'Graded.'),
+    f('wipe_method', 'How it was erased (goes on the certificate)', 'pick', { options: WIPE_OPTS.slice(0, 3), init: '' }), f('note', 'What you found (the seller reads this)', 'text', { max: 500 })], 'Graded.'),
+  intake_wipe: A('Record how it was erased', { device_id: 'uuid' }, [f('wipe_method', 'How it was erased (goes on the certificate)', 'pick', { options: WIPE_OPTS, init: '' })], 'Saved.'),
   imei_check_set: A('Record the IMEI check', { device_id: 'uuid' }, [f('result', 'Result', 'pick', { options: [{ value: 'clear', label: 'Clear: not blacklisted, not financed, no lock' }, { value: 'flagged', label: 'Flagged: hold the payout' }], init: 'clear' }), f('note', 'Where you checked it', 'text', { max: 300 }), f('reason', 'Why the hold can be lifted (kept in the audit log)', 'text', { max: 300 })], 'Recorded.'),
   intake_finish: A('Finish the inspection', { id: 'uuid' }, [f('reason', 'Reason, when the price is lower or the device cannot be bought (the seller reads this)', 'text', { max: 500 }), f('evidence_override', 'Admin only: go ahead without the missing evidence, and why (kept in the audit log)', 'text', { max: 500 }),
     f('final_cents', 'Final offer in dollars (only when a grade has no table price, or to pay more as an Admin)', 'cents')], 'Done. The seller has been told.', { variant: 'primary', confirm: 'Finish the inspection? The seller is emailed the result.' }),

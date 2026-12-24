@@ -26,18 +26,29 @@ test('an offer waiting shows the accept form with the site words', () => {
 test('a signed sale has no accept form and shows what happens next', () => {
   const v = shapeSale(sale({ status: 'label_sent', signed: { at: '2026-01-03T15:00:00Z', name: 'Sam Tester', sha256: 'f'.repeat(64) }, carrier: 'TestCarrier', tracking: 'TRK1' }), ctx);
   assert.equal(v.accept, null);
-  assert.equal(v.next?.heading, 'What happens next');
-  assert.ok(v.next?.lines.some((l) => l.link?.to === `/sale/${'a'.repeat(40)}/slip`));
-  assert.ok(v.prep);
+  assert.equal(v.now.title, 'Your prepaid label is ready');
+  assert.ok(v.now.you.some((l) => l.link?.to === `/sale/${'a'.repeat(40)}/slip`));
+  assert.deepEqual(v.now.track, { text: 'Tracking number: TRK1', link: null });
+  assert.equal(v.ready?.steps.length, 5);
   assert.equal(v.id_card?.heading, 'Add a photo of your ID');
 });
-test('an ended sale has no steps and shows the banner', () => {
+test('the app gets the label, the certificate and the tracking page as things it can open', () => {
+  const signed = { at: '2026-01-03T15:00:00Z', name: 'Sam Tester', sha256: 'f'.repeat(64) }, tok = 'a'.repeat(40);
+  const v = shapeSale(sale({ status: 'label_sent', signed, carrier: 'UPS', tracking: '1Z9', label_doc: { id: 'd1', pdf: true }, ready_steps: ['erase'] }), ctx);
+  assert.deepEqual(v.now.you.find((x) => x.link?.kind === 'pdf')?.link?.to, `https://example.test/files/d1?t=${tok}`);
+  assert.deepEqual(v.now.track?.link, { label: 'Track it with UPS', to: 'https://www.ups.com/track?tracknum=1Z9', kind: 'web' });
+  assert.deepEqual(v.ready?.steps.filter((x) => x.done).map((x) => x.key), ['erase']);
+  const paid = shapeSale(sale({ status: 'paid_out', signed, final_cents: 20000, certificate: { code: 'AAAA-BBBB-CCCC-DDDD' } }), ctx);
+  assert.deepEqual(paid.now.you[0]?.link, { label: 'Download the certificate (PDF)', to: `https://example.test/sale/${tok}/certificate`, kind: 'pdf' });
+  assert.equal(shapeSale(sale(), ctx).now.you[0]?.link, null);
+});
+test('an ended sale has no steps and says why', () => {
   const v = shapeSale(sale({ status: 'declined' }), ctx);
   assert.equal(v.steps, null);
-  assert.equal(v.banners[0]?.title, 'You declined this offer');
+  assert.equal(v.now.title, 'You declined this offer');
   const e = shapeSale(sale({ status: 'offered', expired: true }), ctx);
   assert.equal(e.accept, null);
-  assert.equal(e.banners[0]?.cta?.to, '/#estimator');
+  assert.equal(e.now.cta?.to, '/#estimator');
 });
 test('a final offer shows the price, what was found and no actions on a read-only view', () => {
   const s = sale({ status: 'final_offer_sent', final_cents: 20000, final_offer_reason: 'Screen is cracked.', signed: { at: '2026-01-03T15:00:00Z', name: 'Sam Tester', sha256: 'f'.repeat(64) },
@@ -64,11 +75,11 @@ test('the tip card appears only while the payout is being prepared and tips are 
   const base = sale({ status: 'inspected', final_cents: 20000, signed, payout: { status: 'due', amount_cents: 20000, method: 'etransfer', sent_at: null, reference: null } });
   const tip = { allowed: true, payout_cents: 20000, tipped_cents: null, max_cents: 4000, options: [{ pct: 5, cents: 1000 }, { pct: 50, cents: 10000 }] };
   const v = shapeSale(base, { ...ctx, tip });
-  assert.ok(v.next?.tip && 'options' in v.next.tip);
-  if (v.next?.tip && 'options' in v.next.tip) assert.deepEqual(v.next.tip.options.map((o) => o.cents), [1000]);
-  assert.equal(shapeSale(base, { ...ctx, tip: { ...tip, allowed: false } }).next?.tip, null);
-  assert.equal(shapeSale(base, { ...ctx, readOnly: true, tip }).next?.tip, null);
-  assert.ok(shapeSale(base, { ...ctx, tip: { ...tip, tipped_cents: 500 } }).next?.tip && 'thanks' in shapeSale(base, { ...ctx, tip: { ...tip, tipped_cents: 500 } }).next!.tip!);
+  assert.ok(v.tip && 'options' in v.tip);
+  if (v.tip && 'options' in v.tip) assert.deepEqual(v.tip.options.map((o) => o.cents), [1000]);
+  assert.equal(shapeSale(base, { ...ctx, tip: { ...tip, allowed: false } }).tip, null);
+  assert.equal(shapeSale(base, { ...ctx, readOnly: true, tip }).tip, null);
+  assert.ok(shapeSale(base, { ...ctx, tip: { ...tip, tipped_cents: 500 } }).tip && 'thanks' in shapeSale(base, { ...ctx, tip: { ...tip, tipped_cents: 500 } }).tip!);
 });
 test('device tests: start card, open test with QR, staff results with loud rows first', () => {
   const grade = { overall: 'B', counts: { pass: 1, fail: 1, skipped: 0, not_possible: 0 } };
@@ -104,6 +115,8 @@ test('home: waiting count, unread note, id note and bonus codes', () => {
   assert.equal(v.paid_line, 'Paid to you so far: $50. Signed in as sam@example.com.');
   assert.equal(shapeHome(h, { first_name: 'there', terms_due: false, unread: 1, codes: [] }).title, 'Your account');
   assert.deepEqual(v.checks, []);
+  assert.equal(v.start, null);
+  assert.equal(shapeHome({ ...h, sales: [], requests: [] }, { first_name: 'Sam', terms_due: false, unread: 0, codes: [] }).start?.steps.length, 3);
   const c = shapeHome({ ...h, data_checks: [{ key: 'seller_payout', severity: 'blocking', message: 'No payout method is chosen.', fix: 'Choose how to be paid.' }] }, { first_name: 'Sam', terms_due: false, unread: 0, codes: [] });
   assert.deepEqual(c.checks, [{ key: 'seller_payout', blocking: true, text: 'Must fix: No payout method is chosen. Choose how to be paid.' }]);
 });
@@ -135,7 +148,8 @@ test('the packing slip draws Code 39 for the sale code', () => {
 test('request page: status words, accept-now only with a valid quote, redirect token kept', () => {
   const q = { unit_price_cents: 20000, quantity: 2, valid_until: '2026-02-01T15:00:00Z', expired: false, model_name: 'Test Phone', storage: '128GB', condition_label: 'Good' };
   const r = shapeRequest({ kind: 'sell', created_at: '2026-01-02T15:00:00Z', device: { model_name: 'Test Phone', storage: '128GB', condition_label: 'Good' }, company: null, first_name: 'Sam', status: 'received', quote: q, sale_token: null, can_accept_now: true }, { email: 'help@example.test', reply: 'within a day' });
-  assert.equal(r.status, 'Received. We have your request. A person replies soon.');
+  assert.equal(r.now.title, 'We have your request');
+  assert.equal(r.now.we, 'A person reads it and replies within a day.');
   assert.equal(r.accept?.text.startsWith('Take $400 today'), true);
   assert.equal(r.rows.at(-1)?.[1], '$200 each, held until February 1, 2026');
   assert.equal(shapeRequest({ ...{ kind: 'sell', created_at: '2026-01-02T15:00:00Z', device: {}, company: null, first_name: '', status: 'closed' as const, quote: null, sale_token: 'z', can_accept_now: false } }, { email: null, reply: null }).sale_token, 'z');

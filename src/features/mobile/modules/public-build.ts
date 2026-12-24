@@ -5,6 +5,7 @@ import { catalogue, dollars, longDate, phoneDisplay, siteFacts, type SiteFacts }
 import { posts, post } from '@/server/blog';
 import { publishedNotes, publishedNote } from '@/server/notes';
 import { howtos, howto, comparePage } from '@/server/howto';
+import { certificateWords, checkCertificate } from '@/server/certificate';
 import { eventsList } from '@/server/events';
 import { shopList, shopItem, shopPath } from '@/server/shop';
 import { businessBenefits, faqs, howItWorks, whyUs } from '@/features/home/content';
@@ -259,6 +260,11 @@ async function fr(kind: 'fr-home' | 'fr-faq' | 'fr-how' | 'fr-worth', a: string[
     { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: FR.ctaQuote, to: `/worth/${m.slug}` }, { label: 'Tous les appareils', to: '/fr' }] }]);
 }
 
+async function certificate(code: string): Promise<PageDoc> {
+  const c = await checkCertificate(code), w = certificateWords(c);
+  return page(`/certificate/${code}`, w.title, undefined, [['Home', '/'], ['Check a certificate']], [{ t: 'note', kind: c ? 'ok' : 'bad', text: w.text }, ...(w.rows.length ? [{ t: 'table', head: w.head, rows: w.rows } as Block] : []), { t: 'p', text: w.note }, { t: 'links', items: [{ label: 'Write to us', to: '/contact' }] }]);
+}
+
 async function signIn(): Promise<PageDoc> {
   return page('/sign-in', 'Staff sign-in', 'Staff sign in with a phone key from an Admin, with two-step sign-in on the site. Selling a device? No account needed.', [['Home', '/'], ['Staff sign-in']], [{ t: 'links', items: [{ label: 'Get a quote', to: '/' }] }]);
 }
@@ -296,6 +302,7 @@ export async function buildPage(path: string): Promise<PageAnswer | null> {
     case 'compare-hub': return compareHub();
     case 'compare': return compare(a[0]!, a[1]!);
     case 'fr-home': case 'fr-faq': case 'fr-how': case 'fr-worth': return fr(r.kind, a);
+    case 'certificate': return certificate(a[0]!);
     case 'signin': return signIn();
     case 'catch-all': return catchAll(path);
     default: return buildFamily(r);

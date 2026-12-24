@@ -38,7 +38,7 @@ async function act(c: Ctx, by: { id: string; seller: string } | { token: string 
   if (!a.ok) return refuse(a.message);
   const account = 'seller' in by;
   await guard(() => rpc('seller_act', { p_token: account ? null : by.token, p_seller: account ? by.seller : null, p_id: account ? by.id : null, p_action: a.action, p: a.p }));
-  mailSoon();
+  if (a.action !== 'ready') mailSoon();
   return { message: ACT_DONE[a.action], sale: await saleView(by) };
 }
 

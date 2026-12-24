@@ -26,6 +26,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `comeback_1m` | seller | marketing | A month after a quote that did not become a sale, when the person may get marketing email. The last one. | yes |
 | `comeback_1w` | seller | marketing | A week after a quote that did not become a sale, when the person may get marketing email. | yes |
 | `contact_received` | seller | transactional | A visitor sends the contact form. | yes |
+| `data_wipe_certificate` | seller | transactional | The sale is paid and every device we bought on it has a record of how it was erased. Once. | yes |
 | `device_dropoff_booked` | seller | transactional | Staff book a drop-off time for an accepted sale. | yes |
 | `device_inspected_ok` | seller | transactional | The inspection confirms the offered price. | yes |
 | `device_label_ready` | seller | transactional | Intake record the prepaid label for an accepted sale. | yes |
