@@ -281,5 +281,7 @@ export interface AppFunctions {
   vision_take: { args: ['p_limit']; returns: 'jsonb' };
   visitor_place: { args: ['p']; returns: 'void' };
   visitor_score: { args: ['p']; returns: 'void' };
+  wipe_certificate_check: { args: ['p_code']; returns: 'jsonb' };
+  wipe_certificate_copy: { args: ['p_token']; returns: 'jsonb' };
 }
 export type AppFunction = keyof AppFunctions;

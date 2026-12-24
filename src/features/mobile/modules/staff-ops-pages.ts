@@ -1,5 +1,6 @@
 // The staff pages of the website as app pages (staff-ops-model.ts): the same titles, words, tables and forms, built from the
 // same database reads. Pure: no server import, so each builder is unit tested with sample data.
+import { stop } from '../../../lib/dates.ts';
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model';
 import { cad, csvCell, monthLabel, monthOf, when } from './staff-ops-shape.ts';
 import { bankVerifyAct, banksSwitch, commissionAdmin, moneyAdmin, payoutAdminActs, reviewAdmin, type Me } from './staff-ops-admin.ts';
@@ -24,7 +25,7 @@ export function identityPage(rows: IdCheck[]): Page {
   const pending = rows.filter((r) => r.status === 'pending'), done = rows.filter((r) => r.status !== 'pending');
   const blocks: Block[] = pending.length ? pending.map((c): Block => ({ t: 'list', title: `${c.signer_name ?? c.seller_name ?? 'Seller'}, sale ${c.sale_code ?? ''}`, empty: '', warn: true, items: [{
     key: c.id, title: `Signed as: ${c.signer_name ?? 'not signed'}`,
-    lines: [`Address given: ${[c.address.line1, c.address.city, c.address.province, c.address.postal].filter(Boolean).join(', ')}`, `Uploaded ${when(c.created_at)}.`, ...(c.docs.length ? [] : ['The image is no longer stored.'])],
+    lines: [`Address given: ${[c.address.line1, c.address.city, c.address.province, c.address.postal].filter(Boolean).join(', ')}`, `Uploaded ${stop(when(c.created_at))}`, ...(c.docs.length ? [] : ['The image is no longer stored.'])],
     to: c.sale_id ? `/staff/sales/${c.sale_id}` : undefined, images: c.docs.map((id) => ({ id, alt: 'The uploaded ID' })),
     acts: [{ name: 'identity_review', label: 'Approve: the name matches', kind: 'primary', done: 'Approved.', values: { id: c.id, approve: true } },
       { name: 'identity_review', label: 'Reject and ask again', done: 'Done.', values: { id: c.id, approve: false }, fields: [f('reason', 'What the seller must fix (they read this)', 'text', { hint: 'The photo is blurred. Please retake it in good light.' })] }] }] }))
@@ -242,7 +243,7 @@ export function shopPage(d: ShopData): Page {
     f('title', 'Model', 'text', { hint: 'For example iPhone 13 Pro' }), f('storage', 'Storage (optional)', 'text', { hint: '128GB' }), cond(), f('colour', 'Colour (optional)'), f('price_cents', 'Price in dollars', 'money'), f('description', 'About this device (optional)', 'long')] } });
   if (!d.items.length) blocks.push({ t: 'text', text: 'No devices in the shop list yet.' });
   for (const i of d.items) blocks.push({ t: 'list', title: `${i.number}: ${i.title}${i.storage ? `, ${i.storage}` : ''}`, empty: '', items: [{ key: i.id, title: `${cad(i.price_cents)}, ${i.condition_label}${i.colour ? `, ${i.colour}` : ''}${i.from_sale ? ', bought from a seller' : ''}`,
-    lines: [`Changed ${when(i.updated_at)}.`, ...(i.status !== 'sold' && !i.photos.length ? ['No photos yet. A device needs one before it is listed.'] : [])], badges: [badge(i.status, STATE_TONE[i.status])],
+    lines: [`Changed ${stop(when(i.updated_at))}`, ...(i.status !== 'sold' && !i.photos.length ? ['No photos yet. A device needs one before it is listed.'] : [])], badges: [badge(i.status, STATE_TONE[i.status])],
     images: i.photos.map((p, n) => ({ id: p.id, alt: `Photo ${n + 1}`, shop: true })), ...(i.status === 'sold' ? {} : { photoFor: i.id }),
     acts: i.status === 'sold' ? [] : [{ name: 'resale_save', label: 'Change the details', kind: 'quiet', done: 'Saved.', values: { id: i.id }, fields: [f('title', 'Model', 'text', { value: i.title }), f('storage', 'Storage', 'text', { value: i.storage ?? '' }), cond(i.condition), f('colour', 'Colour', 'text', { value: i.colour ?? '' }),
         f('price_cents', 'Price in dollars', 'money', { value: String(i.price_cents / 100) }), f('description', 'About this device', 'long', { value: i.description ?? '' })] },
@@ -301,7 +302,7 @@ export function dataChecksPage(d: { sellers: CheckRow[]; sales: CheckRow[] }): P
     ...r.issues.map((i) => ({ key: `${r.id}:${i.key}`, title: `${subject === 'sale' ? `${r.code}: ${r.title}` : r.name ?? 'Seller'}: ${i.message}`, lines: [i.fix],
       to: subject === 'sale' ? `/staff/sales/${r.id}` : r.sale_id ? `/staff/sales/${r.sale_id}` : undefined,
       badges: [badge(i.severity === 'blocking' ? 'must fix' : 'check', i.severity === 'blocking' ? 'bad' : 'warm')], acts: checkActs(i, r.id) })),
-    { key: `${r.id}:remind`, title: `${subject === 'sale' ? r.code : r.name ?? 'Seller'}: remind the seller`, lines: [r.reminded_at ? `Last reminder ${when(r.reminded_at)}.` : 'Not reminded yet.'], acts: [remindAct(subject, r.id)] }]);
+    { key: `${r.id}:remind`, title: `${subject === 'sale' ? r.code : r.name ?? 'Seller'}: remind the seller`, lines: [r.reminded_at ? `Last reminder ${stop(when(r.reminded_at))}` : 'Not reminded yet.'], acts: [remindAct(subject, r.id)] }]);
   return { title: 'Data checks', purpose: 'Details that are missing or do not match. Must fix ones stop the payout; the others are warnings to check with the seller.', blocks: [
     { t: 'list', title: 'Sales', empty: 'Every sale under way checks out.', items: items(d.sales, 'sale') },
     { t: 'list', title: 'Sellers', empty: 'Every seller with a recent sale checks out.', items: items(d.sellers, 'seller') }] };

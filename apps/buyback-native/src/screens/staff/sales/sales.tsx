@@ -34,7 +34,11 @@ export function StaffSales({ query }: ScreenProps) {
   );
 }
 
-interface SaleData { checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; sale: R; bill_url: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
+/** One full stop at the end: "3:05 p.m." stays as it is. */
+const stop = (x: string) => (/[.!?]$/.test(x) ? x : `${x}.`);
+const WIPE: Record<string, string> = { factory_reset: 'Factory reset, checked', drive_erased: 'Drive erased', destroyed: 'Destroyed' };
+const READY: Record<string, string> = { back_up: 'backed up', sign_out: 'signed out of accounts', erase: 'erased', sim: 'SIM card out', pack: 'packed' };
+interface SaleData { checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; sale: R; bill_url: string | null; certificate_url?: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
 /** /staff/sales/[id]: one sale for every role. Each role gets the actions that are its own; the database enforces the same split. */
 export function StaffSale({ params }: ScreenProps) {
   const id = params.id ?? ''; const s = useLoad<SaleData>(`/staff/sale-desk/${encodeURIComponent(id)}`, 30000); const { open, openPdf } = useNav();
@@ -58,13 +62,13 @@ export function StaffSale({ params }: ScreenProps) {
             {d.bill_url ? <Button kind="quiet" title="Open the certified bill of sale (PDF)" onPress={() => openPdf(d.bill_url!, 'Bill of sale')} /> : null}
             {x.lead_id && sales ? <Button kind="quiet" title="Open the lead" onPress={() => open(`/staff/leads/${x.lead_id}`)} /> : null}
             {x.blockers?.length && ['inspected', 'final_offer_accepted'].includes(x.status) ? <P>{`Before the payout: ${x.blockers.join('. ')}.`}</P> : null}</Section>
-          {act('label_set', 'dropoff_set', 'intake_receive').length ? <Section title="Get the device here">{act('label_set', 'dropoff_set', 'intake_receive').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}{x.dropoff_address ? <P quiet>{`Address sent to the seller: ${x.dropoff_address}`}</P> : <P quiet>Set the drop-off address in Admin, Settings first.</P>}</Section> : null}
+          {act('label_set', 'dropoff_set', 'intake_receive').length ? <Section title="Get the device here"><P quiet>{x.ready_steps?.length ? `The seller has ticked: ${x.ready_steps.map((k: string) => READY[k] ?? k).join(', ')}.` : 'The seller has not ticked any get-ready step yet.'}</P>{act('label_set', 'dropoff_set', 'intake_receive').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}{x.dropoff_address ? <P quiet>{`Address sent to the seller: ${x.dropoff_address}`}</P> : <P quiet>Set the drop-off address in Admin, Settings first.</P>}</Section> : null}
           {x.devices.length ? <Section title={x.status === 'received' ? 'Inspect and grade' : 'Devices'}>
             {x.devices.map((v: R) => (
               <Card key={v.id}>
                 <P>{`${x.devices.length > 1 ? `${v.n}. ` : ''}${v.model_name}${v.storage ? `, ${v.storage}` : ''}`}</P>
                 <P quiet>{`Described as ${v.quoted_condition}, offered ${cad(v.unit_cents)}`}{v.missing ? '. Not in the shipment.' : ''}</P>
-                {v.graded_at && !v.missing ? <P quiet>{`Graded ${v.graded_condition} by ${v.graded_by}, ${when(v.graded_at)}. ${v.imei ? `IMEI ${v.imei}. ` : ''}${v.serial ? `Serial ${v.serial}. ` : ''}Lock: ${String(v.lock_state).replace('_', ' ')}. ${v.wiped ? 'Erased. ' : 'Not erased yet. '}${v.note ?? ''} Price for this grade: ${v.final_unit_cents === null ? 'no table price, enter the final offer below' : cad(v.final_unit_cents)}. IMEI check ${v.imei_check}. ${v.imei_check_note ?? ''}`}</P> : null}
+                {v.graded_at && !v.missing ? <P quiet>{`Graded ${v.graded_condition} by ${v.graded_by}, ${stop(when(v.graded_at))} ${v.imei ? `IMEI ${v.imei}. ` : ''}${v.serial ? `Serial ${v.serial}. ` : ''}Lock: ${String(v.lock_state).replace('_', ' ')}. ${v.wipe_method ? `${WIPE[v.wipe_method] ?? v.wipe_method}${v.wiped_by ? ` by ${v.wiped_by}` : ''}, ${stop(when(v.wiped_at))} ` : v.wiped ? 'Marked erased, but not how. ' : 'Not erased yet. '}${v.note ?? ''} Price for this grade: ${v.final_unit_cents === null ? 'no table price, enter the final offer below' : cad(v.final_unit_cents)}. IMEI check ${v.imei_check}. ${v.imei_check_note ?? ''}`}</P> : null}
                 {v.self_test ? <P quiet>{`Seller's own test${v.self_test.status === 'done' ? '' : ' (not finished)'}: ${v.self_test.pass} passed, ${v.self_test.fail} failed, ${v.self_test.skipped} skipped.`}</P> : null}
                 {v.accessory_cut_cents ? <P quiet>{`Accessories promised and not in the box: ${cad(v.accessory_cut_cents)} less.`}</P> : null}
                 {d.test_link && intake && v.test_needed ? <Button title={v.test_done ? 'Open the device test' : 'Test this device'} onPress={() => open(`/staff/sales/${x.id}/test/${v.id}`)} /> : null}
@@ -84,6 +88,9 @@ export function StaffSale({ params }: ScreenProps) {
           </Section>
           {fin && x.payouts?.length ? <Section title="Payouts">{x.payouts.map((y: R, i: number) => <Row key={y.id ?? i} title={`${y.kind}: ${cad(y.amount_cents)}`} detail={`${y.status}${y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}${y.reference || y.fail_reason ? ` · ${y.reference ?? y.fail_reason}` : ''}`} />)}<Button kind="quiet" title="Open payouts" onPress={() => open('/staff/payouts')} /></Section> : null}
           {act('payout_correct').length ? <Section title="Correction after payout"><P quiet>For money that must be paid or taken back after a payout. A second person approves it.</P>{act('payout_correct').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}</Section> : null}
+          {x.certificate && (intake || fin) ? <Section title="Data-wipe certificate" warn={x.certificate.waiting > 0}>
+            {x.certificate.ready && x.certificate.code ? <><P>{`Issued ${stop(when(x.certificate.issued_at))} Code ${x.certificate.code}.`}</P>{d.certificate_url ? <Button kind="quiet" title="Open the certificate (PDF)" onPress={() => openPdf(d.certificate_url!, 'Data-wipe certificate')} /> : null}<Button kind="quiet" title="Open the public check" onPress={() => open(`/certificate/${x.certificate.code}`)} /></>
+              : <P quiet>{x.certificate.waiting ? `Not issued. ${x.certificate.waiting === 1 ? 'One bought device has' : `${x.certificate.waiting} bought devices have`} no record of how it was erased. Record it under Devices; the seller then gets the certificate by email.` : 'Not issued: no device on this sale is recorded as erased.'}</P>}</Section> : null}
           <Section title="Files">{x.documents.length ? x.documents.map((f: R) => <P key={f.id}>{`${({ id_front: 'ID (front)', id_back: 'ID (back)', device_photo: 'Seller photo', intake_photo: 'Inspection photo', label: 'Label', return_label: 'Return label' } as R)[f.kind] ?? 'File'}, ${when(f.at)}`}</P>) : <P quiet>No files yet.</P>}</Section>
           <Section title="Notes (staff only)">{act('sale_note_add').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}{x.notes.map((n: R) => <P key={n.id}>{`${n.author ?? 'Staff'} ${when(n.at)}: ${n.body}`}</P>)}</Section>
           <Section title="History">{x.history.map((h: R) => <P key={h.at + h.to}>{`${when(h.at)}: ${STATUS[h.to] ?? h.to} (${h.by})`}</P>)}</Section>

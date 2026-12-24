@@ -230,7 +230,7 @@ const dev = (await sql`select id from app.sale_device where sale_id = ${sale.id}
 const imei = (() => { const base = '35' + String(Date.now()).slice(-12); let sum = 0; [...base].forEach((c, i) => { let d = Number(c); if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; } sum += d; }); return base + String((10 - (sum % 10)) % 10); })();
 // this sale is graded with the short grade form (the rule for laptops and bulk lists); section 21 walks the device test
 await sql`update app.setting set value = 'false' where key = 'device_test_required'`;
-await sellRow(intake, 'staff_do', 'intake_grade', { device_id: dev, condition: 'good', imei, lock_state: 'none', wiped: true });
+await sellRow(intake, 'staff_do', 'intake_grade', { device_id: dev, condition: 'good', imei, lock_state: 'none', wipe_method: 'factory_reset' });
 const photo = await (await upload({ kind: 'intake_photo', sale_id: sale.id, device_id: dev }, png, { cookie: intake.cookie })).json();
 ok('Intake adds an inspection photo from the sale page', photo.ok === true, JSON.stringify(photo));
 ok('Sales cannot add an inspection photo', (await upload({ kind: 'intake_photo', sale_id: sale.id }, png, { cookie: sales.cookie })).status === 403);

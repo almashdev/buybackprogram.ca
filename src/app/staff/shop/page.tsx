@@ -1,3 +1,4 @@
+import { stop } from '@/lib/dates';
 import { redirect } from 'next/navigation';
 import { ActForm, Live } from '@/features/portal/Act';
 import { Badge, Card, Head, cad, when } from '@/features/portal/ui';
@@ -41,7 +42,7 @@ export default async function ShopStaff() {
       </Card>
       {d.items.length ? d.items.map((i) => (
         <Card key={i.id} title={`${i.number}: ${i.title}${i.storage ? `, ${i.storage}` : ''}`}>
-          <p className="pm"><Badge tone={TONE[i.status]}>{i.status}</Badge> {cad(i.price_cents)}, {i.condition_label}{i.colour ? `, ${i.colour}` : ''}{i.from_sale ? ', bought from a seller' : ''}. Changed {when(i.updated_at)}.
+          <p className="pm"><Badge tone={TONE[i.status]}>{i.status}</Badge> {cad(i.price_cents)}, {i.condition_label}{i.colour ? `, ${i.colour}` : ''}{i.from_sale ? ', bought from a seller' : ''}. Changed {stop(when(i.updated_at))}
             {i.status === 'listed' || i.status === 'reserved' ? <> <a className="underline" href={shopPath(i.number)} target="_blank" rel="noopener">Open in the shop</a></> : null}</p>
           {i.status !== 'sold' ? <>
             <ShopPhotos itemId={i.id} photos={i.photos.map((p) => p.id)} max={d.photos_max} />

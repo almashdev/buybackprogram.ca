@@ -135,7 +135,11 @@ export const staffSalesHandlers: Handler[] = [
       const did = String(d.id), list: ActionDef[] = [];
       if (intake && s.kind === 'bulk' && ['received', 'inspected'].includes(status)) list.push(def('intake_missing', { device_id: did, missing: d.missing ? 'false' : 'true' }, { label: d.missing ? 'It turned up: clear missing' : 'Not in the shipment' }));
       if (intake && !d.missing && !d.test_needed && ['received', 'inspected'].includes(status)) {
-        list.push(def('intake_grade', { device_id: did }, { label: d.graded_at ? 'Change the grade' : 'Grade this device', fields: withOptions('intake_grade', 'condition', grades.map((g) => ({ value: g.id, label: g.label })), String(d.graded_condition ?? d.quoted_condition ?? '')).map((x) => x.k === 'imei' ? { ...x, init: String(d.imei ?? '') } : x.k === 'serial' ? { ...x, init: String(d.serial ?? '') } : x.k === 'note' ? { ...x, init: String(d.note ?? '') } : x.k === 'wiped' ? { ...x, init: d.wiped === true } : x.k === 'lock_state' ? { ...x, init: d.lock_state === 'unknown' ? 'none' : String(d.lock_state) } : x) }));
+        list.push(def('intake_grade', { device_id: did }, { label: d.graded_at ? 'Change the grade' : 'Grade this device', fields: withOptions('intake_grade', 'condition', grades.map((g) => ({ value: g.id, label: g.label })), String(d.graded_condition ?? d.quoted_condition ?? '')).map((x) => x.k === 'imei' ? { ...x, init: String(d.imei ?? '') } : x.k === 'serial' ? { ...x, init: String(d.serial ?? '') } : x.k === 'note' ? { ...x, init: String(d.note ?? '') } : x.k === 'wipe_method' ? { ...x, init: String(d.wipe_method ?? '') } : x.k === 'lock_state' ? { ...x, init: d.lock_state === 'unknown' ? 'none' : String(d.lock_state) } : x) }));
+      }
+      const paid = ['paid_out', 'closed'].includes(status);
+      if (intake && d.graded_at && !d.missing && (paid || (d.test_needed && ['received', 'inspected', 'final_offer_sent', 'final_offer_accepted'].includes(status)))) {
+        list.push(def('intake_wipe', { device_id: did }, { label: d.wipe_method ? 'Change how it was erased' : 'Record how it was erased', fields: def('intake_wipe').fields.map((x) => ({ ...x, init: String(d.wipe_method ?? ''), options: paid ? x.options : x.options?.filter((o) => o.value !== 'destroyed') })) }));
       }
       if (intake && d.graded_at && d.imei_check !== 'clear' && (d.imei_check !== 'flagged' || admin)) list.push(def('imei_check_set', { device_id: did }, { fields: def('imei_check_set').fields.filter((x) => x.k !== 'reason' || d.imei_check === 'flagged') }));
       deviceActions[did] = list;
@@ -146,7 +150,8 @@ export const staffSalesHandlers: Handler[] = [
       return { ...i, acts: i.severity === 'blocking' || !subjectId ? [] : [def('data_check_later', { key: i.key, subject_id: subjectId, answer: 'later' }), def('data_check_correct', { key: i.key, subject_id: subjectId, answer: 'correct' })] };
     });
     const checks_remind = checks.length && s.seller_id ? def('data_check_remind', { id, subject: 'sale' }) : null;
-    return { checks, checks_remind, sale: rest, bill_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
+    const certificate_url = bill_url && (s.certificate as { ready?: boolean } | null)?.ready ? bill_url.replace(/bill-of-sale$/, 'certificate') : null;
+    return { checks, checks_remind, sale: rest, bill_url, certificate_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
   }),
 
   get('/staff/chats', async (c) => read(c, 'chats_list')),

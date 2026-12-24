@@ -1,3 +1,4 @@
+import { stop } from '@/lib/dates';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
@@ -19,7 +20,7 @@ export default async function Identity() {
         <div className="pgrid">
           <div>{c.docs.length ? c.docs.map((d) => <IdImage key={d} id={d} />) : <p className="pm">The image is no longer stored.</p>}</div>
           <div>
-            <p className="pm">Signed as: <b>{c.signer_name ?? 'not signed'}</b></p><p className="pm">Address given: {[c.address.line1, c.address.city, c.address.province, c.address.postal].filter(Boolean).join(', ')}</p><p className="pm">Uploaded {when(c.created_at)}. {c.sale_id ? <Link href={`/staff/sales/${c.sale_id}`}>Open the sale</Link> : null}</p>
+            <p className="pm">Signed as: <b>{c.signer_name ?? 'not signed'}</b></p><p className="pm">Address given: {[c.address.line1, c.address.city, c.address.province, c.address.postal].filter(Boolean).join(', ')}</p><p className="pm">Uploaded {stop(when(c.created_at))} {c.sale_id ? <Link href={`/staff/sales/${c.sale_id}`}>Open the sale</Link> : null}</p>
             <div style={{ margin: '1rem 0' }}><ActForm call="staff_do" name="identity_review" hidden={{ id: c.id, 'b:approve': 'true' }} label="Approve: the name matches" variant="primary" done="Approved." /></div>
             <ActForm call="staff_do" name="identity_review" hidden={{ id: c.id, 'b:approve': 'false' }} label="Reject and ask again"><label className="pl" htmlFor={`r-${c.id}`}>What the seller must fix (they read this)</label><input id={`r-${c.id}`} name="reason" className="pi" placeholder="The photo is blurred. Please retake it in good light." maxLength={300} /></ActForm>
           </div>

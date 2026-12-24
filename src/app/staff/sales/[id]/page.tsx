@@ -1,3 +1,4 @@
+import { stop } from '@/lib/dates';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
@@ -7,17 +8,19 @@ import { Upload } from '@/features/seller/forms';
 import { BulkCard } from '@/features/bulk/BulkCard';
 import { SaleMedia } from '@/features/media/SaleMedia';
 import { ask, requireStaff } from '@/server/staff';
+import { WIPE } from '@/lib/wipe';
 import { SaleDataChecks } from '@/features/data-checks/StaffDataChecks';
 
-interface Device { id: string; n: number; model_name: string; storage: string | null; quoted_condition: string; graded_condition: string | null; unit_cents: number; final_unit_cents: number | null; imei: string | null; serial: string | null; lock_state: string; wiped: boolean; note: string | null;
+interface Device { id: string; n: number; model_name: string; storage: string | null; quoted_condition: string; graded_condition: string | null; unit_cents: number; final_unit_cents: number | null; imei: string | null; serial: string | null; lock_state: string; wiped: boolean; wipe_method: string | null; wiped_at: string | null; wiped_by: string | null; note: string | null;
   imei_check: 'pending' | 'clear' | 'flagged'; imei_check_note: string | null; missing: boolean; test_needed: boolean; test_done: boolean; accessory_cut_cents: number; self_test: { status: string; pass: number; fail: number; skipped: number } | null; graded_by: string | null; graded_at: string | null }
 type Full = SaleRow & { token: string | null; bonus_cents: number; offered_at: string | null; accepted_at: string | null; accepted_by: string | null; carrier: string | null; tracking: string | null; dropoff_at: string | null; inspected_at: string | null;
   final_offer_reason: string | null; return_reason: string | null; return_due_by: string | null; return_tracking: string | null; paid_at: string | null; cancelled_reason: string | null; email: string | null; phone: string | null; address: Record<string, string | null> | null; seller_id: string | null;
   payout_method: string | null; payout_detail: string | null; data_checks: unknown; identity: string; signed: { at: string; name: string } | null; blockers: string[]; devices: Device[]; grades: Array<{ id: string; label: string; checklist: string[] }>;
   documents: Array<{ id: string; kind: string; at: string; by_staff: boolean }>; payouts: Array<{ id: string; kind: string; amount_cents: number; status: string; method: string | null; sent_at: string | null; reference: string | null; needs_approval: boolean; fail_reason: string | null }>;
   history: Array<{ to: string; at: string; by: string }>; notes: Array<{ id: string; body: string; at: string; author: string | null }>; messages: Array<{ id: string; sender: string; body: string; at: string; staff: string | null }>; texts: Array<{ body: string; at: string; status: string; by: string }>;
-  dropoff_address: string };
+  dropoff_address: string; ready_steps: string[]; certificate: { ready: boolean; waiting: number; code: string | null; issued_at: string | null } | null };
 interface Evidence { missing_count: number; devices: Array<{ device_id: string; n: number; model_name: string; quoted: string; graded: string; deduction_cents: number; photos: number; photos_needed: number; note: string | null; imei_check: string; lock_state: string; missing: string[] }> }
+const READY: Record<string, string> = { back_up: 'backed up', sign_out: 'signed out of accounts', erase: 'erased', sim: 'SIM card out', pack: 'packed' };
 const DOC: Record<string, string> = { id_front: 'ID (front)', id_back: 'ID (back)', device_photo: 'Seller photo', intake_photo: 'Inspection photo', label: 'Label', return_label: 'Return label', other: 'File' };
 // One sale, for every role. Each role sees the actions that are its own; the database enforces the same split.
 export default async function SalePage({ params }: { params: Promise<{ id: string }> }) {
@@ -29,6 +32,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
   if (!s) notFound();
   const admin = me.role === 'admin', sales = admin || me.role === 'sales', intake = admin || me.role === 'intake', finance = admin || me.role === 'finance';
   const pre = ['accepted', 'label_sent', 'dropoff_booked'].includes(s.status);
+  const paid = ['paid_out', 'closed'].includes(s.status);
   const cancellable = ['requested', 'offered', 'accepted', 'label_sent', 'dropoff_booked'].includes(s.status);
   return (
     <>
@@ -43,7 +47,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
             <Kv rows={[['Offer', `${cad(s.offer_cents)}${s.bonus_cents ? ` (includes ${cad(s.bonus_cents)} for accessories)` : ''}`], ['Final price', s.final_cents !== null ? cad(s.final_cents) : null], ['Seller', s.seller_name], ['Email', s.email], ['Phone', s.phone],
               ['Address', s.address?.line1 ? [s.address.line1, s.address.city, s.address.province, s.address.postal].filter(Boolean).join(', ') : null], ['Route', s.route === 'dropoff' ? 'Drop-off' : s.route === 'pickup' ? 'Courier pickup' : 'Mail-in'],
               ['Offer sent', when(s.offered_at)], ['Offer ends', s.status === 'offered' ? when(s.expires_at) : null], ['Accepted', s.accepted_at ? `${when(s.accepted_at)}${s.accepted_by === 'seller' ? ', online by the seller' : ', by staff'}` : null],
-              ['Bill of sale', s.signed ? <>Signed by {s.signed.name}, {when(s.signed.at)}. {s.token ? <a href={`/sale/${s.token}/bill-of-sale`}>Certified copy (PDF)</a> : null}</> : s.accepted_at ? <Badge tone="warm">not signed yet</Badge> : null],
+              ['Bill of sale', s.signed ? <>Signed by {s.signed.name}, {stop(when(s.signed.at))} {s.token ? <a href={`/sale/${s.token}/bill-of-sale`}>Certified copy (PDF)</a> : null}</> : s.accepted_at ? <Badge tone="warm">not signed yet</Badge> : null],
               ['ID check', s.accepted_at ? <Badge tone={s.identity === 'approved' ? 'ok' : s.identity === 'rejected' ? 'bad' : 'warm'}>{s.identity === 'none' ? 'no ID yet' : s.identity}</Badge> : null],
               ['Label', s.tracking ? `${s.carrier}, ${s.tracking}` : null], ['Drop-off', when(s.dropoff_at)], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Final offer reason', s.final_offer_reason],
               ['Return', s.return_reason ? `${s.return_reason}${s.return_due_by ? `, due ${s.return_due_by}` : ''}${s.return_tracking ? `, tracking ${s.return_tracking}` : ''}` : null], ['Paid', when(s.paid_at)], ['Cancelled because', s.cancelled_reason],
@@ -55,6 +59,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           {s.kind === 'bulk' && (sales || intake) ? <BulkCard id={id} status={s.status} token={s.token} admin={admin} /> : null}
 
           {intake && pre && s.signed ? <Card title="Get the device here">
+            <p className="pm" style={{ marginBottom: '.75rem' }}>{s.ready_steps.length ? `The seller has ticked: ${s.ready_steps.map((k) => READY[k] ?? k).join(', ')}.` : 'The seller has not ticked any get-ready step yet.'}</p>
             <ActForm call="staff_do" name="label_set" hidden={{ id }} label="Save and email the label details" done="Sent to the seller.">
               <label className="pl" htmlFor="l-car">Carrier</label><input id="l-car" name="carrier" className="pi" defaultValue={s.carrier ?? 'Canada Post'} maxLength={60} />
               <label className="pl" htmlFor="l-tr">Tracking number of the prepaid label</label><input id="l-tr" name="tracking" className="pi" defaultValue={s.tracking ?? ''} maxLength={40} />
@@ -72,7 +77,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           {s.devices.length ? <Card title={s.status === 'received' ? 'Inspect and grade' : 'Devices'}>
             {s.devices.map((d) => <div key={d.id} style={{ padding: '.6rem 0', borderBottom: '1px solid var(--p-line)' }}>
               <p style={{ fontWeight: 600 }}>{s.devices.length > 1 ? `${d.n}. ` : ''}{d.model_name}{d.storage ? `, ${d.storage}` : ''} <span className="pm">described as {d.quoted_condition}, offered {cad(d.unit_cents)}</span>{d.missing ? <> <Badge tone="bad">not in the shipment</Badge></> : null}</p>
-              {d.graded_at && !d.missing ? <p className="pm">Graded {d.graded_condition} by {d.graded_by}, {when(d.graded_at)}. {d.imei ? `IMEI ${d.imei}. ` : ''}{d.serial ? `Serial ${d.serial}. ` : ''}Lock: {d.lock_state.replace('_', ' ')}. {d.wiped ? 'Erased. ' : 'Not erased yet. '}{d.note ?? ''}
+              {d.graded_at && !d.missing ? <p className="pm">Graded {d.graded_condition} by {d.graded_by}, {stop(when(d.graded_at))} {d.imei ? `IMEI ${d.imei}. ` : ''}{d.serial ? `Serial ${d.serial}. ` : ''}Lock: {d.lock_state.replace('_', ' ')}. {d.wipe_method ? `${WIPE[d.wipe_method]}${d.wiped_by ? ` by ${d.wiped_by}` : ''}, ${stop(when(d.wiped_at))} ` : d.wiped ? 'Marked erased, but not how. ' : 'Not erased yet. '}{d.note ?? ''}
                 {' '}Price for this grade: {d.final_unit_cents === null ? 'no table price, enter the final offer below' : cad(d.final_unit_cents)}. <Badge tone={d.imei_check === 'clear' ? 'ok' : d.imei_check === 'flagged' ? 'bad' : 'warm'}>IMEI check {d.imei_check}</Badge> {d.imei_check_note ?? ''}</p> : null}
               {intake && s.kind === 'bulk' && ['received', 'inspected'].includes(s.status) ? <div style={{ marginTop: '.4rem' }}><ActForm call="staff_do" name="intake_missing" hidden={{ device_id: d.id, missing: d.missing ? 'false' : 'true' }} inline
                 label={d.missing ? 'It turned up: clear missing' : 'Not in the shipment'} done="Saved." /></div> : null}
@@ -88,8 +93,13 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
                   <label className="pl" htmlFor={`i-${d.id}`}>IMEI (dial *#06#), 15 digits</label><input id={`i-${d.id}`} name="imei" className="pi" inputMode="numeric" defaultValue={d.imei ?? ''} maxLength={20} />
                   <label className="pl" htmlFor={`s-${d.id}`}>Serial number (when there is no IMEI)</label><input id={`s-${d.id}`} name="serial" className="pi" defaultValue={d.serial ?? ''} maxLength={24} />
                   <label className="pl" htmlFor={`k-${d.id}`}>Is it locked?</label><select id={`k-${d.id}`} name="lock_state" className="pi" defaultValue={d.lock_state === 'unknown' ? 'none' : d.lock_state}><option value="none">No lock</option><option value="activation_lock">Activation lock is on (cannot be bought)</option><option value="managed">Managed by a company or school (cannot be bought)</option><option value="passcode">Passcode set, cannot open (cannot be bought)</option></select>
-                  <label className="pm"><input type="checkbox" name="b:wiped" defaultChecked={d.wiped} /> Erased and signed out</label>
+                  <label className="pl" htmlFor={`w-${d.id}`}>How it was erased (goes on the seller's data-wipe certificate)</label><select id={`w-${d.id}`} name="wipe_method" className="pi" defaultValue={d.wipe_method ?? ''}><option value="">Not erased yet</option><option value="factory_reset">Factory reset, and I checked it starts as new</option><option value="drive_erased">Drive erased with an erase tool</option></select>
                   <label className="pl" htmlFor={`n-${d.id}`}>What you found (the seller reads this)</label><input id={`n-${d.id}`} name="note" className="pi" defaultValue={d.note ?? ''} maxLength={500} />
+                </ActForm></details> : null}
+              {intake && d.graded_at && !d.missing && (paid || (d.test_needed && ['received', 'inspected', 'final_offer_sent', 'final_offer_accepted'].includes(s.status))) ? <details open={paid && !d.wipe_method && d.final_unit_cents !== 0} style={{ marginTop: '.5rem' }}><summary className="pl" style={{ cursor: 'pointer' }}>{d.wipe_method ? 'Change how it was erased' : 'Record how it was erased'}</summary>
+                <ActForm call="staff_do" name="intake_wipe" hidden={{ device_id: d.id }} label="Save" done="Saved.">
+                  <label className="pl" htmlFor={`iw-${d.id}`}>How it was erased (goes on the seller's data-wipe certificate)</label>
+                  <select id={`iw-${d.id}`} name="wipe_method" className="pi" defaultValue={d.wipe_method ?? ''}><option value="">Not erased</option><option value="factory_reset">Factory reset, and I checked it starts as new</option><option value="drive_erased">Drive erased with an erase tool</option>{paid ? <option value="destroyed">Destroyed (cannot be sold after this)</option> : null}</select>
                 </ActForm></details> : null}
               {intake && s.status === 'received' && !d.missing ? <div style={{ marginTop: '.5rem' }}><Upload saleId={id} deviceId={d.id} kind="intake_photo" button="Add photos of this device" capture="environment" /></div> : null}
               {intake && d.graded_at && d.imei_check !== 'clear' && (d.imei_check !== 'flagged' || admin) ? <div style={{ marginTop: '.5rem' }}><ActForm call="staff_do" name="imei_check_set" hidden={{ device_id: d.id }} label="Record the IMEI check" inline done="Recorded.">
@@ -130,6 +140,9 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
         <div>
           {finance && s.payouts.length ? <Card title="Payouts"><Table caption="Payouts" rows={s.payouts} cols={[{ head: 'Kind', cell: (y) => y.kind }, { head: 'Amount', num: true, cell: (y) => cad(y.amount_cents) }, { head: 'Status', cell: (y) => <>{y.status}{y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}</> }, { head: 'Reference', cell: (y) => y.reference ?? y.fail_reason ?? '' }]} />
             <p className="pm" style={{ marginTop: '.5rem' }}><Link href="/staff/payouts">Open payouts</Link></p></Card> : null}
+          {s.certificate && (intake || finance) ? <Card title="Data-wipe certificate" warn={s.certificate.waiting > 0}>
+            {s.certificate.ready && s.certificate.code ? <p className="pm">Issued {stop(when(s.certificate.issued_at))} Code <b>{s.certificate.code}</b>. <Link href={`/certificate/${s.certificate.code}`} target="_blank">Open the public check</Link>{s.token ? <>. <a href={`/sale/${s.token}/certificate`} target="_blank" rel="noopener">Open the certificate (PDF)</a></> : null}</p>
+              : <p className="pm">{s.certificate.waiting ? `Not issued. ${s.certificate.waiting === 1 ? 'One bought device has' : `${s.certificate.waiting} bought devices have`} no record of how it was erased. Record it under Devices; the seller then gets the certificate by email.` : 'Not issued: no device on this sale is recorded as erased.'}</p>}</Card> : null}
           <Card title="Files">{s.documents.length ? <ul>{s.documents.map((d) => <li key={d.id} className="pm"><a href={`/files/${d.id}`} target="_blank" rel="noopener">{DOC[d.kind] ?? d.kind}</a>, {when(d.at)}</li>)}</ul> : <p className="pm">No files yet.</p>}</Card>
           {intake || finance ? <SaleMedia saleId={id} photos={s.documents} intake={intake} /> : null}
           <Card title="Notes (staff only)">

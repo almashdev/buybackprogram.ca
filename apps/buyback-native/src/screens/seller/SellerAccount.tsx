@@ -2,7 +2,7 @@ import { Alert, Text, View } from 'react-native';
 import { api, clearSeller } from '../../session';
 import { useMe } from '../../auth';
 import { useNav } from '../../nav';
-import { Button, Card, Empty, H1, H2, Note, P, PullActionsList, Pressy, Reveal, Skeleton, useTheme } from '../../ui';
+import { Button, Card, H1, H2, Note, P, PullActionsList, Pressy, Reveal, Skeleton, useTheme } from '../../ui';
 import { space } from '../../theme';
 import type { ScreenProps } from '../types';
 import { Msg, useDo, useLoad } from './kit';
@@ -35,7 +35,7 @@ function Home() {
           {h.waiting_note ? <Note kind="warn">{h.waiting_note}</Note> : null}
           {h.id_note ? <P>{h.id_note}</P> : null}
           {h.checks?.length ? <Card><H2>Please check</H2>{h.checks.map((x) => <Note key={x.key} kind={x.blocking ? 'bad' : 'warn'}>{x.text}</Note>)}{link('Open Payout details and password', '/account/profile')}</Card> : null}
-          <H2>Your sales</H2>
+          {h.start ? null : <H2>Your sales</H2>}
         </>
       )}
     </View>
@@ -56,7 +56,9 @@ function Home() {
           </Reveal>
         </View>
       )}
-      ListEmptyComponent={h ? <View style={{ paddingHorizontal: space.l }}><Empty title="No sales yet" body="Get a quote to start one." /><Button title="Get a quote" onPress={() => open('/#estimator')} /></View> : null}
+      ListEmptyComponent={h ? <View style={{ paddingHorizontal: space.l }}>{h.start ? <Card><H2>{h.start.heading}</H2><P quiet>{h.start.text}</P>
+          {h.start.steps.map((s, i) => <View key={s.title} style={{ gap: 2 }}><Text style={{ color: c.text2, fontSize: 13 }}>{`Step ${i + 1}`}</Text><Text style={{ color: c.text, fontWeight: '600' }}>{s.title}</Text><P quiet>{s.text}</P></View>)}
+          <Button title="Get a quote" onPress={() => open('/#estimator')} />{link('Get your device ready', '/guides')}</Card> : <P quiet>No sales yet. A sale starts when we answer your request below with an offer.</P>}</View> : null}
       ListFooterComponent={h ? (
         <View style={{ padding: space.l, gap: space.m }}>
           {h.requests.length ? <><H2>Requests waiting for our offer</H2>{h.requests.map((r) => <View key={r.token}>{link(r.text, `/my-request/${r.token}`)}</View>)}</> : null}

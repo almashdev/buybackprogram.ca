@@ -1,25 +1,77 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
-import { Button, Card, Field, H2, Note, P, Photo, Pressy, Reveal, useTheme } from '../../ui';
+import { Linking, Text, View } from 'react-native';
+import { Button, Card, Field, H2, Note, P, Photo, Pressy, Reveal, Sheet, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import { useNav } from '../../nav';
 import { Check, Pick, Section, useFileUrl, PriceLines } from './kit';
 import { Qr } from './Draw';
-import type { ResultSet, SaleVM, TestVM } from './types';
+import { PhotoButton } from './Capture';
+import type { GoVM, NowVM, ResultSet, SaleVM, TestVM } from './types';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 export type ActFn = (body: Record<string, unknown>) => Promise<unknown>;
 const PROVINCES = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'NT', 'YT', 'NU'].map((p) => ({ value: p, label: p }));
 
 export function Steps({ steps }: { steps: NonNullable<SaleVM['steps']> }) {
-  const { c } = useTheme();
+  const { c } = useTheme(); const at = Math.max(steps.findIndex((s) => s.now), 0);
   return (
-    <View accessibilityLabel="Progress" style={{ flexDirection: 'row', gap: 4 }}>
-      {steps.map((s) => (
-        <View key={s.label} accessibilityState={{ selected: s.now }} style={{ flex: 1, borderTopWidth: 4, borderColor: s.on ? c.accent : c.line, paddingTop: 6 }}>
-          <Text style={{ fontSize: 11, textAlign: 'center', color: s.on ? c.text : c.text2, fontWeight: s.on ? '700' : '400' }}>{s.label}</Text>
-        </View>
-      ))}
+    <View accessible accessibilityLabel={`Progress: step ${at + 1} of ${steps.length}, ${steps[at]!.label}`} style={{ gap: space.xs }}>
+      <View style={{ flexDirection: 'row', gap: 4 }}>{steps.map((s) => <View key={s.label} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: s.on ? c.accent : c.line }} />)}</View>
+      <Text style={{ color: c.text, fontWeight: '600', fontSize: type.small + 1 }}>{`Step ${at + 1} of ${steps.length}: ${steps[at]!.label}`}</Text>
+    </View>
+  );
+}
+
+/** A link from the sale: a screen, a PDF in the app's viewer, or the carrier's page in the phone's browser. */
+export function Go({ l }: { l: GoVM }) {
+  const { open, openPdf } = useNav(); const { c } = useTheme();
+  return <Pressy role="link" label={l.label} onPress={() => { if (l.kind === 'page') open(l.to); else if (l.kind === 'pdf') openPdf(l.to, l.label); else Linking.openURL(l.to).catch(() => {}); }}><Text style={{ color: c.text, textDecorationLine: 'underline', fontWeight: '600', paddingVertical: space.xs }}>{l.label}</Text></Pressy>;
+}
+
+/** "What happens now", first on a sale and on a request (the site's NextCard). */
+export function NowCard({ n }: { n: NowVM }) {
+  const { open } = useNav(); const { c } = useTheme();
+  const eye = (t: string) => <Text accessibilityRole="header" style={{ color: c.text2, fontSize: 12, letterSpacing: 1 }}>{t.toUpperCase()}</Text>;
+  return (
+    <Reveal i={1}>
+      <Card>
+        {eye('What happens now')}
+        <H2>{n.title}</H2>
+        {eye('You')}
+        {n.you.map((t) => <View key={t.text} style={{ gap: space.xs }}>{n.bad ? <Note kind="bad">{t.text}</Note> : <P>{t.text}</P>}{t.link ? <Go l={t.link} /> : null}</View>)}
+        {n.we ? <>{eye('Us')}<P>{n.we}</P></> : null}
+        {n.by ? <>{eye('By when')}<Text style={{ color: c.text, fontWeight: '600', fontSize: 16 }}>{n.by}</Text></> : null}
+        {n.track ? <View style={{ gap: space.xs }}><P>{n.track.text}</P>{n.track.link ? <Go l={n.track.link} /> : null}</View> : null}
+        {n.cta ? <Button title={n.cta.label} onPress={() => open(n.cta!.to)} /> : null}
+      </Card>
+    </Reveal>
+  );
+}
+
+/** The get-ready steps. A tick shows at once and is saved with the sale; a refused tick goes back. */
+export function ReadyCard({ r, act, token, canUpload, onSaved }: { r: NonNullable<SaleVM['ready']>; act: ActFn; token: string; canUpload: boolean; onSaved: () => void }) {
+  const [now, setNow] = useState<Record<string, boolean>>({});
+  const tick = async (key: string, on: boolean) => { setNow((p) => ({ ...p, [key]: on })); await act({ action: 'ready', key, on }); setNow((p) => { const q = { ...p }; delete q[key]; return q; }); };
+  const steps = r.steps.map((s) => ({ ...s, done: now[s.key] ?? s.done })), done = steps.filter((s) => s.done).length;
+  return (
+    <Section title="Get it ready to send" i={2}>
+      <P quiet>{done === steps.length ? 'All done. Thank you.' : `${done} of ${steps.length} done. ${r.intro}`}</P>
+      {steps.map((s) => <View key={s.key} style={{ gap: space.xs }}><Check on={s.done} set={(v) => { if (canUpload) tick(s.key, v); }}>{s.title}</Check>
+        <View style={{ paddingLeft: 24 + space.m, gap: space.xs }}>{s.lines.map((l) => <View key={l.text}><P quiet>{l.text}</P>{l.link ? <Go l={l.link} /> : null}</View>)}</View></View>)}
+      <P quiet>{r.note}</P>
+      {canUpload ? <View style={{ gap: space.s }}><P quiet>{r.photo_text}</P><Thumbs ids={r.photos} token={token} name="Your photo" /><PhotoButton title="Add photos of the device" kind="device_photo" token={token} many onSaved={onSaved} /></View> : null}
+    </Section>
+  );
+}
+
+/** Photos of the sale as small pictures; a tap opens one full size. */
+export function Thumbs({ ids, token, name }: { ids: string[]; token: string; name: string }) {
+  const url = useFileUrl(token); const [at, setAt] = useState<number | null>(null);
+  if (!ids.length) return null;
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+      {ids.map((id, i) => <View key={id} style={{ width: 88 }}><Pressy role="button" label={`${name} ${i + 1} of ${ids.length}, open full size`} onPress={() => setAt(i)}><Photo uri={url(id)} alt={`${name} ${i + 1} of ${ids.length}`} ratio={1} /></Pressy></View>)}
+      <Sheet open={at !== null} onClose={() => setAt(null)} title={at === null ? name : `${name} ${at + 1} of ${ids.length}`}>{at === null ? null : <Photo uri={url(ids[at]!)} alt={`${name} ${at + 1} of ${ids.length}`} ratio={3 / 4} />}</Sheet>
     </View>
   );
 }
@@ -89,7 +141,7 @@ export function AcceptCard({ a, act, busy, sellerEmail }: { a: NonNullable<SaleV
 
 /** The final offer after inspection: what was found, what you sign, sign or decline (the site's final offer card). */
 export function FinalCard({ f, act, busy, token }: { f: NonNullable<SaleVM['final']>; act: ActFn; busy: boolean; token: string }) {
-  const { c } = useTheme(); const url = useFileUrl(token); const [name, setName] = useState(''); const [seen, setSeen] = useState(false); const [showText, setShow] = useState(false); const [ask, setAsk] = useState(false); return (
+  const { c } = useTheme(); const [name, setName] = useState(''); const [seen, setSeen] = useState(false); const [showText, setShow] = useState(false); const [ask, setAsk] = useState(false); return (
     <Reveal i={1}>
       <Card>
         <H2>{f.heading}</H2>
@@ -97,7 +149,7 @@ export function FinalCard({ f, act, busy, token }: { f: NonNullable<SaleVM['fina
         <P>{f.found}</P>
         {f.rows.length ? <PriceLines rows={f.rows} /> : null}
         {f.lines.map((l) => <Text key={l} style={{ color: c.text2, fontSize: type.small }}>{`• ${l}`}</Text>)}
-        {f.inspection_photos.map((id, i) => <View key={id} style={{ gap: space.xs }}><Text style={{ color: c.text2, fontSize: type.small }}>{`Inspection photo ${i + 1}`}</Text><Photo uri={url(id)} alt={`Inspection photo ${i + 1}`} /></View>)}
+        <Thumbs ids={f.inspection_photos} token={token} name="Inspection photo" />
         {f.tests_note ? <P>{f.tests_note}</P> : null}
         {f.can_act ? (
           <View style={{ gap: space.m }}>
@@ -115,43 +167,30 @@ export function FinalCard({ f, act, busy, token }: { f: NonNullable<SaleVM['fina
   );
 }
 
-/** What happens next, and the tip card while the payout is being prepared. */
-export function NextCard({ n, act, busy }: { n: NonNullable<SaleVM['next']>; act: ActFn; busy: boolean }) {
-  const { open } = useNav(); const { c } = useTheme();
+/** The tip, while the payout is being prepared. */
+export function TipCard({ tip, act, busy }: { tip: NonNullable<SaleVM['tip']>; act: ActFn; busy: boolean }) {
+  const { c } = useTheme();
   const [tipping, setTipping] = useState(false); const [pick, setPick] = useState<number | null>(null); const [own, setOwn] = useState('');
-  const tip = n.tip;
+  if ('thanks' in tip) return <P quiet>{tip.thanks}</P>;
+  if (!tipping) return <Pressy onPress={() => setTipping(true)} label="Leave a tip for the team (optional)"><Text style={{ color: c.text, fontWeight: '600' }}>Leave a tip for the team (optional)</Text></Pressy>;
   return (
-    <Reveal i={2}>
-      <Card>
-        <H2>{n.heading}</H2>
-        {n.lines.map((l, i) => (
-          <View key={i} style={{ gap: space.xs }}>
-            {l.bad ? <Note kind="bad">{l.text}</Note> : <P>{l.text}</P>}
-            {l.link ? <Pressy role="link" onPress={() => open(l.link!.to)} label={l.link.label}><Text style={{ color: c.text, textDecorationLine: 'underline', fontWeight: '600' }}>{l.link.label}</Text></Pressy> : null}
-          </View>
-        ))}
-        {tip && 'thanks' in tip ? <P quiet>{tip.thanks}</P> : null}
-        {tip && 'options' in tip ? (tipping ? (
-          <View style={{ gap: space.s }}>
-            <P quiet>{tip.intro}</P>
-            {tip.options.map((o) => <Check key={o.cents} on={pick === o.cents} set={() => { setPick(o.cents); setOwn(''); }}>{o.label}</Check>)}
-            <Field label={tip.max} value={own} onChangeText={(v) => { setOwn(v); setPick(null); }} keyboardType="decimal-pad" />
-            <Button title="Leave the tip" busy={busy} disabled={pick === null && !own.trim()} onPress={async () => { await act(pick !== null ? { action: 'tip', cents: pick } : { action: 'tip', dollars: own }); setTipping(false); }} />
-          </View>
-        ) : <Pressy onPress={() => setTipping(true)} label="Leave a tip for the team (optional)"><Text style={{ color: c.text, fontWeight: '600' }}>Leave a tip for the team (optional)</Text></Pressy>) : null}
-      </Card>
-    </Reveal>
+    <Card>
+      <P quiet>{tip.intro}</P>
+      {tip.options.map((o) => <Check key={o.cents} on={pick === o.cents} set={() => { setPick(o.cents); setOwn(''); }}>{o.label}</Check>)}
+      <Field label={tip.max} value={own} onChangeText={(v) => { setOwn(v); setPick(null); }} keyboardType="decimal-pad" />
+      <Button title="Leave the tip" busy={busy} disabled={pick === null && !own.trim()} onPress={async () => { await act(pick !== null ? { action: 'tip', cents: pick } : { action: 'tip', dollars: own }); setTipping(false); }} />
+    </Card>
   );
 }
 
 function Results({ r, token }: { r: ResultSet; token: string }) {
-  const { c } = useTheme(); const [all, setAll] = useState(false); const url = useFileUrl(token);
+  const { c } = useTheme(); const [all, setAll] = useState(false);
   const tone = (t: string) => (t === 'ok' ? c.ok : t === 'bad' ? c.bad : t === 'quiet' ? c.text2 : c.text);
   const line = (x: ResultSet['loud'][number]) => (
     <View key={x.label} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.m, paddingVertical: space.xs }}>
       <Text style={{ flex: 1, color: c.text, fontSize: type.small + 1 }}>{x.label}</Text>
       <Text style={{ color: tone(x.tone), fontWeight: '600', fontSize: type.small + 1, textAlign: 'right', flexShrink: 1 }}>{x.word}{x.reason ? ` (${x.reason})` : ''}</Text>
-      {x.photos.map((id, i) => <View key={id} style={{ width: '100%', gap: 2 }}><Text style={{ color: c.text2, fontSize: 12 }}>{`Photo ${i + 1}`}</Text><Photo uri={url(id)} alt={`${x.label}, photo ${i + 1}`} ratio={16 / 9} /></View>)}
+      <Thumbs ids={x.photos} token={token} name={`${x.label}, photo`} />
     </View>
   );
   return (

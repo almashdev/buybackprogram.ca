@@ -21,7 +21,8 @@
   --muted-foreground: #4B5563;
   --accent: #FCD34D;
   --accent-foreground: #0F1B2D;
-  --destructive: #EF4444;
+  /* red text and buttons: 6.5:1 on white, 5.6:1 on a tinted box (#EF4444 was 3.8:1) */
+  --destructive: #B91C1C;
   --destructive-foreground: #FFFFFF;
   --border: #E5E7EB;
   --input: #E5E7EB;
@@ -133,6 +134,10 @@
 .animate-fade-up {
   animation: fadeUp 300ms ease-out forwards;
 }
+
+/* The account page has room for the words: the kit hides the Guide me label below 40rem for the staff header. */
+@media (max-width: 40rem) { .guide-words .gm-lbl { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; } }
+.guide-words .gm-btn { display: inline-flex; align-items: center; gap: .5rem; }
 
 /* Blog prose styles */
 .prose {
