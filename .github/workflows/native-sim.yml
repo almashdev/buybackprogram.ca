@@ -99,7 +99,7 @@ jobs:
       - name: Start the Simulator
         run: |
           xcodebuild -version; xcrun simctl list runtimes
-          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['version'].startswith('27.1')][0])")
+          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['version'].startswith('${{ matrix.device == 'duo' && '27.1' || '27.0' }}')][0])") # 27.1 has the Duo only
           TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,re,sys; ts=json.load(sys.stdin)['devicetypes']; want={'duo': r'iPhone Duo$', 'iphone': r'iPhone \d+$', 'ipad': r'iPad Pro 13-inch'}['${{ matrix.device }}']; print([t['identifier'] for t in ts if re.match(want, t['name'])][-1])")
           UDID=$(xcrun simctl create walk "$TYPE" "$RT"); echo "$TYPE on $RT: $UDID"; echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"; tar -xzf got/app.tgz; tar -xzf got/site.tgz
@@ -127,7 +127,8 @@ jobs:
           wait $D
       - if: always()
         run: |
-          mkdir -p shots; cp site.log shots/ 2>/dev/null; cp ~/Library/Logs/DiagnosticReports/*.ips shots/ 2>/dev/null; [ -n "$(ls shots/*.png 2>/dev/null)" ] || xcrun simctl io "$UDID" screenshot shots/last.png || true
+          mkdir -p shots; cp site.log ~/Library/Logs/DiagnosticReports/*.ips shots/ 2>/dev/null || true
+          [ -n "$(ls shots/*.png 2>/dev/null)" ] || xcrun simctl io "$UDID" screenshot shots/last.png || true
           # smaller pictures: half size is enough to read
           find shots -name '*.png' -print0 | xargs -0 -n 20 sips -Z 1400 > /dev/null || true
       - if: always()

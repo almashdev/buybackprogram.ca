@@ -2,17 +2,29 @@
 // of the notch, the home bar and the keyboard), Sheet (scrolls, and rises with the keyboard), Row, Group and Details (lists as in the phone's
 // own Settings), Chips and Segments (choices), SearchBox, and the plain states (Trouble, Empty, Photo). Screens import only this file.
 import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
-import { Animated, FlatList, Image, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type FlatListProps } from 'react-native';
+import { ActivityIndicator, Animated, FlatList, Image, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type FlatListProps } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, Card as KitCard, H2, P, Pressy } from '@almash/kit/native-app/ui';
+import { Card as KitCard, H2, P, Pressy } from '@almash/kit/native-app/ui';
 import { HIT, radius, space, type, useTheme } from '@almash/kit/native-app/theme';
 import { defaultPull, onRelease, pullPhase, resist, trayIndex, type PullAction, type PullPhase } from '@almash/kit/native-app/pull-actions';
 import { Icon, type IconName } from './icons';
 
-export { Badge, Button, Field, H1, H2, Note, P, Pressy, Reveal, Skeleton, success } from '@almash/kit/native-app/ui';
+export { Badge, Field, H1, H2, Note, P, Pressy, Reveal, Skeleton, success } from '@almash/kit/native-app/ui';
 export { ThemeProvider, useTheme } from '@almash/kit/native-app/theme';
 export { Icon, type IconName } from './icons';
+
+/** The kit's button, drawn here because the kit's own (0.50) writes amber on amber in dark mode and cuts a label after two lines, which larger text needs. */
+export function Button({ title, onPress, kind = 'primary', busy = false, disabled = false }: { title: string; onPress: () => void | Promise<unknown>; kind?: 'primary' | 'accent' | 'quiet'; busy?: boolean; disabled?: boolean }) {
+  const { c, dark } = useTheme(); const bg = kind === 'primary' ? c.ink : kind === 'accent' ? c.accent : 'transparent', fg = kind === 'primary' || (kind === 'accent' && dark) ? c.onInk : c.ink;
+  return (
+    <Pressy onPress={onPress} disabled={disabled || busy} label={title}>
+      <View style={{ minHeight: HIT, paddingHorizontal: space.l, paddingVertical: space.m, borderRadius: radius.outer, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: bg, borderColor: kind === 'quiet' ? c.line : bg, opacity: disabled ? 0.5 : 1 }}>
+        {busy ? <ActivityIndicator color={fg} /> : <Text style={{ fontSize: type.body, fontWeight: '600', textAlign: 'center', color: fg }}>{title}</Text>}
+      </View>
+    </Pressy>
+  );
+}
 
 /** The space a screen keeps free at its end for the home bar. A tab has the tab bar there, so it needs none; the navigator sets it. */
 export const EndPad = createContext(0);

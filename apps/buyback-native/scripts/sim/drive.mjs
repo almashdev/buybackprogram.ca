@@ -33,6 +33,7 @@ if (DEVICE === 'duo') {
   await duo('swipe', W / 2, 260, W / 2, 560, '--duration', 0.8); await quiet(); say(`PULL at the top: ${reads(/\/staff\/sales/)} reads (1 or more is right)`); await shot('fold/pull-top');
   await duo('swipe', W / 2, 560, W / 2, 160, '--duration', 0.3); await duo('swipe', W / 2, 560, W / 2, 160, '--duration', 0.3); await wait(900); calls = []; await shot('fold/scrolled');
   await duo('swipe', W / 2, 260, W / 2, 420, '--duration', 0.8); await quiet(); say(`DRAG halfway down: ${reads(/\/staff\/sales/)} reads (0 is right)`);
+  for (const [k, name] of [['open', 'open'], ['close', 'closed']]) { await duo(k); await wait(1000); await quiet(); await look(); await shot(`fold/scrolled-${name}`); }
   await duo('tap', 70, at().insets.top + 24); await wait(900); await shot('fold/sheet-closed'); calls = []; await duo('swipe', W / 2, H - 200, W / 2, H - 60, '--duration', 0.8); await quiet(); say(`DRAG in a sheet: ${reads(/\/staff\/sales/)} reads (0 is right)`); await shot('fold/sheet-dragged');
   for (const [a, name] of [[['open'], 'open'], [['rotate', 'portrait'], 'open-tall'], [['rotate', 'landscape'], 'open-wide'], [['half'], 'half'], [['close'], 'closed-again']]) { await duo(...a); await wait(1200); await quiet(); await look(); await shot(`fold/sheet-${name}`); }
   await tell({ store: plan.sales.store }); await tell({ path: sale }); await duo('swipe', W / 2, 520, W / 2, 220, '--duration', 0.4); await wait(900);

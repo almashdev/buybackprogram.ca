@@ -70,3 +70,6 @@ test('the bulk desk and touch-ups send what the website forms send', () => {
   assert.equal(read.ok && read.p.text, long.trim()); // the longest list the database takes is not cut
   assert.deepEqual((({ name, p }) => ({ name, p }))(readAct({ name: 'photo_edit_reject', hidden: { id, approve: 'false' } }) as { name: string; p: object }), { name: 'photo_edit_decide', p: { id, approve: 'false' } });
 });
+test('no action form asks for the same field twice', () => {
+  for (const [name, a] of Object.entries(ACTIONS)) assert.equal(new Set(a.fields.map((x) => x.k)).size, a.fields.length, name);
+});

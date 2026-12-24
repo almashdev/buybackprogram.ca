@@ -66,7 +66,7 @@ export function Shell() {
   useEffect(() => { setPortal(all.find((p) => p.id === startPortal(key.split(','))) ?? all[0]!); }, [key, all, setPortal]);
   const counts = useCounts(isStaff(roles));
   const side = sideTabs(width, height), short = height < 480;
-  const big = Math.min(Math.max(fontScale, 1), 1.3); // larger text: the bar grows with its labels, up to where five of them still fit
+  const big = Math.min(Math.max(fontScale, 1), 1.2); // larger text: the bar grows with its labels, up to where five of them still fit
   return (
     <Tabs.Navigator key={portal.id} backBehavior="initialRoute" screenOptions={{
       header: () => <TopBar portal={portal} all={all} pick={setPortal} counts={counts} seller={roles.includes('seller')} />,
