@@ -7,6 +7,7 @@ import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars, longDate, siteFacts, type SiteFacts } from '@/server/site';
 import { VizBoard, VizFaq, type VizLink, type VizSection } from '@almash/kit/seo-viz';
 import { linksSection, placeSection, priceSection } from './viz';
+import { an, noPriceText } from '@/features/home/content';
 import { seoPage, type SeoPage } from './data';
 import { priceGaps } from './price-gaps';
 import { publicReviews } from '@/server/reviews';
@@ -15,8 +16,6 @@ import { ShareButton } from '@/features/app-shell/ShareButton';
 // The "what is it worth" and "sell a model in a place" pages. Every number comes from the price table or a setting;
 // a missing fact drops its sentence. A page below the quality gate is still useful to a person but is not indexed.
 export interface OfferArgs { family: 'worth' | 'sell'; model: string; place?: string; storage?: string; condition?: string }
-/** "a" or "an" before a model name (an iPad, an iPhone, a Galaxy, an 11th gen). */
-const an = (name: string) => (/^(i[A-Z]|[aeiouAEIOU]|8|11|18)/.test(name) ? 'an' : 'a');
 const pathOf = (a: OfferArgs) => a.family === 'worth' ? `/worth/${a.model}${a.storage ? `/${a.storage}/${a.condition}` : ''}` : `/sell/${a.model}/${a.place}`;
 async function load(a: OfferArgs): Promise<SeoPage> {
   const d = await seoPage(a.family, a.model, a.place ?? null, a.storage ?? null, a.condition ?? null);
@@ -30,9 +29,9 @@ const words = (a: OfferArgs, d: SeoPage) => {
   const title = a.place ? `Sell Your ${name} in ${d.place!.name}` : one ? `${name} ${one.storage} ${one.label}: What It Is Worth` : `What Is My ${name} Worth?`;
   const description = d.top_price_cents
     ? a.place ? `Sell your ${name} from ${d.place!.name}, Ontario. Our current offer is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)} by storage and condition. Mail it in with a prepaid label.`
-      : one ? `Our current offer for an ${name} with ${one.storage} in ${one.label.toLowerCase()} condition is ${dollars(one.price_cents)}. See the full price table and get a quote.`
+      : one ? `Our current offer for ${an(name)} ${name} with ${one.storage} in ${one.label.toLowerCase()} condition is ${dollars(one.price_cents)}. See the full price table and get a quote.`
       : `Our current offer for a used ${name} is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)} by storage and condition. See the full table and get a quote.`
-    : `We are not buying the ${name} online right now. Send us the details and a person replies with an offer.`;
+    : noPriceText(name);
   return { title, description, one };
 };
 export async function offerMetadata(a: OfferArgs): Promise<Metadata> {
@@ -73,7 +72,6 @@ export async function OfferPage(a: OfferArgs) {
     ...d.places.map((p) => ({ href: `/sell/${m.slug}/${p.slug}`, label: `Sell my ${m.name} in ${p.name}` })),
   ];
   const sections = [
-    m.intro && !a.place && !a.storage ? { id: 'about', heading: `About the ${m.name}`, icon: 'phone', paras: [m.intro] } : null,
     d.prices.length ? priceSection({ name: m.name, an: an(m.name), prices: d.prices, storages, conds, one: w.one ?? null, low: d.low_price_cents, top: d.top_price_cents, updated: d.updated_on, history: a.place ? null : d.history,
       paras: a.place ? [`From ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition, the same offer wherever you mail it from.`]
         : [`These are the prices we pay today for an unlocked ${m.name}. A carrier-locked ${m.name} is offered a little less. ${m.synonyms.length ? `Also searched as: ${m.synonyms.join(', ')}.` : ''}`.trim()],
@@ -89,8 +87,8 @@ export async function OfferPage(a: OfferArgs) {
     <Page title={w.title} trail={trail} lead={d.top_price_cents ? `Current offer: ${w.one ? dollars(w.one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined}>
       <div className="mb-6"><ShareButton title={w.title} path={path} /></div>
       {m.intro && !a.place && !a.storage ? <p className="text-lg text-grey-text mb-8 max-w-[720px]">{m.intro}</p> : null}
+      {d.prices.length ? null : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">{noPriceText(m.name)}</p>}
       <VizBoard sections={sections} />
-      {d.prices.length ? null : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">We are not buying the {m.name} online right now. Use the form below and a person replies with an offer.</p>}
 
       <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Get your {m.name} quote</h2>
         <Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug }} /></aside>

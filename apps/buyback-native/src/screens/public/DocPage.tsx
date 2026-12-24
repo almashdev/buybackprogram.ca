@@ -2,18 +2,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { api } from '../../session';
 import { useNav } from '../../nav';
-import { Button, Empty, H2, Note, P, PullActionsList, Pressy, Skeleton, useTheme } from '../../ui';
+import { Button, Empty, Field, H2, Note, P, PullActionsList, Pressy, Skeleton, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import type { ScreenProps } from '../types';
 import { BlockView, useGo } from './Blocks';
-import { blockAnchor, isRedirect, type Block, type PageDoc } from './pub';
+import { blockAnchor, findModels, isRedirect, type Block, type PageDoc } from './pub';
 
 type State = { s: 'loading' } | { s: 'ok'; doc: PageDoc } | { s: 'err'; msg: string; offline: boolean; missing: boolean };
 
 /** Any page of the site made of words, pictures and forms: the server builds its blocks from the same data as the site page, and one renderer draws them. */
-export function DocPage({ path, query }: ScreenProps) {
+export function DocPage({ path, query, find }: ScreenProps & { find?: { label: string; none: string } }) {
   const { c } = useTheme(); const { open, depth } = useNav();
   const [st, setSt] = useState<State>({ s: 'loading' });
+  const [typed, setTyped] = useState('');
   const list = useRef<{ scrollToIndex: (o: { index: number; animated: boolean }) => void } | null>(null);
   const full = `${path}${query && Object.keys(query).length ? '' : ''}`;
   const load = useCallback(async () => {
@@ -38,15 +39,15 @@ export function DocPage({ path, query }: ScreenProps) {
       {st.missing ? <><Button title="Search" onPress={() => open('/search')} /><Button kind="quiet" title="The devices we buy" onPress={() => open('/devices')} /></> : <Button title="Try again" onPress={() => { setSt({ s: 'loading' }); load(); }} />}
     </View>
   );
-  const trail = st.doc.trail ?? [];
+  const trail = st.doc.trail ?? []; const shown = find ? findModels(st.doc.blocks, typed) : st.doc.blocks;
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <PullActionsList<Block> {...({ ref: list } as object)} data={st.doc.blocks} keyExtractor={(b, i) => `${i}${b.t}`} onRefresh={load} hasSearch onSearch={() => open('/search')}
+      <PullActionsList<Block> {...({ ref: list } as object)} data={shown} keyExtractor={(b, i) => `${i}${b.t}`} onRefresh={load} hasSearch onSearch={() => open('/search')}
         actions={[{ id: 'quote', label: 'Get a quote' }, { id: 'search', label: 'Search' }, { id: 'contact', label: 'Contact' }]} onAction={act}
         contentContainerStyle={{ padding: space.l, gap: space.m }} keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}}
-        header={trail.length && depth >= 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s, paddingHorizontal: space.l, paddingTop: space.s }}>{trail.map((t) => <Pressy key={t.to} role="link" label={t.label} onPress={() => go(t.to)}><Text style={{ color: c.accentInk, fontSize: type.small, textDecorationLine: 'underline' }}>{t.label}</Text></Pressy>)}</View> : undefined}
+        header={<>{trail.length && depth >= 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s, paddingHorizontal: space.l, paddingTop: space.s }}>{trail.map((t) => <Pressy key={t.to} role="link" label={t.label} onPress={() => go(t.to)}><Text style={{ color: c.accentInk, fontSize: type.small, textDecorationLine: 'underline' }}>{t.label}</Text></Pressy>)}</View> : null}{find ? <View style={{ paddingHorizontal: space.l, paddingTop: space.s }}><Field label={find.label} value={typed} onChangeText={setTyped} autoCapitalize="none" autoCorrect={false} returnKeyType="search" /></View> : null}</>}
         renderItem={({ item, index }) => <BlockView b={item} i={index} path={st.doc.path} go={go} />}
-        ListEmptyComponent={<P quiet>Nothing here yet.</P>} />
+        ListEmptyComponent={<P quiet>{typed ? find?.none : 'Nothing here yet.'}</P>} />
     </View>
   );
 }

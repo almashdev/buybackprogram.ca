@@ -56,3 +56,8 @@ test('bug_report_update is an Admin action with the site form fields', () => {
   assert.ok(r.ok); if (r.ok) { assert.equal(r.admin, true); assert.deepEqual(r.p, { id: ID, status: 'wont_fix', fixed_in: '', note: 'Not a bug' }); }
   assert.equal(readAct({ name: 'bug_report_update', hidden: { id: 'x' }, values: {} }).ok, false);
 });
+test('the prices of one model: only the boxes typed in are sent, in cents, under the keys the database reads', () => {
+  const r = readAct({ name: 'prices_model_set', hidden: { model: 'iphone-17' }, values: { c_256gb_like_new: '900', c_256gb_good: '', c_1tb_broken: '$210.50', c_3gb_good: '5' } });
+  assert.deepEqual(r.ok && r.p, { model: 'iphone-17', c_256gb_like_new: 90000, c_1tb_broken: 21050 });
+  assert.equal(readAct({ name: 'prices_model_set', hidden: { model: 'iphone-17' }, values: { c_256gb_good: 'lots' } }).ok, false);
+});

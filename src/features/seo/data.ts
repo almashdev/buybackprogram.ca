@@ -13,6 +13,8 @@ export interface SeoPage {
 }
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
 /** One database read per programmatic page. A malformed address never reaches the database. */
+/** The /sell-<type>/<place> address part of a world place: those pages exist for Ontario's municipalities only, under the short name. */
+export const typePlace = (world: string): string | null => { const s = world.startsWith('canada-ontario-') ? world.slice('canada-ontario-'.length) : ''; return s && places.bySlug(s) ? s : null; };
 export async function seoPage(family: 'worth' | 'sell' | 'business', term: string | null, place: string | null, storage: string | null = null, condition: string | null = null): Promise<SeoPage> {
   const nf = { status: 'not_found' } as SeoPage;
   if ((term !== null && !SLUG.test(term)) || (place !== null && !SLUG.test(place))) return nf;

@@ -2,6 +2,17 @@ import type { SiteFacts } from '@/server/site';
 
 // The existing site's copy, kept. Promises (reply time, payout time and methods, service area) read the settings table,
 // so the page never says more than the business does today.
+/** The payout time as a stat tile's value: "within one business day of you accepting the final offer" is "Within one business day".
+ *  Null (no tile) when it is still too long for a tile; the page's text always says it in full. */
+export function payoutShort(text: string): string | null {
+  const t = text.split(/\s+(?:of|after|once|from|when)\s+|,|\(/)[0]!.trim();
+  return t && t.length <= 26 ? t.charAt(0).toUpperCase() + t.slice(1) : null;
+}
+/** "a" or "an" before a model name (an iPad, an iPhone, a Galaxy, an 11th gen). */
+export const an = (name: string): string => (/^(i[A-Z]|[aeiouAEIOU]|8|11|18)/.test(name) ? 'an' : 'a');
+/** A model with no current price: said the same way on every page and in the app. */
+export const noPriceText = (name: string): string => `There is no online price for the ${name} right now. Send us the details below and a person replies with an offer.`;
+
 export const howItWorks = (s: SiteFacts) => [
   { title: 'Enter device details', text: 'Use the estimator to enter your device type, model, storage and condition.' },
   { title: 'Get an instant quote', text: `See a real quote from our price table at once, held for ${s.quote_valid_days} days. No signup needed.` },
@@ -9,7 +20,7 @@ export const howItWorks = (s: SiteFacts) => [
   { title: 'Get paid', text: `Paid by ${s.payout_methods_text}, ${s.payout_time_text}.` }
 ];
 export const whyUs = (s: SiteFacts) => [
-  { title: 'Fast payment', text: `Paid by ${s.payout_methods_text}, ${s.payout_time_text}.` },
+  { title: 'Fast payment', text: `We pay you ${s.payout_time_text}.` },
   { title: 'Fair market offers', text: 'Our offers come from a price table we review every week, based on current resale values.' },
   { title: 'We buy damaged too', text: 'Cracked screen? Not working fully? We still make an offer at the broken or cracked price.' },
   { title: 'Local or by mail', text: `${s.site_area}: local service. Anywhere else in Canada: mail it in with a prepaid label.` },

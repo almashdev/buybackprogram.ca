@@ -3,6 +3,7 @@ import '@almash/kit/seo-viz/viz-standalone.css';
 import './viz.css';
 import type { VizLink, VizSection, VizStat } from '@almash/kit/seo-viz';
 import { dollars, longDate } from '@/server/site';
+import { payoutShort } from '@/features/home/content';
 import type { PriceRow } from './data';
 
 // REQ-081: the page data of the SEO families as sections of the kit's visual board (@almash/kit/seo-viz).
@@ -38,10 +39,11 @@ export function priceSection(i: PriceIn): VizSection {
 
 export interface PlaceIn { heading: string; paras: string[]; population?: number | null; place: string; daysMin?: number; daysMax?: number; estimate?: boolean; payout?: string; sellers?: number; links?: VizLink[]; served: boolean }
 export function placeSection(i: PlaceIn): VizSection {
+  const paid = i.payout ? payoutShort(i.payout) : null;
   const stats: VizStat[] = [
     i.population ? { value: i.population.toLocaleString('en-CA'), label: `People in ${i.place}`, icon: 'users' } : null,
     i.served && i.daysMin !== undefined && i.daysMax !== undefined ? { value: `${i.daysMin} to ${i.daysMax}`, unit: 'business days', label: `Parcel from ${i.place}${i.estimate ? ' (estimate)' : ''}`, icon: 'truck', key: true } : null,
-    i.served && i.payout ? { value: i.payout, label: 'Payout', icon: 'clock', key: true } : null,
+    i.served && paid ? { value: paid, label: 'Payout', icon: 'clock', key: true } : null,
     i.sellers && i.sellers >= 3 ? { value: String(i.sellers), label: `Sellers paid from ${i.place}, last 12 months`, icon: 'check' } : null,
     i.served ? null : { value: 'Coming soon', label: `Buying from ${i.place}`, icon: 'globe' },
   ].filter(nonEmpty);

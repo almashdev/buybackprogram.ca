@@ -14,17 +14,17 @@ export function Wordmark({ small }: { small?: boolean }) {
   return (
     <span className="flex items-center gap-2">
       <span className={`${small ? 'w-8 h-8 text-lg' : 'w-9 h-9 text-xl'} bg-amber rounded-lg flex items-center justify-center font-[var(--font-clash)] text-navy font-bold`} aria-hidden="true">B</span>
-      <span className={`inline-flex font-[var(--font-clash)] ${small ? 'text-base' : 'text-lg'} tracking-tight`}><span className="text-white">BuyBack</span> <span className="text-amber">Program</span></span>
+      <span className={`inline-flex font-[var(--font-clash)] ${small ? 'text-base' : 'text-lg'} tracking-tight max-[359px]:text-base`}><span className="text-white">BuyBack</span> <span className="text-amber">Program</span></span>
     </span>
   );
 }
 
 export function Navigation() {
   return (
-    <nav aria-label="Main" className="fixed top-0 left-0 right-0 z-40 bg-navy/[0.97] backdrop-blur-[12px] border-b border-amber/15">
-      <div className="max-w-[1200px] mx-auto px-4 h-[68px] flex items-center justify-between">
+    <header className="fixed top-0 left-0 right-0 z-40 bg-navy/[0.97] backdrop-blur-[12px] border-b border-amber/15">
+      <div className="max-w-[1200px] mx-auto px-3 sm:px-4 h-[68px] flex items-center justify-between">
         <Link href="/"><Wordmark /></Link>
-        <div className="flex items-center gap-4 lg:gap-7">
+        <div className="flex items-center gap-1 min-[360px]:gap-4 lg:gap-7">
           <div className="hidden lg:flex items-center gap-7">
             <div style={{ '--sm-fg': 'rgb(255 255 255 / .7)', '--sm-hover': 'var(--amber)', '--sm-panel-bg': '#0F1B2D', '--sm-panel-fg': '#fff', '--sm-border': 'rgb(255 255 255 / .14)', '--sm-gap': '1.5rem', '--sm-size': '.875rem' } as CSSProperties}><SiteMenu items={MENU} /></div>
           </div>
@@ -39,7 +39,7 @@ export function Navigation() {
           </details>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
 
@@ -70,8 +70,8 @@ export async function JsonLd({ nodes = [], trail, path }: { nodes?: Array<Record
 
 export function Crumbs({ trail }: { trail: Trail }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-sm text-white/60 mb-4"><ol className="flex flex-wrap gap-2">
-      {trail.map(([name, href], i) => <li key={name} className="flex gap-2">{href ? <Link className="hover:text-amber underline" href={href}>{name}</Link> : <span aria-current="page" className="text-white/90">{name}</span>}{i < trail.length - 1 ? <span aria-hidden="true">/</span> : null}</li>)}
+    <nav aria-label="Breadcrumb" className="text-sm text-white/60 mb-4"><ol className="flex flex-wrap items-baseline gap-2">
+      {trail.map(([name, href], i) => <li key={name} className="flex items-baseline gap-2">{href ? <Link className="hover:text-amber underline" href={href}>{name}</Link> : <span aria-current="page" className="text-white/90">{name}</span>}{i < trail.length - 1 ? <span aria-hidden="true">/</span> : null}</li>)}
     </ol></nav>
   );
 }
@@ -85,7 +85,7 @@ export function Page({ title, lead, trail, children }: { title: string; lead?: s
         <header className="bg-navy pt-[108px] pb-12 px-6 relative overflow-hidden"><div className="absolute inset-0 grid-texture" aria-hidden="true" />
           <div className="relative max-w-[1100px] mx-auto"><Crumbs trail={trail} /><h1 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold">{title}</h1>{lead ? <p className="text-white/70 text-lg mt-3 max-w-2xl">{lead}</p> : null}</div>
         </header>
-        <div className="max-w-[1100px] mx-auto px-6 py-12">{children}</div>
+        <div className="max-w-[1148px] mx-auto px-6 py-12">{children}</div>
       </main>
       <Footer />
     </>

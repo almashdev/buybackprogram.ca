@@ -26,10 +26,10 @@ export async function TypePage({ type, place }: { type: string; place: string })
     { id: 'prices', heading: `Top prices for ${d.type.plural} today`, icon: 'dollar', paras: [], stats: d.models[0] ? [{ value: dollars(d.models[0].top_cents), label: `Top offer: ${d.models[0].name}`, icon: 'dollar', key: true }, { value: String(d.models.length), label: `${d.type.plural} we price`, icon: 'phone', key: true }] : undefined,
       chart: d.models.length >= 2 ? modelChart(d.models) : undefined, links: d.models.map((m) => ({ href: `/worth/${m.slug}`, label: m.name })) },
     placeSection({ heading: `Selling from ${d.place.name}`, place: d.place.name, served: true, daysMin: d.place.days_min, daysMax: d.place.days_max, estimate: !d.place.carrier_confirmed, payout: s.payout_time_text, paras: [
-      `A free prepaid label by email. Most boxes from ${d.place.province} arrive in ${d.place.days_min} to ${d.place.days_max} business days${d.place.carrier_confirmed ? '' : ' (an estimate)'}.`,
+      `A free prepaid label by email. Most boxes from ${d.place.name} arrive in ${d.place.days_min} to ${d.place.days_max} business days${d.place.carrier_confirmed ? '' : ' (an estimate)'}.`,
       'We check the device on arrival against the condition you chose. If it differs, you choose the new price or free return shipping.',
       `Paid by ${s.payout_methods_text}, ${s.payout_time_text}. Your quote is held for ${s.quote_valid_days} days.`, ...(s.dropoff_enabled ? [`Drop-off is also open in ${s.dropoff_area_text}.`] : [])] }),
-    linksSection('nearby', `${d.type.plural} in nearby places`, d.related.map((r) => ({ href: `/sell-${d.type.id}/${r.slug}`, label: r.name }))),
+    linksSection('nearby', `Sell your ${d.type.plural} in a nearby place`, d.related.map((r) => ({ href: `/sell-${d.type.id}/${r.slug}`, label: r.name }))),
     linksSection('others', `Other devices in ${d.place.name}`, d.types.map((t) => ({ href: `/sell-${t.id}/${d.place.slug}`, label: t.plural })), 'phone'),
   ].filter((x): x is VizSection => !!x);
   return (

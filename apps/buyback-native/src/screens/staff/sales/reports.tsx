@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 import { H1, H2, P, Row, Screen, Button, Card, Field, Note } from '../../../ui';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tiles, Tone, intent, useLoad, type ActionDef } from './kit';
-import { STATUS, cad, matches, pct, place, when } from './logic';
+import { STATUS, cad, matches, modelPriceForm, pct, place, when } from './logic';
 import { api } from '../../../session';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -60,20 +61,24 @@ export function StaffBusiness({ query }: ScreenProps) {
   );
 }
 
-interface Prices { type: string; role: string; rows: R[]; types: R[]; max_age_days: number; actions: { reviewed: ActionDef; set: ActionDef; add_model: ActionDef | null } }
+interface Missing { slug: string; name: string; priced: number; left: Array<{ storage: string; conditions: string[] }> }
+interface Prices { type: string; role: string; rows: R[]; types: R[]; max_age_days: number; missing?: Missing[]; actions: { reviewed: ActionDef; set: ActionDef; model_set?: ActionDef; add_model: ActionDef | null } }
 /** /staff/prices: what we pay by model, storage and condition. Set a price, confirm them, or import a CSV. */
 export function StaffPrices({ query }: ScreenProps) {
   const [type, setType] = useState(/^[a-z-]{2,40}$/.test(query.type ?? '') ? query.type! : 'iphone');
-  const s = useLoad<Prices>(`/staff/prices?type=${type}`); const [csv, setCsv] = useState(''); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null); const [busy, setBusy] = useState(false); const [imp, setImp] = useState(false);
+  const s = useLoad<Prices>(`/staff/prices?type=${type}`); const [csv, setCsv] = useState(''); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null); const [busy, setBusy] = useState(false); const [imp, setImp] = useState(false); const [openModel, setOpenModel] = useState('');
   return (
     <Load s={s}>{(d) => { const stale = d.rows.filter((r) => r.stale && r.active).length; return (
       <Pulled data={d.rows} keyOf={(r) => r.id} reload={s.reload} searchLabel="Search models" search={(r, t) => matches([r.model_name, r.storage, r.condition], t)} empty={{ title: 'No prices for this device type.' }}
         actions={[{ id: 'import', label: 'Import' }, { id: 'review', label: 'Confirm' }]} onAction={(id) => { if (id === 'import') setImp(true); }}
         header={<><H1>Price table</H1><P quiet>{`What we pay, by model, storage and condition. The estimator, quotes and the search pages read only this table. A price not confirmed for ${d.max_age_days} days shows as "ask us".`}</P>
-          <Chips value={type} onPick={setType} items={d.types.map((t) => ({ id: t.id, label: t.name }))} />
+          <Chips value={type} onPick={setType} items={d.types.map((t) => ({ id: t.id, label: t.no_price ? `${t.name} (${t.no_price} with no price)` : t.name }))} />
           <ActionForm a={d.actions.reviewed} quiet onDone={s.reload} />
-          {d.actions.add_model ? <Card><H2>Add a model</H2><P quiet>For a model not in the table yet. Then add its prices below or by import.</P><ActionForm a={d.actions.add_model} quiet onDone={s.reload} /></Card> : null}
+          {d.actions.add_model ? <Card><H2>Add a model</H2><P quiet>For a model not in the table yet. Then add its prices under Models with no price.</P><ActionForm a={d.actions.add_model} quiet onDone={s.reload} /></Card> : null}
           {stale ? <Card><H2>Review needed</H2><P quiet>{`${stale} prices are past the review window and show as "ask us" on the site. Check them, then confirm.`}</P></Card> : null}
+          {d.actions.model_set && d.missing?.length ? <Card><H2>Models with no price</H2><P quiet>These show "ask us" on the site. Open a model, type what we pay for each size and condition, and save. Boxes you leave empty stay "ask us".</P>
+            {d.missing.map((m) => <View key={m.slug}><Row title={m.name} detail={m.priced ? `${m.left.reduce((n, l) => n + l.conditions.length, 0)} left to set` : 'no price yet'} trailing={openModel === m.slug ? 'Close' : 'Set'} onPress={() => setOpenModel(openModel === m.slug ? '' : m.slug)} />
+              {openModel === m.slug ? <ActionForm a={modelPriceForm(d.actions.model_set!, m)} values={{ model: m.slug }} onDone={s.reload} /> : null}</View>)}</Card> : null}
           <Button kind="quiet" title={imp ? 'Hide the import' : 'Import prices'} onPress={() => setImp(!imp)} />
           {imp ? <Card><Field label="Paste CSV (model, storage, condition, price)" value={csv} onChangeText={setCsv} multiline numberOfLines={5} autoCapitalize="none" placeholder={'model,storage,condition,price\niphone-13,128GB,good,305'} />
             <P quiet>Model is the model address (for example iphone-13). Condition is like-new, good, fair or broken. Price is in whole dollars. Every row is imported, or none.</P>

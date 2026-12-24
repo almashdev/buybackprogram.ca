@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { faq as faqLd, pageMeta } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
+import { an } from '@/features/home/content';
 import { SITE } from '@/lib/site-seo';
 import { comparePage, type Compare } from '@/server/howto';
 import { dollars, longDate } from '@/server/site';
@@ -42,7 +43,7 @@ export default async function ComparePage(p: P) {
     ['If something is wrong', `A revised offer, or the device back at no cost within ${d.return_days} days`, 'Disputes with the buyer are yours to settle'],
     ['Your data', 'We erase every device we buy', 'You must erase it yourself and trust the buyer']];
   const qa = [
-    { question: `How much do you pay for a ${m.name}?`, answer: `Today we pay ${dollars(d.low_cents)} to ${dollars(d.top_cents)} for a ${m.name}, depending on storage and condition. The table below lists every price.` },
+    { question: `How much do you pay for ${an(m.name)} ${m.name}?`, answer: `Today we pay ${dollars(d.low_cents)} to ${dollars(d.top_cents)} for ${an(m.name)} ${m.name}, depending on storage and condition. This page lists every price.` },
     { question: 'How long is your price held?', answer: `Your quote holds the price for ${d.quote_valid_days} days. We confirm it when we inspect the device.` },
     { question: 'What if my device is in worse condition than I said?', answer: `You get a revised offer. Accept it, or decline and we send the device back at no cost within ${d.return_days} days.` }];
   return (
@@ -50,10 +51,10 @@ export default async function ComparePage(p: P) {
       <div className="max-w-[900px] space-y-10">
         <section aria-labelledby="cmp"><h2 id="cmp" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Side by side</h2>
           <div className="overflow-x-auto"><table className="w-full text-sm border border-border rounded-lg"><caption className="sr-only">Selling to us compared with {w.short}</caption>
-            <thead className="bg-secondary"><tr><th scope="col" className="text-left p-3"> </th><th scope="col" className="text-left p-3 text-navy">Selling to BuyBack Program</th><th scope="col" className="text-left p-3 text-navy">{w.short.charAt(0).toUpperCase() + w.short.slice(1)}</th></tr></thead>
+            <thead className="bg-secondary"><tr><td className="p-3" /><th scope="col" className="text-left p-3 text-navy">Selling to BuyBack Program</th><th scope="col" className="text-left p-3 text-navy">{w.short.charAt(0).toUpperCase() + w.short.slice(1)}</th></tr></thead>
             <tbody>{rows.map(([k, us, them]) => <tr key={k} className="border-t border-border"><th scope="row" className="text-left p-3 text-navy font-semibold align-top">{k}</th><td className="p-3 align-top">{us}</td><td className="p-3 align-top text-grey-text">{them}</td></tr>)}</tbody></table></div>
           <p className="text-xs text-grey-text mt-2">BuyBack Program is not affiliated with any store, carrier or marketplace. We only state our own prices and terms.</p></section>
-        <section aria-labelledby="prices"><h2 id="prices" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">What we pay for a {m.name} today</h2>
+        <section aria-labelledby="prices"><h2 id="prices" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">What we pay for {an(m.name)} {m.name} today</h2>
           <ul className="grid sm:grid-cols-2 gap-2 text-sm">{d.prices.map((x) => <li key={x.storage + x.condition} className="flex justify-between rounded-lg border border-border px-4 py-2"><span>{x.storage}, {x.label}</span><b className="text-navy">{dollars(x.price_cents)}</b></li>)}</ul>
           <p className="mt-4"><Link data-bm="primary" className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg" href={`/worth/${m.slug}`}>Get my {m.name} quote</Link></p></section>
         <section aria-labelledby="faq"><h2 id="faq" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Questions</h2>

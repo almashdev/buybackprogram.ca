@@ -7,7 +7,8 @@ import { publishedNotes, publishedNote } from '@/server/notes';
 import { howtos, howto, comparePage } from '@/server/howto';
 import { eventsList } from '@/server/events';
 import { shopList, shopItem, shopPath } from '@/server/shop';
-import { businessBenefits, faqs, howItWorks, whyUs } from '@/features/home/content';
+import { an, businessBenefits, faqs, howItWorks, whyUs } from '@/features/home/content';
+import { compareGroups, deviceGroups, frGroups } from '@/features/models/groups';
 import { FR, FR_FAQ, FR_COND, frDate, frMoney } from '@/features/i18n/fr';
 import { seoPage } from '@/features/seo/data';
 import type { Block, PageDoc } from '../doc';
@@ -52,7 +53,7 @@ async function about(): Promise<PageDoc> {
     { t: 'h2', text: 'Where we work' }, { t: 'p', text: `${s.site_area} gets local service. Anywhere else in Canada, you mail your device in with a prepaid label and follow every step online.` },
     { t: 'h2', text: 'How we treat your device and your data' }, { t: 'p', text: 'Every device is checked by a person, and every device is wiped before it is resold. You get a bill of sale for every device you sell. If the condition differs from what you chose, we send a new offer before anything changes, and you can have the device back at no cost.' },
     { t: 'h2', text: 'For businesses' }, { t: 'p', text: 'Offices, schools, clinics and retailers sell their old devices to us in bulk: one offer for the lot, collection arranged, one payment and one statement.' }, { t: 'links', items: [{ label: 'Selling for a business', to: '/business' }] },
-    { t: 'h2', text: 'Who we are' }, { t: 'p', text: 'BuyBack Program is part of Almash Corp, a Toronto company. Questions? Read the FAQ or contact us.' }, { t: 'links', items: [{ label: 'FAQ', to: '/faq' }, { label: 'Contact us', to: '/contact' }] }]);
+    { t: 'h2', text: 'Who we are' }, { t: 'p', text: 'BuyBack Program is part of Almash, a Toronto group of businesses. Questions? Read the FAQ or contact us.' }, { t: 'links', items: [{ label: 'FAQ', to: '/faq' }, { label: 'Contact us', to: '/contact' }] }]);
 }
 
 async function faq(): Promise<PageDoc> {
@@ -174,11 +175,10 @@ async function event(slug: string): Promise<PageDoc | null> {
 
 async function devices(): Promise<PageDoc> {
   const cat = await catalogue();
-  const b: Block[] = [];
-  for (const t of cat.types) { b.push({ t: 'h2', text: t.plural }, { t: 'links', items: t.models.map((m) => ({ label: m.storages.length ? `What is my ${m.name} worth?` : `${m.name}: ask us for an offer`, to: `/worth/${m.slug}` })) }); }
+  const b: Block[] = deviceGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.map((m) => ({ label: `${m.name}: ${m.note}`, to: m.href! })) }]);
   b.push({ t: 'h2', text: 'How we grade condition' }, ...cat.conditions.flatMap((c): Block[] => [{ t: 'p', text: `${c.label}: ${c.summary}` }, { t: 'list', items: c.checklist }]),
     { t: 'p', text: `We do not buy smartwatches or earbuds at the moment. Selling ${cat.bulk_threshold} devices or more?` }, { t: 'links', items: [{ label: 'See business sales', to: '/business' }] });
-  return page('/devices', 'Devices we buy', 'Pick your model to see what we pay today by storage and condition.', [['Home', '/'], ['Devices we buy']], b);
+  return page('/devices', 'Devices we buy', 'Find your model to see what we pay today by storage and condition. No price yet? Ask us and a person replies with an offer.', [['Home', '/'], ['Devices we buy']], b);
 }
 
 const photo = (id: string) => `${origin()}/shop-photo/${id}`;
@@ -204,8 +204,7 @@ async function shopDevice(n: string): Promise<PageDoc | null> {
 
 async function compareHub(): Promise<PageDoc> {
   const cat = await catalogue();
-  const b: Block[] = [];
-  for (const t of cat.types) { const priced = t.models.filter((m) => m.storages.length); if (!priced.length) continue; b.push({ t: 'h2', text: t.plural }, { t: 'links', items: priced.flatMap((m) => [{ label: `${m.name}: sell or trade in`, to: `/compare/sell-vs-trade-in/${m.slug}` }, { label: `${m.name}: sell to us or yourself`, to: `/compare/sell-vs-private-sale/${m.slug}` }]) }); }
+  const b: Block[] = compareGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.flatMap((m) => m.links!.map((l, i) => ({ label: `${m.name}: ${i ? 'sell to us or yourself' : 'sell or trade in'}`, to: l.href }))) }]);
   b.push({ t: 'p', text: 'BuyBack Program is not affiliated with any store, carrier or marketplace. We only state our own prices and terms.' });
   return page('/compare', 'Sell it to us, trade it in or sell it yourself?', 'Pick your model. Each page puts our price for it today next to the other ways to part with it.', [['Home', '/'], ['Compare']], b);
 }
@@ -226,14 +225,14 @@ async function compare(channel: string, model: string): Promise<PageDoc | null> 
     ['Payment risk', `We pay you by ${d.payout_methods || 'Interac e-Transfer'}${d.payout_time ? `, ${d.payout_time}` : ''}`, 'Fake payments and returns are your risk'],
     ['If something is wrong', `A revised offer, or the device back at no cost within ${d.return_days} days`, 'Disputes with the buyer are yours to settle'],
     ['Your data', 'We erase every device we buy', 'You must erase it yourself and trust the buyer']];
-  const qa = [{ question: `How much do you pay for a ${m.name}?`, answer: `Today we pay ${dollars(d.low_cents)} to ${dollars(d.top_cents)} for a ${m.name}, depending on storage and condition. The table below lists every price.` },
+  const qa = [{ question: `How much do you pay for ${an(m.name)} ${m.name}?`, answer: `Today we pay ${dollars(d.low_cents)} to ${dollars(d.top_cents)} for ${an(m.name)} ${m.name}, depending on storage and condition. This page lists every price.` },
     { question: 'How long is your price held?', answer: `Your quote holds the price for ${d.quote_valid_days} days. We confirm it when we inspect the device.` },
     { question: 'What if my device is in worse condition than I said?', answer: `You get a revised offer. Accept it, or decline and we send the device back at no cost within ${d.return_days} days.` }];
   const other = d.channel === 'trade-in' ? 'private-sale' : 'trade-in';
   return page(`/compare/sell-vs-${d.channel}/${m.slug}`, `${m.name}: sell it to us or ${w.title}?`, `What we pay today and what each way asks of you. Prices checked ${d.updated_on ? longDate(d.updated_on) : 'today'}.`, [['Home', '/'], ['Devices we buy', '/devices'], [`${m.name}: sell or ${w.title}`]], [
     { t: 'h2', text: 'Side by side' }, { t: 'table', head: ['', 'Selling to BuyBack Program', w.short.charAt(0).toUpperCase() + w.short.slice(1)], rows },
     { t: 'p', text: 'BuyBack Program is not affiliated with any store, carrier or marketplace. We only state our own prices and terms.' },
-    { t: 'h2', text: `What we pay for a ${m.name} today` }, { t: 'list', items: d.prices.map((x) => `${x.storage}, ${x.label}: ${dollars(x.price_cents)}`) }, { t: 'cta', label: `Get my ${m.name} quote`, to: `/worth/${m.slug}` },
+    { t: 'h2', text: `What we pay for ${an(m.name)} ${m.name} today` }, { t: 'list', items: d.prices.map((x) => `${x.storage}, ${x.label}: ${dollars(x.price_cents)}`) }, { t: 'cta', label: `Get my ${m.name} quote`, to: `/worth/${m.slug}` },
     { t: 'h2', text: 'Questions' }, { t: 'faq', items: faqItems(qa) },
     ...(d.related.length ? [{ t: 'h2', text: 'Compare other models' } as Block, { t: 'links', items: [...d.related.map((r) => ({ label: `${r.name}: sell or ${w.title}`, to: `/compare/sell-vs-${d.channel}/${r.slug}` })), { label: `${m.name}: sell or ${WAY[other].title}`, to: `/compare/sell-vs-${other}/${m.slug}` }] } as Block] : [])]);
 }
@@ -243,8 +242,8 @@ async function fr(kind: 'fr-home' | 'fr-faq' | 'fr-how' | 'fr-worth', a: string[
   const en = { label: 'English', to: kind === 'fr-faq' ? '/faq' : kind === 'fr-how' ? '/how-it-works' : '/' };
   if (kind === 'fr-home') {
     const cat = await catalogue();
-    return page('/fr', FR.homeTitle, FR.homeLead, [['Accueil', '/fr'], ['Vendre un appareil']], [{ t: 'h2', text: 'Comment ça marche' }, { t: 'steps', items: FR.steps.map(([title, text]) => ({ title, text })) }, { t: 'h2', text: FR.devicesTitle },
-      { t: 'links', items: cat.types.flatMap((t) => t.models).map((m) => ({ label: `Valeur d'un ${m.name}`, to: `/fr/valeur/${m.slug}` })) }, { t: 'links', items: [{ label: 'Comment ça marche, étape par étape', to: '/fr/comment-ca-marche' }, { label: 'Questions et réponses', to: '/fr/faq' }] },
+    return page('/fr', FR.homeTitle, FR.homeLead, [['Accueil', '/fr'], ['Vendre un appareil']], [{ t: 'h2', text: 'Comment ça marche' }, { t: 'steps', items: FR.steps.map(([title, text]) => ({ title, text })) }, 
+      ...frGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.map((m) => ({ label: `${m.name}: ${m.note}`, to: m.href! })) }]), { t: 'links', items: [{ label: 'Comment ça marche, étape par étape', to: '/fr/comment-ca-marche' }, { label: 'Questions et réponses', to: '/fr/faq' }] },
       { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: FR.ctaQuote, to: '/' }, en] }]);
   }
   if (kind === 'fr-faq') return page('/fr/faq', 'Questions et réponses', 'Offres, inspection, paiement et ce que nous achetons, en mots simples.', [['Accueil', '/fr'], ['Questions']], [{ t: 'faq', items: FR_FAQ.map((f) => ({ q: f.question, a: f.answer })) }, { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: 'Voir les appareils que nous achetons', to: '/fr' }, en] }]);
@@ -253,9 +252,9 @@ async function fr(kind: 'fr-home' | 'fr-faq' | 'fr-how' | 'fr-worth', a: string[
   if (d.status !== 'ok' || !d.model) return null;
   const m = d.model; const intro = await rpc<string | null>('fr_intro', { p_slug: m.slug }).catch(() => null);
   const conds = [...new Set(d.prices.map((p) => p.condition))], storages = [...new Set(d.prices.map((p) => p.storage))];
-  return page(`/fr/valeur/${m.slug}`, `Combien vaut mon ${m.name}?`, d.top_price_cents ? `Notre offre actuelle: de ${frMoney(d.low_price_cents)} à ${frMoney(d.top_price_cents)} selon le stockage et l'état.` : 'Nous ne l’achetons pas en ligne pour le moment. Écrivez-nous et une personne vous répond avec une offre.', [['Accueil', '/fr'], [`Valeur d'un ${m.name}`]], [
+  return page(`/fr/valeur/${m.slug}`, `Combien vaut mon ${m.name}?`, d.top_price_cents ? `Notre offre actuelle: de ${frMoney(d.low_price_cents)} à ${frMoney(d.top_price_cents)} selon le stockage et l'état.` : FR.noPrice, [['Accueil', '/fr'], [`Valeur d'un ${m.name}`]], [
     ...(intro ? [{ t: 'p', text: intro } as Block] : []),
-    ...(d.prices.length ? [{ t: 'h2', text: `Prix pour un ${m.name}, fixés le ${frDate(d.updated_on)}` } as Block, { t: 'table', head: ['Stockage', ...conds.map((c) => FR_COND[c] ?? c)], rows: storages.map((st) => [st, ...conds.map((c) => { const p = d.prices.find((x) => x.storage === st && x.condition === c); return p ? frMoney(p.price_cents) : ''; })]) } as Block] : []),
+    ...(d.prices.length ? [{ t: 'h2', text: `Prix pour un ${m.name}, fixés le ${frDate(d.updated_on)}` } as Block, { t: 'table', head: ['Stockage', ...conds.map((c) => FR_COND[c] ?? c)], rows: storages.map((st) => [st, ...conds.map((c) => { const p = d.prices.find((x) => x.storage === st && x.condition === c); return p ? frMoney(p.price_cents) : 'Écrivez-nous'; })]) } as Block] : []),
     { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: FR.ctaQuote, to: `/worth/${m.slug}` }, { label: 'Tous les appareils', to: '/fr' }] }]);
 }
 
