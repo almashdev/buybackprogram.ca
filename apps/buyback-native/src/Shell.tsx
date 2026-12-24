@@ -72,14 +72,15 @@ export function Shell() {
       header: () => <TopBar portal={portal} all={all} pick={setPortal} counts={counts} seller={roles.includes('seller')} />,
       tabBarPosition: side ? 'left' : 'bottom', tabBarVariant: side ? 'material' : 'uikit', tabBarLabelPosition: 'below-icon',
       tabBarActiveTintColor: c.ink, tabBarInactiveTintColor: c.text2, tabBarActiveBackgroundColor: side ? c.surface : undefined, tabBarHideOnKeyboard: true,
-      tabBarStyle: side ? { backgroundColor: c.card, borderColor: c.line, width: BAR + i.left, paddingTop: short ? i.top : undefined } : { backgroundColor: c.card, borderTopColor: c.line, height: Math.round(40 + 16 * big) + i.bottom, paddingLeft: i.left, paddingRight: i.right },
-      tabBarItemStyle: side && short ? { height: 60, marginVertical: 0 } : undefined, tabBarAllowFontScaling: false, tabBarLabelStyle: { fontSize: 11 * big, fontWeight: '600' }, sceneStyle: { backgroundColor: c.bg }, tabBarBadgeStyle: { backgroundColor: c.accent, color: '#0F1B2D' }
+      tabBarStyle: side ? { backgroundColor: c.card, borderColor: c.line, width: BAR + i.left, paddingStart: 2 + i.left, paddingEnd: 2, paddingTop: short ? i.top : undefined } : { backgroundColor: c.card, borderTopColor: c.line, height: Math.round(40 + 16 * big) + i.bottom, paddingLeft: i.left, paddingRight: i.right },
+      tabBarItemStyle: side && short ? { height: 60, marginVertical: 0 } : undefined, tabBarAllowFontScaling: false, tabBarLabelStyle: { fontSize: side ? 11 : 11 * big, fontWeight: '600' }, sceneStyle: { backgroundColor: c.bg }
     }}>
-      {portal.tabs.map((t) => (
-        <Tabs.Screen key={t.id} name={t.id} options={{ title: t.label, tabBarIcon: ({ color }) => <Icon name={t.icon} size={23} color={color} />, tabBarBadge: t.badge && counts[t.badge] ? counts[t.badge]! > 99 ? '99+' : counts[t.badge] : undefined }}>
+      {portal.tabs.map((t) => { const n = (t.badge && counts[t.badge]) || 0; return (
+        <Tabs.Screen key={t.id} name={t.id} options={{ title: t.label, tabBarIcon: ({ color }) => <Icon name={t.icon} size={23} color={color} />, tabBarBadge: n > 99 ? '99+' : n || undefined,
+          tabBarBadgeStyle: { backgroundColor: c.accent, color: '#0F1B2D', fontSize: 11, minWidth: n > 99 ? 32 : n > 9 ? 26 : 18 } }}>
           {({ route }) => <TabBody portal={portal} tab={t} route={route} />}
         </Tabs.Screen>
-      ))}
+      ); })}
     </Tabs.Navigator>
   );
 }

@@ -44,7 +44,7 @@ test('parsePriceCsv', () => {
   assert.equal(parsePriceCsv('model').ok, false);
 });
 test('htmlBlocks', () => {
-  const b = htmlBlocks('<h3>Claim</h3><p>Do &amp; go</p><ol><li>One</li><li>Two</li></ol><ul><li>Dot</li></ul>');
+  const b = htmlBlocks('<h3>Claim</h3><p>Do &amp; go</p><ol><li><span class="gd-n" aria-hidden="true">1</span><div class="gd-t">One</div></li><li>Two</li></ol><ul><li>Dot</li></ul>');
   assert.deepEqual(b, [{ t: 'h', text: 'Claim' }, { t: 'p', text: 'Do & go' }, { t: 'li', text: 'One', n: 1 }, { t: 'li', text: 'Two', n: 2 }, { t: 'li', text: 'Dot' }]);
 });
 test('byCity puts hot cities first', () => {

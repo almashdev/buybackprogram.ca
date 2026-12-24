@@ -172,7 +172,7 @@ export function parsePriceCsv(csv: string): { ok: true; rows: Array<{ model: str
 /** Guide HTML (made by the kit's Markdown, which escapes author text) as plain blocks the app draws natively. */
 export type GuideBlock = { t: 'h'; text: string } | { t: 'p'; text: string } | { t: 'li'; text: string; n?: number };
 const ENT: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
-const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (e) => ENT[e] ?? e).replace(/\s+/g, ' ').trim();
+const plain = (h: string) => h.replace(/<(\w+)[^>]*aria-hidden="true"[^>]*>[^<]*<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (e) => ENT[e] ?? e).replace(/\s+/g, ' ').trim();
 export function htmlBlocks(html: string): GuideBlock[] {
   const out: GuideBlock[] = [];
   const re = /<(h[1-6]|p|li|ol|ul|pre|blockquote)\b[^>]*>([\s\S]*?)<\/\1>|<(ol|ul)\b[^>]*>/gi;

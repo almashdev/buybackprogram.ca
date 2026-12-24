@@ -23,7 +23,7 @@ export function splitEyebrow(text: string): { eyebrow: string | null; heading: s
   return i < 0 ? { eyebrow: null, heading: text } : { eyebrow: text.slice(0, i), heading: text.slice(i + 1) };
 }
 /** A link of a search page ("What is my iPhone 13 worth?") as a row of a list: the device only. */
-export const shortLink = (label: string) => /^What is my (.+) worth\?$/.exec(label)?.[1] ?? label.charAt(0).toUpperCase() + label.slice(1);
+export const shortLink = (label: string) => /^What is my (.+) worth\?$/.exec(label)?.[1] ?? (/^[a-z][A-Z]|^\S+@/.test(label) ? label : label.charAt(0).toUpperCase() + label.slice(1));
 /** An in-page link ("#estimator", "#form-bulk") as its anchor, else null. */
 export const anchorOf = (to: string): string | null => (to.startsWith('#') ? to.slice(1) : null);
 const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\+/g, ' plus ').replace(/["”]/g, ' inch ').replace(/[^a-z0-9.]+/g, ' ').trim();
