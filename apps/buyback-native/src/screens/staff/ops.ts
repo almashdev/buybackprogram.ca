@@ -14,8 +14,8 @@ import { Disputes } from './ops/Disputes';
 import { Dispute } from './ops/Dispute';
 import { Risk } from './ops/Risk';
 import { Reviews } from './ops/Reviews';
-import { Shop } from './ops/Shop';
+import { StaffShop } from './ops/StaffShop';
 import { DataChecks } from './ops/DataChecks';
 
 /** The staff operations screens by the names parity/staff-ops.json uses. */
-export const opsScreens: Record<string, ScreenComponent> = { Board, Sale, Checklist, Connect, Settings, Alerts, Identity, Money, Payouts, Commissions, Accounting, Disputes, Dispute, Risk, Reviews, Shop, DataChecks };
+export const opsScreens: Record<string, ScreenComponent> = { Board, Sale, Checklist, Connect, Settings, Alerts, Identity, Money, Payouts, Commissions, Accounting, Disputes, Dispute, Risk, Reviews, StaffShop, DataChecks };
