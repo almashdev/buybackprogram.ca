@@ -30,7 +30,7 @@ if (DEVICE === 'duo') {
   await tell({ store: plan.sales.store }); await look(); const W = at().w - at().insets.right, H = at().h, tab = async (i, of) => { await duo('tap', (W * (i + 0.5)) / of, H - at().insets.bottom - 26); await quiet(); };
   for (let i = 0; i < 5; i++) { await tab(i, 5); await shot(`fold/tab${i}-closed`); await duo('open'); await quiet(); await wait(800); if (!i) await look(); else await duo('state'); const s = JSON.parse((await duo('state')) || '{}'); display = s.displayId ?? display; await shot(`fold/tab${i}-open`); await duo('close'); await quiet(); display = JSON.parse((await duo('state')) || '{}').displayId ?? display; }
   await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); calls = [];
-  await duo('swipe', W / 2, 260, W / 2, 560, '--duration', 0.8); await quiet(); say(`PULL at the top: ${reads(/\/staff\/sales/)} reads (1 or more is right)`); await shot('fold/pull-top');
+  await duo('swipe', W / 2, 260, W / 2, 370, '--duration', 0.8); await quiet(); say(`PULL at the top: ${reads(/\/staff\/sales/)} reads (1 or more is right)`); await shot('fold/pull-top');
   await duo('swipe', W / 2, 560, W / 2, 160, '--duration', 0.3); await duo('swipe', W / 2, 560, W / 2, 160, '--duration', 0.3); await wait(900); calls = []; await shot('fold/scrolled');
   await duo('swipe', W / 2, 260, W / 2, 420, '--duration', 0.8); await quiet(); say(`DRAG halfway down: ${reads(/\/staff\/sales/)} reads (0 is right)`);
   for (const [k, name] of [['open', 'open'], ['close', 'closed']]) { await duo(k); await wait(1000); await quiet(); await look(); await shot(`fold/scrolled-${name}`); }
