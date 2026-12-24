@@ -1,4 +1,5 @@
 // Seller pages for the native app: the data of each site page, shaped into the words the site shows. Pure (unit tested).
+import { lineDetail, priceRows, type QuoteList } from '../../../lib/quote-list.ts';
 import { STATUS, cap, dollars, longDate, longWhen } from './seller-core.ts';
 
 export interface Method { id: string; label: string; detail_label: string | null }
@@ -8,9 +9,9 @@ export interface Cta { label: string; to: string }
 interface HomeIn { data_checks?: Array<{ key: string; severity: string; message: string; fix: string }>; name: string | null; email: string; identity: string; paid_cents: number; payout_method: string | null;
   sales: Array<{ id: string; code: string; title: string; status: string; offer_cents: number; final_cents: number | null; created_at: string }>; requests: Array<{ token: string; created_at: string; device: string | null }> }
 export interface HomeVM { title: string; terms_due: boolean; unread_note: string | null; waiting_note: string | null; id_note: string | null;
-  sales: Array<{ id: string; title: string; amount: string; status: string; meta: string }>; requests: Array<{ token: string; text: string }>; codes: string[]; paid_line: string;
+  sales: Array<{ id: string; title: string; amount: string; status: string; meta: string }>; requests: Array<{ token: string; text: string }>; codes: string[]; paid_line: string; watches: Array<{ id: string; device: string; text: string; to: string }>;
   /** REQ-029: what to fix on the account or a sale under way (the site's data check pop-up). */ checks: Array<{ key: string; blocking: boolean; text: string }> }
-export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean; unread: number; codes: Array<{ code: string; cents: number; min_sale_cents: number; expires_at: string }> }): HomeVM {
+export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean; unread: number; codes: Array<{ code: string; cents: number; min_sale_cents: number; expires_at: string }>; watches: Array<{ id: string; device: string; model: string; storage: string; condition: string; ends_at: string; price_cents: number | null }> }): HomeVM {
   const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
   return {
     title: `${o.first_name === 'there' ? 'Your' : `${o.first_name}, your`} account`,
@@ -21,6 +22,7 @@ export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean
     sales: h.sales.map((s) => ({ id: s.id, title: s.title, amount: dollars(s.final_cents ?? s.offer_cents), status: STATUS[s.status] ?? s.status, meta: `${s.code}, ${longDate(s.created_at)}` })),
     requests: h.requests.map((r) => ({ token: r.token, text: `${r.device ?? 'Your request'}, sent ${longDate(r.created_at)}` })),
     codes: o.codes.map((c) => `${c.code}: ${dollars(c.cents)} extra on your next sale${c.min_sale_cents ? ` of ${dollars(c.min_sale_cents)} or more` : ''}, good until ${longDate(c.expires_at)}. It is added to your offer by itself.`),
+    watches: o.watches.map((w) => ({ id: w.id, device: w.device, text: `${w.price_cents ? `We pay ${dollars(w.price_cents)} now. ` : ''}We tell you when it goes up, until ${longDate(w.ends_at)}.`, to: `/worth/${w.model}/${w.storage.toLowerCase()}/${w.condition}` })),
     checks: (h.data_checks ?? []).map((i) => ({ key: i.key, blocking: i.severity === 'blocking', text: `${i.severity === 'blocking' ? 'Must fix: ' : ''}${i.message} ${i.fix}`.trim() })),
     paid_line: `Paid to you so far: ${dollars(h.paid_cents)}. Signed in as ${h.email}.`
   };
@@ -31,7 +33,7 @@ interface NoticesIn { unread: number; rows: Array<{ id: string; title: string; b
 export function shapeUpdates(n: NoticesIn) {
   return { intro: 'Everything we have sent you about your sales, newest first. We email every update, and text you as well when something needs your answer soon.', empty: 'No updates yet. When we send you an offer or news about a sale, it shows here too.',
     rows: n.rows.map((r) => ({ id: r.id, title: r.title, body: r.body, when: longDate(r.at), fresh: !r.read, urgent: r.urgent && !r.read,
-      link: r.link && r.link.startsWith('/') ? { label: r.link === '/account' ? 'Open your account' : r.link === '/account/profile' ? 'Open payout details' : 'Open the sale', to: r.link } : null })) };
+      link: r.link && r.link.startsWith('/') ? { label: r.link === '/account' ? 'Open your account' : r.link === '/account/profile' ? 'Open payout details' : r.link.startsWith('/worth/') ? 'See the price' : 'Open the sale', to: r.link } : null })) };
 }
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const MONTH_LIST = MONTHS.map((m, i) => ({ value: String(i + 1).padStart(2, '0'), label: m }));
@@ -116,11 +118,14 @@ export function shapeTests(tests: DeviceTests[], o: { readOnly: boolean; qr: (ur
   return out;
 }
 
+/** One device (or several equal ones) with its price in words: "$305 each", "$260 each (was $305)". */
+export type PriceLine = { name: string; detail: string; amount: string };
+const listOf = (s: SaleIn, final: boolean): PriceLine[] => (s.kind === 'bulk' || (s.devices ?? []).length < 2 ? [] : priceRows(s.devices, final).map((r) => ({ name: r.name, detail: r.detail, amount: `${dollars(r.cents)}${r.each ? ' each' : ''}${r.was_cents !== null ? ` (was ${dollars(r.was_cents)})` : ''}` })));
 export interface SaleVM {
   id: string; code: string; token: string; status: string; heading: string; intro: string; steps: Array<{ label: string; on: boolean; now: boolean }> | null;
   banners: Array<{ title: string; text: string; cta?: Cta }>;
-  accept: null | { amount: string; detail: string; note: string; heading: string; bulk: boolean; company: string | null; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; bill_title: string; bill_text: string; declares: string[]; can_decline: boolean; button: string };
-  final: null | { heading: string; intro: string; found: string; lines: string[]; price: string; price_change_title: string; price_change_text: string | null; declare: string; return_note: string; can_act: boolean; inspection_photos: string[]; tests_note: string | null; sign_button: string };
+  accept: null | { amount: string; detail: string; rows: PriceLine[]; note: string; heading: string; bulk: boolean; company: string | null; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; bill_title: string; bill_text: string; declares: string[]; can_decline: boolean; button: string };
+  final: null | { heading: string; intro: string; found: string; lines: string[]; rows: PriceLine[]; price: string; price_change_title: string; price_change_text: string | null; declare: string; return_note: string; can_act: boolean; inspection_photos: string[]; tests_note: string | null; sign_button: string };
   next: null | { heading: string; lines: Array<{ text: string; bad?: boolean; link?: Cta }>; tip: null | { thanks: string } | { intro: string; options: Array<{ label: string; cents: number }>; max: string; max_cents: number } };
   price_signed: string | null; tests: TestVM[];
   id_card: null | { heading: string; reason: string | null; text: string }; id_wait: string | null;
@@ -145,8 +150,9 @@ export function shapeSale(s: SaleIn, o: { dropoff: boolean; tip: TipIn | null; a
   const devices = s.devices ?? [];
   const accept: SaleVM['accept'] = canSign ? {
     amount: dollars(s.offer_cents),
-    detail: `${bulk ? `${devices.length} devices: ${grouped(devices)}` : devices.map((d) => [d.model_name, d.storage, d.quoted].filter(Boolean).join(', ')).join('; ')}.${s.bonus_cents ? ` Includes ${dollars(s.bonus_cents)} for the accessories.` : ''}${s.expires_at && s.status === 'offered' ? ` Held until ${longDate(s.expires_at)}.` : ''}`,
-    note: 'The offer is based on the condition you described. We confirm it when we inspect the device. If the condition differs you get a revised offer, which you can accept, or decline and have the device sent back free.',
+    detail: `${bulk ? `${devices.length} devices: ${grouped(devices)}` : devices.length > 1 ? `For your ${devices.length} devices, each at its own price` : devices.map((d) => [d.model_name, d.storage, d.quoted].filter(Boolean).join(', ')).join('; ')}.${s.bonus_cents ? ` Includes ${dollars(s.bonus_cents)} for the accessories.` : ''}${s.expires_at && s.status === 'offered' ? ` Held until ${longDate(s.expires_at)}.` : ''}`,
+    rows: listOf(s, false),
+    note: `The offer is based on the condition you described. We confirm it when we inspect ${devices.length > 1 ? 'each device' : 'the device'}. If the condition differs you get a revised offer, which you can accept, or decline and have ${devices.length > 1 ? 'the devices' : 'the device'} sent back free.`,
     heading: s.status === 'accepted' ? 'Sign the bill of sale' : 'Accept and sign', bulk, company: s.company ?? null, methods: s.methods.map((m) => ({ ...m, label: cap(m.label) })), route: s.route, dropoff: o.dropoff, email: s.email,
     bill_title: BILL(bulk), bill_text: s.bill_text ?? '', can_decline: s.status === 'offered', button: `Accept ${dollars(s.offer_cents)} and sign`,
     declares: [
@@ -158,8 +164,8 @@ export function shapeSale(s: SaleIn, o: { dropoff: boolean; tip: TipIn | null; a
   const finalLines = s.status === 'final_offer_sent' && devices.some((d) => d.graded || d.missing)
     ? devices.filter((d) => !bulk || d.missing || (d.final_unit_cents ?? d.unit_cents) < d.unit_cents).map((d) => `${bulk ? `${d.n}. ` : ''}${d.model_name}: ${d.missing ? 'not in the shipment' : `described as ${d.quoted}, graded ${d.graded ?? d.quoted}${d.note ? ` (${d.note})` : ''}`}`) : [];
   const final: SaleVM['final'] = s.status === 'final_offer_sent' ? {
-    heading: `Your final offer: ${dollars(s.final_cents)}`, intro: `We inspected your device and its condition differs from what was described. The first offer was ${dollars(s.offer_cents)}.`,
-    found: `What we found: ${s.final_offer_reason ?? ''}`, lines: finalLines, price: dollars(s.final_cents), price_change_title: 'What you are signing', price_change_text: s.price_change_text ?? null,
+    heading: `Your final offer: ${dollars(s.final_cents)}`, intro: `${devices.length > 1 ? 'We inspected each device, and the condition differs' : 'We inspected your device and its condition differs'} from what was described. The first offer was ${dollars(s.offer_cents)}.`,
+    found: `What we found: ${s.final_offer_reason ?? ''}`, lines: finalLines, rows: listOf(s, true), price: dollars(s.final_cents), price_change_title: 'What you are signing', price_change_text: s.price_change_text ?? null,
     declare: 'I have seen the test results and photos, and I accept the price changes listed above.', return_note: `If you decline, we send the device back to you within ${s.return_days} days at no cost.`, can_act: !ro,
     inspection_photos: s.photos.filter((p) => p.kind === 'intake_photo').map((p) => p.id), tests_note: s.tests?.some((t) => t.staff) ? 'Every test result and photo behind this price is under "What our tests found" below.' : null,
     sign_button: `Sign and accept ${dollars(s.final_cents)}`
@@ -184,7 +190,7 @@ export function shapeSale(s: SaleIn, o: { dropoff: boolean; tip: TipIn | null; a
       if (t.tipped_cents) tip = { thanks: `You left a ${dollars(t.tipped_cents)} tip for the team. Thank you.` };
       else if (t.allowed && t.payout_cents) tip = { intro: `It comes out of your ${dollars(t.payout_cents)} payout and goes to the people who handled your sale. No tip is expected.`, options: t.options.filter((x) => x.cents >= 100 && x.cents <= t.max_cents).map((x) => ({ label: `${x.pct}% (${dollars(x.cents)})`, cents: x.cents })), max: `Or an amount in dollars, up to ${dollars(t.max_cents)}`, max_cents: t.max_cents };
     }
-    next = { heading: step >= 5 ? 'Paid' : step >= 3 ? 'We have your device' : 'What happens next', lines, tip };
+    next = { heading: step >= 5 ? 'Paid' : step >= 3 ? (devices.length > 1 ? 'We have your devices' : 'We have your device') : 'What happens next', lines, tip };
   }
   const photosSaved = s.photos.filter((p) => p.kind === 'device_photo').length;
   return {
@@ -225,7 +231,7 @@ export function shapeSlip(s: Pick<SaleIn, 'code' | 'quantity' | 'devices'> & { s
 
 // ---------------------------------------------------------------- the request page, the partner page, the review page
 interface QuoteIn { unit_price_cents: number; quantity: number; valid_until: string; expired: boolean; model_name: string; storage: string; condition_label: string }
-interface ReqIn { kind: string; created_at: string; device: Record<string, string | undefined>; company: string | null; first_name: string; status: 'received' | 'replied' | 'accepted' | 'closed'; quote: QuoteIn | null; sale_token: string | null; can_accept_now: boolean }
+interface ReqIn { kind: string; created_at: string; device: Record<string, string | undefined>; company: string | null; first_name: string; status: 'received' | 'replied' | 'accepted' | 'closed'; quote: QuoteIn | null; list?: QuoteList | null; sale_token: string | null; can_accept_now: boolean }
 const RSTATUS = { received: ['Received', 'We have your request. A person replies soon.'], replied: ['We replied', 'Check your email or phone for our message.'], accepted: ['Accepted', 'Your offer is accepted. We will be in touch with the next step.'], closed: ['Closed', 'This request is closed. Start a new quote any time.'] } as const;
 export function shapeSavedQuote(q: QuoteIn) {
   return { title: 'Your saved quote', headline: `${dollars(q.unit_price_cents)} for your ${q.model_name}, ${q.storage}, ${q.condition_label}`, text: q.expired ? 'This quote has passed its last day. Get a fresh one in a few seconds.' : `Held until ${longDate(q.valid_until)}.`, cta: { label: q.expired ? 'Get a new quote' : 'Finish my sell request', to: '/#estimator' } };
@@ -234,11 +240,14 @@ export function shapeRequest(r: ReqIn, site: { email: string | null; reply: stri
   const [label, text] = RSTATUS[r.status];
   const rows: Array<[string, string]> = [['Sent on', longDate(r.created_at)]];
   if (r.company) rows.push(['Company', r.company]);
-  if (r.device.model_name) rows.push(['Device', [r.device.model_name, r.device.storage, r.device.condition_label].filter(Boolean).join(', ')]);
-  if (r.device.device_count) rows.push(['Devices', String(r.device.device_count)]);
+  if (r.device.model_name && !r.list) rows.push(['Device', [r.device.model_name, r.device.storage, r.device.condition_label].filter(Boolean).join(', ')]);
+  if (r.device.device_count && !r.list) rows.push(['Devices', String(r.device.device_count)]);
   if (r.quote) rows.push(['Your quote', `${dollars(r.quote.unit_price_cents)}${r.quote.quantity > 1 ? ' each' : ''}, held until ${longDate(r.quote.valid_until)}`]);
-  return { sale_token: r.sale_token, title: r.first_name ? `${r.first_name}, here is your request` : 'Your request', status: `${label}. ${text}`, rows,
-    accept: r.can_accept_now && r.quote ? { heading: 'Ready to sell? Accept your quote now', text: `Take ${dollars(r.quote.unit_price_cents * r.quote.quantity)} today without waiting for our reply. You sign the bill of sale on the next page, then we send your prepaid label. We confirm the price when we inspect the device.`, button: 'Accept this quote' } : null,
+  const l = r.list;
+  const list = l ? { heading: `Your ${l.devices} ${l.devices === 1 ? 'device' : 'devices'}`, rows: l.lines.map((x): PriceLine => ({ name: `${x.model_name}${x.quantity > 1 ? ` x ${x.quantity}` : ''}`, detail: lineDetail(x), amount: x.unit_price_cents ? `${dollars(x.unit_price_cents)}${x.quantity > 1 ? ' each' : ''}` : 'Ask us' })), total: l.total_cents ? dollars(l.total_cents) : null,
+    note: `${l.ask_us_devices ? '"Ask us" means a person prices that device for you; it is not in the total. ' : ''}${l.valid_until ? (l.expired ? 'These prices have passed their last day. Our reply has the prices of today.' : `Prices held until ${longDate(l.valid_until)}. We inspect each device on its own.`) : ''}`.trim() } : null;
+  return { sale_token: r.sale_token, list, title: r.first_name ? `${r.first_name}, here is your request` : 'Your request', status: `${label}. ${text}`, rows,
+    accept: r.can_accept_now && (r.quote || l) ? { heading: 'Ready to sell? Accept your quote now', text: `Take ${dollars(l ? l.total_cents : r.quote!.unit_price_cents * r.quote!.quantity)} today without waiting for our reply. You sign the bill of sale on the next page, then we send your prepaid label. We confirm the price when we inspect ${l && l.devices > 1 ? 'the devices' : 'the device'}.`, button: 'Accept this quote' } : null,
     help: `Questions? Reply to our email${site.email ? ` or write to ${site.email}` : ''}. We reply ${site.reply ?? 'soon'}.`, email: site.email };
 }
 interface PortalIn { name: string; slug: string; commission_cents: number; active: boolean; leads_30d: number; leads: number; owed_cents: number; paid_cents: number; earnings: Array<{ at: string; cents: number; paid_at: string | null; device: string | null }> }

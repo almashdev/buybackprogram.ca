@@ -170,6 +170,7 @@ export function leadBody(b: unknown): { ok: true; raw: Record<string, unknown> }
   const raw: Record<string, unknown> = { kind: id.kind, item: id.item ?? undefined, name: s('name', 120), email: s('email', 254), phone: s('phone', 40), message: s('message', 4000),
     company: s('company', 160), device_count: s('device_count', 20), device_types: s('device_types', 200), heard_from: s('heard_from', 80), bonus_code: s('bonus_code', 16), model_name: s('model_name', 80),
     route: s('route', 10), consent_marketing: vals.consent_marketing === 'on', website: s('website', 40), path: pageField(o.path) };
+  if (Array.isArray(o.items)) raw.items = o.items; // the device list of the estimator; checked where the lead is made
   if (typeof o.quote_id === 'string' && /^[0-9a-f-]{36}$/.test(o.quote_id)) { raw.quote_id = o.quote_id; for (const k of ['model_name', 'storage', 'condition_label'] as const) { const v = typeof o[k] === 'string' ? (o[k] as string).slice(0, 80) : ''; if (v) raw[k] = v; } }
   return { ok: true, raw };
 }

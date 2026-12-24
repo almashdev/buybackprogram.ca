@@ -119,8 +119,12 @@
   "variables": [
    "company_name",
    "device_count",
+   "device_rows",
    "device_types",
-   "first_name"
+   "first_name",
+   "has_ask",
+   "has_list",
+   "list_total"
   ]
  },
  {
@@ -338,7 +342,9 @@
   "variables": [
    "answer_by",
    "device_name",
+   "device_rows",
    "final_price",
+   "has_list",
    "offer_price",
    "payout_time",
    "reason",
@@ -455,7 +461,9 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "device_name",
+   "device_rows",
    "first_name",
+   "has_list",
    "offer_price",
    "offer_valid_until",
    "payout_time",
@@ -521,6 +529,24 @@
    "reference",
    "sale_code",
    "sale_token"
+  ]
+ },
+ {
+  "code": "price_watch_up",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "The price of a device a person asked us to watch went up by the amount in settings or more. One email for all of their devices, then quiet days.",
+  "timing": "Within minutes, never at night",
+  "subject": "Price up to {{new_price}}: {{device_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "has_more",
+   "link_path",
+   "new_price",
+   "old_price",
+   "price_rows",
+   "stop_token"
   ]
  },
  {
@@ -610,8 +636,12 @@
   "variables": [
    "condition_label",
    "device_name",
+   "device_rows",
    "first_name",
+   "has_ask",
+   "has_list",
    "has_quote",
+   "list_total",
    "quote_price",
    "quote_valid_until",
    "request_token",
@@ -762,10 +792,13 @@
    "company_name",
    "device_count",
    "device_name",
+   "device_rows",
    "first_reply_minutes",
+   "has_list",
    "intent_level",
    "lead_id",
    "lead_summary",
+   "list_total",
    "quote_price",
    "source"
   ]
@@ -1188,10 +1221,13 @@
    "company_name",
    "device_count",
    "device_name",
+   "device_rows",
    "first_reply_minutes",
+   "has_list",
    "intent_level",
    "lead_id",
    "lead_summary",
+   "list_total",
    "quote_price",
    "source"
   ]

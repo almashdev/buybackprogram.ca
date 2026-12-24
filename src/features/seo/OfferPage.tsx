@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { faq as faqLd, pageMeta, product } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { Estimator } from '@/features/home/Estimator';
+import { PriceWatch } from '@/features/quote/PriceWatch';
 import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars, longDate, siteFacts, type SiteFacts } from '@/server/site';
 import { VizBoard, VizFaq, type VizLink, type VizSection } from '@almash/kit/seo-viz';
@@ -93,7 +94,10 @@ export async function OfferPage(a: OfferArgs) {
       {d.prices.length ? null : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">We are not buying the {m.name} online right now. Use the form below and a person replies with an offer.</p>}
 
       <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Get your {m.name} quote</h2>
-        <Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug }} /></aside>
+        <Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug, storage: w.one?.storage, condition: w.one?.condition }} /></aside>
+      {d.prices.length ? <section aria-labelledby="price-alert" className="mb-12 max-w-[720px] rounded-2xl border border-border bg-card p-6 sm:p-8"><h2 id="price-alert" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">Tell me when this price goes up</h2>
+        <p className="text-sm text-grey-text mb-5">Not ready to sell your {m.name}? We email you when we pay more for it.</p>
+        <PriceWatch devices={[{ model: m.slug, name: m.name, storages }]} conditions={conds} start={w.one ? { model: m.slug, storage: w.one.storage, condition: w.one.condition } : undefined} /></section> : null}
 
       <VizFaq items={qa} title={`${m.name} questions`} />
 

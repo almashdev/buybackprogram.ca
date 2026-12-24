@@ -4,7 +4,8 @@ import { e164 } from '@almash/kit/comms';
 import { refusalMessage } from '@almash/kit/db';
 import { normaliseEmail, pageField } from '@almash/kit/track';
 import { rpc } from '@/server/db';
-import { allowed, clientKey } from '@/server/forms';
+import { cleanItems, WATCH_CONSENT } from '@/lib/quote-list';
+import { addPriceWatch, allowed, clientKey } from '@/server/forms';
 import { runMail } from '@/server/mail';
 import { siteFacts } from '@/server/site';
 import { siteSearch } from '@/server/howto';
@@ -29,7 +30,7 @@ export const publicHandlers: Handler[] = [
   // The contact facts the app shows around the estimator (the same settings as the site).
   { method: 'GET', pattern: '/public/site', auth: 'public', perMinute: 60, run: async () => {
     const s = await siteFacts();
-    return { name: s.site_name, phone: s.site_phone || null, whatsapp: s.site_whatsapp || null, email: s.site_email || null, phone_box_on: s.phone_box_on, dropoff_enabled: s.dropoff_enabled, bulk_threshold: s.bulk_threshold, reply_time: s.reply_time_text, fr_on: s.lang_fr_on };
+    return { name: s.site_name, phone: s.site_phone || null, whatsapp: s.site_whatsapp || null, email: s.site_email || null, phone_box_on: s.phone_box_on, dropoff_enabled: s.dropoff_enabled, bulk_threshold: s.bulk_threshold, reply_time: s.reply_time_text, fr_on: s.lang_fr_on, watch_consent: WATCH_CONSENT };
   } },
   { method: 'GET', pattern: '/search', auth: 'public', perMinute: 30, run: async (c) => ({ results: await siteSearch((c.query.get('q') ?? '').trim().slice(0, 80)) }) },
   // Every public form (sell request, bulk, contact, ask us, buy a device): same rules as POST /api/lead on the site.
@@ -40,6 +41,20 @@ export const publicHandlers: Handler[] = [
     if (!out.ok) throw new MobileError(out.message, 'refused', 422);
     after(() => runMail().catch(() => undefined));
     return { token: out.token };
+  } },
+  // The estimator's list: every device priced from the table and held (the site's POST /api/quote/list).
+  { method: 'POST', pattern: '/quote/list', auth: 'public', perMinute: 30, run: async (c) => {
+    const who = await clientKey();
+    if (!(await allowed('quote_list', who.key, 120, '1 hour'))) throw new MobileError('Too many quotes from this connection. Try again in an hour.', 'rate', 429);
+    const items = cleanItems(obj(c.body).items);
+    if (!items) throw new MobileError('Choose the model, storage and condition of each device.', 'bad_request', 400);
+    try { return await rpc('quote_list', { p: { items, visitor: null } }); } catch (e) { throw new MobileError(refusalMessage(e), 'refused', 422); }
+  } },
+  // "Tell me when this price goes up".
+  { method: 'POST', pattern: '/price-watch', auth: 'public', perMinute: 10, write: true, run: async (c) => {
+    const r = await addPriceWatch(obj(c.body), true);
+    if (!r.ok) throw new MobileError(r.message, 'refused', 422);
+    return { message: r.message };
   } },
   // "Email me this quote" (the estimator).
   { method: 'POST', pattern: '/quote/keep', auth: 'public', perMinute: 10, run: async (c) => {

@@ -2,18 +2,19 @@
 export interface Cta { label: string; to: string }
 export interface Method { id: string; label: string; detail_label: string | null }
 export interface Me { name: string | null; first_name: string; email: string; has_password: boolean; terms_due: boolean; unread: number }
-export interface HomeVM { title: string; terms_due: boolean; unread_note: string | null; waiting_note: string | null; id_note: string | null; sales: Array<{ id: string; title: string; amount: string; status: string; meta: string }>; requests: Array<{ token: string; text: string }>; codes: string[]; paid_line: string; checks?: Array<{ key: string; blocking: boolean; text: string }> }
+export interface HomeVM { title: string; terms_due: boolean; unread_note: string | null; waiting_note: string | null; id_note: string | null; sales: Array<{ id: string; title: string; amount: string; status: string; meta: string }>; requests: Array<{ token: string; text: string }>; codes: string[]; paid_line: string; watches: Array<{ id: string; device: string; text: string; to: string }>; checks?: Array<{ key: string; blocking: boolean; text: string }> }
 export interface UpdatesVM { intro: string; empty: string; rows: Array<{ id: string; title: string; body: string; when: string; fresh: boolean; urgent: boolean; link: Cta | null }> }
 export interface RewardsVM { lead: string; tier: string; summary: string; next: string | null; tiers: Array<{ label: string; text: string }>; codes: string[]; no_codes: string; birthday: string | null; months: Array<{ value: string; label: string }> }
 export interface ProfileVM { email: string; phone: string; payout_method: string; payout_detail: string; methods: Method[]; show_bank: boolean; bank_line: string | null; has_bank: boolean; has_password: boolean }
 export interface ResultVM { label: string; word: string; tone: 'ok' | 'bad' | 'quiet' | 'ink'; reason: string | null; photos: string[] }
 export interface ResultSet { loud: ResultVM[]; sections: Array<{ section: string; rows: ResultVM[] }>; count: number }
 export interface TestVM { n: number; heading: string; intro: string | null; differs: string | null; accessory: string | null; results: ResultSet | null; open: null | { token: string; to: string; qr: string[]; text: string; progress: string | null }; start: null | { n: number; label: string; quiet: boolean; text: string | null } }
+export type PriceLine = { name: string; detail: string; amount: string };
 export interface SaleVM {
   id: string; code: string; token: string; status: string; heading: string; intro: string; steps: Array<{ label: string; on: boolean; now: boolean }> | null;
   banners: Array<{ title: string; text: string; cta?: Cta }>;
-  accept: null | { amount: string; detail: string; note: string; heading: string; bulk: boolean; company: string | null; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; bill_title: string; bill_text: string; declares: string[]; can_decline: boolean; button: string };
-  final: null | { heading: string; intro: string; found: string; lines: string[]; price: string; price_change_title: string; price_change_text: string | null; declare: string; return_note: string; can_act: boolean; inspection_photos: string[]; tests_note: string | null; sign_button: string };
+  accept: null | { amount: string; detail: string; rows: PriceLine[]; note: string; heading: string; bulk: boolean; company: string | null; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; bill_title: string; bill_text: string; declares: string[]; can_decline: boolean; button: string };
+  final: null | { heading: string; intro: string; found: string; lines: string[]; rows: PriceLine[]; price: string; price_change_title: string; price_change_text: string | null; declare: string; return_note: string; can_act: boolean; inspection_photos: string[]; tests_note: string | null; sign_button: string };
   next: null | { heading: string; lines: Array<{ text: string; bad?: boolean; link?: Cta }>; tip: null | { thanks: string } | { intro: string; options: Array<{ label: string; cents: number }>; max: string; max_cents: number } };
   price_signed: string | null; tests: TestVM[]; id_card: null | { heading: string; reason: string | null; text: string }; id_wait: string | null;
   prep: null | { heading: string; items: string[]; note: string; photo_text: string; photos_saved: number };
@@ -23,7 +24,7 @@ export interface SaleVM {
 }
 export interface SlipVM { heading: string; lead: string; code: string; width: number; bars: Array<[number, number]>; rows: Array<[string, string]>; checklist: string }
 export interface ReviewVM { title: string; lead: string; done: string; placeholder: string }
-export interface RequestVM { sale_token: string | null; title: string; status: string; rows: Array<[string, string]>; accept: null | { heading: string; text: string; button: string }; help: string; email: string | null }
+export interface RequestVM { sale_token: string | null; list: null | { heading: string; rows: PriceLine[]; total: string | null; note: string }; title: string; status: string; rows: Array<[string, string]>; accept: null | { heading: string; text: string; button: string }; help: string; email: string | null }
 export interface SavedQuoteVM { title: string; headline: string; text: string; cta: Cta }
 export interface PartnerVM { title: string; paused: string | null; link: string; link_text: string; stats: Array<[string, string]>; earnings: Array<{ left: string; right: string }>; empty: string }
 export interface LinkVM { valid: boolean; purpose: 'sign_in' | 'reset' | 'set_password'; title: string; button: string; text: string | null; bad: string }

@@ -19,7 +19,7 @@ export function SellerAccount({ query }: ScreenProps) {
 function Home() {
   const { c } = useTheme(); const { open } = useNav(); const me = useMe();
   const st = useLoad(() => api.get<HomeVM>('seller', '/seller/home'), []);
-  const t = useDo(); const o = useDo();
+  const t = useDo(); const o = useDo(); const w = useDo();
   const signOut = async () => { await o.run(() => api.post('seller', '/seller/sign-out', {})); await clearSeller(); await me.refresh(); };
   const link = (label: string, to: string) => <Pressy role="link" onPress={() => open(to)} label={label}><Text style={{ color: c.text, textDecorationLine: 'underline', fontWeight: '600', paddingVertical: space.xs }}>{label}</Text></Pressy>;
   const h = st.data;
@@ -61,6 +61,8 @@ function Home() {
         <View style={{ padding: space.l, gap: space.m }}>
           {h.requests.length ? <><H2>Requests waiting for our offer</H2>{h.requests.map((r) => <View key={r.token}>{link(r.text, `/my-request/${r.token}`)}</View>)}</> : null}
           {h.codes.length ? <><H2>Your bonus codes</H2>{h.codes.map((x) => <Card key={x}><P>{x}</P></Card>)}</> : null}
+          {h.watches?.length ? <><H2>Your price alerts</H2>{h.watches.map((x) => <Card key={x.id}>{link(x.device, x.to)}<P quiet>{x.text}</P>
+            <Button kind="quiet" title="Stop this alert" busy={w.busy} onPress={async () => { if (await w.run(() => api.post('seller', `/seller/watches/${x.id}/stop`, {}))) await st.reload(); }} /></Card>)}<Msg m={w.msg} /></> : null}
           <P quiet>{h.paid_line}</P>
           <Button kind="quiet" title="Payout details and password" onPress={() => open('/account/profile')} />
           {link('All updates', '/account/updates')}{link('Rewards', '/account/rewards')}{link('Sell another device', '/#estimator')}

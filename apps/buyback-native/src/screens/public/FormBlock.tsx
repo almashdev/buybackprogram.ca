@@ -11,10 +11,10 @@ type Form = { id: string; title?: string; fields: FormField[]; submit: string; d
 const KEYBOARD: Partial<Record<NonNullable<FormField['kind']>, 'email-address' | 'phone-pad' | 'numeric'>> = { email: 'email-address', phone: 'phone-pad', number: 'numeric' };
 
 /** A form of a doc: the site's LeadForm field for field. It lists what is missing beside the send button, keeps what was typed and shows the server's refusal in plain words. */
-export function FormBlock({ form, path, extra, omit = [], intro, initial = {} }: { form: Form; path: string; extra?: Record<string, unknown>; omit?: string[]; intro?: string; initial?: Record<string, string> }) {
+export function FormBlock({ form, path, extra, intro, onSent }: { form: Form; path: string; extra?: Record<string, unknown>; intro?: string; onSent?: () => void }) {
   const { c } = useTheme(); const { open } = useNav();
-  const fields = form.fields.filter((f) => !omit.includes(f.name));
-  const [v, setV] = useState<Record<string, string>>(() => ({ ...Object.fromEntries(fields.filter((f) => f.kind === 'pick').map((f) => [f.name, f.options?.[0]?.value ?? ''])), ...initial }));
+  const fields = form.fields;
+  const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(fields.filter((f) => f.kind === 'pick').map((f) => [f.name, f.options?.[0]?.value ?? ''])));
   const [problems, setProblems] = useState<string[]>([]); const [busy, setBusy] = useState(false); const [done, setDone] = useState<{ token: string } | null>(null);
   const kind = form.id.split(':')[0];
   async function send() {
@@ -23,7 +23,7 @@ export function FormBlock({ form, path, extra, omit = [], intro, initial = {} }:
     setBusy(true); setProblems([]);
     const r = await api.post<{ token: string }>('public', '/lead', { form: form.id, values: v, path, ...extra });
     setBusy(false);
-    if (r.ok) { success(); setDone({ token: r.data.token }); } else setProblems([r.error]);
+    if (r.ok) { success(); setDone({ token: r.data.token }); onSent?.(); } else setProblems([r.error]);
   }
   if (done) {
     const [a, ...rest] = form.done.split('\n');

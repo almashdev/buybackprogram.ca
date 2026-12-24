@@ -1,11 +1,12 @@
 import 'server-only';
+import type { QuoteList } from '@/lib/quote-list';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { UUID } from '../contract';
 import { learn } from '@/features/learn/server';
 import { env } from '@/lib/env';
 import { filesHandlers } from './files-pdf';
 import { staffOpsAdminHandlers } from './staff-ops-admin-routes';
-import { BUG_STATUSES, BUSINESS_VIEWS, DAYS, LEAD_SCOPES, SALE_VIEWS, byCity, def, htmlBlocks, parsePriceCsv, pickOf, portalRoles, readAct, withOptions, type ActionDef } from './staff-sales-shape';
+import { BUG_STATUSES, BUSINESS_VIEWS, DAYS, LEAD_SCOPES, SALE_VIEWS, byCity, def, htmlBlocks, offerListFields, parsePriceCsv, pickOf, portalRoles, readAct, withOptions, type ActionDef } from './staff-sales-shape';
 
 // REQ-094: the Sales desk and the pages every staff member shares (home, leads, chats, to-dos, sales, scorecard, academy, guide).
 // Each handler reads with the same staff_read name the website page uses and the database checks the role. A write goes through
@@ -31,7 +32,8 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
   else if (!sale && open && l.kind !== 'contact') {
     const q = l.quote as Row | null; const d = (l.device ?? {}) as Record<string, string | undefined>;
     let fields = def('offer_create').fields;
-    fields = q ? fields.filter((x) => !['model', 'storage', 'condition'].includes(x.k)) : fields.map((x) => x.k === 'model' ? { ...x, kind: 'pick' as const, options: models.map((m) => ({ value: m.slug, label: m.name })), init: d.model ?? '' } : x.k === 'storage' ? { ...x, init: d.storage ?? '' } : x.k === 'condition' ? { ...x, init: d.condition ?? 'good' } : x);
+    const lines = (l.list as QuoteList | null | undefined)?.lines ?? [];
+    fields = lines.length ? offerListFields(lines, fields) : q ? fields.filter((x) => !['model', 'storage', 'condition'].includes(x.k)) : fields.map((x) => x.k === 'model' ? { ...x, kind: 'pick' as const, options: models.map((m) => ({ value: m.slug, label: m.name })), init: d.model ?? '' } : x.k === 'storage' ? { ...x, init: d.storage ?? '' } : x.k === 'condition' ? { ...x, init: d.condition ?? 'good' } : x);
     out.push(def('offer_create', { lead_id: id }, { fields }));
   }
   if (role === 'admin' && l.phone && Array.isArray(l.phone_people)) {

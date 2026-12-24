@@ -80,7 +80,7 @@ export function StaffPrices({ query }: ScreenProps) {
             <Button title="Import prices" busy={busy} onPress={async () => { setBusy(true); const r = await api.post<{ message: string }>('staff', '/staff/prices/import', { csv }); setBusy(false); setMsg(r.ok ? { ok: true, t: r.data.message } : { ok: false, t: r.error }); if (r.ok) { setCsv(''); s.reload(); } }} />
             {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.t}</Note> : null}</Card> : null}</>}
         render={(r) => { const a: ActionDef = { ...d.actions.set, fields: d.actions.set.fields.map((f) => f.k === 'price_cents' ? { ...f, init: String(r.price_cents / 100) } : f.k === 'active' ? { ...f, init: !!r.active } : f) };
-          return <Card><Row title={`${r.model_name}, ${r.storage}, ${r.condition}`} detail={`Set on ${r.set_on}${r.stale ? ' · review' : ''}${!r.active ? ' · paused' : ''}`} trailing={cad(r.price_cents)} />
+          return <Card><Row title={`${r.model_name}, ${r.storage}, ${r.condition}`} detail={`Set on ${r.set_on}${r.stale ? ' · review' : ''}${!r.active ? ' · paused' : ''}${r.watchers ? ` · ${r.watchers} watching this model` : ''}`} trailing={cad(r.price_cents)} />
             <ActionForm key={`${r.id}-${r.price_cents}-${r.active}`} a={a} values={{ model: r.model, storage: r.storage, condition: r.condition }} quiet onDone={s.reload} /></Card>; }} />
     ); }}</Load>
   );

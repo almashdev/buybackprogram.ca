@@ -2,7 +2,7 @@ import { ActForm, ImportForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Table, Tabs, cad } from '@/features/portal/ui';
 import { ask, requireStaff, requireSales } from '@/server/staff';
 
-interface Row { id: string; model: string; model_name: string; type: string; storage: string; condition: string; price_cents: number; set_on: string; active: boolean; stale: boolean }
+interface Row { id: string; model: string; model_name: string; type: string; storage: string; condition: string; price_cents: number; set_on: string; active: boolean; stale: boolean; watchers: number }
 export default async function Prices({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   await requireSales();
   const me = await requireStaff('/staff/prices');
@@ -11,14 +11,14 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
   const stale = d.rows.filter((r) => r.stale && r.active).length;
   return (
     <>
-      <Head title="Price table" purpose={`What we pay, by model, storage and condition. The estimator, quotes and the search pages read only this table. A price not confirmed for ${d.max_age_days} days shows as "ask us".`}>
+      <Head title="Price table" purpose={`What we pay, by model, storage and condition. The estimator, quotes and the search pages read only this table. "Watching" counts the people who asked for an email when a price of that model goes up. A price not confirmed for ${d.max_age_days} days shows as "ask us".`}>
         <ActForm call="staff_do" name="prices_reviewed" hidden={{ type }} label="These prices are current" variant="primary" confirm="Confirm every active price of this device type as current today?" done="Confirmed." />
       </Head>
       <Tabs current={`/staff/prices?type=${type}`} items={d.types.map((t) => [`/staff/prices?type=${t.id}`, t.name] as [string, string])} />
       {stale ? <Card title="Review needed" warn><p className="pm">{stale} prices are past the review window and show as "ask us" on the site. Check them, then confirm.</p></Card> : null}
       <Card title="Prices">
         <Table caption="Prices" rows={d.rows} cols={[
-          { head: 'Model', cell: (r) => r.model_name }, { head: 'Storage', cell: (r) => r.storage }, { head: 'Condition', cell: (r) => r.condition },
+          { head: 'Model', cell: (r) => <>{r.model_name}{r.watchers ? <> <Badge tone="warm">{r.watchers} watching</Badge></> : null}</> }, { head: 'Storage', cell: (r) => r.storage }, { head: 'Condition', cell: (r) => r.condition },
           { head: 'Price', num: true, cell: (r) => cad(r.price_cents) }, { head: 'Set on', cell: (r) => <>{r.set_on} {r.stale ? <Badge tone="bad">review</Badge> : null}{!r.active ? <Badge>paused</Badge> : null}</> },
           { head: 'Change', cell: (r) => <ActForm call="staff_do" name="price_set" hidden={{ model: r.model, storage: r.storage, condition: r.condition }} label="Set" inline done="Set.">
             <label className="sr-only" htmlFor={`p-${r.id}`}>New price in dollars</label><input id={`p-${r.id}`} name="$:price_cents" className="pi" style={{ width: '6rem' }} inputMode="numeric" defaultValue={r.price_cents / 100} />

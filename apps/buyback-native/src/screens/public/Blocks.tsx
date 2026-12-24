@@ -6,8 +6,9 @@ import { Badge, Button, Card, H2, Note, P, Photo, Pressy, Reveal, useTheme } fro
 import { HIT, motion, radius, space, type } from '../../theme';
 import { Estimator } from './Estimator';
 import { FormBlock } from './FormBlock';
+import { PriceWatch } from './PriceWatch';
 import { HeroDevices, HeroMark } from './HeroDevices';
-import { anchorOf, isPhoneLink, presetModel, splitEyebrow, type Block } from './pub';
+import { anchorOf, isPhoneLink, presetModel, presetSpec, splitEyebrow, type Block } from './pub';
 
 // One renderer for every doc block (src/features/mobile/doc.ts): the same words and order as the site page, drawn with the kit's components.
 const NAVY = BRAND.light.ink, AMBER = BRAND.light.accent;
@@ -86,7 +87,8 @@ export function BlockView({ b, i, path, go }: { b: Block; i: number; path: strin
         {b.rows.map((r, k) => <View key={k} style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: c.line }}>{r.map((cell, j) => <Text key={j} style={{ width: 130, padding: space.s, color: c.text, fontSize: type.small }}>{cell}</Text>)}</View>)}</View></ScrollView>;
       case 'stat': return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{b.items.map((s) => <View key={s.label} style={{ minWidth: '45%', flexGrow: 1, backgroundColor: c.card, borderRadius: radius.inner, borderWidth: 1, borderColor: c.line, padding: space.m }}><Text style={{ color: c.accentInk, fontSize: type.h2, fontWeight: '700' }}>{s.value}</Text><Text style={{ color: c.text2, fontSize: type.small }}>{s.label}</Text></View>)}</View>;
       case 'cta': return <View style={{ backgroundColor: NAVY, borderRadius: radius.outer, padding: space.xl, gap: space.m, alignItems: 'center' }}>{b.text ? <Text style={{ color: '#FFFFFF', fontSize: type.h2, fontWeight: '600', textAlign: 'center' }}>{b.text}</Text> : null}<Button kind="accent" title={b.label} onPress={() => go(b.to)} /></View>;
-      case 'estimator': return <Estimator preset={presetModel(path)} path={path} />;
+      case 'estimator': return <Estimator preset={presetModel(path)} spec={presetSpec(path)} path={path} />;
+      case 'price_watch': return <Card><H2>{b.title}</H2><P quiet>{b.text}</P><PriceWatch devices={[{ model: b.model, name: b.name, storages: b.storages }]} conditions={b.conditions} start={presetSpec(path) ?? undefined} agree={b.agree} path={path} /></Card>;
       case 'form': return <Card><FormBlock form={b} path={path} /></Card>;
       case 'note': return <Note kind={b.kind}>{b.text}</Note>;
     }

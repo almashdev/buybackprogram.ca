@@ -45,11 +45,12 @@ ok('a callback with no state is refused', (await get('/sso/callback?code=abc&sta
 
 // 2. quote from the price table, then the sell request
 const table = (await sql`select dp.price_cents from app.device_price dp join app.device_model m on m.id = dp.model_id where m.slug = 'iphone-13' and dp.storage = '128GB' and dp.condition = 'good'`)[0].price_cents;
-const q = await (await post('/api/quote', { model: 'iphone-13', storage: '128GB', condition: 'good', carrier_locked: false, quantity: 1 })).json();
+const quotes = async (...items) => (await post('/api/quote/list', { items })).json();
+const q = (await quotes({ model: 'iphone-13', storage: '128GB', condition: 'good', carrier_locked: false, quantity: 1, unit_price_cents: 999900 })).lines[0];
 ok('the estimator returns the price-table price', q.ask_us === false && q.unit_price_cents === table, JSON.stringify(q));
-const askUs = await (await post('/api/quote', { model: 'other', storage: '128GB', condition: 'good' })).json();
-ok('a model with no active price shows ask us', askUs.ask_us === true);
-ok('a malformed quote request is refused', (await post('/api/quote', { model: 'x; drop', storage: '1', condition: 'good' })).status === 400);
+const mixed = await quotes({ model: 'iphone-13', storage: '128GB', condition: 'good', quantity: 2 }, { model: 'other', storage: '128GB', condition: 'good', quantity: 1 });
+ok('a model with no active price shows ask us and is not in the total', mixed.lines[1].ask_us === true && mixed.total_cents === 2 * table && mixed.devices === 3, JSON.stringify(mixed));
+ok('a malformed quote request is refused', (await post('/api/quote/list', { items: [{ model: 'x; drop', storage: '1', condition: 'good', quantity: 1 }] })).status === 400);
 const email = `smoke-${run}@example.test`, phone = `+1555010${String(Date.now()).slice(-4)}`;
 const leadRes = await post('/api/lead', { kind: 'sell', name: 'Smoke Seller', email, phone, quote_id: q.quote_id, route: 'mail', heard_from: 'Google search', utm: { source: 'google', medium: 'organic' } });
 const lead = await leadRes.json();
@@ -62,6 +63,12 @@ const mine = await get(`/my-request/${lead.token}`);
 const mineHtml = await mine.text();
 ok('the request page offers to accept the quote at once', mineHtml.includes('Accept this quote'));
 ok('the seller page shows the request and the quote, and is noindex', mine.status === 200 && mineHtml.includes('iPhone 13') && /noindex/.test(mineHtml + (mine.headers.get('x-robots-tag') ?? '')));
+const listLead = await (await post('/api/lead', { kind: 'sell', name: 'Smoke List', email: `list-${run}@example.test`, items: mixed.lines, route: 'mail' })).json();
+const listHtml = listLead.token ? await (await get(`/my-request/${listLead.token}`)).text() : '';
+ok('a list of devices is one request with each device on its page', listLead.ok === true && listHtml.includes('iPhone 13') && listHtml.includes('Ask us') && !listHtml.includes('Accept this quote'), JSON.stringify(listLead));
+const watch = await (await post('/api/price-watch', { email: `watch-${run}@example.test`, model: 'iphone-13', storage: '128GB', condition: 'good' })).json();
+ok('a price alert is saved', watch.ok === true, JSON.stringify(watch));
+ok('a wrong price alert link stops nothing', (await get('/price-alerts/' + 'a'.repeat(64))).status === 404);
 ok('a wrong request link is a 404', (await get('/my-request/' + 'a'.repeat(40))).status === 404);
 
 // 3. the tick sends the emails in the brand theme

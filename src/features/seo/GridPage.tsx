@@ -92,7 +92,7 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
     <Page title={w.title} trail={trail} lead={lead}>
       <VizBoard sections={sections} />
       {d.prices.length ? null : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">We are not buying the {name} online right now. Use the form below and a person replies with an offer.</p>}
-      {ok ? <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className={h2}>Get your {name} quote</h2><Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug }} /></aside> : null}
+      {ok ? <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className={h2}>Get your {name} quote</h2><Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug, storage: one?.storage, condition: one?.condition }} /></aside> : null}
       <VizFaq items={qa} title={`${name} questions`} />
       {board.sources.length ? <p className="text-grey-text text-xs mb-12 max-w-[760px]">Sources: {board.sources.map((x) => x.name).join('; ')}.</p> : null}
       <JsonLd trail={trail} path={path} nodes={[

@@ -11,7 +11,6 @@ export interface Model { slug: string; name: string; storages: string[] }
 export interface DeviceType { id: string; name: string; plural: string; models: Model[] }
 export interface Condition { id: string; label: string; summary: string }
 export interface Catalogue { types: DeviceType[]; conditions: Condition[]; bulk_threshold: number; quote_valid_days: number }
-export interface Quote { ask_us: boolean; quote_id: string | null; unit_price_cents: number | null; quantity: number; valid_until: string | null; model_name: string | null; storage: string | null; condition: string | null; carrier_locked: boolean }
 export interface Choice { id: string; label: string; outcome: string }
 export interface Item { key: string; section: string; label: string; help: string | null; widget: string | null; choices: Choice[] | null; blocking?: boolean }
 export interface Result { outcome: string | null; choice: string | null }
@@ -47,7 +46,6 @@ export function createApi(base: string, build: number, store: KeyStore, f?: Fetc
     post: <T>(auth: Audience, path: string, body: unknown = {}, headers?: Record<string, string>) => call<T>(auth, 'POST', path, body, headers),
     meta: () => call<Meta>('public', 'GET', '/meta'),
     catalogue: () => call<Catalogue>('public', 'GET', '/catalogue'),
-    quote: (q: { model: string; storage: string; condition: string; carrier_locked: boolean; quantity: number }) => call<Quote>('public', 'POST', '/quote', q),
     selfTest: (token: string) => call<SelfTest>('public', 'GET', `/self-test/${seg(token)}`),
     selfAnswer: (token: string, m: Mark) => call<{ ok: boolean }>('public', 'POST', `/self-test/${seg(token)}/answer`, m),
     selfFinish: (token: string) => call<Record<string, unknown>>('public', 'POST', `/self-test/${seg(token)}/finish`, {}),

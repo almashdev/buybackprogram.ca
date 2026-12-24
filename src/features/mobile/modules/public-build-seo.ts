@@ -1,3 +1,4 @@
+import { WATCH_CONSENT } from '@/lib/quote-list';
 import 'server-only';
 import type { VizLink, VizSection, VizStat } from '@almash/kit/seo-viz';
 import { catalogue, dollars, longDate, siteFacts } from '@/server/site';
@@ -71,7 +72,9 @@ async function offer(a: { family: 'worth' | 'sell'; model: string; place?: strin
       ...(s.dropoff_enabled ? [`Drop-off: ${s.dropoff_area_text}.`] : []), `Paid by ${s.payout_methods_text}, ${s.payout_time_text}.`], links: [{ href: `/sell-${m.type}/${d.place.slug}`, label: `Every ${m.type_name} model we buy in ${d.place.name}` }] }) : null,
     links('more', `Related ${m.type_name} offers`, more)].filter(nonEmpty);
   return page(path, title, d.top_price_cents ? `Current offer: ${one ? dollars(one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined, trail, [
-    ...vizAll(sections), ...(d.prices.length ? [] : noPrice(m.name)), { t: 'h2', text: `Get your ${m.name} quote` }, { t: 'estimator' }, ...faqBlock(`${m.name} questions`, qa),
+    ...vizAll(sections), ...(d.prices.length ? [] : noPrice(m.name)), { t: 'h2', text: `Get your ${m.name} quote` }, { t: 'estimator' },
+    ...(d.prices.length ? [{ t: 'price_watch', title: 'Tell me when this price goes up', text: `Not ready to sell your ${m.name}? We email you when we pay more for it.`, model: m.slug, name: m.name, storages, conditions: conds.map((c) => ({ id: c.id, label: c.label })), agree: WATCH_CONSENT } as Block] : []),
+    ...faqBlock(`${m.name} questions`, qa),
     ...(rv.rows.length ? [{ t: 'h2', text: 'What sellers say' } as Block, { t: 'p', text: `Written by people we paid, published as written. ${rv.average !== null ? `${rv.average} out of 5 from ${rv.count} reviews.` : ''}`.trim() } as Block,
       { t: 'cards', items: rv.rows.map((r) => ({ title: `${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}`, text: `${r.body} ${r.name}${r.province ? `, ${r.province}` : ''}${r.model ? `, sold a ${r.model}` : ''}`.trim() })) } as Block] : [])]);
 }

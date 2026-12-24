@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { Button, Card, Field, H2, Note, P, Photo, Pressy, Reveal, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import { useNav } from '../../nav';
-import { Check, Pick, Section, useFileUrl } from './kit';
+import { Check, Pick, Section, useFileUrl, PriceLines } from './kit';
 import { Qr } from './Draw';
 import type { ResultSet, SaleVM, TestVM } from './types';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
@@ -57,6 +57,7 @@ export function AcceptCard({ a, act, busy, sellerEmail }: { a: NonNullable<SaleV
         <Text style={{ fontSize: 12, letterSpacing: 1, color: c.text2 }}>OUR OFFER</Text>
         <Text style={{ color: c.text }}>{money(a.amount)}</Text>
         <P quiet>{a.detail}</P>
+        {a.rows.length ? <PriceLines rows={a.rows} /> : null}
         <P quiet>{a.note}</P>
         <H2>{a.heading}</H2>
         <Field label="Full legal name (this is your signature)" value={name} onChangeText={setName} autoComplete="name" maxLength={120} />
@@ -94,6 +95,7 @@ export function FinalCard({ f, act, busy, token }: { f: NonNullable<SaleVM['fina
         <H2>{f.heading}</H2>
         <P quiet>{f.intro}</P>
         <P>{f.found}</P>
+        {f.rows.length ? <PriceLines rows={f.rows} /> : null}
         {f.lines.map((l) => <Text key={l} style={{ color: c.text2, fontSize: type.small }}>{`• ${l}`}</Text>)}
         {f.inspection_photos.map((id, i) => <View key={id} style={{ gap: space.xs }}><Text style={{ color: c.text2, fontSize: type.small }}>{`Inspection photo ${i + 1}`}</Text><Photo uri={url(id)} alt={`Inspection photo ${i + 1}`} /></View>)}
         {f.tests_note ? <P>{f.tests_note}</P> : null}

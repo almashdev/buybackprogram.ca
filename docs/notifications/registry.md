@@ -50,6 +50,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `rewards_bonus` | seller | transactional | A Platinum or Diamond seller's birthday, or the holiday season day (rewards). | yes |
 | `rewards_tier_up` | seller | transactional | A seller reaches a higher rewards tier by devices sold in two years. | yes |
 | `sell_continue_request` | seller | transactional | A visitor saved a quote with an email address and did not finish the sell request. | yes |
+| `price_watch_up` | seller | transactional | The price of a device a person asked us to watch went up by the amount in settings or more. One email for all of their devices, then quiet days. In the account and as a push too, for a signed-in seller. | yes |
 | `sell_request_received` | seller | transactional | A visitor sends a sell request from the estimator or the offer form. | yes |
 | `seller_account_created` | seller | transactional | A seller accepts their first offer. | yes |
 | `seller_data_check` | seller | transactional | Staff remind a seller of details to check on the account or a sale (at most once a day). | yes |

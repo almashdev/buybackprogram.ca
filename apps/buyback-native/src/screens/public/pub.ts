@@ -10,6 +10,7 @@ export type Block =
   | { t: 'faq'; items: Array<{ q: string; a: string }> } | { t: 'image'; url: string; alt: string } | { t: 'links'; items: Cta[] }
   | { t: 'table'; head: string[]; rows: string[][] } | { t: 'stat'; items: Array<{ label: string; value: string }> }
   | { t: 'cta'; label: string; to: string; text?: string } | { t: 'estimator' }
+  | { t: 'price_watch'; title: string; text: string; model: string; name: string; storages: string[]; conditions: Array<{ id: string; label: string }>; agree: string }
   | { t: 'form'; id: string; title?: string; fields: FormField[]; submit: string; done: string }
   | { t: 'note'; kind: 'ok' | 'warn' | 'bad'; text: string };
 export type PageDoc = { path: string; title: string; description?: string; trail?: Cta[]; blocks: Block[] };
@@ -37,6 +38,11 @@ export function presetModel(path: string): string | null {
   if (s.length >= 2 && ['worth', 'sell', 'offer', 'trade-in', 'cash-for'].includes(s[0]!)) return s[1]!;
   return null;
 }
+/** The storage and condition of a price page (/worth/<model>/<storage>/<condition>, the link of a price alert), so the estimator opens with them chosen. */
+export function presetSpec(path: string): { storage: string; condition: string } | null {
+  const m = /^\/(?:worth|offer|trade-in|cash-for)\/[a-z0-9-]+\/([0-9]{1,4}(?:gb|tb))\/(like-new|good|fair|broken)(?:[/?#]|$)/.exec(path);
+  return m ? { storage: m[1]!.toUpperCase(), condition: m[2]! } : null;
+}
 /** What is missing from a form, in the site's words ("Your name is missing."). Needs a way to reach the person too. */
 export function formProblems(fields: FormField[], v: Record<string, string>): string[] {
   const out: string[] = [];
@@ -47,4 +53,3 @@ export function formProblems(fields: FormField[], v: Record<string, string>): st
 }
 /** "Jan 5" style day and month for a quote's end date. */
 export const dayMonth = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
-export const QTY: Array<[string, number]> = [['1', 1], ['2 to 5', 2], ['6 to 9', 6]];
