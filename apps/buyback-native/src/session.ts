@@ -2,11 +2,12 @@ import * as SecureStore from 'expo-secure-store';
 import * as LocalAuthentication from 'expo-local-authentication';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-import { createApi, type KeyStore } from './api';
+import { createApi, timedFetch, type KeyStore } from './api';
+import { elevation } from './elevate';
 
 // A seller keeps nothing on the phone. Staff keep one phone key, in the Keychain or Keystore only (never AsyncStorage),
 // readable only while the phone is unlocked, on this phone only.
-const K = { key: 'buyback.key', seller: 'buyback.seller', lock: 'buyback.biometric' };
+const K = { key: 'buyback.key', seller: 'buyback.seller', lock: 'buyback.biometric', who: 'buyback.who' };
 const opts: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 const get = (k: string) => SecureStore.getItemAsync(k, opts);
 const put = (k: string, v: string | null) => (v ? SecureStore.setItemAsync(k, v, opts) : SecureStore.deleteItemAsync(k, opts));
@@ -16,14 +17,18 @@ export const saveKey = (key: string) => put(K.key, key.trim());
 export const hasSeller = async () => (await get(K.seller)) !== null;
 export const saveSeller = (token: string) => put(K.seller, token);
 export async function clearSeller(): Promise<void> { await put(K.seller, null); }
-export async function clearAll(): Promise<void> { await put(K.key, null); await put(K.seller, null); }
+/** Take the staff key off this phone. A seller signed in on the same phone stays signed in. */
+export async function clearStaff(): Promise<void> { elevation.clear(); await put(K.key, null); }
+/** The roles last confirmed by the server, so the app opens on the right portal without a signal. They grant nothing: every call is checked. */
+export const lastWho = () => get(K.who);
+export const saveWho = (v: string | null) => put(K.who, v);
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
 const base = extra.apiBase ?? 'https://buybackprogram.ca/api/m/v1';
 const build = extra.build ?? 1;
 const store: KeyStore = { get: () => get(K.key) };
 const sellerStore: KeyStore = { get: () => get(K.seller) };
-export const api = createApi(base, build, store, undefined, sellerStore);
+export const api = createApi(base, build, store, timedFetch(), sellerStore);
 export const platform: 'ios' | 'android' = Platform.OS === 'android' ? 'android' : 'ios';
 
 /** Face ID or fingerprint unlock for the staff tools, when the person turned it on in Settings. */

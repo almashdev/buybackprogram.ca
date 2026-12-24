@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { saleCode, type Board as B, type SaleRow } from '../api';
 import { api } from '../session';
-import { useNav } from '../nav';
+import { useNav, useReturn } from '../nav';
 import { Badge, Button, Card, Empty, Field, H1, H2, Note, P, PullActionsList, Reveal, Screen, Skeleton, success, useTheme } from '../ui';
 import { space } from '../theme';
 import type { ScreenProps } from './types';
@@ -25,6 +25,7 @@ export function Board(_: ScreenProps) {
   const [perm, ask] = useCameraPermissions();
   const load = useCallback(async () => { const r = await api.board(); if (r.ok) { setB(r.data); setErr(null); } else setErr({ text: r.error, offline: r.code === 'offline' }); }, []);
   useEffect(() => { load(); }, [load]);
+  useReturn(() => { load(); });
   const receive = async (raw: string) => {
     const k = saleCode(raw); if (!k) { setScan(false); return setBad('Scan or type the sale code, like BB-7K3M9Q.'); }
     setBusy(true); const r = await api.receive(k); setBusy(false); setScan(false);

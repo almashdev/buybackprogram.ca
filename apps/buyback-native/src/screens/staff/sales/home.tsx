@@ -1,9 +1,8 @@
 import { H1, P, Row, Screen, Note, Card, Button } from '../../../ui';
 import { useNav } from '../../../nav';
-import { useMe } from '../../../auth';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Load, Section, Tiles, useLoad, type ActionDef } from './kit';
-import { cad, menuFor, when, KIND } from './logic';
+import { cad, when, KIND } from './logic';
 import { useState } from 'react';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -12,7 +11,7 @@ interface Today { role: string; name: string | null; greeting: { name: string; s
 
 /** /staff: what needs you now, for your role, and the menu of every page your role opens. */
 export function StaffToday(_p: ScreenProps) {
-  const s = useLoad<Today>('/staff/today', 20000); const { open } = useNav(); const { roles } = useMe(); const [edit, setEdit] = useState(false);
+  const s = useLoad<Today>('/staff/today', 20000); const { open } = useNav(); const [edit, setEdit] = useState(false);
   return (
     <Load s={s}>{(d) => {
       const t: R = d.today ?? { leads: {}, sales: {}, payouts: {} };
@@ -40,9 +39,6 @@ export function StaffToday(_p: ScreenProps) {
             {d.todos.length === 0 ? <P quiet>Nothing to do right now.</P> : d.todos.map((x) => (
               <Card key={x.id}><Row title={x.title} detail={[x.detail, x.due ? `Due ${x.due}` : null].filter(Boolean).join(' · ') || undefined} onPress={x.url ? () => open(x.url) : undefined} />
                 <ActionForm quiet a={d.actions.todo_close} values={{ id: x.id }} onDone={() => s.reload()} /></Card>))}
-          </Section>
-          <Section title="More">
-            {menuFor(roles).map((m) => <Row key={m.to} title={m.label} onPress={() => open(m.to)} />)}
           </Section>
         </Screen>
       );

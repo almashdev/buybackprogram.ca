@@ -24,6 +24,13 @@ export interface IntakeTest { device: { id: string; n: number; model_name: strin
 export interface Mark { item: string; outcome?: 'pass' | 'fail' | 'skipped' | 'unsupported'; choice?: string; skip_reason?: string; text?: string; number?: string; value?: { manual: true } }
 
 type Fetch = Parameters<typeof createClient>[4] & {};
+/** fetch that gives up after `ms`, so a stalled connection ends in "No connection" and never in a spinner that stays. */
+export function timedFetch(ms = 25_000, f: (url: string, init: RequestInit) => Promise<Response> = (u, i) => fetch(u, i)): Fetch {
+  return (async (url: string, init: RequestInit) => {
+    const stop = new AbortController(); const t = setTimeout(() => stop.abort(), ms);
+    try { const r = await f(url, { ...init, signal: stop.signal }); const body: unknown = await r.json().catch(() => null); return { status: r.status, json: async () => body }; } finally { clearTimeout(t); }
+  }) as unknown as Fetch;
+}
 /** Where a saved key or session token lives (null when the person is signed out). */
 export interface KeyStore { get(): Promise<string | null> }
 export type Audience = 'public' | 'seller' | 'staff';

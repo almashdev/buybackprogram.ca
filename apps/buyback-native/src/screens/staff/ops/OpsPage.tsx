@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Alert, Share, Switch, Text, View } from 'react-native';
 import { api } from '../../../session';
 import { useMoney } from '../../../useMoney';
-import { useNav } from '../../../nav';
+import { useNav, useReturn } from '../../../nav';
 import { Badge, Button, Card, Empty, Field, H1, H2, Note, P, Photo, Pressy, PullActionsList, Reveal, Row, Sheet, Skeleton, success, useTheme } from '../../../ui';
 import { space } from '../../../theme';
 import { PdfButtons, PhotoAdd, PhotoRemove, useChanged } from './files';
@@ -113,6 +113,7 @@ export function OpsPage({ name, query = {}, id, footer }: { name: string; query?
   }, [name, id]);
   useEffect(() => { load(q); }, [load, q]);
   useChanged(() => { load(q); });
+  useReturn(() => { load(q); });
   const run = (a: Act) => {
     if ((a.fields ?? []).length) return setAct(a);
     (async () => {

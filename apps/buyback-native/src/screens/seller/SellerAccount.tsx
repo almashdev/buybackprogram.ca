@@ -1,6 +1,7 @@
 import { Alert, Text, View } from 'react-native';
 import { api, clearSeller } from '../../session';
 import { useMe } from '../../auth';
+import { turnOffAlerts } from '../../push';
 import { useNav } from '../../nav';
 import { Button, Card, Empty, H1, H2, Note, P, PullActionsList, Pressy, Reveal, Skeleton, useTheme } from '../../ui';
 import { space } from '../../theme';
@@ -20,7 +21,7 @@ function Home() {
   const { c } = useTheme(); const { open } = useNav(); const me = useMe();
   const st = useLoad(() => api.get<HomeVM>('seller', '/seller/home'), []);
   const t = useDo(); const o = useDo();
-  const signOut = async () => { await o.run(() => api.post('seller', '/seller/sign-out', {})); await clearSeller(); await me.refresh(); };
+  const signOut = async () => { await turnOffAlerts('seller').catch(() => {}); await o.run(() => api.post('seller', '/seller/sign-out', {})); await clearSeller(); await me.refresh(); };
   const link = (label: string, to: string) => <Pressy role="link" onPress={() => open(to)} label={label}><Text style={{ color: c.text, textDecorationLine: 'underline', fontWeight: '600', paddingVertical: space.xs }}>{label}</Text></Pressy>;
   const h = st.data;
   const header = (

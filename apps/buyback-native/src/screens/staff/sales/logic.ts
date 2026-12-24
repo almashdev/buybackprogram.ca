@@ -27,11 +27,3 @@ export const matches = (hay: Array<string | null | undefined>, q: string) => { c
 export const lateLead = (l: { status?: string; first_reply_at?: string | null; first_reply_due_at?: string | null }, now = Date.now()) => l.status === 'new' && !l.first_reply_at && !!l.first_reply_due_at && Date.parse(l.first_reply_due_at) < now;
 export const place = (v: { city: string | null; region: string | null; country: string | null }) => [v.city, v.region, v.country && v.country !== 'CA' ? v.country : null].filter(Boolean).join(', ') || 'Not known';
 export const words = (s: string) => s.replace(/_/g, ' ');
-/** The menu of the More tab: each page and the roles that open it, as on the website's menu. */
-export const MENU: Array<{ to: string; label: string; roles: string[] }> = [
-  { to: '/staff/leads', label: 'Leads', roles: ['sales'] }, { to: '/staff/business', label: 'Business', roles: ['sales'] }, { to: '/staff/chats', label: 'Chats', roles: ['sales'] }, { to: '/staff/unanswered', label: 'Unanswered', roles: ['sales'] },
-  { to: '/staff/sales', label: 'Sales', roles: ['sales', 'intake', 'finance'] }, { to: '/staff/quotes', label: 'Quotes', roles: ['sales'] }, { to: '/staff/prices', label: 'Price table', roles: ['sales'] }, { to: '/staff/market-prices', label: 'Market prices', roles: ['sales'] }, { to: '/staff/visitors', label: 'Live visitors', roles: ['sales'] },
-  { to: '/staff/live-map', label: 'Live map', roles: ['sales'] }, { to: '/staff/dashboard', label: 'Dashboard', roles: ['sales'] }, { to: '/staff/model', label: 'Finance model', roles: ['finance'] },
-  { to: '/staff/todos', label: 'To do', roles: [] }, { to: '/staff/activity', label: 'Activity', roles: [] }, { to: '/staff/bug-reports', label: 'Bug reports', roles: [] }, { to: '/staff/guide', label: 'Guide', roles: [] }, { to: '/staff/academy', label: 'Academy', roles: [] }, { to: '/staff/scorecard', label: 'Scorecard', roles: [] }
-];
-export const menuFor = (roles: string[]) => MENU.filter((m) => m.roles.length === 0 || roles.includes('admin') || m.roles.some((r) => roles.includes(r)));

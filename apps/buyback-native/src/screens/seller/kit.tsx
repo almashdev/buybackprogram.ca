@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Text, View } from 'react-native';
 import type { Answer } from '../../api';
 import { useMe } from '../../auth';
+import { useReturn } from '../../nav';
 import { clearSeller } from '../../session';
 import { api } from '../../session';
-import { Button, Card, Field, H2, Note, P, Pressy, Reveal, Sheet, Skeleton, Row, useTheme } from '../../ui';
+import { Button, Card, Field, H2, Icon, Note, P, Pressy, Reveal, Sheet, Skeleton, Row, useTheme } from '../../ui';
 import { HIT, space, type } from '../../theme';
 
 /** Load one answer; keeps the last good data while a refresh runs. A signed-out answer clears the seller session. */
@@ -20,6 +21,7 @@ export function useLoad<T>(load: () => Promise<Answer<T>>, deps: unknown[]) {
   }, [refresh]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { run(); }, deps);
+  useReturn(() => { void run(); });
   return { ...s, reload: run, set: (data: T) => set({ data, err: null, loading: false }) };
 }
 
@@ -49,7 +51,7 @@ export function Check({ on, set, children }: { on: boolean; set: (v: boolean) =>
   return (
     <Pressy onPress={() => set(!on)} label={typeof children === 'string' ? children : undefined}>
       <View style={{ flexDirection: 'row', gap: space.m, alignItems: 'flex-start', paddingVertical: space.xs }} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-        <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: on ? c.ink : c.line, backgroundColor: on ? c.ink : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{on ? <Text style={{ color: c.onInk, fontWeight: '700' }}>x</Text> : null}</View>
+        <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: on ? c.ink : c.line, backgroundColor: on ? c.ink : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{on ? <Icon name="tick" size={16} color={c.onInk} weight={3} /> : null}</View>
         <Text style={{ flex: 1, color: c.text, fontSize: type.small + 1, lineHeight: 20 }}>{children}</Text>
       </View>
     </Pressy>

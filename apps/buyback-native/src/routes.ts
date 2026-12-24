@@ -2,7 +2,7 @@
 // example "/sell/[model]/[place]") to a native screen file, so the same list proves parity and decides where a link opens.
 // Pure TypeScript (no React Native import): runs under node --test.
 export type ParityMap = Record<string, string>;
-export type Resolved = { screen: string; pattern: string; params: Record<string, string>; path: string; query: Record<string, string> };
+export type Resolved = { screen: string; pattern: string; params: Record<string, string>; path: string; query: Record<string, string>; hash: string };
 
 type Part = { kind: 'static' | 'dyn' | 'rest' | 'optrest'; name: string };
 const parts = (pattern: string): Part[] => pattern.split('/').filter(Boolean).map((s) => {
@@ -13,13 +13,13 @@ const parts = (pattern: string): Part[] => pattern.split('/').filter(Boolean).ma
 });
 
 /** Split "/a/b?x=1#top" into a clean path and its query. */
-export function splitPath(raw: string): { path: string; query: Record<string, string> } {
-  const [noHash = ''] = raw.split('#');
+export function splitPath(raw: string): { path: string; query: Record<string, string>; hash: string } {
+  const [noHash = '', hash = ''] = raw.split('#');
   const [p = '', q = ''] = noHash.split('?');
   const path = '/' + p.split('/').filter(Boolean).map(decodeURIComponent).join('/');
   const query: Record<string, string> = {};
-  for (const kv of q.split('&').filter(Boolean)) { const [k = '', v = ''] = kv.split('='); query[decodeURIComponent(k)] = decodeURIComponent(v); }
-  return { path, query };
+  for (const kv of q.split('&').filter(Boolean)) { const [k = '', v = ''] = kv.split('='); query[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' ')); }
+  return { path, query, hash };
 }
 
 function match(ps: Part[], segs: string[]): Record<string, string> | null {
@@ -38,10 +38,10 @@ function match(ps: Part[], segs: string[]): Record<string, string> | null {
 const rank = (ps: Part[]) => ps.reduce((n, p) => n + (p.kind === 'static' ? 100 : p.kind === 'dyn' ? 10 : 0), 0) - (ps.some((p) => p.kind === 'rest' || p.kind === 'optrest') ? 5 : 0);
 
 export function resolve(map: ParityMap, raw: string): Resolved | null {
-  const { path, query } = splitPath(raw);
+  const { path, query, hash } = splitPath(raw);
   const segs = path.split('/').filter(Boolean);
   const cands = Object.entries(map).filter(([, v]) => !v.startsWith('none:')).map(([pattern, screen]) => ({ pattern, screen, ps: parts(pattern) })).sort((a, b) => rank(b.ps) - rank(a.ps));
-  for (const c of cands) { const params = match(c.ps, segs); if (params) return { screen: c.screen, pattern: c.pattern, params, path, query }; }
+  for (const c of cands) { const params = match(c.ps, segs); if (params) return { screen: c.screen, pattern: c.pattern, params, path, query, hash }; }
   return null;
 }
 /** True for a link the app must not open as a page (a web address): it opens a native screen or a phone, mail or map intent. */

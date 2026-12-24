@@ -11,13 +11,12 @@ import { blockAnchor, isRedirect, type Block, type PageDoc } from './pub';
 type State = { s: 'loading' } | { s: 'ok'; doc: PageDoc } | { s: 'err'; msg: string; offline: boolean; missing: boolean };
 
 /** Any page of the site made of words, pictures and forms: the server builds its blocks from the same data as the site page, and one renderer draws them. */
-export function DocPage({ path, query }: ScreenProps) {
-  const { c } = useTheme(); const { open, depth } = useNav();
+export function DocPage({ path, hash, n }: ScreenProps) {
+  const { c } = useTheme(); const { open } = useNav();
   const [st, setSt] = useState<State>({ s: 'loading' });
   const list = useRef<{ scrollToIndex: (o: { index: number; animated: boolean }) => void } | null>(null);
-  const full = `${path}${query && Object.keys(query).length ? '' : ''}`;
   const load = useCallback(async () => {
-    let at = full;
+    let at = path;
     for (let hop = 0; hop < 4; hop++) {
       const r = await api.get<{ redirect: string } | PageDoc>('public', `/page?path=${encodeURIComponent(at)}`);
       if (!r.ok) return setSt({ s: 'err', msg: r.error, offline: r.code === 'offline', missing: r.code === 'not_found' });
@@ -25,10 +24,13 @@ export function DocPage({ path, query }: ScreenProps) {
       return setSt({ s: 'ok', doc: r.data });
     }
     setSt({ s: 'err', msg: 'That page moved too many times.', offline: false, missing: false });
-  }, [full]);
+  }, [path]);
   useEffect(() => { setSt({ s: 'loading' }); load(); }, [load]);
   const blocks: Block[] = st.s === 'ok' ? st.doc.blocks : [];
-  const onAnchor = (id: string) => { const k = blocks.findIndex((b) => blockAnchor(b) === id); if (k >= 0) list.current?.scrollToIndex({ index: k, animated: true }); else if (id) open('/'); };
+  const onAnchor = (id: string) => { const k = blocks.findIndex((b) => blockAnchor(b) === id); if (k >= 0) list.current?.scrollToIndex({ index: k, animated: true }); else if (id) open(`/#${id}`); };
+  const loaded = st.s === 'ok';
+  // a link such as /#estimator opens the page at that part
+  useEffect(() => { if (loaded && hash) { const t = setTimeout(() => onAnchor(hash), 120); return () => clearTimeout(t); } }, [loaded, hash, n]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = useGo(onAnchor);
   const act = (id: string) => (id === 'quote' ? go('/') : id === 'search' ? open('/search') : open('/contact'));
   if (st.s === 'loading') return <View style={{ flex: 1, padding: space.l, backgroundColor: c.bg }}><Skeleton lines={6} /></View>;
@@ -44,7 +46,7 @@ export function DocPage({ path, query }: ScreenProps) {
       <PullActionsList<Block> {...({ ref: list } as object)} data={st.doc.blocks} keyExtractor={(b, i) => `${i}${b.t}`} onRefresh={load} hasSearch onSearch={() => open('/search')}
         actions={[{ id: 'quote', label: 'Get a quote' }, { id: 'search', label: 'Search' }, { id: 'contact', label: 'Contact' }]} onAction={act}
         contentContainerStyle={{ padding: space.l, gap: space.m }} keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}}
-        header={trail.length && depth >= 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s, paddingHorizontal: space.l, paddingTop: space.s }}>{trail.map((t) => <Pressy key={t.to} role="link" label={t.label} onPress={() => go(t.to)}><Text style={{ color: c.accentInk, fontSize: type.small, textDecorationLine: 'underline' }}>{t.label}</Text></Pressy>)}</View> : undefined}
+        header={trail.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s, paddingHorizontal: space.l, paddingTop: space.s }}>{trail.map((t) => <Pressy key={t.to} role="link" label={t.label} onPress={() => go(t.to)}><Text style={{ color: c.accentInk, fontSize: type.small, textDecorationLine: 'underline' }}>{t.label}</Text></Pressy>)}</View> : undefined}
         renderItem={({ item, index }) => <BlockView b={item} i={index} path={st.doc.path} go={go} />}
         ListEmptyComponent={<P quiet>Nothing here yet.</P>} />
     </View>

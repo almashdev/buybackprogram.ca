@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AppState, Switch, Text, View } from 'react-native';
 import type { ApiCode } from '@almash/kit/native-app/api-core';
 import { api } from '../../../session';
-import { useNav } from '../../../nav';
+import { useIsFocused, useNav, useReturn } from '../../../nav';
 import { Badge, Button, Card, Empty, Field, H2, Note, P, PullActionsList, Pressy, Reveal, Row, Screen, Sheet, Skeleton, success, useTheme } from '../../../ui';
 import { HIT, radius, space, type } from '../../../theme';
 
@@ -14,7 +14,7 @@ export type ActionDef = { name: string; label: string; hidden: Record<string, st
 /** Load a staff endpoint. `poll` (ms) refreshes it while the app is in front: chats and the unanswered list use it for live updates. */
 export function useLoad<T>(path: string, poll = 0) {
   const [data, setData] = useState<T | null>(null); const [err, setErr] = useState<string | null>(null); const [code, setCode] = useState<ApiCode | null>(null); const [busy, setBusy] = useState(true);
-  const on = useRef(true);
+  const on = useRef(true); const front = useIsFocused();
   const reload = useCallback(async (quiet = false) => {
     if (!quiet) setBusy(true);
     const r = await api.get<T>('staff', path);
@@ -24,14 +24,15 @@ export function useLoad<T>(path: string, poll = 0) {
   }, [path]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { on.current = true; setData(null); setErr(null); Promise.resolve().then(() => reload()); return () => { on.current = false; }; }, [reload]);
   useEffect(() => {
-    if (!poll) return;
+    if (!poll || !front) return;
     let t: ReturnType<typeof setInterval> | null = null;
     const start = () => { if (!t) t = setInterval(() => { reload(true); }, poll); };
     const stop = () => { if (t) { clearInterval(t); t = null; } };
     if (AppState.currentState === 'active') start();
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') { reload(true); start(); } else stop(); });
     return () => { stop(); sub.remove(); };
-  }, [poll, reload]);
+  }, [poll, reload, front]);
+  useReturn(() => { void reload(true); });
   return { data, err, code, busy, reload: () => reload(false) };
 }
 

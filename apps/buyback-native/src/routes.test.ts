@@ -17,6 +17,6 @@ test('optional catch-all takes zero or more segments', () => {
   assert.equal(resolve(map, '/business/sell-iphone/schools/toronto/downtown')?.params.place, 'toronto/downtown');
 });
 test('query and hash are split off, web addresses are external', () => {
-  assert.deepEqual(splitPath('/a/b/?x=1&y=two#top'), { path: '/a/b', query: { x: '1', y: 'two' } });
+  assert.deepEqual(splitPath('/a/b/?x=1&y=two#top'), { path: '/a/b', query: { x: '1', y: 'two' }, hash: 'top' });
   assert.ok(isExternal('https://x.test/a')); assert.ok(!isExternal('/a'));
 });

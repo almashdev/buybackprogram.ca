@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { Text, View } from 'react-native';
 import { Badge, Button, Card, Empty, Field as Input, H1, H2, Note, P, Pressy, PullActionsList, Reveal, Screen, Sheet, Skeleton, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
-import { useNav } from '../../nav';
+import { useNav, useReturn } from '../../nav';
 import { api } from '../../session';
 import { useMoney } from '../../useMoney';
 import type { Answer } from '../../api';
@@ -139,9 +139,10 @@ export function PageView({ load, run: given, openDoc, header, note }: { load: ()
   const [q, setQ] = useState(''); const [searching, setSearching] = useState(false); const [fresh, setFresh] = useState(false);
   const reload = useCallback(async () => {
     const r = await load();
-    if (r.ok) setState({ s: 'ok', page: r.data }); else setState({ s: r.code === 'offline' ? 'offline' : 'error', text: r.error });
+    if (r.ok) setState({ s: 'ok', page: r.data }); else setState((x) => (x.s === 'ok' && r.code === 'offline' ? x : { s: r.code === 'offline' ? 'offline' : 'error', text: r.error }));
   }, [load]);
   useEffect(() => { Promise.resolve().then(reload); }, [reload]);
+  useReturn(() => { void reload(); });
   const page = state.s === 'ok' ? state.page : null;
   const shown = useMemo(() => (page ? filterBlocks(page.blocks, q) : []), [page, q]);
   const form = page ? firstForm(page.blocks) : null;
