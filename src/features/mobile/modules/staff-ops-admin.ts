@@ -36,11 +36,11 @@ export function commissionAdmin(locked: boolean, month: string, me: Me): Block[]
   ];
 }
 /** A payout row: approve above the Finance limit (an Admin who did not prepare it), or take it off Airwallex. */
-export function payoutAdminActs(y: { id: string; status: string; needs_approval: boolean; prepared_by: string | null; awx: { queued: boolean; transfer_id: string | null; request_id: string | null; claimed: boolean } | null }, me: Me | null): Act[] {
+export function payoutAdminActs(y: { id: string; status: string; needs_approval: boolean; prepared_by: string | null; awx: { queued: boolean; transfer_id: string | null; status?: string | null; request_id: string | null; claimed: boolean } | null }, me: Me | null): Act[] {
   if (me?.role !== 'admin') return [];
   if (y.status === 'ready' && y.needs_approval && y.prepared_by !== me.id) return [{ name: 'payout_approve', label: 'Approve', kind: 'primary', done: 'Approved.', values: { id: y.id } }];
-  if (y.awx?.queued && !y.awx.transfer_id) return [admin({ name: 'payout_awx_release', label: 'Take it off Airwallex', kind: 'quiet', done: 'Taken off.', values: { id: y.id },
-    fields: y.awx.claimed ? [f('checked', `No transfer with request ${y.awx.request_id ?? ''} exists in Airwallex`, 'bool', { required: true })] : [] })];
+  if (y.awx?.queued && (!y.awx.transfer_id || y.awx.status?.startsWith('APPROVAL_'))) return [admin({ name: 'payout_awx_release', label: 'Take it off Airwallex', kind: 'quiet', done: 'Taken off.', values: { id: y.id },
+    fields: y.awx.claimed ? [f('checked', y.awx.transfer_id ? `Transfer ${y.awx.transfer_id} is cancelled in Airwallex` : `No transfer with request ${y.awx.request_id ?? ''} exists in Airwallex`, 'bool', { required: true })] : [] })];
   return [];
 }
 /** Banks view: switch Airwallex payouts on or off. */

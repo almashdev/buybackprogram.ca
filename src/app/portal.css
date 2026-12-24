@@ -88,6 +88,7 @@ html, body { overflow-x: clip; }
 
 /* REQ-055: What's new and Report a bug sit at the top of the page (not inside the phone menu, where a closed menu hid the pop-up too) */
 .ptools { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; margin-bottom: .75rem; }
+.ptools svg { width: 18px; height: 18px; flex: none; }
 
 /* The kit alerts list and leads dashboard in this brand's colours (REQ-112). */
 .portal {

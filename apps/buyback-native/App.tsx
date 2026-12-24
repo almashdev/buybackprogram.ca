@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Linking from 'expo-linking';
+import { ScreenGuard } from '@almash/kit/native-app/problem';
 import { PortalShell } from '@almash/kit/native-app/PortalShell';
 import { BRAND } from './src/theme';
 import { ThemeProvider, Screen, H1, Button, Skeleton } from './src/ui';
@@ -53,5 +54,5 @@ function Root() {
 }
 
 export default function App() {
-  return <SafeAreaProvider><ThemeProvider theme={BRAND}><StatusBar style="auto" /><Root /></ThemeProvider></SafeAreaProvider>;
+  return <SafeAreaProvider><ThemeProvider theme={BRAND}><StatusBar style="auto" /><ScreenGuard><Root /></ScreenGuard></ThemeProvider></SafeAreaProvider>;
 }

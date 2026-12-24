@@ -1,4 +1,4 @@
--- 0096 REQ-050: one agent for every staff role. The kit's check runs every tool of every role; then what is this business's own: who
+-- 0097 REQ-050: one agent for every staff role. The kit's check runs every tool of every role; then what is this business's own: who
 -- waits and for whom, one item of each role from start to end, what is refused, and that an agent's account is never treated as a person.
 select test.suite('role agents');
 select set_config('agents.began', clock_timestamp()::text, false);
@@ -72,6 +72,8 @@ select test.ok('the detail names the record and the tool', (select w.detail like
 select test.ok('the chat is the next item', pg_temp.start('sales', 'inbox ' || test.id('ag:chat') || '@%') #>> '{item,detail}' like '%' || test.id('ag:chat') || '%');
 select test.ok('no answer before the conversation is read', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:chat'), 'body', 'Yes, we do.')) ->> 'message' like 'Check our records first: read chat%');
 select test.eq('the chat opens', pg_temp.act('sales', 'chat_get', jsonb_build_object('id', test.id('ag:chat'))) #>> '{result,messages,0,body}', 'Do you buy a cracked iPhone 13?');
+select test.ok('another person''s chat, not read in this run, gets no message', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:open'), 'body', 'Hello, how can we help?')) ->> 'message' like 'You have not read %'
+  and not exists (select 1 from app.agent_call c where c.target = test.id('ag:open')::text and c.state in ('preview', 'done')));
 select test.ok('a price needs our records too', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:chat'), 'body', 'Yes, for $100.')) ->> 'message' like '%records%');
 select test.ok('the price table opens', pg_temp.act('sales', 'prices', '{"model":"iphone-13"}') -> 'result' ? 'rows');
 select test.ok('a promise we never make is refused', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:chat'), 'body', 'Yes, at a guaranteed price.')) ->> 'message' like 'This business never says that%');
@@ -91,6 +93,7 @@ select pg_temp.act('sales', 'lead_get', jsonb_build_object('id', test.id('ag:ask
 select pg_temp.act('sales', 'lead_email', jsonb_build_object('lead_id', test.id('ag:ask'), 'body', 'Yes, we buy tablets. Which model do you have?'), c) from (values (false), (true)) x (c);
 select test.eq('the person gets our answer by email', (select count(*) from app.notification_outbox where code = 'lead_staff_message' and to_address = 'ag-quin@example.test' and vars ->> 'message' like 'Yes, we buy tablets%'), 1::bigint);
 select test.ok('the lead is answered, with the message on it, and stays in the open pool', (select first_reply_at is not null and status = 'contacted' and owner_id is null and claimed_at is null from app.lead where id = test.id('ag:ask')) and exists (select 1 from app.lead_note where lead_id = test.id('ag:ask') and kind = 'email'));
+select test.eq('the email is in the same sent log as one from a person', (select count(*) from app.lead_email_sent where lead_id = test.id('ag:ask')::text and staff_id = pg_temp.agent('sales')), 1::bigint);
 select test.eq('and no longer waits', pg_temp.lists('inbox ' || test.id('ag:ask') || '@%'), null);
 select pg_temp.op('sales', 'finish', jsonb_build_object('id', pg_temp.item('sales'), 'result', 'done', 'summary', 'Answered.'));
 select pg_temp.start('sales', 'inbox ' || test.id('ag:sell') || '@%');
@@ -133,6 +136,8 @@ select test.ok('the open details name the seller', pg_temp.act('finance', 'data_
 select pg_temp.act('finance', 'seller_remind', jsonb_build_object('id', test.id('ag:seller'), 'subject', 'seller'), c) from (values (false), (true)) x (c);
 select test.eq('the seller gets one email with what to fix', (select count(*) from app.notification_outbox where code = 'seller_data_check' and to_address = 'ag-seller@example.test'), 1::bigint);
 select test.ok('and not a second one the same day', pg_temp.act('finance', 'seller_remind', jsonb_build_object('id', test.id('ag:sale'), 'subject', 'sale')) ->> 'message' like 'A reminder went out%');
+insert into app.todo (id, title, priority, source, kind, role) values (test.id('ag:paytodo'), 'Pay the seller of BB-AGSALE', 1, 'payout_awx:' || test.id('ag:sale'), 'money', 'finance');
+select test.eq('no agent takes a To do about a payout', (select count(*) from app.agent_role r, app.todo t where t.id = test.id('ag:paytodo') and app._agent_todo_ok(t, r.role)), 0::bigint);
 select test.eq('no Finance tool moves money', (select count(*) from app.agent_tool where role = 'finance' and call like '%\_do' and name ~ '(payout|identity|imei|ledger)'), 0::bigint);
 select pg_temp.act('finance', 'todo_add', '{"title":"Call the seller of BB-AGSALE about the payout details","detail":"Reminded today."}', c) from (values (false), (true)) x (c);
 select test.ok('a To do of an agent is for the team', (select assignee is null and source = 'agent_note' and role is null from app.todo where title = 'Call the seller of BB-AGSALE about the payout details'));

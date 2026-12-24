@@ -1,5 +1,6 @@
 'use client';
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
+import { KeepForm, forgetKept } from '@almash/kit/forms/keep';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
@@ -23,7 +24,7 @@ export function LeadForm({ kind, quote, modelName, item, dropoff = true, siteKey
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const [done, setDone] = useState<{ token: string } | null>(null);
-  const started = useRef(false);
+  const started = useRef(false), keep = item ? `lead-${kind}-${item}` : `lead-${kind}`;
   // The bot check's site key is read at run time from the page (src/lib/client-error/DomGuard.tsx), not baked into the
   // build: the production image is built once in CI without it (go-live check, release 5).
   const pageKey = useSyncExternalStore(noSubscribe, readSiteKey, () => '');
@@ -55,7 +56,7 @@ export function LeadForm({ kind, quote, modelName, item, dropoff = true, siteKey
     try {
       const r = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const j = (await r.json()) as { ok: boolean; token?: string; message?: string };
-      if (j.ok) { setDone({ token: j.token ?? '' }); track('step', { step: `${kind}_sent` }); }
+      if (j.ok) { forgetKept(keep); setDone({ token: j.token ?? '' }); track('step', { step: `${kind}_sent` }); }
       else setProblems([j.message ?? 'That did not go through. Try again.']);
     } catch { setProblems(['We could not reach the server. Check your connection and try again. What you typed is still here.']); }
     setBusy(false);
@@ -69,6 +70,7 @@ export function LeadForm({ kind, quote, modelName, item, dropoff = true, siteKey
   );
   return (
     <form ref={form} onSubmit={send} noValidate onFocus={() => { if (!started.current) { started.current = true; track('form_started', { type: kind }); } }} className="grid sm:grid-cols-2 gap-5">
+      <KeepForm name={keep} />
       {quote ? <p className="sm:col-span-2 rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy text-sm"><b>{quote.price}</b> for your {quote.model_name}, {quote.storage}, {quote.condition_label}. This quote is carried into your request.</p> : null}
       <div><label className={label} htmlFor={`${id}n`}>Your name</label><input className={input} id={`${id}n`} name="name" autoComplete="name" maxLength={120} /></div>
       {kind === 'bulk' ? <div><label className={label} htmlFor={`${id}c`}>Company name</label><input className={input} id={`${id}c`} name="company" autoComplete="organization" maxLength={160} /></div> : null}

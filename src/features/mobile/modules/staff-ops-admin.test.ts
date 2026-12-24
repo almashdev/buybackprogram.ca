@@ -33,7 +33,9 @@ test('approving needs an Admin who did not prepare the payout', () => {
   const rel = payoutAdminActs(queued, ADMIN);
   assert.deepEqual(rel.map((a) => a.name), ['payout_awx_release']);
   assert.equal(rel[0]!.fields![0]!.key, 'checked');
-  assert.deepEqual(payoutAdminActs({ ...queued, awx: { ...queued.awx, transfer_id: 't1' } }, ADMIN), []);
+  assert.deepEqual(payoutAdminActs({ ...queued, awx: { ...queued.awx, transfer_id: 't1', status: 'PROCESSING' } }, ADMIN), []);
+  // refused in Airwallex's own approval: still with Airwallex, an Admin takes it off once it is cancelled there
+  assert.deepEqual(payoutAdminActs({ ...queued, awx: { ...queued.awx, transfer_id: 't1', status: 'APPROVAL_REJECTED' } }, ADMIN).map((a) => a.name), ['payout_awx_release']);
 });
 test('every Admin action the pages offer is on the Admin list, with only its own fields, and never on the staff list', () => {
   const offered = [...actsOf(moneyAdmin('draft', '2026-10-01', '2026-12-01', ADMIN)), ...actsOf(commissionAdmin(false, '2026-11-01', ADMIN)), ...actsOf(banksSwitch(true, ADMIN)), ...actsOf(reviewAdmin(ADMIN)),
