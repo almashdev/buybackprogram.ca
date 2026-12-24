@@ -1,0 +1,3 @@
+/* The Agents page in the portal's own colours (src/app/portal.css). */
+.portal .akag { --akag-ink: var(--p-navy); --akag-muted: var(--p-mid); --akag-surface: #fff; --akag-line: var(--p-line); --akag-radius: 10px; --akag-field: #fff; --akag-edge: #6B7280; --akag-accent: var(--p-navy); --akag-on-accent: #fff; --akag-good: var(--p-ok); --akag-bad: var(--p-bad); max-width: 72rem; }
+.portal .akag h2, .portal .akag h3 { font-weight: 700; }

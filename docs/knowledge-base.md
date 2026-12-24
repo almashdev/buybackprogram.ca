@@ -74,3 +74,5 @@ Tables, buckets, scheduled jobs and Vercel features the old app used: none (no d
 | R5 | Part 1: the CarmaCars release 48 port (0054, 0055). Part 2: device tests (0056, 0058) and the security audit (0057). Checked locally; go-live steps in `docs/handoff/GO_LIVE.md` | `docs/releases/r5.md` |
 
 New in R3 parts 4 to 6 and R4 parts 2 and 3: staff and Admin calls are rows in `app.door_route` (no door rewrite); outside services each have an adapter with a fake in `src/integrations/` (google, meta, maps, llm, media, ads, crm; media, ads and crm wait in production until their key is set, fakes only in CI and local runs); jobs are listed in `src/server/tick.ts`.
+
+Role agents (REQ-050, 0096): `docs/agents/` holds the brief and the tools of each staff role's agent. A change there needs a new migration with the output of `node node_modules/@almash/kit/bin/agents-sql.mjs`. What waits for a role is `app._agent_work`; what the door lacks is `app._agent_own`. An agent's account (`app.staff_is_agent`) is not a person: a new loop over `app.staff` that mails, assigns or counts people must leave it out.

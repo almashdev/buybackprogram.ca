@@ -75,6 +75,8 @@ jobs:
         run: node node_modules/@almash/kit/bin/check-migrations.mjs
       - name: Notification registry (REQ-030)
         run: node node_modules/@almash/kit/bin/check-notification-registry.mjs
+      - name: Agents (REQ-050)
+        run: node node_modules/@almash/kit/bin/agents-sql.mjs --check
       # 4. unit tests
       - run: npm test
       # 5. database suite: every migration, then every db/tests/*.sql (they use src/sql/test-helpers.sql from the kit)

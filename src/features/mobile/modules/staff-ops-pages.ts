@@ -1,5 +1,7 @@
 // The staff pages of the website as app pages (staff-ops-model.ts): the same titles, words, tables and forms, built from the
 // same database reads. Pure: no server import, so each builder is unit tested with sample data.
+import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
+import { DONE as AGENT_DONE } from '../../agents/words.ts';
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model';
 import { cad, csvCell, monthLabel, monthOf, when } from './staff-ops-shape.ts';
 import { bankVerifyAct, banksSwitch, commissionAdmin, moneyAdmin, payoutAdminActs, reviewAdmin, type Me } from './staff-ops-admin.ts';
@@ -305,4 +307,16 @@ export function dataChecksPage(d: { sellers: CheckRow[]; sales: CheckRow[] }): P
   return { title: 'Data checks', purpose: 'Details that are missing or do not match. Must fix ones stop the payout; the others are warnings to check with the seller.', blocks: [
     { t: 'list', title: 'Sales', empty: 'Every sale under way checks out.', items: items(d.sales, 'sale') },
     { t: 'list', title: 'Sellers', empty: 'Every seller with a recent sale checks out.', items: items(d.sellers, 'seller') }] };
+}
+
+// ---- Agents (REQ-050): the person's own role's agent, and what they asked. An Admin switches agents on their own page
+export function agentsPage(d: AgentOverview): Page {
+  const on = d.roles.filter((r) => r.enabled);
+  return { title: 'Agents', purpose: 'An assistant for each staff role. Ask one for help, and see what it did.', ...(on.length ? { primary: 'Ask an agent' } : {}), blocks: [
+    ...(on.length ? [{ t: 'form', title: 'Ask an agent', act: { name: 'agent_ask', label: 'Ask', done: AGENT_DONE.ask!, fields: [f('role', 'Agent', 'pick', { options: on.map((r) => ({ value: r.role, label: r.label })), value: on[0]!.role }), f('title', 'What should it do', 'text', { required: true }), f('detail', 'Details (optional)', 'long')] } } as Block]
+      : [{ t: 'note', kind: 'warn', text: 'No agent is switched on. An Admin switches them on.' } as Block]),
+    { t: 'kv', title: 'Agents', rows: d.roles.map((r) => [r.label, agentState(r)]) },
+    { t: 'list', title: 'Your requests', empty: 'Nothing yet.', items: d.items.map((i): Item => ({ key: i.id, title: i.title, badges: [badge(STATUS_WORDS[i.status], i.status === 'done' ? 'ok' : i.status === 'handed_back' || i.status === 'failed' ? 'bad' : 'muted')],
+      lines: [`${i.number}, ${SOURCE_WORDS[i.source]}, ${when(i.finished_at ?? i.created_at)}`, ...(i.outcome ? [i.outcome] : [])],
+      acts: i.status === 'queued' || i.status === 'running' ? [{ name: 'agent_cancel', label: 'Cancel', kind: 'quiet', done: AGENT_DONE.cancel!, values: { id: i.id } }] : [] })) }] };
 }

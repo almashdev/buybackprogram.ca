@@ -74,7 +74,7 @@ export const MONEY_ACTIONS: Record<string, ActionDef> = {
 };
 
 /** Actions that need more than one database call or a kit function: the server runs them by key (see admin.ts). */
-export const SPECIAL = ['guide_rewrite_decide', 'heal_resolve', 'heal_save_fix', 'heal_toggle', 'email_rule_set', 'investor_save', 'investor_send_link', 'investor_save_document', 'investor_archive', 'learn_settings', 'learn_section', 'learn_lesson', 'learn_question', 'learn_question_add', 'learn_question_delete'] as const;
+export const SPECIAL = ['guide_rewrite_decide', 'heal_resolve', 'heal_save_fix', 'heal_toggle', 'email_rule_set', 'investor_save', 'investor_send_link', 'investor_save_document', 'investor_archive', 'learn_settings', 'learn_section', 'learn_lesson', 'learn_question', 'learn_question_add', 'learn_question_delete', 'agent_ask', 'agent_cancel', 'agent_retry', 'agent_switch', 'agent_note'] as const;
 
 /** A time typed as "2026-12-01 14:30" (or with a T) as the site's date-time field sends it: "2026-12-01T14:30". Null when not a time. */
 export function localTime(v: string): string | null {

@@ -3,10 +3,10 @@ import { axe, noNotice, sellerWithSale, shape, staffCookie } from './helpers.ts'
 
 const PUBLIC = ['/', '/worth/iphone-13', '/devices', '/how-it-works', '/about', '/faq', '/contact', '/business', '/privacy', '/terms', '/cancellation', '/account/sign-in', '/sign-in', '/blog', '/careers'];
 const STAFF: Record<'admin' | 'sales' | 'intake' | 'finance', string[]> = {
-  admin: ['/admin', '/admin/health', '/admin/settings', '/admin/growth', '/admin/kpis', '/admin/seo', '/admin/staff-access', '/admin/guides'],
-  sales: ['/staff', '/staff/sales', '/staff/todos', '/staff/unanswered', '/staff/chats', '/staff/guide'],
-  intake: ['/staff', '/staff/intake', '/staff/todos'],
-  finance: ['/staff', '/staff/payouts', '/staff/accounting', '/staff/identity', '/staff/todos']
+  admin: ['/admin', '/admin/health', '/admin/settings', '/admin/growth', '/admin/kpis', '/admin/seo', '/admin/staff-access', '/admin/guides', '/admin/agents'],
+  sales: ['/staff', '/staff/sales', '/staff/todos', '/staff/unanswered', '/staff/chats', '/staff/guide', '/staff/agents'],
+  intake: ['/staff', '/staff/intake', '/staff/todos', '/staff/agents'],
+  finance: ['/staff', '/staff/payouts', '/staff/accounting', '/staff/identity', '/staff/todos', '/staff/agents']
 };
 
 async function check(page: import('@playwright/test').Page, path: string) {

@@ -13,6 +13,7 @@ import { thisToken } from './staff/ops/token';
 const TOOLS: Array<{ to: string; label: string; detail: string; roles: string[] }> = [
   { to: '/staff/alerts', label: 'Alerts', detail: 'New leads, unclaimed leads, hot visitors and site checks.', roles: ['intake', 'finance', 'sales', 'admin'] },
   { to: '/staff/data-checks', label: 'Data checks', detail: 'Details missing or not matching on sellers and sales.', roles: ['intake', 'finance', 'sales', 'admin'] },
+  { to: '/staff/agents', label: 'Agents', detail: 'Ask the assistant of your role, and see what it did.', roles: ['intake', 'finance', 'sales', 'admin'] },
   { to: '/staff/identity', label: 'ID checks', detail: 'Compare the ID with the name on the bill of sale.', roles: ['finance', 'admin'] },
   { to: '/staff/risk', label: 'Risk', detail: 'Devices held after their IMEI check.', roles: ['finance', 'admin'] },
   { to: '/staff/accounting', label: 'Accounting', detail: "BuyBack's own books.", roles: ['finance', 'admin'] },

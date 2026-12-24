@@ -356,3 +356,15 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 1. If your phone stops getting alerts, the portal shows a note at the top. Open the BuyBack app, go to **Alerts** and press **Turn alerts on**. The app also turns them back on by itself when the phone still allows them.
 2. Access pauses after 5 days in a row without using the portal (you are warned by email on day 3). You then see only **You no longer have access**: press **Click here to restore it** and an Admin brings it back. You get **Your access is back** by email.
 3. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.
+
+## Agents {#agents}
+> blurb: Everyone: ask the assistant of your role, and see what it did.
+
+1. Each role can have an agent: an assistant that does ordinary work for that role. An Admin switches it on. **Agents** in the menu says if yours is on.
+2. Under **Ask an agent**, write what it should do in one line and add details, such as the sale code. Press **Ask**. The answer appears under **Your requests**.
+3. The Sales agent answers chats, messages and questions from the site that waited over 10 minutes, and prepares offers at the table price. It never calls. When a seller left a phone number, it gets the offer ready and leaves the call to you.
+4. The Intake agent books a drop-off time the seller wrote and lists what is late. The Finance agent finds what blocks a payout and reminds the seller. No agent sends a payout, checks an ID, clears an IMEI or changes a price.
+5. **Needs a person** means the agent stopped and opened a To do for the team. Read what it found, then finish the work yourself.
+6. An agent never holds a lead or a sale. After it answers a lead, the lead stays in the open pool, so claim it if you want it. The customer sees "Our team" as the name on its answers.
+
+> Tip: if you see a wrong answer from an agent, correct it with the customer and tell an Admin, who can give the agent extra instructions.

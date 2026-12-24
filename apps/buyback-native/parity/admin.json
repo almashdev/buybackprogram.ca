@@ -1,6 +1,7 @@
 {
   "/admin": "AdminOverview",
   "/admin/academy": "AdminAcademy",
+  "/admin/agents": "AdminAgents",
   "/admin/api": "AdminApi",
   "/admin/deck": "AdminDeck",
   "/admin/growth": "AdminGrowth",
