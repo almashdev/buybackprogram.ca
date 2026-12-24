@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { api } from '../../session';
 import { useMe } from '../../auth';
 import { useNav } from '../../nav';
-import { Button, H1, Note, P, Pressy, Reveal, Screen, useTheme } from '../../ui';
+import { Button, H1, Note, P, Reveal, Screen, useTheme } from '../../ui';
 import { space } from '../../theme';
 import type { ScreenProps } from '../types';
 import { PhotoButton } from './Capture';
@@ -19,7 +19,7 @@ export function SellerSale({ path, params }: ScreenProps) {
 }
 
 export function SaleBody({ by }: { by: { id: string } | { token: string } }) {
-  const { c } = useTheme(); const { open, openPdf } = useNav(); const { sellerName } = useMe();
+  const { c } = useTheme(); const { open, openPdf } = useNav();
   const acct = 'id' in by, aud = acct ? 'seller' : 'public';
   const base = acct ? `/seller/sales/${by.id}` : `/seller/by-link/${(by as { token: string }).token}`;
   const st = useLoad(() => api.get<SaleVM>(aud, base), [base]);
@@ -69,7 +69,6 @@ export function SaleBody({ by }: { by: { id: string } | { token: string } }) {
           {s.returning ? <Section title={s.returning.heading}><P quiet>{s.returning.text}</P></Section> : null}
           {s.messages ? <Messages m={s.messages} act={act} busy={a.busy} /> : null}
           <Msg m={a.msg} />
-          {acct ? <Pressy role="link" onPress={() => open('/account')} label="Your account"><Text style={{ color: c.text2, textDecorationLine: 'underline' }}>{sellerName ? `${sellerName}, back to your account` : 'Your account'}</Text></Pressy> : null}
         </>
       )}</Async>
     </Screen>

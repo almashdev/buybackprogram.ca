@@ -8,12 +8,12 @@ import { EndPad, H2, P, Screen, useTheme } from './ui';
 import parity from '../parity.json';
 import { SCREENS } from './screens';
 import { PdfViewer } from './PdfViewer';
-import { isExternal, isIntent, resolve, type ParityMap } from './routes';
+import { LOCAL, isExternal, isIntent, resolve, type ParityMap } from './routes';
 import { tabFor, type Portal } from './portals/menu';
 
 // In-app navigation by site path: every link in the app is a site path, and parity.json says which native screen shows it. Pages open on
 // the phone's own navigation stack (native header, back button, swipe back, and the page underneath kept as it was).
-const MAP: ParityMap = { ...(parity as ParityMap), '/app/settings': 'Settings' }; // the app's own screen, no page on the site
+const MAP: ParityMap = { ...(parity as ParityMap), ...LOCAL };
 type Pages = { home: { screen?: string; params?: { hash: string; n: number } } | undefined; page: { path: string }; pdf: { url: string; title: string } };
 const ref = createNavigationContainerRef<Pages>();
 const Stack = createNativeStackNavigator<Pages>();

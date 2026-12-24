@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { H1, P, Row, Screen, Button, Card, Note } from '../../../ui';
+import { Disclosure, H1, P, Row, Screen, Button, Card, Note } from '../../../ui';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, intent, useLoad, type ActionDef } from './kit';
@@ -18,7 +18,7 @@ export function StaffLeads({ query }: ScreenProps) {
       <Pulled data={d.rows} keyOf={(l) => l.id} reload={s.reload} searchLabel="Search leads" search={(l, q) => matches([l.name, l.email, l.company, what(l), l.owner_name, l.next_step], q)}
         actions={[{ id: 'pool', label: 'Open pool' }, { id: 'mine', label: 'Mine' }, { id: 'open', label: 'All open' }]} onAction={setScope}
         empty={{ title: 'No leads in this view.' }}
-        header={<><H1>Leads</H1><P quiet>Every enquiry from the site, newest first. Claim one from the open pool, call first when there is a number, then log the contact.</P>
+        header={<><H1>Leads</H1><P quiet>Newest first. Claim one, call first, then log the contact.</P>
           <Chips value={scope} onPick={setScope} items={[{ id: 'open', label: 'All open', n: d.counts.open }, { id: 'pool', label: 'Open pool', n: d.counts.pool }, { id: 'mine', label: 'Mine', n: d.counts.mine }, { id: 'closed', label: 'Closed' }]} /></>}
         render={(l) => (
           <Card onPress={() => open(`/staff/leads/${l.id}`)}>
@@ -33,7 +33,7 @@ export function StaffLeads({ query }: ScreenProps) {
 interface LeadData { lead: R; scripts: R[]; person: R | null; source: R | null; role: string; actions: ActionDef[]; merge: ActionDef[] }
 /** /staff/leads/[id]: the request, the offer step, where it came from, notes and the call helper. */
 export function StaffLead({ params }: ScreenProps) {
-  const s = useLoad<LeadData>(`/staff/leads/${encodeURIComponent(params.id ?? '')}`, 30000); const { open } = useNav(); const [script, setScript] = useState('');
+  const s = useLoad<LeadData>(`/staff/leads/${encodeURIComponent(params.id ?? '')}`, 30000); const { open } = useNav();
   return (
     <Load s={s}>{(d) => {
       const l = d.lead, q = l.quote, src = d.source, person = d.person, act = (n: string) => d.actions.filter((a) => a.name === n);
@@ -76,8 +76,7 @@ export function StaffLead({ params }: ScreenProps) {
           </Section>
           <Section title="Call helper">
             <P quiet>Greet with your own name. Do not say a business name first.</P>
-            {d.scripts.map((x) => <Card key={x.code}><Row title={x.title} onPress={() => setScript(script === x.code ? '' : x.code)} />
-              {script === x.code ? (x.body.steps ? x.body.steps.map((t: string, i: number) => <P key={t}>{`${i + 1}. ${t}`}</P>) : <P>{x.body.a}</P>) : null}</Card>)}
+            {d.scripts.map((x) => <Disclosure key={x.code} title={x.title}>{x.body.steps ? x.body.steps.map((t: string, i: number) => <P key={t}>{`${i + 1}. ${t}`}</P>) : <P>{x.body.a}</P>}</Disclosure>)}
           </Section>
         </Screen>
       );

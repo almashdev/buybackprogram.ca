@@ -10,6 +10,8 @@ interface HomeIn { data_checks?: Array<{ key: string; severity: string; message:
 export interface HomeVM { title: string; terms_due: boolean; unread_note: string | null; waiting_note: string | null; id_note: string | null;
   sales: Array<{ id: string; title: string; amount: string; status: string; meta: string }>; requests: Array<{ token: string; text: string }>; codes: string[]; paid_line: string;
   /** REQ-029: what to fix on the account or a sale under way (the site's data check pop-up). */ checks: Array<{ key: string; blocking: boolean; text: string }> }
+/** Several sales can miss the same thing: the seller reads each sentence once. */
+const onlyOnce = (rows: HomeVM['checks']): HomeVM['checks'] => rows.filter((r, i) => rows.findIndex((x) => x.text === r.text) === i);
 export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean; unread: number; codes: Array<{ code: string; cents: number; min_sale_cents: number; expires_at: string }> }): HomeVM {
   const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
   return {
@@ -21,7 +23,7 @@ export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean
     sales: h.sales.map((s) => ({ id: s.id, title: s.title, amount: dollars(s.final_cents ?? s.offer_cents), status: STATUS[s.status] ?? s.status, meta: `${s.code}, ${longDate(s.created_at)}` })),
     requests: h.requests.map((r) => ({ token: r.token, text: `${r.device ?? 'Your request'}, sent ${longDate(r.created_at)}` })),
     codes: o.codes.map((c) => `${c.code}: ${dollars(c.cents)} extra on your next sale${c.min_sale_cents ? ` of ${dollars(c.min_sale_cents)} or more` : ''}, good until ${longDate(c.expires_at)}. It is added to your offer by itself.`),
-    checks: (h.data_checks ?? []).map((i) => ({ key: i.key, blocking: i.severity === 'blocking', text: `${i.severity === 'blocking' ? 'Must fix: ' : ''}${i.message} ${i.fix}`.trim() })),
+    checks: onlyOnce((h.data_checks ?? []).map((i) => ({ key: i.key, blocking: i.severity === 'blocking', text: `${i.severity === 'blocking' ? 'Must fix: ' : ''}${i.message} ${i.fix.replace('The seller signs it from the sale page in their account.', 'Sign it on the page of the sale.')}`.trim() }))),
     paid_line: `Paid to you so far: ${dollars(h.paid_cents)}. Signed in as ${h.email}.`
   };
 }
@@ -145,7 +147,7 @@ export function shapeSale(s: SaleIn, o: { dropoff: boolean; tip: TipIn | null; a
   const devices = s.devices ?? [];
   const accept: SaleVM['accept'] = canSign ? {
     amount: dollars(s.offer_cents),
-    detail: `${bulk ? `${devices.length} devices: ${grouped(devices)}` : devices.map((d) => [d.model_name, d.storage, d.quoted].filter(Boolean).join(', ')).join('; ')}.${s.bonus_cents ? ` Includes ${dollars(s.bonus_cents)} for the accessories.` : ''}${s.expires_at && s.status === 'offered' ? ` Held until ${longDate(s.expires_at)}.` : ''}`,
+    detail: `${devices.length ? `${bulk ? `${devices.length} devices: ${grouped(devices)}` : devices.map((d) => [d.model_name, d.storage, d.quoted].filter(Boolean).join(', ')).join('; ')}.` : ''}${s.bonus_cents ? ` Includes ${dollars(s.bonus_cents)} for the accessories.` : ''}${s.expires_at && s.status === 'offered' ? ` Held until ${longDate(s.expires_at)}.` : ''}`.trim(),
     note: 'The offer is based on the condition you described. We confirm it when we inspect the device. If the condition differs you get a revised offer, which you can accept, or decline and have the device sent back free.',
     heading: s.status === 'accepted' ? 'Sign the bill of sale' : 'Accept and sign', bulk, company: s.company ?? null, methods: s.methods.map((m) => ({ ...m, label: cap(m.label) })), route: s.route, dropoff: o.dropoff, email: s.email,
     bill_title: BILL(bulk), bill_text: s.bill_text ?? '', can_decline: s.status === 'offered', button: `Accept ${dollars(s.offer_cents)} and sign`,

@@ -73,6 +73,6 @@ export type Link = { to: string; label: string; icon: IconName };
 export const PUBLIC_MENU: Array<{ title: string; items: Link[] }> = [
   { title: 'Selling', items: [{ to: '/how-it-works', label: 'How it works', icon: 'help' }, { to: '/business', label: 'Sell for a business', icon: 'users' }, { to: '/compare', label: 'Sell or trade in?', icon: 'switch' }, { to: '/in', label: 'Where we buy', icon: 'map' }, { to: '/cancellation', label: 'Cancel a sale', icon: 'close' }] },
   { title: 'Read', items: [{ to: '/guides', label: 'Guides', icon: 'book' }, { to: '/blog', label: 'Blog', icon: 'doc' }, { to: '/notes', label: 'Notes', icon: 'doc' }, { to: '/events', label: 'Events', icon: 'flag' }, { to: '/fr', label: 'Français', icon: 'chat' }] },
-  { title: 'Help', items: [{ to: '/faq', label: 'Questions and answers', icon: 'help' }, { to: '/contact', label: 'Contact', icon: 'chat' }, { to: '/search', label: 'Search', icon: 'search' }] },
+  { title: 'Help', items: [{ to: '/app/chat', label: 'Chat with us', icon: 'chat' }, { to: '/faq', label: 'Questions and answers', icon: 'help' }, { to: '/contact', label: 'Contact', icon: 'phone' }, { to: '/search', label: 'Search', icon: 'search' }] },
   { title: 'About', items: [{ to: '/about', label: 'About us', icon: 'home' }, { to: '/careers', label: 'Careers', icon: 'users' }, { to: '/buy', label: 'Used devices in stock', icon: 'bag' }, { to: '/privacy', label: 'Privacy policy', icon: 'shield' }, { to: '/terms', label: 'Terms of use', icon: 'doc' }] }
 ];

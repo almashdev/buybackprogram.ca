@@ -1,15 +1,15 @@
-// The app's one component set. Most pieces come from the kit (REQ-094). Four are drawn here because they decide whether the app
-// feels native: Screen (clear of the notch, the home bar and the keyboard), Sheet (scrolls, and rises with the keyboard), Row (icon and
-// chevron) and Group (an inset list, as in the phone's own Settings). Screens import only this file.
-import { createContext, useContext, useRef, type ComponentProps, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+// The app's one component set. Most pieces come from the kit (REQ-094). Those drawn here decide whether the app feels native: Screen (clear
+// of the notch, the home bar and the keyboard), Sheet (scrolls, and rises with the keyboard), Row, Group and Details (lists as in the phone's
+// own Settings), Chips and Segments (choices), SearchBox, and the plain states (Trouble, Empty, Photo). Screens import only this file.
+import { Children, cloneElement, createContext, isValidElement, useContext, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { H2, Pressy } from '@almash/kit/native-app/ui';
+import { Button, Card as KitCard, H2, P, Pressy } from '@almash/kit/native-app/ui';
 import { HIT, radius, space, type, useTheme } from '@almash/kit/native-app/theme';
 import { PullActionsList as KitList } from '@almash/kit/native-app/PullActions';
 import { Icon, type IconName } from './icons';
 
-export { Badge, Button, Card, Empty, Field, H1, H2, Note, P, Photo, Pressy, Reveal, Skeleton, success } from '@almash/kit/native-app/ui';
+export { Badge, Button, Field, H1, H2, Note, P, Pressy, Reveal, Skeleton, success } from '@almash/kit/native-app/ui';
 export { ThemeProvider, useTheme } from '@almash/kit/native-app/theme';
 export { Icon, type IconName } from './icons';
 
@@ -94,6 +94,105 @@ export function Segments({ items, value, onPick }: { items: Array<{ id: string; 
         <View key={i.id} style={{ flex: 1 }}><Pressy role="tab" label={i.label} onPress={() => onPick(i.id)}>
           <View accessibilityState={{ selected: on }} style={{ minHeight: HIT, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs, backgroundColor: on ? (dark ? '#24395A' : c.card) : 'transparent' }}>
             <Text style={{ color: on ? c.text : c.text2, fontSize: 14, fontWeight: on ? '700' : '500', textAlign: 'center' }}>{i.label}</Text></View></Pressy></View>); })}
+    </View>
+  );
+}
+
+/** A card. A row that ends a run of rows inside it draws no line under itself. */
+export function Card({ children, onPress }: { children: ReactNode; onPress?: () => void }) {
+  const all = Children.toArray(children);
+  return <KitCard onPress={onPress}>{all.map((x, i) => (isRow(x) && !isRow(all[i + 1]) ? cloneElement(x, { last: true }) : x))}</KitCard>;
+}
+const isRow = (x: ReactNode): x is ReactElement<{ last?: boolean }> => isValidElement(x) && x.type === Row;
+
+/** Facts as the phone shows them: the name on the left and the value on the right, or below the name when it is long. */
+export function Details({ rows }: { rows: Array<[string, string | null | undefined | false]> }) {
+  const { c } = useTheme();
+  const shown = rows.filter((r): r is [string, string] => typeof r[1] === 'string' && r[1] !== '');
+  return (
+    <View>
+      {shown.map(([k, v], i) => { const side = v.length <= 24 && k.length <= 24; return (
+        <View key={k} style={{ flexDirection: side ? 'row' : 'column', justifyContent: 'space-between', gap: side ? space.m : 2, paddingVertical: space.s, borderBottomWidth: i === shown.length - 1 ? 0 : StyleSheet.hairlineWidth, borderColor: c.line }}>
+          <Text style={{ color: c.text2, fontSize: type.small + 1, flexShrink: 1 }}>{k}</Text><Text selectable style={{ color: c.text, fontSize: type.small + 2, textAlign: side ? 'right' : 'left', flexShrink: 1 }}>{v}</Text>
+        </View>); })}
+    </View>
+  );
+}
+
+/** Filters and short choices as pills. Each one is a full 44 point target. */
+export function Chips({ items, value, onPick }: { items: Array<{ id: string; label: string; n?: number }>; value: string; onPick: (id: string) => void }) {
+  const { c } = useTheme();
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.s }}>
+      {items.map((i) => { const on = i.id === value; return (
+        <Pressy key={i.id} role="tab" label={i.n !== undefined ? `${i.label}, ${i.n}` : i.label} onPress={() => onPick(i.id)}>
+          <View accessibilityState={{ selected: on }} style={{ minHeight: 34, minWidth: HIT, paddingHorizontal: space.m, alignItems: 'center', justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: on ? c.ink : c.line, backgroundColor: on ? c.ink : c.card }}>
+            <Text style={{ color: on ? c.onInk : c.text, fontSize: type.small, fontWeight: '600' }}>{i.label}{i.n !== undefined ? ` ${i.n}` : ''}</Text>
+          </View>
+        </Pressy>); })}
+    </View>
+  );
+}
+
+/** The search field of a list: always in view, with a clear button. */
+export function SearchBox({ label, value, onChange, onSubmit, autoFocus }: { label: string; value: string; onChange: (v: string) => void; onSubmit?: () => void; autoFocus?: boolean }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: HIT, borderRadius: 12, backgroundColor: c.surface, paddingLeft: space.m }}>
+      <Icon name="search" size={18} color={c.text2} />
+      <TextInput accessibilityLabel={label} placeholder={label} placeholderTextColor={c.text2} value={value} onChangeText={onChange} onSubmitEditing={onSubmit} autoFocus={autoFocus} maxLength={80} autoCorrect={false} autoCapitalize="none" returnKeyType="search" style={{ flex: 1, minWidth: 0, minHeight: HIT, fontSize: type.input, color: c.text }} />
+      {value ? <Pressy label="Clear the search" onPress={() => onChange('')}><View style={{ width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={16} color={c.text2} /></View></Pressy> : <View style={{ width: space.s }} />}
+    </View>
+  );
+}
+
+/** A line that opens and closes the text under it. */
+export function Disclosure({ title, children }: { title: string; children: ReactNode }) {
+  const { c } = useTheme(); const [on, setOn] = useState(false);
+  return (
+    <View>
+      <Pressy label={on ? `${title}, open` : title} onPress={() => setOn(!on)}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: HIT }}>
+        <Text style={{ flex: 1, color: c.text, fontSize: type.small + 2, fontWeight: '600' }}>{title}</Text><View style={{ transform: [{ rotate: on ? '180deg' : '0deg' }] }}><Icon name="down" size={18} color={c.text2} /></View></View></Pressy>
+      {on ? <View style={{ gap: space.s, paddingBottom: space.s }}>{children}</View> : null}
+    </View>
+  );
+}
+
+export function Empty({ title, body }: { title: string; body?: string }) {
+  const { c } = useTheme();
+  return <View style={{ paddingVertical: space.xxl, paddingHorizontal: space.l, gap: space.s, alignItems: 'center' }}><Text accessibilityRole="header" style={{ color: c.text, fontSize: type.h2, fontWeight: '600', textAlign: 'center' }}>{title}</Text>{body ? <Text style={{ color: c.text2, fontSize: type.body, lineHeight: 22, textAlign: 'center' }}>{body}</Text> : null}</View>;
+}
+
+/** Why a page is not there, in plain words. Trying again is offered only when it can help. */
+export function Trouble({ text, code, retry }: { text: string; code?: string; retry?: () => void }) {
+  const no = code === 'refused' || code === 'not_found';
+  return <View style={{ gap: space.m }}><Empty title={code === 'offline' ? 'You are offline' : no ? 'Not available' : 'This did not load'} body={text} />{retry && !no ? <Button title="Try again" onPress={retry} /> : null}</View>;
+}
+
+/** A picture with a quiet place while it loads, and words when it cannot. */
+export function Photo({ uri, alt, ratio = 4 / 3, failed }: { uri: string | null; alt: string; ratio?: number; failed?: boolean }) {
+  const { c } = useTheme(); const [bad, setBad] = useState(false);
+  if (failed || bad) return <P quiet>{`${alt}: the picture could not be loaded.`}</P>;
+  return <View style={{ aspectRatio: ratio, backgroundColor: c.surface, borderRadius: radius.inner, overflow: 'hidden' }}>{uri ? <Image source={{ uri }} accessibilityLabel={alt} onError={() => setBad(true)} style={{ flex: 1 }} resizeMode="cover" /> : null}</View>;
+}
+
+/** One choice from a list. Up to four short choices are pills; more open in a sheet, with a search field when the list is long. */
+export function Pick({ label, value, options, onChange }: { label: string; value: string; options: Array<{ value: string; label: string }>; onChange: (v: string) => void }) {
+  const { c } = useTheme(); const [open, setOpen] = useState(false); const [find, setFind] = useState('');
+  const cur = options.find((o) => o.value === value); const pills = options.length <= 4 && options.every((o) => o.label.length <= 28);
+  const shown = options.filter((o) => o.label.toLowerCase().includes(find.trim().toLowerCase()));
+  return (
+    <View style={{ gap: pills ? 0 : space.xs }}>
+      <Text style={{ fontSize: type.small, fontWeight: '600', color: c.text2 }}>{label}</Text>
+      {pills ? <Chips items={options.map((o) => ({ id: o.value, label: o.label }))} value={value} onPick={onChange} /> : <>
+        <Pressy onPress={() => { setFind(''); setOpen(true); }} label={`${label}: ${cur?.label ?? 'choose'}`}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: HIT, paddingHorizontal: space.m, paddingVertical: space.s, borderRadius: radius.inner, borderWidth: 1, borderColor: c.line, backgroundColor: c.card }}><Text style={{ flex: 1, color: cur ? c.text : c.text2, fontSize: type.input }}>{cur?.label ?? 'Choose'}</Text><Icon name="down" size={18} color={c.text2} /></View>
+        </Pressy>
+        <Sheet open={open} onClose={() => setOpen(false)} title={label}>
+          {options.length > 8 ? <SearchBox label="Search" value={find} onChange={setFind} /> : null}
+          <View>{shown.map((o, i) => <Pressy key={o.value} label={o.value === value ? `${o.label}, chosen` : o.label} onPress={() => { onChange(o.value); setOpen(false); }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 48, borderBottomWidth: i === shown.length - 1 ? 0 : StyleSheet.hairlineWidth, borderColor: c.line }}><Text style={{ flex: 1, color: c.text, fontSize: type.body }}>{o.label}</Text>{o.value === value ? <Icon name="tick" size={18} color={c.ink} /> : null}</View></Pressy>)}</View>
+          {shown.length ? null : <P quiet>Nothing matches. Try fewer letters.</P>}
+        </Sheet></>}
     </View>
   );
 }

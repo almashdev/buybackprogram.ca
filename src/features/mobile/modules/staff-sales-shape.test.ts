@@ -56,3 +56,12 @@ test('bug_report_update is an Admin action with the site form fields', () => {
   assert.ok(r.ok); if (r.ok) { assert.equal(r.admin, true); assert.deepEqual(r.p, { id: ID, status: 'wont_fix', fixed_in: '', note: 'Not a bug' }); }
   assert.equal(readAct({ name: 'bug_report_update', hidden: { id: 'x' }, values: {} }).ok, false);
 });
+test('the bulk desk and touch-ups send what the website forms send', () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  assert.deepEqual(readAct({ name: 'bulk_line_remove', hidden: { id, remove: 'true' } }), { ok: true, name: 'bulk_line_set', p: { id, remove: 'true' }, done: 'Removed.', admin: false });
+  const set = readAct({ name: 'bulk_line_set', hidden: { id }, values: { model: 'iPhone 13', storage: '128GB', condition: 'good', quantity: '30', unit_cents: '' } });
+  assert.deepEqual(set.ok && set.p, { id, model: 'iPhone 13', storage: '128GB', condition: 'good', quantity: 30 }); // no price typed: the table prices the line
+  const long = 'iPhone 13, 128GB, Good, 1\n'.repeat(500), read = readAct({ name: 'bulk_lines_import', hidden: { id }, values: { text: long } });
+  assert.equal(read.ok && read.p.text, long.trim()); // the longest list the database takes is not cut
+  assert.deepEqual((({ name, p }) => ({ name, p }))(readAct({ name: 'photo_edit_reject', hidden: { id, approve: 'false' } }) as { name: string; p: object }), { name: 'photo_edit_decide', p: { id, approve: 'false' } });
+});

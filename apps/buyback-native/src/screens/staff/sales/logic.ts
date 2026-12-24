@@ -12,6 +12,11 @@ export function when(iso: string | null | undefined): string {
   const d = new Date(iso); if (Number.isNaN(d.getTime())) return '';
   try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(d); } catch { return d.toISOString().slice(0, 16).replace('T', ' '); }
 }
+/** A date with no time, such as 2026-12-24, as "Dec 24, 2026"; a month such as 2026-12 as "Dec 2026". */
+export function day(d: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(d ?? ''); if (!m) return d ?? '';
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', month: 'short', year: 'numeric', ...(m[3] ? { day: 'numeric' } : {}) }).format(new Date(`${m[1]}-${m[2]}-${m[3] ?? '01'}T00:00:00Z`));
+}
 export function waitWords(min: number): string {
   const m = Math.max(0, Math.round(min));
   if (m < 60) return `${m} min`;

@@ -9,6 +9,8 @@
 //    It acts as that one staff member inside their role; only a key that may write can receive a device or save a check.
 
 export const MOBILE_API_VERSION = 1;
+/** An answer as JSON. A time ends in "p.m.", so a sentence that ends with one must not get a second full stop. */
+export const answerJson = (v: unknown): string => JSON.stringify(v).replace(/\b([ap]\.m\.)\.(?!\.)/g, '$1');
 /** The oldest app build this server still serves; an older app shows "Update BuyBack" (the store link). */
 export const MOBILE_MIN_BUILD = 1;
 

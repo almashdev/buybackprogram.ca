@@ -1,7 +1,6 @@
-import { Text, View } from 'react-native';
 import { api } from '../../session';
 import { useNav } from '../../nav';
-import { Button, H1, H2, Note, P, Reveal, Screen } from '../../ui';
+import { Button, Details, H1, H2, Note, P, Reveal, Screen } from '../../ui';
 import type { ScreenProps } from '../types';
 import { Async, Msg, Section, useDo, useLoad } from './kit';
 import { SaleBody } from './SellerSale';
@@ -25,7 +24,7 @@ export function SellerRequest({ params }: ScreenProps) {
         <>
           <Reveal><H1>{x.request!.title}</H1></Reveal>
           <Note kind="warn">{x.request!.status}</Note>
-          <Section i={1}>{x.request!.rows.map(([k, v]) => <View key={k} style={{ gap: 2 }}><Text style={{ fontSize: 13 }}>{k}</Text><P>{v}</P></View>)}</Section>
+          <Section i={1}><Details rows={x.request!.rows} /></Section>
           {x.request!.accept ? (
             <Section i={2} title={x.request!.accept.heading}>
               <P quiet>{x.request!.accept.text}</P>

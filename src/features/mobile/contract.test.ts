@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MOBILE_ROUTES, bearerKey, matchRoute, readAnswer, readCode, readQuote } from './contract.ts';
+import { MOBILE_ROUTES, answerJson, bearerKey, matchRoute, readAnswer, readCode, readQuote } from './contract.ts';
 
 test('every route matches itself, and write routes are staff routes', () => {
   for (const r of MOBILE_ROUTES) {
@@ -52,4 +52,8 @@ test('a sale code is BB- and letters or digits', () => {
   assert.equal(readCode({ code: 'bb-7k3m9q' }), 'BB-7K3M9Q');
   assert.equal(readCode({ code: 'x; drop' }), null);
   assert.equal(readCode({}), null);
+});
+test('a sentence that ends with a time gets one full stop', () => {
+  assert.equal(answerJson({ a: 'Held until Dec 29, 3:18 p.m.. Then it ends.', b: ['9 a.m..'] }), '{"a":"Held until Dec 29, 3:18 p.m. Then it ends.","b":["9 a.m."]}');
+  assert.equal(answerJson({ a: 'At 9 a.m. today.' }), '{"a":"At 9 a.m. today."}');
 });

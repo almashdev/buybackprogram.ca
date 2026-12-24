@@ -7,7 +7,7 @@ import { elevation } from './elevate';
 
 // A seller keeps nothing on the phone. Staff keep one phone key, in the Keychain or Keystore only (never AsyncStorage),
 // readable only while the phone is unlocked, on this phone only.
-const K = { key: 'buyback.key', seller: 'buyback.seller', lock: 'buyback.biometric', who: 'buyback.who' };
+const K = { key: 'buyback.key', seller: 'buyback.seller', lock: 'buyback.biometric', who: 'buyback.who', chat: 'buyback.chat' };
 const opts: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 const get = (k: string) => SecureStore.getItemAsync(k, opts);
 const put = (k: string, v: string | null) => (v ? SecureStore.setItemAsync(k, v, opts) : SecureStore.deleteItemAsync(k, opts));
@@ -23,9 +23,15 @@ export async function clearStaff(): Promise<void> { elevation.clear(); await put
 export const lastWho = () => get(K.who);
 export const saveWho = (v: string | null) => put(K.who, v);
 
+/** The open live chat on this phone, as the site keeps it in the browser. */
+export const chatToken = () => get(K.chat);
+export const saveChatToken = (v: string | null) => put(K.chat, v);
+
 const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
 const base = extra.apiBase ?? 'https://buybackprogram.ca/api/m/v1';
 const build = extra.build ?? 1;
+/** The site's address, for the pictures the lessons use. */
+export const site = base.replace(/\/api\/m\/v1\/?$/, '');
 const store: KeyStore = { get: () => get(K.key) };
 const sellerStore: KeyStore = { get: () => get(K.seller) };
 export const api = createApi(base, build, store, timedFetch(), sellerStore);

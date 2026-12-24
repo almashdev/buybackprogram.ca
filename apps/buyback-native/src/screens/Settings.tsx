@@ -33,7 +33,7 @@ export function Settings() {
         {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
       </Card> : <P quiet>Sign in under Account to turn on alerts and Face ID.</P>}
       {seller ? <Group title="Your account" items={[{ title: 'Payout details, alerts and password', icon: 'user', onPress: () => open('/account/profile') }, { title: 'Delete my account', icon: 'close', detail: 'At the end of the same page', onPress: () => open('/account/profile') }]} /> : null}
-      <Group title="Help and legal" items={[{ title: 'Contact', icon: 'chat', onPress: () => open('/contact') }, { title: 'Privacy policy', icon: 'shield', onPress: () => open('/privacy') }, { title: 'Terms of use', icon: 'doc', onPress: () => open('/terms') }]} />
+      <Group title="Help and legal" items={[{ title: 'Chat with us', icon: 'chat', onPress: () => open('/app/chat') }, { title: 'Contact', icon: 'phone', onPress: () => open('/contact') }, { title: 'Privacy policy', icon: 'shield', onPress: () => open('/privacy') }, { title: 'Terms of use', icon: 'doc', onPress: () => open('/terms') }]} />
       {staff ? <><P quiet>{`Signed in to the staff tools${staffName ? ` as ${staffName}` : ''}.`}</P>
         <Button kind="quiet" title="Sign out of the staff tools" busy={busy} onPress={() => { Alert.alert('Sign out of the staff tools?', 'This phone forgets its key. You need a new key from an Admin to come back.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: leave }]); }} /></> : null}
     </Screen>

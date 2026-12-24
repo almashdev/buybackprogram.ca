@@ -9,14 +9,14 @@ import { HANDLERS } from '@/features/mobile/modules';
 import { verifyElevation } from '@/features/mobile/modules/elevate';
 import { sellerFromRequest } from '@/features/mobile/modules/seller-auth';
 import { MobileError, matchPattern, type Ctx } from '@/features/mobile/registry';
-import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, TEST_TOKEN, UUID, bearerKey, matchRoute, readAnswer, readCode, readPush, readQuote, type MobileAnswer } from '@/features/mobile/contract';
+import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, TEST_TOKEN, UUID, answerJson, bearerKey, matchRoute, readAnswer, readCode, readPush, readQuote, type MobileAnswer } from '@/features/mobile/contract';
 
 // The native app's API (contract: src/features/mobile/contract.ts). No cookie is read here. A seller needs no account: the
 // quote is public and a self-test is opened by its own link token. Intake staff send a phone key (the Admin makes it under
 // Access); it acts as that one staff member and the database checks their role on every call, exactly as on the site.
 export const dynamic = 'force-dynamic';
 
-const done = <T,>(data: T, status = 200) => Response.json({ ok: true, data } satisfies MobileAnswer<T>, { status, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+const done = <T,>(data: T, status = 200) => new Response(answerJson({ ok: true, data } satisfies MobileAnswer<T>), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 const fail = (error: string, code: Extract<MobileAnswer<never>, { ok: false }>['code'], status: number) =>
   Response.json({ ok: false, error, code } satisfies MobileAnswer<never>, { status, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 const refuse = (e: unknown) => fail(refusalMessage(e), 'refused', 422);
@@ -46,7 +46,7 @@ async function handleModule(req: Request, path: string[]): Promise<Response> {
   const who = await clientKey();
   if (!(await allowed(`m:${h.method}${h.pattern}:${staff?.key_id ?? seller?.id ?? who.key ?? 'unknown'}`, null, h.perMinute, '1 minute'))) return fail('Too many tries. Wait a minute and try again.', 'rate', 429);
   let body: unknown = {};
-  if (req.method === 'POST') { if (Number(req.headers.get('content-length') ?? 0) > 20000) return fail('That is too long.', 'bad_request', 413); try { body = await req.json(); } catch { body = {}; } }
+  if (req.method === 'POST') { if (Number(req.headers.get('content-length') ?? 0) > (h.auth === 'staff' ? 200000 : 20000)) return fail('That is too long.', 'bad_request', 413); try { body = await req.json(); } catch { body = {}; } }
   const ctx: Ctx = { params, query: new URL(req.url).searchParams, body, staff, seller, headers: req.headers, elevated,
     asStaff: (call, name, p = {}) => door({ id: staff!.staff_id, aal: 'aal2' }, call, name, p) as never };
   try { return done(await h.run(ctx)); } catch (e) { return e instanceof MobileError ? fail(e.message, e.code, e.status) : refuse(e); }

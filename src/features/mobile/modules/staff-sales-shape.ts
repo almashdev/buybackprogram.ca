@@ -56,6 +56,17 @@ export const ACTIONS: Record<string, ActionSpec> = {
   imei_check_set: A('Record the IMEI check', { device_id: 'uuid' }, [f('result', 'Result', 'pick', { options: [{ value: 'clear', label: 'Clear: not blacklisted, not financed, no lock' }, { value: 'flagged', label: 'Flagged: hold the payout' }], init: 'clear' }), f('note', 'Where you checked it', 'text', { max: 300 }), f('reason', 'Why the hold can be lifted (kept in the audit log)', 'text', { max: 300 })], 'Recorded.'),
   intake_finish: A('Finish the inspection', { id: 'uuid' }, [f('reason', 'Reason, when the price is lower or the device cannot be bought (the seller reads this)', 'text', { max: 500 }), f('evidence_override', 'Admin only: go ahead without the missing evidence, and why (kept in the audit log)', 'text', { max: 500 }),
     f('final_cents', 'Final offer in dollars (only when a grade has no table price, or to pay more as an Admin)', 'cents')], 'Done. The seller has been told.', { variant: 'primary', confirm: 'Finish the inspection? The seller is emailed the result.' }),
+  // The bulk desk on a bulk sale (the website's BulkCard): paste the company's list, fix or remove one line.
+  bulk_lines_import: A('Read the list', { id: 'uuid' }, [f('text', 'Model, storage, condition, quantity, IMEI (optional): one line each', 'long', { max: 100000, required: true, hint: 'iPhone 13, 128GB, Good, 30' })], 'Read. Check the flagged lines below.'),
+  bulk_line_set: A('Save the line', { id: 'uuid' }, [f('model', 'Model (name or price table code)', 'text', { max: 80 }), f('storage', 'Storage', 'text', { max: 8 }), f('condition', 'Condition', 'pick', { options: COND }), f('quantity', 'Quantity', 'int'),
+    f('unit_cents', 'Price each in dollars (only to price by hand; far above the table needs an Admin)', 'cents')], 'Saved.'),
+  bulk_line_remove: A('Remove this line', { id: 'uuid', remove: 'str' }, [], 'Removed.', { as: 'bulk_line_set', variant: 'danger', confirm: 'Remove this line from the list?' }),
+  // Photo touch-ups of intake and seller photos: asked for by Intake, approved by a person, the original always kept.
+  photo_edit_request: A('Touch up', { doc_id: 'uuid' }, [f('kind', 'Touch-up', 'pick', { options: [{ value: 'clean', label: 'Plain background' }, { value: 'light', label: 'Fix the light' }, { value: 'straighten', label: 'Straighten' }], init: 'clean' })], 'Queued. The result shows here for you to approve.'),
+  photo_edit_approve: A('Approve', { id: 'uuid', approve: 'str' }, [], 'Approved.', { as: 'photo_edit_decide' }),
+  photo_edit_reject: A('Reject', { id: 'uuid', approve: 'str' }, [], 'Rejected.', { as: 'photo_edit_decide' }),
+  work_chat_confirm: A('Confirm', { grp: 'code' }, [f('joined', 'I joined the group', 'bool'), f('tag_set', 'I set my member tag', 'bool')], 'Saved.'),
+  release_seen_mark: A('Got it', { release: 'code' }, [], 'Saved.'),
   chat_reply: A('Reply', { id: 'uuid' }, [f('body', 'Reply', 'long', { max: 2000, required: true })], 'Sent.', { variant: 'primary' }),
   chat_close: A('Close the chat', { id: 'uuid' }, [], 'Closed. The visitor gets the transcript when they gave an email.'),
   staff_mode_set: A('Save', {}, [f('mode', 'Working today', 'pick', { options: [{ value: 'office', label: 'At the office' }, { value: 'remote', label: 'Remote' }, { value: 'off', label: 'Off today' }], init: 'office' })], 'Saved.'),

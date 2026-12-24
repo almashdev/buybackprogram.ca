@@ -1,17 +1,31 @@
-import { H1, P, Row, Screen, Note, Card, Button } from '../../../ui';
+import { Linking } from 'react-native';
+import { Button, Card, Disclosure, H1, Note, P, Row, Screen } from '../../../ui';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Load, Section, Tiles, useLoad, type ActionDef } from './kit';
-import { cad, when, KIND } from './logic';
-import { useState } from 'react';
+import { cad, day, when, KIND } from './logic';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>;
-interface Today { role: string; name: string | null; greeting: { name: string; set: boolean; part: string } | null; counts_ok: boolean; today: R | null; todos: R[]; actions: { greeting: ActionDef; todo_close: ActionDef } }
+interface Today { role: string; name: string | null; greeting: { name: string; set: boolean; part: string } | null; counts_ok: boolean; today: R | null; todos: R[]; news?: { release: string; summary: string; items: string[]; act: ActionDef } | null; work_chats?: Chats | null; actions: { greeting: ActionDef; todo_close: ActionDef } }
 
-/** /staff: what needs you now, for your role, and the menu of every page your role opens. */
+type Chats = { tag: string; groups: Array<{ grp: string; title: string; url: string | null; act: ActionDef }> };
+/** The Work chats step of onboarding, shown until every group is confirmed. */
+function WorkChats({ w, done }: { w: Chats; done: () => void }) {
+  return (
+    <Section title="Join the work chats">
+      <P quiet>All work talk happens in the group chats. Join each group, then set your member tag in it so everyone knows who you are.</P>
+      <P>{`Your member tag: ${w.tag}`}</P>
+      {w.groups.map((g) => <Card key={g.grp}><P>{g.title}</P>
+        {g.url ? <Button kind="quiet" title="Open the invite in WhatsApp" onPress={() => { Linking.openURL(g.url!).catch(() => {}); }} /> : <P quiet>The invite link is on its way: an Admin is adding it.</P>}
+        <ActionForm a={g.act} quiet onDone={done} /></Card>)}
+    </Section>
+  );
+}
+
+/** /staff: what needs you now, for your role. */
 export function StaffToday(_p: ScreenProps) {
-  const s = useLoad<Today>('/staff/today', 20000); const { open } = useNav(); const [edit, setEdit] = useState(false);
+  const s = useLoad<Today>('/staff/today', 20000); const { open } = useNav(); const done = () => { s.reload(); };
   return (
     <Load s={s}>{(d) => {
       const t: R = d.today ?? { leads: {}, sales: {}, payouts: {} };
@@ -19,10 +33,10 @@ export function StaffToday(_p: ScreenProps) {
       const L = t.leads ?? {}, S = t.sales ?? {}, Y = t.payouts ?? {};
       return (
         <Screen>
-          <H1>Today</H1>
-          <P quiet>{d.greeting ? `${d.greeting.part}, ${d.greeting.name}. ` : ''}What needs you now, for your role: leads and offers for Sales, the bench for Intake, payouts and ID checks for Finance.</P>
-          <Button kind="quiet" title={d.greeting?.set ? 'Change the name we greet you by' : 'Choose the name we greet you by'} onPress={() => setEdit(!edit)} />
-          {edit ? <ActionForm a={d.actions.greeting} onDone={() => { s.reload(); }} /> : null}
+          <H1>{d.greeting ? `${d.greeting.part}, ${d.greeting.name}` : 'Today'}</H1>
+          <P quiet>What needs you now.</P>
+          {d.news ? <Section title="What's new"><P>{d.news.summary}</P>{d.news.items.map((x) => <P key={x} quiet>{`\u2022 ${x}`}</P>)}<ActionForm a={d.news.act} quiet onDone={done} /></Section> : null}
+          {d.work_chats ? <WorkChats w={d.work_chats} done={done} /> : null}
           {d.counts_ok ? null : <Note kind="warn">The counts could not load just now. Pull down to try again; the rest of the app works.</Note>}
           {sales ? <Tiles items={[{ k: 'Open pool', v: L.pool ?? 0, to: '/staff/leads?scope=pool', warn: (L.pool ?? 0) > 0 }, { k: 'My leads', v: L.mine ?? 0, to: '/staff/leads?scope=mine' }, { k: 'Reply overdue', v: L.unanswered ?? 0, to: '/staff/leads', warn: (L.unanswered ?? 0) > 0 },
             { k: 'Leads today', v: t.leads_today ?? 0 }, { k: 'Quotes today', v: t.quotes_today ?? 0, to: '/staff/quotes' }, { k: 'Visitors now', v: t.visitors_live ?? 0, to: '/staff/visitors' }, { k: 'To-dos open', v: t.todos_open ?? 0, to: '/staff/todos' }]} /> : null}
@@ -37,9 +51,10 @@ export function StaffToday(_p: ScreenProps) {
           </Section> : null}
           <Section title="To do">
             {d.todos.length === 0 ? <P quiet>Nothing to do right now.</P> : d.todos.map((x) => (
-              <Card key={x.id}><Row title={x.title} detail={[x.detail, x.due ? `Due ${x.due}` : null].filter(Boolean).join(' · ') || undefined} onPress={x.url ? () => open(x.url) : undefined} />
+              <Card key={x.id}><Row title={x.title} detail={[x.detail, x.due ? `Due ${day(x.due)}` : null].filter(Boolean).join(' · ') || undefined} onPress={x.url ? () => open(x.url) : undefined} />
                 <ActionForm quiet a={d.actions.todo_close} values={{ id: x.id }} onDone={() => s.reload()} /></Card>))}
           </Section>
+          <Disclosure title={d.greeting?.set ? 'Change the name we greet you by' : 'Choose the name we greet you by'}><ActionForm a={d.actions.greeting} quiet onDone={done} /></Disclosure>
         </Screen>
       );
     }}</Load>

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { api } from '../../session';
 import { useNav } from '../../nav';
-import { Button, Empty, H2, Note, P, PullActionsList, Pressy, Skeleton, useTheme } from '../../ui';
-import { space, type } from '../../theme';
+import { Button, Empty, P, PullActionsList, Skeleton, Trouble, useTheme } from '../../ui';
+import { space } from '../../theme';
 import type { ScreenProps } from '../types';
 import { BlockView, useGo } from './Blocks';
 import { blockAnchor, isRedirect, type Block, type PageDoc } from './pub';
@@ -36,17 +36,15 @@ export function DocPage({ path, hash, n }: ScreenProps) {
   if (st.s === 'loading') return <View style={{ flex: 1, padding: space.l, backgroundColor: c.bg }}><Skeleton lines={6} /></View>;
   if (st.s === 'err') return (
     <View style={{ flex: 1, padding: space.l, gap: space.m, backgroundColor: c.bg }}>
-      {st.missing ? <Empty title="Page not found" body="That page is not here. Try the search, or see the devices we buy." /> : <><H2>{st.offline ? 'No connection' : 'This page did not load'}</H2><Note kind="bad">{st.msg}</Note></>}
-      {st.missing ? <><Button title="Search" onPress={() => open('/search')} /><Button kind="quiet" title="The devices we buy" onPress={() => open('/devices')} /></> : <Button title="Try again" onPress={() => { setSt({ s: 'loading' }); load(); }} />}
+      {st.missing ? <Empty title="Page not found" body="That page is not here. Try the search, or see the devices we buy." /> : <Trouble text={st.msg} code={st.offline ? 'offline' : undefined} retry={() => { setSt({ s: 'loading' }); load(); }} />}
+      {st.missing ? <><Button title="Search" onPress={() => open('/search')} /><Button kind="quiet" title="The devices we buy" onPress={() => open('/devices')} /></> : null}
     </View>
   );
-  const trail = st.doc.trail ?? [];
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <PullActionsList<Block> {...({ ref: list } as object)} data={st.doc.blocks} keyExtractor={(b, i) => `${i}${b.t}`} onRefresh={load} hasSearch onSearch={() => open('/search')}
+      <PullActionsList<Block> {...({ ref: list } as object)} data={st.doc.blocks} keyExtractor={(b, i) => `${i}${b.t}`} onRefresh={load}
         actions={[{ id: 'quote', label: 'Get a quote' }, { id: 'search', label: 'Search' }, { id: 'contact', label: 'Contact' }]} onAction={act}
         contentContainerStyle={{ padding: space.l, gap: space.m }} keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}}
-        header={trail.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s, paddingHorizontal: space.l, paddingTop: space.s }}>{trail.map((t) => <Pressy key={t.to} role="link" label={t.label} onPress={() => go(t.to)}><Text style={{ color: c.accentInk, fontSize: type.small, textDecorationLine: 'underline' }}>{t.label}</Text></Pressy>)}</View> : undefined}
         renderItem={({ item, index }) => <BlockView b={item} i={index} path={st.doc.path} go={go} />}
         ListEmptyComponent={<P quiet>Nothing here yet.</P>} />
     </View>

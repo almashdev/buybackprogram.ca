@@ -47,3 +47,5 @@ export function resolve(map: ParityMap, raw: string): Resolved | null {
 /** True for a link the app must not open as a page (a web address): it opens a native screen or a phone, mail or map intent. */
 export const isExternal = (to: string) => /^(https?:)?\/\//i.test(to);
 export const isIntent = (to: string) => /^(tel|mailto|sms|geo):/i.test(to);
+/** The app's own screens. The site has no page for them: its settings live in the phone's browser and its chat is a window on every page. */
+export const LOCAL: ParityMap = { '/app/settings': 'Settings', '/app/chat': 'LiveChat' };

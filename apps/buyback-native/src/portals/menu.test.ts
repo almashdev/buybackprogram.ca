@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { LOCAL } from '../routes.ts';
 import { readFileSync } from 'node:fs';
 import { ADMIN_MENU, PORTALS, PUBLIC_MENU, STAFF_MENU, groupsFor, portalsFor, startPortal, tabFor } from './menu.ts';
 
@@ -17,7 +18,7 @@ test('every staff and Admin page of the site is a tab or a menu row', () => {
   assert.deepEqual(pages.filter((p) => !shown.has(p)), []);
 });
 test('a menu row always has a native screen', () => {
-  for (const to of [...PORTALS.flatMap((p) => p.tabs.flatMap((t) => (t.path ? [t.path] : []))), ...[...STAFF_MENU, ...ADMIN_MENU, ...PUBLIC_MENU].flatMap((g) => (g.items as Array<{ to: string }>).map((i) => i.to))]) assert.ok(parity[to] && !parity[to]!.startsWith('none:'), to);
+  for (const to of [...PORTALS.flatMap((p) => p.tabs.flatMap((t) => (t.path ? [t.path] : []))), ...[...STAFF_MENU, ...ADMIN_MENU, ...PUBLIC_MENU].flatMap((g) => (g.items as Array<{ to: string }>).map((i) => i.to))]) assert.ok(LOCAL[to] ?? (parity[to] && !parity[to]!.startsWith('none:')), to);
 });
 test('roles decide the portals and where the app opens', () => {
   assert.deepEqual(portalsFor([]).map((p) => p.id), ['public']);

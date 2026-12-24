@@ -1,8 +1,12 @@
 import 'server-only';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { UUID } from '../contract';
+import { pickRelease } from '@almash/kit/whatsnew';
+import { STAFF_NOTES } from '@/features/whats-new/notes';
 import { learn } from '@/features/learn/server';
+import { store } from '@/server/files';
 import { env } from '@/lib/env';
+import { rpc } from '@/server/db';
 import { filesHandlers } from './files-pdf';
 import { staffOpsAdminHandlers } from './staff-ops-admin-routes';
 import { BUG_STATUSES, BUSINESS_VIEWS, DAYS, LEAD_SCOPES, SALE_VIEWS, byCity, def, htmlBlocks, parsePriceCsv, pickOf, portalRoles, readAct, withOptions, type ActionDef } from './staff-sales-shape';
@@ -70,8 +74,13 @@ export const staffSalesHandlers: Handler[] = [
 
   // /staff: the hub. The counts, the greeting, the newest leads and the open to-dos, each read on its own (one failed read leaves its part empty).
   get('/staff/today', async (c) => {
-    const [who, today, todos, hi] = await Promise.all([me(c), settle<{ ok: boolean; v: Row | null }>(read(c, 'today').then((x) => ({ ok: true, v: x })), { ok: false, v: null }), settle(read<Row[]>(c, 'todos_list'), [] as Row[]), settle(read<Row | null>(c, 'greeting'), null)]);
-    return { role: who.role, name: who.name ?? null, greeting: hi, counts_ok: today.ok, today: today.v, todos: todos.filter((x) => !x.done_at).slice(0, 10), actions: { greeting: def('greeting_set', {}, { fields: def('greeting_set').fields.map((x) => ({ ...x, init: String(hi?.name ?? '') })) }), todo_close: def('todo_close') } };
+    const [who, today, todos, hi, chats, seen] = await Promise.all([me(c), settle<{ ok: boolean; v: Row | null }>(read(c, 'today').then((x) => ({ ok: true, v: x })), { ok: false, v: null }), settle(read<Row[]>(c, 'todos_list'), [] as Row[]), settle(read<Row | null>(c, 'greeting'), null),
+      settle(read<{ tag: string; groups: Array<{ grp: string; title: string; url: string | null; joined_at: string | null }> } | null>(c, 'work_chats'), null), settle(read<{ seen: string[] } | null>(c, 'release_seen'), null)]);
+    const news = seen ? pickRelease(STAFF_NOTES, seen.seen) : null, groups = (chats?.groups ?? []).filter((g) => !g.joined_at);
+    return { role: who.role, name: who.name ?? null, greeting: hi, counts_ok: today.ok, today: today.v, todos: todos.filter((x) => !x.done_at).slice(0, 10),
+      news: news?.autoOpen ? { release: news.latest.release, summary: news.latest.summary, items: news.latest.items, act: def('release_seen_mark', { release: news.latest.release }) } : null,
+      work_chats: groups.length ? { tag: chats!.tag, groups: groups.map((g) => ({ grp: g.grp, title: g.title, url: g.url, act: def('work_chat_confirm', { grp: g.grp }) })) } : null,
+      actions: { greeting: def('greeting_set', {}, { fields: def('greeting_set').fields.map((x) => ({ ...x, init: String(hi?.name ?? '') })) }), todo_close: def('todo_close') } };
   }),
   { method: 'POST', pattern: '/staff/desk/act', auth: 'staff', perMinute: 60, write: true, run: async (c) => {
     const a = readAct(c.body); if (!a.ok) throw new MobileError(a.message, 'bad_request', 400);
@@ -144,7 +153,18 @@ export const staffSalesHandlers: Handler[] = [
       return { ...i, acts: i.severity === 'blocking' || !subjectId ? [] : [def('data_check_later', { key: i.key, subject_id: subjectId, answer: 'later' }), def('data_check_correct', { key: i.key, subject_id: subjectId, answer: 'correct' })] };
     });
     const checks_remind = checks.length && s.seller_id ? def('data_check_remind', { id, subject: 'sale' }) : null;
-    return { checks, checks_remind, sale: rest, bill_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
+    // The bulk desk, the photo readings and the touch-ups of the website's sale page; each is read on its own, so one failure leaves only its part out.
+    const finance = admin || who.role === 'finance', sales = admin || who.role === 'sales', list = ['requested', 'expired', 'declined'].includes(status);
+    const [bulk, reads, edits] = await Promise.all([s.kind === 'bulk' && (sales || intake) ? settle(read<{ lines: Row[] } & Row | null>(c, 'bulk_get', { id }), null) : null,
+      intake || finance ? settle(read<Row[]>(c, 'vision_for_sale', { sale_id: id }), [] as Row[]) : ([] as Row[]), intake ? settle(read<Row[]>(c, 'photo_edits_list', { sale_id: id }), [] as Row[]) : ([] as Row[])]);
+    const bulkDesk = bulk ? { ...bulk, editable: list, import: list ? def('bulk_lines_import', { id }, { label: bulk.lines.length ? 'Replace the list' : 'Read the list' }) : null,
+      lines: bulk.lines.map((l) => ({ ...l, set: list ? def('bulk_line_set', { id: String(l.id) }, { fields: def('bulk_line_set').fields.map((x) => (x.k === 'unit_cents' ? x : { ...x, init: String(l[x.k] ?? '') })) }) : null, remove: list ? def('bulk_line_remove', { id: String(l.id), remove: 'true' }) : null })),
+      statement_url: bill_url && bulk.statement ? bill_url.replace(/bill-of-sale$/, 'statement') : null } : null;
+    const photos = ((s.documents as Array<{ id: string; kind: string }>) ?? []).filter((p) => p.kind === 'intake_photo' || p.kind === 'device_photo');
+    const media = { reads, touch_ups: intake ? photos.map((p) => ({ id: p.id, ask: def('photo_edit_request', { doc_id: p.id }),
+      edits: edits.filter((e) => e.doc_id === p.id).map((e) => ({ ...e, approve: e.status === 'done' ? def('photo_edit_approve', { id: String(e.id), approve: 'true' }) : null, reject: e.status === 'done' ? def('photo_edit_reject', { id: String(e.id), approve: 'false' }) : null })) })) : [] };
+    const pre = ['accepted', 'label_sent', 'dropoff_booked'].includes(status) && !!s.signed;
+    return { bulk: bulkDesk, media, upload: { intake_photo: intake && status === 'received', label: intake && pre }, checks, checks_remind, sale: rest, bill_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
   }),
 
   get('/staff/chats', async (c) => read(c, 'chats_list')),
@@ -171,6 +191,20 @@ export const staffSalesHandlers: Handler[] = [
     if (!b) throw new MobileError('That report was not found.', 'not_found', 404);
     const f = def('bug_report_update').fields;
     return { report: b, role: who.role, triage: who.role === 'admin' ? def('bug_report_update', { id }, { fields: f.map((x) => x.k === 'status' ? { ...x, init: String(b.status) } : x.k === 'fixed_in' ? { ...x, init: String(b.fixed_in ?? '') } : { ...x, init: String(b.admin_notes ?? '') }) }) : null };
+  }),
+  // A bug report's picture, for its reporter and Admins only (the database decides who may open the report).
+  get('/staff/bug-reports/:id/shot/:n', async (c) => {
+    const b = await read<{ screenshots?: Array<{ path: string }> } | null>(c, 'bug_reports', { id: uuid(c) }).catch(() => null), shot = b?.screenshots?.[Number(c.params.n)];
+    const f = shot ? await store().get(shot.path).catch(() => null) : null;
+    if (!f) throw new MobileError('That picture was not found.', 'not_found', 404);
+    return { uri: `data:${f.contentType};base64,${Buffer.from(f.body).toString('base64')}` };
+  }),
+  // The result of a photo touch-up, for Intake and Admin only.
+  get('/staff/photo-edit/:id', async (c) => {
+    const id = uuid(c), w = await me(c); if (w.role !== 'admin' && w.role !== 'intake') throw new MobileError('That picture was not found.', 'not_found', 404);
+    const f = await rpc<{ after: string | null; after_type: string | null } | null>('photo_edit_files', { p_id: id }), file = f?.after ? await store().get(f.after) : null;
+    if (!f?.after || !file) throw new MobileError('That picture was not found.', 'not_found', 404);
+    return { uri: `data:${f.after_type ?? 'image/jpeg'};base64,${Buffer.from(file.body).toString('base64')}` };
   }),
   get('/staff/scorecard', async (c) => {
     const [d, tips] = await Promise.all([read<Row>(c, 'scorecard'), settle(read(c, 'my_tips'), { total_cents: 0, month_cents: 0, rows: [] })]);

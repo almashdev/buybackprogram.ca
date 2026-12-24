@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { H1, P, Row, Screen, Button, Card, Field, Sheet } from '../../../ui';
+import { Disclosure, H1, P, Row, Screen, SearchBox, Button, Card, Sheet } from '../../../ui';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { Checklist } from '../../Checklist';
-import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, useLoad, type ActionDef } from './kit';
-import { STATUS, cad, when } from './logic';
+import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, useLoad, useSettled, type ActionDef } from './kit';
+import { STATUS, cad, day, when } from './logic';
+import { SaleAdd, SaleFiles, SaleMedia, type Media, type SaleDoc } from './files';
+import { BulkDesk, type Bulk } from './bulk';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>;
@@ -13,16 +15,16 @@ const VIEWS: Array<[string, string]> = [['offers', 'Offers out'], ['coming', 'On
 
 /** /staff/sales: every sale from offer to payout. Search by code, device or seller; start a walk-in sale. */
 export function StaffSales({ query }: ScreenProps) {
-  const [view, setView] = useState(VIEWS.some(([v]) => v === query.view) ? query.view! : 'offers'); const [q, setQ] = useState(''); const [find, setFind] = useState(false); const [walk, setWalk] = useState(false);
+  const [view, setView] = useState(VIEWS.some(([v]) => v === query.view) ? query.view! : 'offers'); const [typed, setTyped] = useState(''); const q = useSettled(typed.trim()); const [walk, setWalk] = useState(false);
   const s = useLoad<{ rows: R[]; counts: R; walk_in: ActionDef | null }>(`/staff/sale-desk?view=${view}${q ? `&q=${encodeURIComponent(q)}` : ''}`, 30000); const { open } = useNav();
   return (
     <Load s={s}>{(d) => (
       <>
         <Pulled data={d.rows} keyOf={(r) => r.id} reload={s.reload} searchLabel="Search by code, device or seller" empty={{ title: 'No sales at this stage.' }}
-          actions={[...(d.walk_in ? [{ id: 'new', label: 'Walk-in' }] : []), { id: 'search', label: 'Search' }, { id: 'offers', label: 'Offers out' }]} onAction={(id) => { if (id === 'new') setWalk(true); else if (id === 'search') setFind(true); else setView(id); }}
-          header={<><H1>Sales</H1><P quiet>Every sale from offer to payout. Each stage shows what happens next and who does it.</P>
+          actions={[...(d.walk_in ? [{ id: 'new', label: 'Walk-in' }] : []), { id: 'offers', label: 'Offers out' }]} onAction={(id) => { if (id === 'new') setWalk(true); else setView(id); }}
+          header={<><H1>Sales</H1><P quiet>From offer to payout. Each one shows what happens next.</P><SearchBox label="Search by code, device or seller" value={typed} onChange={setTyped} />
             <Chips value={view} onPick={setView} items={VIEWS.map(([v, l]) => ({ id: v, label: l, n: d.counts[v] ?? 0 }))} />
-            {find || q ? <Field label="Search by code, device or seller" value={q} onChangeText={setQ} autoCorrect={false} /> : null}
+            
             {d.walk_in ? <Button kind="quiet" title="Walk-in sale" onPress={() => setWalk(true)} /> : null}</>}
           render={(r) => <Card onPress={() => open(`/staff/sales/${r.id}`)}>
             <Row title={`${r.code}: ${r.title}`} detail={[r.seller_name, r.next, `Updated ${when(r.updated_at)}`].filter(Boolean).join(' · ')} trailing={cad(r.final_cents ?? r.offer_cents)} />
@@ -34,7 +36,7 @@ export function StaffSales({ query }: ScreenProps) {
   );
 }
 
-interface SaleData { checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; sale: R; bill_url: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
+interface SaleData { bulk: Bulk | null; media: Media; upload: { intake_photo: boolean; label: boolean }; checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; sale: R; bill_url: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
 /** /staff/sales/[id]: one sale for every role. Each role gets the actions that are its own; the database enforces the same split. */
 export function StaffSale({ params }: ScreenProps) {
   const id = params.id ?? ''; const s = useLoad<SaleData>(`/staff/sale-desk/${encodeURIComponent(id)}`, 30000); const { open, openPdf } = useNav();
@@ -54,11 +56,13 @@ export function StaffSale({ params }: ScreenProps) {
           <Section title="Sale"><Kv rows={[['Offer', `${cad(x.offer_cents)}${x.bonus_cents ? ` (includes ${cad(x.bonus_cents)} for accessories)` : ''}`], ['Final price', x.final_cents !== null ? cad(x.final_cents) : null], ['Seller', x.seller_name], ['Email', x.email], ['Phone', x.phone], ['Address', addr],
             ['Route', x.route === 'dropoff' ? 'Drop-off' : x.route === 'pickup' ? 'Courier pickup' : 'Mail-in'], ['Offer sent', when(x.offered_at)], ['Offer ends', x.status === 'offered' ? when(x.expires_at) : null], ['Accepted', x.accepted_at ? `${when(x.accepted_at)}${x.accepted_by === 'seller' ? ', online by the seller' : ', by staff'}` : null],
             ['Bill of sale', x.signed ? `Signed by ${x.signed.name}, ${when(x.signed.at)}` : x.accepted_at ? 'not signed yet' : null], ['ID check', x.accepted_at ? (x.identity === 'none' ? 'no ID yet' : x.identity) : null], ['Label', x.tracking ? `${x.carrier}, ${x.tracking}` : null], ['Drop-off', when(x.dropoff_at)], ['Received', when(x.received_at)], ['Inspected', when(x.inspected_at)],
-            ['Final offer reason', x.final_offer_reason], ['Return', x.return_reason ? `${x.return_reason}${x.return_due_by ? `, due ${x.return_due_by}` : ''}${x.return_tracking ? `, tracking ${x.return_tracking}` : ''}` : null], ['Paid', when(x.paid_at)], ['Cancelled because', x.cancelled_reason], ['Payout method', x.payout_method], ['Payout details', x.payout_detail]]} />
+            ['Final offer reason', x.final_offer_reason], ['Return', x.return_reason ? `${x.return_reason}${x.return_due_by ? `, due ${day(x.return_due_by)}` : ''}${x.return_tracking ? `, tracking ${x.return_tracking}` : ''}` : null], ['Paid', when(x.paid_at)], ['Cancelled because', x.cancelled_reason], ['Payout method', x.payout_method], ['Payout details', x.payout_detail]]} />
             {d.bill_url ? <Button kind="quiet" title="Open the certified bill of sale (PDF)" onPress={() => openPdf(d.bill_url!, 'Bill of sale')} /> : null}
+            {admin && x.seller_id ? <Button kind="quiet" title="See the portal as this seller" onPress={() => open(`/admin/sellers/${x.seller_id}`)} /> : null}
             {x.lead_id && sales ? <Button kind="quiet" title="Open the lead" onPress={() => open(`/staff/leads/${x.lead_id}`)} /> : null}
             {x.blockers?.length && ['inspected', 'final_offer_accepted'].includes(x.status) ? <P>{`Before the payout: ${x.blockers.join('. ')}.`}</P> : null}</Section>
-          {act('label_set', 'dropoff_set', 'intake_receive').length ? <Section title="Get the device here">{act('label_set', 'dropoff_set', 'intake_receive').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}{x.dropoff_address ? <P quiet>{`Address sent to the seller: ${x.dropoff_address}`}</P> : <P quiet>Set the drop-off address in Admin, Settings first.</P>}</Section> : null}
+          {d.bulk ? <BulkDesk b={d.bulk} done={done} /> : null}
+          {act('label_set', 'dropoff_set', 'intake_receive').length ? <Section title="Get the device here">{act('label_set', 'dropoff_set', 'intake_receive').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}{d.upload.label ? <SaleAdd sale={x.id} kind="label" title="Attach the label file" done={done} /> : null}{x.dropoff_address ? <P quiet>{`Address sent to the seller: ${x.dropoff_address}`}</P> : <P quiet>Set the drop-off address in Admin, Settings first.</P>}</Section> : null}
           {x.devices.length ? <Section title={x.status === 'received' ? 'Inspect and grade' : 'Devices'}>
             {x.devices.map((v: R) => (
               <Card key={v.id}>
@@ -69,8 +73,11 @@ export function StaffSale({ params }: ScreenProps) {
                 {v.accessory_cut_cents ? <P quiet>{`Accessories promised and not in the box: ${cad(v.accessory_cut_cents)} less.`}</P> : null}
                 {d.test_link && intake && v.test_needed ? <Button title={v.test_done ? 'Open the device test' : 'Test this device'} onPress={() => open(`/staff/sales/${x.id}/test/${v.id}`)} /> : null}
                 {!intake && v.test_done ? <P quiet>The device test is on file.</P> : null}
+                {d.upload.intake_photo && !v.missing ? <SaleAdd sale={x.id} device={v.id} kind="intake_photo" title="Add photos of this device" done={done} /> : null}
+                {(d.device_actions[v.id] ?? []).some((a) => a.name === 'intake_grade') && x.grades?.length ? <Disclosure title="Show the written checklist">{x.grades.map((g: R) => <P key={g.id} quiet>{`${g.label}: ${(g.checklist ?? []).join('; ')}`}</P>)}</Disclosure> : null}
                 {(d.device_actions[v.id] ?? []).map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}
               </Card>))}
+            {d.upload.intake_photo ? <><SaleAdd sale={x.id} kind="intake_photo" title="Add inspection photos" done={done} /><P quiet>{`${x.documents.filter((f: R) => f.kind === 'intake_photo').length} inspection photos saved. At least one is needed.`}</P></> : null}
             {act('intake_finish').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}
           </Section> : null}
           {d.evidence && d.evidence.devices.length ? <Section title="Evidence for each price change" warn={d.evidence.missing_count > 0}>
@@ -84,7 +91,8 @@ export function StaffSale({ params }: ScreenProps) {
           </Section>
           {fin && x.payouts?.length ? <Section title="Payouts">{x.payouts.map((y: R, i: number) => <Row key={y.id ?? i} title={`${y.kind}: ${cad(y.amount_cents)}`} detail={`${y.status}${y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}${y.reference || y.fail_reason ? ` · ${y.reference ?? y.fail_reason}` : ''}`} />)}<Button kind="quiet" title="Open payouts" onPress={() => open('/staff/payouts')} /></Section> : null}
           {act('payout_correct').length ? <Section title="Correction after payout"><P quiet>For money that must be paid or taken back after a payout. A second person approves it.</P>{act('payout_correct').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}</Section> : null}
-          <Section title="Files">{x.documents.length ? x.documents.map((f: R) => <P key={f.id}>{`${({ id_front: 'ID (front)', id_back: 'ID (back)', device_photo: 'Seller photo', intake_photo: 'Inspection photo', label: 'Label', return_label: 'Return label' } as R)[f.kind] ?? 'File'}, ${when(f.at)}`}</P>) : <P quiet>No files yet.</P>}</Section>
+          <SaleFiles docs={x.documents as SaleDoc[]} />
+          {intake || fin ? <SaleMedia m={d.media} done={done} /> : null}
           <Section title="Notes (staff only)">{act('sale_note_add').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}{x.notes.map((n: R) => <P key={n.id}>{`${n.author ?? 'Staff'} ${when(n.at)}: ${n.body}`}</P>)}</Section>
           <Section title="History">{x.history.map((h: R) => <P key={h.at + h.to}>{`${when(h.at)}: ${STATUS[h.to] ?? h.to} (${h.by})`}</P>)}</Section>
           {act('offer_withdraw').map((a) => <Section key={a.name} title="Cancel"><ActionForm a={a} quiet onDone={done} /></Section>)}

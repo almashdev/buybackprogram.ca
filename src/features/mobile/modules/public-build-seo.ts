@@ -146,7 +146,7 @@ async function business(place?: string): Promise<PageAnswer | null> {
   const p = d?.place; const path = p ? `/business/${p.slug}` : '/business';
   const steps = ['Send the enquiry with a rough count and the device types.', 'We ask for your device list: model, storage and condition.', 'We price every device from our price table and send one offer for the lot.', 'We collect, count and inspect, then send one payment and a statement that lists every device.'];
   const sections = [
-    { id: 'how', heading: 'How a bulk sale works', paras: steps, timeline: steps.map((t, n) => ({ when: `Step ${n + 1}`, title: t })) } as VizSection,
+    { id: 'how', heading: 'How a bulk sale works', paras: [], timeline: steps.map((t, n) => ({ when: `Step ${n + 1}`, title: t })) } as VizSection,
     { id: 'terms', heading: 'Bulk terms', paras: [...businessBenefits(s), `Paid by ${s.payout_methods_text}, ${s.payout_time_text}.`, ...(p ? [`Collection from ${p.name}: courier pickup from ${s.bulk_pickup_min_devices} devices; smaller lots ship with prepaid labels, usually ${p.days_min} to ${p.days_max} business days${p.carrier_confirmed ? '' : ' (an estimate)'}.`] : []), 'Selling one device? Get an instant quote or see the devices we buy.'],
       stats: [{ value: String(s.bulk_pickup_min_devices), unit: 'devices', label: 'Courier pickup from' }, { value: s.payout_time_text, label: 'Payout' }, ...(p ? [{ value: `${p.days_min} to ${p.days_max}`, unit: 'business days', label: `Prepaid label from ${p.name}` }] : [])],
       links: [{ href: '/', label: 'Get an instant quote' }, { href: '/devices', label: 'The devices we buy' }] } as VizSection,

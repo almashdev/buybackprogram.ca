@@ -3,7 +3,7 @@ import { H1, H2, P, Row, Screen, Button, Card, Field, Note } from '../../../ui';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tiles, Tone, intent, useLoad, type ActionDef } from './kit';
-import { STATUS, cad, matches, pct, place, when } from './logic';
+import { STATUS, cad, day, matches, pct, place, when } from './logic';
 import { api } from '../../../session';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -51,9 +51,9 @@ export function StaffBusiness({ query }: ScreenProps) {
         actions={[{ id: 'open', label: 'Open' }, { id: 'all', label: 'All' }]} onAction={setView}
         empty={{ title: 'No business enquiries yet.', body: 'They arrive from the business form on the home page and the business pages.' }}
         header={<><H1>Business</H1><P quiet>Business enquiries and bulk deals. Start a deal from the enquiry, paste the device list on the deal, send one offer for the lot.</P>
-          <Chips value={view} onPick={setView} items={[{ id: 'open', label: 'Open' }, { id: 'all', label: 'All' }]} /><H2>{view === 'all' ? 'Every business enquiry' : 'Open business enquiries and deals'}</H2></>}
-        render={(r) => <Card onPress={() => open(`/staff/leads/${r.lead_id}`)}>
-          <Row title={r.company ?? r.name ?? 'Company'} detail={`Asked ${when(r.at)} · ${r.devices ?? (r.count_band ? `${r.count_band} (said)` : 'no count')}${r.types ? ` · ${r.types}` : ''}`} trailing={cad(r.final_cents ?? r.offer_cents)} />
+          <Chips value={view} onPick={setView} items={[{ id: 'open', label: 'Open' }, { id: 'all', label: 'All' }]} /></>}
+        render={(r) => <Card>
+          <Row onPress={() => open(`/staff/leads/${r.lead_id}`)} title={r.company ?? r.name ?? 'Company'} detail={`Asked ${when(r.at)} · ${r.devices ?? (r.count_band ? `${r.count_band} (said)` : 'no count')}${r.types ? ` · ${r.types}` : ''}`} trailing={cad(r.final_cents ?? r.offer_cents)} />
           <P quiet>{r.owner ?? 'Open pool'}</P>
           {r.sale_id ? <Row title={`${r.sale_code}: ${STATUS[r.sale_status ?? ''] ?? r.sale_status}`} onPress={() => open(`/staff/sales/${r.sale_id}`)} /> : <Tone tone="warm">no deal yet</Tone>}</Card>} />
     )}</Load>
@@ -80,7 +80,7 @@ export function StaffPrices({ query }: ScreenProps) {
             <Button title="Import prices" busy={busy} onPress={async () => { setBusy(true); const r = await api.post<{ message: string }>('staff', '/staff/prices/import', { csv }); setBusy(false); setMsg(r.ok ? { ok: true, t: r.data.message } : { ok: false, t: r.error }); if (r.ok) { setCsv(''); s.reload(); } }} />
             {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.t}</Note> : null}</Card> : null}</>}
         render={(r) => { const a: ActionDef = { ...d.actions.set, fields: d.actions.set.fields.map((f) => f.k === 'price_cents' ? { ...f, init: String(r.price_cents / 100) } : f.k === 'active' ? { ...f, init: !!r.active } : f) };
-          return <Card><Row title={`${r.model_name}, ${r.storage}, ${r.condition}`} detail={`Set on ${r.set_on}${r.stale ? ' · review' : ''}${!r.active ? ' · paused' : ''}`} trailing={cad(r.price_cents)} />
+          return <Card><Row title={`${r.model_name}, ${r.storage}, ${r.condition}`} detail={`Set on ${day(r.set_on)}${r.stale ? ' · review' : ''}${!r.active ? ' · paused' : ''}`} trailing={cad(r.price_cents)} />
             <ActionForm key={`${r.id}-${r.price_cents}-${r.active}`} a={a} values={{ model: r.model, storage: r.storage, condition: r.condition }} quiet onDone={s.reload} /></Card>; }} />
     ); }}</Load>
   );
@@ -93,7 +93,7 @@ export function StaffVisitors({ query }: ScreenProps) {
   const s = useLoad<R>(`/staff/visitors${vid ? `?vid=${encodeURIComponent(vid)}` : ''}`, 10000); const { open } = useNav();
   return (
     <Load s={s}>{(d) => {
-      const row = (v: R) => <Card key={v.sid}><Row title={`${srcOf(v)} · ${v.landing ?? ''}`} detail={[v.path ? `Now on ${v.path}` : null, [v.device, v.city].filter(Boolean).join(', '), (v.models ?? []).map((m: R) => m.name).join(', '), `${v.pages} pages`].filter(Boolean).join(' · ')} trailing={when(v.last_at)} />
+      const row = (v: R) => <Card key={v.sid}><Row title={`${srcOf(v)} · ${v.landing ?? ''}`} detail={[v.path ? `Now on ${v.path}` : null, [v.device, v.city].filter(Boolean).join(', '), (v.models ?? []).map((m: R) => m.name).join(', '), `${v.pages} ${v.pages === 1 ? 'page' : 'pages'}`].filter(Boolean).join(' · ')} trailing={when(v.last_at)} />
         {intent(v.level, v.score)}
         {v.lead_id && v.lead_open ? <ActionForm a={d.claim} values={{ id: v.lead_id }} quiet onDone={() => open(`/staff/leads/${v.lead_id}`)} /> : v.lead_id ? <Button kind="quiet" title="Lead" onPress={() => open(`/staff/leads/${v.lead_id}`)} /> : null}
         <Button kind="quiet" title="History" onPress={() => setVid(v.vid)} /></Card>;
@@ -115,7 +115,7 @@ export function StaffLiveMap(_p: ScreenProps) {
       <Screen>
         <H1>Live map</H1><P quiet>{`${d.visitors.length} on the site now. Each place is a visitor's city as their connection reports it, never an address. Hot visitors come first.`}</P>
         <Section title="By city">{d.cities.length ? d.cities.map((c: R) => <Row key={c.place} title={c.place} detail={`${c.hot} hot, ${c.warm} warm`} trailing={String(c.total)} />) : <P quiet>Nobody is on the site right now.</P>}</Section>
-        <Section title="Visitors now">{d.visitors.length ? d.visitors.map((v: R) => <Card key={v.sid}><Row title={place(v as any)} detail={`${v.models?.length ? `Looked at ${v.models.map((m: R) => m.name).join(', ')}` : v.path ?? ''} · ${v.pages} pages`} trailing={when(v.last_at)} />
+        <Section title="Visitors now">{d.visitors.length ? d.visitors.map((v: R) => <Card key={v.sid}><Row title={place(v as any)} detail={`${v.models?.length ? `Looked at ${v.models.map((m: R) => m.name).join(', ')}` : v.path ?? ''} · ${v.pages} ${v.pages === 1 ? 'page' : 'pages'}`} trailing={when(v.last_at)} />
           {intent(v.level, v.score)}
           {!v.lead ? <Button kind="quiet" title="History" onPress={() => open(`/staff/visitors?vid=${v.vid}`)} />
             : v.lead.owner_id === null && v.lead.status === 'new' ? <ActionForm a={d.claim} values={{ id: v.lead.id }} quiet onDone={() => open(`/staff/leads/${v.lead.id}`)} />

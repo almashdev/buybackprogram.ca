@@ -3,7 +3,7 @@ import { api, clearSeller } from '../../session';
 import { useMe } from '../../auth';
 import { turnOffAlerts } from '../../push';
 import { useNav } from '../../nav';
-import { Button, Card, Empty, H1, H2, Note, P, PullActionsList, Pressy, Reveal, Skeleton, useTheme } from '../../ui';
+import { Button, Card, Empty, Group, H1, H2, Note, P, PullActionsList, Reveal, Skeleton, useTheme } from '../../ui';
 import { space } from '../../theme';
 import type { ScreenProps } from '../types';
 import { Msg, useDo, useLoad } from './kit';
@@ -22,7 +22,6 @@ function Home() {
   const st = useLoad(() => api.get<HomeVM>('seller', '/seller/home'), []);
   const t = useDo(); const o = useDo();
   const signOut = async () => { await turnOffAlerts('seller').catch(() => {}); await o.run(() => api.post('seller', '/seller/sign-out', {})); await clearSeller(); await me.refresh(); };
-  const link = (label: string, to: string) => <Pressy role="link" onPress={() => open(to)} label={label}><Text style={{ color: c.text, textDecorationLine: 'underline', fontWeight: '600', paddingVertical: space.xs }}>{label}</Text></Pressy>;
   const h = st.data;
   const header = (
     <View style={{ padding: space.l, gap: space.m }}>
@@ -31,11 +30,11 @@ function Home() {
           <Reveal><H1>{h.title}</H1></Reveal>
           {h.terms_due ? <Card><P>Our terms of use have changed. One tap accepts them.</P>
             <Button title="Accept new terms" busy={t.busy} onPress={async () => { if (await t.run(() => api.post('seller', '/seller/terms/accept', {}))) { await st.reload(); await me.refresh(); } }} />
-            <Msg m={t.msg} />{link('Read the full terms', '/terms')}</Card> : null}
+            <Msg m={t.msg} /><Button kind="quiet" title="Read the full terms" onPress={() => open('/terms')} /></Card> : null}
           {h.unread_note ? <Card onPress={() => open('/account/updates')}><Text style={{ color: c.text, fontWeight: '600' }}>{h.unread_note}</Text></Card> : null}
           {h.waiting_note ? <Note kind="warn">{h.waiting_note}</Note> : null}
           {h.id_note ? <P>{h.id_note}</P> : null}
-          {h.checks?.length ? <Card><H2>Please check</H2>{h.checks.map((x) => <Note key={x.key} kind={x.blocking ? 'bad' : 'warn'}>{x.text}</Note>)}{link('Open Payout details and password', '/account/profile')}</Card> : null}
+          {h.checks?.length ? <Card><H2>Please check</H2>{h.checks.map((x) => <Note key={x.text} kind={x.blocking ? 'bad' : 'warn'}>{x.text}</Note>)}<Button kind="quiet" title="Open payout details" onPress={() => open('/account/profile')} /></Card> : null}
           <H2>Your sales</H2>
         </>
       )}
@@ -60,11 +59,10 @@ function Home() {
       ListEmptyComponent={h ? <View style={{ paddingHorizontal: space.l }}><Empty title="No sales yet" body="Get a quote to start one." /><Button title="Get a quote" onPress={() => open('/#estimator')} /></View> : null}
       ListFooterComponent={h ? (
         <View style={{ padding: space.l, gap: space.m }}>
-          {h.requests.length ? <><H2>Requests waiting for our offer</H2>{h.requests.map((r) => <View key={r.token}>{link(r.text, `/my-request/${r.token}`)}</View>)}</> : null}
+          {h.requests.length ? <Group title="Requests waiting for our offer" items={h.requests.map((r) => ({ title: r.text, icon: 'inbox' as const, onPress: () => open(`/my-request/${r.token}`) }))} /> : null}
           {h.codes.length ? <><H2>Your bonus codes</H2>{h.codes.map((x) => <Card key={x}><P>{x}</P></Card>)}</> : null}
+          <Group title="Your account" items={[{ title: 'Payout details and password', icon: 'user', onPress: () => open('/account/profile') }, { title: 'Updates', icon: 'bell', onPress: () => open('/account/updates') }, { title: 'Rewards', icon: 'star', onPress: () => open('/account/rewards') }, { title: 'Sell another device', icon: 'tag', onPress: () => open('/#estimator') }]} />
           <P quiet>{h.paid_line}</P>
-          <Button kind="quiet" title="Payout details and password" onPress={() => open('/account/profile')} />
-          {link('All updates', '/account/updates')}{link('Rewards', '/account/rewards')}{link('Sell another device', '/#estimator')}
           <Button kind="quiet" title="Sign out" busy={o.busy} onPress={() => { Alert.alert('Sign out?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', onPress: signOut }]); }} />
         </View>
       ) : null}

@@ -19,6 +19,8 @@ test('file names are cleaned', () => {
 test('what a person may ask for is only a month or an accounting view', () => {
   assert.deepEqual(readPdfWhat({ kind: 'statement', month: '2026-11-01' }), { k: 'statement', month: '2026-11-01' });
   assert.equal(readPdfWhat({ kind: 'statement', month: '2026-11-05' }), null);
+  assert.equal(readPdfWhat({ kind: 'sale_file', id: '../x' }), null);
+  assert.deepEqual(readPdfWhat({ kind: 'sale_file', id: '11111111-1111-4111-8111-111111111111' }), { k: 'sale_file', id: '11111111-1111-4111-8111-111111111111' });
   assert.equal(readPdfWhat({ kind: 'statement', month: '../x' }), null);
   assert.deepEqual(readPdfWhat({ kind: 'accounting', view: 'tb', from: '2026-01-01', to: 'junk', account: '1010', extra: 1 }), { k: 'accounting', view: 'tb', from: '2026-01-01', account: '1010' });
   assert.equal(readPdfWhat({ kind: 'accounting', view: 'a b' }), null);

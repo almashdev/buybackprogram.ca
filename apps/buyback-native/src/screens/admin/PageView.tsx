@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
-import { Badge, Button, Card, Empty, Field as Input, H1, H2, Note, P, Pressy, PullActionsList, Reveal, Screen, Sheet, Skeleton, success, useTheme } from '../../ui';
+import { StyleSheet, Text, View } from 'react-native';
+import { Badge, Button, Card, Details, Empty, Field as Input, H1, Icon, Note, P, Pick, Pressy, PullActionsList, Reveal, Screen, SearchBox, Sheet, Skeleton, Trouble, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import { useNav, useReturn } from '../../nav';
 import { api } from '../../session';
@@ -34,20 +34,7 @@ function FieldView({ f, v, set, file, pickFile }: { f: Field; v: string | boolea
       </View>
     </Pressy>
   );
-  if (f.kind === 'pick') return (
-    <View style={{ gap: space.xs }}>
-      <Text style={{ color: c.text2, fontSize: type.small, fontWeight: '600' }}>{f.label}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-        {(f.options ?? []).map((o) => (
-          <Pressy key={o.value} label={o.label} onPress={() => set(o.value)}>
-            <View style={{ paddingHorizontal: space.m, paddingVertical: space.s, borderRadius: 999, borderWidth: 1, borderColor: v === o.value ? c.ink : c.line, backgroundColor: v === o.value ? c.ink : c.card }}>
-              <Text style={{ color: v === o.value ? c.onInk : c.text, fontSize: type.small, fontWeight: '600' }}>{o.label}</Text>
-            </View>
-          </Pressy>
-        ))}
-      </View>
-    </View>
-  );
+  if (f.kind === 'pick') return <Pick label={f.label} value={String(v)} options={f.options ?? []} onChange={set} />;
   const long = f.kind === 'long';
   return <Input label={f.label} value={String(v)} onChangeText={set} placeholder={f.hint} maxLength={f.max} multiline={long} numberOfLines={long ? 5 : 1} autoCapitalize="none"
     keyboardType={f.kind === 'number' ? 'numbers-and-punctuation' : f.kind === 'money' ? 'decimal-pad' : f.kind === 'email' ? 'email-address' : 'default'} style={long ? { minHeight: 110, textAlignVertical: 'top' } : undefined} />;
@@ -88,7 +75,7 @@ function ActButton({ act, run, done }: { act: Act; run: Runner; done: () => void
   return <FormView act={act} run={run} done={done} compact />;
 }
 
-function RowView({ r, run, done, openDoc }: { r: Row; run: Runner; done: () => void; openDoc?: (item: string) => void }) {
+function RowView({ r, last, run, done, openDoc }: { r: Row; last: boolean; run: Runner; done: () => void; openDoc?: (item: string) => void }) {
   const { c } = useTheme(); const nav = useNav();
   const body = (
     <View style={{ gap: 2 }}>
@@ -96,17 +83,36 @@ function RowView({ r, run, done, openDoc }: { r: Row; run: Runner; done: () => v
         <Text style={{ flex: 1, color: c.text, fontSize: type.body, fontWeight: '600' }}>{r.title}</Text>
         {r.badge ? <Badge kind={r.badge.tone === 'muted' ? 'accent' : r.badge.tone}>{r.badge.text}</Badge> : null}
       </View>
-      {(r.lines ?? []).map((l, i) => <Text key={i} style={{ color: c.text2, fontSize: type.small }}>{l}</Text>)}
+      {(r.lines ?? []).filter((l) => !/^[^:]+:\s*$/.test(l)).map((l, i) => <Text key={i} style={{ color: c.text2, fontSize: type.small }}>{l}</Text>)}
     </View>
   );
-  const target = r.to; const doc = r.doc;
+  const target = r.to; const doc = r.doc; const one = !target && !doc && r.acts?.length === 1 && r.acts[0]!.fields?.length ? r.acts[0]! : null; const [edit, setEdit] = useState(false);
+  // a row with one thing to change is itself the button, as in the phone's own settings
+  if (one) return (
+    <View style={{ borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, borderColor: c.line }}>
+      <Pressy label={`${r.title}. ${one.label}`} onPress={() => setEdit(true)}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, paddingVertical: space.s }}><View style={{ flex: 1 }}>{body}</View><Icon name="right" size={18} color={c.text2} /></View></Pressy>
+      <Sheet open={edit} onClose={() => setEdit(false)} title={r.title}><FormView act={one} run={run} done={done} /></Sheet>
+    </View>);
   return (
-    <View style={{ paddingVertical: space.m, borderBottomWidth: 1, borderColor: c.line, gap: space.s }}>
+    <View style={{ paddingVertical: space.s + 2, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, borderColor: c.line, gap: space.s }}>
       {target ? <Pressy role="link" label={r.title} onPress={() => nav.open(target)}>{body}</Pressy> : doc && openDoc ? <Pressy role="link" label={r.title} onPress={() => openDoc(doc.item)}>{body}</Pressy> : body}
       {doc && openDoc ? <Button title={doc.kind === 'link' ? 'Open deck' : 'Open PDF'} kind="quiet" onPress={() => openDoc(doc.item)} /> : null}
       {(r.acts ?? []).map((a, i) => <ActButton key={`${a.key}${i}`} act={a} run={run} done={done} />)}
     </View>
   );
+}
+
+/** The rows of one list; a long list shows its first ten and the rest one tap away. */
+function RowList({ rows, ...p }: { rows: Row[]; run: Runner; done: () => void; openDoc?: (item: string) => void }) {
+  const [all, setAll] = useState(false); const short = !all && rows.length > 14, shown = short ? rows.slice(0, 10) : rows;
+  return <View>{shown.map((r, i) => <RowView key={`${r.title}${i}`} r={r} last={i === shown.length - 1} {...p} />)}{short ? <Button kind="quiet" title={`Show all ${rows.length}`} onPress={() => setAll(true)} /> : null}</View>;
+}
+
+/** The Settings page: its groups as a list, each one opening in place. A search shows every match at once. */
+function GroupCard({ b, open, toggle, ...p }: { b: Extract<Block, { t: 'card' }>; open: boolean; toggle: () => void; run: Runner; done: () => void }) {
+  const { c } = useTheme(); const n = b.blocks.reduce((k, x) => k + (x.t === 'rows' ? x.rows.length : 0), 0);
+  return <Card><Pressy label={open ? `${b.title}, open` : b.title} onPress={toggle}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><Text style={{ flex: 1, color: c.text, fontSize: type.body, fontWeight: '600' }}>{b.title}</Text>{n ? <Text style={{ color: c.text2, fontSize: type.small }}>{n}</Text> : null}<View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="down" size={18} color={c.text2} /></View></View></Pressy>
+    {open ? b.blocks.map((x, i) => <BlockView key={i} b={x} {...p} />) : null}</Card>;
 }
 
 function BlockView({ b, run, done, openDoc }: { b: Block; run: Runner; done: () => void; openDoc?: (item: string) => void }): ReactNode {
@@ -119,9 +125,9 @@ function BlockView({ b, run, done, openDoc }: { b: Block; run: Runner; done: () 
       </View>);
     case 'p': return <P quiet>{b.text}</P>;
     case 'note': return <Note kind={b.kind}>{b.text}</Note>;
-    case 'kv': return <View style={{ gap: space.xs }}>{b.rows.map(([k, v]) => <View key={k}><Text style={{ color: c.text2, fontSize: type.small }}>{k}</Text><Text selectable style={{ color: c.text, fontSize: type.body }}>{v}</Text></View>)}</View>;
-    case 'rows': return b.rows.length === 0 ? (b.empty ? <P quiet>{b.empty}</P> : null) : <View>{b.rows.map((r, i) => <RowView key={`${r.title}${i}`} r={r} run={run} done={done} openDoc={openDoc} />)}</View>;
-    case 'form': return <FormView act={b.act} run={run} done={done} />;
+    case 'kv': return <Details rows={b.rows} />;
+    case 'rows': return b.rows.length === 0 ? (b.empty ? <P quiet>{b.empty}</P> : null) : <RowList rows={b.rows} run={run} done={done} openDoc={openDoc} />;
+    case 'form': return (b.act.fields?.length ?? 0) > 2 ? <ActButton act={b.act} run={run} done={done} /> : <FormView act={b.act} run={run} done={done} />;
     case 'btn': return <FormView act={b.act} run={run} done={done} compact />;
     case 'card': return <Card><Text accessibilityRole="header" style={{ color: b.warn ? c.warn : c.text, fontSize: type.h3, fontWeight: '700' }}>{b.title}</Text>{b.blocks.map((x, i) => <BlockView key={i} b={x} run={run} done={done} openDoc={openDoc} />)}</Card>;
   }
@@ -135,33 +141,33 @@ export function PageView({ load, run: given, openDoc, header, note }: { load: ()
     const r = await money.run<{ shown?: string }>('/admin/money/do', { action: a.key, values });
     return r.ok ? { ok: true, shown: r.data.shown } : { ok: false, error: r.error };
   }), [given, money.run]);
-  const [state, setState] = useState<{ s: 'loading' } | { s: 'ok'; page: AdminPage } | { s: 'error' | 'offline'; text: string }>({ s: 'loading' });
-  const [q, setQ] = useState(''); const [searching, setSearching] = useState(false); const [fresh, setFresh] = useState(false);
+  const [state, setState] = useState<{ s: 'loading' } | { s: 'ok'; page: AdminPage } | { s: 'error'; text: string; code: string }>({ s: 'loading' });
+  const [q, setQ] = useState(''); const [fresh, setFresh] = useState(false);
   const reload = useCallback(async () => {
     const r = await load();
-    if (r.ok) setState({ s: 'ok', page: r.data }); else setState((x) => (x.s === 'ok' && r.code === 'offline' ? x : { s: r.code === 'offline' ? 'offline' : 'error', text: r.error }));
+    if (r.ok) setState({ s: 'ok', page: r.data }); else setState((x) => (x.s === 'ok' && r.code === 'offline' ? x : { s: 'error', text: r.error, code: r.code }));
   }, [load]);
   useEffect(() => { Promise.resolve().then(reload); }, [reload]);
   useReturn(() => { void reload(); });
   const page = state.s === 'ok' ? state.page : null;
   const shown = useMemo(() => (page ? filterBlocks(page.blocks, q) : []), [page, q]);
-  const form = page ? firstForm(page.blocks) : null;
+  const form = page ? firstForm(page.blocks) : null; const grouped = page?.title === 'Settings'; const [at, setAt] = useState('');
   const actions = [{ id: 'refresh', label: 'Refresh' }, ...(form ? [{ id: 'new', label: 'New' }] : [])];
   if (state.s === 'loading') return <Screen><Skeleton lines={6} /></Screen>;
   if (state.s !== 'ok') return (
-    <Screen><H2>{state.s === 'offline' ? 'You are offline' : 'This did not load'}</H2><P quiet>{state.text}</P><Button title="Try again" onPress={() => { setState({ s: 'loading' }); reload(); }} /></Screen>);
+    <Screen><Trouble text={state.text} code={state.code} retry={() => { setState({ s: 'loading' }); reload(); }} /></Screen>);
   const head = (
     <View style={{ gap: space.s, paddingBottom: space.m }}>
       {header}<H1>{state.page.title}</H1>{state.page.purpose ? <P quiet>{state.page.purpose}</P> : null}{note ? <P quiet>{note}</P> : null}
-      {searching || q ? <Input label="Search this page" value={q} onChangeText={setQ} autoCapitalize="none" returnKeyType="search" /> : null}
+      {hasRows(state.page.blocks) || q ? <SearchBox label="Search this page" value={q} onChange={setQ} /> : null}
     </View>
   );
   return (
     <>
-      <PullActionsList data={shown} keyExtractor={(_b, i) => String(i)} header={head} hasSearch={hasRows(state.page.blocks)} onSearch={() => setSearching(true)} actions={actions}
+      <PullActionsList data={shown} keyExtractor={(_b, i) => String(i)} header={head} actions={actions}
         onAction={(id) => { if (id === 'new') setFresh(true); else reload(); }} onRefresh={reload} contentContainerStyle={{ padding: space.l, gap: space.m }}
         ListEmptyComponent={q ? <Empty title="Nothing matches" body="Try other words." /> : <Empty title="Nothing here yet" />}
-        renderItem={({ item, index }) => <Reveal i={index}><BlockView b={item} run={run} done={reload} openDoc={openDoc} /></Reveal>} />
+        renderItem={({ item, index }) => <Reveal i={index}>{grouped && item.t === 'card' ? <GroupCard b={item} open={!!q || at === item.title} toggle={() => setAt((x) => (x === item.title ? '' : item.title))} run={run} done={reload} /> : <BlockView b={item} run={run} done={reload} openDoc={openDoc} />}</Reveal>} />
       {money.sheet}
       {form ? <Sheet open={fresh} onClose={() => setFresh(false)} title={form.act.label}><FormView act={form.act} run={run} done={() => { reload(); }} /></Sheet> : null}
     </>
