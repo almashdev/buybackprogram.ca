@@ -13,7 +13,8 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3107', trace: 'off', screenshot: 'only-on-failure', launchOptions: { executablePath: process.env.CHROME_PATH || undefined } },
   projects: [
-    { name: 'phone-375', use: { viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
+    // the sale walk opens its own phone for the seller and desktop for the staff, so it runs once
+    { name: 'phone-375', testIgnore: /sale-flow/, use: { viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
     { name: 'desktop-1440', use: { viewport: { width: 1440, height: 900 } } }
   ]
 });

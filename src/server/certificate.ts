@@ -17,7 +17,7 @@ export async function wipeCertificatePdf(token: string): Promise<Response> {
   const pdf = certificatePdf({
     title: 'Data-wipe certificate', intro: 'BuyBack Program confirms that each device below was erased in the way and on the day shown.',
     facts: [['Sale', c.sale_code], ['Issued', longDate(c.issued_at)], ['Devices erased', String(c.devices.length)], ['Verification code', c.code]],
-    head: ['No.', 'Device', 'IMEI or serial', 'How it was erased', 'Date', 'Recorded by'], widths: [28, 150, 88, 100, 82, 68],
+    head: ['No.', 'Device', 'IMEI or serial', 'How it was erased', 'Date', 'Recorded by'], widths: [26, 122, 92, 116, 92, 68],
     rows: c.devices.map((d) => [String(d.n), name(d), d.id_tail ? `${d.id_kind} ending ${d.id_tail}` : 'not on file', WIPE[d.method] ?? d.method, longDate(d.at), WIPE_ROLE[d.role ?? ''] ?? 'Staff']),
     notes: c.left_out.length ? ['', `Not covered: ${c.left_out.map((d) => `${d.n}. ${name(d)} (${d.why})`).join('; ')}.`] : [],
     check: { url, text: 'Check that this certificate is genuine: scan the code or open', qr: qrMatrix(url) }

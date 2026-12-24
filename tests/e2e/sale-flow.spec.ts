@@ -4,8 +4,7 @@ import { axe, db, noNotice, shape, staffCookie } from './helpers';
 // One sale walked for real, from the home page to paid, by its seller (on a phone), Intake and Finance (at a desk), with the
 // fake email and text providers. It holds the owner's rule REQ-028: a phone goes through the seller's self-test and the staff
 // checklist, every deduction has its evidence, and nothing is paid before the seller signs. The emails queued at each step
-// are read from the outbox. SHOTS_DIR=<folder> also saves a picture of each screen.
-test.skip(({ viewport }) => viewport?.width !== 1440, 'one walk: the seller has a phone and the staff a desktop, whichever project runs it');
+// are read from the outbox. It runs once, in the desktop project (playwright.config.ts). SHOTS_DIR=<folder> also saves a picture of each screen.
 test.setTimeout(300_000);
 
 const run = Date.now().toString(36), EMAIL = `e2e-flow-${run}@example.test`, NAME = 'Avery Example';
@@ -235,6 +234,10 @@ test('a phone is quoted, tested, repriced with evidence, signed for, paid and ce
     await it.goto(`/staff/sales/${id}`);
     await expect(it.locator('.pc', { has: it.getByRole('heading', { name: 'Data-wipe certificate' }) })).toContainText(code);
     await shot(it, '13-staff-paid');
+    // the same page on a phone in the workshop: every card inside the screen (the page used to clip them, with no scrollbar)
+    await it.setViewportSize({ width: 375, height: 740 });
+    expect(await it.locator('.pc').evaluateAll((cs) => cs.filter((c) => c.getBoundingClientRect().right > innerWidth + 1).length), 'cards past the screen edge').toBe(0);
+    await shot(it, '13-staff-paid-375');
 
     // 13. some days later comes the review request: never after a lower price (0033), so this sale gets none; the same sale
     //     paid at its first offer gets it on the next tick

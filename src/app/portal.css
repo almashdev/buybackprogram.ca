@@ -36,7 +36,7 @@
 .pb { border-radius: 6px; padding: .5rem .95rem; font-weight: 600; font-size: .875rem; cursor: pointer; border: 1px solid var(--p-navy); background: #fff; color: var(--p-navy); text-decoration: none; display: inline-block; }
 .pb--primary { background: var(--p-amber); border-color: var(--p-amber); } .pb--danger { border-color: var(--p-bad); color: var(--p-bad); } .pb:disabled { opacity: .6; }
 .pgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
-@media (max-width: 860px) { .portal { grid-template-columns: 1fr; } .pnav { flex-direction: row; flex-wrap: wrap; align-items: center; } .pnav__sec, .pnav__who { display: none; } .pnav__brand { padding: 0 .5rem 0 0; } .pgrid { grid-template-columns: 1fr; } .pkv > div { grid-template-columns: 1fr; gap: 0; } }
+@media (max-width: 860px) { .portal { grid-template-columns: minmax(0, 1fr); } .pnav { flex-direction: row; flex-wrap: wrap; align-items: center; } .pnav__sec, .pnav__who { display: none; } .pnav__brand { padding: 0 .5rem 0 0; } .pgrid { grid-template-columns: minmax(0, 1fr); } .pkv > div { grid-template-columns: 1fr; gap: 0; } }
 
 /* r44 port: on a phone the portal menu is a Menu button; open, it covers the page with the button kept at the top, so a
    long menu scrolls and still closes (Esc closes it too). */
@@ -88,6 +88,8 @@ html, body { overflow-x: clip; }
 
 /* REQ-055: What's new and Report a bug sit at the top of the page (not inside the phone menu, where a closed menu hid the pop-up too) */
 .ptools { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; margin-bottom: .75rem; }
+/* the kit draws the bug icon with no size, so it fills the button */
+.ptools .pb { display: inline-flex; align-items: center; gap: .4rem; } .ptools .pb svg { width: 1.1em; height: 1.1em; flex: none; }
 
 /* The kit alerts list and leads dashboard in this brand's colours (REQ-112). */
 .portal {

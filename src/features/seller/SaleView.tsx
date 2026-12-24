@@ -83,11 +83,11 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
         <p className="text-grey-text text-sm mt-4">If you decline, we send the device back to you within {s.return_days} days at no cost.</p>
       </section> : null}
 
-      {s.signed && !ended ? <section className={box}><h2 className={h2}>Your documents</h2>
+      {(s.signed || s.price_change_signed) && !ended ? <section className={box}><h2 className={h2}>Your documents</h2>
         <ul className="space-y-3 text-sm text-navy">
           {s.certificate ? <li><b>Data-wipe certificate:</b> {s.certificate.devices === 1 ? 'your device was erased' : `${s.certificate.devices} devices were erased`}. <a className="underline" href={`${base}/certificate`} data-testid="certificate-link">Download the certificate (PDF)</a></li> : null}
           {bulk && s.statement ? <li><b>Your statement:</b> every device, its final price and its erasure record. <a className="underline" href={`${base}/statement`}>Download the statement (PDF)</a></li> : null}
-          <li>Signed by {s.signed.name}{s.signer_title ? `, ${s.signer_title}` : ''} on {stop(when(s.signed.at))} <a className="underline" href={`${base}/bill-of-sale`}>Download the signed {bulk ? 'bulk sale agreement' : 'bill of sale'} (PDF)</a></li>
+          {s.signed ? <li>Signed by {s.signed.name}{s.signer_title ? `, ${s.signer_title}` : ''} on {stop(when(s.signed.at))} <a className="underline" href={`${base}/bill-of-sale`}>Download the signed {bulk ? 'bulk sale agreement' : 'bill of sale'} (PDF)</a></li> : null}
           {s.price_change_signed ? <li data-testid="price-change-signed">You signed for the final offer of {dollars(s.final_cents)} as {s.price_change_signed.name} on {stop(when(s.price_change_signed.at))} Record {s.price_change_signed.sha256.slice(0, 12)}.</li> : null}
         </ul>
         {!readOnly && s.payout && ['due', 'ready'].includes(s.payout.status) ? <TipCard target={target} /> : null}</section> : null}

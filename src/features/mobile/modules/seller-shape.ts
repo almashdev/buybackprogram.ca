@@ -149,7 +149,7 @@ const BILL = (bulk: boolean) => (bulk ? 'Read the bulk sale agreement' : 'Read t
 
 /** One sale as its seller sees it, from the same data and with the same words as the site's SaleView. */
 export function shapeSale(s: SaleIn, o: { dropoff: boolean; tip: TipIn | null; account: boolean; qr: (url: string) => string[]; origin: string; readOnly?: boolean }): SaleVM {
-  const ro = !!o.readOnly, base = `/sale/${s.token}`;
+  const ro = !!o.readOnly;
   const ended = ENDED.includes(s.status);
   const step = AT[s.status] ?? 0, bulk = s.kind === 'bulk';
   const canSign = !ro && !s.signed && !s.expired && ['offered', 'accepted'].includes(s.status);
