@@ -1,6 +1,7 @@
 -- 0096 REQ-050: one agent for every staff role. The kit's check runs every tool of every role; then what is this business's own: who
 -- waits and for whom, one item of each role from start to end, what is refused, and that an agent's account is never treated as a person.
 select test.suite('role agents');
+select set_config('agents.began', clock_timestamp()::text, false);
 insert into app.sale (id, code, title, offer_cents, status) values ('22222222-2222-4222-8222-222222222222', 'BB-AGTSMP', 'iPhone 13, 128GB', 20000, 'declined');
 select set_config('agents.roles', 'admin,sales,intake,finance', false);
 \ir ../../node_modules/@almash/kit/src/sql/checks/role-agents.sql
@@ -74,6 +75,7 @@ select test.eq('the chat opens', pg_temp.act('sales', 'chat_get', jsonb_build_ob
 select test.ok('a price needs our records too', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:chat'), 'body', 'Yes, for $100.')) ->> 'message' like '%records%');
 select test.ok('the price table opens', pg_temp.act('sales', 'prices', '{"model":"iphone-13"}') -> 'result' ? 'rows');
 select test.ok('a promise we never make is refused', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:chat'), 'body', 'Yes, at a guaranteed price.')) ->> 'message' like 'This business never says that%');
+select test.ok('so is a long dash, long or short', (select bool_and(pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:chat'), 'body', 'Yes ' || chr(c) || ' we do.')) ->> 'message' like 'No long dashes%') from unnest(array[8211, 8212]) c));
 select test.ok('the answer is previewed', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:chat'), 'body', 'Yes, we buy cracked phones. Which storage size is it?')) -> 'preview' = 'true');
 select test.eq('and a preview sends nothing', (select count(*) from app.chat_message where chat_id = test.id('ag:chat') and sender = 'staff'), 0::bigint);
 select test.eq('confirmed, it is sent', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:chat'), 'body', 'Yes, we buy cracked phones. Which storage size is it?'), true) #>> '{result,ok}', 'true');
@@ -145,7 +147,7 @@ select test.eq('it hands back', pg_temp.op('admin', 'finish', jsonb_build_object
 
 -- ---- an agent's account is not a person
 select app.lead_capture('{"kind":"contact","name":"Nia New","email":"ag-nia@example.test","message":"Hello"}');
-select app.notify_staff('staff_chat_waiting', array['sales', 'intake', 'finance'], '{}', 'Agent test alert', '/staff');
+select app.notify_staff('staff_chat_waiting', array['sales', 'intake', 'finance'], '{"chat_id":"00000000-0000-0000-0000-000000000000","first_line":"Hello","why":"A test"}', 'Agent test alert', '/staff');
 select test.eq('no alert and no mail for an agent', (select count(*) from app.alert a where app.staff_is_agent(a.staff_id)) + (select count(*) from app.notification_outbox where to_address like '%@agents.invalid'), 0::bigint);
 -- the daily jobs run once and are rolled back
 create function pg_temp.daily_jobs() returns text language plpgsql as $$
@@ -170,6 +172,8 @@ select test.ok('Sales ask their agent', (app.agent_desk_do(test.id('staff:ag_sal
 select test.throws('but not another role''s', format($$select app.agent_desk_do(%L, 'ask', '{"role":"finance","title":"Look up BB-AGSALE"}')$$, test.id('staff:ag_sal')), 'your own role');
 select test.eq('the server role reaches no table and no helper of the agents', (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'app' and c.relname like 'agent\_%' and c.relkind = 'r' and has_table_privilege('service_role', c.oid, 'select'))
   + (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'app' and p.proname like '\_agent\_%' and has_function_privilege('service_role', p.oid, 'execute')), 0::bigint);
+-- the mail this file queued goes, so the smoke test's own mail is not behind it in the queue
+delete from app.notification_outbox where status = 'queued' and created_at >= current_setting('agents.began')::timestamptz;
 -- leave every agent off and the drop-off address empty, as a new site has them
 update app.setting set value = '""' where key = 'dropoff_address_text';
 update app.agent_role set enabled = false;

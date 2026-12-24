@@ -21,8 +21,12 @@ test('Sales ask their own agent, cancel it, and read a refusal in words', async 
   try {
     await sql`update app.agent_role set enabled = role = 'sales'`;
     const ctx = await browser.newContext({ extraHTTPHeaders: { cookie: await staffCookie('sales') }, ...test.info().project.use });
-    const page = await ctx.newPage(); await noNotice(page); await page.addInitScript(closeNews);
+    const page = await ctx.newPage(); await noNotice(page);
+    await sql`delete from app.staff_release_seen where staff_id in (select id from app.staff where email like 'e2e-sales-%')`;
     await page.goto('/staff/agents');
+    // What's new opens for sure and is closed by hand: it takes the focus when it opens, and text typed at that moment is lost
+    await page.getByTestId('whats-new-dismiss').click();
+    await expect(page.getByTestId('whats-new-dismiss')).toBeHidden();
     await expect(page.getByTestId('agent-sales')).toBeVisible();
     await expect(page.getByTestId('agent-finance')).toHaveCount(0);
     const title = `Look up a sale ${test.info().project.name}`;
