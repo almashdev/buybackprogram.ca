@@ -1,6 +1,7 @@
 'use client';
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { useState } from 'react';
+import { useKept } from '@almash/kit/forms/keep';
 import type { Catalogue } from '@/server/site';
 import { LeadForm, type QuoteCarry } from '@/features/forms/LeadForm';
 import { PhoneBox } from '@/features/phone-box/PhoneBox';
@@ -15,12 +16,10 @@ const chip = (on: boolean) => `px-4 py-3 rounded-lg border text-sm font-medium t
 const QTY = [['1', 1], ['2 to 5', 2], ['6 to 9', 6]] as const;
 
 export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Catalogue; dropoff: boolean; preset?: { type: string; model: string }; phoneBox?: boolean }) {
-  const [type, setType] = useState(preset?.type ?? '');
-  const [model, setModel] = useState(preset?.model ?? '');
-  const [storage, setStorage] = useState('');
-  const [locked, setLocked] = useState('');
-  const [condition, setCondition] = useState('');
-  const [qty, setQty] = useState('1');
+  const [a, setA] = useKept(`estimate${preset ? `-${preset.model}` : ''}`, { type: preset?.type ?? '', model: preset?.model ?? '', storage: '', locked: '', condition: '', qty: '1' });
+  const { type, model, storage, locked, condition, qty } = a;
+  const put = (k: keyof typeof a) => (v: string) => setA((x) => ({ ...x, [k]: v }));
+  const setType = put('type'), setModel = put('model'), setStorage = put('storage'), setLocked = put('locked'), setCondition = put('condition'), setQty = put('qty');
   const [quote, setQuote] = useState<Quote | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

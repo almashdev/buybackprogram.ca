@@ -56,8 +56,16 @@ const routes: Record<string, Route> = {
   'GET /money/summary': { actor: true, roles: ['admin', 'finance'], async handle(c) { return { data: await rpc('internal_money', { ...range(c), p_by_day: false }) }; } },
   'GET /money/days': { async handle(c) { return { data: await rpc('internal_money', { ...range(c), p_by_day: true }) }; } },
   'GET /customers/changes': list('customers'),
-  // the shared phone line: "is this number one of yours?" (inventory 10b). E.164 only.
+  // the shared phone line: "is this number one of yours?" (inventory 10b), E.164 only. By id or email: one customer, for
+  // the hub's People page.
   'GET /customers/lookup': { async handle(c) {
+    const id = c.url.searchParams.get('id'), email = c.url.searchParams.get('email');
+    if (id || email) {
+      if (id && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) throw new ApiFailure(404, 'not_found', 'No customer here has that.');
+      const row = await rpc<Record<string, unknown> | null>('customer_get', { p: id ? { id } : { email } });
+      if (!row) throw new ApiFailure(404, 'not_found', 'No customer here has that.');
+      return { data: row };
+    }
     const phone = c.url.searchParams.get('phone') ?? '';
     if (!/^\+[0-9]{8,15}$/.test(phone)) throw new ApiFailure(400, 'bad_request', 'phone must be E.164.');
     return { data: await rpc('customer_lookup', { p_phone: phone }) };

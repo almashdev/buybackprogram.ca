@@ -19,7 +19,12 @@ function api(): AirwallexPayoutsApi | null {
 }
 export async function sendAirwallexPayouts(): Promise<void> {
   const a = api();
-  // no key: nothing can be sent, so the switch goes off (direct deposit is no longer offered) and payouts stay on the hand path
-  if (!a) { await rpc('payout_awx_no_key'); return; }
-  await runAirwallexPayouts(a, db, { decrypt: (stored) => decryptField(stored, fieldKeysFromEnv(process.env)) });
+  try {
+    // no key: nothing can be sent, so the switch goes off (direct deposit is no longer offered) and payouts stay on the hand path
+    if (!a) await rpc('payout_awx_no_key');
+    else await runAirwallexPayouts(a, db, { decrypt: (stored) => decryptField(stored, fieldKeysFromEnv(process.env)) });
+  } finally {
+    // always: a payout that will not move by itself is a To do for the Admins (0096)
+    await rpc('payout_awx_watch');
+  }
 }

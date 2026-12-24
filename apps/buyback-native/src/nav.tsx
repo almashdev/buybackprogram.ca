@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { BackHandler, Linking, Text, View } from 'react-native';
 import { useEffect } from 'react';
+import { ScreenGuard } from '@almash/kit/native-app/problem';
 import { Pressy, H2, P, Screen, Button, useTheme } from './ui';
 import { HIT, space, type } from './theme';
 import parity from '../parity.json';
@@ -46,7 +47,7 @@ export function NavProvider({ children }: { children: ReactNode }) {
           <View style={{ minHeight: HIT, justifyContent: 'center', paddingHorizontal: space.l, borderBottomWidth: 1, borderColor: c.line, backgroundColor: c.card }}>
             <Pressy label="Back" onPress={back}><Text style={{ color: c.ink, fontSize: type.body, fontWeight: '600' }}>Back</Text></Pressy>
           </View>
-          {top.startsWith(PDF) ? <PdfViewer url={(JSON.parse(top.slice(PDF.length)) as { url: string }).url} /> : <Route path={top} />}
+          <ScreenGuard key={top}>{top.startsWith(PDF) ? <PdfViewer url={(JSON.parse(top.slice(PDF.length)) as { url: string }).url} /> : <Route path={top} />}</ScreenGuard>
         </View>
       ) : null}
     </N.Provider>

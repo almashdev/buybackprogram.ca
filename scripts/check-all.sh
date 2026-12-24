@@ -16,7 +16,7 @@ step "emails current"; node emails/build.mjs --check
 step "lint"; heavy npm run -s lint
 step "types"; heavy npm run -s typecheck
 step "native app"; (cd apps/buyback-native && npm ci --ignore-scripts --silent && heavy npx tsc --noEmit && npm test 2>&1 | grep -E "^# (tests|pass|fail)")
-step "native parity"; (cd apps/buyback-native && node scripts/merge-parity.mjs --check); node node_modules/@almash/kit/bin/native-parity-check.mjs buyback; node node_modules/@almash/kit/bin/native-app-check.mjs
+step "native parity"; (cd apps/buyback-native && node scripts/merge-parity.mjs --check); node node_modules/@almash/kit/bin/native-parity-check.mjs buyback; node node_modules/@almash/kit/bin/native-app-check.mjs; node node_modules/@almash/kit/bin/native-words-check.mjs buyback
 step "migration guard"; node node_modules/@almash/kit/bin/check-migrations.mjs
 step "notification registry (REQ-030)"; node node_modules/@almash/kit/bin/check-notification-registry.mjs
 step "unit tests"; npm test 2>&1 | grep -E "^# (tests|pass|fail)"
