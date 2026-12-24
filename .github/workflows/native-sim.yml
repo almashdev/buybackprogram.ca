@@ -99,7 +99,7 @@ jobs:
       - name: Start the Simulator
         run: |
           xcodebuild -version; xcrun simctl list runtimes
-          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1])")
+          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['version'].startswith('27.1')][0])")
           TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,re,sys; ts=json.load(sys.stdin)['devicetypes']; want={'duo': r'iPhone Duo$', 'iphone': r'iPhone \d+$', 'ipad': r'iPad Pro 13-inch'}['${{ matrix.device }}']; print([t['identifier'] for t in ts if re.match(want, t['name'])][-1])")
           UDID=$(xcrun simctl create walk "$TYPE" "$RT"); echo "$TYPE on $RT: $UDID"; echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"; tar -xzf got/app.tgz; tar -xzf got/site.tgz

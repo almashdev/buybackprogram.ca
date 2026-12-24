@@ -5,7 +5,7 @@ export type FormField = { name: string; label: string; kind?: 'text' | 'email' |
 export type Block =
   | { t: 'hero'; title: string; lead?: string; image?: string; alt?: string; cta?: Cta; cta2?: Cta }
   | { t: 'h2'; text: string } | { t: 'p'; text: string } | { t: 'list'; items: string[] }
-  | { t: 'steps'; items: Array<{ title: string; text: string }> }
+  | { t: 'steps'; word?: string; items: Array<{ title: string; text: string }> }
   | { t: 'cards'; items: Array<{ title: string; text?: string; to?: string; image?: string; alt?: string; badge?: string }> }
   | { t: 'faq'; items: Array<{ q: string; a: string }> } | { t: 'image'; url: string; alt: string } | { t: 'links'; items: Cta[] }
   | { t: 'table'; head: string[]; rows: string[][] } | { t: 'stat'; items: Array<{ label: string; value: string }> }

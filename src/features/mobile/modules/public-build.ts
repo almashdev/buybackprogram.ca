@@ -243,12 +243,12 @@ async function fr(kind: 'fr-home' | 'fr-faq' | 'fr-how' | 'fr-worth', a: string[
   const en = { label: 'English', to: kind === 'fr-faq' ? '/faq' : kind === 'fr-how' ? '/how-it-works' : '/' };
   if (kind === 'fr-home') {
     const cat = await catalogue();
-    return page('/fr', FR.homeTitle, FR.homeLead, [['Accueil', '/fr'], ['Vendre un appareil']], [{ t: 'h2', text: 'Comment ça marche' }, { t: 'steps', items: FR.steps.map(([title, text]) => ({ title, text })) }, 
+    return page('/fr', FR.homeTitle, FR.homeLead, [['Accueil', '/fr'], ['Vendre un appareil']], [{ t: 'h2', text: 'Comment ça marche' }, { t: 'steps', word: 'Étape', items: FR.steps.map(([title, text]) => ({ title, text })) }, 
       ...frGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.map((m) => ({ label: `${m.name}: ${m.note}`, to: m.href! })) }]), { t: 'links', items: [{ label: 'Comment ça marche, étape par étape', to: '/fr/comment-ca-marche' }, { label: 'Questions et réponses', to: '/fr/faq' }] },
       { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: FR.ctaQuote, to: '/' }, en] }]);
   }
   if (kind === 'fr-faq') return page('/fr/faq', 'Questions et réponses', 'Offres, inspection, paiement et ce que nous achetons, en mots simples.', [['Accueil', '/fr'], ['Questions']], [{ t: 'faq', items: FR_FAQ.map((f) => ({ q: f.question, a: f.answer })) }, { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: 'Voir les appareils que nous achetons', to: '/fr' }, en] }]);
-  if (kind === 'fr-how') return page('/fr/comment-ca-marche', 'Comment vendre votre appareil', 'Quatre étapes, d’une offre en quelques secondes jusqu’au paiement.', [['Accueil', '/fr'], ['Comment ça marche']], [{ t: 'steps', items: FR.steps.map(([title, text]) => ({ title, text })) }, { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: FR.ctaQuote, to: '/' }, en] }]);
+  if (kind === 'fr-how') return page('/fr/comment-ca-marche', 'Comment vendre votre appareil', 'Quatre étapes, d’une offre en quelques secondes jusqu’au paiement.', [['Accueil', '/fr'], ['Comment ça marche']], [{ t: 'steps', word: 'Étape', items: FR.steps.map(([title, text]) => ({ title, text })) }, { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: FR.ctaQuote, to: '/' }, en] }]);
   const d = await seoPage('worth', a[0]!, null);
   if (d.status !== 'ok' || !d.model) return null;
   const m = d.model; const intro = await rpc<string | null>('fr_intro', { p_slug: m.slug }).catch(() => null);

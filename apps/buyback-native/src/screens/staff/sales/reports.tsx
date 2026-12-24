@@ -99,7 +99,7 @@ export function StaffVisitors({ query }: ScreenProps) {
   const s = useLoad<R>(`/staff/visitors${vid ? `?vid=${encodeURIComponent(vid)}` : ''}`, 10000); const { open } = useNav();
   return (
     <Load s={s}>{(d) => {
-      const row = (v: R) => <Card key={v.sid}><Row title={`${srcOf(v)} · ${v.landing ?? ''}`} detail={[v.path ? `Now on ${v.path}` : null, [v.device, v.city].filter(Boolean).join(', '), (v.models ?? []).map((m: R) => m.name).join(', '), `${v.pages} ${v.pages === 1 ? 'page' : 'pages'}`].filter(Boolean).join(' · ')} trailing={when(v.last_at)} />
+      const row = (v: R) => <Card key={v.sid}><Row title={[srcOf(v), v.landing].filter(Boolean).join(' · ')} detail={[v.path ? `Now on ${v.path}` : null, [v.device, v.city].filter(Boolean).join(', '), (v.models ?? []).map((m: R) => m.name).join(', '), `${v.pages} ${v.pages === 1 ? 'page' : 'pages'}`].filter(Boolean).join(' · ')} trailing={when(v.last_at)} />
         {intent(v.level, v.score)}
         {v.lead_id && v.lead_open ? <ActionForm a={d.claim} values={{ id: v.lead_id }} quiet onDone={() => open(`/staff/leads/${v.lead_id}`)} /> : v.lead_id ? <Button kind="quiet" title="Lead" onPress={() => open(`/staff/leads/${v.lead_id}`)} /> : null}
         <Button kind="quiet" title="History" onPress={() => setVid(v.vid)} /></Card>;
