@@ -18,7 +18,7 @@ export function StaffDashboard({ query }: ScreenProps) {
       <Screen>
         <H1>Sales dashboard</H1><P quiet>From quote to payout: where sellers drop off, how fast we answer and pay, and which sources bring sales.</P>
         <Chips value={days} onPick={setDays} items={['7', '30', '90'].map((n) => ({ id: n, label: `Last ${n} days` }))} />
-        <Tiles items={[{ k: 'Quotes shown', v: f.quotes ?? 0 }, { k: 'Sell requests', v: `${f.leads ?? 0} ${pct(f.leads ?? 0, f.quotes ?? 0)}` }, { k: 'Offers sent', v: f.offers ?? 0 }, { k: 'Accepted', v: `${f.accepted ?? 0} ${pct(f.accepted ?? 0, f.offers ?? 0)}` }, { k: 'Received', v: f.received ?? 0 }, { k: 'Paid', v: f.paid ?? 0 },
+        <Tiles items={[{ k: 'Quotes shown', v: f.quotes ?? 0 }, { k: 'Sell requests', v: `${f.leads ?? 0}${f.quotes ? ` (${pct(f.leads ?? 0, f.quotes)})` : ''}` }, { k: 'Offers sent', v: f.offers ?? 0 }, { k: 'Accepted', v: `${f.accepted ?? 0}${f.offers ? ` (${pct(f.accepted ?? 0, f.offers)})` : ''}` }, { k: 'Received', v: f.received ?? 0 }, { k: 'Paid', v: f.paid ?? 0 },
           { k: 'Paid to sellers', v: cad(d.paid_cents) }, { k: 'Offers expired', v: f.expired ?? 0, warn: (f.expired ?? 0) > 0 }, { k: 'Returned', v: f.returned ?? 0 }]} />
         <Tiles items={[{ k: 'Average first reply', v: nd(d.avg_first_reply_minutes, ' min') }, { k: 'Average days from accepted to paid', v: nd(d.avg_days_to_payout) }, { k: 'Graded differently from the description', v: nd(d.regrade_rate_pct, '%') }]} />
         <Section title="By person">{(d.by_person ?? []).length ? d.by_person.map((r: R) => <Row key={r.name} title={r.name} detail={`${r.offers} offers, ${r.accepted} accepted`} trailing={cad(r.paid_cents)} />) : <P quiet>No offers in this period.</P>}</Section>

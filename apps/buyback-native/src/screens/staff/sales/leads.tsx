@@ -23,7 +23,7 @@ export function StaffLeads({ query }: ScreenProps) {
         render={(l) => (
           <Card onPress={() => open(`/staff/leads/${l.id}`)}>
             <Row title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={[what(l), cad(l.value_cents)].filter(Boolean).join(' · ')} trailing={when(l.created_at)} />
-            <P quiet>{l.status}{l.owner_name ? ` · ${l.owner_name}` : ' · open pool'}{l.next_step ? ` · ${l.next_step}` : ''}</P>
+            <P quiet>{l.status.charAt(0).toUpperCase() + l.status.slice(1)}{l.owner_name ? ` · ${l.owner_name}` : ' · open pool'}{l.next_step ? ` · ${l.next_step}` : ''}</P>
             {intent(l.intent_level, l.intent_score)}{lateLead(l) ? <Tone tone="bad">reply overdue</Tone> : null}
           </Card>)} />
     )}</Load>
@@ -53,7 +53,8 @@ export function StaffLead({ params }: ScreenProps) {
               ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Closed because', l.outcome_reason]]} />
             {l.phone && full ? <Button kind="quiet" title={`Call ${l.phone}`} onPress={() => open(`tel:${String(l.phone).replace(/[^+\d]/g, '')}`)} /> : null}
             {act('lead_phone_ask').map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
-            {['lead_phone_unlock', 'lead_phone_hide'].flatMap(act).map((a) => <ActionForm key={`${a.name}${a.hidden.to}`} a={a} onDone={done} quiet />)}
+            {act('lead_phone_unlock').length ? <Disclosure title="Show the phone number to a colleague">{act('lead_phone_unlock').map((a, i) => <ActionForm key={i} a={a} onDone={done} quiet />)}</Disclosure> : null}
+            {act('lead_phone_hide').map((a, i) => <ActionForm key={i} a={a} onDone={done} quiet />)}
             {l.phone_ask_open ? <P quiet>You asked an Admin to show the number.</P> : null}
             {l.visitor ? <Button kind="quiet" title="See what they looked at" onPress={() => open(`/staff/visitors?vid=${l.visitor}`)} /> : null}
           </Section>

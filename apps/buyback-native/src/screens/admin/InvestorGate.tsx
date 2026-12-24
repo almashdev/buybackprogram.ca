@@ -65,6 +65,6 @@ export function InvestorPage({ pageKey }: { pageKey: 'home' | 'documents' | 'upd
   const out = async () => { await clearInvestor(); setToken(null); refresh(); };
   if (token === undefined) return <Screen><Skeleton lines={4} /></Screen>;
   if (!token) return <>{bad ? <Screen><Note kind="bad">Sign in again. Your session ended.</Note></Screen> : null}<InvestorSignInView onDone={() => { setBad(false); getInvestorToken().then(setToken); refresh(); }} /></>;
-  const header: ReactNode = <Button title="Sign out" kind="quiet" onPress={out} />;
-  return <PageView load={load} openDoc={openDoc} header={header} run={async () => ({ ok: false, error: 'Nothing to change here.' })} />;
+  const footer: ReactNode = <Button title="Sign out" kind="quiet" onPress={out} />;
+  return <PageView load={load} openDoc={openDoc} footer={footer} run={async () => ({ ok: false, error: 'Nothing to change here.' })} />;
 }

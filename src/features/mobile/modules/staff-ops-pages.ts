@@ -10,6 +10,7 @@ const f = (key: string, label: string, kind: Field['kind'] = 'text', more: Parti
 const words = (s: string) => s.replace(/_/g, ' ');
 
 // ---- Alerts
+const monthWord = (d: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', month: 'short', year: 'numeric' }).format(new Date(`${d.slice(0, 7)}-01T00:00:00Z`));
 const PAY_BY: Record<string, string> = { etransfer: 'Interac e-Transfer', bank: 'direct deposit', cash: 'cash', cheque: 'cheque', paypal: 'PayPal', crypto: 'crypto' };
 export interface AlertRow { id: string; tier: string; title: string; url: string; created_at: string; read_at: string | null }
 export function alertsPage(d: { unread: number; rows: AlertRow[] }): Page {
@@ -58,7 +59,7 @@ export function moneyPage(d: MoneyData, tips: Tips, month: string, today = new D
   if (tips.rows.length) blocks.push({ t: 'table', title: 'Latest tips', head: ['Sale', 'Tip', 'Split', 'When'], empty: '', rows: tips.rows.slice(0, 20).map((r) => [r.code, cad(r.cents), (r.shares ?? []).map((x) => `${x.name} ${cad(x.cents)}`).join(', '), when(r.at)]) });
   blocks.push(...moneyAdmin(d.status, month, monthOf(today), me));
   return { title: 'Money', purpose: "Money in and out by ledger account for a month, and the expenses behind it (each is posted to the books at once; the GST/HST on a bill is an input tax credit). Last month's statement is drafted on the 1st; an Admin finalises it, and a final month takes no more changes.",
-    tabs: { param: 'month', current: month, items: months.map((m) => ({ value: m.month, label: `${m.month.slice(0, 7)} ${m.status}` })) },
+    tabs: { param: 'month', current: month, items: months.map((m) => ({ value: m.month, label: `${monthWord(m.month)}, ${m.status}` })) },
     pdfs: [{ label: 'Statement PDF', title: `Statement ${month.slice(0, 7)}`, what: { kind: 'statement', month } }],
     share: [{ label: 'Statement CSV', filename: `buyback-statement-${month.slice(0, 7)}.csv`, text: stmt }, { label: 'Expenses CSV', filename: `buyback-expenses-${month.slice(0, 7)}.csv`, text: exp }], primary: 'Add the expense', blocks };
 }
@@ -75,7 +76,7 @@ const awx = (a: NonNullable<Payout['awx']>): string => (a.queued ? (a.transfer_i
 /** The state line the website shows for a payout. */
 export function payoutState(y: Payout): string {
   if (y.awx && y.status !== 'sent') return awx(y.awx);
-  if (y.status === 'sent') return `Sent ${when(y.sent_at)}, ref ${y.reference}`;
+  if (y.status === 'sent') return `Sent ${when(y.sent_at)}${y.reference ? `, reference ${y.reference}` : ''}`;
   if (y.blockers.length) return y.blockers.join('. ');
   if (y.status === 'failed') return `Failed: ${y.fail_reason}`;
   if (y.status === 'ready' && y.needs_approval) return `Prepared by ${y.prepared_name}, waiting for an Admin`;
@@ -191,7 +192,7 @@ export function disputePage(p: Pack): Page {
   if (p.payouts.length) b.push({ t: 'table', title: 'Payouts', head: ['Kind', 'Amount', 'Tip left', 'Method', 'Status', 'Reference', 'Sent', 'Approved by'], empty: '', rows: p.payouts.map((y) => [y.kind, cad(y.amount_cents), y.tip_cents ? cad(y.tip_cents) : '', y.method ?? '', y.status, y.reference ?? '', `${when(y.sent_at)}${y.sent_by ? `, ${y.sent_by}` : ''}`, y.approved_by ?? '']) });
   if (p.notices.length) b.push({ t: 'table', title: 'Notices sent', head: ['Notice', 'To', 'Status', 'Sent', 'Delivery id'], empty: '', rows: p.notices.map((n) => [words(n.code), n.to, n.status, when(n.sent_at), n.message_id ?? '']) });
   if (p.messages.length || p.texts.length) b.push({ t: 'list', title: 'Messages and texts', empty: '', items: [...p.messages.map((m, i) => ({ key: `m${i}`, title: `${when(m.at)} ${m.from}`, lines: [m.body] })), ...p.texts.map((x, i) => ({ key: `t${i}`, title: `${when(x.at)} text (${x.status}${x.outcome ? `, ${x.outcome}` : ''})`, lines: [x.body] }))] });
-  if (p.history.length) b.push({ t: 'list', title: 'Steps of the sale', empty: '', items: p.history.map((h, i) => ({ key: `h${i}`, title: `${when(h.at)}: ${words(h.to_status)}`, lines: h.actor ? [h.actor] : [] })) });
+  if (p.history.length) b.push({ t: 'list', title: 'Steps of the sale', empty: '', items: p.history.map((h, i) => ({ key: `h${i}`, title: `${when(h.at)}: ${words(h.to_status)}`, lines: h.actor ? [/^[0-9a-f-]{36}$/.test(h.actor) ? 'Staff' : h.actor] : [] })) });
   if (p.other_sales.length) b.push({ t: 'list', title: "The seller's other sales", empty: '', items: p.other_sales.map((o) => ({ key: o.code, title: `${o.code}: ${words(o.status)}`, lines: o.paid_at ? [`paid ${when(o.paid_at)}`] : [] })) });
   b.push({ t: 'form', title: 'Update', act: { name: 'dispute_update', label: 'Save', done: 'Saved.', values: { id: d.id }, fields: [
     f('status', 'Status', 'pick', { options: ['open', 'submitted', 'won', 'lost', 'settled', 'closed'].map((x) => ({ value: x, label: x })), value: d.status }), f('note', 'How it ended or what was sent', 'long', { value: d.outcome_note ?? '' })] } });
@@ -280,7 +281,7 @@ export function accountingPage(views: Record<string, string>, view: string, d: {
     blocks.push({ t: 'form', title: 'Reverse an entry', act: { name: 'ledger_entry', label: 'Reverse it', confirm: 'Post a reversing entry?', done: 'Reversed.', values: { action: 'reverse' }, fields: [f('id', 'Entry number', 'int', { required: true })] } });
     blocks.push({ t: 'form', title: 'Close a month', intro: 'A closed month takes no manual entry or expense; anything posted for it by itself lands on the first open day after. Close a month once the bank statement matches.',
       act: { name: 'ledger_period', label: 'Close the month', confirm: 'Close this month?', done: 'Closed.', fields: [f('month', 'Month (any day in it)', 'date', { required: true })] } });
-    blocks.push({ t: 'list', title: 'Closed months', empty: 'No month is closed yet.', items: periods.map((p) => ({ key: String(p.month), title: String(p.month).slice(0, 7), lines: [`closed ${String(p.closed_at).slice(0, 10)}${p.by ? ` by ${p.by}` : ''}`],
+    blocks.push({ t: 'list', title: 'Closed months', empty: 'No month is closed yet.', items: periods.map((p) => ({ key: String(p.month), title: monthWord(String(p.month)), lines: [`closed ${String(p.closed_at).slice(0, 10)}${p.by ? ` by ${p.by}` : ''}`],
       acts: role === 'admin' ? [{ name: 'ledger_period', label: 'Reopen', kind: 'quiet', done: 'Reopened.', values: { action: 'reopen', month: String(p.month) } }] : [] })) });
   }
   return { title: 'Accounting', purpose: 'BuyBack keeps its own books. Every payout, fee, correction, shop sale, commission and expense is posted as a balanced entry within five minutes, once. Amounts in CAD.',

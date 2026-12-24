@@ -5,6 +5,7 @@ import { useMoney } from '../../../useMoney';
 import { useNav, useReturn } from '../../../nav';
 import { Badge, Button, Card, Chips, Details, Empty, Field, H1, H2, Note, OverSheets, P, Photo, Pick, PullActionsList, Reveal, Row, SearchBox, Sheet, Skeleton, Toast, Trouble, success, useTheme } from '../../../ui';
 import { space } from '../../../theme';
+import { dayWords } from '../sales/logic';
 import { PdfButtons, PhotoAdd, PhotoRemove, useChanged } from './files';
 import { actValues, doPath, filterBlocks, missing, pagePath, type Act, type Block, type Img, type Item, type Page } from './model';
 
@@ -53,6 +54,14 @@ function ActSheet({ act, onClose, onDone, post }: { act: Act | null; onClose: ()
   );
 }
 
+/** The lines of a card: "Name: value" lines as a small table, the others as text, in their order. */
+function Lines({ lines }: { lines: string[] }) {
+  const out: ReactNode[] = []; let kv: Array<[string, string]> = [];
+  const flush = () => { if (kv.length) { out.push(<Details key={out.length} rows={kv} />); kv = []; } };
+  for (const l of lines.map(dayWords)) { const m = /^([^:.]{2,32}): (.{1,60})$/.exec(l); if (m && !/^\w{3} \d+, \d+/.test(l)) kv.push([m[1]!, m[2]!]); else { flush(); out.push(<P key={out.length} quiet>{l}</P>); } }
+  flush(); return <>{out}</>;
+}
+
 function ItemCard({ it, i, run }: { it: Item; i: number; run: (a: Act) => void }) {
   const { open } = useNav(); const { c } = useTheme();
   return (
@@ -60,7 +69,7 @@ function ItemCard({ it, i, run }: { it: Item; i: number; run: (a: Act) => void }
       <Card>
         <Text accessibilityRole="header" style={{ fontWeight: '700', fontSize: 16, color: c.text }}>{it.title}</Text>
         {(it.badges ?? []).map((b) => (b.tone === 'quiet' ? <P key={b.text} quiet>{b.text}</P> : <Badge key={b.text} kind={b.tone}>{b.text}</Badge>))}
-        {(it.lines ?? []).map((l, n) => <P key={n} quiet>{l}</P>)}
+        <Lines lines={it.lines ?? []} />
         {(it.images ?? []).map((m) => <View key={m.id} style={{ gap: space.s }}><Pic img={m} />{m.shop && it.photoFor ? <PhotoRemove id={m.id} /> : null}</View>)}
         {it.photoFor ? <PhotoAdd itemId={it.photoFor} /> : null}
         {it.to ? <Button kind="quiet" title="Open" onPress={() => open(it.to!)} /> : null}
@@ -122,7 +131,7 @@ export function OpsPage({ name, query = {}, id, footer }: { name: string; query?
   const many = (page?.blocks ?? []).reduce((n, b) => n + (b.t === 'list' ? b.items.length : b.t === 'table' ? b.rows.length : 0), 0) > 8;
   const header = (
     <View style={{ gap: space.m, padding: space.l, paddingBottom: space.s }}>
-      {page ? <><H1>{page.title}</H1>{page.purpose ? <P quiet>{page.purpose}</P> : null}</> : null}
+      {page ? <><H1>{page.title}</H1>{page.purpose ? <P quiet>{dayWords(page.purpose)}</P> : null}</> : null}
       {page?.tabs ? (
         <Chips items={page.tabs.items.map((t) => ({ id: t.value, label: t.label }))} value={page.tabs.current} onPick={(v) => setQ((x) => ({ ...x, [page.tabs!.param]: v }))} />
       ) : null}
