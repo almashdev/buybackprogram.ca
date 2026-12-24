@@ -8,14 +8,16 @@ on:
   workflow_dispatch:
     inputs:
       screens: { description: Walk every screen on the Simulators and keep the pictures, type: boolean, default: false }
+      reuse: { description: 'Walk again with the app and site an earlier run built (its run number in the address)', type: string, default: '' }
   pull_request:
     paths: ['apps/buyback-native/**', '.github/workflows/native-sim.yml']
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 concurrency:
-  group: "native-sim-${{ github.ref }}"
+  group: "native-sim-${{ github.ref }}-${{ inputs.screens && github.run_id || 0 }}" # a walk is never stopped by the next one
   cancel-in-progress: true
 jobs:
   ios:
+    if: ${{ !inputs.reuse }}
     runs-on: ${{ inputs.screens && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 75
     defaults: { run: { working-directory: apps/buyback-native } }
@@ -60,7 +62,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: app, path: apps/buyback-native/app.tgz, retention-days: 3 }
   site: # the site and its test database, made on Linux and run beside the Simulator
-    if: inputs.screens
+    if: ${{ inputs.screens && !inputs.reuse }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -85,7 +87,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: site, path: site.tgz, retention-days: 3 }
   screens:
-    if: inputs.screens
+    if: ${{ !cancelled() && inputs.screens && !contains(needs.*.result, 'failure') }}
     needs: [ios, site]
     strategy: { fail-fast: false, matrix: { device: [duo, iphone, ipad] } }
     runs-on: xcode-27
@@ -95,12 +97,16 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with: { path: got, merge-multiple: true }
+        with: { path: got, merge-multiple: true, pattern: '{app,site}', run-id: '${{ inputs.reuse || github.run_id }}', github-token: '${{ github.token }}' }
       - name: Start the Simulator
         run: |
           xcodebuild -version; xcrun simctl list runtimes
-          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['version'].startswith('${{ matrix.device == 'duo' && '27.1' || '27.0' }}')][0])") # 27.1 has the Duo only
-          TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,re,sys; ts=json.load(sys.stdin)['devicetypes']; want={'duo': r'iPhone Duo$', 'iphone': r'iPhone \d+$', 'ipad': r'iPad Pro 13-inch'}['${{ matrix.device }}']; print([t['identifier'] for t in ts if re.match(want, t['name'])][-1])")
+          # a runtime knows which devices it can run; the newest regular iPhone is taken
+          read -r RT TYPE < <(xcrun simctl list runtimes -j | python3 -c "
+          import json, re, sys
+          want = {'duo': r'iPhone Duo$', 'iphone': r'iPhone (\d+)$', 'ipad': r'iPad Pro 13-inch \(M(\d+)\)'}['${{ matrix.device }}']
+          found = [(int((m.groups() or ['0'])[0]), r['version'], r['identifier'], t['identifier']) for r in json.load(sys.stdin)['runtimes'] if r['platform'] == 'iOS' and r['isAvailable'] and r['version'] < '27.2' for t in r['supportedDeviceTypes'] for m in [re.match(want, t['name'])] if m]
+          print(*max(found)[2:])")
           UDID=$(xcrun simctl create walk "$TYPE" "$RT"); echo "$TYPE on $RT: $UDID"; echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"; tar -xzf got/app.tgz; tar -xzf got/site.tgz
       - name: Start the database and the site
@@ -135,6 +141,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: 'shots-${{ matrix.device }}', path: shots, retention-days: 7 }
   android:
+    if: ${{ !inputs.reuse }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults: { run: { working-directory: apps/buyback-native } }
