@@ -68,6 +68,8 @@ jobs:
         run: |
           (cd apps/buyback-native && node scripts/merge-parity.mjs --check)
           node node_modules/@almash/kit/bin/native-parity-check.mjs buyback
+      - name: Every word in the phone app is inside a Text (words outside one close the app)
+        run: node node_modules/@almash/kit/bin/native-words-check.mjs buyback
       - name: Phone app contract (docs/apps/native-publish.md)
         run: node node_modules/@almash/kit/bin/native-app-check.mjs
       # 3. migrations are history; the schema marker matches the newest one
