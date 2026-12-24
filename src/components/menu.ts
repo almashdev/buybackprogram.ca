@@ -12,6 +12,7 @@ export const MENU: MenuItem[] = [
   ] },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
+  { label: 'Your account', href: '/account' },
 ];
 
 /** The buyer side lives on its own pages and is never linked from the seller menu. */

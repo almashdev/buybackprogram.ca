@@ -11,6 +11,7 @@ export interface WatchDevice { model: string; name: string; storages: string[] }
 export interface WatchStart { model: string; storage: string; condition: string }
 const input = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber';
 const label = 'block text-sm font-medium text-navy mb-2';
+const showIt = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'center' });
 export function PriceWatch({ devices, conditions, start }: { devices: WatchDevice[]; conditions: Array<{ id: string; label: string }>; start?: Partial<WatchStart> }) {
   const id = useId();
   const [model, setModel] = useState(start?.model ?? devices[0]?.model ?? '');
@@ -33,7 +34,7 @@ export function PriceWatch({ devices, conditions, start }: { devices: WatchDevic
     } catch { setError('We could not reach the server. Check your connection and try again.'); }
     setBusy(false);
   }
-  if (done) return <div role="status" className="rounded-lg border border-amber bg-amber/10 p-4 text-navy text-sm"><p>{done}</p><button type="button" className="underline mt-2" onClick={() => setDone('')}>Watch another price</button></div>;
+  if (done) return <div role="status" ref={showIt} className="rounded-lg border border-amber bg-amber/10 p-4 text-navy text-sm"><p>{done}</p><button type="button" className="underline mt-2" onClick={() => setDone('')}>Watch another price</button></div>;
   return (
     <form onSubmit={send} noValidate className="grid sm:grid-cols-2 gap-4">
       {devices.length > 1 ? <div className="sm:col-span-2"><label className={label} htmlFor={`${id}m`}>Device</label><select id={`${id}m`} className={input} value={model} onChange={(e) => setModel(e.target.value)}>{devices.map((x) => <option key={x.model} value={x.model}>{x.name}</option>)}</select></div> : null}
@@ -41,7 +42,7 @@ export function PriceWatch({ devices, conditions, start }: { devices: WatchDevic
       <div><label className={label} htmlFor={`${id}c`}>Condition</label><select id={`${id}c`} name="condition" className={input} defaultValue={start?.condition ?? 'good'}>{conditions.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
       <div className="sm:col-span-2"><label className={label} htmlFor={`${id}e`}>Email address</label><input id={`${id}e`} name="email" type="email" autoComplete="email" maxLength={254} className={input} /><AppleRelayNote inputId={`${id}e`} className="text-xs text-gray-600" /></div>
       <div className="hidden" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-      <label className="sm:col-span-2 flex items-start gap-3 text-sm text-grey-text"><input type="checkbox" name="agree" className="mt-1" /><span>{WATCH_CONSENT}</span></label>
+      <label className="sm:col-span-2 flex items-start gap-3 text-sm text-grey-text"><input type="checkbox" name="agree" /><span>{WATCH_CONSENT}</span></label>
       <BotCheck className="sm:col-span-2" round={tries} />
       <div className="sm:col-span-2 flex flex-wrap items-center gap-3"><button disabled={busy} title={busy ? 'One moment: this is still working.' : undefined} className="border border-navy text-navy font-semibold px-5 py-3 rounded-lg disabled:opacity-60">{busy ? 'Saving' : 'Tell me when it goes up'}</button>
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}</div>

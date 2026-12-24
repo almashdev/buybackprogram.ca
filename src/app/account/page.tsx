@@ -1,4 +1,4 @@
-import { START } from '@/features/mobile/modules/seller-shape';
+import { START, sellerFix } from '@/features/mobile/modules/seller-shape';
 import Link from 'next/link';
 import { SellerGuide } from '@/features/guide-me/Help';
 import { Page } from '@/components/Chrome';
@@ -21,12 +21,13 @@ export default async function Account() {
   const [h, n, codes, watches] = await Promise.all([rpc<Home>('seller_home', { p_seller: me.id }), rpc<{ unread: number }>('seller_notices', { p_seller: me.id, p_limit: 1 }),
     rpc<Array<{ code: string; cents: number; label: string | null; min_sale_cents: number; expires_at: string }>>('seller_bonus_codes', { p_seller: me.id }).catch(() => []),
     rpc<Array<{ id: string; device: string; ends_at: string; price_cents: number | null; model: string; storage: string; condition: string }>>('seller_price_watches', { p_seller: me.id }).catch(() => [])]);
+  const issues = readIssues(h.data_checks).map((i) => ({ ...i, fix: sellerFix(i.fix) })).filter((i, n, all) => all.findIndex((x) => x.message === i.message && x.fix === i.fix) === n);
   const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
   return (
     <Page title={`${me.first_name === 'there' ? 'Your' : `${me.first_name}, your`} account`} trail={[['Home', '/'], ['Your account']]}>
       <div className="max-w-[760px] space-y-6">
         {/* REQ-029: what to fix on the account or a sale under way, the same list staff see (kit data-checks) */}
-        {readIssues(h.data_checks).length ? <DataCheckPopup issues={readIssues(h.data_checks)} who="your account"><Link className="underline" href="/account/profile">Open Payout details and password</Link></DataCheckPopup> : null}
+        {issues.length ? <DataCheckPopup issues={issues} who="your account">{issues.some((i) => i.key.startsWith('seller_')) ? <Link className="underline" href="/account/profile">Open Payout details and password</Link> : null}</DataCheckPopup> : null}
         {me.terms_due ? <form action={acceptTerms} className="rounded-lg border border-amber bg-amber/10 px-4 py-3 text-sm text-navy flex flex-wrap items-center gap-3"><span>Our terms of use have changed. One tap accepts them. <Link className="underline" href="/terms">Read the full terms</Link></span><button data-bm="primary" className="bg-amber text-navy font-semibold px-4 py-2 rounded-lg btn--sm" data-testid="terms-accept">Accept new terms</button></form> : null}
         {n.unread ? <p className="rounded-lg border border-border bg-card px-4 py-3 text-navy"><Link className="underline font-semibold" href="/account/updates">{n.unread === 1 ? 'You have one new update' : `You have ${n.unread} new updates`}</Link></p> : null}
         {waiting.length ? <p className="rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy"><b>{waiting.length === 1 ? 'One sale is' : `${waiting.length} sales are`} waiting for your answer.</b></p> : null}
@@ -47,7 +48,7 @@ export default async function Account() {
           <span className="min-w-0"><Link className="font-semibold text-navy underline" href={`/worth/${w.model}/${w.storage.toLowerCase()}/${w.condition}#quote`}>{w.device}</Link><br /><span className="text-grey-text">{w.price_cents ? `We pay ${dollars(w.price_cents)} now. ` : ''}We tell you when it goes up, until {longDate(w.ends_at)}.</span></span>
           <SellerForm use="stopWatch" hidden={{ watch: w.id }} button="Stop" quiet /></li>)}</ul></section> : null}
         <p className="text-sm text-grey-text">Paid to you so far: <b className="text-navy">{dollars(h.paid_cents)}</b>. Signed in as {h.email}.</p>
-        <div className="flex flex-wrap gap-4 items-center"><span className="guide-words"><SellerGuide /></span><Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/account/updates">All updates</Link><Link className="underline text-navy" href="/account/rewards">Rewards</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
+        <div className="flex flex-wrap gap-4 items-center">{h.sales.length ? <span className="guide-words"><SellerGuide /></span> : null}<Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/account/updates">All updates</Link><Link className="underline text-navy" href="/account/rewards">Rewards</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
           <form action={signOut}><button className="underline text-grey-text">Sign out</button></form></div>
       </div>
     </Page>

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { MessageCircle, X } from 'lucide-react';
 import { askAssistant, type AssistantReply } from '@/server/assistant';
 
 // The floating staff assistant: a button in the corner of every staff page; a question gets an answer from the guide
@@ -12,7 +13,7 @@ export function Assistant() {
   return (
     <div style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 40, maxWidth: 'calc(100vw - 32px)' }}>
       {open ? (
-        <section className="pc" aria-label="Assistant" style={{ width: 360, maxWidth: '100%', boxShadow: '0 8px 30px rgba(15,27,45,.18)', marginBottom: 8 }}>
+        <section className="pc" aria-label="Assistant" style={{ width: 360, maxWidth: '100%', maxHeight: 'calc(100dvh - 6rem)', overflowY: 'auto', boxShadow: '0 8px 30px rgba(15,27,45,.18)', marginBottom: 8 }}>
           <h2>Ask the assistant</h2>
           <form onSubmit={async (e) => { e.preventDefault(); const q = String(new FormData(e.currentTarget).get('q') ?? ''); setBusy(true); setA(await askAssistant(q).catch(() => ({ ok: false, text: 'That did not work. Open Guide in the menu.' }))); setBusy(false); }}>
             <label className="sr-only" htmlFor="as-q">Your question</label>
@@ -22,7 +23,7 @@ export function Assistant() {
           {a ? <div role="status" style={{ marginTop: '.75rem', whiteSpace: 'pre-line', fontSize: '.9rem' }}>{a.text}{a.link ? <p style={{ marginTop: '.5rem' }}><Link href={a.link}>Open the guide section</Link></p> : null}</div> : null}
         </section>
       ) : null}
-      <button type="button" className="pb pb--primary" aria-expanded={open} onClick={() => setOpen(!open)} style={{ float: 'right' }}>{open ? 'Close' : 'Ask the assistant'}</button>
+      <button type="button" className="fab fab--amber" aria-expanded={open} aria-label={open ? 'Close the assistant' : 'Ask the assistant'} onClick={() => setOpen(!open)} style={{ float: 'right' }}>{open ? <X size={20} aria-hidden="true" /> : <MessageCircle size={20} aria-hidden="true" />}<span className="fab__w">{open ? 'Close' : 'Ask the assistant'}</span></button>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { checkItems, rankItems } from '@almash/kit/search';
 import { GROUPS, searchItems } from './items.ts';
 
-const items = searchItems([{ slug: 'iphone-13', name: 'iPhone 13' }, { slug: 'galaxy-s22', name: 'Galaxy S22' }]);
+const items = searchItems([{ slug: 'iphone-13-pro-max', name: 'iPhone 13 Pro Max' }, { slug: 'iphone-13', name: 'iPhone 13' }, { slug: 'galaxy-s22', name: 'Galaxy S22' }]);
 
 test('every item is a local path in a named group, listed once', () => {
   assert.deepEqual(checkItems(items, GROUPS), []);

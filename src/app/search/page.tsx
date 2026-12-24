@@ -15,7 +15,8 @@ const trail = [['Home', '/'], ['Search']] as const;
 // Site search: models we buy (by name and by what people call them), the guides and the fixed pages.
 export default async function Search({ searchParams }: P) {
   const q = ((await searchParams).q ?? '').trim().slice(0, 80);
-  const r = await siteSearch(q);
+  const exact = `my ${q.toLowerCase()} worth`; // the model typed in full comes before its Pro and Max
+  const r = (await siteSearch(q)).sort((a, b) => Number(b.title.toLowerCase().includes(exact)) - Number(a.title.toLowerCase().includes(exact)));
   return (
     <Page title="Search" lead="Type a model, like iPhone 13 or Galaxy S22, or a question." trail={trail}>
       <form action="/search" className="flex gap-2 max-w-[640px] mb-8" role="search"><label htmlFor="q" className="sr-only">Search the site</label>

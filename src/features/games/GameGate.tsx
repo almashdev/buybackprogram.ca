@@ -64,7 +64,9 @@ export default function GameGate() {
     const v = read<{ pages: number; startedAt: number }>(sessionStorage, VISIT, { pages: 0, startedAt: now });
     v.pages += 1; write(sessionStorage, VISIT, v);
     const t0 = setTimeout(() => setSaved(savedPrize(read<GameMemory>(localStorage, KEY, {}), now)?.label ?? null), 0);
-    const check = () => { if (!shown.current && mayShow(cfg, read<GameMemory>(localStorage, KEY, {}), { ...v, exit: exit.current }, Date.now())) void start(); };
+    // never on top of somebody who is filling in a form, or over the answer to one
+    const busyForm = () => !!document.querySelector('#claim, [data-form-done], form input:focus, form textarea:focus, form select:focus');
+    const check = () => { if (!shown.current && !busyForm() && mayShow(cfg, read<GameMemory>(localStorage, KEY, {}), { ...v, exit: exit.current }, Date.now())) void start(); };
     const t = setTimeout(check, 1200);
     const timer = setTimeout(check, Math.max(0, cfg.seconds * 1000 - (now - v.startedAt)) + 300);
     const leave = (e: MouseEvent) => { if (e.clientY <= 0) { exit.current = true; check(); } };
@@ -120,7 +122,7 @@ export default function GameGate() {
                 <form onSubmit={claim}>
                   <label className="field">First name<input type="text" name="first_name" autoComplete="given-name" maxLength={60} /></label>
                   <label className="field">Email address<input id="bb-game" type="email" name="email" autoComplete="email" required /></label><AppleRelayNote inputId="bb-game" className="text-xs" />
-                  <label className="field" style={{ display: 'flex', gap: '.5rem' }}><input type="checkbox" name="marketing" style={{ width: 'auto', marginTop: '.2rem' }} /> Also send me price updates. Unsubscribe in one click.</label>
+                  <label className="field" style={{ display: 'flex', gap: '.5rem' }}><input type="checkbox" name="marketing" style={{ width: '1.25rem', padding: 0, margin: 0 }} /> Also send me price updates. Unsubscribe in one click.</label>
                   {err ? <p className="note bad" role="alert">{err}</p> : null}
                   <button className="btn" disabled={busy}>{busy ? 'Sending' : 'Send my code'}</button>
                   <p className="small">One code per person. See the <Link href="/privacy">privacy policy</Link>.</p>

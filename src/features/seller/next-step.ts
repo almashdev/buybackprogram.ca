@@ -32,6 +32,9 @@ export function trackingUrl(carrier: string | null, number: string | null): stri
 }
 export const needsId = (s: StepSale) => s.id_required && !!s.signed && (s.identity === 'none' || s.identity === 'rejected') && !ENDED.includes(s.status) && !['paid_out', 'closed'].includes(s.status);
 
+/** The reason kept on the sale is written for staff; the seller reads it about themselves. */
+const whyBack = (r: string | null) => (!r ? null : /^the seller declined the final offer\.?$/i.test(r) ? 'You declined the final offer, so it comes back to you at no cost.' : stop(r));
+
 export function nextStep(s: StepSale, o: { account: boolean }): NextStep {
   const bulk = s.kind === 'bulk', it = bulk ? 'your devices' : 'your device', base = `/sale/${s.token}`;
   const out = (title: string, x: Partial<NextStep> = {}): NextStep => ({ title, you: [], we: null, by: null, track: null, cta: null, ...x });
@@ -67,8 +70,8 @@ export function nextStep(s: StepSale, o: { account: boolean }): NextStep {
     case 'paid_out': case 'closed': return out(s.payout?.status === 'sent' ? `You have been paid ${usd(s.payout.amount_cents)}` : 'You have been paid', {
       you: [...(s.certificate ? [{ text: 'Keep your data-wipe certificate with your records.', link: { label: 'Download the certificate (PDF)', to: `${base}/certificate` } }] : []), { text: 'Tell other people how it went. It takes a minute.', link: { label: 'Leave a review', to: `${base}/review` } }],
       we: `${s.payout?.sent_at ? `${stop(`The money was sent on ${longWhen(s.payout.sent_at)}`)} Reference ending ${s.payout.reference}. ` : ''}${s.certificate ? '' : `We email your data-wipe certificate once ${bulk ? 'every device is' : 'the device is'} erased.`}`.trim() || null });
-    case 'return_due': return out(`We are sending ${it} back`, { you: [{ text: 'Nothing. It costs you nothing.' }], we: s.return_reason ? stop(s.return_reason) : null, by: s.return_due_by ? stop(`It ships by ${longDate(s.return_due_by)}`) : `It ships within ${s.return_days} days.` });
-    case 'returned': return out(s.return_tracking ? `${bulk ? 'Your devices are' : 'Your device is'} on the way back` : `${bulk ? 'Your devices were' : 'Your device was'} handed back`, { you: s.return_tracking ? [{ text: 'Watch for the parcel.' }] : [{ text: 'Nothing. This sale is closed.' }], we: s.return_reason ? stop(s.return_reason) : null,
+    case 'return_due': return out(`We are sending ${it} back`, { you: [{ text: 'Nothing. It costs you nothing.' }], we: whyBack(s.return_reason), by: s.return_due_by ? stop(`It ships by ${longDate(s.return_due_by)}`) : `It ships within ${s.return_days} days.` });
+    case 'returned': return out(s.return_tracking ? `${bulk ? 'Your devices are' : 'Your device is'} on the way back` : `${bulk ? 'Your devices were' : 'Your device was'} handed back`, { you: s.return_tracking ? [{ text: 'Watch for the parcel.' }] : [{ text: 'Nothing. This sale is closed.' }], we: whyBack(s.return_reason),
       track: s.return_tracking ? { carrier: 'the carrier', number: s.return_tracking, url: null } : null });
     default: return out('We are preparing your offer', { you: [{ text: 'Nothing right now.' }] });
   }

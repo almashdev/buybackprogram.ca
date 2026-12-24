@@ -43,3 +43,6 @@ test('a request says when we reply and how long the quote is held', () => {
   assert.equal(n.we, 'A person reads it and replies within 2 hours.'); assert.equal(n.by, 'Your quote is held until January 9, 2026.');
   assert.equal(stop('3:05 p.m.'), '3:05 p.m.'); assert.equal(stop('Done'), 'Done.');
 });
+test('a declined final offer is told to the seller about themselves, not about "the seller"', () => {
+  for (const status of ['return_due', 'returned']) assert.match(nextStep(sale({ status, return_reason: 'The seller declined the final offer' }), { account: true }).we ?? '', /^You declined the final offer/);
+});

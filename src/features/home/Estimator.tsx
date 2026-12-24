@@ -155,7 +155,7 @@ export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Cat
       ) : null}
       {list && claim ? <div className="mt-6" id="claim"><LeadForm kind={kind} list={{ items: refs, summary }} dropoff={dropoff} onSent={() => { save([]); setSent(true); }} />
         {sent ? <button type="button" className="underline text-navy mt-4 py-2" onClick={() => { setSent(false); setClaim(false); setList(null); setKept(false); ask(null, null); }}>Start a new quote</button> : null}</div> : null}
-      {watchable.length && !sent && !open ? <details className="mt-6 rounded-xl border border-border p-4"><summary className="cursor-pointer font-semibold text-navy">Not ready to sell? Tell me when this price goes up</summary>
+      {watchable.length && !sent && !open && !claim ? <details className="mt-6 rounded-xl border border-border p-4"><summary className="cursor-pointer font-semibold text-navy">Not ready to sell? Tell me when this price goes up</summary>
         <div className="mt-4"><PriceWatch key={watchable.map((l) => l.model).join()} conditions={cat.conditions} start={{ model: watchable[0]!.model, storage: watchable[0]!.storage!, condition: watchable[0]!.condition }}
           devices={[...new Map(watchable.map((l) => [l.model, { model: l.model, name: l.model_name, storages: cat.types.flatMap((t) => t.models).find((x) => x.slug === l.model)?.storages ?? [l.storage!] }])).values()]} /></div></details> : null}
     </div>

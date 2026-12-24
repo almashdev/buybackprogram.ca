@@ -1,5 +1,6 @@
 'use client';
 import { useActionState, useState } from 'react';
+import { sendKept } from './forms';
 import { leaveReview, type ReviewState } from './review-action';
 
 // The seller's review: a star rating and a sentence or two. Published as written once a person has looked at it.
@@ -12,7 +13,7 @@ export function ReviewForm({ token }: { token: string }) {
       {state.google_url ? <p className="mt-4"><a data-bm="primary" className="inline-block bg-amber text-navy font-semibold px-5 py-3 rounded-lg" href={state.google_url} target="_blank" rel="noopener">Also post it on Google</a></p> : null}</div>
   );
   return (
-    <form action={run} className="space-y-5">
+    <form action={run} onSubmit={(e) => sendKept(e, run)} className="space-y-5">
       <input type="hidden" name="token" value={token} />
       <fieldset><legend className="block text-sm font-medium text-navy mb-2">Your rating</legend>
         <div className="flex gap-1" role="radiogroup">{[1, 2, 3, 4, 5].map((n) => <label key={n} className="cursor-pointer text-3xl leading-none min-w-11 min-h-11 grid place-items-center">

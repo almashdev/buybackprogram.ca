@@ -69,6 +69,8 @@ export const readDeleteWord = (b: unknown): boolean => String(obj(b).confirm ?? 
 export function readBirthday(b: unknown): { ok: true; md: string } | { ok: false; message: string } {
   const o = obj(b); const m = str(o.month, 2) ?? '', d = (str(o.day, 2) ?? '').padStart(2, '0');
   if (!/^(0[1-9]|1[0-2])$/.test(m) || !/^(0[1-9]|[12][0-9]|3[01])$/.test(d)) return { ok: false, message: 'Choose the month and type the day.' };
+  // a birthday is saved once, so a day the month does not have must stop here (2024: a leap year, so February 29 is a birthday)
+  if (Number(d) > new Date(Date.UTC(2024, Number(m), 0)).getUTCDate()) return { ok: false, message: 'That month does not have that day. Check the day.' };
   return { ok: true, md: `${m}-${d}` };
 }
 export function readReview(b: unknown): { ok: true; rating: number; body: string } | { ok: false; message: string } {

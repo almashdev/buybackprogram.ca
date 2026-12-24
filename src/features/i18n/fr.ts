@@ -1,6 +1,6 @@
 // French (Canada) wording for the French pages. Prices and model names come from the database, never from here.
 export const FR_COND: Record<string, string> = { 'like-new': 'Comme neuf', good: 'Bon', fair: 'Correct', broken: 'Brisé ou fissuré' };
-export const frMoney = (cents: number | null) => (cents === null ? '' : `${Math.round(cents / 100).toLocaleString('fr-CA')} $`);
+export const frMoney = (cents: number | null) => (cents === null ? '' : `${Math.round(cents / 100).toLocaleString('fr-CA')}\u00a0$`);
 export const frDate = (d: string | null) => (d ? new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 /** The French pair of the questions on /faq. No price, delay or area comes from here: those stay on the English page and the database. */
 export const FR_FAQ: Array<{ question: string; answer: string }> = [

@@ -37,7 +37,7 @@ test('a phone is quoted, tested, repriced with evidence, signed for, paid and ce
     const s = await person();
     await s.goto('/#estimator');
     await s.selectOption('#est-type', 'iphone'); await s.selectOption('#est-model', 'iphone-13'); await s.selectOption('#est-storage', '128GB'); await s.selectOption('#est-lock', 'unlocked');
-    await s.getByRole('button', { name: 'Good', exact: true }).click(); await s.getByRole('button', { name: 'Get my quote' }).click();
+    await s.getByRole('button', { name: /^Good/ }).click(); await s.getByRole('button', { name: 'Get my quote' }).click();
     await s.getByRole('button', { name: 'Claim this offer' }).click();
     await s.locator('#claim [name="name"]').fill(NAME); await s.locator('#claim [name="email"]').fill(EMAIL);
     await s.locator('#claim form').evaluate((f: HTMLFormElement) => f.requestSubmit());

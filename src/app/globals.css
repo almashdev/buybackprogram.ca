@@ -86,6 +86,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* a tick box or radio a thumb can hit, and a fold line at least 24px tall */
+  input:is([type='checkbox'], [type='radio']) { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--navy); }
+  main summary { padding-block: 0.25rem; }
 }
 
 /* Grid texture for dark sections */
@@ -138,6 +141,8 @@
 /* The account page has room for the words: the kit hides the Guide me label below 40rem for the staff header. */
 @media (max-width: 40rem) { .guide-words .gm-lbl { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; } }
 .guide-words .gm-btn { display: inline-flex; align-items: center; gap: .5rem; }
+/* The kit opens the list to the left of a button at the right end of a bar; on the account page the button is at the left. */
+@media (min-width: 40.01rem) { .guide-words .gm-menu { left: 0; right: auto; } }
 
 /* Blog prose styles */
 .prose {
@@ -212,6 +217,7 @@
 section[id], [id="claim"] { scroll-margin-top: 80px; }
 details > summary::-webkit-details-marker { display: none; }
 .legal h2 { font-family: var(--font-clash), system-ui, sans-serif; font-weight: 600; font-size: 1.35rem; margin: 2rem 0 0.75rem; color: var(--navy); }
+.legal > :first-child { margin-top: 0; }
 .legal p, .legal li { color: var(--grey-text); line-height: 1.75; margin-bottom: 0.75rem; }
 .legal ul { list-style: disc; padding-left: 1.5rem; }
 
@@ -243,7 +249,7 @@ html[data-mo-draw="play"] .bb-mark__arc { stroke-dashoffset: 1; animation: mo-dr
 .bbh__bar { margin-top: auto; height: 0.35rem; border-radius: 99px; background: rgb(255 255 255 / 0.12); overflow: hidden; }
 .bbh__bar i { display: block; height: 100%; width: 100%; background: var(--amber); transform-origin: left; transform: scaleX(1); }
 .bbh-sample { position: absolute; left: -1rem; bottom: -0.5rem; z-index: 2; }
-.bbh-sample a { width: 13.5rem !important; backdrop-filter: blur(8px); background: rgb(13 24 48 / 0.85) !important; }
+.bbh-sample a { width: 11.5rem; backdrop-filter: blur(8px); background: rgb(13 24 48 / 0.85) !important; }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="reduced"]) .bbh__phone { animation: fx-float 7s ease-in-out infinite; }
   html:not([data-motion="reduced"]) .bbh__ring--1 { animation: bbh-ring 6s ease-in-out infinite; }
@@ -283,3 +289,17 @@ main > .bl { display: block; line-height: 1.6; padding: 2.5rem 1.5rem 5rem; colo
 /* Links are at least 24px tall to a finger. Padding on an inline link grows its hit area and moves nothing. */
 main a.underline, footer a, nav[aria-label="Breadcrumb"] a, main p > a, .bl a { padding-block: .3rem; }
 footer button { min-height: 1.5rem; }
+
+/* The floating help button (public chat, staff assistant). Below 1024px it is a small round icon, and the page ends with
+   room for it, so no text or button stays under it. It is away while the phone menu is open. */
+.fab { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: 0 1.25rem; border: 1px solid rgb(255 255 255 / .35); border-radius: 999px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 24px rgb(15 27 45 / .3); background: var(--navy); color: #fff; }
+.fab--amber { background: var(--amber); color: var(--navy); }
+@media (max-width: 1023px) {
+  .fab { width: 3rem; height: 3rem; padding: 0; }
+  .fab__w { display: none; }
+  body:has(.fab) footer { padding-bottom: 5.5rem; }
+  body:has(.fab) .pmain { padding-bottom: 6rem; }
+  /* away while a form field is typed in, so it never covers the words */
+  body:has(main :is(input:not([type=checkbox], [type=radio]), textarea):focus) .fab:not([aria-expanded=true]) { display: none; }
+}
+body:has(.phone-menu[open]) [data-ak-float] { display: none !important; }

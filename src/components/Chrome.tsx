@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { SiteMenu } from '@almash/kit/site-menu';
 import { MENU } from './menu';
+import { PhoneMenu } from './PhoneMenu';
 import { headers } from 'next/headers';
 import { breadcrumbs, graph, jsonLdScript, organization, website, type Trail } from '@almash/kit/seo';
 import { SITE } from '@/lib/site-seo';
@@ -24,19 +25,18 @@ export function Navigation() {
     <header className="fixed top-0 left-0 right-0 z-40 bg-navy/[0.97] backdrop-blur-[12px] border-b border-amber/15">
       <div className="max-w-[1200px] mx-auto px-3 sm:px-4 h-[68px] flex items-center justify-between">
         <Link href="/"><Wordmark /></Link>
-        <div className="flex items-center gap-1 min-[360px]:gap-4 lg:gap-7">
-          <div className="hidden lg:flex items-center gap-7">
-            <div style={{ '--sm-fg': 'rgb(255 255 255 / .7)', '--sm-hover': 'var(--amber)', '--sm-panel-bg': '#0F1B2D', '--sm-panel-fg': '#fff', '--sm-border': 'rgb(255 255 255 / .14)', '--sm-gap': '1.5rem', '--sm-size': '.875rem' } as CSSProperties}><SiteMenu items={MENU} /></div>
+        <div className="flex items-center gap-1 min-[360px]:gap-4 xl:gap-6">
+          <div className="hidden xl:flex items-center gap-7">
+            <div style={{ '--sm-fg': 'rgb(255 255 255 / .7)', '--sm-hover': 'var(--amber)', '--sm-panel-bg': '#0F1B2D', '--sm-panel-fg': '#fff', '--sm-border': 'rgb(255 255 255 / .14)', '--sm-gap': '1.25rem', '--sm-size': '.875rem' } as CSSProperties}><SiteMenu items={MENU} /></div>
           </div>
           <SiteSearch brand="buyback" groups={GROUPS} order={['models', 'pages', 'help']} placeholder="A model, a page, a question" />
-          <Link data-bm="primary" href="/#get-offer" className="hidden lg:inline bg-amber text-navy font-semibold px-5 py-2 rounded-md hover:bg-amber-light transition-colors text-sm btn--sm">Get an offer</Link>
-          <details className="lg:hidden relative">
-            <summary className="list-none text-white p-2 cursor-pointer font-semibold" aria-label="Menu">Menu</summary>
-            <div className="absolute right-0 top-full mt-3 w-64 max-w-[calc(100vw-2rem)] bg-navy border border-amber/15 rounded-lg p-4 flex flex-col gap-3">
+          <Link data-bm="primary" href="/#get-offer" className="hidden xl:inline shrink-0 whitespace-nowrap bg-amber text-navy font-semibold px-5 py-2 rounded-md hover:bg-amber-light transition-colors text-sm btn--sm">Get an offer</Link>
+          <PhoneMenu>
+            <div className="absolute right-0 top-full mt-3 w-64 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-navy border border-amber/15 rounded-lg p-4 flex flex-col gap-3">
               <div style={{ '--sm-fg': 'rgb(255 255 255 / .85)', '--sm-hover': 'var(--amber)', '--sm-border': 'rgb(255 255 255 / .14)' } as CSSProperties}><SiteMenu items={MENU} variant="stack" /></div>
               <Link data-bm="primary" href="/#get-offer" className="bg-amber text-navy font-semibold px-5 py-2.5 rounded-md text-sm text-center btn--sm">Get an offer</Link>
             </div>
-          </details>
+          </PhoneMenu>
         </div>
       </div>
     </header>
@@ -45,7 +45,7 @@ export function Navigation() {
 
 export async function Footer() {
   const s = await siteFacts();
-  const links = [['Devices we buy', '/devices'], ['Shop used devices', '/shop'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Cancel a sale', '/cancellation'], ['Notes', '/notes']] as const;
+  const links = [['Devices we buy', '/devices'], ['Shop used devices', '/shop'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Your account', '/account'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Cancel a sale', '/cancellation'], ['Notes', '/notes']] as const;
   return (
     <footer className="bg-navy py-10 px-6">
       <div className="max-w-[1100px] mx-auto flex flex-col gap-6">

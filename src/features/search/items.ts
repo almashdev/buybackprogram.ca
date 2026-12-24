@@ -22,5 +22,6 @@ const PAGES: Item[] = [
 ];
 
 export function searchItems(models: Array<{ slug: string; name: string }>): Item[] {
-  return [...PAGES, ...models.map((m): Item => ({ t: `What is my ${m.name} worth?`, s: 'Current prices by storage and condition', h: `/worth/${m.slug}`, g: 'models', w: m.name }))];
+  // shortest name first: "iphone 13" offers the iPhone 13 before its Pro and Max
+  return [...PAGES, ...[...models].sort((a, b) => a.name.length - b.name.length).map((m): Item => ({ t: `What is my ${m.name} worth?`, s: 'Current prices by storage and condition', h: `/worth/${m.slug}`, g: 'models', w: m.name }))];
 }

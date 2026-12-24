@@ -48,9 +48,9 @@ export default async function Home() {
             <div className="flex justify-center items-center relative min-h-[22rem]">
               <HeroDevices />
             {sample?.status === 'ok' && sample.top_price_cents && sample.model ? (
-              <div className="bbh-sample hidden lg:flex justify-center"><Link href={`/worth/${sample.model.slug}`} className="w-[260px] rounded-[20px] p-7 flex flex-col items-center gap-3 border-2 border-amber/50 bg-white/[0.08]">
-                <Smartphone className="w-14 h-14 text-amber" aria-hidden="true" /><span className="text-white font-semibold">{sample.model.name}</span>
-                <span className="font-[var(--font-clash)] text-amber text-3xl font-bold">up to {dollars(sample.top_price_cents)}</span><span className="text-white/60 text-xs">Current offer from our price table</span></Link></div>
+              <div className="bbh-sample hidden lg:flex justify-center"><Link href={`/worth/${sample.model.slug}`} className="rounded-[20px] px-4 py-5 flex flex-col items-center text-center gap-1.5 border-2 border-amber/50 bg-white/[0.08]">
+                <span className="text-white font-semibold">{sample.model.name}</span>
+                <span className="font-[var(--font-clash)] text-amber text-2xl font-bold whitespace-nowrap">up to {dollars(sample.top_price_cents)}</span><span className="text-white/60 text-xs">Current offer from our price table</span></Link></div>
             ) : null}
             </div>
           </div>

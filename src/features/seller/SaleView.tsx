@@ -85,7 +85,7 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
           <SellerForm use="act" action="final_accept" target={target} button={`Sign and accept ${dollars(s.final_cents)}`}>
             {s.price_change_text ? <details className="rounded-lg border border-border p-4" open><summary className="cursor-pointer font-semibold text-navy text-sm">What you are signing</summary><pre className="whitespace-pre-wrap text-xs text-grey-text mt-3 font-sans" data-testid="price-change-text">{s.price_change_text}</pre></details> : null}
             <div><label className={label} htmlFor="fa-name">Full legal name (this is your signature)</label><input id="fa-name" name="name" className={input} autoComplete="name" maxLength={120} required /></div>
-            <label className="flex gap-2 text-sm text-navy"><input type="checkbox" name="d_seen" className="mt-1" required /> I have seen the test results and photos, and I accept the price changes listed above.</label>
+            <label className="flex gap-3 text-sm text-navy"><input type="checkbox" name="d_seen" required /> I have seen the test results and photos, and I accept the price changes listed above.</label>
           </SellerForm>
           <SellerForm use="act" action="final_decline" target={target} button="Decline and send it back to me" quiet confirm="Decline the final offer? We send your device back at no cost." /></div> : null}
         <p className="text-grey-text text-sm mt-4">If you decline, we send the device back to you within {s.return_days} days at no cost.</p>

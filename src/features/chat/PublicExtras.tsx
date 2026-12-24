@@ -5,9 +5,10 @@ import { usePathname } from 'next/navigation';
 // The chat button and the prize game, on public pages only. Each loads after the page, in its own chunk.
 const ChatWidget = dynamic(() => import('./ChatWidget'), { ssr: false });
 const GameGate = dynamic(() => import('@/features/games/GameGate'), { ssr: false });
-const PRIVATE = /^\/(staff|admin|account|sale|sign-in|app|partner|unsubscribe|my-request|files|test|certificate)(\/|$)/;
+const PRIVATE = /^\/(staff|admin|account|sale|sign-in|app|partner|unsubscribe|my-request|files|test|certificate|investor|oauth)(\/|$)/;
 export function PublicExtras() {
   const path = usePathname() ?? '/';
   if (PRIVATE.test(path)) return null;
-  return <><ChatWidget /><GameGate /></>;
+  // the game's prize is extra money on a sale to us, so it stays out of the shop, where people buy
+  return <><ChatWidget />{/^\/shop(\/|$)/.test(path) ? null : <GameGate />}</>;
 }

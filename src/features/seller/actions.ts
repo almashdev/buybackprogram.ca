@@ -8,6 +8,7 @@ import { refusalMessage } from '@almash/kit/db';
 import { e164 } from '@almash/kit/comms';
 import { encryptField, fieldKeysFromEnv, last4, safeNext } from '@almash/kit/security';
 import { emailForm } from '@/lib/request-safety';
+import { readBirthday } from '@/features/mobile/modules/seller-core';
 import { MAX_PASSWORD } from '@/lib/password';
 import { rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
@@ -179,9 +180,9 @@ export async function phoneCodeVerify(_prev: SellerState, f: FormData): Promise<
 export async function birthdaySave(_prev: SellerState, f: FormData): Promise<SellerState> {
   const s = await getSeller();
   if (!s) return { ok: false, message: 'Sign in again.' };
-  const m = str(f, 'month', 2) ?? '', d = (str(f, 'day', 2) ?? '').padStart(2, '0');
-  if (!/^(0[1-9]|1[0-2])$/.test(m) || !/^(0[1-9]|[12][0-9]|3[01])$/.test(d)) return { ok: false, message: 'Choose the month and type the day.' };
-  try { await rpc('seller_birthday_set', { p_seller: s.id, p_md: `${m}-${d}` }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  const b = readBirthday({ month: f.get('month'), day: f.get('day') });
+  if (!b.ok) return b;
+  try { await rpc('seller_birthday_set', { p_seller: s.id, p_md: b.md }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
   revalidatePath('/account/rewards');
   return { ok: true, message: 'Saved. Thank you.' };
 }
