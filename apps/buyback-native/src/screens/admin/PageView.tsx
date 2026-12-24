@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { dayWords } from '../staff/sales/logic';
 import { StyleSheet, Text, View } from 'react-native';
-import { Badge, Button, Card, Details, Empty, Field as Input, H1, Icon, Note, P, Pick, Pressy, PullActionsList, Reveal, Screen, SearchBox, Sheet, Skeleton, Trouble, success, useTheme } from '../../ui';
+import { Badge, Button, Card, Details, Empty, Field as Input, H1, Icon, Note, OverSheets, P, Pick, Pressy, PullActionsList, Reveal, Screen, SearchBox, Sheet, Skeleton, Trouble, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import { useNav, useReturn } from '../../nav';
 import { api } from '../../session';
@@ -83,14 +84,15 @@ function RowView({ r, last, run, done, openDoc }: { r: Row; last: boolean; run: 
         <Text style={{ flex: 1, color: c.text, fontSize: type.body, fontWeight: '600' }}>{r.title}</Text>
         {r.badge ? <Badge kind={r.badge.tone === 'muted' ? 'accent' : r.badge.tone}>{r.badge.text}</Badge> : null}
       </View>
-      {(r.lines ?? []).filter((l) => !/^[^:]+:\s*$/.test(l)).map((l, i) => <Text key={i} style={{ color: c.text2, fontSize: type.small }}>{l}</Text>)}
+      {(r.lines ?? []).filter((l) => !/^[^:]+:\s*$/.test(l)).map((l, i) => <Text key={i} style={{ color: c.text2, fontSize: type.small }}>{dayWords(l)}</Text>)}
     </View>
   );
   const target = r.to; const doc = r.doc; const one = !target && !doc && r.acts?.length === 1 && r.acts[0]!.fields?.length ? r.acts[0]! : null; const [edit, setEdit] = useState(false);
+  const f0 = one?.fields?.length === 1 ? one.fields[0]! : null, now = !f0 ? '' : f0.kind === 'bool' ? (f0.value === true || f0.value === 'true' ? 'On' : 'Off') : f0.kind === 'pick' ? f0.options?.find((o) => o.value === String(f0.value ?? ''))?.label ?? '' : String(f0.value ?? '');
   // a row with one thing to change is itself the button, as in the phone's own settings
   if (one) return (
     <View style={{ borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, borderColor: c.line }}>
-      <Pressy label={`${r.title}. ${one.label}`} onPress={() => setEdit(true)}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, paddingVertical: space.s }}><View style={{ flex: 1 }}>{body}</View><Icon name="right" size={18} color={c.text2} /></View></Pressy>
+      <Pressy label={`${r.title}. ${one.label}`} onPress={() => setEdit(true)}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, paddingVertical: space.s }}><View style={{ flex: 1 }}>{body}</View>{now ? <Text numberOfLines={1} style={{ color: c.text2, fontSize: type.small, maxWidth: 130 }}>{now}</Text> : null}<Icon name="right" size={18} color={c.text2} /></View></Pressy>
       <Sheet open={edit} onClose={() => setEdit(false)} title={r.title}><FormView act={one} run={run} done={done} /></Sheet>
     </View>);
   return (
@@ -123,7 +125,7 @@ function BlockView({ b, run, done, openDoc }: { b: Block; run: Runner; done: () 
         {b.items.map((i) => { const inner = (<View style={{ minWidth: 150, flexGrow: 1, padding: space.m, borderRadius: 12, borderWidth: 1, borderColor: i.warn ? c.warn : c.line, backgroundColor: c.card, gap: 2 }}><Text style={{ color: c.text2, fontSize: type.small }}>{i.k}</Text><Text style={{ color: i.warn ? c.warn : c.text, fontSize: type.h2, fontWeight: '700' }}>{i.v}</Text></View>);
           const to = i.to; return to ? <Pressy key={i.k} role="link" label={i.k} onPress={() => nav.open(to)} style={{ flexGrow: 1 }}>{inner}</Pressy> : <View key={i.k} style={{ flexGrow: 1 }}>{inner}</View>; })}
       </View>);
-    case 'p': return <P quiet>{b.text}</P>;
+    case 'p': return <P quiet>{dayWords(b.text)}</P>;
     case 'note': return <Note kind={b.kind}>{b.text}</Note>;
     case 'kv': return <Details rows={b.rows} />;
     case 'rows': return b.rows.length === 0 ? (b.empty ? <P quiet>{b.empty}</P> : null) : <RowList rows={b.rows} run={run} done={done} openDoc={openDoc} />;
@@ -163,13 +165,12 @@ export function PageView({ load, run: given, openDoc, header, note }: { load: ()
     </View>
   );
   return (
-    <>
+    <OverSheets node={money.sheet}>
       <PullActionsList data={shown} keyExtractor={(_b, i) => String(i)} header={head} actions={actions}
         onAction={(id) => { if (id === 'new') setFresh(true); else reload(); }} onRefresh={reload} contentContainerStyle={{ padding: space.l, gap: space.m }}
         ListEmptyComponent={q ? <Empty title="Nothing matches" body="Try other words." /> : <Empty title="Nothing here yet" />}
         renderItem={({ item, index }) => <Reveal i={index}>{grouped && item.t === 'card' ? <GroupCard b={item} open={!!q || at === item.title} toggle={() => setAt((x) => (x === item.title ? '' : item.title))} run={run} done={reload} /> : <BlockView b={item} run={run} done={reload} openDoc={openDoc} />}</Reveal>} />
-      {money.sheet}
       {form ? <Sheet open={fresh} onClose={() => setFresh(false)} title={form.act.label}><FormView act={form.act} run={run} done={() => { reload(); }} /></Sheet> : null}
-    </>
+    </OverSheets>
   );
 }

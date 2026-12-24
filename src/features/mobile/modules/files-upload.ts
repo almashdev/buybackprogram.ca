@@ -7,7 +7,7 @@ import { saveUpload } from '@/server/files';
 import { allowed, clientKey } from '@/server/forms';
 import { investorDeps } from '@/server/investor';
 import { addShopPhoto, removeShopPhoto } from '@/server/shop';
-import { MOBILE_MIN_BUILD, UUID, bearerKey } from '../contract';
+import { MOBILE_MIN_BUILD, UUID, bearerKey, keyRefusal } from '../contract';
 import { decodeBase64, safeName } from './files-shape';
 
 // REQ-094: file uploads from the app. The module route (api/m/v1/[...path]) refuses a JSON body over 20 KB, so a photo or a
@@ -24,7 +24,7 @@ export async function readCall(req: Request, limit: number, bucket: string): Pro
   if (Number.isFinite(build) && build > 0 && build < MOBILE_MIN_BUILD) return bad('Update BuyBack to keep going.', 'update_app', 426);
   const k = bearerKey(req.headers.get('authorization'));
   const a = k ? await apiWho(`Bearer ${k}`) : null;
-  if (!a || !a.ok) return bad('Sign in again with your phone key.', 'auth', 401);
+  if (!a || !a.ok) return bad(...keyRefusal(a));
   if (a.who.scope !== 'write') return bad('This phone key is read only. Ask an Admin for a key that may change things.', 'refused', 403);
   const who = await clientKey();
   if (!(await allowed(`m:POST${bucket}:${a.who.key_id}`, null, 20, '1 minute'))) return bad('Too many tries. Wait a minute and try again.', 'rate', 429);

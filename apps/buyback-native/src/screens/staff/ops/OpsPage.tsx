@@ -3,7 +3,7 @@ import { Alert, Share, Switch, Text, View } from 'react-native';
 import { api } from '../../../session';
 import { useMoney } from '../../../useMoney';
 import { useNav, useReturn } from '../../../nav';
-import { Badge, Button, Card, Chips, Details, Empty, Field, H1, H2, Note, P, Photo, Pick, PullActionsList, Reveal, Row, SearchBox, Sheet, Skeleton, Trouble, success, useTheme } from '../../../ui';
+import { Badge, Button, Card, Chips, Details, Empty, Field, H1, H2, Note, OverSheets, P, Photo, Pick, PullActionsList, Reveal, Row, SearchBox, Sheet, Skeleton, Toast, Trouble, success, useTheme } from '../../../ui';
 import { space } from '../../../theme';
 import { PdfButtons, PhotoAdd, PhotoRemove, useChanged } from './files';
 import { actValues, doPath, filterBlocks, missing, pagePath, type Act, type Block, type Img, type Item, type Page } from './model';
@@ -129,19 +129,18 @@ export function OpsPage({ name, query = {}, id, footer }: { name: string; query?
       <PdfButtons pdfs={page?.pdfs} />
       {page?.share?.map((s) => <Button key={s.filename} kind="quiet" title={s.label} onPress={() => Share.share({ message: s.text, title: s.filename })} />)}
       {many || search ? <SearchBox label="Search this page" value={search} onChange={setSearch} /> : null}
-      {msg ? <Note kind="ok">{msg}</Note> : null}
     </View>
   );
   if (!page && !err) return <View style={{ flex: 1, padding: space.l, backgroundColor: c.bg }}><Skeleton lines={5} /></View>;
   if (!page && err) return <View style={{ flex: 1, padding: space.l, backgroundColor: c.bg }}><Trouble text={err.text} code={err.code} retry={() => load(q)} /></View>;
   const blocks = filterBlocks(page!.blocks, search);
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <OverSheets node={money.sheet}><View style={{ flex: 1, backgroundColor: c.bg }}>
       <PullActionsList<Block> data={blocks} keyExtractor={(_b, i) => String(i)} header={header} actions={actions} onAction={onAction} onRefresh={() => load(q)}
         renderItem={({ item }) => <View style={{ paddingHorizontal: space.l, paddingVertical: space.s }}><BlockView b={item} run={run} /></View>}
         ListEmptyComponent={search ? <Empty title="No match" body="Try other words." /> : null} ListFooterComponent={<View style={{ padding: space.l, gap: space.m }}>{err ? <><Note kind="bad">{err.text}</Note><Button kind="quiet" title="Try again" onPress={() => load(q)} /></> : null}{footer}<View style={{ height: space.xxl }} /></View>} />
       <ActSheet act={act} post={post} onClose={() => setAct(null)} onDone={(m) => { setAct(null); setMsg(m); load(q); }} />
-      {money.sheet}
-    </View>
+      <Toast text={msg} clear={() => setMsg(null)} />
+    </View></OverSheets>
   );
 }

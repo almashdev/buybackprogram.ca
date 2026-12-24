@@ -10,6 +10,7 @@ const f = (key: string, label: string, kind: Field['kind'] = 'text', more: Parti
 const words = (s: string) => s.replace(/_/g, ' ');
 
 // ---- Alerts
+const PAY_BY: Record<string, string> = { etransfer: 'Interac e-Transfer', bank: 'direct deposit', cash: 'cash', cheque: 'cheque', paypal: 'PayPal', crypto: 'crypto' };
 export interface AlertRow { id: string; tier: string; title: string; url: string; created_at: string; read_at: string | null }
 export function alertsPage(d: { unread: number; rows: AlertRow[] }): Page {
   const items: Item[] = d.rows.map((a) => ({ key: a.id, title: a.title, lines: [when(a.created_at)], to: a.url.startsWith('/') ? a.url : undefined,
@@ -115,7 +116,7 @@ export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, c
     blocks.push({ t: 'list', title: PAYOUT_VIEWS.find(([x]) => x === v)![1], empty: v === 'open' ? 'Nothing to pay right now.' : 'Nothing here.', items: d.rows.map((y) => ({
       key: y.id, title: y.sale_code, to: `/staff/sales/${y.sale_id}`,
       badges: [...(y.kind === 'correction' ? [{ text: 'correction', tone: 'quiet' as Tone }] : []), ...(y.late ? [badge('late', 'bad')] : [])],
-      lines: [...(y.seller_name ? [y.seller_name] : []), `Amount: ${cad(y.amount_cents)}`, ...([y.method, y.detail].filter(Boolean).length ? [`Pay to: ${[y.method, y.detail].filter(Boolean).join(': ')}`] : []), payoutState(y), ...(y.status === 'ready' && y.needs_approval ? ['Needs an Admin who did not prepare it'] : [])],
+      lines: [...(y.seller_name ? [y.seller_name] : []), `Amount: ${cad(y.amount_cents)}`, ...([y.method, y.detail].filter(Boolean).length ? [`Pay by ${PAY_BY[String(y.method)] ?? y.method}${y.detail ? `: ${y.detail}` : ''}`] : []), payoutState(y), ...(y.status === 'ready' && y.needs_approval ? ['Needs an Admin who did not prepare it'] : [])],
       acts: [...payoutActs(y, d.awx_on), ...payoutAdminActs(y, me)] })) });
     blocks.push({ t: 'text', text: "Check each payout here. Sending the money or marking it sent asks for Face ID and your authenticator code first." });
   }

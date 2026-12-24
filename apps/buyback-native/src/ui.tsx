@@ -1,7 +1,7 @@
 // The app's one component set. Most pieces come from the kit (REQ-094). Those drawn here decide whether the app feels native: Screen (clear
 // of the notch, the home bar and the keyboard), Sheet (scrolls, and rises with the keyboard), Row, Group and Details (lists as in the phone's
 // own Settings), Chips and Segments (choices), SearchBox, and the plain states (Trouble, Empty, Photo). Screens import only this file.
-import { Children, cloneElement, createContext, isValidElement, useContext, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card as KitCard, H2, P, Pressy } from '@almash/kit/native-app/ui';
@@ -32,10 +32,19 @@ export function Screen({ children, scroll = true, pad = true }: { children: Reac
   return <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentInsetAdjustmentBehavior="never">{children}</ScrollView>;
 }
 
+// A phone shows one sheet at a time and opens the next only from inside the one on screen. A question that can come from any
+// form of a page (the money code) is drawn by the open sheet when there is one, and by the page when there is none.
+const Over = createContext<{ node: ReactNode; held: (d: number) => void } | null>(null);
+export function OverSheets({ node, children }: { node: ReactNode; children: ReactNode }) {
+  const [n, setN] = useState(0); const held = useCallback((d: number) => setN((x) => x + d), []);
+  return <Over.Provider value={{ node, held }}>{children}{n === 0 ? <Over.Provider value={null}>{node}</Over.Provider> : null}</Over.Provider>;
+}
+
 /** A bottom sheet for choices, forms and confirmations: at most 85% of the screen, scrolls inside, stays above the keyboard, and is a centred panel on a tablet. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const { c, reduce } = useTheme(); const { height, width } = useWindowDimensions(); const inset = useSafeAreaInsets();
-  const wide = width >= 768;
+  const wide = width >= 768; const over = useContext(Over), held = over?.held;
+  useEffect(() => { if (!open || !held) return; held(1); return () => held(-1); }, [open, held]);
   return (
     <Modal visible={open} transparent animationType={reduce ? 'fade' : 'slide'} onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center' }}>
@@ -46,9 +55,10 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             <View style={{ flex: 1 }}><H2>{title}</H2></View>
             <Pressy label="Close" onPress={onClose}><View style={{ width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={20} color={c.text2} /></View></Pressy>
           </View>
-          <ScrollView style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.l, paddingTop: space.s, gap: space.m, paddingBottom: space.l + (wide ? 0 : inset.bottom) }}>{children}</ScrollView>
+          <ScrollView style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.l, paddingTop: space.s, gap: space.m, paddingBottom: space.l + (wide ? 0 : inset.bottom) }}><Over.Provider value={null}>{children}</Over.Provider></ScrollView>
         </View>
       </KeyboardAvoidingView>
+      {open && over ? <Over.Provider value={null}>{over.node}</Over.Provider> : null}
     </Modal>
   );
 }
@@ -195,4 +205,11 @@ export function Pick({ label, value, options, onChange }: { label: string; value
         </Sheet></>}
     </View>
   );
+}
+
+/** A short answer over the bottom of the page ("Saved."), so it is seen wherever the list stands. It leaves by itself. */
+export function Toast({ text, clear }: { text: string | null; clear: () => void }) {
+  const f = useRef(clear); f.current = clear;
+  useEffect(() => { if (!text) return; const t = setTimeout(() => f.current(), 4000); return () => clearTimeout(t); }, [text]);
+  return text ? <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: space.l, right: space.l, bottom: space.l, alignItems: 'center' }}><View style={{ backgroundColor: '#0F1B2D', borderColor: 'rgba(255,255,255,0.2)', borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.inner, paddingVertical: space.m, paddingHorizontal: space.l, maxWidth: 480 }}><Text style={{ color: '#fff', fontSize: type.body }}>{text}</Text></View></View> : null;
 }

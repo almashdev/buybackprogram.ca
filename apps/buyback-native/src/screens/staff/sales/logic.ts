@@ -17,6 +17,8 @@ export function day(d: string | null | undefined): string {
   const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(d ?? ''); if (!m) return d ?? '';
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', month: 'short', year: 'numeric', ...(m[3] ? { day: 'numeric' } : {}) }).format(new Date(`${m[1]}-${m[2]}-${m[3] ?? '01'}T00:00:00Z`));
 }
+/** The dates inside a sentence, in words. */
+export const dayWords = (t: string): string => t.replace(/\b\d{4}-\d\d-\d\d\b(?!T)/g, (d) => day(d));
 export function waitWords(min: number): string {
   const m = Math.max(0, Math.round(min));
   if (m < 60) return `${m} min`;

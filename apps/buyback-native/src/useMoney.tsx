@@ -6,7 +6,7 @@ import { elevation } from './elevate';
 import { Button, Field, Note, P, Sheet } from './ui';
 
 // Money out in the app: Face ID or fingerprint first, then the code from the person's authenticator, then the money request
-// with the five minute token. `run` answers like api.post; `sheet` must be rendered once by the screen that calls it.
+// with the five minute token. `run` answers like api.post; the screen that calls it wraps itself in <OverSheets node={sheet}>, so the code can be typed over an open form.
 const cancelled = (): Answer<never> => ({ ok: false, code: 'refused', error: 'Not sent. You cancelled.' });
 
 async function phoneGate(): Promise<string | null> {

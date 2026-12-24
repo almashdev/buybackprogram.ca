@@ -13,15 +13,18 @@ export interface Condition { id: string; label: string; summary: string }
 export interface Catalogue { types: DeviceType[]; conditions: Condition[]; bulk_threshold: number; quote_valid_days: number }
 export interface Quote { ask_us: boolean; quote_id: string | null; unit_price_cents: number | null; quantity: number; valid_until: string | null; model_name: string | null; storage: string | null; condition: string | null; carrier_locked: boolean }
 export interface Choice { id: string; label: string; outcome: string }
-export interface Item { key: string; section: string; label: string; help: string | null; widget: string | null; choices: Choice[] | null; blocking?: boolean }
+export interface Item { key: string; section: string; label: string; help: string | null; widget: string | null; choices: Choice[] | null; blocking?: boolean; photo?: 'never' | 'on_fail' | 'always'; scale?: boolean; mirrors?: string | null }
 export interface Result { outcome: string | null; choice: string | null }
+export interface StaffResult extends Result { value?: { text?: string; number?: string }; skip_reason?: string | null; doc_ids?: string[]; scale_shown?: boolean; retested?: boolean }
+export interface GradeLine { key: string; label: string; found?: string; reason?: string; here?: string }
+export interface TestGrade { overall: string | null; zones?: Record<string, string>; blocked?: GradeLine[]; drivers?: GradeLine[]; failed?: GradeLine[]; skipped?: GradeLine[]; differences?: GradeLine[]; counts?: { pass: number; fail: number; skipped: number } }
 export interface SelfTest { status: string; model_name: string | null; os: string | null; items: Item[]; results: Record<string, Result>; grade: unknown }
 export interface SaleRow { id: string; code: string; status: string; title: string | null; quantity: number; received_at: string | null; next: string | null }
 export interface Board { coming: SaleRow[]; bench: SaleRow[]; checks: SaleRow[]; returns: SaleRow[] }
 export interface SaleDevice { id: string; n: number; model_name: string | null; storage: string | null; quoted_condition: string | null; imei: string | null; serial: string | null }
 export interface Sale { id: string; code: string; status: string; title: string | null; quantity: number; devices: SaleDevice[] }
-export interface IntakeTest { device: { id: string; n: number; model_name: string | null; storage: string | null; quoted: string | null }; sale: { id: string; code: string; status: string }; run: { id: string; status: string } | null; items: Item[]; results: Record<string, Result & { skip_reason?: string | null }>; missing: unknown[]; grade: unknown }
-export interface Mark { item: string; outcome?: 'pass' | 'fail' | 'skipped' | 'unsupported'; choice?: string; skip_reason?: string; text?: string; number?: string; value?: { manual: true } }
+export interface IntakeTest { device: { id: string; n: number; model_name: string | null; storage: string | null; quoted: string | null; unit_cents?: number | null; final_unit_cents?: number | null; graded_at?: string | null; accessory_cut_cents?: number | null }; sale: { id: string; code: string; status: string; box?: boolean; charger?: boolean }; run: { id: string; status: string } | null; items: Item[]; results: Record<string, StaffResult>; os: string | null; self: { status: string; grade: TestGrade; results: Record<string, { outcome: string }> } | null; missing: Array<{ key: string; label: string; section: string; need: string }>; grade: TestGrade | null }
+export interface Mark { item: string; outcome?: 'pass' | 'fail' | 'skipped' | 'unsupported'; choice?: string; skip_reason?: string; text?: string; number?: string; value?: { manual: true }; doc_ids?: string[]; scale_shown?: boolean; retested?: boolean }
 
 type Fetch = Parameters<typeof createClient>[4] & {};
 /** fetch that gives up after `ms`, so a stalled connection ends in "No connection" and never in a spinner that stays. */

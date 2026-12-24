@@ -36,6 +36,7 @@ export function StaffSales({ query }: ScreenProps) {
   );
 }
 
+const PAY: Record<string, string> = { etransfer: 'Interac e-Transfer', cash: 'Cash', cheque: 'Cheque', bank: 'Bank transfer', store_credit: 'Store credit' };
 interface SaleData { bulk: Bulk | null; media: Media; upload: { intake_photo: boolean; label: boolean }; checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; sale: R; bill_url: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
 /** /staff/sales/[id]: one sale for every role. Each role gets the actions that are its own; the database enforces the same split. */
 export function StaffSale({ params }: ScreenProps) {
@@ -53,14 +54,6 @@ export function StaffSale({ params }: ScreenProps) {
             {d.checks.map((i) => <Card key={i.key}><P>{`${i.severity === 'blocking' ? 'Must fix: ' : ''}${i.message}`}</P><P quiet>{i.fix}</P>{i.acts.map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}</Card>)}
             {d.checks_remind ? <ActionForm a={d.checks_remind} quiet onDone={done} /> : null}</Section> : null}
           {act('offer_send', 'offer_accept_staff').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}
-          <Section title="Sale"><Kv rows={[['Offer', `${cad(x.offer_cents)}${x.bonus_cents ? ` (includes ${cad(x.bonus_cents)} for accessories)` : ''}`], ['Final price', x.final_cents !== null ? cad(x.final_cents) : null], ['Seller', x.seller_name], ['Email', x.email], ['Phone', x.phone], ['Address', addr],
-            ['Route', x.route === 'dropoff' ? 'Drop-off' : x.route === 'pickup' ? 'Courier pickup' : 'Mail-in'], ['Offer sent', when(x.offered_at)], ['Offer ends', x.status === 'offered' ? when(x.expires_at) : null], ['Accepted', x.accepted_at ? `${when(x.accepted_at)}${x.accepted_by === 'seller' ? ', online by the seller' : ', by staff'}` : null],
-            ['Bill of sale', x.signed ? `Signed by ${x.signed.name}, ${when(x.signed.at)}` : x.accepted_at ? 'not signed yet' : null], ['ID check', x.accepted_at ? (x.identity === 'none' ? 'no ID yet' : x.identity) : null], ['Label', x.tracking ? `${x.carrier}, ${x.tracking}` : null], ['Drop-off', when(x.dropoff_at)], ['Received', when(x.received_at)], ['Inspected', when(x.inspected_at)],
-            ['Final offer reason', x.final_offer_reason], ['Return', x.return_reason ? `${x.return_reason}${x.return_due_by ? `, due ${day(x.return_due_by)}` : ''}${x.return_tracking ? `, tracking ${x.return_tracking}` : ''}` : null], ['Paid', when(x.paid_at)], ['Cancelled because', x.cancelled_reason], ['Payout method', x.payout_method], ['Payout details', x.payout_detail]]} />
-            {d.bill_url ? <Button kind="quiet" title="Open the certified bill of sale (PDF)" onPress={() => openPdf(d.bill_url!, 'Bill of sale')} /> : null}
-            {admin && x.seller_id ? <Button kind="quiet" title="See the portal as this seller" onPress={() => open(`/admin/sellers/${x.seller_id}`)} /> : null}
-            {x.lead_id && sales ? <Button kind="quiet" title="Open the lead" onPress={() => open(`/staff/leads/${x.lead_id}`)} /> : null}
-            {x.blockers?.length && ['inspected', 'final_offer_accepted'].includes(x.status) ? <P>{`Before the payout: ${x.blockers.join('. ')}.`}</P> : null}</Section>
           {d.bulk ? <BulkDesk b={d.bulk} done={done} /> : null}
           {act('label_set', 'dropoff_set', 'intake_receive').length ? <Section title="Get the device here">{act('label_set', 'dropoff_set', 'intake_receive').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}{d.upload.label ? <SaleAdd sale={x.id} kind="label" title="Attach the label file" done={done} /> : null}{x.dropoff_address ? <P quiet>{`Address sent to the seller: ${x.dropoff_address}`}</P> : <P quiet>Set the drop-off address in Admin, Settings first.</P>}</Section> : null}
           {x.devices.length ? <Section title={x.status === 'received' ? 'Inspect and grade' : 'Devices'}>
@@ -68,7 +61,7 @@ export function StaffSale({ params }: ScreenProps) {
               <Card key={v.id}>
                 <P>{`${x.devices.length > 1 ? `${v.n}. ` : ''}${v.model_name}${v.storage ? `, ${v.storage}` : ''}`}</P>
                 <P quiet>{`Described as ${v.quoted_condition}, offered ${cad(v.unit_cents)}`}{v.missing ? '. Not in the shipment.' : ''}</P>
-                {v.graded_at && !v.missing ? <P quiet>{`Graded ${v.graded_condition} by ${v.graded_by}, ${when(v.graded_at)}. ${v.imei ? `IMEI ${v.imei}. ` : ''}${v.serial ? `Serial ${v.serial}. ` : ''}Lock: ${String(v.lock_state).replace('_', ' ')}. ${v.wiped ? 'Erased. ' : 'Not erased yet. '}${v.note ?? ''} Price for this grade: ${v.final_unit_cents === null ? 'no table price, enter the final offer below' : cad(v.final_unit_cents)}. IMEI check ${v.imei_check}. ${v.imei_check_note ?? ''}`}</P> : null}
+                {v.graded_at && !v.missing ? <><Kv rows={[['Graded', `${v.graded_condition}, by ${v.graded_by}`], ['IMEI', v.imei], ['Serial', v.serial], ['Lock', String(v.lock_state).replace('_', ' ')], ['Erased', v.wiped ? 'yes' : 'not yet'], ['IMEI check', v.imei_check], ['Price for this grade', v.final_unit_cents === null ? 'No table price. Enter the final offer below.' : cad(v.final_unit_cents)]]} />{v.note ? <P quiet>{v.note}</P> : null}{v.imei_check_note ? <P quiet>{v.imei_check_note}</P> : null}</> : null}
                 {v.self_test ? <P quiet>{`Seller's own test${v.self_test.status === 'done' ? '' : ' (not finished)'}: ${v.self_test.pass} passed, ${v.self_test.fail} failed, ${v.self_test.skipped} skipped.`}</P> : null}
                 {v.accessory_cut_cents ? <P quiet>{`Accessories promised and not in the box: ${cad(v.accessory_cut_cents)} less.`}</P> : null}
                 {d.test_link && intake && v.test_needed ? <Button title={v.test_done ? 'Open the device test' : 'Test this device'} onPress={() => open(`/staff/sales/${x.id}/test/${v.id}`)} /> : null}
@@ -84,6 +77,14 @@ export function StaffSale({ params }: ScreenProps) {
             <P quiet>Every device paid less than offered needs photos of that device, what was found, the IMEI check and the lock check. The inspection cannot finish until each one has it.</P>
             {d.evidence.devices.map((e) => <P key={e.device_id}>{`${e.n}. ${e.model_name}: ${cad(e.deduction_cents)} less (${e.quoted} described, ${e.graded} found). Photos ${e.photos} of ${e.photos_needed}. IMEI check ${e.imei_check}. Lock: ${String(e.lock_state).replace('_', ' ')}.${e.note ? ` Found: ${e.note}` : ''} ${e.missing.length ? `Needs ${e.missing.join(', ')}.` : 'Complete.'}`}</P>)}</Section> : null}
           {act('return_ship').map((a) => <Section key={a.name} title="Send it back" warn><ActionForm a={a} quiet onDone={done} /></Section>)}
+          <Section title="Sale"><Kv rows={[['Offer', `${cad(x.offer_cents)}${x.bonus_cents ? ` (includes ${cad(x.bonus_cents)} for accessories)` : ''}`], ['Final price', x.final_cents !== null ? cad(x.final_cents) : null], ['Seller', x.seller_name], ['Email', x.email], ['Phone', x.phone], ['Address', addr],
+            ['Route', x.route === 'dropoff' ? 'Drop-off' : x.route === 'pickup' ? 'Courier pickup' : 'Mail-in'], ['Offer sent', when(x.offered_at)], ['Offer ends', x.status === 'offered' ? when(x.expires_at) : null], ['Accepted', x.accepted_at ? `${when(x.accepted_at)}${x.accepted_by === 'seller' ? ', online by the seller' : ', by staff'}` : null],
+            ['Bill of sale', x.signed ? `Signed by ${x.signed.name}, ${when(x.signed.at)}` : x.accepted_at ? 'not signed yet' : null], ['ID check', x.accepted_at ? (x.identity === 'none' ? 'no ID yet' : x.identity) : null], ['Label', x.tracking ? `${x.carrier}, ${x.tracking}` : null], ['Drop-off', when(x.dropoff_at)], ['Received', when(x.received_at)], ['Inspected', when(x.inspected_at)],
+            ['Final offer reason', x.final_offer_reason], ['Return', x.return_reason ? `${x.return_reason}${x.return_due_by ? `, due ${day(x.return_due_by)}` : ''}${x.return_tracking ? `, tracking ${x.return_tracking}` : ''}` : null], ['Paid', when(x.paid_at)], ['Cancelled because', x.cancelled_reason], ['Payout method', PAY[x.payout_method] ?? x.payout_method], ['Payout details', x.payout_detail]]} />
+            {d.bill_url ? <Button kind="quiet" title="Open the certified bill of sale (PDF)" onPress={() => openPdf(d.bill_url!, 'Bill of sale')} /> : null}
+            {admin && x.seller_id ? <Button kind="quiet" title="See the portal as this seller" onPress={() => open(`/admin/sellers/${x.seller_id}`)} /> : null}
+            {x.lead_id && sales ? <Button kind="quiet" title="Open the lead" onPress={() => open(`/staff/leads/${x.lead_id}`)} /> : null}
+            {x.blockers?.length && ['inspected', 'final_offer_accepted'].includes(x.status) ? <P>{`Before the payout: ${x.blockers.join('. ')}.`}</P> : null}</Section>
           <Section title="Messages with the seller">
             {x.messages.length ? x.messages.map((m: R) => <P key={m.id}>{`${m.sender === 'seller' ? 'Seller' : m.staff ?? 'Staff'} ${when(m.at)}: ${m.body}`}</P>) : <P quiet>No messages yet.</P>}
             {(x.texts ?? []).map((t: R) => <P key={t.at}>{`Text by ${t.by} ${when(t.at)} (${t.status}): ${t.body}`}</P>)}

@@ -9,7 +9,7 @@ import { HANDLERS } from '@/features/mobile/modules';
 import { verifyElevation } from '@/features/mobile/modules/elevate';
 import { sellerFromRequest } from '@/features/mobile/modules/seller-auth';
 import { MobileError, matchPattern, type Ctx } from '@/features/mobile/registry';
-import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, TEST_TOKEN, UUID, answerJson, bearerKey, matchRoute, readAnswer, readCode, readPush, readQuote, type MobileAnswer } from '@/features/mobile/contract';
+import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, TEST_TOKEN, UUID, answerJson, bearerKey, keyRefusal, matchRoute, readAnswer, readCode, readPush, readQuote, type MobileAnswer } from '@/features/mobile/contract';
 
 // The native app's API (contract: src/features/mobile/contract.ts). No cookie is read here. A seller needs no account: the
 // quote is public and a self-test is opened by its own link token. Intake staff send a phone key (the Admin makes it under
@@ -34,7 +34,7 @@ async function handleModule(req: Request, path: string[]): Promise<Response> {
   if (h.auth === 'staff') {
     const k = bearerKey(req.headers.get('authorization'));
     const a = k ? await apiWho(`Bearer ${k}`) : null;
-    if (!a || !a.ok) return fail('Sign in again with your phone key.', 'auth', 401);
+    if (!a || !a.ok) return fail(...keyRefusal(a));
     if (h.write && a.who.scope !== 'write') return fail('This phone key is read only. Ask an Admin for a key that may change things.', 'refused', 403);
     staff = { staff_id: a.who.staff_id, key_id: a.who.key_id, scope: a.who.scope };
     elevated = verifyElevation(req.headers.get('x-buyback-elevate'), staff.key_id, staff.staff_id);
@@ -62,7 +62,7 @@ async function handle(req: Request, path: string[]): Promise<Response> {
   if (route.auth === 'staff') {
     const k = bearerKey(req.headers.get('authorization'));
     const a = k ? await apiWho(`Bearer ${k}`) : null;
-    if (!a || !a.ok) return fail('Sign in again with your phone key.', 'auth', 401);
+    if (!a || !a.ok) return fail(...keyRefusal(a));
     if (route.write && a.who.scope !== 'write') return fail('This phone key is read only. Ask an Admin for a key that may change things.', 'refused', 403);
     staff = { staff_id: a.who.staff_id, key_id: a.who.key_id, scope: a.who.scope };
   }
@@ -93,7 +93,7 @@ async function handle(req: Request, path: string[]): Promise<Response> {
       case 'POST /self-test/:id/answer': {
         if (!id || !TEST_TOKEN.test(id)) return fail('That test link is not valid.', 'not_found', 404);
         const a = readAnswer(body); if (!a.ok) return fail(a.message, 'bad_request', 400);
-        return done(await rpc('self_test_save', { p_token: id, p: { item: a.v.item, outcome: a.v.outcome, choice: a.v.choice, value: cleanValue(a.v.value), skip_reason: a.v.skip_reason, client: { ua: 'BuyBack app' } } }));
+        return done(await rpc('self_test_save', { p_token: id, p: { item: a.v.item, outcome: a.v.outcome, choice: a.v.choice, value: a.v.number ? { number: a.v.number, typed: true } : cleanValue(a.v.value), skip_reason: a.v.skip_reason, client: { ua: 'BuyBack app' } } }));
       }
       case 'POST /self-test/:id/finish': {
         if (!id || !TEST_TOKEN.test(id)) return fail('That test link is not valid.', 'not_found', 404);
@@ -121,7 +121,7 @@ async function handle(req: Request, path: string[]): Promise<Response> {
         if (!id || !UUID.test(id)) return fail('That device was not found.', 'not_found', 404);
         const a = readAnswer(body); if (!a.ok) return fail(a.message, 'bad_request', 400);
         const value = a.v.text ? { text: a.v.text } : a.v.number ? { number: a.v.number } : cleanValue(a.v.value);
-        return done(await asStaff('staff_do', 'intake_test_save', { device_id: id, item: a.v.item, outcome: a.v.outcome, choice: a.v.choice, value, skip_reason: a.v.skip_reason, scale_shown: false, retested: false }));
+        return done(await asStaff('staff_do', 'intake_test_save', { device_id: id, item: a.v.item, outcome: a.v.outcome, choice: a.v.choice, value, skip_reason: a.v.skip_reason, scale_shown: a.v.scale_shown, retested: a.v.retested, ...(a.v.doc_ids ? { doc_ids: a.v.doc_ids } : {}) }));
       }
       case 'POST /staff/devices/:id/test/finish': { if (!id || !UUID.test(id)) return fail('That device was not found.', 'not_found', 404); return done(await asStaff('staff_do', 'intake_test_finish', { device_id: id })); }
       // phone alerts for the staff member the key belongs to (the same tables and topics as the site's alert settings)
