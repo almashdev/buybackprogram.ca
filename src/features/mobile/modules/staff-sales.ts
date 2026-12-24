@@ -8,6 +8,7 @@ import { learn } from '@/features/learn/server';
 import { store } from '@/server/files';
 import { env } from '@/lib/env';
 import { rpc } from '@/server/db';
+import { liveMap } from '@/server/live-map';
 import { catalogue, type Catalogue } from '@/server/site';
 import { pagesLike } from '@/features/portal/menu';
 import { filesHandlers } from './files-pdf';
@@ -124,10 +125,10 @@ export const staffSalesHandlers: Handler[] = [
     const [d, hist] = await Promise.all([read<Row>(c, 'visitors_live'), vid ? read<Row[]>(c, 'visitor_history', { vid }) : Promise.resolve(null)]);
     return { ...d, history: hist, vid, claim: def('lead_claim') };
   }),
-  // The native live map: the same read as the site's map, drawn as a list by city (no map library, no web view).
+  // The Live map in the app (REQ-112): the site's own map answer, and what each recent visitor looked at. `cities` is for builds before the map.
   get('/staff/live-map', async (c) => {
-    const d = await read<{ visitors: Array<Row & { city: string | null; region: string | null; level: 'cold' | 'warm' | 'hot' }> }>(c, 'live_map');
-    return { visitors: d.visitors, cities: byCity(d.visitors), claim: def('lead_claim') };
+    const [d, who] = await Promise.all([read<{ minutes: number; visitors: Array<Row & { city: string | null; region: string | null; level: 'cold' | 'warm' | 'hot' }> }>(c, 'live_map', { list: true }), me(c)]);
+    return { visitors: d.visitors, minutes: d.minutes, cities: byCity(d.visitors), claim: def('lead_claim'), map: await settle(liveMap.read({ id: c.staff!.staff_id, aal: 'aal2', role: who.role }), null) };
   }),
 
   get('/staff/sale-desk', async (c) => {

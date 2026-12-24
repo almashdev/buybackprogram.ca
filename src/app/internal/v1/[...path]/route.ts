@@ -3,6 +3,7 @@ import { SLUG, env } from '@/lib/env';
 import { SCHEMA_MARKER } from '@/lib/schema-marker';
 import { rpc } from '@/server/db';
 import { hubKeys } from '@/server/hub';
+import { liveMap } from '@/server/live-map';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,6 +41,8 @@ const routes: Record<string, Route> = {
     const run = async () => { try { return await rpc('hub_door', { p_staff: c.actor!.staff_id, p_call: d.call, p_name: d.name, p: d.params, p_request: c.requestId }); } catch (e) { throw bridgeFailure((e as { code?: string }).code, e instanceof Error ? e.message : 'Refused.'); } };
     return { data: d.call.endsWith('_do') ? await once(idem, c.idempotencyKey, run) : await run() };
   } },
+  // the hub's map of every business: places, pages and levels only (kit live-map), for an administrator there
+  'GET /live-map': { actor: true, roles: ['admin'], async handle() { return { data: await liveMap.read(null) }; } },
   'GET /todos': list('todos', (c) => ({ status: c.url.searchParams.get('status') })),
   'GET /alerts': list('alerts', (c) => ({ open: c.url.searchParams.get('open') })),
   'GET /activity': list('activity'),

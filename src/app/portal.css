@@ -136,3 +136,6 @@ html, body { overflow-x: clip; }
 .plist li { padding: .5rem 0; border-bottom: 1px solid var(--p-line); } .plist li:last-child { border-bottom: 0; } .plist .pm { display: block; }
 .plist a { font-weight: 600; text-decoration: underline; } .psearch { margin-bottom: 1rem; } .psearch .pi { flex: 1 1 14rem; min-height: 2.75rem; font-size: 1rem; }
 .ptable td > a, .pm a { text-decoration: underline; }
+/* the Live map and its small card (kit live-map) in the portal's navy */
+.portal .lm { --lm-accent: var(--p-navy); --lm-line: var(--p-line); --lm-radius: 10px; margin-bottom: 1rem; }
+.portal .lm-go { color: var(--lm-accent-ink); }
