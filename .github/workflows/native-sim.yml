@@ -114,7 +114,7 @@ jobs:
           which postgres pg_ctl || HOMEBREW_NO_AUTO_UPDATE=1 brew install postgresql@17
           BIN=$(dirname "$(which pg_ctl || ls /opt/homebrew/opt/postgresql@17/bin/pg_ctl)"); echo "$BIN" >> "$GITHUB_PATH"; export PATH="$BIN:$PATH"
           initdb -D pg -U postgres -A trust > /dev/null; pg_ctl -D pg -o "-p 5433" -l pg.log -w start
-          psql -p 5433 -h 127.0.0.1 -U postgres -qc "create role anon nologin" -c "create role authenticated nologin" -c "create role service_role nologin" -c "create role bb_app login" -c "grant service_role to bb_app" -c "create database bb_sim" -c "grant connect on database bb_sim to bb_app"
+          psql -p 5433 -h 127.0.0.1 -U postgres -qc "create role anon nologin" -c "create role authenticated nologin" -c "create role service_role nologin" -c "create role heal_agent nologin" -c "create role bb_app login" -c "grant service_role to bb_app" -c "create database bb_sim" -c "grant connect on database bb_sim to bb_app"
           pg_restore -p 5433 -h 127.0.0.1 -U postgres -d bb_sim site.dump
           export DATABASE_URL=postgresql://bb_app@127.0.0.1:5433/bb_sim SESSION_SECRET=local-session-secret-local-session-0123 INTERNAL_KEY_ID=local INTERNAL_KEY_SECRET=local-secret-local-secret-local TICK_SECRET=local-tick EMAIL_PROVIDER=fake TEXT_PROVIDER=fake CAREERS_FEED_URL=http://127.0.0.1:9 APP_ENV=ci NEXT_PUBLIC_APP_URL=http://localhost:3400 PORT=3400 HOSTNAME=127.0.0.1 PAGE_CACHE_DIR="$RUNNER_TEMP/pages"
           mkdir -p "$PAGE_CACHE_DIR"; nohup node server/entry.mjs > site.log 2>&1 &
