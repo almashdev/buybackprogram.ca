@@ -4,6 +4,7 @@ import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Load, Section, Tiles, useLoad, type ActionDef } from './kit';
 import { cad, day, when, KIND } from './logic';
+import { mayOpen } from '../../../portals/menu';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>;
@@ -47,11 +48,11 @@ export function StaffToday(_p: ScreenProps) {
             ...(admin ? [{ k: 'Payouts to approve', v: Y.to_approve ?? 0, to: '/staff/payouts?view=approve', warn: (Y.to_approve ?? 0) > 0 }] : []),
             ...(!sales ? [{ k: 'To-dos open', v: t.todos_open ?? 0, to: '/staff/todos' }] : [])]} />
           {sales ? <Section title="Newest leads">
-            {(t.newest ?? []).length === 0 ? <P quiet>No new leads. New requests appear here by themselves.</P> : (t.newest as R[]).map((l) => <Row key={l.id} title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={`${when(l.created_at)} · ${l.status}`} onPress={() => open(`/staff/leads/${l.id}`)} />)}
+            {(t.newest ?? []).length === 0 ? <P quiet>No new leads. New requests appear here by themselves.</P> : (t.newest as R[]).map((l) => <Row key={l.id} title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={`${when(l.created_at)} · ${l.status}${l.owner_id && !l.mine ? ` · with ${l.owner_name ?? 'a colleague'}` : ''}`} onPress={admin || !l.owner_id || l.mine ? () => open(`/staff/leads/${l.id}`) : undefined} />)}
           </Section> : null}
           <Section title="To do">
             {d.todos.length === 0 ? <P quiet>Nothing to do right now.</P> : d.todos.map((x) => (
-              <Card key={x.id}><Row title={x.title} detail={[x.detail, x.due ? `Due ${day(x.due)}` : null].filter(Boolean).join(' · ') || undefined} onPress={x.url ? () => open(x.url) : undefined} />
+              <Card key={x.id}><Row title={x.title} detail={[x.detail, x.due ? `Due ${day(x.due)}` : null].filter(Boolean).join(' · ') || undefined} onPress={x.url && mayOpen(x.url, [d.role]) ? () => open(x.url) : undefined} />
                 <ActionForm quiet a={d.actions.todo_close} values={{ id: x.id }} onDone={() => s.reload()} /></Card>))}
           </Section>
           <Disclosure title={d.greeting?.set ? 'Change the name we greet you by' : 'Choose the name we greet you by'}><ActionForm a={d.actions.greeting} quiet onDone={done} /></Disclosure>

@@ -88,3 +88,10 @@ export const PUBLIC_MENU: Array<{ title: string; items: Link[] }> = [
   { title: 'Help', items: [{ to: '/app/chat', label: 'Chat with us', icon: 'chat' }, { to: '/faq', label: 'Questions and answers', icon: 'help' }, { to: '/contact', label: 'Contact', icon: 'phone' }, { to: '/search', label: 'Search', icon: 'search' }] },
   { title: 'About', items: [{ to: '/about', label: 'About us', icon: 'home' }, { to: '/careers', label: 'Careers', icon: 'users' }, { to: '/buy', label: 'Used devices in stock', icon: 'bag' }, { to: '/privacy', label: 'Privacy policy', icon: 'shield' }, { to: '/terms', label: 'Terms of use', icon: 'doc' }] }
 ];
+/** Whether a link in a list leads to a page this person may open. A to-do for the whole team can name an Admin page: others see it without a dead end. */
+export function mayOpen(to: string, roles: string[]): boolean {
+  const p = to.split(/[?#]/)[0]!; if (roles.includes('admin')) return true;
+  if (/^\/admin(\/|$)/.test(p)) return false;
+  const row = STAFF_MENU.flatMap((g) => g.items).filter((i) => p === i.to || p.startsWith(`${i.to}/`)).sort((a, b) => b.to.length - a.to.length)[0];
+  return !row || row.roles.some((r) => roles.includes(r));
+}
