@@ -11,18 +11,15 @@ import { ask, requireStaff } from '@/server/staff';
 import { settle } from '@/lib/settle';
 import { Live } from './Act';
 import { PortalMenu } from './PortalMenu';
+import { NavGroups } from './NavGroups';
+import { TOP, menuFor } from './menu';
 import { Assistant } from '@/features/assistant/Assistant';
 import { Stuck } from '@/features/help/Stuck';
 import { MotionPauseToggle } from '@almash/kit/motion';
 import { WhatsNew } from '@/features/whats-new/WhatsNew';
 import { PushKeeper } from '@/features/push/PushKeeper';
 
-// The one portal shell. Every role sees the pages its role may use; Admin sees everything, plus the Admin section.
-const SALES = [['/staff/leads', 'Leads'], ['/staff/business', 'Business'], ['/staff/chats', 'Chats'], ['/staff/unanswered', 'Unanswered'], ['/staff/reviews', 'Reviews'], ['/staff/quotes', 'Quotes'], ['/staff/prices', 'Price table'], ['/staff/market-prices', 'Market prices'], ['/staff/visitors', 'Live visitors'], ['/staff/live-map', 'Live map'], ['/staff/commissions', 'Commissions'], ['/staff/dashboard', 'Dashboard']] as const;
-const INTAKE = [['/staff/intake', 'Intake']] as const;
-const FINANCE = [['/staff/payouts', 'Payouts'], ['/staff/identity', 'ID checks'], ['/staff/risk', 'Risk'], ['/staff/money', 'Money'], ['/staff/accounting', 'Accounting'], ['/staff/disputes', 'Disputes'], ['/staff/model', 'Finance model']] as const;
-const ALL = [['/staff/todos', 'To do'], ['/staff/data-checks', 'Data checks'], ['/staff/alerts', 'Alerts'], ['/staff/activity', 'Activity'], ['/staff/guide', 'Guide'], ['/staff/academy', 'Academy'], ['/staff/scorecard', 'Scorecard'], ['/staff/connect', 'Connect an assistant']] as const;
-const ADMIN = [['/admin', 'Overview'], ['/admin/settings', 'Settings'], ['/admin/seo', 'Search'], ['/admin/health', 'Site health'], ['/admin/self-healing', 'Self-healing'], ['/admin/reply-channels', 'Reply channels'], ['/admin/lens', 'Lens'], ['/admin/market-prices', 'Market prices'], ['/admin/usage', 'Usage'], ['/admin/staff-access', 'Staff access'], ['/admin/kpis', 'KPIs'], ['/admin/api', 'API and connector'], ['/admin/growth', 'Growth'], ['/admin/marketing', 'Marketing'], ['/admin/guides', 'Guides and languages'], ['/admin/academy', 'Academy setup'], ['/admin/deck', 'Investor deck'], ['/admin/investors', 'Investors']] as const;
+// The one portal shell. What stands in the menu, for which role, is in menu.ts.
 export async function Shell({ children }: { children: React.ReactNode }) {
   const me = await requireStaff();
   // one round of reads after the sign-in check (ported from CarmaCars release 48 speed): the academy gate (off unless an
@@ -41,19 +38,12 @@ export async function Shell({ children }: { children: React.ReactNode }) {
     settle(ask<{ devices: number; lost: Array<{ device: string; at: string }> }>('staff_read', 'push_lost'), { devices: 0, lost: [] }, 'push lost'),
   ]);
   if (gate?.blocked) redirect(LEARN.academy);
-  const sales = me.role === 'admin' || me.role === 'sales';
   return (
     <div className="portal">
       <PortalMenu className="pnav">
         <p className="pnav__brand">BuyBack<span>Program</span></p>
-        <Link href="/staff">Today</Link>
-        {sales ? SALES.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/leads' && t.leads.pool ? <span className="pnav__n">{t.leads.pool}</span> : null}</Link>) : null}
-        <Link href="/staff/sales">Sales</Link>
-        {me.role === 'admin' || me.role === 'sales' || me.role === 'intake' ? <Link href="/staff/shop">Shop</Link> : null}
-        {me.role === 'admin' || me.role === 'intake' ? INTAKE.map(([h, l]) => <Link key={h} href={h}>{l}{t.sales.bench + t.sales.returns ? <span className="pnav__n">{t.sales.bench + t.sales.returns}</span> : null}</Link>) : null}
-        {me.role === 'admin' || me.role === 'finance' ? FINANCE.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/payouts' && t.payouts.due ? <span className="pnav__n">{t.payouts.due}</span> : h === '/staff/identity' && t.ids_pending ? <span className="pnav__n">{t.ids_pending}</span> : null}</Link>) : null}
-        {ALL.map(([h, l]) => <Link key={h} href={h}>{l}{h === '/staff/alerts' && t.alerts_unread ? <span className="pnav__n">{t.alerts_unread}</span> : h === '/staff/todos' && t.todos_open ? <span className="pnav__n">{t.todos_open}</span> : null}</Link>)}
-        {me.role === 'admin' ? <><p className="pnav__sec">Admin</p>{ADMIN.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}</> : null}
+        <form action="/staff/search" className="pnav__find" role="search"><label className="sr-only" htmlFor="pnav-q">Find a sale, a person or a page</label><input id="pnav-q" name="q" type="search" placeholder="Find anything" maxLength={60} autoComplete="off" /></form>
+        <NavGroups top={TOP} groups={menuFor(me.role)} counts={{ todos: t.todos_open, alerts: t.alerts_unread, pool: t.leads.pool, bench: t.sales.bench + t.sales.returns, due: t.payouts.due, ids: t.ids_pending }} />
         <div className="pnav__who"><p>{who.name}</p><p>{who.role}</p><StaffGuide role={me.role} />
           <form action="/sso/logout" method="post"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></form>
           <MotionPauseToggle className="pnav__pause" /></div>

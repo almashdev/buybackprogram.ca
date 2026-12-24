@@ -15,6 +15,7 @@
   "/staff/chats": "StaffChats",
   "/staff/chats/[id]": "StaffChat",
   "/staff/unanswered": "StaffUnanswered",
+  "/staff/search": "StaffSearch",
   "/staff/todos": "StaffTodos",
   "/staff/model": "StaffModel",
   "/staff/activity": "StaffActivity",

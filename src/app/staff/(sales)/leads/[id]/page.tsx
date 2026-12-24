@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
 import { CallButton } from '@/features/portal/CallButton';
-import { KIND, what, type Lead } from '@/features/portal/leads';
+import { KIND, what, type Lead, whoOf } from '@/features/portal/leads';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
 import { lineDetail, type QuoteList } from '@/lib/quote-list';
 import { ask, requireSales } from '@/server/staff';
@@ -28,7 +28,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const full = l.phone && !l.phone.includes('•');
   return (
     <>
-      <Head title={`${KIND[l.kind] ?? 'Lead'}: ${l.name ?? 'No name'}`} purpose={what(l) || undefined}>
+      <Head title={`${KIND[l.kind] ?? 'Lead'}: ${whoOf(l)}`} purpose={what(l) || undefined}>
         {open && !l.owner_id ? <ActForm call="staff_do" name="lead_claim" guide="lead-claim" hidden={{ id }} label="Claim this lead" variant="primary" done="It is yours." /> : null}
         {open && l.mine ? <ActForm call="staff_do" name="lead_release" hidden={{ id }} label="Release to the pool" /> : null}
         {open ? <ActForm call="staff_do" name="lead_hold" hidden={{ id }} label="Hold: I am on a call" done="Held for you." /> : null}

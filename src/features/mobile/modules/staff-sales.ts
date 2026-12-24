@@ -8,6 +8,8 @@ import { learn } from '@/features/learn/server';
 import { store } from '@/server/files';
 import { env } from '@/lib/env';
 import { rpc } from '@/server/db';
+import { catalogue, type Catalogue } from '@/server/site';
+import { pagesLike } from '@/features/portal/menu';
 import { filesHandlers } from './files-pdf';
 import { staffOpsAdminHandlers } from './staff-ops-admin-routes';
 import { BUG_STATUSES, BUSINESS_VIEWS, DAYS, LEAD_SCOPES, SALE_VIEWS, byCity, def, htmlBlocks, offerListFields, parsePriceCsv, pickOf, portalRoles, readAct, withOptions, type ActionDef } from './staff-sales-shape';
@@ -23,6 +25,8 @@ const settle = async <T>(p: Promise<T>, fallback: T): Promise<T> => { try { retu
 const uuid = (c: Ctx, k = 'id') => { const v = c.params[k]; if (!v || !UUID.test(v)) throw new MobileError('That was not found.', 'not_found', 404); return v; };
 const me = (c: Ctx) => read<{ name: string | null; role: string; owner?: boolean }>(c, 'whoami');
 const learnId = (c: Ctx) => c.staff!.staff_id;
+
+const modelOpts = (cat: Catalogue, first: string) => [{ value: '', label: first }, ...cat.types.flatMap((t) => t.models.map((m) => ({ value: m.slug, label: m.name })))];
 
 function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null, models: Array<{ slug: string; name: string }>): ActionDef[] {
   const id = String(l.id), open = !['won', 'lost', 'spam'].includes(String(l.status)), out: ActionDef[] = [];
@@ -106,8 +110,9 @@ export const staffSalesHandlers: Handler[] = [
   get('/staff/business', async (c) => { const view = pickOf(c.query.get('view'), BUSINESS_VIEWS, 'open'); return { view, ...(await read<{ rows: Row[] }>(c, 'business_list', { view })) }; }),
   get('/staff/prices', async (c) => {
     const t = c.query.get('type') ?? ''; const type = /^[a-z-]{2,40}$/.test(t) ? t : 'iphone';
-    const [d, who] = await Promise.all([read<{ rows: Row[]; types: Row[]; max_age_days: number }>(c, 'prices_list', { type }), me(c)]);
-    return { type, role: who.role, ...d, actions: { reviewed: def('prices_reviewed', { type }), set: def('price_set', { model: '-', storage: '-', condition: '-' }), model_set: def('prices_model_set', { model: '-' }), add_model: who.role === 'admin' ? def('model_save', { type }) : null } };
+    const [d, who] = await Promise.all([read<{ rows: Row[]; types: Row[]; models: Array<{ slug: string; name: string }>; max_age_days: number }>(c, 'prices_list', { type }), me(c)]);
+    return { type, role: who.role, ...d, actions: { reviewed: def('prices_reviewed', { type }), set: def('price_set', { model: '-', storage: '-', condition: '-' }), model_set: def('prices_model_set', { model: '-' }), add_model: who.role === 'admin' ? def('model_save', { type }) : null,
+      shift: who.role === 'admin' && d.rows.length ? def('prices_shift', { type }, { fields: withOptions('prices_shift', 'model', [{ value: '', label: 'Every model of this type' }, ...d.models.filter((m) => d.rows.some((r) => r.model === m.slug)).map((m) => ({ value: m.slug, label: m.name }))]) }) : null } };
   }),
   { method: 'POST', pattern: '/staff/prices/import', auth: 'staff', perMinute: 10, write: true, run: async (c) => {
     const r = parsePriceCsv(String((c.body as { csv?: unknown })?.csv ?? '').slice(0, 200000)); if (!r.ok) throw new MobileError(r.message, 'bad_request', 400);
@@ -127,8 +132,8 @@ export const staffSalesHandlers: Handler[] = [
 
   get('/staff/sale-desk', async (c) => {
     const view = pickOf(c.query.get('view'), SALE_VIEWS, 'offers'); const q = (c.query.get('q') ?? '').trim().slice(0, 60) || null;
-    const [d, who] = await Promise.all([read<{ rows: Row[]; counts: Row }>(c, 'sales_list', { view, q }), me(c)]);
-    return { view, q, role: who.role, ...d, walk_in: who.role === 'admin' || who.role === 'sales' ? def('sale_walk_in') : null };
+    const [d, who, cat] = await Promise.all([read<{ rows: Row[]; counts: Row }>(c, 'sales_list', { view, q }), me(c), catalogue()]);
+    return { view, q, role: who.role, ...d, walk_in: who.role === 'admin' || who.role === 'sales' ? def('sale_walk_in', {}, { fields: withOptions('sale_walk_in', 'model', modelOpts(cat, 'Choose the model')) }) : null };
   }),
   get('/staff/sale-desk/:id', async (c) => {
     const id = uuid(c);
@@ -181,6 +186,11 @@ export const staffSalesHandlers: Handler[] = [
     return { chat: ch, reply: def('chat_reply', { id }), close: def('chat_close', { id }) };
   }, 120),
   get('/staff/unanswered', async (c) => read(c, 'unanswered_list')),
+  // the desk search: what this role may open, from the database, and the pages of its menu
+  get('/staff/search', async (c) => {
+    const q = (c.query.get('q') ?? '').trim().slice(0, 60), who = await me(c);
+    return { q, hits: q.length > 1 ? await read<Row[]>(c, 'desk_search', { q }) : [], pages: pagesLike(who.role, q).map((p) => ({ title: p.label, url: p.href })) };
+  }),
   get('/staff/todos', async (c) => ({ rows: await read<Row[]>(c, 'todos_list'), add: def('todo_add'), close: def('todo_close'), snooze: def('todo_snooze') })),
   get('/staff/model', async (c) => {
     const w = await me(c); if (w.role !== 'admin' && w.role !== 'finance') throw new MobileError('This page is for Finance and Admin.', 'refused', 403);

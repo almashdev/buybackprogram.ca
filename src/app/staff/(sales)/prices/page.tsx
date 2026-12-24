@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/dates';
 import { ActForm, ImportForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Table, Tabs, cad } from '@/features/portal/ui';
 import { priceKey } from '@/features/mobile/modules/staff-sales-shape';
@@ -5,11 +6,13 @@ import { ask, requireStaff, requireSales } from '@/server/staff';
 
 interface Row { id: string; model: string; model_name: string; type: string; storage: string; condition: string; price_cents: number; set_on: string; active: boolean; stale: boolean; watchers: number }
 interface Missing { slug: string; name: string; priced: number; left: Array<{ storage: string; conditions: string[] }> }
-export default async function Prices({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+export default async function Prices({ searchParams }: { searchParams: Promise<{ type?: string; model?: string }> }) {
   await requireSales();
   const me = await requireStaff('/staff/prices');
-  const type = /^[a-z-]{2,40}$/.test((await searchParams).type ?? '') ? (await searchParams).type! : 'iphone';
-  const d = await ask<{ rows: Row[]; types: Array<{ id: string; name: string; no_price: number }>; max_age_days: number; missing: Missing[]; conditions: Array<{ id: string; label: string }> }>('staff_read', 'prices_list', { type });
+  const sp = await searchParams, type = /^[a-z-]{2,40}$/.test(sp.type ?? '') ? sp.type! : 'iphone';
+  const d = await ask<{ rows: Row[]; types: Array<{ id: string; name: string; no_price: number }>; max_age_days: number; missing: Missing[]; models: Array<{ slug: string; name: string }>; conditions: Array<{ id: string; label: string }> }>('staff_read', 'prices_list', { type });
+  const label = (c: string) => d.conditions.find((x) => x.id === c)?.label ?? c;
+  const priced = d.models.map((m) => ({ ...m, rows: d.rows.filter((r) => r.model === m.slug) })).filter((m) => m.rows.length);
   const stale = d.rows.filter((r) => r.stale && r.active).length;
   return (
     <>
@@ -26,13 +29,20 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
           </ActForm></details>)}
       </Card> : null}
       <Card title="Prices">
-        <Table caption="Prices" rows={d.rows} cols={[
-          { head: 'Model', cell: (r) => <>{r.model_name}{r.watchers ? <> <Badge tone="warm">{r.watchers} watching</Badge></> : null}</> }, { head: 'Storage', cell: (r) => r.storage }, { head: 'Condition', cell: (r) => r.condition },
-          { head: 'Price', num: true, cell: (r) => cad(r.price_cents) }, { head: 'Set on', cell: (r) => <>{r.set_on} {r.stale ? <Badge tone="bad">review</Badge> : null}{!r.active ? <Badge>paused</Badge> : null}</> },
-          { head: 'Change', cell: (r) => <ActForm call="staff_do" name="price_set" hidden={{ model: r.model, storage: r.storage, condition: r.condition }} label="Set" inline done="Set.">
-            <label className="sr-only" htmlFor={`p-${r.id}`}>New price in dollars</label><input id={`p-${r.id}`} name="$:price_cents" className="pi" style={{ width: '6rem' }} inputMode="numeric" defaultValue={r.price_cents / 100} />
-            <label className="pm"><input type="checkbox" role="switch" className="switch" name="b:active" defaultChecked={r.active} /> buying</label></ActForm> }]} />
+        {priced.length ? priced.map((m) => { const w = m.rows[0]!.watchers, old = m.rows.filter((r) => r.stale && r.active).length, off = m.rows.filter((r) => !r.active).length, top = Math.max(...m.rows.map((r) => r.price_cents)); return (
+          <details key={m.slug} className="pnp" open={sp.model === m.slug}><summary><b>{m.name}</b> <span className="pm">up to {cad(top)}</span>{w ? <> <Badge tone="warm">{w} watching</Badge></> : null}{old ? <> <Badge tone="bad">{old} to review</Badge></> : null}{off ? <> <Badge>{off} paused</Badge></> : null}</summary>
+            <Table caption={`${m.name} prices`} rows={m.rows} cols={[
+              { head: 'Size and condition', cell: (r) => <>{r.storage}, {label(r.condition)}</> }, { head: 'Price', num: true, cell: (r) => cad(r.price_cents) }, { head: 'Set on', cell: (r) => <>{shortDay(r.set_on)}{r.stale ? <> <Badge tone="bad">review</Badge></> : null}{!r.active ? <> <Badge>paused</Badge></> : null}</> },
+              { head: 'Change', cell: (r) => <ActForm call="staff_do" name="price_set" hidden={{ model: r.model, storage: r.storage, condition: r.condition }} label="Set" inline done="Set.">
+                <label className="sr-only" htmlFor={`p-${r.id}`}>New price in dollars</label><input id={`p-${r.id}`} name="$:price_cents" className="pi" style={{ width: '6rem' }} inputMode="numeric" defaultValue={r.price_cents / 100} />
+                <label className="pm"><input type="checkbox" role="switch" className="switch" name="b:active" defaultChecked={r.active} /> buying</label></ActForm> }]} /></details>); }) : <p className="pm pe">No prices for this device type yet.</p>}
       </Card>
+      {me.role === 'admin' && priced.length ? <Card title="Change many prices at once">
+        <ActForm call="admin_do" name="prices_shift" hidden={{ type }} label="Change the prices" confirm="Change every price you chose by this percent? They go live at once, and people who watch a price that goes up get an email." done="Changed. Check a few in the list above.">
+          <label className="pl" htmlFor="ps-m">Which model</label><select id="ps-m" name="model" className="pi"><option value="">Every {d.types.find((x) => x.id === type)?.name ?? type} model</option>{priced.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}</select>
+          <label className="pl" htmlFor="ps-p">Percent, for example -5 or 3</label><input id="ps-p" name="percent" className="pi" inputMode="text" maxLength={5} autoComplete="off" />
+          <p className="pm">Each price moves by the percent, to the nearest $5. The most is 30 percent at a time.</p>
+        </ActForm></Card> : null}
       <Card title="Import prices"><ImportForm /><p className="pm" style={{ marginTop: '.5rem' }}>Model is the model address (for example iphone-13). Condition is like-new, good, fair or broken. Price is in whole dollars. Every row is imported, or none.</p></Card>
       {me.role === 'admin' ? <Card title="Add a model">
         <ActForm call="admin_do" name="model_save" hidden={{ type }} label="Save model" done="Saved. Add its prices under Models with no price.">

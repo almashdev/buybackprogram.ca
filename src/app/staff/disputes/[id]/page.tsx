@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/dates';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
@@ -30,7 +31,7 @@ export default async function Dispute({ params }: { params: Promise<{ id: string
   const d = p.dispute;
   return (
     <>
-      <Head title={`Dispute ${d.number}`} purpose={`${KIND[d.kind] ?? d.kind}: ${REASON[d.reason] ?? d.reason}. ${cad(d.amount_cents)}, answer by ${d.respond_by}.`}><Badge tone={d.status === 'open' ? 'warm' : d.status === 'won' ? 'ok' : 'muted'}>{d.status}</Badge> <PrintButton /></Head>
+      <Head title={`Dispute ${d.number}`} purpose={`${KIND[d.kind] ?? d.kind}: ${REASON[d.reason] ?? d.reason}. ${cad(d.amount_cents)}, answer by ${shortDay(d.respond_by)}.`}><Badge tone={d.status === 'open' ? 'warm' : d.status === 'won' ? 'ok' : 'muted'}>{d.status}</Badge> <PrintButton /></Head>
       <Card title="Their claim"><p className="pm">{d.claim}</p>{d.provider_ref ? <p className="pm">Reference: {d.provider_ref}</p> : null}</Card>
       <Card title="Cover letter"><div className="pm" style={{ whiteSpace: 'pre-wrap' }}>{p.letter}</div></Card>
       {p.sale ? <Card title={`Sale ${p.sale.code}`}><Kv rows={[['Device', p.sale.title], ['Offer accepted', cad(p.sale.offer_cents)], ['Final price', p.sale.final_cents !== null ? cad(p.sale.final_cents) : null], ['Why lower', p.sale.final_offer_reason],

@@ -19,6 +19,10 @@ const clock = (p: Parts) => `${p.h % 12 === 0 ? 12 : p.h % 12}:${p.min} ${p.h < 
 export const longDate = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${MONTHS[p.m - 1]} ${p.d}, ${p.y}` : ''; };
 /** "November 14" */
 export const dayMonth = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${MONTHS[p.m - 1]} ${p.d}` : ''; };
+/** "Nov 14, 2026" */
+export const shortDay = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${SHORT[p.m - 1]} ${p.d}, ${p.y}` : ''; };
+/** "November 2026" */
+export const monthYear = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${MONTHS[p.m - 1]} ${p.y}` : ''; };
 /** "Nov 14, 3:05 p.m." */
 export const shortWhen = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${SHORT[p.m - 1]} ${p.d}, ${clock(p)}` : ''; };
 /** "November 14, 3:05 p.m." */

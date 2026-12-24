@@ -1,3 +1,4 @@
+import { monthYear } from '@/lib/dates';
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Table, cad, when } from '@/features/portal/ui';
@@ -24,7 +25,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
         <Table caption="Company statement" rows={d.statement.lines} cols={[{ head: 'Account', cell: (l) => l.gl }, { head: 'Line', cell: (l) => l.label }, { head: 'Items', num: true, cell: (l) => l.count }, { head: 'In', num: true, cell: (l) => l.side === 'in' ? cad(l.cents) : '' }, { head: 'Out', num: true, cell: (l) => l.side === 'out' ? cad(l.cents) : '' }]} />
         <p className="pm" style={{ marginTop: '.5rem' }}>In {cad(d.statement.in_cents)}, out {cad(d.statement.out_cents)}. Device purchases are stock until resold, so this is cash for the month, not profit.</p>
         {me.role === 'admin' && d.status !== 'final' && month < monthOf(new Date()) ? <ActForm call="admin_do" name="statement_finalise" hidden={{ month }} label="Finalise this month" confirm="Finalise? The month then takes no more expenses." done="Final." /> : null}
-        {d.months.length ? <p className="pm" style={{ marginTop: '.5rem' }}>Statements: {d.months.map((m) => <a key={m.month} href={`/staff/money?month=${m.month}`} style={{ marginRight: '.6rem' }}>{m.month.slice(0, 7)} <Badge tone={m.status === 'final' ? 'ok' : 'warm'}>{m.status}</Badge></a>)}</p> : null}
+        {d.months.length ? <p className="pm" style={{ marginTop: '.5rem' }}>Statements: {d.months.map((m) => <a key={m.month} href={`/staff/money?month=${m.month}`} style={{ marginRight: '.6rem' }}>{monthYear(m.month)} <Badge tone={m.status === 'final' ? 'ok' : 'warm'}>{m.status}</Badge></a>)}</p> : null}
       </Card>
       <Card title="Expenses">
         {d.status !== 'final' ? <ActForm call="staff_do" name="expense_add" label="Add the expense" done="Added.">

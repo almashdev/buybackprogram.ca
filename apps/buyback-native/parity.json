@@ -123,6 +123,7 @@
   "/staff/sales/[id]": "StaffSale",
   "/staff/sales/[id]/test/[device]": "StaffDeviceTest",
   "/staff/scorecard": "StaffScorecard",
+  "/staff/search": "StaffSearch",
   "/staff/shop": "StaffShop",
   "/staff/todos": "StaffTodos",
   "/staff/unanswered": "StaffUnanswered",

@@ -1,4 +1,4 @@
-import { stop } from '@/lib/dates';
+import { shortDay, stop } from '@/lib/dates';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
@@ -20,6 +20,7 @@ type Full = SaleRow & { token: string | null; bonus_cents: number; offered_at: s
   history: Array<{ to: string; at: string; by: string }>; notes: Array<{ id: string; body: string; at: string; author: string | null }>; messages: Array<{ id: string; sender: string; body: string; at: string; staff: string | null }>; texts: Array<{ body: string; at: string; status: string; by: string }>;
   dropoff_address: string; ready_steps: string[]; certificate: { ready: boolean; waiting: number; code: string | null; issued_at: string | null } | null };
 interface Evidence { missing_count: number; devices: Array<{ device_id: string; n: number; model_name: string; quoted: string; graded: string; deduction_cents: number; photos: number; photos_needed: number; note: string | null; imei_check: string; lock_state: string; missing: string[] }> }
+const PAY: Record<string, string> = { etransfer: 'Interac e-Transfer', cash: 'Cash', cheque: 'Cheque', bank: 'Bank transfer', store_credit: 'Store credit' };
 const READY: Record<string, string> = { back_up: 'backed up', sign_out: 'signed out of accounts', erase: 'erased', sim: 'SIM card out', pack: 'packed' };
 const DOC: Record<string, string> = { id_front: 'ID (front)', id_back: 'ID (back)', device_photo: 'Seller photo', intake_photo: 'Inspection photo', label: 'Label', return_label: 'Return label', other: 'File' };
 // One sale, for every role. Each role sees the actions that are its own; the database enforces the same split.
@@ -41,21 +42,9 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
         {sales && ['requested', 'offered'].includes(s.status) ? <ActForm call="staff_do" name="offer_accept_staff" hidden={{ id }} label="Accepted by phone" confirm="Mark this offer as accepted for the seller? They get the link to sign the bill of sale." done="Accepted. The seller signs from the emailed link." /> : null}
       </Head>
       <SaleDataChecks issues={s.data_checks} who={`${s.code}, ${s.seller_name ?? 'seller'}`} saleId={s.id} sellerId={s.seller_id} />
+      {s.blockers.length && ['inspected', 'final_offer_accepted'].includes(s.status) ? <Card title="Before the payout" warn><p className="pm">{s.blockers.join('. ')}.</p></Card> : null}
       <div className="pgrid">
         <div>
-          <Card title="Sale">
-            <Kv rows={[['Offer', `${cad(s.offer_cents)}${s.bonus_cents ? ` (includes ${cad(s.bonus_cents)} for accessories)` : ''}`], ['Final price', s.final_cents !== null ? cad(s.final_cents) : null], ['Seller', s.seller_name], ['Email', s.email], ['Phone', s.phone],
-              ['Address', s.address?.line1 ? [s.address.line1, s.address.city, s.address.province, s.address.postal].filter(Boolean).join(', ') : null], ['Route', s.route === 'dropoff' ? 'Drop-off' : s.route === 'pickup' ? 'Courier pickup' : 'Mail-in'],
-              ['Offer sent', when(s.offered_at)], ['Offer ends', s.status === 'offered' ? when(s.expires_at) : null], ['Accepted', s.accepted_at ? `${when(s.accepted_at)}${s.accepted_by === 'seller' ? ', online by the seller' : ', by staff'}` : null],
-              ['Bill of sale', s.signed ? <>Signed by {s.signed.name}, {stop(when(s.signed.at))} {s.token ? <a href={`/sale/${s.token}/bill-of-sale`}>Certified copy (PDF)</a> : null}</> : s.accepted_at ? <Badge tone="warm">not signed yet</Badge> : null],
-              ['ID check', s.accepted_at ? <Badge tone={s.identity === 'approved' ? 'ok' : s.identity === 'rejected' ? 'bad' : 'warm'}>{s.identity === 'none' ? 'no ID yet' : s.identity}</Badge> : null],
-              ['Label', s.tracking ? `${s.carrier}, ${s.tracking}` : null], ['Drop-off', when(s.dropoff_at)], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Final offer reason', s.final_offer_reason],
-              ['Return', s.return_reason ? `${s.return_reason}${s.return_due_by ? `, due ${s.return_due_by}` : ''}${s.return_tracking ? `, tracking ${s.return_tracking}` : ''}` : null], ['Paid', when(s.paid_at)], ['Cancelled because', s.cancelled_reason],
-              ['Payout method', s.payout_method], ['Payout details', s.payout_detail], ['Seller page', s.token ? <a key="sp" href={`/sale/${s.token}`}>Open the seller's page</a> : null], ['Lead', s.lead_id && sales ? <Link href={`/staff/leads/${s.lead_id}`}>Open the lead</Link> : null],
-              ['Seller view', admin && s.seller_id ? <Link href={`/admin/sellers/${s.seller_id}`}>See the portal as this seller (read only)</Link> : null]]} />
-            {s.blockers.length && ['inspected', 'final_offer_accepted'].includes(s.status) ? <p className="pf__err" style={{ marginTop: '.75rem' }}>Before the payout: {s.blockers.join('. ')}.</p> : null}
-          </Card>
-
           {s.kind === 'bulk' && (sales || intake) ? <BulkCard id={id} status={s.status} token={s.token} admin={admin} /> : null}
 
           {intake && pre && s.signed ? <Card title="Get the device here">
@@ -138,6 +127,17 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           </Card>
         </div>
         <div>
+          <Card title="Sale">
+            <Kv rows={[['Offer', `${cad(s.offer_cents)}${s.bonus_cents ? ` (includes ${cad(s.bonus_cents)} for accessories)` : ''}`], ['Final price', s.final_cents !== null ? cad(s.final_cents) : null], ['Seller', s.seller_name], ['Email', s.email], ['Phone', s.phone],
+              ['Address', s.address?.line1 ? [s.address.line1, s.address.city, s.address.province, s.address.postal].filter(Boolean).join(', ') : null], ['Route', s.route === 'dropoff' ? 'Drop-off' : s.route === 'pickup' ? 'Courier pickup' : 'Mail-in'],
+              ['Offer sent', when(s.offered_at)], ['Offer ends', s.status === 'offered' ? when(s.expires_at) : null], ['Accepted', s.accepted_at ? `${when(s.accepted_at)}${s.accepted_by === 'seller' ? ', online by the seller' : ', by staff'}` : null],
+              ['Bill of sale', s.signed ? <>Signed by {s.signed.name}, {stop(when(s.signed.at))} {s.token ? <a href={`/sale/${s.token}/bill-of-sale`}>Certified copy (PDF)</a> : null}</> : s.accepted_at ? <Badge tone="warm">not signed yet</Badge> : null],
+              ['ID check', s.accepted_at ? <Badge tone={s.identity === 'approved' ? 'ok' : s.identity === 'rejected' ? 'bad' : 'warm'}>{s.identity === 'none' ? 'no ID yet' : s.identity}</Badge> : null],
+              ['Label', s.tracking ? `${s.carrier}, ${s.tracking}` : null], ['Drop-off', when(s.dropoff_at)], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Final offer reason', s.final_offer_reason],
+              ['Return', s.return_reason ? `${s.return_reason}${s.return_due_by ? `, due ${shortDay(s.return_due_by)}` : ''}${s.return_tracking ? `, tracking ${s.return_tracking}` : ''}` : null], ['Paid', when(s.paid_at)], ['Cancelled because', s.cancelled_reason],
+              ['Payout method', s.payout_method ? PAY[s.payout_method] ?? s.payout_method : null], ['Payout details', s.payout_detail], ['Seller page', s.token ? <a key="sp" href={`/sale/${s.token}`}>Open the seller's page</a> : null], ['Lead', s.lead_id && sales ? <Link href={`/staff/leads/${s.lead_id}`}>Open the lead</Link> : null],
+              ['Seller view', admin && s.seller_id ? <Link href={`/admin/sellers/${s.seller_id}`}>See the portal as this seller (read only)</Link> : null]]} />
+          </Card>
           {finance && s.payouts.length ? <Card title="Payouts"><Table caption="Payouts" rows={s.payouts} cols={[{ head: 'Kind', cell: (y) => y.kind }, { head: 'Amount', num: true, cell: (y) => cad(y.amount_cents) }, { head: 'Status', cell: (y) => <>{y.status}{y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}</> }, { head: 'Reference', cell: (y) => y.reference ?? y.fail_reason ?? '' }]} />
             <p className="pm" style={{ marginTop: '.5rem' }}><Link href="/staff/payouts">Open payouts</Link></p></Card> : null}
           {s.certificate && (intake || finance) ? <Card title="Data-wipe certificate" warn={s.certificate.waiting > 0}>

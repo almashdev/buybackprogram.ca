@@ -19,8 +19,9 @@ export function Tabs({ items, current }: { items: Array<[string, string, number?
 }
 export function Table<T>({ rows, cols, empty = 'Nothing here yet.', caption }: { rows: T[]; cols: Array<{ head: string; cell: (r: T) => React.ReactNode; num?: boolean }>; empty?: string; caption: string }) {
   if (!rows.length) return <p className="pm pe">{empty}</p>;
-  return <div className="pscroll" tabIndex={0} role="region" aria-label={caption}><table className="ptable"><caption className="sr-only">{caption}</caption><thead><tr>{cols.map((c) => <th key={c.head} scope="col" className={c.num ? 'num' : undefined}>{c.head}</th>)}</tr></thead>
-    <tbody>{rows.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c.head} className={c.num ? 'num' : undefined}>{c.cell(r)}</td>)}</tr>)}</tbody></table></div>;
+  // on a phone each row is a card: the first column its title, the others "label: value" (portal.css); the roles keep it a table for a screen reader
+  return <div className="pscroll" tabIndex={0} role="region" aria-label={caption}><table className="ptable" role="table"><caption className="sr-only">{caption}</caption><thead role="rowgroup"><tr role="row">{cols.map((c) => <th key={c.head} scope="col" role="columnheader" className={c.num ? 'num' : undefined}>{c.head}</th>)}</tr></thead>
+    <tbody role="rowgroup">{rows.map((r, i) => <tr key={i} role="row">{cols.map((c) => <td key={c.head} role="cell" data-l={c.head || undefined} className={c.num ? 'num' : undefined}>{c.cell(r)}</td>)}</tr>)}</tbody></table></div>;
 }
 export function Kv({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   return <dl className="pkv">{rows.filter(([, v]) => v !== null && v !== undefined && v !== '' && v !== false).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { H1, H2, P, Row, Screen, Button, Card, Field, Note } from '../../../ui';
+import { H1, H2, P, Row, Screen, Button, Card, Field, Note, Disclosure } from '../../../ui';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tiles, Tone, intent, useLoad, type ActionDef } from './kit';
@@ -62,7 +62,7 @@ export function StaffBusiness({ query }: ScreenProps) {
 }
 
 interface Missing { slug: string; name: string; priced: number; left: Array<{ storage: string; conditions: string[] }> }
-interface Prices { type: string; role: string; rows: R[]; types: R[]; max_age_days: number; missing?: Missing[]; actions: { reviewed: ActionDef; set: ActionDef; model_set?: ActionDef; add_model: ActionDef | null } }
+interface Prices { type: string; role: string; rows: R[]; types: R[]; max_age_days: number; missing?: Missing[]; actions: { reviewed: ActionDef; set: ActionDef; model_set?: ActionDef; add_model: ActionDef | null; shift?: ActionDef | null } }
 /** /staff/prices: what we pay by model, storage and condition. Set a price, confirm them, or import a CSV. */
 export function StaffPrices({ query }: ScreenProps) {
   const [type, setType] = useState(/^[a-z-]{2,40}$/.test(query.type ?? '') ? query.type! : 'iphone');
@@ -75,6 +75,7 @@ export function StaffPrices({ query }: ScreenProps) {
           <Chips value={type} onPick={setType} items={d.types.map((t) => ({ id: t.id, label: t.no_price ? `${t.name} (${t.no_price} with no price)` : t.name }))} />
           <ActionForm a={d.actions.reviewed} quiet onDone={s.reload} />
           {d.actions.add_model ? <Card><H2>Add a model</H2><P quiet>For a model not in the table yet. Then add its prices under Models with no price.</P><ActionForm a={d.actions.add_model} quiet onDone={s.reload} /></Card> : null}
+          {d.actions.shift ? <Disclosure title="Change many prices at once"><ActionForm a={d.actions.shift} quiet onDone={s.reload} /><P quiet>Each price moves by the percent, to the nearest $5.</P></Disclosure> : null}
           {stale ? <Card><H2>Review needed</H2><P quiet>{`${stale} prices are past the review window and show as "ask us" on the site. Check them, then confirm.`}</P></Card> : null}
           {d.actions.model_set && d.missing?.length ? <Card><H2>Models with no price</H2><P quiet>These show "ask us" on the site. Open a model, type what we pay for each size and condition, and save. Boxes you leave empty stay "ask us".</P>
             {d.missing.map((m) => <View key={m.slug}><Row title={m.name} detail={m.priced ? `${m.left.reduce((n, l) => n + l.conditions.length, 0)} left to set` : 'no price yet'} trailing={openModel === m.slug ? 'Close' : 'Set'} onPress={() => setOpenModel(openModel === m.slug ? '' : m.slug)} />

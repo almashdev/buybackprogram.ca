@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/dates';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
@@ -36,7 +37,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
           { head: 'Do', cell: (x) => !x.verified && me.role === 'admin' ? <ActForm call="admin_do" name="payout_bank_verify" hidden={{ id: x.id }} label="Verified with the seller" inline confirm="Did you call the seller and read back the institution, transit and last four digits?" done="Verified." /> : null }]} />
           <p className="pm" style={{ marginTop: '.5rem' }}>Call the seller on the number in their account, read back the numbers, then verify. Airwallex never pays an account nobody verified.</p></Card></>
       : view === 'days' ? <>
-        <Card title="Days"><Table caption="Payout days" rows={d.days} empty="No payouts sent in the last 45 days." cols={[{ head: 'Day', cell: (x) => x.day }, { head: 'Payouts', num: true, cell: (x) => x.count }, { head: 'Ledger total', num: true, cell: (x) => cad(x.ledger_cents) }, { head: 'Bank total', num: true, cell: (x) => x.bank_cents === null ? '' : cad(x.bank_cents) },
+        <Card title="Days"><Table caption="Payout days" rows={d.days} empty="No payouts sent in the last 45 days." cols={[{ head: 'Day', cell: (x) => shortDay(x.day) }, { head: 'Payouts', num: true, cell: (x) => x.count }, { head: 'Ledger total', num: true, cell: (x) => cad(x.ledger_cents) }, { head: 'Bank total', num: true, cell: (x) => x.bank_cents === null ? '' : cad(x.bank_cents) },
           { head: 'State', cell: (x) => x.matched === null ? <Badge tone="warm">not reconciled</Badge> : x.matched ? <Badge tone="ok">matches</Badge> : <Badge tone="bad">does not match</Badge> },
           { head: 'Reconcile', cell: (x) => <ActForm call="staff_do" name="payout_day_reconcile" hidden={{ day: x.day }} label="Save" inline done="Saved."><label className="sr-only" htmlFor={`b-${x.day}`}>Bank total in dollars</label><input id={`b-${x.day}`} name="$:bank_cents" className="pi" style={{ width: '7rem' }} placeholder="Bank total" /></ActForm> }]} /></Card></>
         : <Card title={VIEWS.find(([v]) => v === view)![1]}>

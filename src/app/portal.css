@@ -73,10 +73,9 @@ html, body { overflow-x: clip; }
 .aknew{--accent:#F59E0B;--on-brand:#0F1B2D}
 
 /* Portal tables on a phone: the page-wide "wrap anywhere" rule above squeezed every column to a few letters ("iPho ne 13",
-   a Done button drawn as a column). A table keeps its words whole and scrolls sideways inside its own box instead. */
+   a Done button drawn as a column). A table keeps its words whole; on a phone each row is a card (below). */
 .ptable, .ptable td, .ptable th { overflow-wrap: normal; word-break: normal; hyphens: none; }
 .ptable .pb { white-space: nowrap; }
-@media (max-width: 39.99rem) { .ptable { min-width: 36rem; } }
 .pt__i b { overflow-wrap: normal; white-space: nowrap; }
 
 /* Guides and settings (kit learn): a dark navy accent so links and ghost buttons read on white (axe contrast). */
@@ -103,3 +102,37 @@ html, body { overflow-x: clip; }
 .pnp .pf { padding-bottom: 1rem; }
 .pnp__row { border: 0; padding: 0; margin: 0 0 .75rem; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .5rem; max-width: 40rem; }
 .pnp__row label { display: block; } .pnp__row .pi { width: 100%; }
+
+/* The menu: a search box, two rows and folded groups. The group of the open page is open. */
+.pnav__find input { width: 100%; min-height: 2.5rem; margin-bottom: .5rem; padding: .45rem .75rem; border-radius: 6px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff; font-size: 1rem; }
+.pnav__find input::placeholder { color: rgba(255,255,255,.75); }
+.pnav__g > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: .55rem .75rem; border-radius: 6px; font-size: .9rem; font-weight: 600; color: #fff; }
+.pnav__g > summary::-webkit-details-marker { display: none; }
+.pnav__g > summary::after { content: ""; margin-left: auto; width: .45rem; height: .45rem; border-right: 2px solid rgba(255,255,255,.6); border-bottom: 2px solid rgba(255,255,255,.6); transform: rotate(45deg); }
+.pnav__g[open] > summary::after { transform: rotate(-135deg); }
+.pnav__g > summary:hover { background: rgba(255,255,255,.08); }
+.pnav__g > a { padding-left: 1.5rem; }
+.pnav__g[open] > summary .pnav__n { display: none; }
+@media (min-width: 861px) { .pnav { position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; } }
+@media (max-width: 860px) {
+  .pmenu.is-open > form, .pmenu.is-open > details { display: block; }
+  .pmenu.is-open a, .pmenu.is-open summary { min-height: 44px; align-items: center; }
+}
+
+/* A table on a phone: each row is a card, its first column the title, every other column "name: value", an empty one left out. */
+.ptable__sub { display: block; margin-top: .15rem; }
+.pacts { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
+@media (max-width: 39.99rem) {
+  .ptable, .ptable tbody, .ptable tr { display: block; }
+  .ptable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ptable tr { padding: .75rem 0; border-bottom: 1px solid var(--p-line); } .ptable tr:last-child { border-bottom: 0; }
+  .ptable td { display: block; position: relative; padding: .15rem 0 .15rem 7rem; border: 0; overflow-wrap: anywhere; }
+  .ptable td::before { content: attr(data-l); position: absolute; left: 0; width: 6.5rem; overflow-wrap: anywhere; color: var(--p-mid); font-size: .8rem; }
+  .ptable td:first-child { padding-left: 0; font-weight: 600; font-size: .95rem; } .ptable td:first-child .pm { font-weight: 400; } .ptable td:first-child::before { content: none; }
+  .ptable td:not([data-l]):not(:first-child) { padding: .4rem 0 0; } .ptable td:not([data-l])::before { content: none; }
+  .ptable td:empty { display: none; }
+  .ptable .num { text-align: left; }
+}
+.plist li { padding: .5rem 0; border-bottom: 1px solid var(--p-line); } .plist li:last-child { border-bottom: 0; } .plist .pm { display: block; }
+.plist a { font-weight: 600; text-decoration: underline; } .psearch { margin-bottom: 1rem; } .psearch .pi { flex: 1 1 14rem; min-height: 2.75rem; font-size: 1rem; }
+.ptable td > a, .pm a { text-decoration: underline; }
