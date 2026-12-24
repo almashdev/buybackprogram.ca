@@ -16,6 +16,7 @@ export type Block =
   | { t: 'stat'; items: Array<{ label: string; value: string }> }
   | { t: 'cta'; label: string; to: string; text?: string }
   | { t: 'estimator' }
+  | { t: 'price_watch'; title: string; text: string; model: string; name: string; storages: string[]; conditions: Array<{ id: string; label: string }>; agree: string }
   | { t: 'form'; id: string; title?: string; fields: FormField[]; submit: string; done: string }
   | { t: 'note'; kind: 'ok' | 'warn' | 'bad'; text: string };
 export type FormField = { name: string; label: string; kind?: 'text' | 'email' | 'phone' | 'number' | 'long' | 'pick'; required?: boolean; options?: Array<{ value: string; label: string }>; hint?: string };

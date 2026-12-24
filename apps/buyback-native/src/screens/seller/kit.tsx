@@ -76,6 +76,16 @@ export function Pick({ label, value, options, onChange }: { label: string; value
 export const Section = ({ title, children, i = 0 }: { title?: string; children: ReactNode; i?: number }) => <Reveal i={i}><Card>{title ? <H2>{title}</H2> : null}{children}</Card></Reveal>;
 export { Field };
 
+/** The devices of a list, each with its own price (the site's device list on the request and the sale). */
+export function PriceLines({ rows }: { rows: Array<{ name: string; detail: string; amount: string }> }) {
+  const { c } = useTheme();
+  return <View>{rows.map((r, i) => (
+    <View key={i} accessible accessibilityLabel={`${r.name}, ${r.detail}: ${r.amount}`} style={{ flexDirection: 'row', gap: space.m, paddingVertical: space.s, borderTopWidth: i ? 1 : 0, borderColor: c.line }}>
+      <View style={{ flex: 1 }}><Text style={{ color: c.text, fontWeight: '600' }}>{r.name}</Text><Text style={{ color: c.text2, fontSize: type.small }}>{r.detail}</Text></View>
+      <Text style={{ color: c.text, fontWeight: '600', textAlign: 'right', maxWidth: '50%' }}>{r.amount}</Text>
+    </View>))}</View>;
+}
+
 /** The address of a stored photo of one sale: the site's file door, opened with the sale's private token (as the site's own pages do). */
 export function useFileUrl(token: string): (id: string) => string | null {
   const [site, setSite] = useState<string | null>(null);

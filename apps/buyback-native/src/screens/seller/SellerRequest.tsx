@@ -3,7 +3,7 @@ import { api } from '../../session';
 import { useNav } from '../../nav';
 import { Button, H1, H2, Note, P, Reveal, Screen } from '../../ui';
 import type { ScreenProps } from '../types';
-import { Async, Msg, Section, useDo, useLoad } from './kit';
+import { Async, Msg, PriceLines, Section, useDo, useLoad } from './kit';
 import { SaleBody } from './SellerSale';
 import type { RequestVM, SavedQuoteVM } from './types';
 
@@ -26,6 +26,7 @@ export function SellerRequest({ params }: ScreenProps) {
           <Reveal><H1>{x.request!.title}</H1></Reveal>
           <Note kind="warn">{x.request!.status}</Note>
           <Section i={1}>{x.request!.rows.map(([k, v]) => <View key={k} style={{ gap: 2 }}><Text style={{ fontSize: 13 }}>{k}</Text><P>{v}</P></View>)}</Section>
+          {x.request!.list ? <Section i={1} title={x.request!.list.heading}><PriceLines rows={x.request!.list.rows} />{x.request!.list.total ? <PriceLines rows={[{ name: 'Total', detail: '', amount: x.request!.list.total }]} /> : null}{x.request!.list.note ? <P quiet>{x.request!.list.note}</P> : null}</Section> : null}
           {x.request!.accept ? (
             <Section i={2} title={x.request!.accept.heading}>
               <P quiet>{x.request!.accept.text}</P>

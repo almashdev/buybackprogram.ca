@@ -92,7 +92,7 @@ test('bulk offers list the devices grouped', () => {
 test('home: waiting count, unread note, id note and bonus codes', () => {
   const h = { name: 'Sam', email: 'sam@example.com', identity: 'none', paid_cents: 5000, payout_method: null, requests: [{ token: 't', created_at: '2026-01-02T15:00:00Z', device: null }],
     sales: [{ id: 'i1', code: 'BB-TEST01', title: 'Test Phone', status: 'offered', offer_cents: 25000, final_cents: null, created_at: '2026-01-02T15:00:00Z' }, { id: 'i2', code: 'BB-TEST02', title: 'Other', status: 'received', offer_cents: 10000, final_cents: 9000, created_at: '2026-01-01T15:00:00Z' }] };
-  const v = shapeHome(h, { first_name: 'Sam', terms_due: true, unread: 2, codes: [{ code: 'TESTBONUS', cents: 1000, min_sale_cents: 10000, expires_at: '2026-02-01T15:00:00Z' }] });
+  const v = shapeHome(h, { first_name: 'Sam', terms_due: true, unread: 2, codes: [{ code: 'TESTBONUS', cents: 1000, min_sale_cents: 10000, expires_at: '2026-02-01T15:00:00Z' }], watches: [] });
   assert.equal(v.title, 'Sam, your account');
   assert.equal(v.unread_note, 'You have 2 new updates');
   assert.equal(v.waiting_note, 'One sale is waiting for your answer.');
@@ -102,9 +102,9 @@ test('home: waiting count, unread note, id note and bonus codes', () => {
   assert.equal(v.requests[0]?.text, 'Your request, sent January 2, 2026');
   assert.match(v.codes[0]!, /^TESTBONUS: \$10 extra on your next sale of \$100 or more, good until February 1, 2026/);
   assert.equal(v.paid_line, 'Paid to you so far: $50. Signed in as sam@example.com.');
-  assert.equal(shapeHome(h, { first_name: 'there', terms_due: false, unread: 1, codes: [] }).title, 'Your account');
+  assert.equal(shapeHome(h, { first_name: 'there', terms_due: false, unread: 1, codes: [], watches: [] }).title, 'Your account');
   assert.deepEqual(v.checks, []);
-  const c = shapeHome({ ...h, data_checks: [{ key: 'seller_payout', severity: 'blocking', message: 'No payout method is chosen.', fix: 'Choose how to be paid.' }] }, { first_name: 'Sam', terms_due: false, unread: 0, codes: [] });
+  const c = shapeHome({ ...h, data_checks: [{ key: 'seller_payout', severity: 'blocking', message: 'No payout method is chosen.', fix: 'Choose how to be paid.' }] }, { first_name: 'Sam', terms_due: false, unread: 0, codes: [], watches: [] });
   assert.deepEqual(c.checks, [{ key: 'seller_payout', blocking: true, text: 'Must fix: No payout method is chosen. Choose how to be paid.' }]);
 });
 test('updates, rewards, profile', () => {
@@ -146,4 +146,18 @@ test('partner page', () => {
   assert.ok(p.paused);
   assert.equal(p.earnings[0]?.right, '$10 (owed)');
   assert.equal(p.stats[2]?.[1], '$30');
+});
+
+test('a list of devices: each with its own price on the request, the offer and the final offer', () => {
+  const L = (o: object) => ({ n: 1, ask_us: false, model: 'm', model_name: 'Test Phone', storage: '128GB', condition: 'good', condition_label: 'Good', carrier_locked: false, quantity: 1, unit_price_cents: 25000, line_cents: 25000, valid_until: '2026-01-09T15:00:00Z', ...o });
+  const r = shapeRequest({ kind: 'sell', created_at: '2026-01-02T15:00:00Z', device: { model_name: '3 devices: Test Phone and Test Pad', device_count: '3' }, company: null, first_name: 'Sam', status: 'received', quote: null, sale_token: null, can_accept_now: false,
+    list: { devices: 3, total_cents: 50000, ask_us_devices: 1, valid_until: '2026-01-09T15:00:00Z', lines: [L({ quantity: 2, line_cents: 50000 }), L({ n: 2, model_name: 'Test Pad', ask_us: true, unit_price_cents: null, line_cents: null })] } }, { email: null, reply: null });
+  assert.deepEqual(r.list?.rows.map((x) => [x.name, x.amount]), [['Test Phone x 2', '$250 each'], ['Test Pad', 'Ask us']]);
+  assert.equal(r.list?.total, '$500'); assert.match(r.list!.note, /^"Ask us" means/); assert.ok(!r.rows.some(([k]) => k === 'Device' || k === 'Devices'));
+  const d = (n: number, o: object) => ({ n, model_name: 'Test Phone', storage: '128GB', quoted: 'Good', graded: null, unit_cents: 25000, final_unit_cents: null, note: null, lock_state: 'none', ...o });
+  const offer = shapeSale(sale({ quantity: 2, offer_cents: 45000, devices: [d(1, {}), d(2, { model_name: 'Test Pad', unit_cents: 20000 })] }), ctx);
+  assert.deepEqual(offer.accept?.rows.map((x) => x.amount), ['$250', '$200']);
+  const fin = shapeSale(sale({ status: 'final_offer_sent', quantity: 2, offer_cents: 45000, final_cents: 40000, devices: [d(1, { graded: 'Fair', final_unit_cents: 20000 }), d(2, { model_name: 'Test Pad', unit_cents: 20000, final_unit_cents: 20000 })] }), ctx);
+  assert.deepEqual(fin.final?.rows.map((x) => x.amount), ['$200 (was $250)', '$200']);
+  assert.deepEqual(shapeSale(sale(), ctx).accept?.rows, []);
 });

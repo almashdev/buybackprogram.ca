@@ -17,7 +17,7 @@ export default async function Updates() {
         {n.rows.length ? <ul className="space-y-3">{n.rows.map((r) => <li key={r.id} className={`rounded-xl border bg-card p-5 ${r.urgent && !r.read ? 'border-amber' : 'border-border'}`}>
           <span className="flex flex-wrap justify-between gap-2"><span className="font-semibold text-navy">{r.read ? null : <span className="sr-only">New: </span>}{r.title}</span><span className="text-sm text-grey-text">{longDate(r.at)}</span></span>
           <span className="block text-navy mt-1">{r.body}</span>
-          {r.link ? <Link className="inline-block underline text-navy mt-2" href={r.link}>{r.link === '/account' ? 'Open your account' : r.link === '/account/profile' ? 'Open payout details' : 'Open the sale'}</Link> : null}</li>)}</ul>
+          {r.link ? <Link className="inline-block underline text-navy mt-2" href={r.link}>{r.link === '/account' ? 'Open your account' : r.link === '/account/profile' ? 'Open payout details' : r.link.startsWith('/worth/') ? 'See the price' : 'Open the sale'}</Link> : null}</li>)}</ul>
           : <p className="text-grey-text">No updates yet. When we send you an offer or news about a sale, it shows here too.</p>}
       </div>
     </Page>

@@ -16,6 +16,8 @@ export const PATHS = {
   sale: '/sale/{{sale_token}}',
   sale_statement: '/sale/{{sale_token}}/statement',
   sale_review: '/sale/{{sale_token}}/review',
+  worth_price: '/worth/{{link_path}}#quote',
+  price_alerts: '/price-alerts/{{stop_token}}',
   worth_model: '/worth/{{model_slug}}',
   staff_reviews: '/staff/reviews',
   staff_chat: '/staff/chats/{{chat_id}}',

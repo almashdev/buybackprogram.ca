@@ -14,6 +14,6 @@ test('no source file names process.env.NEXT_PUBLIC_ with a dot (the compiler wou
 });
 test('the bot-check key reaches the form from a meta tag the server drew, never from a build constant', () => {
   assert.match(readFileSync('src/lib/client-error/DomGuard.tsx', 'utf8'), /name="bb-turnstile"/);
-  assert.match(readFileSync('src/features/forms/LeadForm.tsx', 'utf8'), /meta\[name="bb-turnstile"\]/);
+  assert.match(readFileSync('src/features/forms/BotCheck.tsx', 'utf8'), /meta\[name="bb-turnstile"\]/);
   assert.deepEqual(files('src').filter((f) => /process\.env\.(NEXT_PUBLIC_)?TURNSTILE/.test(code(f))), []);
 });

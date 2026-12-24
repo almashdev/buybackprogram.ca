@@ -56,6 +56,15 @@ export async function acceptNow(_prev: SellerState, f: FormData): Promise<Seller
   redirect(`/sale/${to}`);
 }
 
+/** Turn off one price alert from the account. The database checks that it is this seller's. */
+export async function stopWatch(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const seller = await getSeller(), id = str(f, 'watch', 36);
+  if (!seller || !id || !UUID.test(id)) return { ok: false, message: 'That price alert was not found.' };
+  try { await rpc('seller_price_watch_stop', { p_seller: seller.id, p_id: id }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  revalidatePath('/account');
+  return { ok: true, message: 'Stopped.' };
+}
+
 export async function signIn(_prev: SellerState, f: FormData): Promise<SellerState> {
   const email = emailForm(str(f, 'email', 254)), pw = typeof f.get('password') === 'string' ? String(f.get('password')) : '';
   const who = await clientKey();

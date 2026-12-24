@@ -2,13 +2,15 @@
 // It holds the one table of staff actions the app may run, the checks on what the phone sends, and small shaping helpers.
 // The database still decides who may do each action (staff_do checks the role), exactly as on the site.
 
+import { lineDetail, type QuoteLine } from '../../../lib/quote-list.ts';
+
 export type Kind = 'text' | 'long' | 'cents' | 'int' | 'bool' | 'pick' | 'date' | 'datetime';
 export interface Opt { value: string; label: string }
 /** One input of an action form. `k` is the parameter name the database function reads. */
 export interface Field { k: string; label: string; kind: Kind; max?: number; required?: boolean; options?: Opt[]; init?: string | boolean; hint?: string }
 /** What a hidden value is: an id, a short code, a whole number or a plain string. */
 type Hid = 'uuid' | 'code' | 'int' | 'str';
-export interface ActionSpec { label: string; hidden: Record<string, Hid>; fields: Field[]; done: string; confirm?: string; variant?: 'primary' | 'ghost' | 'danger'; /** Runs as admin_do (the database checks the Admin role). */ admin?: true; /** The database name when it differs from the key (one action with two ways to type its value). */ as?: string }
+export interface ActionSpec { label: string; hidden: Record<string, Hid>; fields: Field[]; done: string; confirm?: string; variant?: 'primary' | 'ghost' | 'danger'; /** Runs as admin_do (the database checks the Admin role). */ admin?: true; /** Also takes a price and a "leave out" for each line of a device list (price_1, skip_1, price_2 and so on). */ list?: true; /** The database name when it differs from the key (one action with two ways to type its value). */ as?: string }
 /** An action as the app draws it: the spec plus the hidden values already filled in and the name. */
 export interface ActionDef extends ActionSpec { name: string; values: Record<string, string> }
 
@@ -31,7 +33,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   lead_phone_ask: A('Ask an Admin to show the number', { id: 'uuid' }, [], 'An Admin has a to-do to show it to you.'),
   bulk_deal_create: A('Start the bulk deal', { lead_id: 'uuid' }, [], 'Started. Open it from the Offer card above.', { variant: 'primary' }),
   offer_create: A('Make the offer', { lead_id: 'uuid' }, [f('model', 'Model address (for example iphone-13)', 'text', { max: 80 }), f('storage', 'Storage (for example 128GB)', 'text', { max: 8 }), f('condition', 'Condition', 'pick', { options: COND, init: 'good' }),
-    f('unit_cents', 'Price for each device in dollars (leave empty to use the quote or the table)', 'cents'), f('box', 'Original box included', 'bool'), f('charger', 'Original charger included', 'bool')], 'Saved as a draft. Send it from the sale page.', { variant: 'primary' }),
+    f('unit_cents', 'Price for each device in dollars (leave empty to use the quote or the table)', 'cents'), f('box', 'Original box included', 'bool'), f('charger', 'Original charger included', 'bool')], 'Saved as a draft. Send it from the sale page.', { variant: 'primary', list: true }),
   lead_merge: A('Merge them into one lead', { keep: 'uuid', drop: 'uuid' }, [], 'Merged.', { confirm: 'Merge these two leads? Notes and any sale move to the older one.' }),
   lead_note_add: A('Save', { id: 'uuid' }, [f('kind', 'What was it?', 'pick', { options: [{ value: 'call', label: 'Call' }, { value: 'email', label: 'Email' }, { value: 'text', label: 'Text' }, { value: 'note', label: 'Note only' }], init: 'note' }), f('body', 'Note', 'long', { max: 2000 })], 'Logged.'),
   lead_set_status: A('Update status', { id: 'uuid' }, [f('status', 'Status', 'pick', { options: ['new', 'contacted', 'qualified', 'quoted', 'won', 'lost', 'spam'].map((v) => ({ value: v, label: v })) }), f('reason', 'Reason (needed for lost)', 'text', { max: 300 })], 'Saved.'),
@@ -99,7 +101,8 @@ export function readAct(b: unknown): ActResult {
     else if (kind === 'int') { const n = Number(v); if (!Number.isInteger(n) || n < 0 || n > 3650) return { ok: false, message: 'That value is not valid.' }; p[k] = n; }
     else p[k] = v;
   }
-  for (const fl of spec.fields) {
+  const lines = spec.list ? Object.keys(vals).filter((k) => /^(price|skip)_[1-9][0-9]{0,2}$/.test(k)).map((k) => f(k, `Line ${k.split('_')[1]}`, k.startsWith('price') ? 'cents' : 'bool')) : [];
+  for (const fl of [...spec.fields, ...lines]) {
     const raw = vals[fl.k];
     if (fl.kind === 'bool') { if (raw === true || raw === 'true' || raw === 'on') p[fl.k] = true; continue; }
     const v = str(raw, fl.max ?? 300);
@@ -117,6 +120,12 @@ export function readAct(b: unknown): ActResult {
     p[fl.k] = v;
   }
   return { ok: true, name: spec.as ?? name, p, done: spec.done, admin: spec.admin === true };
+}
+
+/** The offer form for a device list: a price and a "leave out" for each line, then the accessories. */
+export function offerListFields(lines: QuoteLine[], fields: Field[]): Field[] {
+  return [...lines.flatMap((x) => [f(`price_${x.n}`, `${x.n}. ${x.model_name}, ${lineDetail(x)}${x.quantity > 1 ? ` x ${x.quantity}` : ''}: price for each in dollars`, 'cents', { hint: x.unit_price_cents && !x.expired ? `${x.unit_price_cents / 100} (their quote)` : x.unit_price_cents ? 'Empty uses the price table' : 'Needed: no table price' }),
+    ...(lines.length > 1 ? [f(`skip_${x.n}`, `Leave line ${x.n} out`, 'bool')] : [])]), ...fields.filter((x) => x.k === 'box' || x.k === 'charger')];
 }
 
 /** The portal role list for GET /staff/me. A staff member has one role, which is also their one function. Admin may open every portal. */

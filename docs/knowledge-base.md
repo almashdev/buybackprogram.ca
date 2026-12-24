@@ -24,7 +24,7 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 |---|---|
 | Public pages | `src/app/page.tsx`, `src/app/{devices,business,worth,sell,blog,careers,privacy,terms}` |
 | Programmatic pages | `src/features/seo/` (one database read: `app.seo_page`), gate in `db/migrations/0011_seo_pages.sql` |
-| Estimator and forms | `src/features/home/Estimator.tsx`, `src/features/forms/LeadForm.tsx`, `/api/quote`, `/api/lead` |
+| Estimator, quote list, price alerts and forms | `src/features/home/Estimator.tsx`, `src/features/quote/`, `src/lib/quote-list.ts`, `src/features/forms/LeadForm.tsx`, `/api/quote/list`, `/api/price-watch`, `/api/lead` |
 | First-party analytics | `src/features/track/Beacon.tsx`, `/api/t` |
 | Staff portal | `src/app/staff`, `src/app/admin`, `src/features/portal/` |
 | Hub contract | `src/app/internal/v1/[...path]/route.ts`, `src/app/sso/*` |

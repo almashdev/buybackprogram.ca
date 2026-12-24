@@ -26,10 +26,13 @@ export async function renderEmail(code: string, vars: Record<string, unknown>, t
   const t = TEMPLATES[code];
   if (!t) throw new Error(`no template ${code}`);
   const site = await siteFacts();
-  const values = { contact_email: site.site_email, reply_time: site.reply_time_text, company_address: site.company_address, unsubscribe_url: `${env.appUrl}/unsubscribe/${unsubscribeToken(to)}`, ...vars };
+  // an email queued before the device list existed carries no list
+  const list = { has_list: false, has_ask: false, list_total: '', device_rows: [] };
+  const values = { ...list, contact_email: site.site_email, reply_time: site.reply_time_text, company_address: site.company_address, unsubscribe_url: `${env.appUrl}/unsubscribe/${unsubscribeToken(to)}`, ...vars };
+  // a price alert has its own stop link (its own consent), never the one for offers and news
+  const stop = t.category === 'marketing' ? values.unsubscribe_url : typeof vars.stop_token === 'string' ? `${env.appUrl}/price-alerts/${vars.stop_token}` : null;
   const fix = (s: string) => s.replaceAll('https://buybackprogram.ca', env.appUrl);
-  return { subject: renderText(t.subject, values), html: fix(render(t.html, values)), text: fix(renderText(t.text, values)), from: t.from, reply_to: t.reply_to,
-    unsubscribe_url: t.category === 'marketing' ? values.unsubscribe_url : null };
+  return { subject: renderText(t.subject, values), html: fix(render(t.html, values)), text: fix(renderText(t.text, values)), from: t.from, reply_to: t.reply_to, unsubscribe_url: stop };
 }
 
 const fake = new FakeSender();
