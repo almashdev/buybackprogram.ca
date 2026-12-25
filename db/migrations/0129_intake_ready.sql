@@ -1,4 +1,4 @@
--- BuyBack 0128 (almash REQ-112, reference platform REQ-1285, 1291, 1367, 1381, 1390): the ID check says the one thing to fix and goes on by itself
+-- BuyBack 0129 (almash REQ-112, reference platform REQ-1285, 1291, 1367, 1381, 1390): the ID check says the one thing to fix and goes on by itself
 -- once the new picture is in, Good to go or Not yet before a device is received, inspected and paid, and inspection records
 -- that are missing are chased.
 
@@ -259,4 +259,4 @@ end $$;
 revoke all on function app.sale_ready(app.sale), app.sale_ready_short(app.sale), app.records_missing(app.sale, timestamptz), app.intake_followups(timestamptz) from public, anon, authenticated;
 grant execute on function app.sale_ready(app.sale), app.sale_ready_short(app.sale), app.records_missing(app.sale, timestamptz), app.intake_followups(timestamptz) to service_role;
 
-update app.schema_marker set version = 128, applied_at = now();
+update app.schema_marker set version = 129, applied_at = now();
