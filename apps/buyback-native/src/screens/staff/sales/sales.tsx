@@ -9,6 +9,7 @@ import { MultiPhoto } from '@almash/kit/native-app/upload-parts';
 import { later, salePhotos, useArrived } from '../../../uploads';
 import { LabelAdd, SaleFiles, SaleMedia, type Media, type SaleDoc } from './files';
 import { BulkDesk, type Bulk } from './bulk';
+import { readyState, type ReadyLine } from '@almash/kit/ready/model';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>;
@@ -43,6 +44,18 @@ const stop = (x: string) => (/[.!?]$/.test(x) ? x : `${x}.`);
 const WIPE: Record<string, string> = { factory_reset: 'Factory reset, checked', drive_erased: 'Drive erased', destroyed: 'Destroyed' };
 const READY: Record<string, string> = { back_up: 'backed up', sign_out: 'signed out of accounts', erase: 'erased', sim: 'SIM card out', pack: 'packed' };
 const PAY: Record<string, string> = { etransfer: 'Interac e-Transfer', cash: 'Cash', cheque: 'Cheque', bank: 'Bank transfer', store_credit: 'Store credit' };
+/** Good to go or Not yet before the next step at the bench: the website's list. Only a line with a page of its own gets a button; the rest is below on this screen. */
+function ReadyNow({ r, intake, go }: { r: { what: string; lines: ReadyLine[] }; intake: boolean; go: (path: string) => void }) {
+  const s = readyState(r.lines, r.what);
+  return (
+    <Section title={s.title} warn={!s.good}>
+      <P>{s.line}</P>
+      {s.missing.map((l) => <Card key={l.key}><P>{l.label}</P>{l.hint ? <P quiet>{l.hint}</P> : null}{l.who ? <P quiet>{`Waiting for ${l.who}`}</P> : null}{intake && !l.who && l.href?.startsWith('/') ? <Button kind="quiet" title={l.act ?? 'Open'} onPress={() => go(l.href!)} /> : null}</Card>)}
+      {s.extra.length ? <P quiet>{`Good to do too: ${s.extra.map((l) => l.label).join(', ')}.`}</P> : null}
+      {s.done.length ? <P quiet>{`Done: ${s.done.map((l) => l.label).join(', ')}.`}</P> : null}
+    </Section>
+  );
+}
 interface SaleData { bulk: Bulk | null; media: Media; upload: { intake_photo: boolean; label: boolean }; checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; sale: R; bill_url: string | null; certificate_url?: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
 /** /staff/sales/[id]: one sale for every role. Each role gets the actions that are its own; the database enforces the same split. */
 export function StaffSale({ params }: ScreenProps) {
@@ -59,6 +72,7 @@ export function StaffSale({ params }: ScreenProps) {
           {d.checks?.length ? <Section title={d.checks.some((i) => i.severity === 'blocking') ? 'Fix before going on' : 'Please check'} warn>
             {d.checks.map((i) => <Card key={i.key}><P>{`${i.severity === 'blocking' ? 'Must fix: ' : ''}${i.message}`}</P><P quiet>{i.fix}</P>{i.acts.map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}</Card>)}
             {d.checks_remind ? <ActionForm a={d.checks_remind} quiet onDone={done} /> : null}</Section> : null}
+          {x.ready ? <ReadyNow r={x.ready} intake={intake} go={open} /> : null}
           {act('offer_send', 'offer_accept_staff').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}
           {d.bulk ? <BulkDesk b={d.bulk} done={done} /> : null}
           {act('label_set', 'dropoff_set', 'intake_receive').length ? <Section title="Get the device here"><P quiet>{x.ready_steps?.length ? `The seller has ticked: ${x.ready_steps.map((k: string) => READY[k] ?? k).join(', ')}.` : 'The seller has not ticked any get-ready step yet.'}</P>{act('label_set', 'dropoff_set', 'intake_receive').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}{d.upload.label ? <LabelAdd sale={x.id} /> : null}{x.dropoff_address ? <P quiet>{`Address sent to the seller: ${x.dropoff_address}`}</P> : <P quiet>Set the drop-off address in Admin, Settings first.</P>}</Section> : null}
@@ -90,7 +104,7 @@ export function StaffSale({ params }: ScreenProps) {
             {d.bill_url ? <Button kind="quiet" title="Open the certified bill of sale (PDF)" onPress={() => openPdf(d.bill_url!, 'Bill of sale')} /> : null}
             {admin && x.seller_id ? <Button kind="quiet" title="See the portal as this seller" onPress={() => open(`/admin/sellers/${x.seller_id}`)} /> : null}
             {x.lead_id && sales ? <Button kind="quiet" title="Open the lead" onPress={() => open(`/staff/leads/${x.lead_id}`)} /> : null}
-            {x.blockers?.length && ['inspected', 'final_offer_accepted'].includes(x.status) ? <P>{`Before the payout: ${x.blockers.join('. ')}.`}</P> : null}</Section>
+            </Section>
           <Section title="Messages with the seller">
             {x.messages.length ? x.messages.map((m: R) => <P key={m.id}>{`${m.sender === 'seller' ? 'Seller' : m.staff ?? 'Staff'} ${when(m.at)}: ${m.body}`}</P>) : <P quiet>No messages yet.</P>}
             {(x.texts ?? []).map((t: R, k: number) => <P key={`${k}${t.at}`}>{`Text by ${t.by} ${when(t.at)} (${t.status === 'fell_back' ? 'went by email instead' : t.status}): ${t.body}`}</P>)}

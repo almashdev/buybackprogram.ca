@@ -13,7 +13,7 @@ export interface ReadyStep { key: string; title: string; lines: Todo[]; done: bo
 export interface StepSale {
   token: string; status: string; kind: string; title: string; route: string | null; offer_cents: number; final_cents: number | null; expired: boolean; expires_at: string | null;
   carrier: string | null; tracking: string | null; dropoff_at: string | null; dropoff_address: string | null; received_at: string | null; return_reason: string | null; return_tracking: string | null; return_days: number;
-  signed: unknown; identity: string; id_required: boolean; payout: { status: string; amount_cents: number; sent_at: string | null; reference: string | null } | null; payout_time: string;
+  signed: unknown; identity: string; identity_reason?: string | null; identity_side?: 'front' | 'back' | null; id_required: boolean; payout: { status: string; amount_cents: number; sent_at: string | null; reference: string | null } | null; payout_time: string;
   devices: Array<{ type?: string | null; missing?: boolean }>;
   answer_by?: string | null; return_due_by?: string | null; label_doc?: { id: string; pdf: boolean } | null; ready_steps?: string[]; certificate?: { code: string } | null;
 }
@@ -32,13 +32,19 @@ export function trackingUrl(carrier: string | null, number: string | null): stri
 }
 export const needsId = (s: StepSale) => s.id_required && !!s.signed && (s.identity === 'none' || s.identity === 'rejected') && !ENDED.includes(s.status) && !['paid_out', 'closed'].includes(s.status);
 
+/** Which side of the ID to send now: the back only when that is the one thing we asked for. */
+export const idSide = (s: Pick<StepSale, 'identity' | 'identity_side'>): 'id_front' | 'id_back' => (s.identity === 'rejected' && s.identity_side === 'back' ? 'id_back' : 'id_front');
+/** The words under "Add a photo of your ID", or under the one thing to fix. */
+export const idWords = (s: Pick<StepSale, 'identity'>) => (s.identity === 'rejected' ? 'Send the new picture here. We check it and carry on with your payout. There is nothing else to do. The photo is deleted after it is reviewed.'
+  : "The law on second-hand goods asks us to confirm who we buy from. Take a photo of the front of your driver's licence, passport or provincial photo card. The name must match the name you signed with. The photo is deleted after it is reviewed. Nothing is paid before this step.");
+
 /** The reason kept on the sale is written for staff; the seller reads it about themselves. */
 const whyBack = (r: string | null) => (!r ? null : /^the seller declined the final offer\.?$/i.test(r) ? 'You declined the final offer, so it comes back to you at no cost.' : stop(r));
 
 export function nextStep(s: StepSale, o: { account: boolean }): NextStep {
   const bulk = s.kind === 'bulk', it = bulk ? 'your devices' : 'your device', base = `/sale/${s.token}`;
   const out = (title: string, x: Partial<NextStep> = {}): NextStep => ({ title, you: [], we: null, by: null, track: null, cta: null, ...x });
-  const id: Todo[] = needsId(s) ? [{ text: s.identity === 'rejected' ? 'Send a clearer photo of your ID. Nothing is paid before we have it.' : 'Add a photo of your ID. Nothing is paid before we have it.', link: { label: 'Add my ID', to: '#your-id' } }] : [];
+  const id: Todo[] = needsId(s) ? [s.identity === 'rejected' ? { text: `Fix one thing on your ID. ${stop(s.identity_reason || 'Please send it again')}`, link: { label: 'Send the new picture', to: '#your-id' } } : { text: 'Add a photo of your ID. Nothing is paid before we have it.', link: { label: 'Add my ID', to: '#your-id' } }] : [];
   const nothing: Todo[] = id.length ? id : [{ text: 'Nothing right now.' }];
   const slip: StepLink = { label: 'Open the packing slip', to: `${base}/slip` };
   // an offer past its last day reads as expired before the timer marks it

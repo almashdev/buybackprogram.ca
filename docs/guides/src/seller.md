@@ -128,7 +128,7 @@ We check that the person who signed is the person who sold. Upload a clear photo
 | --- | --- |
 | The offer link says it has passed its last day | Press **Get a new quote** and start again. |
 | Your account link has been used or has run out | Press **Get a new link**. |
-| We asked for a clearer ID photo | Upload a new photo from your sale page in good light. |
+| We asked for a new picture of your ID | Your sale page says the one thing to fix. Send the new picture there: we carry on by ourselves. |
 | Your model shows Ask us | Send the form. A person replies with an offer. |
 | You have not heard from us | Reply to any of our emails or use the contact form. |
 

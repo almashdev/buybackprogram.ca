@@ -59,5 +59,5 @@ export const salePhotos = (sale: string, device?: string, item?: string) => ({ .
 export const labelFile = (sale: string) => ({ ...PHOTO, group: `label:${sale}`, sender: 'sale', args: { as: 'staff', kind: 'label', sale_id: sale }, max: 1 });
 export const shopPhotos = (item: string) => ({ ...PHOTO, group: `shop:${item}`, sender: 'shop', args: { as: 'staff', item_id: item } });
 /** The seller's own photos. The app keeps no copy of a photo of an ID. */
-export const sellerPhotos = (s: { id: string; token: string }, kind: 'id_front' | 'device_photo', signedIn: boolean) => ({ ...PHOTO, group: `sale:${s.id}:${kind}`, sender: 'seller',
-  args: { as: signedIn ? 'seller' : 'link', kind, token: s.token }, ...(kind === 'id_front' ? { keep: false, max: 1, maxMb: 15 } : { max: 20 }) });
+export const sellerPhotos = (s: { id: string; token: string }, kind: 'id_front' | 'id_back' | 'device_photo', signedIn: boolean) => ({ ...PHOTO, group: `sale:${s.id}:${kind}`, sender: 'seller',
+  args: { as: signedIn ? 'seller' : 'link', kind, token: s.token }, ...(kind !== 'device_photo' ? { keep: false, max: 1, maxMb: 15 } : { max: 20 }) });

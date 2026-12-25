@@ -10,7 +10,7 @@ const ACCOUNTS = ['account_1', 'account_2', 'account_3', 'account_4', 'debit_1',
 export const ACTIONS: Record<string, Record<string, FieldType>> = {
   alerts_read: {},
   api_key_revoke: { id: 'uuid' },
-  identity_review: { id: 'uuid', approve: 'bool', reason: 'text' },
+  identity_review: { id: 'uuid', approve: 'bool', fix: 'text', reason: 'text' },
   expense_add: { spent_on: 'date', category: 'text', amount_cents: 'cents', tax_cents: 'cents', paid_from: ['1010', '1020'], vendor: 'text', note: 'text' },
   expense_remove: { id: 'uuid' },
   payout_prepare: { id: 'uuid' },

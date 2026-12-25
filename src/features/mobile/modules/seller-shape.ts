@@ -1,7 +1,7 @@
 // Seller pages for the native app: the data of each site page, shaped into the words the site shows. Pure (unit tested).
 import { lineDetail, priceRows, type QuoteList } from '../../../lib/quote-list.ts';
 import { STATUS, cap, dollars, longDate, longWhen } from './seller-core.ts';
-import { ENDED, needsId, nextForRequest, nextStep, readySteps, stop, type NextStep, type StepLink } from '../../seller/next-step.ts';
+import { ENDED, idSide, idWords, needsId, nextForRequest, nextStep, readySteps, stop, type NextStep, type StepLink } from '../../seller/next-step.ts';
 
 export interface Method { id: string; label: string; detail_label: string | null }
 export interface Cta { label: string; to: string }
@@ -31,7 +31,7 @@ export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean
     terms_due: o.terms_due,
     unread_note: o.unread ? (o.unread === 1 ? 'You have one new update' : `You have ${o.unread} new updates`) : null,
     waiting_note: waiting.length ? `${waiting.length === 1 ? 'One sale is' : `${waiting.length} sales are`} waiting for your answer.` : null,
-    id_note: h.identity === 'none' && h.sales.some((s) => !['declined', 'expired', 'cancelled', 'returned', 'offered'].includes(s.status)) ? 'Your ID has not been checked yet. Open your sale to add a photo of it. Nothing is paid before that.' : null,
+    id_note: ['none', 'rejected'].includes(h.identity) && h.sales.some((s) => !['declined', 'expired', 'cancelled', 'returned', 'offered'].includes(s.status)) ? `${h.identity === 'rejected' ? 'One thing to fix on your ID: open your sale to see what it is and send the new picture.' : 'Your ID has not been checked yet. Open your sale to add a photo of it.'} Nothing is paid before that.` : null,
     start: h.sales.length || h.requests.length ? null : START,
     sales: h.sales.map((s) => ({ id: s.id, title: s.title, amount: dollars(s.final_cents ?? s.offer_cents), status: STATUS[s.status] ?? s.status, meta: `${s.code}, ${longDate(s.created_at)}` })),
     requests: h.requests.map((r) => ({ token: r.token, text: `${r.device ?? 'Your request'}, sent ${longDate(r.created_at)}` })),
@@ -83,7 +83,7 @@ export interface SaleIn {
   id: string; code: string; token: string; status: string; kind: string; title: string; quantity: number; offer_cents: number; bonus_cents: number; final_cents: number | null; route: string | null;
   offered_at: string | null; expires_at: string | null; expired: boolean; accepted_at: string | null; carrier: string | null; tracking: string | null; dropoff_at: string | null; dropoff_address: string | null;
   received_at: string | null; final_offer_reason: string | null; return_reason: string | null; return_tracking: string | null;
-  first_name: string; email: string | null; signed: { at: string; name: string; sha256: string } | null; identity: 'none' | 'pending' | 'approved' | 'rejected'; identity_reason: string | null; id_required: boolean;
+  first_name: string; email: string | null; signed: { at: string; name: string; sha256: string } | null; identity: 'none' | 'pending' | 'approved' | 'rejected'; identity_reason: string | null; identity_side?: 'front' | 'back' | null; id_required: boolean;
   payout: { status: string; amount_cents: number; method: string | null; sent_at: string | null; reference: string | null } | null; methods: Method[]; payout_time: string; return_days: number; bill_text: string | null;
   devices: DeviceRow[]; company?: string | null; signer_title?: string | null; tests?: DeviceTests[]; price_change_text?: string | null; price_change_signed?: { at: string; name: string; sha256: string } | null;
   answer_by?: string | null; return_due_by?: string | null; label_doc?: { id: string; pdf: boolean } | null; ready_steps?: string[]; certificate?: { code: string } | null;
@@ -155,7 +155,7 @@ export interface SaleVM {
   final: null | { heading: string; intro: string; found: string; lines: string[]; rows: PriceLine[]; price: string; price_change_title: string; price_change_text: string | null; declare: string; return_note: string; can_act: boolean; inspection_photos: string[]; tests_note: string | null; sign_button: string };
   signed_line: string | null; tip: null | { thanks: string } | { intro: string; options: Array<{ label: string; cents: number }>; max: string; max_cents: number };
   price_signed: string | null; tests: TestVM[];
-  id_card: null | { heading: string; reason: string | null; text: string }; id_wait: string | null;
+  id_card: null | { heading: string; reason: string | null; text: string; side: 'id_front' | 'id_back' }; id_wait: string | null;
   messages: null | { empty: string | null; list: Array<{ id: string; mine: boolean; who: string; body: string }>; can_send: boolean };
   can_upload: boolean;
 }
@@ -208,8 +208,8 @@ export function shapeSale(s: SaleIn, o: { dropoff: boolean; tip: TipIn | null; a
     now: shapeNow(nextStep(s, { account: o.account }), { origin: o.origin, token: s.token, pdf: s.label_doc?.pdf }), ready, accept, final, signed_line, tip,
     price_signed: s.price_change_signed ? `You signed for the final offer of ${dollars(s.final_cents)} as ${s.price_change_signed.name} on ${stop(longWhen(s.price_change_signed.at))} Record ${s.price_change_signed.sha256.slice(0, 12)}.` : null,
     tests: s.tests?.length && !ended ? shapeTests(s.tests, { readOnly: ro, qr: o.qr, origin: o.origin }) : [],
-    id_card: needId && !ro ? { heading: s.identity === 'rejected' ? 'We need a clearer photo of your ID' : 'Add a photo of your ID', reason: s.identity === 'rejected' ? s.identity_reason : null,
-      text: "The law on second-hand goods asks us to confirm who we buy from. Take a photo of the front of your driver's licence, passport or provincial photo card. The name must match the name you signed with. The photo is deleted after it is reviewed. Nothing is paid before this step." } : null,
+    id_card: needId && !ro ? { heading: s.identity === 'rejected' ? 'One thing to fix on your ID' : 'Add a photo of your ID', reason: s.identity === 'rejected' ? s.identity_reason : null,
+      text: idWords(s), side: idSide(s) } : null,
     id_wait: s.signed && s.identity === 'pending' && !ended ? 'Your ID is with us for review. This usually takes less than one business day.' : null,
     messages: s.offered_at ? { empty: s.messages.length ? null : 'Questions about this sale? Write to us here.', list: s.messages.map((m) => ({ id: m.id, mine: m.sender === 'seller', who: `${m.sender === 'seller' ? 'You' : m.staff}, ${longWhen(m.at)}`, body: m.body })), can_send: !ro } : null,
     can_upload: !ro
