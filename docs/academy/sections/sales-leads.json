@@ -29,6 +29,34 @@
       ]
     },
     {
+      "title": "The live map",
+      "scenes": [
+        {
+          "caption": "Live map shows who is on the site now, the last 7 days, and leads and sales, on a street map. Press a dot for the place, the page and the lead."
+        },
+        {
+          "caption": "A place is about 1 km wide, never an address. Do not tell a seller that you saw them on a map."
+        },
+        {
+          "caption": "When a visitor has a lead nobody holds, press Take the lead and call."
+        }
+      ]
+    },
+    {
+      "title": "The lead dashboard",
+      "scenes": [
+        {
+          "caption": "On Leads, press Lead dashboard. It shows how sellers reached us, how many sales started, how many phones we bought and what we paid.",
+          "points": [
+            "Today, 7, 30 or 90 days, or all time"
+          ]
+        },
+        {
+          "caption": "Your totals count your own leads and the open pool. An Admin sees everyone."
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {
@@ -172,6 +200,36 @@
       ],
       "answer": 1,
       "explain": "An Admin gets one to-do and you get an alert when the number is shown to you."
+    },
+    {
+      "prompt": "What does a dot on the live map tell you?",
+      "options": [
+        "The visitor's home address",
+        "About where a visitor is, and the page they looked at",
+        "The visitor's phone number"
+      ],
+      "answer": 1,
+      "explain": "The place is the area of the connection, to about 1 km."
+    },
+    {
+      "prompt": "A visitor on the map has a lead that nobody holds. What do you press?",
+      "options": [
+        "Take the lead",
+        "Full screen",
+        "World"
+      ],
+      "answer": 0,
+      "explain": "It holds the lead for you and opens it, so you can call."
+    },
+    {
+      "prompt": "Your lead dashboard shows fewer leads than the Admin sees. Why?",
+      "options": [
+        "The page is broken",
+        "Yours counts your own leads and the open pool",
+        "Yours is a day late"
+      ],
+      "answer": 1,
+      "explain": "Each salesperson sees their own leads and the pool. An Admin sees all."
     }
   ]
 }

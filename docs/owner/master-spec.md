@@ -48,39 +48,39 @@ Staff sign in through the Almash hub (single sign-on). Every Admin upgrade also 
 | Almash OVH server | App container behind Caddy, Postgres from migrations, storage, scheduler |
 | Cloudflare | DNS, proxy, WAF, Turnstile |
 | GitHub | Source of truth for code and database; CI |
-| Amazon SES | All transactional and staff email; Resend for marketing only |
+| Amazon SES | Every email |
 | Phone | the shared Almash Quo line through the hub |
-| Payments | Processor still to be chosen; Stripe and Helcim are out |
+| Payments | No card payments in. Payouts by Interac e-Transfer, and by Airwallex once its keys are set |
 | Google | Workspace mailbox and aliases, Search Console |
-| Server AI | Live chat and auto-replies; Gemini only for image generation |
+| Paid AI API | The agents, the staff assistant, page drafts and photo reading. The live chat is plain code |
 | App stores | Almash Corp Apple and Google developer accounts |
 | Almash hub | Single sign-on, shared phone line, lead inbox, internal API `/internal/v1` |
 
 ## 7. The owner's rules (summary; full wording in the REQs)
 
-- REQ-001 Port the CarmaCars Nov 28 hotfixes (done on the rebuilt app; design kit guard open)
-- REQ-002 One infrastructure like CarmaCars; OpenClaw removed (in progress)
-- REQ-003 Every CarmaCars upgrade and fix is ported here by copying the code (in progress)
-- REQ-004 SEO pages built from the CarmaCars SEO spec as the template (not started)
-- REQ-005 An app launched on the App Store and Google Play, ranking high (not started)
-- REQ-006 Live, with every part of the setup working (in progress)
-- REQ-007 Own branding everywhere; the owner's name never public (in progress)
-- REQ-008 Shared staff tools from CarmaCars: central inbox, hottest leads first, PDF signing, tips, call helper (not started)
-- REQ-009 Growth: Growth operator role, backlinks, ChatGPT profile, social content calendar, holiday promos (not started)
-- REQ-010 Investor portal and self-healing site (not started)
-- REQ-011 The shared Almash phone line (in progress)
-- REQ-012 Card processor: Stripe and Helcim are out (not started)
-- REQ-013 The master spec and this file hold everything; nothing lives only in chat (in progress)
-- REQ-014 BuyBack tests the phones it buys (in progress)
-- REQ-015 BuyBack buys phones, not vehicles (done)
+- REQ-001 Port the CarmaCars Nov 28 hotfixes
+- REQ-002 One infrastructure like CarmaCars; OpenClaw removed
+- REQ-003 Every CarmaCars upgrade and fix is ported here by copying the code
+- REQ-004 SEO pages built from the CarmaCars SEO spec as the template
+- REQ-005 An app launched on the App Store and Google Play, ranking high
+- REQ-006 Live, with every part of the setup working
+- REQ-007 Own branding everywhere; the owner's name never public
+- REQ-008 Shared staff tools from CarmaCars: central inbox, hottest leads first, PDF signing, tips, call helper
+- REQ-009 Growth: Growth operator role, backlinks, ChatGPT profile, social content calendar, holiday promos
+- REQ-010 Investor portal and self-healing site
+- REQ-011 The shared Almash phone line
+- REQ-012 Card processor: Stripe and Helcim are out
+- REQ-013 The master spec and this file hold everything; nothing lives only in chat
+- REQ-014 BuyBack tests the phones it buys
+- REQ-015 BuyBack buys phones, not vehicles
 
 Also from the shared working rules (CLAUDE.md): output is final; answer, next steps, validation, edge cases; one combined CI run per release; fixes to a live site ship as hotfixes; push finished work without asking; plain short English, no em dashes; never guess a value.
 
-## 8. What is done (Dec 23, 2026)
+## 8. What is done (Dec 25, 2026)
 
-Built and passing the full checks. Not live: buybackprogram.ca has to be added to the Almash Cloudflare account and its nameservers changed.
+Built and passing the full checks. Not live: buybackprogram.ca has to be bought first (`docs/handoff/GO_LIVE.md`).
 
-- Website, portals and phone app on one code base; database migrations up to 0095.
+- Website, portals and phone app on one code base; database migrations up to 0108.
 - Search pages on the shared visual board with real local data, sitemaps and share images.
 - Lead dashboard, live chat in plain code, grouped alerts, spend guard on AI calls, growth tools (offers, first-call wins, email look).
 - Market prices read eBay, own buys and a manual sample.
@@ -91,10 +91,11 @@ Status of each instruction, with proof: `docs/owner/requirements.md`.
 ## 9. What is open
 
 1. eBay keys (owner step) before eBay prices are read.
-2. Payout methods beyond e-Transfer wait for the owner (OPEN_QUESTIONS 2).
+2. Airwallex keys (owner step) before direct deposit is offered.
 3. The app on the App Store and Google Play (owner accounts).
 4. Open questions and their defaults: `docs/handoff/OPEN_QUESTIONS.md`.
 
 ## 10. Known bugs and gaps
 
-- None known beyond section 9. New ones go to `docs/owner/requirements.md` the same day.
+- No page yet where an Admin makes a phone key for another staff member, so only an Admin can sign in to the app as staff.
+- Nothing else known beyond section 9. New ones go to `docs/owner/requirements.md` the same day.

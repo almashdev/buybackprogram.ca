@@ -6,9 +6,9 @@ Owner rule (2026-11-13, final): no Vercel and no Cloudflare Workers. BuyBack run
 |---|---|
 | Website | Next.js standalone Node server in the `buyback-web` container, behind Caddy (`infra/Dockerfile`, `infra/site.caddy`), deployed with `almash deploy buyback` |
 | Database | Self-hosted Postgres on the same server, database `buyback`, numbered migrations in `db/migrations/`, schema marker, row-level security |
-| Files | The server's storage through the kit `Store` shape: the mounted folder `/data/buyback/files` (`STORAGE_DIR`), or an S3-compatible bucket when `STORAGE_S3_*` is set. Served only by `/files/<id>` after a permission check in the database. ID images are deleted on schedule |
+| Files | The server's storage through the kit `Store` shape: the mounted folder `/data/files` (`STORAGE_DIR`), or an S3-compatible bucket when `STORAGE_S3_*` is set. Served only by `/files/<id>` after a permission check in the database. ID images are deleted on schedule |
 | Scheduled work | The server's scheduler calls `POST /api/tick` every minute with `TICK_SECRET` |
-| Email | Amazon SES (transactional and staff), Resend (marketing). Never Cloudflare Email |
+| Email | Amazon SES for every email out. Cloudflare Email Routing only forwards what comes in |
 | DNS and proxy | Cloudflare free plan: DNS, proxy and cache only |
 | Analytics | The site's own beacon. No Vercel Analytics, no third-party tracker |
 | CI and deploy | GitHub Actions `ci.yml`: checks, then deploy to the server over SSH with the deploy key. GitHub is the source of truth |

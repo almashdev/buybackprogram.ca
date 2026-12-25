@@ -3,7 +3,7 @@
 Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or recorded wording), Rule, Done when. Add every new owner instruction here before work starts; commit messages name the REQ ids. Rules for every Almash business are also in almashdev/almash docs/owner/requirements.md. REQ ids added Dec 4, 2026 (the first 2 items existed without ids).
 
 ### REQ-001 Port the CarmaCars Nov 28 hotfixes
-- Status: done on the rebuilt app (re-done Nov 28 on this code; open: the design kit guard waits for CarmaCars)
+- Status: in progress (every item is built; the last box, the design kit guard, is ticked Dec 25; one item has Test: GAP)
 - Proof: see the checklist below, each item with its file and line
 - Test: src/lib/portal-hotfixes.test.ts, src/lib/sitemap-guard.test.ts (npm test, 110 pass); database suite passes
 - Asked: Nov 28 14:01
@@ -18,7 +18,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
   - [x] ee7f4cfc sitemap fails with a reason. Proof: src/lib/sitemap-guard.ts, src/app/sitemap.xml/route.ts:7,12 (503, Retry-After, x-buyback-reason, logged). Test: src/lib/sitemap-guard.test.ts. One sitemap route, no hub queries to trim.
   - [x] b7ac4b3f phone tiles 3 a row. Proof: src/app/portal.css:21 (the Today tiles .pt, three a row under 40rem, lone last tile full width; used by Tiles in src/features/portal/ui.tsx:13). Test: src/lib/portal-hotfixes.test.ts 'Today tiles'. Account menu part STRUCK: the staff shell has a visible Sign out (src/features/portal/Shell.tsx:55), no hidden account panel.
   - [~] 14892176 top bar direct buttons: STRUCK. The staff shell has no Alerts or Account icons hiding pages; every page is a link in the portal menu (src/features/portal/Shell.tsx:44-57, PortalMenu.tsx).
-  - [ ] 2ed6b22f design kit guard: OPEN, waiting. Only on CarmaCars origin/hotfix-design (git branch -r --contains, Nov 28), not on r50-hotfix2; port when it merges.
+  - [x] 2ed6b22f design kit guard. Proof: package.json `lint` runs `almash-component-rules` (kit bin/component-rules.mjs: one owner for each component, no fixed width a small phone cannot show). Test: that check, in CI at every lint.
   - [x] 7d669f9e and 088cdae2 usage notices and Cloudflare wording: no usage banners or digests here. Wording check: no Resend-limit or Cloudflare Email limit text in src, emails, scripts or .github (src/content/deck-updates.json:116 says 'no Cloudflare Workers'). Open for the owner: inbound email still uses the free Cloudflare Email Routing worker (infra/cloudflare/email-forwarder, src/app/api/inbound/email/route.ts); CarmaCars REQ-164 keeps free Email Routing, so it stays. Test: GAP (YAGNI).
   - [x] 34c6e64d pg_temp last. Proof: db/tests/41_definer_search_path.sql (every definer function in app and public, names failures). Test: that assertion, passing in the full database run.
   - [~] 86471cf3 academy quiz: STRUCK. src/app/staff/academy and src/app/admin/academy have no per-question no-AI note and no 'tries left' text (grep).
@@ -28,7 +28,9 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 
 ### REQ-002 One infrastructure like CarmaCars; OpenClaw removed (platform REQ-019, REQ-020)
-- Status: in progress
+- Status: in progress (built for the Almash server; not deployed)
+- Test: GAP (the live check of GO_LIVE step 8)
+- Proof: no Vercel file or package in the repo; .github/workflows/ci.yml deploys through the platform workflow deploy-brand; docs/handoff/GO_LIVE.md. Checked Dec 25: nothing is deployed, buybackprogram.ca is not registered yet.
 - Asked: Nov 28 19:33, 19:39
 - Owner: "I won't be using vercel. I'm switching to the same infra as carmacars. Cloudflare and ovh and amazon ses and resend and quo and whatever else I'm forgetting. No supabase or vercel" / "Openclaw is no longer being used." / "Get everything live and get me to the final clicks for everything"
 - Rule: this app runs on the Almash OVH server through the platform's deploy-brand workflow (almashdev/almash docs/server/GO-LIVE.md). The Nov 28 port checklist above applies to this code (the rebuilt app), not the old site that was on main.
@@ -42,7 +44,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### REQ-003 Every CarmaCars upgrade and fix is ported here by copying the code
 - Status: in progress
-- Proof: docs/almash-port (ledger); the Nov 28 port is the item above
+- Proof: docs/almash-port/carmacars-port-log.md and progress.md
 - Test: GAP
 - Asked: Nov 20 10:52, Nov 26, Nov 28 18:52
 - Owner: "all of this gets done across ALL businesses" / "For the Almash builds, just copy the relevant code. Don't build from scratch."
@@ -54,9 +56,9 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Added Done when (Dec 4 audit): each repo has a catalog with each CarmaCars feature marked ported or not relevant, and the ported ones pass tests.
 
 ### REQ-004 SEO pages built from the CarmaCars SEO spec as the template
-- Status: not started
-- Proof: docs/handoff/SEO_PAGES.md (plan before Nov 30; to be redone against the template)
-- Test: GAP
+- Status: built, not live
+- Proof: src/lib/seo, src/features/seo, sitemap routes in src/app; docs/owner/seo-plan.md section 11. The counts in docs/handoff/SEO_PAGES.md are older than the 5 billion cap (REQ-029). Checked Dec 25: nothing is deployed, buybackprogram.ca is not registered yet.
+- Test: src/lib/seo/grid.test.ts, data-blocks.test.ts, near-duplicate.test.ts; the SEO audit in CI
 - Asked: Nov 30 (after the usage reset); earlier: "billions" of pages for every Almash site
 - Owner: (recorded wording, Nov 30) give every Almash business its own SEO page multipliers and per-page information, as thorough as the CarmaCars spec, using it as the base template; figure out the relevant multipliers and info for each business
 - Rule: BuyBack Program gets programmatic SEO pages with its own multipliers (device model x storage x condition x place, plus brand and repair alternatives) and per-page data sections as deep as the CarmaCars vehicle page spec: every service and synonym, every place in the enabled regions, real cited data only, charts and icons, a human-written paragraph on why each section matters, every offering of the business on every page, the design kit look. Bloat pages outside the market are not built. The exact number of pages to submit is reported before submission. SEO, AEO and GEO (FAQ blocks, llms.txt, schema) on every page.
@@ -67,9 +69,9 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Added Done when (Dec 4 audit): each repo lists its multipliers and page sections, pages exist, and a notification registry exists.
 
 ### REQ-005 An app launched on the App Store and Google Play, ranking high
-- Status: not started
-- Proof: apps/ (store shell, if present); docs/apps
-- Test: GAP
+- Status: in progress (app built and tested; not in the stores)
+- Proof: apps/buyback-native, store text and pictures in apps/buyback-native/store, .github/workflows/apps-native.yml. Open: the Apple, Google, Expo and Firebase accounts, the site live first, `ascAppId` in eas.json, and a page where an Admin makes a phone key for another staff member (docs/handoff/OWNER_STEPS.md)
+- Test: apps/buyback-native/src/*.test.ts, the parity, words and store checks in CI; .github/workflows/native-sim.yml
 - Asked: Nov 13, Nov 28 21:33, Dec 4
 - Owner: "Don't forget that we want to launch apps for everything." (Nov 28) / "make sure we rank high on the app store when we launch." / "Yeah, you're supposed to launch that ... And you're supposed to be launching it for each Almash business." (Dec 4)
 - Rule: BuyBack Program ships a real iOS and Android app (copied from the CarmaCars store app, not written from scratch, not a bare web wrapper), published under Almash Corp as seller (owner Nov 29: "for Almash builds it's Almash"), with a full store listing (keywords, screenshots, review plan) built to rank high at launch. Push, deep links, camera and account deletion included.
@@ -81,7 +83,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### REQ-006 Live, with every part of the setup working
 - Status: in progress
-- Proof: docs/handoff/GO_LIVE.md, docs/handoff/OWNER_STEPS.md
+- Proof: docs/handoff/GO_LIVE.md (rewritten Dec 25, 18 steps in order). Checked Dec 25: nothing is deployed, buybackprogram.ca is not registered yet.
 - Test: GAP
 - Asked: Nov 24, Nov 28 19:39, Nov 30, Dec 1
 - Owner: "Get everything live and get me to the final clicks for everything" (Nov 28) / "Work as fast as possible ... all Almash builds live and functional" (Nov 24)
@@ -98,26 +100,26 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### REQ-007 Own branding everywhere; the owner's name never public
 - Status: in progress
-- Proof: email theme in emails/ (if present); public repo hygiene in CLAUDE.md
-- Test: GAP
+- Proof: emails/ (one theme for every template), CLAUDE.md public repo hygiene. Open: no check in this repo fails the build when the owner's name reaches a page
+- Test: emails/emails.test.mjs (no other brand in an email); GAP for the owner's name
 - Asked: Nov 20, Nov 29 04:11
 - Owner: "It shouldn't be anywhere public at all. That's unacceptable." (owner name, Nov 29) / every email for a business is written in that business's own branding
 - Rule: Every page and every email (transactional, marketing, staff, partner, hiring) is in BuyBack Program's own branding, logo shown cleanly on every device (BIMI, Apple Branded Mail). The owner's name appears on no public page, structured data, sitemap, PDF or public repo.
 - Done when: a check fails the build when the owner's name reaches a public page, and every email template renders in this brand's theme only.
 
 ### REQ-008 Shared staff tools from CarmaCars: central inbox, hottest leads first, PDF signing, tips, call helper
-- Status: not started
-- Proof: none yet
-- Test: GAP
+- Status: in progress
+- Proof: tips db/migrations/0054, heat order on leads and grouped alerts, prize games src/features/games, one Chats list for the website and the messaging apps. Open: no PDF filler, no town hall, no interviews in this site
+- Test: db/tests/38_r48_port.sql, db/tests/99_lead_dashboard.sql, src/features/games/rules.test.ts; GAP for the open parts
 - Asked: Nov 15, Nov 24, Nov 30, Dec 1
 - Owner: "Same inbox in every Almash build." (Dec 1) / leads hottest first, "Same for every Almash build." (Nov 30) / PDF filler and signing, "Same tool in every Almash build." (Nov 30) / tips "on CarmaCars and across all Almash builds" (Nov 15)
 - Rule: BuyBack Program gets, copied from CarmaCars: one central inbox per staff portal for every channel (DMs, comments, email, texts, live chat, calls, voicemail), filtered by role; leads sorted by a heat score with the reason shown; the PDF filler that finds fields and collects e-signatures with a certificate; tips; the call helper pop-up with scripts, notes and signals; lead-capture prize games; townhall and interviews inside the site.
 - Done when: each tool works in this build for a test person in every staff role it applies to.
 
 ### REQ-009 Growth: Growth operator role, backlinks, ChatGPT profile, social content calendar, holiday promos
-- Status: not started
-- Proof: none yet
-- Test: GAP
+- Status: in progress
+- Proof: social posts and their plan db/migrations/0090 and 0091, ads, events and directories on Admin, Marketing. Open: no Growth staff role, no ChatGPT profile check, no promos planned ahead of holidays, no connected accounts
+- Test: db/tests/90_social_plan.sql, db/tests/36_growth_ops.sql; GAP for the open parts
 - Asked: Nov 18, Nov 20, Nov 29, Nov 30, Dec 2
 - Owner: "This will have to get done across all businesses." (backlinks, Nov 30) / Growth operator: "Roll it out to every Almash business" (Nov 30) / "an auto-generated CONTENT CALENDAR per business, approved by staff before anything goes live" (Nov 20)
 - Rule: BuyBack Program gets a Growth operator portal (marketing, ads, SEO, backlinks, promos, campaigns, reviews), a repeatable backlink and listings tracker, a claimed ChatGPT business profile checked weekly, a monthly social content calendar per channel that staff approve before anything posts, and promos scheduled ahead of every holiday and event.
@@ -132,18 +134,18 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Added Done when (Dec 4 audit): each business has a profile and a weekly check log.
 
 ### REQ-010 Investor portal and self-healing site
-- Status: not started
-- Proof: none yet
-- Test: GAP
+- Status: in progress (built; the owner's documents are not uploaded)
+- Proof: investor portal db/migrations/0062, src/app/investor; news written for investors src/content/investor-news.ts; self-heal db/migrations/0067
+- Test: db/tests/99_investor_portal.sql, db/tests/44_self_heal.sql, db/tests/99_self_heal_known_fix.sql, src/content/investor-news.test.ts
 - Asked: Nov 24, Nov 25
 - Owner: every business's investor portal holds its business plan, financial forecast, investor pitch deck, feature decks and a what's new feed (Nov 24) / the site heals itself from a database of fixes, not Claude on a schedule (Nov 25)
 - Rule: BuyBack Program has an investor portal with its plan, forecast, deck, feature decks and updates feed, and the CarmaCars self-heal (fix database matched to site health, errors and Search Console) is ported.
 - Done when: the investor portal shows each document and the self-heal applies a known fix in a test.
 
 ### REQ-011 The shared Almash phone line
-- Status: in progress
-- Proof: the hub owns Quo (almashdev/almash)
-- Test: GAP
+- Status: in progress (this side is built; no real call or text yet)
+- Proof: src/server/texts.ts, the customer lookup in src/app/internal/v1
+- Test: db/tests/42_hub_bridge.sql, db/tests/03_internal_api.sql; the contract test in CI
 - Asked: Nov 20, Oct 21
 - Owner: all Almash businesses except TokenRocket share one line; the greeting is just the staff member's name; no call recording notice
 - Rule: Calls and texts go through the one shared Almash Quo line owned by the hub. Callers are routed by which business's customer database they are in; staff greet with their own name only; no recording notice; this app never holds a Quo key and sends texts through the hub.
@@ -154,9 +156,9 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Added Done when (Dec 4 audit): the shared number is set in each repo except TokenRocket; a known customer's call routes to the right business.
 
 ### REQ-012 Card processor: Stripe and Helcim are out
-- Status: not started
-- Proof: none yet
-- Test: GAP
+- Status: in progress (built; the Airwallex keys are missing)
+- Proof: this business takes no card payments. Payouts by direct deposit through Airwallex: db/migrations/0077, src/integrations/payouts. No Stripe or Helcim code
+- Test: db/tests/99_payouts_airwallex.sql
 - Asked: Nov 24, Nov 29
 - Owner: all payments go through one processor, nothing on Stripe (Nov 24, after Stripe closed the CarmaCars account); Helcim declined (Nov 25)
 - Rule: BuyBack Program takes cards through the processor chosen for the Almash businesses (still to be chosen; CarmaCars chose Airwallex). Until then the payment adapter stays behind a switch with a test mode; no new Stripe account.
@@ -180,99 +182,99 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Added Done when (Dec 4 audit): each business has a master spec in the shared Claude Code project.
 
 ### REQ-014 BuyBack tests the phones it buys
-- Status: in progress
-- Proof: R5 part 2: device tests (migrations 0056, 0058)
-- Test: GAP
+- Status: done (built and tested, not live)
+- Proof: db/migrations/0056 and 0058, /test/<link>, /staff/sales/<id>/test/<device>, signature before payout app.deduction_acceptance
+- Test: db/tests/39_device_tests.sql, db/tests/20_sales.sql, tests/e2e/self-test.mjs
 - Asked: Nov 20
 - Owner: "Buyback should have a way to test out phones that r being purchased." / "How about buttons? You missed that. ... And like a manual checklist for scratches and dents and damages. Be more thorough."
 - Rule: A seller QR self-test page, a guided staff checklist (every button, biometrics, zone-by-zone damage, ports, liquid, parts history, photo set with scale), identity and lock checks, A/B/C/D grading that sets the offer with evidence per deduction, and seller e-sign before payout (platform REQ-028).
 - Done when: a test phone goes through the self-test and the staff checklist, gets a grade and an offer with evidence per deduction, and cannot be paid out before the seller e-signs.
 
 ### REQ-015 BuyBack buys phones, not vehicles
-- Status: done
+- Status: in progress (true in the code; no check holds it)
 - Proof: CLAUDE.md BuyBack facts
-- Test: not testable, a scope rule
+- Test: GAP (no test fails on car wording)
 - Asked: Nov 20 10:52
 - Owner: "BuyBack (buybackprogram) = PHONES buyback, not vehicles"
 - Rule: No car features are ported here; BuyBack gets device grading evidence and the payout dispute kit.
 - Done when: no vehicle wording or car feature exists in the app.
 
 ### REQ-016 Guide, academy and investor deck per business
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: in progress (closes with the content migration of Dec 25)
+- Proof: docs/guides/src, docs/academy, src/content/deck.ts, src/content/investor-news.ts
+- Test: npm run learn:check in CI (every button a guide names exists on a screen; new screens need a guide, a note and a release)
 - Asked: Nov 14 (recorded Dec 4 from the chat audit)
 - Owner: "Make an academy and guide and investor deck for each of those businesses"
 - Rule: Every business has its own guide, academy and investor deck, kept accurate per release.
 - Done when: each repo has all three and a check that every guide button exists.
 
 ### REQ-017 Mobile text fits; What's new and Report a bug on every build
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: done (built and tested, not live)
+- Proof: the kit's What's new and Report a bug at the top of every portal page, src/features/whats-new, src/app/api/bug-report
+- Test: scripts/smoke.mjs "What's new and Report a bug fit a phone" (360 and 1440, as Admin, Sales and Intake), db/tests/49_bug_reports.sql
 - Asked: Nov 14 (recorded Dec 4 from the chat audit)
 - Owner: "on mobile, there’s a bunch of things that don’t show up properly, like the what’s new and report a bug thing. The text is just going off on the sides. Make sure to implement all of these for all the Elmash builds."
 - Rule: Each build has the What's new and Report a bug features, with no text off the screen on phones.
 - Done when: an e2e test at 360 px shows both with no overflow on each build.
 
 ### REQ-018 Accounting on the sites, no Xero
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: done (built and tested, not live)
+- Proof: the books at /staff/accounting, db/migrations/0052 and 0059; no Xero or QuickBooks connection in the code
+- Test: db/tests/37_ledger.sql, scripts/ledger-pkg.test.mjs
 - Asked: Nov 16 (recorded Dec 4 from the chat audit)
 - Owner: "Fuck xero, do the accounting locally on the sites."
 - Rule: No Xero or QuickBooks link; each site keeps its own books.
 - Done when: no Xero code in any repo; each site has a books page.
 
 ### REQ-019 AI agents per VA role, supervised
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: in progress: see REQ-050
+- Proof: docs/agents, src/features/agents
+- Test: db/tests/99_role_agents.sql
 - Asked: Nov 30 (recorded Dec 4 from the chat audit)
 - Owner: "they should exist for every business. But for the Almash businesses, they can probably be shared, or they could be supervised by a Almash master agent maybe, or something."
 - Rule: After the builds, VA-role agents exist for the Almash businesses, shared or under an Almash master agent, supervised by an Admin or a full-time VA.
 - Done when: the setup is chosen with the owner and a test escalation is handled.
 
 ### REQ-020 Shared Almash admin and staff portal
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: in progress (this side is built; closes when the site is live in the hub)
+- Proof: src/app/internal/v1, src/app/sso
+- Test: db/tests/42_hub_bridge.sql, db/tests/03_internal_api.sql, the contract test in CI
 - Asked: Nov 12 (recorded Dec 4 from the chat audit)
 - Owner: "there was a shared admin portal and staff portal for Almash to use across all of my businesses. And it actually worked. So each of the businesses will have its own admin and staff access, but Almash will have one for all of them combined all together."
 - Rule: Each business has its own Admin and staff access; Almash has one combined portal over all of them. PiggyBank stays separate; Zillions, CleanGuys, AdRunners, TokenRocket, Ajar and Boook sit together under Almash.
 - Done when: an Almash admin sees every grouped business from one portal; PiggyBank is separate.
 
 ### REQ-021 Rewards, photo editor and other CarmaCars changes go to every site
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: done (built and tested, not live)
+- Proof: rewards db/migrations/0045, photo touch-ups /staff/photo-edit
+- Test: db/tests/34_staff_money_rewards.sql, db/tests/36_growth_ops.sql
 - Asked: Nov 15 (recorded Dec 4 from the chat audit)
 - Owner: "make sure these changes go across all of the websites too and all of those sites are ready to deploy" / "And did you build this photo editing stuff for all of the websites as well?"
 - Rule: Rewards (tiers, birthday and holiday discounts) and the photo editor are ported to every site that sells to the public or shows products; every site stays deploy-ready.
 - Done when: each repo has them and passes its checks.
 
 ### REQ-022 Read each brand's earlier build before rebuilding
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: done
+- Proof: docs/handoff/EXISTING.md, docs/handoff/old-features.md
+- Test: npm run check:old-features in CI
 - Asked: Nov 15 (recorded Dec 4 from the chat audit)
 - Owner: "for zillions and clean guys and buyback program and ad runners and book you looked at the previous things that were built before building and Token Rocket. Like you looked at the GitHub stuff, right?"
 - Rule: Before rebuilding a brand, read its earlier GitHub build and keep its features.
 - Done when: each repo has an inventory of old features, each marked kept or dropped.
 
 ### REQ-023 Add as its own business build
-- Status: not started
-- Proof: not started
-- Test: to be added with the work
+- Status: done
+- Proof: its own repo, database, brand and hub entry (slug buyback); docs/handoff/BUILD_PLAN.md
+- Test: the contract test in CI
 - Asked: Nov 13 (recorded Dec 4 from the chat audit)
 - Owner: "Include buyback program as another business / build"
 - Rule: BuyBack Program is its own business build among the Almash builds.
 - Done when: the BuyBack Program repo is part of the Almash builds with its catalog.
 
 ### REQ-024 Map every notification and email, then add the missing ones (platform REQ-030, REQ-035)
-- Status: in progress
+- Status: in progress (one candidate left: a text to the seller when a payout is sent)
 - Proof: docs/notifications/registry.md (every email, who gets it, channel, wired or not, gaps against the CarmaCars standard)
-- Test: GAP (a check that fails a build when a catalogued event has no registry entry comes with the build step)
+- Test: emails/registry.test.mjs, npm run check:registry in CI, db/tests/51_notification_matrix.sql
 - Asked: Dec 5 09:30 Toronto
 - Owner: "Make sure all notifications and emails are mapped out for Almash businesses"
 - Rule: every event in this business has a registry entry (recipient, channel, template, wired in code). Each Verified gap is built with this business's branding and sender; Candidate gaps are checked against the code first. Email goes through Amazon SES only.
@@ -280,7 +282,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### Better home hero, games and animations (platform REQ-069)
 - Status: in progress
-- Proof: src/features/home/HeroDevices.tsx, src/app/page.tsx and globals.css (hero: a phone with the three steps), packages/kit/src/fx
+- Proof: src/features/home/HeroDevices.tsx, src/app/page.tsx and globals.css (hero), kit fx and games
 - Test: this repo's suite (unit, e2e, Lighthouse where it runs) and the phone and desktop screenshots in the project thread
 - Asked: Dec 5 14:27
 - Owner: "The hero's on each Almash brand can be more interesting and better laid out and the games can be better built and so can the animations"
@@ -288,7 +290,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Done when: the hero, games and animations are on the default branch, checked on phone and desktop, with the suite green.
 
 ### REQ-027 SEO pages for every business to the extent of CarmaCars
-- Status: in progress
+- Status: built, not live
 - Proof: gap matrix in the project files (seo/almash-brand-gap-matrix.md); work on branch claude/seo-pages-dec5, one PR per brand
 - Test: the brand's SEO audit (almash-seo-audit in CI) and a coverage test over its page list
 - Asked: Dec 5 14:24
@@ -297,7 +299,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Done when: the brand's gap matrix row shows every applicable page type built or an owner-input reason it is not, the brand's audit and tests pass, and the PR is merged.
 
 ### REQ-028 Billions of SEO pages: the full grid for every neighbourhood (platform REQ-071)
-- Status: built, waiting for deploy
+- Status: built, not live
 - Proof: src/lib/seo/{grid,world}.ts, src/features/seo/GridPage.tsx, src/app/{offer,trade-in,cash-for,in}, /sitemap-grid.xml and /sitemaps/[file]; docs/owner/seo-plan.md section 11
 - Test: src/lib/seo/grid.test.ts, the grid checks in scripts/smoke.mjs
 - Asked: Dec 5 20:49 Toronto
@@ -307,7 +309,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Not built, and why: carrier lock as a page dimension (the price table has no locked price, so a page would have no fact to state); French pairs of the grid pages (the French site covers model value pages only).
 
 ### REQ-029 No business has more than 5 billion SEO pages (platform REQ-084)
-- Status: done in code, deploy follows
+- Status: built, not live
 - Proof: src/lib/seo/world.ts (place selection); cap test in src/lib/seo/grid.test.ts; buy cap in src/lib/seo/buy.test.ts
 - Test: grid.test.ts: 1,500 models x 25 bases stay between 1.5B and 5B; buy.test.ts: the /buy family under 5B
 - Asked: Dec 6 07:48 Toronto (50 billion), 07:54 (1 billion), 07:55 (strategically), 08:14 (5 billion, supersedes 1 billion)
@@ -317,7 +319,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Done when: the real count in Admin, Search is under 5B, and it is deployed.
 
 ### REQ-030 One notification pill replaces every toast (platform REQ-095, CarmaCars REQ-842)
-- Status: done in code
+- Status: in progress (built; no test in this repo and not seen on the live site)
 - Proof: PR 55; package.json pins @almash/kit kit-v0.20.2; the root layout imports @almash/kit/ui/pill.css; the old .as-toast styles are removed. App alerts show in the pill.
 - Test: GAP (layout and motion only; the kit's pill.test.ts covers the logic, checked by screenshots at 375 and 1440)
 - Asked: Dec 7 02:55 Toronto, an Instagram reel link from the owner (a Dynamic Island style toast demo)
@@ -326,7 +328,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Done when: confirmations and app alerts show in the pill at 375 and 1440 on the live site and in the app.
 
 ### REQ-031 Every removed page redirects once to its closest live page (platform REQ-101, CarmaCars REQ-858)
-- Status: in progress
+- Status: built, not live
 - Proof: src/lib/seo/retired.ts; redirect before notFound in src/features/seo/GridPage.tsx (/offer, /trade-in, /cash-for), src/features/buy/BuyPage.tsx (/buy), src/app/in/[...slug]/page.tsx (/in), src/features/seo/IndustryPage.tsx (/business); kit 0.32.1 removed-pages
 - Test: src/lib/seo/retired.test.ts (a Canadian neighbourhood goes to a served place, a foreign town to its state or province, served and unknown slugs untouched, no chains)
 - Asked: Dec 11 2026 (owner via the coordinator: "Make sure that's done every single time from now on")
@@ -335,7 +337,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Done when: merged, deployed, and a cut place URL on live answers a permanent redirect.
 
 ### REQ-032 Fresh pages for Google's January 2027 core update (platform REQ-110, CarmaCars REQ-1229)
-- Status: in progress
+- Status: built, not live
 - Proof: db/migrations/0092_content_freshness.sql (note_post date trigger, stale reason, content_dates in gsc_sync_begin); src/features/portal/SearchConsole.tsx (rewriteReasonText); kit 0.44.2
 - Test: db/tests/99_content_freshness.sql
 - Asked: Dec 21 2026 (owner via the coordinator: "Follow this everywhere")
@@ -344,7 +346,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Done when: merged, deployed, and Admin > Search lists a stale note with the reason "Still clicked, content not changed for 180 days".
 
 ### REQ-033 A cookie jar guessing game (platform REQ-111, CarmaCars REQ-1250)
-- Status: in progress
+- Status: built, not live
 - Proof: src/features/games/rules.ts and GameGate.tsx (jar in the rotation); kit 0.45.1 games/Jar
 - Test: src/features/games/rules.test.ts
 - Asked: Dec 16 2026 (owner, relayed Dec 21)
@@ -353,10 +355,28 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Done when: deployed and the jar can show on the live site.
 
 ### REQ-050 An agent for every staff role (platform REQ-050)
-- Status: in progress
+- Status: in progress (built; every agent is off)
 - Proof: docs/agents (admin, sales, intake, finance); db/migrations/0097_role_agents.sql (guardrails, app._agent_work, own tools, agent accounts are not people); db/migrations/0099_agent_guards.sql (stricter rules: app._agent_guard, app._agent_people); src/app/api/agent/route.ts; src/features/agents/AgentsPage.tsx on /admin/agents and /staff/agents
 - Test: db/tests/99_role_agents.sql, tests/e2e/agents.spec.ts, src/features/agents/agents.test.ts, agents-sql.mjs --check
 - Asked: Dec 24 2026
 - Owner: "Make sure you build the agents for every single type of staff, for every single build"
 - Rule: one agent for each staff role, with only the tools listed for it. It previews each change before it makes it, reads our record before it states a fact, and never moves money, access or settings. The Admin agent only previews. Every agent starts off; an Admin switches it on after it passed its academy.
 - Done when: merged, deployed, the keys made, and each agent passed its academy and finished real items with an Admin watching.
+
+### REQ-051 Every site and app complete, tested and safe
+- Status: in progress
+- Proof: docs/security/AUDIT-2026-11-20.md (security audit), .github/workflows/ci.yml (every check), docs/releases/2026-12-25.md (what was added Dec 24 and 25). Open: nothing is live, a new security test of the code since Nov 20, and a press of every button in every role on the live site
+- Test: scripts/smoke.mjs, tests/e2e (375 and 1440 wide, with axe), the kit checks float-overlap (no parts on top of each other) and page-width (no page scrolls sideways) in scripts/check-all.sh; GAP: no test presses every button of every page
+- Asked: Dec 24 2026
+- Owner: "You need to bring every single website and app to 100% completion ... It should be the best version of itself, not just an MVP, and they should all be 100% tested, pen tested as well, and very thoroughly audited in terms of every single button, click, everything working, no text overlapping"
+- Rule: BuyBack Program is finished, not a first version. Every button and link works for every role, on the website and in the app. No text overlaps or runs off the screen. The code is tested for security holes, and what is found is fixed.
+- Done when: every role's pages and app screens were walked with each button pressed, with no open fault; a security test of the current code has no open high or critical finding; the overlap and width checks pass at every size; and the site and the app are live.
+
+### REQ-052 The app works on the iPhone Duo
+- Status: in progress
+- Proof: apps/buyback-native/src/layout.ts (one layout rule for phone, iPad, open iPhone Duo and landscape), .github/workflows/native-sim.yml (opens every screen of every role on an iPhone Duo closed, open and folded, an iPhone and an iPad); run 51704218776 passed on the iPhone Duo and run 51726879397 on the iPhone, Dec 25, both on code older than this release. The last five runs hold no passed iPad walk
+- Test: apps/buyback-native/src/layout.test.ts; the native-sim walk, started by hand
+- Asked: Dec 25 2026
+- Owner: "Make sure that every single app is working for iPhone Duo"
+- Rule: every screen works on the iPhone Duo closed, open, folded and turned on its side, and uses the wide screen: the list and the page side by side, nothing under the fold line.
+- Done when: the walk passes on the iPhone Duo, the iPhone and the iPad for the build that goes to the store, its pictures were looked at with no fault left open, and the store listing shows the app on the iPhone Duo if the store has a place for it.
