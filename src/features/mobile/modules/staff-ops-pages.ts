@@ -248,7 +248,7 @@ export function shopPage(d: ShopData): Page {
   if (!d.items.length) blocks.push({ t: 'text', text: 'No devices in the shop list yet.' });
   for (const i of d.items) blocks.push({ t: 'list', title: `${i.number}: ${i.title}${i.storage ? `, ${i.storage}` : ''}`, empty: '', items: [{ key: i.id, title: `${cad(i.price_cents)}, ${i.condition_label}${i.colour ? `, ${i.colour}` : ''}${i.from_sale ? ', bought from a seller' : ''}`,
     lines: [`Changed ${stop(when(i.updated_at))}`, ...(i.status !== 'sold' && !i.photos.length ? ['No photos yet. A device needs one before it is listed.'] : [])], badges: [badge(i.status, STATE_TONE[i.status])],
-    images: i.photos.map((p, n) => ({ id: p.id, alt: `Photo ${n + 1}`, shop: true })), ...(i.status === 'sold' ? {} : { photoFor: i.id }),
+    images: i.photos.map((p, n) => ({ id: p.id, alt: `Photo ${n + 1}`, shop: true })), ...(i.status === 'sold' ? {} : { photoFor: i.id, photoMax: d.photos_max }),
     acts: i.status === 'sold' ? [] : [{ name: 'resale_save', label: 'Change the details', kind: 'quiet', done: 'Saved.', values: { id: i.id }, fields: [f('title', 'Model', 'text', { value: i.title }), f('storage', 'Storage', 'text', { value: i.storage ?? '' }), cond(i.condition), f('colour', 'Colour', 'text', { value: i.colour ?? '' }),
         f('price_cents', 'Price in dollars', 'money', { value: String(i.price_cents / 100) }), f('description', 'About this device', 'long', { value: i.description ?? '' })] },
       ...NEXT[i.status].map(([to, label]): Act => ({ name: 'resale_status', label, kind: to === 'listed' ? 'primary' : 'quiet', done: 'Done.', values: { id: i.id, to }, confirm: to === 'sold' ? `Mark ${i.number} as sold? It leaves the shop for good.` : undefined }))] }] });

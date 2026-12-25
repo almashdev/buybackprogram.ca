@@ -5,7 +5,9 @@ import type { ScreenProps } from '../../types';
 import { Checklist } from '../../Checklist';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, useLoad, useSettled, type ActionDef } from './kit';
 import { STATUS, cad, day, when } from './logic';
-import { SaleAdd, SaleFiles, SaleMedia, type Media, type SaleDoc } from './files';
+import { MultiPhoto } from '@almash/kit/native-app/upload-parts';
+import { later, salePhotos, useArrived } from '../../../uploads';
+import { LabelAdd, SaleFiles, SaleMedia, type Media, type SaleDoc } from './files';
 import { BulkDesk, type Bulk } from './bulk';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -44,7 +46,7 @@ const PAY: Record<string, string> = { etransfer: 'Interac e-Transfer', cash: 'Ca
 interface SaleData { bulk: Bulk | null; media: Media; upload: { intake_photo: boolean; label: boolean }; checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; sale: R; bill_url: string | null; certificate_url?: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
 /** /staff/sales/[id]: one sale for every role. Each role gets the actions that are its own; the database enforces the same split. */
 export function StaffSale({ params }: ScreenProps) {
-  const id = params.id ?? ''; const s = useLoad<SaleData>(`/staff/sale-desk/${encodeURIComponent(id)}`, 30000); const { open, openPdf } = useNav();
+  const id = params.id ?? ''; const s = useLoad<SaleData>(`/staff/sale-desk/${encodeURIComponent(id)}`, 30000); const { open, openPdf } = useNav(); useArrived(s.data?.sale.id ?? 'none', s.reload);
   return (
     <Load s={s}>{(d) => {
       const x = d.sale, act = (...n: string[]) => d.actions.filter((a) => n.includes(a.name)), done = () => s.reload();
@@ -59,7 +61,7 @@ export function StaffSale({ params }: ScreenProps) {
             {d.checks_remind ? <ActionForm a={d.checks_remind} quiet onDone={done} /> : null}</Section> : null}
           {act('offer_send', 'offer_accept_staff').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}
           {d.bulk ? <BulkDesk b={d.bulk} done={done} /> : null}
-          {act('label_set', 'dropoff_set', 'intake_receive').length ? <Section title="Get the device here"><P quiet>{x.ready_steps?.length ? `The seller has ticked: ${x.ready_steps.map((k: string) => READY[k] ?? k).join(', ')}.` : 'The seller has not ticked any get-ready step yet.'}</P>{act('label_set', 'dropoff_set', 'intake_receive').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}{d.upload.label ? <SaleAdd sale={x.id} kind="label" title="Attach the label file" done={done} /> : null}{x.dropoff_address ? <P quiet>{`Address sent to the seller: ${x.dropoff_address}`}</P> : <P quiet>Set the drop-off address in Admin, Settings first.</P>}</Section> : null}
+          {act('label_set', 'dropoff_set', 'intake_receive').length ? <Section title="Get the device here"><P quiet>{x.ready_steps?.length ? `The seller has ticked: ${x.ready_steps.map((k: string) => READY[k] ?? k).join(', ')}.` : 'The seller has not ticked any get-ready step yet.'}</P>{act('label_set', 'dropoff_set', 'intake_receive').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}{d.upload.label ? <LabelAdd sale={x.id} /> : null}{x.dropoff_address ? <P quiet>{`Address sent to the seller: ${x.dropoff_address}`}</P> : <P quiet>Set the drop-off address in Admin, Settings first.</P>}</Section> : null}
           {x.devices.length ? <Section title={x.status === 'received' ? 'Inspect and grade' : 'Devices'}>
             {x.devices.map((v: R) => (
               <Card key={v.id}>
@@ -70,12 +72,12 @@ export function StaffSale({ params }: ScreenProps) {
                 {v.accessory_cut_cents ? <P quiet>{`Accessories promised and not in the box: ${cad(v.accessory_cut_cents)} less.`}</P> : null}
                 {d.test_link && intake && v.test_needed ? <Button title={v.test_done ? 'Open the device test' : 'Test this device'} onPress={() => open(`/staff/sales/${x.id}/test/${v.id}`)} /> : null}
                 {!intake && v.test_done ? <P quiet>The device test is on file.</P> : null}
-                {d.upload.intake_photo && !v.missing ? <SaleAdd sale={x.id} device={v.id} kind="intake_photo" title="Add photos of this device" done={done} /> : null}
+                {d.upload.intake_photo && !v.missing ? <MultiPhoto {...salePhotos(x.id, v.id)} label="Photos of this device" /> : null}
                 {(d.device_actions[v.id] ?? []).some((a) => a.name === 'intake_grade') && x.grades?.length ? <Disclosure title="Show the written checklist">{x.grades.map((g: R) => <P key={g.id} quiet>{`${g.label}: ${(g.checklist ?? []).join('; ')}`}</P>)}</Disclosure> : null}
                 {(d.device_actions[v.id] ?? []).map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}
               </Card>))}
-            {d.upload.intake_photo ? <><SaleAdd sale={x.id} kind="intake_photo" title="Add inspection photos" done={done} /><P quiet>{`${x.documents.filter((f: R) => f.kind === 'intake_photo').length} inspection photos saved. At least one is needed.`}</P></> : null}
-            {act('intake_finish').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}
+            {d.upload.intake_photo ? <><MultiPhoto {...salePhotos(x.id)} label="Inspection photos" /><P quiet>{`${x.documents.filter((f: R) => f.kind === 'intake_photo').length} inspection photos saved. At least one is needed.`}</P></> : null}
+            {act('intake_finish').map((a) => <ActionForm key={a.name} a={a} onDone={done} later={(body) => later({ id: x.id, path: '/staff/desk/act', body, waits: [`sale:${x.id}:`, `check:${x.id}:`], label: `Inspection of ${x.code}`, href: `/staff/sales/${x.id}` })} />)}
           </Section> : null}
           {d.evidence && d.evidence.devices.length ? <Section title="Evidence for each price change" warn={d.evidence.missing_count > 0}>
             <P quiet>Every device paid less than offered needs photos of that device, what was found, the IMEI check and the lock check. The inspection cannot finish until each one has it.</P>

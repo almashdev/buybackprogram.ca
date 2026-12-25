@@ -6,9 +6,10 @@ import { Said } from '@almash/kit/ui/said';
 
 const START: ActState = { ok: false, message: '' };
 /** A staff form: hidden fields name the door call, children are the inputs. The answer shows beside the button. */
-export function ActForm({ call, name, hidden = {}, label, children, done, go, confirm, variant = 'ghost', inline, show, guide }: { call: 'staff_do' | 'admin_do' | 'ops_do'; name: string; hidden?: Record<string, string>; label: string; show?: string; guide?: string;
-  children?: React.ReactNode; done?: string; go?: string; confirm?: string; variant?: 'primary' | 'ghost' | 'danger'; inline?: boolean }) {
-  const [state, action, pending] = useActionState(doorAction, START);
+export function ActForm({ call, name, hidden = {}, label, children, done, go, confirm, variant = 'ghost', inline, show, guide, run = doorAction }: { call: 'staff_do' | 'admin_do' | 'ops_do'; name: string; hidden?: Record<string, string>; label: string; show?: string; guide?: string;
+  children?: React.ReactNode; done?: string; go?: string; confirm?: string; variant?: 'primary' | 'ghost' | 'danger'; inline?: boolean;
+  /** a client part may send the form its own way (a step that waits for photos) */ run?: (s: ActState, f: FormData) => Promise<ActState> }) {
+  const [state, action, pending] = useActionState(run, START);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state.ok) ref.current?.reset(); }, [state]);
   return (

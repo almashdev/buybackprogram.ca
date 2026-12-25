@@ -13,6 +13,7 @@ import parity from '../parity.json';
 import { SCREENS } from './screens';
 import { PdfViewer } from './PdfViewer';
 import { LOCAL, isExternal, isIntent, resolve, type ParityMap } from './routes';
+import { PhotoTray } from './PhotoTray';
 import { listOf, tabFor, type Portal } from './portals/menu';
 
 // In-app navigation by site path: every link in the app is a site path, and parity.json says which native screen shows it. Pages open on
@@ -120,6 +121,7 @@ export function NavProvider({ home }: { home: () => ReactNode }) {
           <Stack.Screen name="page" component={Page} />
           <Stack.Screen name="pdf" component={PdfPage} options={({ route }) => ({ headerTitle: route.params.title })} />
         </Stack.Navigator>
+        <PhotoTray open={open} />
       </NavigationContainer>
     </N.Provider>
   );

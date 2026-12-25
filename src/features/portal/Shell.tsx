@@ -20,6 +20,7 @@ import { Assistant } from '@/features/assistant/Assistant';
 import { Stuck } from '@/features/help/Stuck';
 import { MotionPauseToggle } from '@almash/kit/motion';
 import { WhatsNew } from '@/features/whats-new/WhatsNew';
+import { SignOutForm, Tray } from '@/features/uploads/Tray';
 import { PushKeeper } from '@/features/push/PushKeeper';
 
 // The one portal shell. What stands in the menu, for which role, is in menu.ts.
@@ -48,11 +49,12 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         <form action="/staff/search" className="pnav__find" role="search"><label className="sr-only" htmlFor="pnav-q">Find a sale, a person or a page</label><input id="pnav-q" name="q" type="search" placeholder="Find anything" maxLength={60} autoComplete="off" /></form>
         <NavGroups top={TOP} groups={menuFor(me.role)} counts={{ todos: t.todos_open, alerts: t.alerts_unread, pool: t.leads.pool, bench: t.sales.bench + t.sales.returns, due: t.payouts.due, ids: t.ids_pending }} />
         <div className="pnav__who"><p>{who.name}</p><p>{who.role}</p><StaffGuide role={me.role} />
-          <form action="/sso/logout" method="post"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></form>
+          <SignOutForm sides={['staff']} action="/sso/logout"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></SignOutForm>
           <MotionPauseToggle className="pnav__pause" /></div>
       </PortalMenu>
       <main className="pmain"><div className="ptools" data-guide="bug-open"><WhatsNew /><BugReportButton portal={me.role === 'admin' ? 'admin' : 'staff'} mineHref="/staff/bug-reports" buttonClass="pb" primaryClass="pb pb--primary" /></div>{lost.lost.length && !lost.devices ? <div className="pc pc--warn" role="status" data-testid="alerts-stopped"><p className="pm">Phone alerts stopped on your {lost.lost[0]?.device ?? "phone"}. Open the BuyBack app and turn them on again on <Link href="/staff/alerts">Alerts</Link>.</p></div> : null}{usage.length ? <div className="pc pc--warn" role="status">{usage.map((u) => <p key={u.text} className="pm"><Link href="/admin/usage">{u.text}</Link></p>)}</div> : null}{children}</main>
       <PushKeeper />
+      <Tray side="staff" user={me.id} />
       <VoiceEnhancer buttonClass="pb" />
       <Assistant />
       <Stuck on={stuck.on} idleMinutes={stuck.idle_minutes} errors={stuck.errors} />

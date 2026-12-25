@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
 import { STATUS, StatusBadge, type SaleRow } from '@/features/portal/sales';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
-import { Upload } from '@/features/seller/forms';
+import { LabelFile, SalePhotos, StepForm } from '@/features/uploads/parts';
 import { BulkCard } from '@/features/bulk/BulkCard';
 import { SaleMedia } from '@/features/media/SaleMedia';
 import { ask, requireStaff } from '@/server/staff';
@@ -53,7 +53,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
               <label className="pl" htmlFor="l-car">Carrier</label><input id="l-car" name="carrier" className="pi" defaultValue={s.carrier ?? 'Canada Post'} maxLength={60} />
               <label className="pl" htmlFor="l-tr">Tracking number of the prepaid label</label><input id="l-tr" name="tracking" className="pi" defaultValue={s.tracking ?? ''} maxLength={40} />
             </ActForm>
-            <div style={{ marginTop: '.75rem' }}><Upload saleId={id} kind="label" button="Attach the label file (PDF or image)" /></div>
+            <div style={{ marginTop: '.75rem' }}><LabelFile saleId={id} /></div>
             <hr style={{ margin: '1rem 0', borderColor: 'var(--p-line)' }} />
             <ActForm call="staff_do" name="dropoff_set" hidden={{ id }} label="Book the drop-off and email the seller" done="Booked.">
               <label className="pl" htmlFor="d-at">Drop-off time (Toronto)</label><input id="d-at" name="at" type="datetime-local" className="pi" />
@@ -90,20 +90,20 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
                   <label className="pl" htmlFor={`iw-${d.id}`}>How it was erased (goes on the seller's data-wipe certificate)</label>
                   <select id={`iw-${d.id}`} name="wipe_method" className="pi" defaultValue={d.wipe_method ?? ''}><option value="">Not erased</option><option value="factory_reset">Factory reset, and I checked it starts as new</option><option value="drive_erased">Drive erased with an erase tool</option>{paid ? <option value="destroyed">Destroyed (cannot be sold after this)</option> : null}</select>
                 </ActForm></details> : null}
-              {intake && s.status === 'received' && !d.missing ? <div style={{ marginTop: '.5rem' }}><Upload saleId={id} deviceId={d.id} kind="intake_photo" button="Add photos of this device" capture="environment" /></div> : null}
+              {intake && s.status === 'received' && !d.missing ? <div style={{ marginTop: '.5rem' }}><SalePhotos saleId={id} deviceId={d.id} label="Photos of this device" testId={`device-photos-${d.n}`} /></div> : null}
               {intake && d.graded_at && d.imei_check !== 'clear' && (d.imei_check !== 'flagged' || admin) ? <div style={{ marginTop: '.5rem' }}><ActForm call="staff_do" name="imei_check_set" hidden={{ device_id: d.id }} label="Record the IMEI check" inline done="Recorded.">
                 <label className="sr-only" htmlFor={`c-${d.id}`}>Result</label><select id={`c-${d.id}`} name="result" className="pi"><option value="clear">Clear: not blacklisted, not financed, no lock</option><option value="flagged">Flagged: hold the payout</option></select>
                 <label className="sr-only" htmlFor={`cn-${d.id}`}>Where it was checked</label><input id={`cn-${d.id}`} name="note" className="pi" placeholder="Where you checked it" maxLength={300} />
                 {d.imei_check === 'flagged' ? <><label className="sr-only" htmlFor={`cr-${d.id}`}>Why the hold can be lifted</label><input id={`cr-${d.id}`} name="reason" className="pi" placeholder="Why the hold can be lifted (kept in the audit log)" maxLength={300} /></> : null}</ActForm></div> : null}
             </div>)}
             {intake && s.status === 'received' ? <div style={{ marginTop: '1rem' }}>
-              <Upload saleId={id} kind="intake_photo" button="Add inspection photos" capture="environment" />
+              <SalePhotos saleId={id} label="Inspection photos" testId="inspection-photos" />
               <p className="pm" style={{ margin: '.5rem 0' }}>{s.documents.filter((x) => x.kind === 'intake_photo').length} inspection photos saved. At least one is needed.</p>
-              <ActForm call="staff_do" name="intake_finish" hidden={{ id }} label="Finish the inspection" variant="primary" confirm="Finish the inspection? The seller is emailed the result." done="Done. The seller has been told.">
+              <StepForm waits={[`sale:${id}:`, `check:${id}:`]} title={`Inspection of ${s.code}`} href={`/staff/sales/${id}`} call="staff_do" name="intake_finish" hidden={{ id }} label="Finish the inspection" variant="primary" confirm="Finish the inspection? The seller is emailed the result." done="Done. The seller has been told.">
                 <label className="pl" htmlFor="f-reason">Reason, when the price is lower or the device cannot be bought (the seller reads this)</label><input id="f-reason" name="reason" className="pi" maxLength={500} />
                 {admin && ev && ev.missing_count > 0 ? <><label className="pl" htmlFor="f-ovr">Admin only: go ahead without the missing evidence, and why (kept in the audit log)</label><input id="f-ovr" name="evidence_override" className="pi" maxLength={500} /></> : null}
                 <label className="pl" htmlFor="f-cents">Final offer in dollars (only when a grade has no table price{admin ? ', or to pay more' : ''})</label><input id="f-cents" name="$:final_cents" className="pi" inputMode="decimal" style={{ width: '8rem' }} />
-              </ActForm></div> : null}
+              </StepForm></div> : null}
           </Card> : null}
 
           {ev && ev.devices.length ? <Card title="Evidence for each price change" warn={ev.missing_count > 0}>

@@ -9,6 +9,9 @@ export const SPLIT_AT = 700;
 /** The tabs stand at the side when the window is wide, and when it is low and wide enough to spare the width. */
 export const sideTabs = (w: number, h: number) => w >= 768 || (w > h && w >= 600);
 
+/** The height of the tabs at the bottom, over the phone's own edge. Larger text: the bar grows with its labels, up to where five of them still fit. */
+export const tabsHeight = (fontScale: number): number => Math.round(40 + 16 * Math.min(Math.max(fontScale, 1), 1.2));
+
 /** Whether two panes fit, and how wide the first one is. `bar` is what stands left of the panes. On a window that opens like a book the panes
  *  meet at its middle, so nothing to read or tap lies across the fold; on a larger one the list stays 400 wide. */
 export function panes(w: number, i: Insets, bar: number): { split: boolean; list: number } {

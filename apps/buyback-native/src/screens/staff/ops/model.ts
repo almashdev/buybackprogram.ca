@@ -5,7 +5,7 @@ export type FieldKind = 'text' | 'long' | 'money' | 'int' | 'date' | 'pick' | 'b
 export interface Field { key: string; label: string; kind: FieldKind; required?: boolean; options?: Array<{ value: string; label: string }>; value?: string; hint?: string }
 export interface Act { name: string; label: string; kind?: 'primary' | 'quiet' | 'danger'; confirm?: string; done: string; values?: Record<string, string | number | boolean>; fields?: Field[]; admin?: true; /** Moves money out: Face ID and the authenticator code first, then /staff/ops/money/do. */ money?: true }
 export interface Img { id: string; alt: string; shop?: boolean }
-export interface Item { key: string; title: string; lines?: string[]; badges?: Array<{ text: string; tone: Tone }>; to?: string; acts?: Act[]; images?: Img[]; photoFor?: string }
+export interface Item { key: string; title: string; lines?: string[]; badges?: Array<{ text: string; tone: Tone }>; to?: string; acts?: Act[]; images?: Img[]; photoFor?: string; /** the most photos it may have */ photoMax?: number }
 export type Block =
   | { t: 'tiles'; items: Array<{ k: string; v: string; warn?: boolean }> }
   | { t: 'kv'; title?: string; rows: Array<[string, string]> }

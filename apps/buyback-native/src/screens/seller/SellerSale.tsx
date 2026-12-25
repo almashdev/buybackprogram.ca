@@ -1,10 +1,11 @@
 import { Text } from 'react-native';
 import { api } from '../../session';
 import { useMe } from '../../auth';
+import { MultiPhoto } from '@almash/kit/native-app/upload-parts';
+import { sellerPhotos, useArrived } from '../../uploads';
 import { useNav } from '../../nav';
 import { Button, H1, Note, P, Reveal, Screen, useTheme } from '../../ui';
 import type { ScreenProps } from '../types';
-import { PhotoButton } from './Capture';
 import { Async, Msg, Section, useDo, useLoad } from './kit';
 import { AcceptCard, FinalCard, Messages, NowCard, ReadyCard, Steps, TestCards, TipCard } from './SaleParts';
 import { SignIn } from './SignIn';
@@ -23,7 +24,7 @@ export function SaleBody({ by }: { by: { id: string } | { token: string } }) {
   const base = acct ? `/seller/sales/${by.id}` : `/seller/by-link/${(by as { token: string }).token}`;
   const st = useLoad(() => api.get<SaleVM>(aud, base), [base]);
   const files = useLoad(() => api.get<{ bill: string | null; statement: string | null; certificate: string | null; bulk: boolean }>(aud, `${base}/files`), [base, st.data?.status]);
-  const a = useDo();
+  const a = useDo(); useArrived(st.data?.id ?? 'none', st.reload);
   const act = async (body: Record<string, unknown>) => {
     const r = await a.run(() => api.post<{ message: string; sale: SaleVM }>(aud, `${base}/act`, body), (d) => d.message);
     if (r) st.set(r.sale);
@@ -37,7 +38,7 @@ export function SaleBody({ by }: { by: { id: string } | { token: string } }) {
           {s.steps ? <Steps steps={s.steps} /> : null}
           <P quiet>{s.intro}</P>
           <NowCard n={s.now} />
-          {s.ready ? <ReadyCard r={s.ready} act={act} token={s.token} canUpload={s.can_upload} onSaved={st.reload} /> : null}
+          {s.ready ? <ReadyCard r={s.ready} act={act} photos={sellerPhotos(s, 'device_photo', acct)} token={s.token} canUpload={s.can_upload} /> : null}
           {s.accept ? <AcceptCard a={s.accept} act={act} busy={a.busy} sellerEmail={s.accept.email ?? null} /> : null}
           {s.final ? <FinalCard f={s.final} act={act} busy={a.busy} token={s.token} /> : null}
           {s.price_signed ? <Note kind="ok">{s.price_signed}</Note> : null}
@@ -46,7 +47,7 @@ export function SaleBody({ by }: { by: { id: string } | { token: string } }) {
             <Section title={s.id_card.heading} i={4}>
               {s.id_card.reason ? <Note kind="bad">{s.id_card.reason}</Note> : null}
               <P quiet>{s.id_card.text}</P>
-              <PhotoButton title="Take a photo of your ID" kind="id_front" token={s.token} onSaved={st.reload} />
+              <MultiPhoto {...sellerPhotos(s, 'id_front', acct)} label="The front of your ID" hint="It is never kept on this phone." chooseLabel="Choose a photo" />
             </Section>
           ) : null}
           {s.id_wait ? <P>{s.id_wait}</P> : null}

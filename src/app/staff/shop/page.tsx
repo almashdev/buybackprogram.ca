@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { ActForm, Live } from '@/features/portal/Act';
 import { Badge, Card, Head, cad, when } from '@/features/portal/ui';
 import { ShopPhotos } from '@/features/shop/ShopPhotos';
+import { StepForm } from '@/features/uploads/parts';
 import { shopPath } from '@/server/shop';
 import { ask, requireStaff } from '@/server/staff';
 
@@ -55,7 +56,7 @@ export default async function ShopStaff() {
                 <label className="pl" htmlFor={`p-${i.id}`}>Price in dollars</label><input id={`p-${i.id}`} name="$:price_cents" className="pi" inputMode="numeric" defaultValue={i.price_cents / 100} />
                 <label className="pl" htmlFor={`d-${i.id}`}>About this device</label><textarea id={`d-${i.id}`} name="description" className="pi" rows={3} maxLength={2000} defaultValue={i.description ?? ''} />
               </ActForm></details>
-            <div className="pf pf--inline" style={{ marginTop: '.75rem' }}>{NEXT[i.status].map(([to, label]) => <ActForm key={to} call="staff_do" name="resale_status" hidden={{ id: i.id, to }} label={label} inline done="Done."
+            <div className="pf pf--inline" style={{ marginTop: '.75rem' }}>{NEXT[i.status].map(([to, label]) => <StepForm key={to} waits={to === 'listed' ? [`shop:${i.id}`] : []} title={`Shop device ${i.number}`} href="/staff/shop" call="staff_do" name="resale_status" hidden={{ id: i.id, to }} label={label} inline done="Done."
               variant={to === 'listed' ? 'primary' : 'ghost'} confirm={to === 'sold' ? `Mark ${i.number} as sold? It leaves the shop for good.` : undefined} />)}</div>
           </> : null}
         </Card>

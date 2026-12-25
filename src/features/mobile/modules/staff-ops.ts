@@ -2,6 +2,7 @@ import 'server-only';
 import { rpc } from '@/server/db';
 import { store } from '@/server/files';
 import { shopPhotoResponse } from '@/server/shop';
+import { once, ownerOf } from '@/server/uploads';
 import { env } from '@/lib/env';
 import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/ledger/ledger';
 import { STAFF_TOPICS, topicLabel } from '@/features/push/topics';
@@ -86,7 +87,9 @@ export const staffOpsHandlers: Handler[] = [
     const s = shapeAction(typeof b.name === 'string' ? b.name : '', b.values);
     if (!s.ok) throw new MobileError(s.message, 'bad_request', 400);
     if (b.name === 'agent_ask' || b.name === 'agent_cancel') return rpc('agent_desk_do', { p_staff: c.staff!.staff_id, p_action: b.name.slice(6), p: s.params });
-    return c.asStaff('staff_do', b.name as string, s.params);
+    const run = () => c.asStaff('staff_do', b.name as string, s.params), key = c.headers.get('idempotency-key');
+    // a listing that waited for its photos carries a key (REQ-112): the same one sent twice is done once
+    return key ? once(key, ownerOf.staff(c.staff!.staff_id), 'step', async () => { await run(); return { ok: true }; }) : run();
   } },
   // An image the page shows (an ID to review, a dispute photo, a shop photo), as a data address: the database decides who may open it.
   { method: 'GET', pattern: '/staff/ops/file/:id', auth: 'staff', perMinute: 120, run: async (c) => {

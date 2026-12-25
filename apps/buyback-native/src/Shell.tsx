@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from './session';
 import { useMe } from './auth';
 import { Route, TabFrame, useNav, useReturn } from './nav';
-import { BAR, sideTabs } from './layout';
+import { BAR, sideTabs, tabsHeight } from './layout';
 import { Group, Icon, Pressy, Sheet, useTheme, type IconName } from './ui';
 import { HIT, ON_ACCENT, space, type } from './theme';
 import { isList, isStaff, portalsFor, startPortal, type Portal, type Tab } from './portals/menu';
@@ -72,7 +72,7 @@ export function Shell() {
       header: () => <TopBar portal={portal} all={all} pick={setPortal} counts={counts} seller={roles.includes('seller')} />,
       tabBarPosition: side ? 'left' : 'bottom', tabBarVariant: side ? 'material' : 'uikit', tabBarLabelPosition: 'below-icon',
       tabBarActiveTintColor: c.ink, tabBarInactiveTintColor: c.text2, tabBarActiveBackgroundColor: side ? c.surface : undefined, tabBarHideOnKeyboard: true,
-      tabBarStyle: side ? { backgroundColor: c.card, borderColor: c.line, width: BAR + i.left, paddingStart: 2 + i.left, paddingEnd: 2, paddingTop: short ? i.top : undefined } : { backgroundColor: c.card, borderTopColor: c.line, height: Math.round(40 + 16 * big) + i.bottom, paddingLeft: i.left, paddingRight: i.right },
+      tabBarStyle: side ? { backgroundColor: c.card, borderColor: c.line, width: BAR + i.left, paddingStart: 2 + i.left, paddingEnd: 2, paddingTop: short ? i.top : undefined } : { backgroundColor: c.card, borderTopColor: c.line, height: tabsHeight(fontScale) + i.bottom, paddingLeft: i.left, paddingRight: i.right },
       // style-allow: 11 is the phone's own size for the words under tab icons
       tabBarItemStyle: side && short ? { height: 60, marginVertical: 0 } : undefined, tabBarAllowFontScaling: false, tabBarLabelStyle: { fontSize: side ? 11 : 11 * big, fontWeight: '600' }, sceneStyle: { backgroundColor: c.bg }
     }}>

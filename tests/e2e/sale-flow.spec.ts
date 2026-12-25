@@ -90,8 +90,7 @@ test('a phone is quoted, tested, repriced with evidence, signed for, paid and ce
     await it.goto(`/staff/sales/${id}`);
     await expect(it.getByText('The seller has ticked: backed up.')).toBeVisible();
     await it.getByLabel('Tracking number of the prepaid label').fill('1234567890123456');
-    const file = it.locator('.pc', { hasText: 'Get the device here' }).locator('input[type="file"]').first();
-    await file.setInputFiles(picture);
+    await it.getByTestId('label-file-input').setInputFiles(picture);
     await expect.poll(async () => (await sql`select count(*)::int n from app.document where sale_id = ${id} and kind = 'label'`)[0]!.n).toBe(1);
     await it.getByRole('button', { name: 'Save and email the label details' }).click();
     await expect.poll(async () => (await row()).status).toBe('label_sent');
@@ -126,7 +125,7 @@ test('a phone is quoted, tested, repriced with evidence, signed for, paid and ce
     await it.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: new RegExp(`^${deep.section}`) }).click();
     await block.getByRole('button', { name: deep.choices.find((c) => c.id === 'deep')!.label, exact: true }).click();
     await expect(block.getByText(/^Needs .*photo/)).toBeVisible();
-    await block.locator('input[type="file"]').setInputFiles(picture);
+    await it.getByTestId('photos-scr_ml-input').setInputFiles(picture);
     await expect(block.getByRole('link', { name: 'Photo 1' })).toBeVisible();
     await block.getByLabel('A ruler or coin is in the photo for scale').click(); // it ticks once the server has saved it
     await expect(block.getByText(/^Needs/)).toHaveCount(0);
@@ -162,7 +161,7 @@ test('a phone is quoted, tested, repriced with evidence, signed for, paid and ce
     expect((await sql`select imei_check from app.sale_device where id = ${device}`)[0]!.imei_check, 'the checklist holds the IMEI check').toBe('clear');
     const more = await it.locator('.pc', { hasText: 'Evidence for each price change' }).getByText(/Photos \d+ of \d+/).textContent();
     const [have, need] = /Photos (\d+) of (\d+)/.exec(more!)!.slice(1).map(Number) as [number, number];
-    for (let n = have; n < need; n++) { await it.locator('label', { hasText: 'Add photos of this device' }).locator('input[type="file"]').or(it.locator('input[type="file"]').first()).first().setInputFiles(picture); await expect.poll(async () => (await sql`select count(*)::int n from app.document where device_id = ${device} and kind = 'intake_photo'`)[0]!.n).toBeGreaterThan(n); }
+    for (let n = have; n < need; n++) { await it.getByTestId('device-photos-1-input').setInputFiles(picture); await expect.poll(async () => (await sql`select count(*)::int n from app.document where device_id = ${device} and kind = 'intake_photo'`)[0]!.n).toBeGreaterThan(n); }
     await it.reload();
     await shot(it, '07-staff-evidence');
     await it.getByLabel(/^Reason, when the price is lower/).fill('Deep scratches on the glass, and the speaker does not work');
@@ -197,7 +196,7 @@ test('a phone is quoted, tested, repriced with evidence, signed for, paid and ce
     const finId = (await sql`select id from app.staff where role = 'finance' and email like 'e2e-finance-%' order by created_at desc limit 1`)[0]!.id as string;
     await expect(door('staff_do', 'payout_prepare', { id: payout.id }, finId), 'the database refuses too').rejects.toThrow(/ID/);
     await shot(fin, '09-payout-blocked');
-    await s.locator('#your-id input[type="file"]').setInputFiles(picture);
+    await s.getByTestId('id-photo-input').setInputFiles(picture);
     await expect(s.getByText('Your ID is with us for review.')).toBeVisible();
     await fin.goto('/staff/identity');
     await fin.locator('.pc', { hasText: NAME }).filter({ hasText: sale.code as string }).getByRole('button', { name: 'Approve: the name matches' }).click();

@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Kv, cad, when } from '@/features/portal/ui';
 import { StaffChecklist, type StaffItem, type StaffResult } from '@/features/device-test/StaffChecklist';
+import { StepForm } from '@/features/uploads/parts';
 import { ask, requireStaff } from '@/server/staff';
 
 interface Line { key: string; label: string; found?: string; reason?: string; here?: string; other?: string }
@@ -42,7 +43,7 @@ export default async function DeviceTest({ params }: { params: Promise<{ id: str
         <StaffChecklist deviceId={device} saleId={id} items={t.items} results={t.results} self={t.self?.results ?? null} missing={t.missing} />
         <Card title="Finish the test" warn={t.missing.length > 0}>
           {t.missing.length ? <><p className="pm">{t.missing.length} checks are not complete:</p><ul className="pm" style={{ paddingLeft: '1.2rem', listStyle: 'disc' }}>{t.missing.slice(0, 12).map((m) => <li key={m.key}>{m.section}: {m.label} needs {m.need}.</li>)}{t.missing.length > 12 ? <li>and {t.missing.length - 12} more</li> : null}</ul></> : <p className="pm">Every check is answered.</p>}
-          <ActForm call="staff_do" name="intake_test_finish" hidden={{ device_id: device }} label="Finish, grade and price this device" variant="primary" done="Graded. Go back to the sale to finish the inspection." />
+          <StepForm waits={[`check:${id}:${device}:`]} title={`Device test of ${t.sale.code}`} href={`/staff/sales/${id}/test/${device}`} call="staff_do" name="intake_test_finish" hidden={{ device_id: device }} label="Finish, grade and price this device" variant="primary" done="Graded. Go back to the sale to finish the inspection." />
         </Card></> : null}
       {g && !open ? <Card title="Result" warn={g.blocked.length > 0}>
         <p><Badge tone={g.overall === 'A' || g.overall === 'B' ? 'ok' : g.overall === 'C' ? 'warm' : 'bad'}>{GRADE[g.overall ?? 'A']}</Badge> {Object.entries(g.zones).map(([z, v]) => `${z} ${v}`).join(', ')}</p>

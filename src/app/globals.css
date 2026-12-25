@@ -2,8 +2,12 @@
 @import '@almash/kit/src/fx/motion.css';
 @import '@almash/kit/src/search/search.css';
 @import '@almash/kit/site-menu/site-menu.css';
+@import '@almash/kit/uploads/uploads.css';
 
 @custom-variant dark (&:is(.dark *));
+
+/* the photo picker and the line about photos on their way (kit uploads) */
+:root { --akup-radius: .5rem; --akup-tray: #0F1B2D; }
 
 /* very large screens (over about 2300 px): what is sized in rem grows with the screen (kit ui/tokens.css) */
 @media (min-width: 2200px) { :root { font-size: max(100%, min(0.7vw, 24px)); } }

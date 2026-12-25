@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { IntakeTest, Item, Mark, StaffResult } from '../api';
 import { api } from '../session';
 import { useNav } from '../nav';
-import { choosePhoto, takePhoto } from '../pickers';
+import { MultiPhoto } from '@almash/kit/native-app/upload-parts';
+import { later, salePhotos, unsentOf, useArrived } from '../uploads';
 import { Badge, Button, Card, Details, Field, H1, Note, P, Screen, Sheet, Skeleton, Trouble, success } from '../ui';
 import type { ScreenProps } from './types';
 import { CheckList, CheckPage, SkipButton } from './CheckPage';
@@ -16,7 +17,7 @@ export function Checklist({ params }: ScreenProps) {
   const { back } = useNav(); const device = params.device ?? '';
   const [t, setT] = useState<IntakeTest | null>(null); const [err, setErr] = useState<{ text: string; code: string } | null>(null); const [busy, setBusy] = useState(false);
   const load = useCallback(async () => { const r = await api.test(device); if (r.ok) { setT(r.data); setErr(null); } else setErr({ text: r.error, code: r.code }); }, [device]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); }, [load]); useArrived(device || 'none', load);
   if (err && !t) return <Screen><Trouble text={err.text} code={err.code} retry={load} /></Screen>;
   if (!t) return <Screen><Skeleton lines={3} /></Screen>;
   if (t.run?.status === 'open') return <StaffWalk key={t.run.id} t={t} device={device} reload={load} />;
@@ -42,48 +43,47 @@ export function Checklist({ params }: ScreenProps) {
 }
 
 function StaffWalk({ t, device, reload }: { t: IntakeTest; device: string; reload: () => Promise<void> }) {
-  const items = t.items, [res, setRes] = useState(t.results); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+  const items = t.items, [res, setRes] = useState(t.results); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false); const [wait, setWait] = useState<string | null>(null);
+  // photos join their check on the server as they arrive
+  useEffect(() => setRes((r) => Object.fromEntries(Object.entries({ ...t.results, ...r }).map(([k, v]) => [k, { ...v, doc_ids: t.results[k]?.doc_ids ?? v.doc_ids }]))), [t.results]);
   const seller = (i: Item) => (i.mirrors ? t.self?.results[i.mirrors]?.outcome : undefined);
-  const next = (r: Record<string, StaffResult>, from: number) => nextOpen(items.length, (k) => !!needOf(items[k]!, r[items[k]!.key], seller(items[k]!)), from);
+  /** A check with the photos still on their way counted in: nobody waits for them to go on. */
+  const withSent = (i: Item, r?: StaffResult): StaffResult | undefined => { const n = unsentOf([salePhotos(t.sale.id, device, i.key).group]); return n && (r || i.widget === 'photo') ? { ...(r ?? { outcome: 'pass', choice: null }), doc_ids: [...(r?.doc_ids ?? []), ...Array<string>(n).fill('sending')] } : r; };
+  const needs = (i: Item, r: Record<string, StaffResult>) => needOf(i, withSent(i, r[i.key]), seller(i));
+  const next = (r: Record<string, StaffResult>, from: number) => nextOpen(items.length, (k) => !!needs(items[k]!, r), from);
   const [at, setAt] = useState(() => next(t.results, 0)); const [from, setFrom] = useState(0);
   const go = (k: number) => { setErr(null); setFrom(Math.min(at, items.length - 1)); setAt(k); };
-  const left = items.filter((i) => needOf(i, res[i.key], seller(i))), done = items.length - left.length;
+  const left = items.filter((i) => needs(i, res)), done = items.length - left.length;
   const send = async (m: Mark) => {
     const i = items[at]!; setBusy(true); const r = await api.testSave(device, m); setBusy(false);
     if (!r.ok) return setErr(r.error);
     success(); setErr(null);
     const was = res[i.key], outcome = m.choice ? i.choices?.find((o) => o.id === m.choice)?.outcome ?? 'pass' : m.outcome ?? null;
-    const now: StaffResult = { outcome, choice: m.choice ?? null, value: m.text ? { text: m.text } : m.number ? { number: m.number } : {}, skip_reason: m.skip_reason ?? null, doc_ids: m.doc_ids ?? was?.doc_ids ?? [], scale_shown: !!m.scale_shown, retested: !!m.retested };
+    const now: StaffResult = { outcome, choice: m.choice ?? null, value: m.text ? { text: m.text } : m.number ? { number: m.number } : {}, skip_reason: m.skip_reason ?? null, doc_ids: was?.doc_ids ?? [], scale_shown: !!m.scale_shown, retested: !!m.retested };
     const all = { ...res, [i.key]: now }; setRes(all);
-    if (!needOf(i, now, seller(i))) go(next(all, at + 1)); // stay on the check while it still needs its photo or a second test
+    if (!needs(i, all)) go(next(all, at + 1)); // stay on the check while it still needs its photo or a second test
   };
   const cur = items[at];
   if (!cur) return (
     <CheckList items={items} results={res} open={go}
-      head={<><H1>{left.length ? `${done} of ${items.length} checks done` : 'Every check is done'}</H1><P quiet>{left.length ? `Next: ${left[0]!.label} needs ${needOf(left[0]!, res[left[0]!.key], seller(left[0]!))}.` : 'Finishing grades and prices this device.'}</P></>}
-      foot={<>{err ? <Note kind="bad">{err}</Note> : null}{left.length ? <Button title="Go on with the checks" onPress={() => go(next(res, from))} /> : <Button title="Finish the checklist" busy={busy} onPress={async () => { setBusy(true); const r = await api.testFinish(device); setBusy(false); if (r.ok) { success(); await reload(); } else setErr(r.error); }} />}</>} />
+      head={<><H1>{left.length ? `${done} of ${items.length} checks done` : 'Every check is done'}</H1><P quiet>{left.length ? `Next: ${left[0]!.label} needs ${needs(left[0]!, res)}.` : 'Finishing grades and prices this device.'}</P></>}
+      foot={<>{err ? <Note kind="bad">{err}</Note> : null}{wait && !err ? <Note kind="ok">{wait}</Note> : null}{left.length ? <Button title="Go on with the checks" onPress={() => go(next(res, from))} /> : <Button title="Finish the checklist" busy={busy} onPress={async () => { const w = later({ id: device, path: `/staff/devices/${device}/test/finish`, body: {}, waits: [`check:${t.sale.id}:${device}:`], label: `Device test of ${t.sale.code}`, href: `/staff/sales/${t.sale.id}/test/${device}` }); if (w) { setErr(w.ok ? null : w.text); return setWait(w.ok ? w.text : null); } setBusy(true); const r = await api.testFinish(device); setBusy(false); if (r.ok) { success(); await reload(); } else setErr(r.error); }} />}</>} />
   );
   return (
     <CheckPage key={cur.key} item={cur} at={at} total={items.length} answered={done} err={err} prev={at ? () => go(at - 1) : null} list={() => go(items.length)}>
-      <StaffOne item={cur} r={res[cur.key]} seller={seller(cur)} busy={busy} send={send} sale={t.sale.id} device={device} fail={setErr} />
+      <StaffOne item={cur} r={res[cur.key]} seller={seller(cur)} need={res[cur.key] || cur.widget === 'photo' ? needs(cur, res) : null} on={needs(cur, res) ? null : () => go(next(res, at + 1))} busy={busy} send={send} sale={t.sale.id} device={device} />
       {!cur.blocking && cur.widget !== 'photo' && !res[cur.key] ? <SkipButton busy={busy} quick={['This model does not have it', 'The phone does not turn on']} onSkip={(why) => send({ item: cur.key, outcome: 'skipped', skip_reason: why })} /> : null}
     </CheckPage>
   );
 }
 
-function StaffOne({ item, r, seller, busy, send, sale, device, fail }: { item: Item; r?: StaffResult; seller?: string; busy: boolean; send: (m: Mark) => Promise<void>; sale: string; device: string; fail: (m: string) => void }) {
-  const [v, setV] = useState(r?.value?.text ?? r?.value?.number ?? ''); const [up, setUp] = useState(false); const [look, setLook] = useState<string | null>(null);
+function StaffOne({ item, r, seller, need, on, busy, send, sale, device }: { item: Item; r?: StaffResult; seller?: string; /** what the check still needs, once it is answered */ need: string | null; /** to the next check, when this one needs nothing more */ on: (() => void) | null; busy: boolean; send: (m: Mark) => Promise<void>; sale: string; device: string }) {
+  const [v, setV] = useState(r?.value?.text ?? r?.value?.number ?? ''); const [look, setLook] = useState<string | null>(null);
   const w = item.widget ?? 'confirm', docs = r?.doc_ids ?? [], number = w === 'number', typed = w === 'text' || w === 'imei' || number;
   // the whole answer again, so a photo or a tick never loses what was answered
-  const keep: Mark = { item: item.key, ...(r?.choice ? { choice: r.choice } : { outcome: (r?.outcome as Mark['outcome']) ?? 'pass' }), text: r?.value?.text, number: r?.value?.number, doc_ids: docs, scale_shown: r?.scale_shown, retested: r?.retested };
-  const need = r ? needOf(item, r, seller) : null, photo = item.photo !== 'never' && (!!r || w === 'photo');
-  const add = async (get: typeof takePhoto) => {
-    const p = await get(); if (!p) return; if (!p.base64) return fail('That photo could not be read. Try another one.');
-    setUp(true); const u = await api.post<{ id: string }>('staff', '/staff/sale-file', { sale_id: sale, device_id: device, kind: 'intake_photo', name: p.name, data: p.base64 }); setUp(false);
-    if (!u.ok) return fail(u.error);
-    await send({ ...keep, doc_ids: [...docs, u.data.id] });
-  };
-  const base = { item: item.key, doc_ids: docs, scale_shown: r?.scale_shown, retested: r?.retested };
+  const keep: Mark = { item: item.key, ...(r?.choice ? { choice: r.choice } : { outcome: (r?.outcome as Mark['outcome']) ?? 'pass' }), text: r?.value?.text, number: r?.value?.number, scale_shown: r?.scale_shown, retested: r?.retested };
+  const photo = item.photo !== 'never' && (!!r || w === 'photo');
+  const base = { item: item.key, scale_shown: r?.scale_shown, retested: r?.retested };
   return (
     <>
       {item.blocking ? <Badge kind="warn">Must pass to buy</Badge> : null}
@@ -92,7 +92,8 @@ function StaffOne({ item, r, seller, busy, send, sale, device, fail }: { item: I
       {need ? <Note kind="warn">{`This check needs ${need}.`}</Note> : null}
       {photo ? <Card>
         {docs.map((d, n) => <Button key={d} kind="quiet" title={`See photo ${n + 1}`} onPress={() => setLook(d)} />)}
-        <Button title="Take a photo" busy={up || busy} onPress={() => add(takePhoto)} /><Button kind="quiet" title="Choose from the library" busy={up || busy} onPress={() => add(choosePhoto)} />
+        <MultiPhoto {...salePhotos(sale, device, item.key)} already={docs.length} label="Photos" />
+        {on ? <Button title="Next check" onPress={on} /> : null}
         {item.scale && r?.outcome === 'fail' && docs.length ? <Button kind="quiet" title={r.scale_shown ? 'A ruler or coin is in the photo: yes' : 'A ruler or coin is in the photo'} busy={busy} onPress={() => send({ ...keep, scale_shown: !r.scale_shown })} /> : null}
       </Card> : null}
       {differs(r, seller) && !r?.retested ? <Button title="I tested it a second time" busy={busy} onPress={() => send({ ...keep, retested: true })} /> : null}

@@ -13,12 +13,19 @@ const get = (k: string) => SecureStore.getItemAsync(k, opts);
 const put = (k: string, v: string | null) => (v ? SecureStore.setItemAsync(k, v, opts) : SecureStore.deleteItemAsync(k, opts));
 
 export const hasKey = async () => (await get(K.key)) !== null;
-export const saveKey = (key: string) => put(K.key, key.trim());
+type Side = 'staff' | 'seller';
+const ended = new Set<(who: Side) => Promise<void>>();
+/** Told when a sign-in ends or another one takes its place, so nothing of that person waits on this phone (src/uploads.ts). */
+export const onEnded = (l: (who: Side) => Promise<void>): void => { ended.add(l); };
+/** The old sign-in goes first, then what waited for it, and only then the new one is there: nothing goes out in another name. */
+async function replace(who: Side, v: string | null): Promise<void> { await put(K[who === 'staff' ? 'key' : 'seller'], null); for (const l of ended) await l(who); if (v) await put(K[who === 'staff' ? 'key' : 'seller'], v); }
+export const saveKey = (key: string) => replace('staff', key.trim());
 export const hasSeller = async () => (await get(K.seller)) !== null;
-export async function saveSeller(token: string): Promise<void> { await put(K.seller, token); changed('seller', '/seller/sign-in'); }
-export async function clearSeller(): Promise<void> { await put(K.seller, null); }
+/** `same`: the same person with a new token, after a new password. */
+export async function saveSeller(token: string, same = false): Promise<void> { await (same ? put(K.seller, token) : replace('seller', token)); changed('seller', '/seller/sign-in'); }
+export async function clearSeller(): Promise<void> { await replace('seller', null); }
 /** Take the staff key off this phone. A seller signed in on the same phone stays signed in. */
-export async function clearStaff(): Promise<void> { elevation.clear(); await put(K.key, null); }
+export async function clearStaff(): Promise<void> { elevation.clear(); await replace('staff', null); }
 /** The roles last confirmed by the server, so the app opens on the right portal without a signal. They grant nothing: every call is checked. */
 export const lastWho = () => get(K.who);
 export const saveWho = (v: string | null) => put(K.who, v);
@@ -34,7 +41,9 @@ export const SITE = base.replace(/\/api\/.*$/, '');
 const build = extra.build ?? 1;
 /** The site's address, for the pictures the lessons use. */
 export const site = base.replace(/\/api\/m\/v1\/?$/, '');
-const store: KeyStore = { get: () => get(K.key) };
+/** What a photo sent behind the person needs (src/uploads.ts): the same address, build and phone key as every other call. */
+export const apiBase = base, apiBuild = build, staffKey = () => get(K.key);
+const store: KeyStore = { get: staffKey };
 const sellerStore: KeyStore = { get: () => get(K.seller) };
 const raw = createApi(base, build, store, timedFetch(), sellerStore);
 const listeners = new Set<(who: Audience, path: string) => void>();

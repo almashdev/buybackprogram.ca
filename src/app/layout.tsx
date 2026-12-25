@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { Beacon } from '@/features/track/Beacon';
 import { Lens } from '@/features/track/Lens';
 import { PublicExtras } from '@/features/chat/PublicExtras';
+import { LinkTray } from '@/features/uploads/LinkTray';
 import { StaleGuard } from '@almash/kit/client-error/StaleGuard';
 import { SiteOnly } from '@/features/staff-pages/SiteOnly';
 import { ORIGIN } from '@/lib/site-seo';
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Beacon />
           <Lens />
           <PublicExtras />
+          <LinkTray />
         </SiteOnly>
         <StaleGuard />
         <AppShellMount />
