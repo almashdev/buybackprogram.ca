@@ -299,3 +299,14 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 
 1. Open **Leads**, then **Lead dashboard**. Choose today, 7, 30 or 90 days, or all time.
 2. An Admin sees every lead. A salesperson sees their own leads and the open pool, so their totals are smaller than yours.
+
+## Staff pages {#staff-pages}
+> blurb: The public pages of Sales, and Pro at no charge.
+
+Open **Staff pages** in the Growth group. It lists every page, its visits and its leads.
+
+1. **Take down** hides a page at once. Write a reason: the person reads it. **Allow it again** lets them publish again.
+2. **Include Pro** gives an own domain, no "Powered by" line and no limit on devices. A last day is optional.
+3. Suspend a person and their page is hidden at once.
+
+Nobody pays for Pro. Only an Admin can give it.

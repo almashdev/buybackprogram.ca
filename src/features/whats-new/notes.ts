@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-page', date: '2026-12-25', summary: 'Sales: a public page of your own.',
+    items: [
+      'Open My page in the Customers group. Add your name, a photo and the devices you buy, then publish and share the address.',
+      'People who write to you there, or ask for a quote after a visit, become your leads.',
+      'Admin: Staff pages in the Growth group shows every page. Take one down with a reason, or include Pro.'
+    ] },
   { release: 'p2026-12-25-account', date: '2026-12-25', summary: 'Make your own sign-in for the phone app.',
     items: [
       'My account (in the Help group) makes a key for your phone. Paste it in the app under More, Staff sign-in.',

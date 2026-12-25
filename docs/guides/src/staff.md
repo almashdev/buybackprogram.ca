@@ -410,3 +410,16 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. Under a long text box, press **Speak instead of typing** and talk. The words appear in the box. Read them before you save. The recording is not kept.
 2. **Lens**, at the foot of **Live visitors**, shows how visitors used the pages: where they got stuck, and a replay of a visit. It holds only visitors who accepted all cookies.
+
+## Your own page {#my-page}
+> roles: sales
+> blurb: A public page with your name, your photo and today's prices.
+
+A person who writes to you from your page, or asks for a quote after a visit to it, becomes your lead.
+
+1. Open **My page** in the Customers group of the menu.
+2. Fill in your name, the page address, a headline and a few words, and add a photo.
+3. Choose up to 10 devices. Their prices follow the price table by themselves.
+4. Press **Save**, then **Publish**, and share the address.
+
+A visit counts for 30 days. To change the page address, unpublish the page first. An Admin can take a page down; you then see the reason on this screen.

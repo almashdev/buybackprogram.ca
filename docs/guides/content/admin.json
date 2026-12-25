@@ -270,6 +270,14 @@
       "blurb": "Sales started, phones bought and money paid, by source.",
       "body_md": "1. Open **Leads**, then **Lead dashboard**. Choose today, 7, 30 or 90 days, or all time.\n2. An Admin sees every lead. A salesperson sees their own leads and the open pool, so their totals are smaller than yours.",
       "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Open <b class=\"gd-ui\">Leads</b>, then <b class=\"gd-ui\">Lead dashboard</b>. Choose today, 7, 30 or 90 days, or all time.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">An Admin sees every lead. A salesperson sees their own leads and the open pool, so their totals are smaller than yours.</div></li></ol></div>"
+    },
+    {
+      "slug": "staff-pages",
+      "kind": "chapter",
+      "title": "Staff pages",
+      "blurb": "The public pages of Sales, and Pro at no charge.",
+      "body_md": "Open **Staff pages** in the Growth group. It lists every page, its visits and its leads.\n\n1. **Take down** hides a page at once. Write a reason: the person reads it. **Allow it again** lets them publish again.\n2. **Include Pro** gives an own domain, no \"Powered by\" line and no limit on devices. A last day is optional.\n3. Suspend a person and their page is hidden at once.\n\nNobody pays for Pro. Only an Admin can give it.",
+      "html": "<p class=\"gd-p\">Open <b class=\"gd-ui\">Staff pages</b> in the Growth group. It lists every page, its visits and its leads.</p><div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\"><b class=\"gd-ui\">Take down</b> hides a page at once. Write a reason: the person reads it. <b class=\"gd-ui\">Allow it again</b> lets them publish again.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\"><b class=\"gd-ui\">Include Pro</b> gives an own domain, no &quot;Powered by&quot; line and no limit on devices. A last day is optional.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">Suspend a person and their page is hidden at once.</div></li></ol></div><p class=\"gd-p\">Nobody pays for Pro. Only an Admin can give it.</p>"
     }
   ]
 }
