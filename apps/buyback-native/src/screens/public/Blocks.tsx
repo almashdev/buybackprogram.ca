@@ -90,7 +90,7 @@ export function BlockView({ b, i, path, go }: { b: Block; i: number; path: strin
           {x.image ? <Photo uri={x.image} alt={x.alt ?? x.title} ratio={1} /> : null}
           {x.badge ? <Badge>{x.badge}</Badge> : null}<Text style={{ color: c.text, fontSize: type.h3, fontWeight: '600' }}>{x.title}</Text>{x.text ? <P quiet>{x.text}</P> : null}</Card></Reveal>))}</View>;
       case 'faq': return <Faq items={b.items} />;
-      case 'image': return <Photo uri={b.url} alt={b.alt} ratio={4 / 3} />;
+      case 'image': return b.face ? <View style={{ width: 144 }}><Photo uri={b.url} alt={b.alt} ratio={1} /></View> : <Photo uri={b.url} alt={b.alt} ratio={4 / 3} />;
       case 'links': return <Links items={b.items} go={go} />;
       case 'table': return <Table head={b.head} rows={b.rows} />;
       case 'stat': return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{b.items.map((s) => <View key={s.label} style={{ flexBasis: s.value.length > 14 ? '100%' : '45%', flexGrow: 1, flexShrink: 1, backgroundColor: c.card, borderRadius: radius.inner, borderWidth: 1, borderColor: c.line, padding: space.m }}><Text style={{ color: c.accentInk, fontSize: s.value.length > 14 ? type.h3 : type.h2, fontWeight: '700' }}>{s.value}</Text><Text style={{ color: c.text2, fontSize: type.small }}>{s.label}</Text></View>)}</View>;

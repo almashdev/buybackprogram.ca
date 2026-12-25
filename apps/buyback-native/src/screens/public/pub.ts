@@ -7,13 +7,13 @@ export type Block =
   | { t: 'h2'; text: string; id?: string } | { t: 'p'; text: string } | { t: 'list'; items: string[] }
   | { t: 'steps'; word?: string; items: Array<{ title: string; text: string }> }
   | { t: 'cards'; items: Array<{ title: string; text?: string; to?: string; image?: string; alt?: string; badge?: string }> }
-  | { t: 'faq'; items: Array<{ q: string; a: string }> } | { t: 'image'; url: string; alt: string } | { t: 'links'; items: Cta[] }
+  | { t: 'faq'; items: Array<{ q: string; a: string }> } | { t: 'image'; url: string; alt: string; face?: true } | { t: 'links'; items: Cta[] }
   | { t: 'table'; head: string[]; rows: string[][] } | { t: 'stat'; items: Array<{ label: string; value: string }> }
   | { t: 'cta'; label: string; to: string; text?: string } | { t: 'estimator' }
   | { t: 'price_watch'; title: string; text: string; model: string; name: string; storages: string[]; devices?: Array<{ model: string; name: string; storages: string[] }>; conditions: Array<{ id: string; label: string }>; agree: string }
   | { t: 'form'; id: string; title?: string; fields: FormField[]; submit: string; done: string }
   | { t: 'note'; kind: 'ok' | 'warn' | 'bad'; text: string };
-export type PageDoc = { path: string; title: string; description?: string; trail?: Cta[]; blocks: Block[] };
+export type PageDoc = { path: string; title: string; description?: string; trail?: Cta[]; blocks: Block[]; /** a Sales person's page: a form sent within these days is theirs */ ref?: { handle: string; days: number } };
 export type PageAnswer = PageDoc | { redirect: string };
 export const isRedirect = (a: PageAnswer): a is { redirect: string } => 'redirect' in a;
 
@@ -64,3 +64,9 @@ export function formProblems(fields: FormField[], v: Record<string, string>): st
 }
 /** "Jan 5" style day and month for a quote's end date. */
 export const dayMonth = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' });
+
+/** The staff page this phone came through, for as many days as the site keeps its cookie. */
+export const keepRef = (handle: string, days: number, now = Date.now()) => JSON.stringify({ handle, until: now + Math.max(1, days) * 86_400_000 });
+export function readRef(v: string | null, now = Date.now()): string | undefined {
+  try { const o = JSON.parse(v ?? '') as { handle?: unknown; until?: unknown }; return typeof o.handle === 'string' && typeof o.until === 'number' && o.until > now ? o.handle : undefined; } catch { return undefined; }
+}

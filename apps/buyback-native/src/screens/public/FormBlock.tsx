@@ -4,6 +4,7 @@ import { api } from '../../session';
 import { useNav } from '../../nav';
 import { Button, Field, H2, Note, P, Pick, Sheet, success } from '../../ui';
 import { space } from '../../theme';
+import { pageRef } from './pageRef';
 import { formProblems, type FormField } from './pub';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
@@ -21,7 +22,7 @@ export function FormBlock({ form, path, extra, omit = [], intro, initial = {}, o
     const missing = formProblems(fields, v);
     if (missing.length) return setProblems(missing);
     setBusy(true); setProblems([]);
-    const r = await api.post<{ token: string }>('public', '/lead', { form: form.id, values: v, path, ...extra });
+    const r = await api.post<{ token: string }>('public', '/lead', { form: form.id, values: v, path, via: await pageRef(), ...extra });
     setBusy(false);
     if (r.ok) { success(); setDone({ token: r.data.token }); setSeen(false); onSent?.(); } else setProblems([r.error]);
   }

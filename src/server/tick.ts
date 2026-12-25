@@ -13,6 +13,7 @@ import { runImeiChecks } from './risk';
 import { gscSync } from '@/integrations/search';
 import { sendAirwallexPayouts } from '@/integrations/payouts';
 import { FIXED_PAGES, gatedPages } from './pages';
+import { checkDomains } from './staff-pages';
 import { runUsage } from './usage';
 import { runMeta } from './meta';
 import { runIntent } from './intent';
@@ -93,6 +94,9 @@ export const JOBS: Job[] = [
   { name: 'disputes', every: 60, run: () => rpc('disputes_tick') },
   // reference brand release 50 port (0067): crash To dos with no report for 24 hours close; the Admins' daily email from 07:00
   { name: 'crash_sweep', every: 60, run: () => rpc('crash_todos_sweep') },
+  // 0109: the DNS records of staff pages on an own domain, and included plans that reached their last day
+  { name: 'page_domains', every: 5, run: () => checkDomains() },
+  { name: 'plans', every: 15, run: () => rpc('plan_sweep') },
   { name: 'admin_digest', every: 15, run: () => sendAdminDigests() }
 ];
 

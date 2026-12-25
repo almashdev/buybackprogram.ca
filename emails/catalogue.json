@@ -1164,6 +1164,19 @@
   ]
  },
  {
+  "code": "staff_page_taken_down",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "An Admin took down the page of a person in Sales.",
+  "timing": "At once",
+  "subject": "Your page was taken down",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "reason"
+  ]
+ },
+ {
   "code": "staff_payout_due",
   "audience": "staff_finance",
   "category": "transactional",
@@ -1192,6 +1205,34 @@
    "final_price",
    "payout_time",
    "sale_code"
+  ]
+ },
+ {
+  "code": "staff_plan_ended",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "The included Pro of a page reached its last day, or an Admin ended it.",
+  "timing": "At once",
+  "subject": "Your page is on the Free plan",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "plan_name"
+  ]
+ },
+ {
+  "code": "staff_plan_granted",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "An Admin included Pro for the page of a person in Sales.",
+  "timing": "At once",
+  "subject": "{{plan_name}} is included for your page",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "has_until",
+   "plan_name",
+   "until"
   ]
  },
  {

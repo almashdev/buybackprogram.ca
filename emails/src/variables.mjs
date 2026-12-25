@@ -1,5 +1,6 @@
 // Sample values for every merge variable, used by the build (preview) and the tests. example.test data only.
 export const SAMPLES = {
+  plan_name: 'Pro', until: 'January 31', has_until: true,
   has_list: true, has_ask: true, list_total: '$915', device_rows: [{ label: 'iPhone 13, 128GB, Good x 2', amount: '$305 each', final: '$260 each' }, { label: 'iPad Air, 64GB, Like new', amount: '$305', final: 'as agreed' }, { label: 'Galaxy S22, 128GB, Fair', amount: 'Ask us', final: 'as agreed' }],
   old_price: '$305', new_price: '$320', link_path: 'iphone-13/128gb/good', stop_token: 'sample-token', has_more: true, price_rows: [{ label: 'iPhone 13, 128GB, Good', amount: '$320 (was $305)' }, { label: 'iPad Air, 64GB, Good', amount: '$210 (was $195)' }],
   passed: '24', failed: '1', skipped: '2', signer_name: 'Sam Example', record: 'a1b2c3d4e5f6', differences: 'Bottom speaker: the seller\'s test passed, ours failed.',

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ACTIONS, MONEY_ACTIONS, SPECIAL, buildParams, localTime, readDo } from './admin-shape.ts';
+import type { StaffPageRow } from '../../staff-pages/model.ts';
 import * as P from './admin-pages.ts';
 import { BBI, investorHomePage, investorUpdatesPage, linkToken, sessionOf } from './admin-investor-shape.ts';
 import type { AdminPage, Block } from './admin-shape.ts';
@@ -125,4 +126,13 @@ test('reply channels: a row a channel with the kit words, a late one warns', () 
   assert.ok(known(pg));
   assert.match(JSON.stringify(pg), /"text":"Waiting too long","tone":"warn"/); assert.match(JSON.stringify(pg), /Last message in 30 min ago, last reply never/);
   assert.doesNotMatch(JSON.stringify(pg), /[\u2013\u2014]/);
+});
+
+test('staff pages: each person has only the actions that fit their page and plan', () => {
+  const row = (o: Partial<StaffPageRow>): StaffPageRow => ({ id: 'a', name: 'Test Person', may: true, handle: 'test-person', live: true, taken_down: false, reason: null, items: 2, domain: null, domain_live: null, plan: 'free', leads: 1, last_day: null, granted: false, note: null, ...o });
+  const of = (o: Partial<StaffPageRow>) => { const pg = P.staffPagesPage({ settings: { plans: [{ key: 'free', limits: { items: 10 } }], page: { on: true, ref_days: 30, reserved: ['admin'], blocked_words: [] } }, rows: [row(o)] }); assert.ok(known(pg)); const c = pg.blocks[0]!, list = c.t === 'card' ? c.blocks[0] : undefined, r = list?.t === 'rows' ? list.rows[0] : undefined; return [r!.badge!.text, ...(r!.acts ?? []).map((x) => x.label)]; };
+  assert.deepEqual(of({}), ['live', 'Take the page down', 'Include Pro at no charge']);
+  assert.deepEqual(of({ taken_down: true, live: false, granted: true, plan: 'pro' }), ['taken down', 'Allow the page again', 'End the included Pro']);
+  assert.deepEqual(of({ handle: null, live: null }), ['no page yet', 'Include Pro at no charge']);
+  assert.deepEqual(of({ may: false, live: false }), ['hidden: not in Sales now', 'Take the page down']);
 });

@@ -39,3 +39,12 @@ export const matches = (hay: Array<string | null | undefined>, q: string) => { c
 export const lateLead = (l: { status?: string; first_reply_at?: string | null; first_reply_due_at?: string | null }, now = Date.now()) => l.status === 'new' && !l.first_reply_at && !!l.first_reply_due_at && Date.parse(l.first_reply_due_at) < now;
 export const place = (v: { city: string | null; region: string | null; country: string | null }) => [v.city, v.region, v.country && v.country !== 'CA' ? v.country : null].filter(Boolean).join(', ') || 'Not known';
 export const words = (s: string) => s.replace(/_/g, ' ');
+
+/** My page: the address as it is typed. Small letters, digits and single dashes, at most 30; a dash at the end stays while typing. */
+export const typedHandle = (v: string) => v.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 30);
+/** What stops the save of a page, or null. The database checks the same and more. */
+export function pageProblem(f: { name: string; handle: string; items: string[] }, limit: number | null): string | null {
+  if (!f.name.trim()) return 'Add your name.';
+  if (!/^[a-z0-9](-?[a-z0-9]){2,29}$/.test(f.handle)) return 'Choose a page address of 3 to 30 letters and numbers.';
+  return limit !== null && f.items.length > limit ? `Your plan shows up to ${limit}. Take off ${f.items.length - limit}.` : null;
+}

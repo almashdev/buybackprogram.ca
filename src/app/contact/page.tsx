@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { pageMeta } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { LeadForm } from '@/features/forms/LeadForm';
+import { SalesPeople } from '@/features/staff-pages/SalesPeople';
 import { SITE } from '@/lib/site-seo';
 import { phoneDisplay, siteFacts } from '@/server/site';
 
@@ -26,6 +27,7 @@ export default async function Contact() {
         </div>
         <div className="bg-secondary rounded-2xl border border-border p-6 sm:p-8"><LeadForm kind="contact" /></div>
       </div>
+      <SalesPeople />
       <JsonLd trail={trail} path="/contact" />
     </Page>
   );

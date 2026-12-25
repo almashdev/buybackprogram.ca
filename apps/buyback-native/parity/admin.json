@@ -18,6 +18,7 @@
   "/admin/seo": "AdminSeo",
   "/admin/settings": "AdminSettings",
   "/admin/staff-access": "AdminStaffAccess",
+  "/admin/staff-pages": "AdminStaffPages",
   "/admin/usage": "AdminUsage",
   "/investor": "InvestorHome",
   "/investor/documents": "InvestorDocuments",

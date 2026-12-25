@@ -16,14 +16,20 @@ const config: NextConfig = {
   outputFileTracingIncludes: Object.fromEntries(['/offer/[...slug]', '/trade-in/[...slug]', '/cash-for/[...slug]', '/in', '/in/[...slug]', '/sitemap-grid.xml', '/sitemaps/[file]'].map((r) => [r, ['./node_modules/@almash/kit/data/world-places/*']])),
   // the Search Console and Bing verification slot (kit 0.1.7)
   async rewrites() {
-    return [
-      { source: '/:file(google[0-9a-z]+\\.html)', destination: '/api/site-verification/:file' },
-      { source: '/BingSiteAuth.xml', destination: '/api/site-verification/BingSiteAuth.xml' },
-      // the store app's universal links and app links (R2A)
-      { source: '/.well-known/apple-app-site-association', destination: '/api/app-links/apple' },
-      { source: '/apple-app-site-association', destination: '/api/app-links/apple' },
-      { source: '/.well-known/assetlinks.json', destination: '/api/app-links/android' }
-    ];
+    return {
+      // a Sales person's page on their own domain (0109): src/proxy.ts names the page in this header, and removes one a visitor sends.
+      // Not a rewrite in the proxy: with the inner server on 127.0.0.1 Next.js takes that for another site and asks itself again.
+      beforeFiles: [{ source: '/', has: [{ type: 'header', key: 'x-own-page', value: '(?<handle>[a-z0-9-]{3,30})' }], destination: '/own-page/:handle' }],
+      afterFiles: [
+        { source: '/:file(google[0-9a-z]+\\.html)', destination: '/api/site-verification/:file' },
+        { source: '/BingSiteAuth.xml', destination: '/api/site-verification/BingSiteAuth.xml' },
+        // the store app's universal links and app links (R2A)
+        { source: '/.well-known/apple-app-site-association', destination: '/api/app-links/apple' },
+        { source: '/apple-app-site-association', destination: '/api/app-links/apple' },
+        { source: '/.well-known/assetlinks.json', destination: '/api/app-links/android' }
+      ],
+      fallback: []
+    };
   },
   async headers() {
     return [
