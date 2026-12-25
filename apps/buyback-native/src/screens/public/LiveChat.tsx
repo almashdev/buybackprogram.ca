@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { api, chatToken, saveChatToken } from '../../session';
 import { useIsFocused } from '../../nav';
@@ -10,7 +10,7 @@ type View1 = { status: 'open' | 'waiting' | 'closed'; messages: Msg[] };
 
 /** The site's live chat: a price is read from the price table, other questions from our answers, and a person takes over when needed. */
 export function LiveChat() {
-  const { c } = useTheme(); const front = useIsFocused(); const list = useRef<ScrollView>(null);
+  const { c } = useTheme(); const front = useIsFocused(); const list = useRef<ComponentRef<typeof ScrollView>>(null); const end = useRef(true); // a new line scrolls into view only for someone who is at the end
   const [site, setSite] = useState<{ on: boolean; greeting: string } | null>(null); const [err, setErr] = useState<{ text: string; code: string } | null>(null);
   const [v, setV] = useState<View1>({ status: 'open', messages: [] }); const [body, setBody] = useState(''); const [busy, setBusy] = useState(false); const [bad, setBad] = useState('');
   const start = useCallback(async () => { const r = await api.get<{ on: boolean; greeting: string }>('public', '/chat'); if (r.ok) { setSite(r.data); setErr(null); } else setErr({ text: r.error, code: r.code }); }, []);
@@ -25,7 +25,7 @@ export function LiveChat() {
     const text = body.trim(); if (!text || busy) return;
     setBusy(true); setBad('');
     const r = await api.post<{ token: string }>('public', '/chat', { token: await chatToken(), body: text });
-    if (r.ok) { await saveChatToken(r.data.token); setBody(''); await load(); } else setBad(r.error);
+    if (r.ok) { await saveChatToken(r.data.token); setBody(''); end.current = true; await load(); } else setBad(r.error);
     setBusy(false);
   };
   if (err) return <View style={{ flex: 1, padding: space.l, backgroundColor: c.bg }}><Trouble text={err.text} code={err.code} retry={start} /></View>;
@@ -36,7 +36,8 @@ export function LiveChat() {
       {name ? <Text style={{ color: c.text2, fontSize: type.small, fontWeight: '600' }}>{name}</Text> : null}<Text selectable style={{ color: mine ? c.onInk : c.text, fontSize: type.body, lineHeight: 22 }}>{text}</Text></View>);
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView ref={list} style={{ flex: 1 }} contentContainerStyle={{ padding: space.l, gap: space.s }} keyboardShouldPersistTaps="handled" onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}>
+      <ScrollView ref={list} style={{ flex: 1 }} contentContainerStyle={{ padding: space.l, gap: space.s }} keyboardShouldPersistTaps="handled" scrollEventThrottle={32}
+        onScroll={({ nativeEvent: e }) => { end.current = e.contentOffset.y + e.layoutMeasurement.height >= e.contentSize.height - 60; }} onContentSizeChange={() => { if (end.current) list.current?.scrollToEnd({ animated: true }); }}>
         <H1>Chat with us</H1>
         {bubble('hi', false, site.greeting || 'Hi. Ask me what your device is worth, or anything about selling it.')}
         {v.messages.map((m) => bubble(m.id, m.sender === 'visitor', m.body, m.sender === 'staff' ? m.name : null))}

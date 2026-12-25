@@ -99,8 +99,8 @@
         "expo-build-properties",
         {
           "ios": {
-            "useFrameworks": "static",
-            "forceStaticLinking": ["RNFBApp", "RNFBMessaging"]
+            "useFrameworks": "dynamic",
+            "deploymentTarget": "16.4"
           }
         }
       ],
@@ -121,13 +121,15 @@
         "expo-camera",
         {
           "cameraPermission": "BuyBack uses the camera to scan the code on a packing slip and to photograph your ID and your device for a sale.",
+          "microphonePermission": false,
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "BuyBack lets you choose an existing photo of your ID or device from your library, to add to a sale or to the shop."
+          "photosPermission": "BuyBack lets you choose an existing photo of your ID or device from your library, to add to a sale or to the shop.",
+          "microphonePermission": false
         }
       ],
       "react-native-blob-util"

@@ -1,0 +1,17 @@
+// How a window is used, from its size and its safe area, worked out again at every drawing: a phone, a folded or opened iPhone Duo, a window
+// beside another app and an iPad all come through here. Pure, tested with npm test. No device names and no "is it a tablet" checks.
+export type Insets = { left: number; right: number };
+/** The width of the tabs when they stand at the side. */
+export const BAR = 88;
+/** A list and the page of one of its rows stand side by side from this much free width. */
+export const SPLIT_AT = 700;
+
+/** The tabs stand at the side when the window is wide, and when it is low and wide enough to spare the width. */
+export const sideTabs = (w: number, h: number) => w >= 768 || (w > h && w >= 600);
+
+/** Whether two panes fit, and how wide the first one is. `bar` is what stands left of the panes. On a window that opens like a book the panes
+ *  meet at its middle, so nothing to read or tap lies across the fold; on a larger one the list stays 400 wide. */
+export function panes(w: number, i: Insets, bar: number): { split: boolean; list: number } {
+  const split = w - i.left - i.right - bar >= SPLIT_AT;
+  return { split, list: split ? (w >= 1000 ? 400 : Math.max(300, Math.round(w / 2 - i.left - bar))) : 0 };
+}

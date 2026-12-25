@@ -7,7 +7,7 @@ export type Block =
   | { t: 'h2'; text: string }
   | { t: 'p'; text: string }
   | { t: 'list'; items: string[] }
-  | { t: 'steps'; items: Array<{ title: string; text: string }> }
+  | { t: 'steps'; word?: string; items: Array<{ title: string; text: string }> }
   | { t: 'cards'; items: Array<{ title: string; text?: string; to?: string; image?: string; alt?: string; badge?: string }> }
   | { t: 'faq'; items: Array<{ q: string; a: string }> }
   | { t: 'image'; url: string; alt: string }

@@ -44,7 +44,7 @@ test('parsePriceCsv', () => {
   assert.equal(parsePriceCsv('model').ok, false);
 });
 test('htmlBlocks', () => {
-  const b = htmlBlocks('<h3>Claim</h3><p>Do &amp; go</p><ol><li>One</li><li>Two</li></ol><ul><li>Dot</li></ul>');
+  const b = htmlBlocks('<h3>Claim</h3><p>Do &amp; go</p><ol><li><span class="gd-n" aria-hidden="true">1</span><div class="gd-t">One</div></li><li>Two</li></ol><ul><li>Dot</li></ul>');
   assert.deepEqual(b, [{ t: 'h', text: 'Claim' }, { t: 'p', text: 'Do & go' }, { t: 'li', text: 'One', n: 1 }, { t: 'li', text: 'Two', n: 2 }, { t: 'li', text: 'Dot' }]);
 });
 test('byCity puts hot cities first', () => {
@@ -69,4 +69,7 @@ test('the bulk desk and touch-ups send what the website forms send', () => {
   const long = 'iPhone 13, 128GB, Good, 1\n'.repeat(500), read = readAct({ name: 'bulk_lines_import', hidden: { id }, values: { text: long } });
   assert.equal(read.ok && read.p.text, long.trim()); // the longest list the database takes is not cut
   assert.deepEqual((({ name, p }) => ({ name, p }))(readAct({ name: 'photo_edit_reject', hidden: { id, approve: 'false' } }) as { name: string; p: object }), { name: 'photo_edit_decide', p: { id, approve: 'false' } });
+});
+test('no action form asks for the same field twice', () => {
+  for (const [name, a] of Object.entries(ACTIONS)) assert.equal(new Set(a.fields.map((x) => x.k)).size, a.fields.length, name);
 });

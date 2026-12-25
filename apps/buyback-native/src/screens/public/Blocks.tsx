@@ -84,7 +84,7 @@ export function BlockView({ b, i, path, go }: { b: Block; i: number; path: strin
       case 'h2': { const { eyebrow, heading } = splitEyebrow(b.text); return <View style={{ gap: 2, paddingTop: space.m }}>{eyebrow ? <Eyebrow text={eyebrow} /> : null}<H2>{heading}</H2></View>; }
       case 'p': return <P>{b.text}</P>;
       case 'list': return <View style={{ gap: space.xs }}>{b.items.map((t, k) => <View key={`${k}${t}`} style={{ flexDirection: 'row', gap: space.s }}><Text style={{ color: c.accent, fontSize: type.body }}>{'•'}</Text><Text style={{ flex: 1, color: c.text, fontSize: type.body, lineHeight: 22 }}>{t}</Text></View>)}</View>;
-      case 'steps': return <View style={{ gap: space.s }}>{b.items.map((s, k) => <Reveal key={s.title} i={k}><Card><Text style={{ color: c.accentInk, fontSize: type.small, fontWeight: '700', }}>{`Step ${k + 1}`}</Text><Text style={{ color: c.text, fontSize: type.h3, fontWeight: '600' }}>{s.title}</Text>{s.text ? <P quiet>{s.text}</P> : null}</Card></Reveal>)}</View>;
+      case 'steps': return <View style={{ gap: space.s }}>{b.items.map((s, k) => <Reveal key={s.title} i={k}><Card><Text style={{ color: c.accentInk, fontSize: type.small, fontWeight: '700', }}>{`${b.word ?? 'Step'} ${k + 1}`}</Text><Text style={{ color: c.text, fontSize: type.h3, fontWeight: '600' }}>{s.title}</Text>{s.text ? <P quiet>{s.text}</P> : null}</Card></Reveal>)}</View>;
       case 'cards': return <View style={{ gap: space.m }}>{b.items.map((x, k) => (
         <Reveal key={`${x.title}${k}`} i={k}><Card onPress={x.to ? () => go(x.to!) : undefined}>
           {x.image ? <Photo uri={x.image} alt={x.alt ?? x.title} ratio={1} /> : null}

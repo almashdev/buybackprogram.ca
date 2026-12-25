@@ -37,7 +37,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   lead_hold: A('Hold: I am on a call', { id: 'uuid' }, [], 'Held for you.'),
   lead_phone_ask: A('Ask an Admin to show the number', { id: 'uuid' }, [], 'An Admin has a to-do to show it to you.'),
   bulk_deal_create: A('Start the bulk deal', { lead_id: 'uuid' }, [], 'Started. Open it from the Offer card above.', { variant: 'primary' }),
-  offer_create: A('Make the offer', { lead_id: 'uuid' }, [f('model', 'Model', 'pick', { required: true }), f('storage', 'Storage', 'pick', { options: SIZES.map((x) => ({ value: x, label: x })), init: '128GB' }), f('condition', 'Condition', 'pick', { options: COND, init: 'good' }), f('unit_cents', 'Price in dollars (leave empty to use the price table)', 'cents'),
+  offer_create: A('Make the offer', { lead_id: 'uuid' }, [f('model', 'Model', 'pick', { required: true }), f('storage', 'Storage', 'pick', { options: SIZES.map((x) => ({ value: x, label: x })), init: '128GB' }), f('condition', 'Condition', 'pick', { options: COND, init: 'good' }),
     f('unit_cents', 'Price for each device in dollars (leave empty to use the quote or the table)', 'cents'), f('box', 'Original box included', 'bool'), f('charger', 'Original charger included', 'bool')], 'Saved as a draft. Send it from the sale page.', { variant: 'primary', list: true }),
   lead_merge: A('Merge them into one lead', { keep: 'uuid', drop: 'uuid' }, [], 'Merged.', { confirm: 'Merge these two leads? Notes and any sale move to the older one.' }),
   lead_note_add: A('Save', { id: 'uuid' }, [f('kind', 'What was it?', 'pick', { options: [{ value: 'call', label: 'Call' }, { value: 'email', label: 'Email' }, { value: 'text', label: 'Text' }, { value: 'note', label: 'Note only' }], init: 'note' }), f('body', 'Note', 'long', { max: 2000 })], 'Logged.'),
@@ -172,7 +172,7 @@ export function parsePriceCsv(csv: string): { ok: true; rows: Array<{ model: str
 /** Guide HTML (made by the kit's Markdown, which escapes author text) as plain blocks the app draws natively. */
 export type GuideBlock = { t: 'h'; text: string } | { t: 'p'; text: string } | { t: 'li'; text: string; n?: number };
 const ENT: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
-const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (e) => ENT[e] ?? e).replace(/\s+/g, ' ').trim();
+const plain = (h: string) => h.replace(/<(\w+)[^>]*aria-hidden="true"[^>]*>[^<]*<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (e) => ENT[e] ?? e).replace(/\s+/g, ' ').trim();
 export function htmlBlocks(html: string): GuideBlock[] {
   const out: GuideBlock[] = [];
   const re = /<(h[1-6]|p|li|ol|ul|pre|blockquote)\b[^>]*>([\s\S]*?)<\/\1>|<(ol|ul)\b[^>]*>/gi;

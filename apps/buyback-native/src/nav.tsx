@@ -1,16 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { DarkTheme, DefaultTheme, NavigationContainer, StackActions, createNavigationContainerRef, useIsFocused } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenGuard } from '@almash/kit/native-app/problem';
 import { Frame } from '@almash/kit/native-app/Layout';
-import { EndPad, H2, P, Screen, useTheme } from './ui';
+import { EndPad, Empty, H2, Icon, P, Pressy, Screen, useTheme } from './ui';
+import { HIT, space, type } from './theme';
+import { BAR, panes, sideTabs } from './layout';
+import { useMe } from './auth';
 import parity from '../parity.json';
 import { SCREENS } from './screens';
 import { PdfViewer } from './PdfViewer';
 import { LOCAL, isExternal, isIntent, resolve, type ParityMap } from './routes';
-import { tabFor, type Portal } from './portals/menu';
+import { listOf, tabFor, type Portal } from './portals/menu';
 
 // In-app navigation by site path: every link in the app is a site path, and parity.json says which native screen shows it. Pages open on
 // the phone's own navigation stack (native header, back button, swipe back, and the page underneath kept as it was).
@@ -38,19 +41,58 @@ export function Route({ path, hash, n }: { path: string; hash?: string; n?: numb
   return <C key={path} path={r.path} params={r.params} query={r.query} hash={hash ?? r.hash} n={n} />;
 }
 
-/** Keeps a page clear of a side notch, above the keyboard and no wider than reads well on a tablet. */
-export function PageFrame({ children, end = 0 }: { children: ReactNode; end?: number }) {
+/** Keeps a page clear of both side insets and above the keyboard. `bar`: the tabs stand left of it and keep the left inset themselves. Each pane caps its own width (Frame). */
+function PageFrame({ children, end = 0, bar }: { children: ReactNode; end?: number; bar?: boolean }) {
   const { c } = useTheme(); const i = useSafeAreaInsets();
   return (
     <EndPad.Provider value={end}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={i.top + 44} style={{ flex: 1, backgroundColor: c.bg }}>
-        <Frame style={{ marginLeft: end ? i.left : 0, marginRight: i.right }}>{children}</Frame>
+        <View style={{ flex: 1, flexDirection: 'row', marginLeft: bar ? 0 : i.left, marginRight: i.right }}>{children}</View>
       </KeyboardAvoidingView>
     </EndPad.Provider>
   );
 }
-function Page({ route }: { route: { params: { path: string } } }) { const i = useSafeAreaInsets(); return <PageFrame end={Math.max(i.bottom, 1)}><ScreenGuard key={route.params.path}><Route path={route.params.path} /></ScreenGuard></PageFrame>; }
-function PdfPage({ route }: { route: { params: { url: string } } }) { const i = useSafeAreaInsets(); return <View style={{ flex: 1, paddingBottom: i.bottom }}><ScreenGuard key={route.params.url}><PdfViewer url={route.params.url} /></ScreenGuard></View>; }
+/** The first of two panes: a list. A link in it that is one of its own rows opens beside it; any other link opens as everywhere. */
+function ListPane({ width, hidden, pick, children }: { width: number; hidden?: boolean; pick: (to: string) => boolean; children: ReactNode }) {
+  const { c } = useTheme(); const nav = useNav();
+  const own = useMemo(() => ({ ...nav, open: (to: string) => { if (!pick(to)) nav.open(to); } }), [nav, pick]);
+  return <View style={[{ backgroundColor: c.bg, borderColor: c.line }, width ? { width, borderRightWidth: StyleSheet.hairlineWidth } : { flex: 1 }, hidden ? { display: 'none' } : null]}><N.Provider value={own}><Frame>{children}</Frame></N.Provider></View>;
+}
+
+/** The body of a tab. In a wide window a tab that is a list or a menu (`master`) shows the page of a row beside it. The page stays the same one when
+ *  the window folds: it then covers the list, with a way back, and what was typed in it is kept. In a narrow window a row opens on the stack. */
+export function TabFrame({ master, children }: { master: boolean; children: ReactNode }) {
+  const { width, height } = useWindowDimensions(); const i = useSafeAreaInsets(); const { c } = useTheme(); const nav = useNav(); const front = useIsFocused();
+  const side = sideTabs(width, height), p = panes(width, i, side ? BAR : 0), split = master && p.split;
+  const [at, setAt] = useState<string | null>(null); const alone = at !== null && !split;
+  const close = useCallback(() => setAt(null), []);
+  const pick = useCallback((to: string) => { if (!split || isIntent(to) || isExternal(to) || tabFor(nav.portal, to)) return false; setAt(to); return true; }, [split, nav.portal]);
+  useEffect(() => { if (!alone || !front) return; const s = BackHandler.addEventListener('hardwareBackPress', () => { setAt(null); return true; }); return () => s.remove(); }, [alone, front]);
+  const inPane = useMemo(() => ({ ...nav, back: close }), [nav, close]);
+  return (
+    <PageFrame bar={side}>
+      <ListPane key="list" width={split ? p.list : 0} hidden={alone} pick={pick}>{children}</ListPane>
+      {at !== null || split ? <View key="page" style={{ flex: 1 }}>
+        {alone ? <View style={{ paddingHorizontal: space.s }}><Pressy label="Go back" onPress={close}><View style={{ flexDirection: 'row', alignItems: 'center', minHeight: HIT, gap: space.xs }}><Icon name="back" color={c.ink} /><Text style={{ color: c.ink, fontSize: type.body }}>Back</Text></View></Pressy></View> : null}
+        <N.Provider value={inPane}><Frame>{at !== null ? <ScreenGuard key={at}><Route path={at} /></ScreenGuard> : <View style={{ flex: 1, justifyContent: 'center' }}><Empty title="Nothing open" body="Choose a row on the left. It opens here." /></View>}</Frame></N.Provider>
+      </View> : null}
+    </PageFrame>
+  );
+}
+
+/** A page on the stack. In a wide window a page that belongs to a list stands beside that list, and a row there changes the page. */
+function Page({ route, navigation }: { route: { params: { path: string } }; navigation: { setParams: (p: { path: string }) => void } }) {
+  const i = useSafeAreaInsets(); const { width } = useWindowDimensions(); const { roles } = useMe(); const path = route.params.path;
+  const p = panes(width, i, 0), list = listOf(path, roles), split = p.split && list !== null;
+  const pick = useCallback((to: string) => { if (listOf(to, roles) !== list) return false; navigation.setParams({ path: to }); return true; }, [list, roles, navigation]);
+  return (
+    <PageFrame end={Math.max(i.bottom, 1)}>
+      {split ? <ListPane key="list" width={p.list} pick={pick}><ScreenGuard key={list}><Route path={list} /></ScreenGuard></ListPane> : null}
+      <View key="page" style={{ flex: 1 }}><Frame><ScreenGuard key={path}><Route path={path} /></ScreenGuard></Frame></View>
+    </PageFrame>
+  );
+}
+function PdfPage({ route }: { route: { params: { url: string } } }) { const i = useSafeAreaInsets(); return <View style={{ flex: 1, paddingBottom: i.bottom, paddingLeft: i.left, paddingRight: i.right }}><ScreenGuard key={route.params.url}><PdfViewer url={route.params.url} /></ScreenGuard></View>; }
 
 export function NavProvider({ home }: { home: () => ReactNode }) {
   const { c, dark } = useTheme();

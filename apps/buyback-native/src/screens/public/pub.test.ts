@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitEyebrow, anchorOf, blockAnchor, isPhoneLink, presetModel, presetSpec, formProblems, isRedirect, findModels, type Block } from './pub.ts';
+import { splitEyebrow, anchorOf, blockAnchor, isPhoneLink, presetModel, presetSpec, formProblems, isRedirect, findModels, shortLink, type Block } from './pub.ts';
 
 test('eyebrow, anchors and links', () => {
   assert.deepEqual(splitEyebrow('Instant quote\nWhat is it worth?'), { eyebrow: 'Instant quote', heading: 'What is it worth?' });
@@ -31,4 +31,8 @@ test('typing a model keeps the headings that still have a match and hides the re
   assert.equal(findModels(blocks, ' '), blocks);
   assert.deepEqual(findModels(blocks, 'iphone15'), [{ t: 'h2', text: 'iPhones' }, { t: 'links', items: [{ label: 'iPhone 15: up to $650', to: '/worth/iphone-15' }] }]);
   assert.deepEqual(findModels(blocks, '650'), []);
+});
+test('a short link keeps the spelling of a product and an address', () => {
+  assert.equal(shortLink('What is my iPhone 13 worth?'), 'iPhone 13'); assert.equal(shortLink('iPhone 13: sell or trade in'), 'iPhone 13: sell or trade in');
+  assert.equal(shortLink('sales@example.test'), 'sales@example.test'); assert.equal(shortLink('get a quote'), 'Get a quote');
 });

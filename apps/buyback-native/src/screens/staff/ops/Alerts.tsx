@@ -44,7 +44,7 @@ export function AlertsCard() {
         </>
       ) : (
         <>
-          <P>Get a notice on this phone the moment your offer is ready, your device arrives or your payout is sent.</P>
+          <P>Get these alerts as a notice on this phone too, the moment they happen.</P>
           <Button title="Turn alerts on" busy={busy} onPress={async () => { setBusy(true); const r = await turnOnAlerts(); setMsg(r.message); await load(); setBusy(false); }} />
         </>
       )}

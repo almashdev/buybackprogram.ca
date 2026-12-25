@@ -3,6 +3,8 @@ import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Kv, Load, Pulled, Section, Tone, useLoad, type ActionDef } from './kit';
 import { day, matches, sortUnanswered, waitWords, when } from './logic';
+import { useMe } from '../../../auth';
+import { mayOpen } from '../../../portals/menu';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>;
@@ -60,13 +62,13 @@ export function StaffUnanswered(_p: ScreenProps) {
 
 /** /staff/todos: tasks the system raised and ones you add. */
 export function StaffTodos(_p: ScreenProps) {
-  const s = useLoad<{ rows: R[]; add: ActionDef; close: ActionDef; snooze: ActionDef }>('/staff/todos', 30000); const { open } = useNav();
+  const s = useLoad<{ rows: R[]; add: ActionDef; close: ActionDef; snooze: ActionDef }>('/staff/todos', 30000); const { open } = useNav(); const { roles } = useMe();
   return (
     <Load s={s}>{(d) => (
       <Pulled data={d.rows} keyOf={(t) => t.id} reload={s.reload} searchLabel="Search to-dos" search={(t, q) => matches([t.title, t.about, t.detail], q)} empty={{ title: 'Nothing to do.' }}
         header={<><H1>To do</H1><P quiet>Tasks the system raised (overdue replies, missed calls, the weekly price review) and ones you add. Many close themselves when the work is done.</P>
           <Section title="Add a to-do"><ActionForm a={d.add} quiet onDone={() => s.reload()} /></Section></>}
-        render={(t) => <Card><Row title={t.title} detail={[t.about, t.detail, t.due ? `Due ${day(t.due)}` : null, t.assignee_name].filter(Boolean).join(' · ') || undefined} trailing={t.priority === 1 ? 'high' : t.priority === 3 ? 'low' : 'normal'} onPress={t.url ? () => open(t.url) : undefined} />
+        render={(t) => <Card><Row title={t.title} detail={[t.about, t.detail, t.due ? `Due ${day(t.due)}` : null, t.assignee_name].filter(Boolean).join(' · ') || undefined} trailing={t.priority === 1 ? 'high' : t.priority === 3 ? 'low' : 'normal'} onPress={t.url && mayOpen(t.url, roles) ? () => open(t.url) : undefined} />
           {t.done_at ? <Tone tone="ok">done</Tone> : <><ActionForm a={d.close} values={{ id: t.id }} quiet onDone={() => s.reload()} /><ActionForm a={{ ...d.snooze, values: { days: '1' } }} values={{ id: t.id }} quiet onDone={() => s.reload()} /></>}</Card>} />
     )}</Load>
   );

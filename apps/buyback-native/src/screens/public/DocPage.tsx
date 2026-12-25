@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { View, type FlatList } from 'react-native';
 import { api } from '../../session';
 import { useNav } from '../../nav';
 import { Button, Empty, Field, P, PullActionsList, Skeleton, Trouble, useTheme } from '../../ui';
@@ -15,7 +15,7 @@ export function DocPage({ path, hash, n, find }: ScreenProps & { find?: { label:
   const { c } = useTheme(); const { open } = useNav();
   const [st, setSt] = useState<State>({ s: 'loading' });
   const [typed, setTyped] = useState('');
-  const list = useRef<{ scrollToIndex: (o: { index: number; animated: boolean }) => void } | null>(null);
+  const list = useRef<FlatList<Block>>(null);
   const load = useCallback(async () => {
     let at = path;
     for (let hop = 0; hop < 4; hop++) {
@@ -44,7 +44,7 @@ export function DocPage({ path, hash, n, find }: ScreenProps & { find?: { label:
   const shown = find ? findModels(st.doc.blocks, typed) : st.doc.blocks;
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <PullActionsList<Block> {...({ ref: list } as object)} data={shown} keyExtractor={(b, i) => `${i}${b.t}`} onRefresh={load}
+      <PullActionsList<Block> listRef={list} data={shown} keyExtractor={(b, i) => `${i}${b.t}`} onRefresh={load}
         actions={[{ id: 'quote', label: 'Get a quote' }, { id: 'search', label: 'Search' }, { id: 'contact', label: 'Contact' }]} onAction={act}
         contentContainerStyle={{ padding: space.l, gap: space.m }} keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}}
         header={find ? <View style={{ paddingHorizontal: space.l, paddingTop: space.s }}><Field label={find.label} value={typed} onChangeText={setTyped} autoCapitalize="none" autoCorrect={false} returnKeyType="search" /></View> : undefined}

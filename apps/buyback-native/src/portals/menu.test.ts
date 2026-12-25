@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LOCAL } from '../routes.ts';
 import { readFileSync } from 'node:fs';
-import { ADMIN_MENU, PORTALS, PUBLIC_MENU, STAFF_MENU, groupsFor, portalsFor, startPortal, tabFor } from './menu.ts';
+import { ADMIN_MENU, PORTALS, PUBLIC_MENU, STAFF_MENU, groupsFor, isList, listOf, mayOpen, portalsFor, startPortal, tabFor } from './menu.ts';
 
 const parity = JSON.parse(String(readFileSync(new URL('../../parity.json', import.meta.url).pathname, 'utf8'))) as Record<string, string>;
 const byId = (id: string) => PORTALS.find((p) => p.id === id)!;
@@ -34,4 +34,15 @@ test('Finance and Sales pages stay out of an Intake menu', () => {
 test('a link to a tab of the open portal switches tab', () => {
   assert.equal(tabFor(byId('public'), '/#estimator')?.id, 'sell'); assert.equal(tabFor(byId('public'), '/account')?.id, 'account');
   assert.equal(tabFor(byId('sales'), '/staff/leads?scope=pool'), null); assert.equal(tabFor(byId('sales'), '/account'), null);
+});
+test('a page of a list stands beside that list, only for who may open it', () => {
+  assert.equal(listOf('/staff/leads/12?x=1', ['sales']), '/staff/leads'); assert.equal(listOf('/staff/leads/12', ['finance']), null);
+  assert.equal(listOf('/account/sales/1', ['seller']), '/account'); assert.equal(listOf('/account/sales/1', []), null);
+  assert.equal(listOf('/shop/4', []), '/shop'); assert.equal(listOf('/staff/sales/1/test/2', ['intake']), null); assert.equal(listOf('/staff/leads', ['sales']), null);
+  const account = byId('public').tabs.find((t) => t.id === 'account')!; assert.equal(isList(account, []), false); assert.equal(isList(account, ['seller']), true);
+  for (const p of PORTALS) for (const t of p.tabs) if (t.id === 'more') assert.ok(isList(t, []));
+});
+test('a row does not lead to a page this person may not open', () => {
+  assert.ok(mayOpen('/admin/growth', ['admin']) && !mayOpen('/admin/growth?tab=1', ['sales']) && !mayOpen('/staff/leads/12', ['finance']) && !mayOpen('/staff/payouts', ['intake']));
+  assert.ok(mayOpen('/staff/sales/12', ['intake']) && mayOpen('/staff/leads/12', ['sales']) && mayOpen('/staff', ['finance']) && mayOpen('/shop/S1', ['sales']));
 });
