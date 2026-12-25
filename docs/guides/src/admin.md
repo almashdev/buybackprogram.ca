@@ -269,6 +269,6 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 3. Under **Extra instructions**, write what this agent must know that is not in its brief, such as a holiday. Press **Save**. It reads them with its next item.
 4. **What the agents did** lists each item with its result and every step. **Run again** starts a stopped item once more. **Cancel** stops one that waits.
 5. The Admin agent only looks and prepares. It changes nothing: it hands each decision to you.
-6. The rules are in the database. An agent previews each change before it makes it, reads our record before it states a fact or an amount, writes only to the person who waits or whose record it opened, never sends a reminder to a person who asked us to stop, and has no tool for payouts, access, settings or deletions.
+6. The rules are in the database. An agent previews each change before it makes it, reads our record before it states a fact or an amount, stays with one person in each item, never asks for an ID, never sends a reminder to a person who asked us to stop, and has no tool for payouts, access, settings or deletions.
 
 > Important: an agent is not a person. It does not show in the staff list, it gets no email, and you cannot give it a lead, a sale or a To do.

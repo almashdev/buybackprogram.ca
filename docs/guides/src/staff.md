@@ -53,7 +53,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 > blurb: One offer per request, from the quote or the price table.
 
 1. On the lead, find **Make the offer**. If the seller has a quote, the offer starts at that price. Otherwise choose the model, storage and condition.
-2. Leave the price empty to use the quote or the table, or type a price for each device.
+2. Leave the price empty to use the quote or the table, or type a price for each device. A phone the quote marks as carrier-locked gets the lower locked price, the same as on our site, also after its quote ended.
 3. Tick the box and charger lines if they come with the device.
 4. Press **Make the offer**. A draft sale opens on **Sales**.
 5. On the sale page, check the details and send it. The seller gets an email with a private link to accept and sign.
@@ -362,8 +362,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. Each role can have an agent: an assistant that does ordinary work for that role. An Admin switches it on. **Agents** in the menu says if yours is on.
 2. Under **Ask an agent**, write what it should do in one line and add details, such as the sale code. Press **Ask**. The answer appears under **Your requests**.
-3. The Sales agent answers chats, messages and questions from the site that waited over 10 minutes, and prepares offers at the table price. It never calls. When a seller left a phone number, it gets the offer ready and leaves the call to you. It sends an offer only when our quote or price table gives that exact amount. Check and send the rest yourself: a business list, a large offer, a seller with another open sale, or a request where the message and the quote differ.
-4. The Intake agent books a drop-off time the seller wrote and lists what is late. To let it save a label or a return, write the sale code and the tracking number in your request. The Finance agent finds what blocks a payout and reminds the seller. No agent sends a payout, checks an ID, clears an IMEI or changes a price.
+3. The Sales agent answers chats, messages and questions from the site that waited over 10 minutes, and prepares offers at the table price. It never calls. When a seller left a phone number, it gets the offer ready and leaves the call to you. It sends an offer only when our quote or price table gives that exact amount. Check and send the rest yourself: a business list, a large offer, a seller with another open sale, or a request where the message and the quote differ. In a chat it opens no request and no sale, because a name or an email typed there proves nobody: it points the person to their sale page.
+4. The Intake agent books a drop-off time the seller wrote and lists what is late. To let it save a label or a return, write the sale code and the tracking number in your request. The Finance agent takes one sale at a time, finds what blocks its payout and reminds the seller. No agent sends a payout, checks an ID, clears an IMEI or changes a price.
 5. **Needs a person** means the agent stopped and opened a To do for the team. Read what it found, then finish the work yourself.
 6. An agent never holds a lead or a sale. After it answers a lead, the lead stays in the open pool, so claim it if you want it. The customer sees "Our team" as the name on its answers.
 
