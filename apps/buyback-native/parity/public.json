@@ -36,6 +36,8 @@
   "/in/[...slug]": "Places",
   "/notes": "Notes",
   "/notes/[slug]": "Notes",
+  "/own-page/[handle]": "none: how a page looks on a person's own web address; the app opens the same page at /p/[handle]",
+  "/p/[handle]": "InfoPage",
   "/oauth/authorize": "none: browser OAuth consent that sends a one-time code back to an outside assistant by web redirect",
   "/offer/[...slug]": "ModelPage",
   "/privacy": "InfoPage",

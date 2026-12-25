@@ -13,7 +13,7 @@ import { siteSearch } from '@/server/howto';
 import { MobileError, type Handler } from '../registry';
 import { buildPage } from './public-build';
 import { cleanPath, leadBody } from './public-doc';
-import { submitAppLead } from './public-lead';
+import { pageOf, submitAppLead } from './public-lead';
 
 // REQ-094: the public pages of the site for the native app. Every route is public and rate limited; the data is what the site page reads.
 const obj = (b: unknown): Record<string, unknown> => (b && typeof b === 'object' ? (b as Record<string, unknown>) : {});
@@ -81,7 +81,7 @@ export const publicHandlers: Handler[] = [
     const phone = typeof b.phone === 'string' ? e164(b.phone) : null;
     if (!phone) throw new MobileError('Enter a mobile number with the area code.', 'bad_request', 400);
     try {
-      const p = { phone, ip_key: who.key, quote_id: uuid(b.quote_id), path: pageField(b.path) ?? null, visitor: null };
+      const p = { phone, ip_key: who.key, quote_id: uuid(b.quote_id), path: pageField(b.path) ?? null, visitor: null, page: pageOf(b) };
       return now ? await rpc('site_call_start', { p }) : await rpc('phone_box', { p });
     } catch (e) { throw new MobileError(refusalMessage(e), 'refused', 400); }
   } }

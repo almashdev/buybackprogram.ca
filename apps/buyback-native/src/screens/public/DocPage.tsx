@@ -6,6 +6,7 @@ import { Button, Empty, Field, P, PullActionsList, Skeleton, Trouble, useTheme }
 import { space } from '../../theme';
 import type { ScreenProps } from '../types';
 import { BlockView, useGo } from './Blocks';
+import { visited } from './pageRef';
 import { blockAnchor, findModels, isRedirect, type Block, type PageDoc } from './pub';
 
 type State = { s: 'loading' } | { s: 'ok'; doc: PageDoc } | { s: 'err'; msg: string; offline: boolean; missing: boolean };
@@ -22,6 +23,7 @@ export function DocPage({ path, hash, n, find }: ScreenProps & { find?: { label:
       const r = await api.get<{ redirect: string } | PageDoc>('public', `/page?path=${encodeURIComponent(at)}`);
       if (!r.ok) return setSt({ s: 'err', msg: r.error, offline: r.code === 'offline', missing: r.code === 'not_found' });
       if (isRedirect(r.data)) { at = r.data.redirect; continue; }
+      if (r.data.ref) void visited(r.data.ref.handle, r.data.ref.days);
       return setSt({ s: 'ok', doc: r.data });
     }
     setSt({ s: 'err', msg: 'That page moved too many times.', offline: false, missing: false });

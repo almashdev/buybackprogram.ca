@@ -25,5 +25,6 @@
   "/staff/academy": "StaffAcademy",
   "/staff/academy/[slug]": "StaffAcademySection",
   "/staff/guide": "StaffGuide",
-  "/staff-restore": "none: a paused phone key is refused by the server (sign in again), so the page cannot be reached from the app"
+  "/staff-restore": "none: a paused phone key is refused by the server (sign in again), so the page cannot be reached from the app",
+  "/staff/my-page": "StaffMyPage"
 }

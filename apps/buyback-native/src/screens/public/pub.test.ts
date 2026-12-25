@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitEyebrow, anchorOf, blockAnchor, isPhoneLink, presetModel, presetSpec, formProblems, isRedirect, findModels, shortLink, type Block } from './pub.ts';
+import { splitEyebrow, anchorOf, blockAnchor, isPhoneLink, presetModel, presetSpec, formProblems, isRedirect, findModels, shortLink, keepRef, readRef, type Block } from './pub.ts';
 
 test('eyebrow, anchors and links', () => {
   assert.deepEqual(splitEyebrow('Instant quote\nWhat is it worth?'), { eyebrow: 'Instant quote', heading: 'What is it worth?' });
@@ -35,4 +35,9 @@ test('typing a model keeps the headings that still have a match and hides the re
 test('a short link keeps the spelling of a product and an address', () => {
   assert.equal(shortLink('What is my iPhone 13 worth?'), 'iPhone 13'); assert.equal(shortLink('iPhone 13: sell or trade in'), 'iPhone 13: sell or trade in');
   assert.equal(shortLink('sales@example.test'), 'sales@example.test'); assert.equal(shortLink('get a quote'), 'Get a quote');
+});
+
+test('a visit to a staff page counts until its days are over', () => {
+  const v = keepRef('jordan-lee', 30, 0);
+  assert.equal(readRef(v, 1000), 'jordan-lee'); assert.equal(readRef(v, 31 * 86_400_000), undefined); assert.equal(readRef('x'), undefined); assert.equal(readRef(null), undefined);
 });

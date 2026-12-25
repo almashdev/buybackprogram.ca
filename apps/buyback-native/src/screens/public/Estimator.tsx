@@ -5,6 +5,7 @@ import { api } from '../../session';
 import { Button, Card, Field, Icon, Note, P, Pressy, Row, SearchBox, Sheet, Skeleton, useTheme } from '../../ui';
 import { HIT, radius, space, type } from '../../theme';
 import { FormBlock } from './FormBlock';
+import { pageRef } from './pageRef';
 import { PriceWatch } from './PriceWatch';
 import { dayMonth } from './pub';
 import { leadFormFor } from './leadForms';
@@ -79,7 +80,7 @@ export function Estimator({ preset, spec, path }: { preset?: string | null; spec
   const kind = list ? kindOf(list) : 'sell', only = list?.lines.length === 1 ? list.lines[0]! : null, total = list?.total_cents ? cash(list.total_cents) : '';
   const priced = (list?.lines ?? []).filter((l) => l.unit_price_cents && l.storage);
   const watchable = [...new Map(priced.map((l) => [l.model, { model: l.model, name: l.model_name, storages: all.find((x) => x.slug === l.model)?.storages ?? [l.storage!] }])).values()];
-  const call = async (now: boolean) => { setCallBusy(true); const r = await api.post<{ reply_time?: string }>('public', '/phone-box', { phone, quote_id: only?.quote_id, now, path }); setCallBusy(false); setCallMsg(r.ok ? (now ? 'Thanks. Keep your phone near you: a person calls you in the next few minutes, from a Canadian number.' : `Thanks. A person calls you ${r.data.reply_time ?? 'soon'}, from a Canadian number.`) : r.error); };
+  const call = async (now: boolean) => { setCallBusy(true); const r = await api.post<{ reply_time?: string }>('public', '/phone-box', { phone, quote_id: only?.quote_id, now, path, via: await pageRef() }); setCallBusy(false); setCallMsg(r.ok ? (now ? 'Thanks. Keep your phone near you: a person calls you in the next few minutes, from a Canadian number.' : `Thanks. A person calls you ${r.data.reply_time ?? 'soon'}, from a Canadian number.`) : r.error); };
   const step = (label: string, text: string, to: number, off: boolean) => <Pressy role="button" label={label} disabled={off} onPress={() => setQty(to)}><View style={{ width: HIT, height: HIT, borderRadius: radius.inner, borderWidth: 1, borderColor: c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}><Text style={{ color: c.text, fontSize: type.h2 }}>{text}</Text></View></Pressy>;
   return (
     <Card>

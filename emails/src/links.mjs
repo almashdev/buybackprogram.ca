@@ -45,6 +45,7 @@ export const PATHS = {
   admin_staff_access: '/admin/staff-access',
   staff_restore: '/staff-restore',
   staff_academy: '/staff/academy',
+  staff_my_page: '/staff/my-page',
   staff_dispute: '/staff/disputes/{{dispute_id}}',
 };
 export function url(name) {

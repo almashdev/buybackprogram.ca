@@ -12,12 +12,12 @@ export type RouteKind =
   | 'home' | 'about' | 'faq' | 'how' | 'contact' | 'terms' | 'privacy' | 'cancellation' | 'careers' | 'devices' | 'search' | 'signin'
   | 'blog' | 'blog-post' | 'notes' | 'note' | 'guides' | 'guide' | 'events' | 'event' | 'shop' | 'shop-item' | 'buy-hub' | 'buy' | 'compare-hub' | 'compare'
   | 'fr-home' | 'fr-faq' | 'fr-how' | 'fr-worth' | 'in-hub' | 'in-place' | 'sell-model' | 'sell-place' | 'type' | 'worth' | 'grid'
-  | 'business' | 'business-place' | 'industry' | 'certificate' | 'catch-all';
+  | 'business' | 'business-place' | 'industry' | 'certificate' | 'person' | 'catch-all';
 export interface Route { kind: RouteKind; a: string[] }
 export const TYPE_PAGES: Record<string, string> = { 'sell-iphone': 'iphone', 'sell-ipad': 'ipad', 'sell-macbook': 'macbook', 'sell-samsung-galaxy': 'samsung-galaxy', 'sell-google-pixel': 'google-pixel', 'sell-other-android': 'other-android' };
 const STATIC: Record<string, RouteKind> = { about: 'about', faq: 'faq', 'how-it-works': 'how', contact: 'contact', terms: 'terms', privacy: 'privacy', cancellation: 'cancellation', careers: 'careers', devices: 'devices', search: 'search', 'sign-in': 'signin',
   blog: 'blog', notes: 'notes', guides: 'guides', events: 'events', shop: 'shop', buy: 'buy-hub', compare: 'compare-hub', business: 'business', in: 'in-hub' };
-const ONE: Record<string, RouteKind> = { blog: 'blog-post', notes: 'note', guides: 'guide', events: 'event', shop: 'shop-item', worth: 'worth', business: 'business-place', in: 'in-place', sell: 'sell-model', certificate: 'certificate' };
+const ONE: Record<string, RouteKind> = { blog: 'blog-post', notes: 'note', guides: 'guide', events: 'event', shop: 'shop-item', worth: 'worth', business: 'business-place', in: 'in-place', sell: 'sell-model', certificate: 'certificate', p: 'person' };
 
 /** The page kind for a site path, in the order Next.js picks routes (a fixed page beats a catch-all). */
 export function classify(path: string): Route {
@@ -169,7 +169,7 @@ export function leadBody(b: unknown): { ok: true; raw: Record<string, unknown> }
   const s = (k: string, n: number) => (typeof vals[k] === 'string' ? (vals[k] as string).slice(0, n) : '');
   const raw: Record<string, unknown> = { kind: id.kind, item: id.item ?? undefined, name: s('name', 120), email: s('email', 254), phone: s('phone', 40), message: s('message', 4000),
     company: s('company', 160), device_count: s('device_count', 20), device_types: s('device_types', 200), heard_from: s('heard_from', 80), bonus_code: s('bonus_code', 16), model_name: s('model_name', 80),
-    route: s('route', 10), consent_marketing: vals.consent_marketing === 'on', website: s('website', 40), path: pageField(o.path) };
+    route: s('route', 10), consent_marketing: vals.consent_marketing === 'on', website: s('website', 40), path: pageField(o.path), via: typeof o.via === 'string' ? o.via.slice(0, 40) : undefined };
   if (Array.isArray(o.items)) raw.items = o.items; // the device list of the estimator; checked where the lead is made
   if (typeof o.quote_id === 'string' && /^[0-9a-f-]{36}$/.test(o.quote_id)) { raw.quote_id = o.quote_id; for (const k of ['model_name', 'storage', 'condition_label'] as const) { const v = typeof o[k] === 'string' ? (o[k] as string).slice(0, 80) : ''; if (v) raw[k] = v; } }
   return { ok: true, raw };

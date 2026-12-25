@@ -7,6 +7,7 @@ import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, STATE_WORDS, channelName, for
 import { SAMPLE_CONDITIONS, sourceMix, type MarketRow } from '../../../lib/market-words.ts';
 import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
+import type { StaffPagesData } from '../../staff-pages/model.ts';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
 
 export const when = (iso: string | null | undefined): string => shortWhen(iso);
@@ -406,6 +407,24 @@ export function academyPage(d: AcademyAdmin): AdminPage {
       rows('', s.lessons.map((l) => ({ title: `Lesson ${l.sort + 1}: ${l.title}`, acts: [{ key: 'learn_lesson', label: 'Edit lesson', hidden: { id: l.id }, done: 'Saved.', fields: [text('title', 'Title', { max: 100, value: l.title, required: true }), text('scenes', 'Scenes (one per block; first line the caption, "- " lines are points, "Say:" is read aloud)', { kind: 'long', value: l.scenesText, required: true })] }] }))),
       rows('', s.questions.map((x) => ({ title: `Question ${x.sort + 1}: ${x.prompt}`, acts: [{ key: 'learn_question', label: 'Edit question', hidden: { id: x.id }, done: 'Saved.', fields: q(x) }, { key: 'learn_question_delete', label: 'Delete question', hidden: { id: x.id }, confirm: 'Delete this question?', done: 'Deleted.', danger: true }] }))),
       form(`add-${s.slug}`, { key: 'learn_question_add', label: 'Add question', hidden: { slug: s.slug }, done: 'Added.', fields: q({ prompt: '', options: [], answer: 0, explain: '' }) })]))
+  ] };
+}
+
+// ------------------------------------------------------------------ Staff pages (0109)
+export function staffPagesPage(d: StaffPagesData): AdminPage {
+  const s = d.settings.page, free = d.settings.plans.find((x) => x.key === 'free')?.limits.items ?? 10;
+  return { title: 'Staff pages', purpose: "Each person in Sales can publish one page with today's prices and a form. A suspended person's page is hidden at once.", blocks: [
+    card('People and their pages', [rows('Nobody has the Sales role yet.', d.rows.map((r): Row => ({ title: r.name, ...(r.live && r.handle ? { to: `/p/${r.handle}` } : {}),
+      badge: r.taken_down ? { text: 'taken down', tone: 'bad' } : r.live ? { text: 'live', tone: 'ok' } : { text: !r.handle ? 'no page yet' : r.may ? 'not published' : 'hidden: not in Sales now', tone: 'muted' },
+      lines: lines(ln('Page', r.handle ? `/p/${r.handle}` : null), ln('Taken down because', r.taken_down ? r.reason : null), ln('Own address', r.domain ? `${r.domain}, ${r.domain_live ? 'on' : 'off'}` : null), ln('Messages', r.leads),
+        ln('Plan', `${r.plan === 'pro' ? 'Pro' : 'Free'}${r.granted ? `, included${r.last_day ? `, last day ${longDay(r.last_day)}` : ''}` : ''}`), ln('Note', r.note)),
+      acts: [
+        ...(r.taken_down ? [{ key: 'page_takedown', label: 'Allow the page again', hidden: { id: r.id, on: false }, done: 'They can publish it again.' }] : r.handle ? [{ key: 'page_takedown', label: 'Take the page down', hidden: { id: r.id, on: true }, danger: true, done: 'Taken down. They have been told.', fields: [text('reason', 'Reason (they read it)', { required: true, max: 300 })] }] : []),
+        ...(r.granted ? [{ key: 'plan_grant_end', label: 'End the included Pro', hidden: { id: r.id }, confirm: 'End Pro for this person? Their page goes back to the Free plan now.', done: 'Ended.' }] : r.may ? [{ key: 'plan_grant', label: 'Include Pro at no charge', hidden: { id: r.id }, done: 'Pro is on.', fields: [text('until', 'Last day (empty: no end)', { hint: '2027-01-31', max: 10 }), text('note', 'Note for Admins (optional)', { max: 300 })] }] : [])
+      ] })))]),
+    card('Rules of the pages', [p('Pro is never sold here: BuyBack Program takes no card payments. An Admin includes it for a person above.'),
+      form('rules', { key: 'page_settings', label: 'Save the rules', done: 'Saved.', fields: [{ name: 'on', label: 'Staff pages are on', kind: 'bool', value: s.on }, text('items', 'Devices on a Free page', { kind: 'number', value: String(free) }), text('ref_days', 'Days a visit counts for a lead', { kind: 'number', value: String(s.ref_days) }),
+        text('reserved', 'Page addresses nobody may use, with a comma between', { kind: 'long', value: s.reserved.join(', ') }), text('blocked_words', 'Words nobody may use, with a comma between', { kind: 'long', value: s.blocked_words.join(', ') })] })])
   ] };
 }
 

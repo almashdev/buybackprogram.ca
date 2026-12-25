@@ -1,5 +1,8 @@
 import 'server-only';
 import { env } from '@/lib/env';
+import { ITEMS_TITLE, pageCards } from '@/features/staff-pages/model';
+import { pageRoute } from '@/server/page-host';
+import { livePages, photoPath, staffPage } from '@/server/staff-pages';
 import { publicRead, rpc } from '@/server/db';
 import { catalogue, dollars, longDate, phoneDisplay, siteFacts, type SiteFacts } from '@/server/site';
 import { posts, post } from '@/server/blog';
@@ -75,9 +78,10 @@ async function how(): Promise<PageDoc> {
 }
 
 async function contactPage(): Promise<PageDoc> {
-  const s = await siteFacts();
+  const [s, people] = await Promise.all([siteFacts(), livePages().catch(() => [])]);
   return page('/contact', 'Contact us', `Send us a message and we reply ${s.reply_time_text} during business hours.`, [['Home', '/'], ['Contact']], [
-    ...contact(s), { t: 'p', text: `Selling ${s.bulk_threshold} or more devices? Use the business form for one bulk offer. Many answers are in the FAQ.` }, { t: 'links', items: [{ label: 'Business form', to: '/business' }, { label: 'FAQ', to: '/faq' }] }, leadForm('contact')]);
+    ...contact(s), { t: 'p', text: `Selling ${s.bulk_threshold} or more devices? Use the business form for one bulk offer. Many answers are in the FAQ.` }, { t: 'links', items: [{ label: 'Business form', to: '/business' }, { label: 'FAQ', to: '/faq' }] }, leadForm('contact'),
+    ...(people.length ? [{ t: 'h2', text: 'Write to one of us' } as Block, { t: 'cards', items: people.map((x) => ({ title: x.name, text: x.headline ?? undefined, to: `/p/${x.handle}` })) } as Block] : [])]);
 }
 
 type Legal = { code: string; version: number; title: string; body_md: string; updated_at: string };
@@ -94,6 +98,16 @@ async function cancellation(): Promise<PageDoc> {
     { t: 'h2', text: 'A final offer' }, { t: 'p', text: 'If the inspected condition differs from your answers, we send a revised offer. You can accept it, or decline it and have the device returned to you at no cost.' },
     { t: 'h2', text: 'Getting your device back' }, { t: 'p', text: 'A declined device is sent back to you with tracking, at our cost. The return steps and the days it takes are shown on your sale page.' },
     { t: 'h2', text: 'More' }, { t: 'p', text: 'This page sums up the terms of use. If the two ever differ, the terms apply.' }, { t: 'links', items: [{ label: 'Terms of use', to: '/terms' }, { label: 'Contact us', to: '/contact' }] }]);
+}
+
+/** A Sales person's page (0109): who they are, the devices they buy with today's prices, and a form that reaches them. */
+async function person(handle: string): Promise<PageDoc | null> {
+  const [p, cat, route] = await Promise.all([staffPage(handle), catalogue(), pageRoute(null, handle)]); if (!p) return null;
+  const items = pageCards(cat, p.items), photo = photoPath(p);
+  return { ...page(`/p/${p.handle}`, p.name, p.headline ?? undefined, [['Home', '/'], ['Contact', '/contact'], [p.name]], [
+    ...(photo ? [{ t: 'image', url: `${origin()}${photo}`, alt: p.name, face: true } as Block] : []), ...(p.bio ?? '').split(/\n+/).filter((x) => x.trim()).map((text): Block => ({ t: 'p', text })),
+    ...(items.length ? [{ t: 'h2', text: ITEMS_TITLE } as Block, { t: 'cards', items: items.map((x) => ({ title: x.title, text: x.note ?? undefined, to: x.href })) } as Block] : []),
+    { ...leadForm('contact', { title: `Write to ${p.name}` }), done: `Your message is on its way.\n${p.name} will answer you.` }, ...(p.badge ? [{ t: 'p', text: 'Powered by BuyBack Program' } as Block] : [])]), ref: { handle: p.handle, days: route.ref_days } };
 }
 
 const dateLong = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -302,6 +316,7 @@ export async function buildPage(path: string): Promise<PageAnswer | null> {
     case 'compare': return compare(a[0]!, a[1]!);
     case 'fr-home': case 'fr-faq': case 'fr-how': case 'fr-worth': return fr(r.kind, a);
     case 'certificate': return certificate(a[0]!);
+    case 'person': return person(a[0]!);
     case 'signin': return signIn();
     case 'catch-all': return catchAll(path);
     default: return buildFamily(r);

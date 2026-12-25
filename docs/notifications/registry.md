@@ -87,8 +87,11 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_offer_accepted` | staff_sales | transactional | A seller accepts an offer and signs. | yes |
 | `staff_offer_declined` | staff_sales | transactional | A seller declines an offer. | yes |
 | `staff_outside_review` | staff_sales | transactional | A new review shows on the business profile. Urgent tier for 1 or 2 stars. | yes |
+| `staff_page_taken_down` | staff_sales | transactional | An Admin took down the page of a person in Sales. | yes |
 | `staff_payout_due` | staff_finance | transactional | The final price of a sale is settled. | yes |
 | `staff_payout_late` | staff_finance | transactional | A payout passes the promised time with nothing blocking it. | yes |
+| `staff_plan_ended` | staff_sales | transactional | The included Pro of a page reached its last day, or an Admin ended it. | yes |
+| `staff_plan_granted` | staff_sales | transactional | An Admin included Pro for the page of a person in Sales. | yes |
 | `staff_restore_requested` | staff_admin | transactional | A suspended staff member asked for access back. | yes |
 | `staff_review_received` | staff_sales | transactional | A seller leaves a review. Urgent tier for 1 or 2 stars. | yes |
 | `staff_risk_hold` | staff_finance | transactional | A device is flagged on its IMEI check, or a payout day does not match the bank. | yes |

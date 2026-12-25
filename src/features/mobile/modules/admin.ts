@@ -15,6 +15,7 @@ import { howto, howtos } from '@/server/howto';
 import { guideHtml } from '@/server/media-jobs';
 import { investorDeps } from '@/server/investor';
 import { learn } from '@/features/learn/server';
+import type { StaffPagesData } from '@/features/staff-pages/model';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { ACTIONS, buildParams, readDo, type AdminPage } from './admin-shape';
 import * as P from './admin-pages';
@@ -67,6 +68,7 @@ const LOADERS: Record<string, Loader> = {
     const [list, prices] = await Promise.all([as<MarketRow[]>(c, 'staff_read', 'price_market'), as<{ models: Array<{ slug: string; name: string }> }>(c, 'staff_read', 'prices_list', { type: 'iphone' })]);
     return P.marketPricesPage(list, prices.models.map((m): [string, string] => [m.slug, m.name]));
   },
+  'staff-pages': async (c) => P.staffPagesPage(await as<StaffPagesData>(c, 'admin_read', 'staff_pages')),
   lens: async (c) => P.lensPage(await rpc<P.LensOverview>('lens_read', { p_by: me(c), p_aal: 'aal2', p_name: 'lens_overview', p: { days: 7 } })),
   agents: async (c) => P.agentsPage(await rpc<AgentOverview>('agent_overview', { p_staff: me(c) })),
   'reply-channels': async () => P.replyChannelsPage(await rpc<ReplyChannelRow[]>('reply_channel_matrix', {}), new Date()),
