@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Page } from '@/components/Chrome';
-import { SellerForm, input, label } from '@/features/seller/forms';
+import { SellerForm } from '@/features/seller/forms';
+import { input, label } from '@/features/seller/styles';
 import { rpc } from '@/server/db';
 import { requireSeller } from '@/server/seller';
 import { dollars, longDate } from '@/server/site';

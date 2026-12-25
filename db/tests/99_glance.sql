@@ -74,6 +74,17 @@ select test.eq('Intake sees the device to check, no lead and no payout', pg_temp
 select test.ok('Finance has done its part of a payout that waits for an Admin', pg_temp.what('finance') is null);
 select test.eq('an Admin sees all three, the longest wait first', pg_temp.what('admin'), 'lead,check,approve');
 select test.eq('the owner counts as an Admin', pg_temp.s('owner') ->> 'role', 'admin');
+create function pg_temp.g(p text, p_g text) returns text language sql as $$ select (pg_temp.s(p) -> 'groups' -> p_g -> 'first' -> 0 ->> 'what') || ':' || (pg_temp.s(p) -> 'groups' -> p_g ->> 'late') $$;
+create temp table gl_late as select (pg_temp.s('sales') ->> 'late')::integer n;
+select test.eq('each kind of work has its own list', pg_temp.s('admin') -> 'groups' -> 'reply' -> 'first' -> 0 ->> 'id', test.id('gl:lead')::text);
+update app.lead set first_reply_due_at = '2020-01-02' where id = test.id('gl:lead');
+select test.eq('a lead past its first reply target is late', (pg_temp.s('sales') ->> 'late')::integer, (select n + 1 from gl_late));
+select test.eq('the device to check is with the devices', pg_temp.g('intake', 'device'), 'check:0');
+select test.ok('a role gets only its own groups', not (pg_temp.s('intake') -> 'groups') ?| array['reply', 'offer', 'payout', 'id'] and not (pg_temp.s('sales') -> 'groups') ?| array['device', 'payout', 'id'] and not (pg_temp.s('finance') -> 'groups') ?| array['reply', 'offer', 'device']);
+select test.eq('the groups add up to what waits', (select sum((value ->> 'n')::integer) from jsonb_each(pg_temp.s('admin') -> 'groups')), (pg_temp.s('admin') ->> 'waiting')::bigint);
+create temp table gl_back as select (pg_temp.s('intake') ->> 'late')::integer n;
+insert into app.sale (id, code, title, offer_cents, status, return_due_by) values (test.id('gl:back'), 'BB-GLAN07', 'Pixel 7', 51234, 'return_due', app.today_toronto() - 1), (test.id('gl:back2'), 'BB-GLAN08', 'Pixel 7', 51234, 'return_due', app.today_toronto());
+select test.eq('a device past the day it must go back is late, on the day itself it is not', (pg_temp.s('intake') ->> 'late')::integer, (select n + 1 from gl_back));
 select test.ok('the count is of everything that waits', (pg_temp.s('admin') ->> 'waiting')::integer >= 3);
 select test.eq('every role sees the next drop-off', pg_temp.s('intake') -> 'next' -> 0 ->> 'id', test.id('gl:other')::text);
 select test.ok('no name, amount or code is in the facts of staff', regexp_replace(pg_temp.s('admin')::text, '[0-9a-f-]{36}', '', 'g') !~* 'glance|1234|BB-|@|cents');

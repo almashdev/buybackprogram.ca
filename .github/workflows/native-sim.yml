@@ -4,7 +4,8 @@ name: native-sim
 # By hand with `screens`: the site and a test database run on the Mac, the app opens every screen of every role on an iPhone Duo (closed, open,
 # turned, half open), an iPhone and an iPad 13, and the pictures and a short video per role are kept as artifacts (shots-<device>). A walk fails when a page reported an error, the app stopped or
 # a picture is missing (REQ-120). The hub address in the walk is a dead one: it only makes the Almash button show. No job here has a secret.
-# iPhone Duo needs Xcode 27.1: the runner label xcode-27 (Macs are short; run the failed jobs again when one was not given).
+# iPhone Duo needs Xcode 27.1: the runner label xcode-27 (Macs are short; run the failed jobs again when one was not given). For quick pictures
+# start one walk with only=iphone and one with only=ipad: they build and run on macos-26.
 on:
   workflow_dispatch:
     inputs:
@@ -20,7 +21,8 @@ concurrency:
 jobs:
   ios:
     if: ${{ !inputs.reuse }}
-    runs-on: ${{ inputs.screens && 'xcode-27' || 'macos-26' }}
+    # only the Duo needs a build from the scarce xcode-27 Macs: ask for iphone or ipad alone and it starts at once
+    runs-on: ${{ inputs.screens && (inputs.only == '' || inputs.only == 'duo') && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 75
     defaults: { run: { working-directory: apps/buyback-native } }
     steps:
@@ -97,8 +99,8 @@ jobs:
     if: ${{ !cancelled() && inputs.screens && !contains(needs.*.result, 'failure') }}
     needs: [ios, site]
     strategy: { fail-fast: false, matrix: { device: '${{ fromJSON(inputs.only && format(''["{0}"]'', inputs.only) || ''["duo","iphone","ipad"]'') }}' } }
-    # the regular iPhone's first boot on the xcode-27 Macs lost the machine twice: it runs on the standard image (iOS 26)
-    runs-on: ${{ matrix.device == 'iphone' && 'macos-26' || 'xcode-27' }}
+    # the iPhone and the iPad run on the standard image (iOS 26): the regular iPhone's first boot on the xcode-27 Macs lost the machine twice
+    runs-on: ${{ matrix.device == 'duo' && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4

@@ -2,6 +2,11 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-widget-choice', date: '2026-12-25', summary: 'Choose what your widget shows.',
+    items: [
+      'On an iPhone, press and hold the widget, tap Edit Widget, then Show, and pick one list, such as Leads and chats, Devices to handle or Drop-offs.',
+      'A mark in the corner says how many leads, chats or returns are late.'
+    ] },
   { release: 'p2026-12-25-page', date: '2026-12-25', summary: 'Sales: a public page of your own.',
     items: [
       'Open My page in the Customers group. Add your name, a photo and the devices you buy, then publish and share the address.',

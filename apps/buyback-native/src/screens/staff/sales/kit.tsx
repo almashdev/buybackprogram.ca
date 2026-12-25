@@ -92,7 +92,7 @@ export function ActionForm({ a, onDone, values, quiet }: { a: ActionDef; onDone?
   const body = (
     <View style={{ gap: space.s }}>
       {a.fields.map((f) => {
-        if (f.kind === 'bool') return <View key={f.k} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: HIT }}><Switch accessibilityLabel={f.label} value={!!v[f.k]} onValueChange={(x) => setV((o) => ({ ...o, [f.k]: x }))} /><Text style={{ color: c.text, flex: 1, fontSize: type.body }}>{f.label}</Text></View>;
+        if (f.kind === 'bool') return <View key={f.k} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: HIT }}><Switch style={{ alignSelf: 'center' }} accessibilityLabel={f.label} value={!!v[f.k]} onValueChange={(x) => setV((o) => ({ ...o, [f.k]: x }))} /><Text style={{ color: c.text, flex: 1, fontSize: type.body }}>{f.label}</Text></View>;
         if (f.kind === 'pick' && f.options) return <Pick key={f.k} label={f.label} value={String(v[f.k] ?? '')} options={f.options} onChange={(x) => setV((o) => ({ ...o, [f.k]: x }))} />;
         const long = f.kind === 'long';
         return <Field key={f.k} label={f.label} value={String(v[f.k] ?? '')} onChangeText={(x) => setV((o) => ({ ...o, [f.k]: x }))} multiline={long} numberOfLines={long ? 3 : 1} maxLength={f.max}

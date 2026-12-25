@@ -39,4 +39,22 @@ select test.ok('every price of the model moves to the nearest $5 and keeps its o
 select test.ok('another model does not move', not exists (select 1 from app.device_price d join app.device_model m on m.id = d.model_id where m.slug <> 'iphone-13' and d.set_by = test.id('staff:admin') and d.set_on = current_date and d.price_cents % 500 <> 0));
 update app.device_price d set price_cents = w.price_cents, set_on = w.set_on, set_by = w.set_by, market_pinned = w.market_pinned from orig w where d.id = w.id;
 delete from app.todo where title = 'Odd source';
+
+-- To dos only an Admin can act on (0116)
+create temp table db as select app.bug_report_create(test.id('staff:sales'), jsonb_build_object('id', gen_random_uuid(), 'happened', 'Desk bug: the page stays white', 'severity', 'blocks_work', 'page_path', '/staff')) ->> 'id' as id;
+insert into app.todo (title, priority, source) values ('Desk crash', 2, 'crash:desk'), ('Desk spend', 1, 'ai_spend_alert:desk'), ('Desk for all', 2, 'desk_other');
+create function pg_temp.desk(p_who text) returns text language sql as $$ select string_agg(split_part(x ->> 'source', ':', 1), ',' order by x ->> 'source') from jsonb_array_elements(pg_temp.door(p_who, 'staff_read', 'todos_list')) x where x ->> 'title' like 'Desk %' or x ->> 'source' = 'bug:' || (select id from db) $$;
+select test.eq('an Admin sees the bug, the crash and the spend', pg_temp.desk('admin'), 'ai_spend_alert,bug,crash,desk_other');
+select test.eq('Sales, who wrote the report, see only what is theirs', pg_temp.desk('sales'), 'desk_other');
+select test.eq('so does Intake', pg_temp.desk('intake'), 'desk_other');
+update app.todo set assignee = test.id('staff:intake') where source = 'bug:' || (select id from db);
+select test.eq('the person an Admin gives it to sees it', pg_temp.desk('intake'), 'bug,desk_other');
+select test.ok('without a link they cannot open', (select x ->> 'url' is null from jsonb_array_elements(pg_temp.door('intake', 'staff_read', 'todos_list')) x where x ->> 'source' = 'bug:' || (select id from db)));
+insert into app.activity (kind, summary, url, actor) values ('bug.reported', 'Desk bug filed', '/staff/bug-reports/' || (select id from db), test.id('staff:sales')::text), ('desk', 'Desk other', '/staff/bug-reports', 'system');
+create function pg_temp.act(p_who text, p_line text) returns text language sql as $$ select coalesce(x ->> 'url', 'none') from jsonb_array_elements(pg_temp.door(p_who, 'staff_read', 'activity_list')) x where x ->> 'summary' = p_line $$;
+select test.eq('Activity: an Admin gets the link', pg_temp.act('admin', 'Desk bug filed'), '/staff/bug-reports/' || (select id from db));
+select test.eq('the writer gets it', pg_temp.act('sales', 'Desk bug filed'), '/staff/bug-reports/' || (select id from db));
+select test.eq('Intake gets the line without a link', pg_temp.act('intake', 'Desk bug filed'), 'none');
+select test.eq('other links stay', pg_temp.act('intake', 'Desk other'), '/staff/bug-reports');
+delete from app.todo where title like 'Desk %' or source = 'bug:' || (select id from db); delete from app.activity where summary in ('Desk bug filed', 'Desk other');
 \echo 'staff desk: done'

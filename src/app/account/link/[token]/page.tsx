@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Page } from '@/components/Chrome';
-import { SellerForm, input, label } from '@/features/seller/forms';
+import { SellerForm } from '@/features/seller/forms';
+import { input, label } from '@/features/seller/styles';
 import { rpc } from '@/server/db';
 
 const PURPOSE: Record<string, 'sign_in' | 'reset' | 'set_password'> = { in: 'sign_in', reset: 'reset', set: 'set_password' };
