@@ -1,4 +1,4 @@
-import { safeGlance, sayer, textProblem, timeWords, type Board, type BoardRow, type GlanceIcon, type GlanceLook, type GlanceView, type Live, type Vocab } from '@almash/kit/glance';
+import { safeGlance, sayer, textProblem, timeWords, type Board, type BoardChoice, type BoardRow, type GlanceIcon, type GlanceLook, type GlanceView, type Live, type Vocab } from '@almash/kit/glance';
 
 // What the phone shows outside the app (REQ-120): the widget and the Lock Screen and Dynamic Island card, from the facts of
 // app.glance_facts (0112). A Lock Screen is public, so every text is one of these phrases with a model of our own list, a count or
@@ -14,7 +14,9 @@ const say = {
   checkCard: 'Device check under way', finalCard: 'Your final offer is ready', answerBy: 'Answer by {time}', payoutCard: 'Your payout is next', returnCard: 'On its way back to you',
   // staff
   waiting: 'waiting for you', waits: 'waits for you', clear: 'Nothing is waiting', lead: 'New lead', chat: 'Chat', chatRow: 'Waiting for a reply', price: 'Send the offer', check: 'Check the device',
-  back: 'Send it back', arrange: 'Send a label or book a drop-off', pay: 'Send the payout', approve: 'Approve the payout', idCheck: 'ID check', idCheckRow: 'Look at the photo'
+  back: 'Send it back', arrange: 'Send a label or book a drop-off', pay: 'Send the payout', approve: 'Approve the payout', idCheck: 'ID check', idCheckRow: 'Look at the photo',
+  // the boards a staff member can pick (Edit Widget, Show), and the mark in the corner
+  replies: 'Leads and chats', offers: 'Offers to send', bench: 'Devices to handle', payouts: 'Payouts', ids: 'ID checks', dropoffs: 'Drop-offs', noDropoff: 'No drop-off booked', late: '{n} late', lastDay: 'Last day'
 } as const;
 type Key = keyof typeof say;
 export const PHRASES: Readonly<Record<string, string>> = say;
@@ -32,9 +34,10 @@ export interface Thing { n: number; item: string | null; photo: string | null }
 export type Need = 'offer' | 'final_offer' | 'sign' | 'ship' | 'payout' | 'id';
 export interface SellerSale extends Thing { id: string; status: string; dropoff_at: string | null; answer_by: string | null; needs: Need[] }
 export interface Waiting extends Thing { what: 'lead' | 'chat' | 'price' | 'check' | 'return' | 'arrange' | 'payout' | 'approve' | 'id'; id: string }
+export type Group = 'reply' | 'offer' | 'device' | 'payout' | 'id';
 export type GlanceFacts =
   | { kind: 'seller'; sales: SellerSale[] }
-  | { kind: 'staff'; role: string; waiting: number; first: Waiting[]; next: Array<Thing & { id: string; at: string }> }
+  | { kind: 'staff'; role: string; waiting: number; late: number; first: Waiting[]; groups: Partial<Record<Group, { n: number; late: number; first: Waiting[] }>>; next: Array<Thing & { id: string; at: string }> }
   | { kind: 'nobody' };
 
 const clock = timeWords('America/Toronto');
@@ -83,7 +86,9 @@ function seller(f: Extract<GlanceFacts, { kind: 'seller' }>, now: number, v: Voc
       : { value: say[STAGE[s.status] ?? 'accepted'], label: thing(s), icon: 'clock', tone: 'brand', until: null, path: at(s), ...picOf(s) };
   const shown = new Set([s.id, ...needs.map((x) => x.s.id)]);
   const rows = [...needs.filter((x) => x !== n).map(needRow), ...f.sales.filter((x) => !shown.has(x.id)).map(stageRow)].slice(0, 3);
-  return { board: { title: say.sales, path: '/account', lead, rows, nothing: say.nothing }, live };
+  // an offer that ends within a day
+  const last = needs.some(({ s: x, need }) => (need === 'offer' || need === 'final_offer') && ahead(x.answer_by, now) && Date.parse(x.answer_by!) - now < 24 * 3600_000);
+  return { board: { title: say.sales, path: '/account', lead, rows, nothing: say.nothing, ...(last ? { chip: { text: say.lastDay, tone: 'warn' as const } } : {}) }, live };
 }
 
 const WORK: Record<Waiting['what'], { note: Key; icon: GlanceIcon; path: (id: string) => string; title?: Key }> = {
@@ -93,12 +98,24 @@ const WORK: Record<Waiting['what'], { note: Key; icon: GlanceIcon; path: (id: st
   payout: { note: 'pay', icon: 'done', path: () => '/staff/payouts' }, approve: { note: 'approve', icon: 'alert', path: () => '/staff/payouts' },
   id: { note: 'idCheckRow', icon: 'person', path: () => '/staff/identity', title: 'idCheck' }
 };
-function staff(f: Extract<GlanceFacts, { kind: 'staff' }>, now: number, v: Vocab): { board: Board; live: Live[] } {
+/** The boards a role can pick, each with the page it opens. */
+const GROUPS: ReadonlyArray<{ group: Group; name: Key; path: string; roles: readonly string[] }> = [
+  { group: 'reply', name: 'replies', path: '/staff/leads', roles: ['admin', 'sales'] }, { group: 'offer', name: 'offers', path: '/staff/sales', roles: ['admin', 'sales'] },
+  { group: 'device', name: 'bench', path: '/staff/intake', roles: ['admin', 'intake'] }, { group: 'payout', name: 'payouts', path: '/staff/payouts', roles: ['admin', 'finance'] },
+  { group: 'id', name: 'ids', path: '/staff/identity', roles: ['admin', 'finance'] }
+];
+function staff(f: Extract<GlanceFacts, { kind: 'staff' }>, now: number, v: Vocab): { board: Board; more: BoardChoice[]; live: Live[] } {
   const t = sayer(v), thing = (x: Thing) => (x.n > 1 ? t('devices', { n: x.n }) : x.item && v.items?.includes(x.item) ? x.item : say.aDevice);
   const next = f.next.map((x): BoardRow => ({ title: thing(x), note: say.dropoff, time: when(x.at, now), icon: 'calendar', tone: 'brand', path: `/staff/sales/${x.id}`, ...picOf(x) }));
-  const first = f.first.map((x): BoardRow => { const w = WORK[x.what]; return { title: w.title ? say[w.title] : thing(x), note: say[w.note], time: '', icon: w.icon, tone: 'quiet', path: w.path(x.id), ...picOf(x) }; });
-  const rows = [...next.slice(0, 1), ...first.slice(0, next.length ? 2 : 3), ...next.slice(1)].slice(0, 3);
-  return { board: { title: say.work, path: '/staff', lead: { value: String(Math.min(f.waiting, 9999)), label: f.waiting === 0 ? say.clear : f.waiting === 1 ? say.waits : say.waiting, icon: f.waiting ? 'alert' : 'done', tone: f.waiting ? 'brand' : 'good', until: null, path: '/staff' }, rows, nothing: say.nothing }, live: [] };
+  const row = (x: Waiting): BoardRow => { const w = WORK[x.what]; return { title: w.title ? say[w.title] : thing(x), note: say[w.note], time: '', icon: w.icon, tone: 'quiet', path: w.path(x.id), ...picOf(x) }; };
+  const count = (title: string, path: string, n: number, late: number, rows: BoardRow[]): Board => ({ title, path, lead: { value: String(Math.min(n, 9999)), label: n === 0 ? say.clear : n === 1 ? say.waits : say.waiting, icon: n ? 'alert' : 'done', tone: n ? 'brand' : 'good', until: null, path },
+    rows, nothing: say.nothing, ...(late ? { chip: { text: t('late', { n: Math.min(late, 999) }), tone: 'bad' as const } } : {}) });
+  const first = f.first.map(row), d = f.next[0];
+  // every choice of the role is always there, also with nothing in it: a widget that shows one keeps showing it
+  const more: BoardChoice[] = GROUPS.filter((g) => g.roles.includes(f.role)).map((g) => { const x = f.groups[g.group]; return { name: say[g.name], board: count(say[g.name], g.path, x?.n ?? 0, x?.late ?? 0, (x?.first ?? []).map(row)) }; });
+  more.push({ name: say.dropoffs, board: { title: say.dropoffs, path: '/staff/sales', rows: next.slice(1, 4), nothing: say.nothing,
+    lead: d ? { value: when(d.at, now), label: thing(d), icon: 'calendar', tone: 'brand', until: soon(d.at, now), path: `/staff/sales/${d.id}`, ...picOf(d) } : { value: '0', label: say.noDropoff, icon: 'calendar', tone: 'good', until: null, path: '/staff/sales' } } });
+  return { board: count(say.work, '/staff', f.waiting, f.late, [...next.slice(0, 1), ...first.slice(0, next.length ? 2 : 3), ...next.slice(1)].slice(0, 3)), more, live: [] };
 }
 
 /** The phone's view of one person, with everything that may not be on a Lock Screen taken out. `models`: every model name of the site. */

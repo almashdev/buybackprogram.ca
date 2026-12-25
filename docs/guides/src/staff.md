@@ -369,7 +369,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. If your phone stops getting alerts, the portal shows a note at the top. Open the BuyBack app, go to **Alerts** and press **Turn alerts on**. The app also turns them back on by itself when the phone still allows them.
 2. Access pauses after 5 days in a row without using the portal (you are warned by email on day 3). You then see only **You no longer have access**: press **Click here to restore it** and an Admin brings it back. You get **Your access is back** by email.
-3. Add the BuyBack Program widget to your phone's Home Screen or Lock Screen. It shows the next drop-offs and the count and first few things that wait for your role. It never shows a person's name or an amount, and signing out clears it.
+3. Add the BuyBack Program widget to your phone's Home Screen or Lock Screen. It shows the next drop-offs and the count and first few things that wait for your role. It never shows a person's name or an amount, and signing out clears it. A mark such as **2 late** means a lead, a chat or a return has passed its time. On an iPhone you choose what it shows: press and hold the widget, tap Edit Widget, then Show, and pick one of your lists, such as **Drop-offs**.
 4. Tap an alert on your phone to open the page it is about. Press and hold the app icon for your main pages.
 5. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.
 
