@@ -1,4 +1,4 @@
--- 0103: two people of Sales, one opens a waiting chat, the menus of both drop and it still waits; an alert opened on one device is
+-- 0119: two people of Sales, one opens a waiting chat, the menus of both drop and it still waits; an alert opened on one device is
 -- read on the other, for that person only.
 select test.suite('alert seen');
 select test.mk_staff('seen_ada', 'sales'); select test.mk_staff('seen_sam', 'sales');
