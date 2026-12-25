@@ -25,7 +25,7 @@ export default async function StaffToday() {
       <WorkChats />
       {today.ok ? null : <p className="pm" role="alert">The counts could not load just now. Reload the page in a moment; the rest of the portal works.</p>}
       {sales ? <Tiles items={[{ k: 'Open pool', v: t.leads.pool, href: '/staff/leads?scope=pool', warn: t.leads.pool > 0 }, { k: 'My leads', v: t.leads.mine, href: '/staff/leads?scope=mine' }, { k: 'Reply overdue', v: t.leads.unanswered, href: '/staff/leads', warn: t.leads.unanswered > 0 },
-        { k: 'Leads today', v: t.leads_today }, { k: 'Quotes today', v: t.quotes_today, href: '/staff/quotes' }, { k: 'Visitors now', v: t.visitors_live, href: '/staff/visitors' }, { k: 'To-dos open', v: t.todos_open, href: '/staff/todos' }]} /> : null}
+        { k: 'Leads today', v: t.leads_today }, { k: 'Quotes today', v: t.quotes_today, href: '/staff/quotes' }, { k: 'Visitors now', v: t.visitors_live, href: '/staff/live-map' }, { k: 'To-dos open', v: t.todos_open, href: '/staff/todos' }]} /> : null}
       <Tiles items={[
         ...(sales ? [{ k: 'Offers out', v: t.sales.offers, href: '/staff/sales' }, { k: 'Final offers waiting', v: t.sales.final_offers, href: '/staff/sales?view=here' }] : []),
         ...(me.role === 'admin' || me.role === 'intake' ? [{ k: 'On their way', v: t.sales.coming, href: '/staff/intake' }, { k: 'On the bench', v: t.sales.bench, href: '/staff/intake', warn: t.sales.bench > 0 }, { k: 'To send back', v: t.sales.returns, href: '/staff/intake', warn: t.sales.returns > 0 }] : []),

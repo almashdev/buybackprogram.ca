@@ -9,3 +9,5 @@ next-env.d.ts
 emails/out/
 test-results/
 .lighthouseci/
+# the Live map's files, copied from the kit before each build
+/public/live-map/

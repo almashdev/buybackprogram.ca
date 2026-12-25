@@ -393,6 +393,10 @@ ok('the sign-in page offers a code by text', si.includes('Text me a code'));
 // 15. visitors and messaging (release 3 part 5)
 for (const [who, c] of [['Admin', admin], ['Sales', sales]]) ok(`${who}: /staff/live-map answers 200`, (await get('/staff/live-map', { cookie: c.cookie })).status === 200);
 ok('Intake: /staff/live-map is closed', [302, 307].includes((await get('/staff/live-map', { cookie: intake.cookie })).status));
+{ const map = (c) => get('/api/staff/live-map', c ? { cookie: c.cookie } : {}), mine = await map(sales);
+  ok('Sales: the live map answers with its pins', mine.status === 200 && Array.isArray((await mine.json()).pins));
+  ok('the live map says no to Intake and to a visitor', (await map(intake)).status === 403 && (await map(null)).status === 401);
+  ok("the map's own files are served", (await get('/live-map/world.geojson')).status === 200); }
 const pbPhone = `+1555011${String(Date.now()).slice(-4)}`;
 const pb = await post('/api/phone-box', { phone: pbPhone, quote_id: q.quote_id, path: '/worth/iphone-13' });
 ok('the phone number box makes a call-back lead', pb.status === 201 && (await sql`select count(*)::int n from app.lead where phone = ${pbPhone} and form = 'callback'`)[0].n === 1, String(pb.status));

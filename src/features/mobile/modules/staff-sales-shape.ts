@@ -189,7 +189,7 @@ export function htmlBlocks(html: string): GuideBlock[] {
   return out;
 }
 
-/** Visitors now grouped by city, busiest first, for the native live map (a list: the app has no map library). */
+/** Visitors now grouped by city, busiest first, for app builds made before the street map. */
 export function byCity(vs: Array<{ city: string | null; region: string | null; level: 'cold' | 'warm' | 'hot' }>): Array<{ place: string; total: number; hot: number; warm: number }> {
   const m = new Map<string, { place: string; total: number; hot: number; warm: number }>();
   for (const v of vs) {

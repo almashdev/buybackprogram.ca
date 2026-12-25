@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-24-live-map', date: '2026-12-24', summary: 'The Live map is a real street map.',
+    items: [
+      'Live map (Sales and Admin) shows visitors now and in the last 7 days, with leads and sales, on a street map. Press a dot for the place, the page and the lead.',
+      'The list under it still shows what each visitor looked at, and takes the lead in one tap.',
+      'Visitors now counts a person until two minutes after they close the site. Your own visits to the site are not counted.'
+    ] },
   { release: 'p2026-12-19-ports', date: '2026-12-19', summary: 'The chat answers a payment or legal question at once.',
     items: [
       'A chat question about a payment or a legal matter gets a fixed answer at once, and a person still takes over.',

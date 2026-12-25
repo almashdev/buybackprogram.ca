@@ -216,9 +216,10 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 ## Live map {#live-map}
 > blurb: Who is on the site now, roughly where, and what they looked at.
 
-1. Open **Live map**. Each dot is a visitor's city as their connection reports it, never an address. Amber is hot, yellow is warm.
-2. The list under the map shows the models each visitor looked at. When a visitor already has a lead nobody holds, press **Take the lead** to hold it and open it.
-3. The same button is on **Live visitors**. Call or write within the first reply target, as for any lead.
+1. Open **Live map**. A dot is a visitor, a ring is a lead and a dot in a ring is a sale. Press one, or its line in the list, to see the place, the page, where they came from and a button to the lead or sale. A place is the area their connection reports, to about 1 km, never an address.
+2. The buttons above the map turn **Visitors now**, **Last 7 days** and **Leads and sales** on and off. **World** shows people outside Ontario. **Full screen** suits a TV on the wall.
+3. The list under the map shows the models each recent visitor looked at and how interested they look. When a visitor already has a lead nobody holds, press **Take the lead** to hold it and open it.
+4. The same button is on **Live visitors**. Call or write within the first reply target, as for any lead.
 
 ## Messages from Messenger, Instagram and WhatsApp {#apps}
 > blurb: App messages land in Chats beside the website chat.

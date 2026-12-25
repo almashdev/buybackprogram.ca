@@ -29,6 +29,8 @@ export const saveChatToken = (v: string | null) => put(K.chat, v);
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { apiBase?: string; build?: number };
 const base = extra.apiBase ?? 'https://buybackprogram.ca/api/m/v1';
+/** The site this build talks to: the Live map's files come from it. */
+export const SITE = base.replace(/\/api\/.*$/, '');
 const build = extra.build ?? 1;
 /** The site's address, for the pictures the lessons use. */
 export const site = base.replace(/\/api\/m\/v1\/?$/, '');

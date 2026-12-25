@@ -5,7 +5,8 @@ import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tiles, Tone, intent, useLoad, type ActionDef } from './kit';
 import { STATUS, cad, day, matches, modelPriceForm, pct, place, when } from './logic';
-import { api } from '../../../session';
+import { LiveMap } from '@almash/kit/native-app/LiveMap';
+import { SITE, api } from '../../../session';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>;
@@ -113,19 +114,19 @@ export function StaffVisitors({ query }: ScreenProps) {
   );
 }
 
-/** /staff/live-map: visitors now. The app has no map library and no web view, so the same read is shown by city, busiest first. */
+/** /staff/live-map: the site's street map drawn natively (REQ-112), then what each recent visitor looked at. */
 export function StaffLiveMap(_p: ScreenProps) {
   const s = useLoad<R>('/staff/live-map', 10000); const { open } = useNav();
   return (
     <Load s={s}>{(d) => (
       <Screen>
-        <H1>Live map</H1><P quiet>{`${d.visitors.length} on the site now. Each place is a visitor's city as their connection reports it, never an address. Hot visitors come first.`}</P>
-        <Section title="By city">{d.cities.length ? d.cities.map((c: R) => <Row key={c.place} title={c.place} detail={`${c.hot} hot, ${c.warm} warm`} trailing={String(c.total)} />) : <P quiet>Nobody is on the site right now.</P>}</Section>
-        <Section title="Visitors now">{d.visitors.length ? d.visitors.map((v: R) => <Card key={v.sid}><Row title={place(v as any)} detail={`${v.models?.length ? `Looked at ${v.models.map((m: R) => m.name).join(', ')}` : v.path ?? ''} · ${v.pages} ${v.pages === 1 ? 'page' : 'pages'}`} trailing={when(v.last_at)} />
+        <H1>Live map</H1>
+        <LiveMap site={SITE} data={d.map} area="Ontario" words={{ lead: 'Lead', order: 'Sale' }} onOpen={open} />
+        <Section title={`What they looked at, last ${d.minutes} minutes`}>{d.visitors.length ? d.visitors.map((v: R) => <Card key={v.sid}><Row title={place(v as any)} detail={`${v.models?.length ? `Looked at ${v.models.map((m: R) => m.name).join(', ')}` : v.path ?? ''} · ${v.pages} ${v.pages === 1 ? 'page' : 'pages'}`} trailing={when(v.last_at)} />
           {intent(v.level, v.score)}
           {!v.lead ? <Button kind="quiet" title="History" onPress={() => open(`/staff/visitors?vid=${v.vid}`)} />
             : v.lead.owner_id === null && v.lead.status === 'new' ? <ActionForm a={d.claim} values={{ id: v.lead.id }} quiet onDone={() => open(`/staff/leads/${v.lead.id}`)} />
-            : <Button kind="quiet" title={v.lead.mine ? 'Your lead' : 'Lead'} onPress={() => open(`/staff/leads/${v.lead.id}`)} />}</Card>) : <P quiet>Nobody is on the site right now.</P>}</Section>
+            : <Button kind="quiet" title={v.lead.mine ? 'Your lead' : 'Lead'} onPress={() => open(`/staff/leads/${v.lead.id}`)} />}</Card>) : <P quiet>No visitor in the last few minutes.</P>}</Section>
       </Screen>
     )}</Load>
   );
