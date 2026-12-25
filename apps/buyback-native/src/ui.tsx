@@ -182,13 +182,13 @@ const isRow = (x: ReactNode): x is ReactElement<{ last?: boolean }> => isValidEl
 
 /** Facts as the phone shows them: the name on the left and the value on the right, or below the name when it is long. */
 export function Details({ rows }: { rows: Array<[string, string | null | undefined | false]> }) {
-  const { c } = useTheme();
+  const { c } = useTheme(); const large = useWindowDimensions().fontScale > 1.2; // large text: the value goes under its label, so no word breaks
   const shown = rows.filter((r): r is [string, string] => typeof r[1] === 'string' && r[1] !== '');
   return (
     <View>
-      {shown.map(([k, v], i) => { const side = v.length <= 24 && k.length <= 24; return (
+      {shown.map(([k, v], i) => { const side = !large && v.length <= 24 && k.length <= 24; return (
         <View key={k} style={{ flexDirection: side ? 'row' : 'column', justifyContent: 'space-between', gap: side ? space.m : 2, paddingVertical: space.s, borderBottomWidth: i === shown.length - 1 ? 0 : StyleSheet.hairlineWidth, borderColor: c.line }}>
-          <Text style={{ color: c.text2, fontSize: type.small + 1, flexShrink: 1 }}>{k}</Text><Text selectable style={{ color: c.text, fontSize: type.small + 2, textAlign: side ? 'right' : 'left', flexShrink: 1 }}>{v}</Text>
+          <Text style={{ color: c.text2, fontSize: type.small + 1, flexShrink: side ? 0 : 1 }}>{k}</Text><Text selectable style={{ color: c.text, fontSize: type.small + 2, textAlign: side ? 'right' : 'left', flexShrink: 1 }}>{v}</Text>
         </View>); })}
     </View>
   );
