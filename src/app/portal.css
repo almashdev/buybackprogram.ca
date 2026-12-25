@@ -182,3 +182,5 @@ html, body { overflow-x: clip; }
 @media (max-width: 39.99rem) { .pmain .lr-table th, .pmain .lr-table td { padding: .3rem .15rem; font-size: .75rem; } }
 /* on a wide screen Done and Tomorrow sit side by side */
 @media (min-width: 53.76rem) { .ptable .pacts { flex-wrap: nowrap; } }
+/* holiday greetings (kit): its buttons are the portal's own */
+.pmain .hgr .btn { border: 1px solid var(--p-navy); border-radius: 6px; background: #fff; color: var(--p-navy); font-weight: 600; font-size: .875rem; }

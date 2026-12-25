@@ -166,6 +166,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 2. Open **Reviews**. Press **Publish as written** for every honest review, high or low. Never edit the words.
 3. Hide a review only for abuse, private details or a review of the wrong business. Press **Hide** and give the reason; it is kept in the audit log.
 4. Under **Bonus codes**, make a code to add money to a seller's offer: the amount, the smallest sale, one person or many, and how long it lasts. The code is added when the offer is made, by the email address or the code typed on the request.
+5. Open **Holiday greetings** at the foot of the page to see each holiday, its day and the bonus code that goes with it. A greeting code adds a percent of the devices' price, once for each person. If the inspection lowers the price, the bonus is the same percent of the final price. An Admin changes the greetings.
 
 > Note: star ratings appear in search results only once enough reviews are published (Settings, reviews).
 

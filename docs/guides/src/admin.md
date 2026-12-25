@@ -135,7 +135,8 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 1. Open **Growth**. The prize game draws each prize in the database by its weight; change the bonus, the smallest sale and the weight on each row and press **Save**. Switch the game off in Settings, games.
 2. Add a referral partner with their name, link name and commission per paid device. Send them the page link from the list; they see their requests and earnings, never a seller's details. Press **Mark paid** with the payment reference when you pay them.
 3. Write a campaign, choose who gets it and press **Save as a draft**, then **Send**. Only people who may get marketing email receive it, each with a one-click unsubscribe, at the daily pace in Settings.
-4. The assistant's daily allowance is in Settings, chat. At the allowance it pauses and every chat goes to Sales until the next day.
+4. Open the **Holiday greetings** tab. On each holiday everyone who agreed to our emails gets one greeting with a bonus code. Press **Change the gift** to set the percent, the most it adds and the days it works, or to switch greetings off. Press **Edit** beside a holiday to change its words or its day. Nothing is sent until the mailing address is in Settings, site. Greetings use at most half of the day's email limit and stay inside the marketing limit in Settings, email: who is not reached on the day is skipped.
+5. The assistant's daily allowance is in Settings, chat. At the allowance it pauses and every chat goes to Sales until the next day.
 
 
 ## Guides and comparison pages {#search-pages}

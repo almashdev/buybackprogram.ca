@@ -1,4 +1,7 @@
+import '@almash/kit/greetings/greetings.css';
 import Link from 'next/link';
+import { GreetingsAdmin } from '@almash/kit/greetings';
+import { extra, greetingNote, type Greetings } from '@/features/greetings/words';
 import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
 import { ask, requireSales } from '@/server/staff';
@@ -6,12 +9,12 @@ import { ask, requireSales } from '@/server/staff';
 const FROM = { site: 'our review form', profile: 'the business profile', outside: 'added by an Admin' } as const;
 
 interface Review { id: string; rating: number; body: string; display_name: string; status: 'pending' | 'published' | 'hidden'; hidden_reason: string | null; created_at: string; sale_id: string | null; sale_code: string | null; source?: 'site' | 'profile' | 'outside'; review_url?: string | null; match_note?: string | null; model: string | null }
-interface Code { code: string; cents: number; min_sale_cents: number; source: string; label: string | null; has_email: boolean; expires_at: string; uses: number; max_uses: number; created_at: string }
+interface Code { code: string; cents: number; bps: number | null; min_sale_cents: number; source: string; label: string | null; has_email: boolean; expires_at: string; uses: number; max_uses: number; created_at: string }
 
 // Reviews from paid sellers (publish as written, or hide with a reason) and bonus codes (extra money on an offer).
 export default async function Reviews() {
   const me = await requireSales();
-  const [r, codes] = await Promise.all([ask<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), ask<Code[]>('staff_read', 'bonus_codes_list')]);
+  const [r, codes, greetings] = await Promise.all([ask<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), ask<Code[]>('staff_read', 'bonus_codes_list'), ask<Greetings>('staff_read', 'greetings_read')]);
   return (
     <>
       <Head title="Reviews and bonus codes" purpose="Every review comes from a seller we paid. Publish it as written; hide only abuse, private details or a review of the wrong business, with a reason." />
@@ -42,9 +45,12 @@ export default async function Reviews() {
           <label className="pl" htmlFor="bc-l">What it is for (shown on the offer)</label><input id="bc-l" name="label" className="pi" maxLength={80} placeholder="For example: Thank you for coming back" />
         </ActForm>
         <Table caption="Bonus codes" rows={codes} empty="No codes yet." cols={[
-          { head: 'Code', cell: (c) => <b>{c.code}</b> }, { head: 'Bonus', num: true, cell: (c) => cad(c.cents) }, { head: 'From', cell: (c) => `${c.source}${c.has_email ? ', one person' : ''}` },
+          { head: 'Code', cell: (c) => <b>{c.code}</b> }, { head: 'Bonus', num: true, cell: (c) => c.bps ? extra(c.bps, c.cents) : cad(c.cents) }, { head: 'From', cell: (c) => `${c.source}${c.has_email ? ', one person' : ''}` },
           { head: 'Min. sale', num: true, cell: (c) => c.min_sale_cents ? cad(c.min_sale_cents) : '' }, { head: 'Used', num: true, cell: (c) => `${c.uses} of ${c.max_uses}` }, { head: 'Good until', cell: (c) => when(c.expires_at) },
         ]} /></Card>
+      <details className="pc"><summary style={{ cursor: 'pointer', fontWeight: 700 }}>Holiday greetings</summary>
+        <p className="pm" style={{ margin: '.75rem 0' }}>{greetingNote(greetings)} We buy, so the percent here is added to what we pay for one offer.</p>
+        <GreetingsAdmin data={greetings} points={false} /></details>
     </>
   );
 }

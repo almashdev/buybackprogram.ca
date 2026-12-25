@@ -74,3 +74,71 @@ select app.growth_tick();
 select test.ok('the one-week comeback email carries today''s table price', (select vars ->> 'quote_price' = app.money((select dp.price_cents from app.device_price dp join app.device_model m on m.id = dp.model_id where m.slug = 'iphone-14' and dp.storage = '128GB' and dp.condition = 'good')) from app.notification_outbox where code = 'comeback_1w' and to_address = 'comeback@example.test'));
 select app.growth_tick();
 select test.eq('and is sent once', (select count(*) from app.notification_outbox where code = 'comeback_1w' and to_address = 'comeback@example.test'), 1::bigint);
+-- holiday greetings (REQ-132, 0131): consent, address and switches first; one code an offer, once a person, with a cap and a last day
+create temp table hday as select '2027-07-01 15:00Z'::timestamptz t, '2027-07-01'::date d;
+select test.eq('no mailing address: no greeting may go', app.greeting_room((select t from hday)), -1);
+update app.setting set value = '"100 Example Street, Toronto"' where key = 'company_address';
+update app.setting set value = '0' where key = 'marketing_per_day';
+select test.eq('marketing email off: no greeting may go', app.greeting_room((select t from hday)), -1);
+update app.setting set value = '90' where key = 'marketing_per_day';
+update app.setting set value = '7' where key = 'email_daily_cap';
+select test.eq('greetings get at most half of the day''s email limit', app.greeting_room((select t from hday)), 3);
+insert into app.lead (name, email, kind) values ('Staff Person', 'greet-staff@example.test', 'contact'), ('Una Upset', 'greet-upset@example.test', 'contact'), ('No Consent', 'greet-none@example.test', 'contact'), ('Gail Guest', 'greet-two@example.test', 'contact');
+insert into app.contact_consent (email, brand_id, channel, status, basis) select e, 'buyback', 'email', 'granted', 'express' from unnest(array['greet-staff@example.test', 'greet-upset@example.test', 'greet-two@example.test']) e;
+insert into app.staff (id, email, name, role) values (gen_random_uuid(), 'greet-staff@example.test', 'Staff Person', 'sales');
+insert into app.dispute (kind, reason, sale_id, lead_id, amount_cents, respond_by, claim) select 'payout', 'deduction', (select id from paid), id, 100, '2027-08-01', 'They ask for more.' from app.lead where email = 'greet-upset@example.test';
+select test.ok('a greeting opens for the day', app.greeting_open((select t from hday)) like 'canada_day: %');
+select test.ok('only people who agreed: no staff, no open dispute, no unsubscribed', (select bool_or(email = 'greet-two@example.test') and bool_or(email = 'winner@example.test')
+  and not bool_or(email in ('greet-staff@example.test', 'greet-upset@example.test', 'greet-none@example.test', 'one@example.test')) from app.greeting_send));
+create temp table gn as select x.* from jsonb_array_elements(app.greeting_next(2, (select t from hday))) j, jsonb_to_record(j) x(run_id uuid, email text, points integer, offer jsonb);
+select test.ok('it carries the code and never points', (select count(*) = 2 and bool_and(points = 0 and offer ->> 'code' = 'CANADADAYGIFT27') from gn));
+select test.ok('each person is written to once', (select bool_and(app.greeting_queue(run_id, email, 'Happy Canada Day', '<p>x</p>', 'x', 'https://example.test/u', (select t from hday))) from gn)
+  and (select not bool_or(app.greeting_queue(run_id, email, 'Happy Canada Day', '<p>x</p>', 'x', 'https://example.test/u', (select t from hday))) from gn));
+select test.ok('the written email is ready for the outbox, as marketing', (select count(*) = 2 and bool_and(rendered_at is not null and category = 'marketing' and code = 'holiday_greeting') from app.notification_outbox where template = 'holiday_greeting'));
+select test.eq('what went is taken off the day''s share', app.greeting_room((select t from hday)), 1);
+update app.setting set value = '""' where key = 'company_address';
+select app.greeting_room((select t from hday));
+select test.eq('switched off: a greeting still waiting to leave is stopped', (select count(*) from app.notification_outbox where template = 'holiday_greeting' and status = 'queued'), 0::bigint);
+update app.setting set value = '500' where key = 'email_daily_cap';
+-- the code: one sale each, by hand, so only the code decides
+create function pg_temp.greet_sale(p_email text, p_phone text, p_cents integer, p_code text default 'CANADADAYGIFT27') returns uuid language plpgsql as $$
+declare l uuid; s uuid;
+begin
+  insert into app.lead (name, email, phone, kind, bonus_code) values ('Greet', p_email, p_phone, 'sell', p_code) returning id into l;
+  insert into app.sale (code, lead_id, title, offer_cents, contact, status) values (app.sale_code(), l, 'Test', p_cents, jsonb_strip_nulls(jsonb_build_object('email', p_email, 'phone', p_phone)), 'requested') returning id into s;
+  return s;
+end $$;
+create temp table gl as select app.lead_capture('{"kind":"sell","name":"Long","email":"long@example.test","device":{"model_name":"iPhone 13"},"bonus_code":"valentinesdaygift2702"}') ->> 'id' id;
+select test.eq('a long code is kept with the request', (select bonus_code from app.lead where id::text = (select id from gl)), 'VALENTINESDAYGIFT2702');
+create temp table gs as select pg_temp.greet_sale('g1@example.test', '+15550100001', 40000) a, pg_temp.greet_sale('g2@example.test', null, 300000) b;
+select test.eq('the code adds its percent to the offer', (select bonus_cents || '/' || offer_cents from app.sale where id = (select a from gs)), '2000/42000');
+select test.eq('and never more than its cap', (select bonus_cents || '/' || offer_cents from app.sale where id = (select b from gs)), '5000/305000');
+create temp table g2 as select pg_temp.greet_sale('G1@example.test', null, 40000) id union all select pg_temp.greet_sale('g1-other@example.test', '+15550100001', 40000);
+select test.ok('once a person: not again by email, nor by phone under another address', (select count(*) = 2 and bool_and(bonus_code is null and offer_cents = 40000) from app.sale where id in (select id from g2)));
+insert into app.bonus_code (code, cents, source, email, expires_at) values ('OWNCODE22', 1000, 'manual', 'g3@example.test', now() + interval '9 days');
+create temp table g3 as select pg_temp.greet_sale('g3@example.test', null, 40000) id;
+select test.ok('one code an offer: the person''s own code stays for the next sale', (select bonus_cents = 2000 from app.sale where id = (select id from g3)) and (select uses = 0 from app.bonus_code where code = 'OWNCODE22'));
+-- an offer that ended gives the code back; sent again after the code went elsewhere, it goes without
+update app.sale set status = 'offered' where id = (select a from gs);
+update app.sale set status = 'expired' where id = (select a from gs);
+create temp table g4 as select pg_temp.greet_sale('g1@example.test', '+15550100001', 40000) id;
+select test.eq('an offer that ended gives the code back', (select bonus_code from app.sale where id = (select id from g4)), 'CANADADAYGIFT27');
+update app.sale set status = 'offered' where id = (select a from gs);
+select test.ok('and sent again it does not count twice', (select bonus_code is null and bonus_cents = 0 and offer_cents = 40000 and not choices ? 'bonus_code' from app.sale where id = (select a from gs)));
+-- worth less at the inspection: the bonus is that percent of what was found
+update app.setting set value = 'false' where key = 'device_test_required';
+insert into app.sale_device (sale_id, n, model_name, quoted_condition, unit_cents, graded_condition, graded_at, final_unit_cents) values ((select b from gs), 1, 'Test', 'good', 300000, 'fair', now(), 20000);
+insert into app.document (kind, sale_id, storage_key, content_type, bytes, sha256) values ('intake_photo', (select b from gs), 'greet/1.jpg', 'image/jpeg', 1, 'x');
+select set_config('session_replication_role', 'replica', false); -- the steps before the bench are not what is tested here
+update app.sale set status = 'received', received_at = now() where id = (select b from gs);
+select set_config('session_replication_role', 'origin', false);
+select pg_temp.door('admin', 'staff_do', 'intake_finish', jsonb_build_object('id', (select b from gs), 'reason', 'Another model than described.', 'evidence_override', 'Checked by hand for this test'));
+select test.eq('a device worth less brings the bonus down with it', (select bonus_cents || '/' || final_cents from app.sale where id = (select b from gs)), '1000/21000');
+update app.setting set value = 'true' where key = 'device_test_required';
+update app.bonus_code set expires_at = now() - interval '1 minute' where code = 'CANADADAYGIFT27';
+create temp table g5 as select pg_temp.greet_sale('g5@example.test', null, 40000) id;
+select test.ok('after its last day the code adds nothing', (select bonus_code is null from app.sale where id = (select id from g5)));
+select test.throws('Sales reads the greetings but cannot change them', $$select pg_temp.door('sales', 'admin_do', 'greeting_save', '{"enabled":false}')$$, 'administrators');
+select pg_temp.door('admin', 'admin_do', 'greeting_save', '{"enabled":false,"discount_bps":300}');
+select test.ok('an Admin''s change is kept and audited with the old value', (pg_temp.door('sales', 'staff_read', 'greetings_read') #>> '{settings,discount_bps}') = '300' and exists (select 1 from app.audit_log where action = 'greeting_save' and detail #>> '{old,discount_bps}' = '500'));
+select test.throws('too much is refused in plain words', $$select pg_temp.door('admin', 'admin_do', 'greeting_save', '{"discount_bps":9000}')$$, 'too large');
