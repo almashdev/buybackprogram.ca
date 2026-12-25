@@ -7,7 +7,7 @@ update app.device_price set set_on = current_date, active = true where true; upd
 select test.mk_staff('fin', 'finance'); select test.mk_staff('fin2', 'finance'); select test.mk_staff('admin2', 'admin');
 create function pg_temp.door(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
 create function pg_temp.lead(p_key text, p_email text, p_model text default 'iphone-15', p_cond text default 'like-new') returns uuid language sql as $$
-  select (app.lead_capture(jsonb_build_object('kind', 'sell', 'name', 'Sam Seller', 'email', p_email, 'phone', '+15550100' || (100 + floor(random() * 800))::integer, 'dedupe_key', p_key, 'device', '{"route":"mail"}'::jsonb,
+  select (app.lead_capture(jsonb_build_object('kind', 'sell', 'name', 'Sam Seller', 'email', p_email, 'phone', '+15550100' || (500 + floor(random() * 250))::integer, 'dedupe_key', p_key, 'device', '{"route":"mail"}'::jsonb,
     'quote_id', app.quote_make(jsonb_build_object('model', p_model, 'storage', '128GB', 'condition', p_cond)) ->> 'quote_id')) ->> 'id')::uuid $$;
 create function pg_temp.sign(p_token text, p_method text default 'etransfer') returns jsonb language sql as $$
   select app.seller_act(p_token, null, null, 'accept', jsonb_build_object('name', 'Sam Q Seller', 'address', '{"line1":"1 Example St","city":"Toronto","province":"ON","postal":"M5V 1A1"}'::jsonb,

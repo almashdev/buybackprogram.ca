@@ -16,7 +16,7 @@ Open the record the item names. Then look for the cause in one more place, not f
 
 ## A data health finding
 
-1. The To do says which rule failed and gives up to five examples. Open the first one or two with `sale_get` or `lead_get`.
+1. The To do says which rule failed and gives up to five examples. Open the first one with `sale_get` or `lead_get`: an item stays with one person.
 2. Find what the examples share: the same step, the same day, the same person's work, or a job that did not run. `site_health` shows the last run of each job.
 3. Write what is wrong, how many records have it, what a person must do on the record, and how to stop it from coming back. If a colleague must do the work, prepare the To do with `todo_add` and hand back with the preview.
 
@@ -30,7 +30,7 @@ Open the record the item names. Then look for the cause in one more place, not f
 
 1. **Site checks that fail.** For each: what it checks, since when, and what customers notice. Put the one that stops sales first.
 2. **Payouts past their promise.** Open `payouts` with the view open, then the view approve. For each late one give the sale code, how late it is and what blocks it, in the words of the record. Never say that it can be paid.
-3. **Sales that stopped.** Open the oldest three. Say who has the next step: the seller, Sales, Intake or Finance.
+3. **Sales that stopped.** Open the oldest one. Say who has the next step: the seller, Sales, Intake or Finance.
 4. **People who wait.** If the leads or offers of a day look much lower or higher than usual, `sales_numbers` shows it. Compare the same number of days.
 
 Finish the daily check with a list of at most five things to decide, the most urgent first. If all is well explained and needs no person, say so and finish as done.
@@ -39,7 +39,7 @@ Finish the daily check with a list of at most five things to decide, the most ur
 
 Read the number from one place and say which one, with the days it covers. Give the number first, then one sentence on what it means. Do not mix two sources. When a figure is not in your tools, say so. Never estimate one.
 
-If the Admin asks you to share out leads, look at the open ones with `find` and `lead_get`, look at `team`, and preview `lead_assign` for each. Hand back with the list, so a person makes them. An agent is never on that list.
+If the Admin asks you to share out leads, look at the open ones with `find` and `lead_get`, look at `team`, open the person with `team_member`, and preview `lead_assign` for each. Hand back with the list, so a person makes them. An agent is never on that list.
 
 ## Never
 
