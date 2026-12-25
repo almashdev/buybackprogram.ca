@@ -1,4 +1,4 @@
-// The prize games' rules (ported from the source platform's features/games/rules.ts): when a game may show (page
+// The prize games' rules (ported from the source platform's features/games/rules.ts): when the button for a game may show (page
 // views, seconds or exit intent, a cap per day in this browser, rest after a claim), the rotation (every game once
 // before one repeats, never the same twice in a row) and the layouts the games draw. Pure, so it is unit tested.
 // The prize itself is drawn by the database; nothing here can change it.
@@ -16,7 +16,7 @@ export const gameDay = (now: number) => isoDay(now);
 export const shownToday = (m: GameMemory, now: number) => (m.day === gameDay(now) ? m.shows ?? 0 : 0);
 export const countShown = (m: GameMemory, now: number): GameMemory => ({ ...m, day: gameDay(now), shows: shownToday(m, now) + 1 });
 export const savedPrize = (m: GameMemory, now: number) => (m.won && !(m.claimedAt && m.claimedAt >= m.won.at) && now - m.won.at < SAVED_DAYS * 86_400_000 ? m.won : null);
-/** May a game open by itself now? */
+/** May the button that opens a game show now? */
 export function mayShow(cfg: GameCfg, m: GameMemory, v: { pages: number; startedAt: number; exit?: boolean }, now: number): boolean {
   if (!cfg.on) return false;
   if (m.claimedAt && now - m.claimedAt < CLAIM_REST_DAYS * 86_400_000) return false;

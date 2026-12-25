@@ -14,7 +14,7 @@ export type LeadKind = 'sell' | 'bulk' | 'contact' | 'ask_us' | 'buy';
 export interface QuoteCarry { quote_id: string; model_name: string; storage: string; condition_label: string; price: string }
 /** A device list carried into the form: which devices, and its summary line. Prices are held by the database. */
 export interface ListCarry { items: QuoteRef[]; summary: string }
-const input = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber';
+const input = 'w-full min-w-0 px-[min(1rem,4vw)] py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber';
 const label = 'block text-sm font-medium text-navy mb-2';
 /** The answer takes the place of a long form: bring it into view. */
 const showIt = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'center' });
@@ -69,7 +69,7 @@ export function LeadForm({ kind, quote, list, modelName, item, dropoff = true, o
     </div>
   );
   return (
-    <form ref={form} onSubmit={send} noValidate onFocus={() => { if (!started.current) { started.current = true; track('form_started', { type: kind }); } }} className="grid sm:grid-cols-2 gap-5">
+    <form ref={form} onSubmit={send} noValidate onFocus={() => { if (!started.current) { started.current = true; track('form_started', { type: kind }); } }} className="grid grid-cols-1 sm:grid-cols-2 gap-5">
       <KeepForm name={keep} />
       {quote ? <p className="sm:col-span-2 rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy text-sm"><b>{quote.price}</b> for your {quote.model_name}, {quote.storage}, {quote.condition_label}. This quote is carried into your request.</p> : null}
       {list ? <p className="sm:col-span-2 rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy text-sm">{list.summary}</p> : null}
@@ -88,7 +88,7 @@ export function LeadForm({ kind, quote, list, modelName, item, dropoff = true, o
       <label className="sm:col-span-2 flex items-start gap-3 text-sm text-grey-text"><input type="checkbox" name="consent_marketing" /><span>Send me BuyBack Program offers and price updates by email. You can unsubscribe in one click at any time.</span></label>
       <BotCheck className="sm:col-span-2" round={tries} />
       <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4">
-        <button data-bm="primary" type="submit" disabled={busy} title={busy ? 'One moment: this is still working.' : undefined} className="shrink-0 bg-amber text-navy font-semibold px-8 py-4 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60">{busy ? 'Sending' : kind === 'sell' ? 'Send my sell request' : kind === 'bulk' ? 'Request a bulk quote' : kind === 'buy' ? 'Ask to buy this device' : 'Send'}</button>
+        <button data-bm="primary" type="submit" disabled={busy} title={busy ? 'One moment: this is still working.' : undefined} className="bg-amber text-navy font-semibold px-[min(2rem,6vw)] py-4 sm:shrink-0 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60">{busy ? 'Sending' : kind === 'sell' ? 'Send my sell request' : kind === 'bulk' ? 'Request a bulk quote' : kind === 'buy' ? 'Ask to buy this device' : 'Send'}</button>
         {problems.length ? <ul role="alert" className="text-sm text-destructive list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul> : <p className="text-xs text-grey-text">We reply by email or phone. See our <Link className="underline" href="/privacy">privacy policy</Link>.</p>}
       </div>
     </form>

@@ -38,6 +38,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   lead_phone_ask: A('Ask an Admin to show the number', { id: 'uuid' }, [], 'An Admin has a to-do to show it to you.'),
   bulk_deal_create: A('Start the bulk deal', { lead_id: 'uuid' }, [], 'Started. Open it from the Offer card above.', { variant: 'primary' }),
   offer_create: A('Make the offer', { lead_id: 'uuid' }, [f('model', 'Model', 'pick', { required: true }), f('storage', 'Storage', 'pick', { options: SIZES.map((x) => ({ value: x, label: x })), init: '128GB' }), f('condition', 'Condition', 'pick', { options: COND, init: 'good' }),
+    f('carrier_locked', 'Carrier locked', 'bool'),
     f('unit_cents', 'Price for each device in dollars (leave empty to use the quote or the table)', 'cents'), f('box', 'Original box included', 'bool'), f('charger', 'Original charger included', 'bool')], 'Saved as a draft. Send it from the sale page.', { variant: 'primary', list: true }),
   lead_merge: A('Merge them into one lead', { keep: 'uuid', drop: 'uuid' }, [], 'Merged.', { confirm: 'Merge these two leads? Notes and any sale move to the older one.' }),
   lead_note_add: A('Save', { id: 'uuid' }, [f('kind', 'What was it?', 'pick', { options: [{ value: 'call', label: 'Call' }, { value: 'email', label: 'Email' }, { value: 'text', label: 'Text' }, { value: 'note', label: 'Note only' }], init: 'note' }), f('body', 'Note', 'long', { max: 2000 })], 'Logged.'),

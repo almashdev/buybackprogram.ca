@@ -64,7 +64,7 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
       {canSign ? <section className={box} id="sign">
         <p className="text-xs uppercase tracking-wider text-grey-text mb-1">Our offer</p>
         <p className="font-[var(--font-clash)] text-navy text-4xl font-bold">{dollars(s.offer_cents)}</p>
-        <p className="text-grey-text text-sm mt-1 mb-2">{stop(described)}{s.bonus_cents ? ` Includes ${dollars(s.bonus_cents)} for the accessories.` : ''}{s.expires_at && s.status === 'offered' ? ` Held until ${longDate(s.expires_at)}.` : ''}</p>
+        <p className="text-grey-text text-sm mt-1 mb-2">{[stop(described), s.bonus_cents ? `Includes ${dollars(s.bonus_cents)} for the accessories.` : '', s.expires_at && s.status === 'offered' ? `Held until ${longDate(s.expires_at)}.` : ''].filter(Boolean).join(' ')}</p>
         {!bulk && s.devices.length > 1 ? <DeviceList ds={s.devices} /> : null}
         <p className="text-grey-text text-sm mb-5">The offer is based on the condition you described. We confirm it when we inspect {s.devices.length > 1 ? 'each device' : 'the device'}. If the condition differs you get a revised offer, which you can accept, or decline and have {s.devices.length > 1 ? 'the devices' : 'the device'} sent back free.</p>
         <h2 className={h2}>{s.status === 'accepted' ? 'Sign the bill of sale' : 'Accept and sign'}</h2>

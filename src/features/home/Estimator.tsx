@@ -28,11 +28,11 @@ async function priceList(items: QuoteRef[]): Promise<Answer> {
   } catch { return { error: 'We could not reach the server. Check your connection and try again.', refused: false }; }
 }
 
-const field = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
+const field = 'w-full min-w-0 px-[min(1rem,4vw)] py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber disabled:opacity-50';
 const label = 'block text-sm font-medium text-navy mb-2';
-const chip = (on: boolean) => `px-4 py-3 rounded-lg border text-sm text-left transition-all ${on ? 'border-amber bg-amber/10 text-navy' : 'border-border bg-card text-grey-text hover:border-amber/50'}`;
-const step = 'w-12 h-12 rounded-lg border border-border bg-card text-navy text-xl font-semibold disabled:opacity-40';
-const cta = 'bg-amber text-navy font-semibold px-8 py-3 rounded-lg hover:bg-amber-light transition-colors';
+const chip = (on: boolean) => `min-w-0 break-words px-[min(1rem,4vw)] py-3 rounded-lg border text-sm text-left transition-all ${on ? 'border-amber bg-amber/10 text-navy' : 'border-border bg-card text-grey-text hover:border-amber/50'}`;
+const step = 'shrink-0 w-[min(3rem,56px)] h-[min(3rem,56px)] rounded-lg border border-border bg-card text-navy text-xl font-semibold disabled:opacity-40';
+const cta = 'bg-amber text-navy font-semibold px-[min(2rem,6vw)] py-3 rounded-lg hover:bg-amber-light transition-colors';
 
 export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Catalogue; dropoff: boolean; preset?: { type: string; model: string; storage?: string; condition?: string }; phoneBox?: boolean }) {
   const blank = { type: preset?.type ?? '', model: preset?.model ?? '', storage: preset?.storage ?? '', locked: '', condition: preset?.condition ?? '', qty: 1 };
@@ -105,11 +105,11 @@ export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Cat
   const summary = !list ? '' : kind === 'bulk' ? `Your list of ${list.devices} devices${total ? `, ${total} at today's prices,` : ''} goes with this request, so you do not type it again.${some}`
     : kind === 'ask_us' ? `${list.title}. We send you an offer for ${list.devices === 1 ? 'it' : 'them'}.` : `${total} for your ${list.title}${only ? `, ${[only.storage, only.condition_label].filter(Boolean).join(', ')}` : ''}. This quote is carried into your request.${some}`;
   return (
-    <div className="bg-card rounded-2xl border border-border p-6 sm:p-8 shadow-[0_4px_40px_rgba(15,27,45,0.08)]">
+    <div className="bg-card rounded-2xl border border-border p-[min(1.5rem,6vw)] sm:p-8 shadow-[0_4px_40px_rgba(15,27,45,0.08)]">
       <div className="flex gap-2 mb-8" aria-hidden="true">{[1, 2, 3].map((s) => <div key={s} className={`h-1 flex-1 rounded-full transition-colors ${s <= progress ? 'bg-amber' : 'bg-border'}`} />)}</div>
       {open && !sent ? <>
         {list ? <p className="font-semibold text-navy mb-4">{editing === null ? 'Add another device' : `Change ${list.lines[editing]?.model_name ?? 'this device'}`}</p> : null}
-        <div className="grid md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div><label className={label} htmlFor="est-type">Device type</label>
             <select ref={first} id="est-type" className={field} value={type} onChange={(e) => { setType(e.target.value); setModel(''); setStorage(''); }}><option value="">Select device type</option>{cat.types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
           <div><label className={label} htmlFor="est-model">Model</label>
@@ -118,15 +118,15 @@ export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Cat
             <select id="est-storage" className={field} value={storage} disabled={!sizes.length} onChange={(e) => setStorage(e.target.value)}><option value="">{m && !sizes.length ? 'Ask us for this model' : 'Select storage'}</option>{sizes.map((s) => <option key={s}>{s}</option>)}</select></div>
           <div><label className={label} htmlFor="est-lock">Carrier locked?</label>
             <select id="est-lock" className={field} value={locked} onChange={(e) => setLocked(e.target.value)}><option value="">Select option</option><option value="unlocked">Unlocked</option><option value="locked">Carrier locked</option></select></div>
-          <fieldset className="md:col-span-2"><legend className={label}>Condition</legend>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">{cat.conditions.map((c) => <button type="button" key={c.id} aria-pressed={condition === c.id} onClick={() => setCondition(c.id)} className={chip(condition === c.id)}><span className="block font-semibold text-navy">{c.label}</span><span className="block text-xs mt-1">{c.summary}</span></button>)}</div>
+          <fieldset className="min-w-0 md:col-span-2"><legend className={label}>Condition</legend>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(7.5rem,100%),1fr))] md:grid-cols-4 gap-3">{cat.conditions.map((c) => <button type="button" key={c.id} aria-pressed={condition === c.id} onClick={() => setCondition(c.id)} className={chip(condition === c.id)}><span className="block font-semibold text-navy">{c.label}</span><span className="block text-xs mt-1">{c.summary}</span></button>)}</div>
             {cond ? <div className="mt-3 rounded-lg bg-secondary p-4 text-sm text-grey-text"><p className="font-semibold text-navy mb-1">{cond.label} means</p><ul className="list-disc pl-5 space-y-0.5">{cond.checklist.map((x) => <li key={x}>{x}</li>)}</ul></div> : null}
             <details className="mt-3 text-sm text-grey-text"><summary className="cursor-pointer underline text-navy py-1">Not sure? Compare the conditions</summary>
               <div className="grid sm:grid-cols-2 gap-4 mt-3">{cat.conditions.map((c) => <div key={c.id}><p className="font-semibold text-navy mb-1">{c.label}</p><ul className="list-disc pl-5 space-y-0.5">{c.checklist.map((x) => <li key={x}>{x}</li>)}</ul></div>)}</div></details>
           </fieldset>
           <div className="md:col-span-2"><label className={label} htmlFor="est-qty">How many like this?</label>
             <div className="flex items-center gap-2"><button type="button" className={step} aria-label="One fewer" disabled={qty <= 1} title={qty <= 1 ? 'One is the fewest.' : undefined} onClick={() => setQty((n) => Math.max(1, n - 1))}>-</button>
-              <input id="est-qty" type="number" inputMode="numeric" min={1} max={MAX_COUNT} value={qty || ''} onChange={(e) => setQty(Math.min(MAX_COUNT, Math.max(0, Math.trunc(Number(e.target.value)) || 0)))} onBlur={() => setQty((n) => n || 1)} className={`${field} !w-24 text-center`} />
+              <input id="est-qty" type="number" inputMode="numeric" min={1} max={MAX_COUNT} value={qty || ''} onChange={(e) => setQty(Math.min(MAX_COUNT, Math.max(0, Math.trunc(Number(e.target.value)) || 0)))} onBlur={() => setQty((n) => n || 1)} className={`${field} !w-[min(6rem,112px)] text-center`} />
               <button type="button" className={step} aria-label="One more" onClick={() => setQty((n) => Math.min(MAX_COUNT, n + 1))}>+</button></div>
             <p className="text-xs text-grey-text mt-2">Different models? Add them one by one to the same quote. From {cat.bulk_threshold} devices our business team makes one offer for the lot. <Link className="underline" href="/#business-sales" onClick={() => track('cta_click', { via: 'estimator_bulk' })}>Request a bulk quote</Link> if you have no list yet.</p></div>
         </div>
@@ -136,19 +136,19 @@ export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Cat
       </> : null}
       {error ? <p role="alert" className="text-sm text-destructive mt-3">{error}{!list && error.startsWith('Your saved list is safe') ? <> <button type="button" className="underline" onClick={() => setRetry((n) => n + 1)}>Try again</button></> : null}</p> : null}
       {list && !sent ? (
-        <div ref={panel} className={`${open ? 'mt-6 ' : ''}bg-navy rounded-xl p-5 sm:p-8 text-center animate-fade-up scroll-mt-24`}>
+        <div ref={panel} className={`${open ? 'mt-6 ' : ''}bg-navy rounded-xl p-[min(1.25rem,5vw)] sm:p-8 text-center break-words animate-fade-up scroll-mt-24`}>
           <div role="status">
             <p className="text-white/70 text-xs uppercase tracking-wider mb-2">{list.devices === 1 ? 'Your quote' : `Your quote for ${list.devices} devices`}</p>
-            {total ? <p className="font-[var(--font-clash)] text-amber text-4xl md:text-5xl font-bold mb-3">{total}</p> : <p className="font-[var(--font-clash)] text-white text-2xl font-semibold mb-2">Ask us for {list.devices === 1 ? 'this one' : 'these'}</p>}
+            {total ? <p className="font-[var(--font-clash)] text-amber text-[length:min(2.25rem,13vw)] md:text-5xl font-bold mb-3">{total}</p> : <p className="font-[var(--font-clash)] text-white text-2xl font-semibold mb-2">Ask us for {list.devices === 1 ? 'this one' : 'these'}</p>}
             {list.lines.some((l) => l.repriced) ? <p className="text-white text-sm mb-3">A price had passed its last day, so it is now the price of today.</p> : null}
           </div>
           <ListPanel list={list} busy={busy} onChange={(i) => ask(list.lines[i]!, i)} onRemove={(i) => void apply(refs.filter((_, x) => x !== i), () => { setEditing(null); if (editing !== null) setOpen(false); })} />
           <p className="text-white/70 text-sm my-5">{total ? `Held until ${list.valid_until ? dayMonth(list.valid_until) : ''}. We confirm the final offer when we inspect ${list.devices === 1 ? 'the device' : 'each device'}.${some}` : 'We do not have a current price online. Send it to us and a person replies with an offer.'}{kind === 'bulk' ? ` For ${list.threshold} devices or more, our business team makes one offer for the lot.` : ''}</p>
           <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 justify-center">
             {!claim ? <button type="button" onClick={() => { setClaim(true); track('cta_click', { via: 'claim_offer' }); }} className={cta}>{kind === 'bulk' ? 'Send my list to the business team' : kind === 'ask_us' ? 'Ask for an offer' : 'Claim this offer'}</button> : null}
-            {!open ? <button type="button" onClick={() => ask(null, null)} className="px-6 py-3 rounded-lg border border-white/40 text-white font-semibold">Add another device</button> : null}</div>
+            {!open ? <button type="button" onClick={() => ask(null, null)} className="px-[min(1.5rem,5vw)] py-3 rounded-lg border border-white/40 text-white font-semibold">Add another device</button> : null}</div>
           {!claim && !kept && only?.quote_id && kind === 'sell' ? <form className="mt-5 flex flex-col sm:flex-row gap-2 justify-center" onSubmit={async (e) => { e.preventDefault(); const email = String(new FormData(e.currentTarget).get('email') ?? ''); const r = await fetch('/api/quote/keep', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ quote_id: only.quote_id, email }) }).catch(() => null); if (r?.ok) setKept(true); else setError(r ? 'That email address does not look right.' : 'We could not reach the server. Try again.'); }}>
-            <label className="sr-only" htmlFor="est-keep">Email address</label><input id="est-keep" name="email" type="email" required placeholder="Email me this quote" className="px-4 py-2 rounded-lg text-navy bg-white" /><AppleRelayNote inputId="est-keep" className="text-xs text-white/80" /><button className="px-4 py-2 rounded-lg border border-white/40 text-white font-semibold">Save</button></form> : null}
+            <label className="sr-only" htmlFor="est-keep">Email address</label><input id="est-keep" name="email" type="email" required placeholder="Email me this quote" className="min-w-0 px-4 py-2 rounded-lg text-navy bg-white" /><AppleRelayNote inputId="est-keep" className="text-xs text-white/80" /><button className="px-4 py-2 rounded-lg border border-white/40 text-white font-semibold">Save</button></form> : null}
           {kept ? <p className="text-white/70 text-sm mt-4">Saved. We will email you the quote.</p> : null}
           {!claim && phoneBox && total ? <PhoneBox quoteId={only?.quote_id ?? undefined} /> : null}
         </div>

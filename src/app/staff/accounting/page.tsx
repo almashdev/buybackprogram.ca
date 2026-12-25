@@ -42,9 +42,9 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
       {ledgerTables(d).map((t) => (
         <Card key={t.title} title={t.title}>
           {t.rows.length === 0 ? <p className="pm">Nothing in this period.</p> : (
-            <div style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={t.title}><table className="ptable" data-testid={`ledger-${view}`}><caption className="sr-only">{t.title}</caption>
-              <thead><tr>{t.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-              <tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody></table></div>)}
+            <div style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={t.title}><table className="ptable" role="table" data-testid={`ledger-${view}`}><caption className="sr-only">{t.title}</caption>
+              <thead role="rowgroup"><tr role="row">{t.head.map((h) => <th key={h} scope="col" role="columnheader">{h}</th>)}</tr></thead>
+              <tbody role="rowgroup">{t.rows.map((r, i) => <tr key={i} role="row">{r.map((c, k) => <td key={k} role="cell" data-l={t.head[k] || undefined}>{c}</td>)}</tr>)}</tbody></table></div>)}
         </Card>))}
       {view === 'journal' ? (
         <>

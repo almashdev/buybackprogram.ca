@@ -14,7 +14,7 @@ export function PhoneMenu({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <details ref={box} className="phone-menu xl:hidden relative" onClick={(e) => { if ((e.target as HTMLElement).closest('a') && box.current) box.current.open = false; }}>
-      <summary className="list-none text-white p-2 min-h-11 flex items-center cursor-pointer font-semibold" aria-label="Menu">Menu</summary>
+      <summary className="list-none text-white p-2 min-h-11 flex items-center cursor-pointer font-semibold text-[length:min(1rem,22px)]" aria-label="Menu">Menu</summary>
       {children}
     </details>
   );

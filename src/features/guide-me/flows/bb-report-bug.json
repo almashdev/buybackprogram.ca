@@ -1,5 +1,5 @@
 { "id": "bb-report-bug", "title": "Report a bug", "summary": "Tell the Admins what went wrong on a page.", "who": ["admin", "sales", "intake", "finance"], "start": "/staff",
   "steps": [
-    { "id": "open", "target": "bug-open", "text": "Press Report a bug at the top of the page.", "done": { "clicked": "bug-open" } },
+    { "id": "open", "target": "bug-open", "text": "Press Report a bug at the top of the page. On a phone it is in the Menu.", "done": { "clicked": "bug-open" } },
     { "id": "send", "target": "bug-open", "text": "Say what happened, choose how bad it is and press Send report. An Admin sees it under Site health.", "done": { "clicked": "bug-open" } }
   ] }

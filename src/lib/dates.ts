@@ -27,5 +27,7 @@ export const monthYear = (iso: string | number | Date | null | undefined): strin
 export const shortWhen = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${SHORT[p.m - 1]} ${p.d}, ${clock(p)}` : ''; };
 /** "November 14, 3:05 p.m." */
 export const longWhen = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${MONTHS[p.m - 1]} ${p.d}, ${clock(p)}` : ''; };
-/** End a sentence with one full stop: "3:05 p.m." stays as it is. */
-export const stop = (t: string): string => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
+/** "Dec 25", with the year only when it is not this year */
+export const nearDay = (iso: string | number | Date | null | undefined, now: number | Date = Date.now()): string => { const p = iso == null ? null : parts(iso); return p ? `${SHORT[p.m - 1]} ${p.d}${p.y === parts(now)?.y ? '' : `, ${p.y}`}` : ''; };
+/** End a sentence with one full stop: "3:05 p.m." stays as it is, and nothing stays nothing. */
+export const stop = (t: string): string => { const s = t.trim(); return !s || /[.!?]$/.test(s) ? s : `${s}.`; };

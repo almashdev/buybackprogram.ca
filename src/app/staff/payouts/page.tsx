@@ -23,7 +23,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
   return (
     <>
       <Head title="Payouts" purpose={`Every dollar paid to sellers. Finance sends up to ${cad(d.limit_cents)} alone; above that an Admin who did not prepare the payout approves it first.`}><form action="/staff/payouts/export" method="get"><button className="pb">Download the ledger (CSV)</button></form></Head>
-      <Tiles items={[{ k: 'To pay', v: `${d.totals.due_count} (${cad(d.totals.due_cents)})`, warn: d.totals.due_count > 0 }, { k: 'To approve', v: d.totals.to_approve, warn: d.totals.to_approve > 0, href: '/staff/payouts?view=approve' }, { k: 'Sent today', v: cad(d.totals.sent_today_cents) }, { k: 'Sent in 30 days', v: cad(d.totals.sent_30d_cents) }]} />
+      <Tiles items={[{ k: 'To pay', v: <>{d.totals.due_count} <small>{cad(d.totals.due_cents)}</small></>, warn: d.totals.due_count > 0 }, { k: 'To approve', v: d.totals.to_approve, warn: d.totals.to_approve > 0, href: '/staff/payouts?view=approve' }, { k: 'Sent today', v: cad(d.totals.sent_today_cents) }, { k: 'Sent in 30 days', v: cad(d.totals.sent_30d_cents) }]} />
       <Tabs current={`/staff/payouts?view=${view}`} items={VIEWS.map(([v, l]) => [`/staff/payouts?view=${v}`, l] as [string, string])} />
       {view === 'banks' && b ? <>
         <Card title="Direct deposit through Airwallex">
