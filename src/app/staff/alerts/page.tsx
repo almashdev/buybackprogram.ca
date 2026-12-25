@@ -1,7 +1,10 @@
 import { ActForm } from '@/features/portal/Act';
 import { Head } from '@/features/portal/ui';
 import { ask } from '@/server/staff';
+import { groupPerson } from '@almash/kit/alerts';
 import { AlertList } from '@almash/kit/alerts/list';
+import { OpenedSeen } from '@almash/kit/alerts/seen';
+import { seeAlerts } from '@/server/actions/alert-seen';
 import '@almash/kit/alerts/alert-list.css';
 import { AppAlertsCard } from '@/features/push/AppAlertsCard';
 
@@ -11,7 +14,7 @@ export default async function Alerts() {
   return (
     <>
       <Head title="Alerts" purpose="New leads, unclaimed leads, hot visitors and site checks. Each also went to your email.">{d.unread ? <ActForm call="staff_do" name="alerts_read" label="Mark all read" /> : null}</Head>
-      <AlertList items={d.rows} empty="No alerts yet." />
+      <OpenedSeen cards={groupPerson(d.rows).map((g) => g.lines.map((l) => l.id))} seen={seeAlerts}><AlertList items={d.rows} empty="No alerts yet." /></OpenedSeen>
       <div className="mt-6 max-w-[560px]"><AppAlertsCard /></div>
     </>
   );

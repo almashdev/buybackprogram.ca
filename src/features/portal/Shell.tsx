@@ -3,7 +3,10 @@ import { BugReportButton } from '@almash/kit/bug-report/button';
 import { VoiceEnhancer } from '@almash/kit/dictation/enhancer';
 import '@almash/kit/bug-report/bug-report.css';
 import { StaffGuide } from '@/features/guide-me/Help';
+import { Suspense } from 'react';
 import { headers } from 'next/headers';
+import { PageSeen } from '@almash/kit/alerts/seen';
+import { seeAlerts } from '@/server/actions/alert-seen';
 import { redirect } from 'next/navigation';
 import { gateAllows } from '@almash/kit/learn';
 import { learn, LEARN } from '@/features/learn/server';
@@ -63,6 +66,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       <VoiceEnhancer buttonClass="pb" />
       <Assistant />
       <Stuck on={stuck.on} idleMinutes={stuck.idle_minutes} errors={stuck.errors} />
+      <Suspense fallback={null}><PageSeen seen={seeAlerts} unread={t.alerts_unread} /></Suspense>
       <Live topics={['leads', 'todos', 'alerts', 'visitors', 'prices', 'activity', 'sales', 'intake', 'payouts', 'identity', 'chats', 'reviews', 'risk']} />
     </div>
   );
