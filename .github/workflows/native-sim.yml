@@ -142,6 +142,7 @@ jobs:
           uptime; for f in shots/*.ips; do [ -f "$f" ] && head -c 400 "$f"; done; tail -5 site.log || true
           [ -n "$(find shots -name '*home*.png' | head -1)" ] || xcrun simctl spawn "$UDID" log show --last 20m --style compact --predicate 'process CONTAINS "BuyBack" AND messageType >= 16' 2>/dev/null | tail -30 || true
           [ -n "$(ls shots/*.png 2>/dev/null)" ] || xcrun simctl io "$UDID" screenshot shots/last.png || true
+          echo 'The emptiest pictures (bytes, name):'; find shots -name '*.png' -exec stat -f '%z %N' {} + | sort -n | head -40
           # smaller pictures: half size is enough to read
           find shots -name '*.png' -print0 | xargs -0 -n 20 sips -Z 1400 > /dev/null || true
       - if: always()
