@@ -8,6 +8,13 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Lost a phone? Turn its key off on the same page. The app and its alerts stop at once.',
       'Finance and Admin set up their money codes there, to send money from the app.'
     ] },
+  { release: 'p2026-12-25-glance', date: '2026-12-25', summary: 'A widget for your work, and alerts that open the right page.',
+    items: [
+      'Add the BuyBack Program widget to your Home Screen or Lock Screen. It shows the next drop-offs and what waits for your role.',
+      'Tap an alert on your phone and the app opens the sale, lead or page it is about.',
+      'Press and hold the app icon to go straight to your main pages.',
+      'On drop-off day a seller sees the appointment and then the device check on the Lock Screen. It never shows a name or an amount.'
+    ] },
   { release: 'p2026-12-25-menu', date: '2026-12-25', summary: 'The menu is in groups, and Find anything opens a record.',
     items: [
       'Today and To do are at the top. The rest is in groups; press a group to open it.',

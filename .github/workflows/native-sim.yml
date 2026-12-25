@@ -60,7 +60,10 @@ jobs:
           # a walk needs the finished app with its script inside, signed to run locally so the Keychain works
           MODE=${{ inputs.screens && '"-configuration Release CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES"' || '"-configuration Debug CODE_SIGNING_ALLOWED=NO"' }}
           xcodebuild -workspace "$WS" -scheme "${WS%.xcworkspace}" $MODE -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO build > build.log || { grep -E "error:|fatal|FAILED" build.log | head -40; tail -40 build.log; exit 1; }
-          tail -3 build.log; [ "${{ inputs.screens }}" = true ] && tar -C build/Build/Products/Release-iphonesimulator -czf ../app.tgz "$(cd build/Build/Products/Release-iphonesimulator && ls -d *.app)" || true
+          tail -3 build.log
+          # the widget and the Lock Screen card live in their own extension inside the app (REQ-120)
+          ls -d build/Build/Products/*-iphonesimulator/*.app/PlugIns/ExpoWidgetsTarget.appex || { echo '::error::the app was built without its widget'; exit 1; }
+          [ "${{ inputs.screens }}" = true ] && tar -C build/Build/Products/Release-iphonesimulator -czf ../app.tgz "$(cd build/Build/Products/Release-iphonesimulator && ls -d *.app)" || true
       - if: inputs.screens
         uses: actions/upload-artifact@v4
         with: { name: app, path: apps/buyback-native/app.tgz, retention-days: 3 }
@@ -179,4 +182,7 @@ jobs:
           JS
       - run: npx expo prebuild --platform android --no-install
       - name: Build the debug app
-        run: cd android && ./gradlew assembleDebug --no-daemon -x lint | tail -30
+        run: |
+          cd android && ./gradlew assembleDebug --no-daemon -x lint | tail -30
+          # the Home Screen widget is a receiver in the app itself (REQ-120)
+          grep -rlq --include=AndroidManifest.xml 'android.appwidget.provider' app/build/intermediates || { echo '::error::the app was built without its widget'; exit 1; }

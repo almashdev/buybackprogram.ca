@@ -6,7 +6,9 @@ import { registerRootComponent } from 'expo';
 import * as SecureStore from 'expo-secure-store';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { startErrorReports } from '@almash/kit/native-app/problem';
+import { getMessaging, setBackgroundMessageHandler } from '@react-native-firebase/messaging';
 import App from '../../App';
+import { glance } from '../../src/glance';
 
 const DRIVER = 'http://localhost:3499/poll', KEYS = ['buyback.key', 'buyback.seller', 'buyback.who', 'buyback.investor'];
 type Cmd = { id: number; store?: Record<string, string>; path?: string };
@@ -41,4 +43,5 @@ function Reporter({ onStore }: { onStore: () => void }) {
 }
 let last = 0;
 function Walk() { const [n, setN] = useState(0); const [again] = useState(() => () => setN((x) => x + 1)); return <><App key={n} /><SafeAreaProvider style={{ position: 'absolute', width: '100%', height: '100%', opacity: 0 }} pointerEvents="none"><Reporter onStore={again} /></SafeAreaProvider></>; }
+setBackgroundMessageHandler(getMessaging(), () => glance.run(true));
 registerRootComponent(Walk);
