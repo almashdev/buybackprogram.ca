@@ -1,7 +1,10 @@
 // Test sign-ins and one real address for every screen, written to a plan file for drive.mjs. Test database only:
-//   DATABASE_URL=postgresql://... node seed.mjs plan.json      (after scripts/test-db.sh with KEEP=1)
+//   DATABASE_URL=postgresql://... node seed.mjs plan.json files      (after scripts/test-db.sh with KEEP=1)
+// `files` becomes the site's STORAGE_DIR: a drawn picture (or a one-page PDF) behind every file of the test database.
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
 import postgres from 'postgres';
 const url = process.env.DATABASE_URL ?? ''; if (!/@(localhost|127\.0\.0\.1)[:/]/.test(url)) throw new Error('A local test database only.');
 const sql = postgres(url, { max: 1, onnotice() {} }), sha = (s) => createHash('sha256').update(s).digest('hex'), one = async (q) => (await q)[0] ?? {};
@@ -35,4 +38,19 @@ const S = {
 const core = [/^\/$/, /^\/(devices|shop|search|faq|account|investor|admin|staff)$/, /^\/worth\/[^/]+$/, /^\/sell\/[^/]+$/, /^\/sale\/\w+$/, /^\/account\/(profile|sign-in|sales)/, /^\/staff\/(leads|sales|chats|payouts|intake|disputes|todos|guide)/, /^\/admin\/(settings|kpis|health|staff-access)$/];
 const stores = { anon: {}, seller: { 'buyback.seller': 'bbs_' + st }, investor: { 'buyback.investor': 'bbi_' + it }, ...Object.fromEntries(Object.entries(staff).map(([r, s]) => [r, { 'buyback.key': s.key }])) };
 const plan = Object.fromEntries(Object.entries(S).map(([r, ps]) => [r, { store: stores[r], paths: ps.filter(Boolean), core: ps.filter((p) => p && core.some((c) => c.test(p))) }]));
+// ---- the files: a phone from the front, the back and the side, and an ID that is plainly a sample
+const FILES = process.argv[3], svg = (w, h, body) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`)).jpeg({ quality: 82 }).toBuffer();
+const desk = '<defs><linearGradient id="d" x2="1" y2="1"><stop stop-color="#d9cbb6"/><stop offset="1" stop-color="#a8957a"/></linearGradient><linearGradient id="s" x2="1" y2="1"><stop stop-color="#4f7cc9"/><stop offset="1" stop-color="#1b2a52"/></linearGradient></defs><rect width="900" height="900" fill="url(#d)"/>';
+const body = (fill, inner) => `${desk}<g transform="rotate(-6 450 450)"><rect x="268" y="118" width="380" height="690" rx="62" fill="#000" opacity=".22"/><rect x="255" y="100" width="380" height="690" rx="62" fill="#23262d"/><rect x="267" y="112" width="356" height="666" rx="50" fill="${fill}"/>${inner}</g>`;
+if (FILES) {
+  const phones = await Promise.all([body('url(#s)', '<rect x="395" y="130" width="100" height="26" rx="13" fill="#000"/>'), body('#39465e', '<rect x="285" y="130" width="160" height="160" rx="40" fill="#2c374b"/><circle cx="330" cy="175" r="30" fill="#0b0e14"/><circle cx="400" cy="245" r="30" fill="#0b0e14"/>'),
+    `${desk}<g transform="rotate(8 450 450)"><rect x="110" y="410" width="680" height="62" rx="28" fill="#55617a"/><rect x="250" y="404" width="90" height="10" rx="5" fill="#333c4d"/></g>`].map((b) => svg(900, 900, b)));
+  const card = await svg(1000, 630, '<rect width="1000" height="630" rx="36" fill="#dfe8f1"/><rect width="1000" height="110" rx="36" fill="#2f5d8a"/><text x="40" y="74" font-family="sans-serif" font-size="46" fill="#fff">SAMPLE CARD, NOT AN ID</text><rect x="50" y="160" width="250" height="320" rx="14" fill="#b4c3d3"/><circle cx="175" cy="270" r="62" fill="#8296ab"/><rect x="85" y="350" width="180" height="130" rx="60" fill="#8296ab"/><text x="350" y="230" font-family="sans-serif" font-size="44" fill="#22303f">Avery Example</text><text x="350" y="300" font-family="sans-serif" font-size="34" fill="#22303f">Made for a test</text>');
+  const page = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 288 432]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>endobj\n4 0 obj<</Length 52>>stream\nBT /F 22 Tf 40 380 Td (Sample label for a test) Tj ET\nendstream endobj\n5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>');
+  const keep = (key, type, bytes) => { const f = path.join(FILES, key); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, bytes); fs.writeFileSync(`${f}.type`, type); };
+  await sql`update app.document set content_type='image/jpeg' where kind like 'id\\_%' or kind like '%photo'`; await sql`update app.document set content_type='application/pdf' where kind in ('label','return_label')`;
+  await sql`insert into app.resale_photo(item_id,key,content_type,bytes,sort) select i.id,'resale/2026/12/'||gen_random_uuid()||'.jpg','image/jpeg',1000,n from app.resale_item i cross join generate_series(1,3) n where not exists (select 1 from app.resale_photo p where p.item_id=i.id)`;
+  (await sql`select storage_key k, kind from app.document where purged_at is null order by created_at, id`).forEach((d, i) => keep(d.k, /label/.test(d.kind) ? 'application/pdf' : 'image/jpeg', /label/.test(d.kind) ? page : /^id_/.test(d.kind) ? card : phones[i % 3]));
+  (await sql`select key k, sort from app.resale_photo order by item_id, sort`).forEach((p, i) => keep(p.k, 'image/jpeg', phones[i % 3]));
+}
 fs.writeFileSync(process.argv[2] ?? 'plan.json', JSON.stringify(plan)); console.log(Object.entries(plan).map(([r, p]) => `${r} ${p.paths.length} (${p.core.length})`).join(', ')); await sql.end();

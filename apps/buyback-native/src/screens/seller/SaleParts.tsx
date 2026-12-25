@@ -67,12 +67,16 @@ export function ReadyCard({ r, act, photos, token, canUpload }: { r: NonNullable
 
 /** Photos of the sale as small pictures; a tap opens one full size. */
 export function Thumbs({ ids, token, name }: { ids: string[]; token: string; name: string }) {
-  const url = useFileUrl(token); const [at, setAt] = useState<number | null>(null);
+  const url = useFileUrl(token); const [at, setAt] = useState<number | null>(null); const [bad, setBad] = useState<string[]>([]);
   if (!ids.length) return null;
+  const words = (i: number) => `${name} ${i + 1} of ${ids.length}`;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-      {ids.map((id, i) => <View key={id} style={{ width: 88 }}><Pressy role="button" label={`${name} ${i + 1} of ${ids.length}, open full size`} onPress={() => setAt(i)}><Photo uri={url(id)} alt={`${name} ${i + 1} of ${ids.length}`} ratio={1} /></Pressy></View>)}
-      <Sheet open={at !== null} onClose={() => setAt(null)} title={at === null ? name : `${name} ${at + 1} of ${ids.length}`}>{at === null ? null : <Photo uri={url(ids[at]!)} alt={`${name} ${at + 1} of ${ids.length}`} ratio={3 / 4} />}</Sheet>
+    <View style={{ gap: space.s }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+        {ids.map((id, i) => bad.includes(id) ? null : <View key={id} style={{ width: 88 }}><Pressy role="button" label={`${words(i)}, open full size`} onPress={() => setAt(i)}><Photo uri={url(id)} alt={words(i)} ratio={1} onFail={() => setBad((b) => [...b, id])} /></Pressy></View>)}
+      </View>
+      {bad.length ? <><P quiet>{ids.length === 1 ? 'The photo did not load.' : bad.length === ids.length ? 'The photos did not load.' : `${bad.length} of ${ids.length} photos did not load.`}</P><Button kind="quiet" title="Try again" onPress={() => setBad([])} /></> : null}
+      <Sheet open={at !== null} onClose={() => setAt(null)} title={at === null ? name : words(at)}>{at === null ? null : <Photo uri={url(ids[at]!)} alt={words(at)} ratio={3 / 4} />}</Sheet>
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { START, sellerFix } from '@/features/mobile/modules/seller-shape';
+import { START, forSeller } from '@/features/mobile/modules/seller-shape';
 import Link from 'next/link';
 import { SellerGuide } from '@/features/guide-me/Help';
 import { Page } from '@/components/Chrome';
@@ -22,7 +22,7 @@ export default async function Account() {
   const [h, n, codes, watches] = await Promise.all([rpc<Home>('seller_home', { p_seller: me.id }), rpc<{ unread: number }>('seller_notices', { p_seller: me.id, p_limit: 1 }),
     rpc<Array<{ code: string; cents: number; label: string | null; min_sale_cents: number; expires_at: string }>>('seller_bonus_codes', { p_seller: me.id }).catch(() => []),
     rpc<Array<{ id: string; device: string; ends_at: string; price_cents: number | null; model: string; storage: string; condition: string; waiting: boolean }>>('seller_price_watches', { p_seller: me.id }).catch(() => [])]);
-  const issues = readIssues(h.data_checks).map((i) => ({ ...i, fix: sellerFix(i.fix) })).filter((i, n, all) => all.findIndex((x) => x.message === i.message && x.fix === i.fix) === n);
+  const issues = readIssues(h.data_checks).map(forSeller).filter((i, n, all) => all.findIndex((x) => x.message === i.message && x.fix === i.fix) === n);
   const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
   return (
     <Page offers={false} title={`${me.first_name === 'there' ? 'Your' : `${me.first_name}, your`} account`} trail={[['Home', '/'], ['Your account']]}>
