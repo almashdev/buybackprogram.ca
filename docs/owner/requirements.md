@@ -352,3 +352,11 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Rule: the jar is one of the prize games; the database still draws the prize; every play wins.
 - Done when: deployed and the jar can show on the live site.
 
+### REQ-050 An agent for every staff role (platform REQ-050)
+- Status: in progress
+- Proof: docs/agents (admin, sales, intake, finance); db/migrations/0097_role_agents.sql (guardrails, app._agent_work, own tools, agent accounts are not people); src/app/api/agent/route.ts; src/features/agents/AgentsPage.tsx on /admin/agents and /staff/agents
+- Test: db/tests/99_role_agents.sql, tests/e2e/agents.spec.ts, src/features/agents/agents.test.ts, agents-sql.mjs --check
+- Asked: Dec 24 2026
+- Owner: "Make sure you build the agents for every single type of staff, for every single build"
+- Rule: one agent for each staff role, with only the tools listed for it. It previews each change before it makes it, reads our record before it states a fact, and never moves money, access or settings. The Admin agent only previews. Every agent starts off; an Admin switches it on after it passed its academy.
+- Done when: merged, deployed, the keys made, and each agent passed its academy and finished real items with an Admin watching.

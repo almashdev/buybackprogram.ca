@@ -413,6 +413,19 @@
   ]
  },
  {
+  "code": "lead_staff_message",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Our team answers a question or a request a person sent through a form.",
+  "timing": "At once",
+  "subject": "Our answer to your message",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "message"
+  ]
+ },
+ {
   "code": "marketing_campaign",
   "audience": "seller",
   "category": "marketing",

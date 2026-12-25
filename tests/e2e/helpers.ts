@@ -21,9 +21,10 @@ export async function shape(page: Page, name: string) {
   await expect(page.locator('h1'), `one h1 on ${name}`).toHaveCount(1);
 }
 
-/** The cookie notice is answered once (essential only), as a visitor would, so it never covers a page. */
+/** The cookie notice is already answered (essential only) before the page loads. Clicking it away raced the axe check: the bar
+ *  fades in when React starts, and axe could measure its text half faded (a contrast failure that came and went). */
 export async function noNotice(page: Page) {
-  await page.addInitScript(() => { const t = setInterval(() => { document.querySelector<HTMLButtonElement>('[aria-label="Cookie notice"] [data-testid="cookie-essential"]')?.click(); }, 200); setTimeout(() => clearInterval(t), 5000); });
+  await page.addInitScript(() => { try { localStorage.setItem('bb_consent', 'essential'); } catch { /* no storage on this page */ } });
 }
 
 /** A staff session cookie for one role (the person is made in the database, the cookie is sealed like the hub's). */

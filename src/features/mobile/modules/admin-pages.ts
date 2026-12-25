@@ -5,6 +5,8 @@ import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, STATE_WORDS, channelName, formatName, monthName, planSummary, postActions, type SocialPlan } from '@almash/kit/social/model';
 import { SAMPLE_CONDITIONS, sourceMix, type MarketRow } from '../../../lib/market-words.ts';
+import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
+import { DONE as AGENT_DONE } from '../../agents/words.ts';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
 
 export const when = (iso: string | null | undefined): string => shortWhen(iso);
@@ -332,6 +334,21 @@ export function replyChannelsPage(list: ReplyChannelRow[], now: Date): AdminPage
   return { title: 'Reply channels', purpose: 'Every message gets a reply within its window. A late one opens a To do.', blocks: [
     card('Channels', [rows('No reply channels yet.', list.map((r) => { const h = replyHealth(r); return { title: r.label, badge: { text: HEALTH_WORDS[h], tone: (h === 'ok' ? 'ok' : h === 'off' ? 'muted' : 'warn') as Tone },
       lines: lines(r.missing && !r.connected ? r.missing : null, `Last message in ${ago(r.last_in, now)}, last reply ${ago(r.last_reply, now)}`, `This week: ${r.code_7d} by code, ${r.assistant_7d} by the assistant, ${r.person_7d} by a person`, `Waiting over ${r.window_minutes} min: ${r.unanswered}`) }; }))])
+  ] };
+}
+
+// ------------------------------------------------------------------ Agents (REQ-050, same words as the website page)
+export function agentsPage(d: AgentOverview): AdminPage {
+  const on = d.roles.filter((r) => r.enabled), label = (role: string) => d.roles.find((r) => r.role === role)?.label ?? role;
+  return { title: 'Agents', purpose: 'An assistant for each staff role. Ask one for help, and see what it did.', blocks: [
+    ...(on.length ? [form('ask', { key: 'agent_ask', label: 'Ask an agent', done: AGENT_DONE.ask, fields: [pick('role', 'Agent', on.map((r): [string, string] => [r.role, r.label])), text('title', 'What should it do', { required: true, max: 200 }), text('detail', 'Details (optional)', { kind: 'long', max: 4000 })] })]
+      : [p('No agent is switched on. Switch one on below when it has passed its academy.')]),
+    ...d.roles.map((r) => card(r.label, [p(`${agentState(r)}.`), p(`Last 7 days: ${r.done_7d} done, ${r.handed_back_7d} given to a person, ${r.failed_7d} failed.${r.waiting !== null ? ` Waiting now: ${r.waiting}.` : ''}${r.preview_only ? ' It prepares changes and never makes them.' : ''}`),
+      ...(r.enabled || (r.has_key && r.academy.trained) ? [{ t: 'btn' as const, act: { key: 'agent_switch', label: `Switch the ${r.label} agent ${r.enabled ? 'off' : 'on'}`, hidden: { role: r.role, on: !r.enabled }, done: AGENT_DONE.switch } }] : []),
+      form(`note-${r.role}`, { key: 'agent_note', label: 'Save extra instructions', hidden: { role: r.role }, done: AGENT_DONE.note, fields: [text('note', `For the ${r.label} agent`, { kind: 'long', max: 2000, value: r.note ?? '' })] })])),
+    card('What the agents did', [rows('Nothing yet.', d.items.map((i): Row => ({ title: i.title, badge: { text: STATUS_WORDS[i.status], tone: (i.status === 'done' ? 'ok' : i.status === 'handed_back' || i.status === 'failed' ? 'bad' : 'muted') as Tone },
+      lines: lines(`${i.number}, ${label(i.role)}, ${SOURCE_WORDS[i.source]}${i.asked_by ? ` (${i.asked_by})` : ''}, ${when(i.finished_at ?? i.created_at)}`, i.outcome),
+      acts: [...(i.status === 'queued' || i.status === 'running' ? [{ key: 'agent_cancel', label: 'Cancel', hidden: { id: i.id }, done: AGENT_DONE.cancel }] : []), ...(i.status === 'failed' || i.status === 'handed_back' ? [{ key: 'agent_retry', label: 'Run again', hidden: { id: i.id }, done: AGENT_DONE.retry }] : [])] })))])
   ] };
 }
 

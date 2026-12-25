@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-24-agents', date: '2026-12-24', summary: 'Each staff role has its own assistant, once an Admin switches it on.',
+    items: [
+      'Agents (in the menu) says if the agent of your role is on. Ask it for help there and read what it did.',
+      'An agent answers from our records and never sends a payout. It opens a To do when a person must act.',
+      'When you answer a seller on a sale, its To do closes by itself.'
+    ] },
   { release: 'p2026-12-19-ports', date: '2026-12-19', summary: 'The chat answers a payment or legal question at once.',
     items: [
       'A chat question about a payment or a legal matter gets a fixed answer at once, and a person still takes over.',

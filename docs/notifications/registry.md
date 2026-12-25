@@ -38,6 +38,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `final_offer_signed` | seller | transactional | The seller signs for the price changes and accepts the final offer. | yes |
 | `game_code` | seller | transactional | A visitor claims the prize they won in the game. | yes |
 | `game_code_reminder` | seller | marketing | A prize code three days from its last day, not used yet, when the person agreed to marketing email. Once. | yes |
+| `lead_staff_message` | seller | transactional | Our team answers a question or a request a person sent through a form. | yes |
 | `marketing_campaign` | seller | marketing | An Admin sends a campaign to everyone who may get marketing email, paced by the daily cap. | yes |
 | `offer_expired` | seller | transactional | An offer passes its last day without an answer. | yes |
 | `offer_ready` | seller | transactional | Sales send the offer for a sell request. | yes |

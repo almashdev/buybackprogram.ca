@@ -24,7 +24,10 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   ledger_entry: { posted_on: 'date', memo: 'text', ref: 'text', action: ['reverse'], id: 'text', ...Object.fromEntries(ACCOUNTS.map((k) => [k, 'text' as const])) },
   ledger_period: { month: 'date', action: ['reopen'] },
   data_check_answer: { key: 'text', subject_id: 'uuid', answer: ['later', 'correct'], reason: 'text' },
-  data_check_remind: { id: 'uuid', subject: ['seller', 'sale'] }
+  data_check_remind: { id: 'uuid', subject: ['seller', 'sale'] },
+  // the Agents page (REQ-050): these two run app.agent_desk_do, not a door call
+  agent_ask: { role: 'text', title: 'text', detail: 'long' },
+  agent_cancel: { id: 'uuid' }
 };
 /** Money out. Never in ACTIONS: these run only on POST /staff/ops/money/do, which needs the five minute elevation token. */
 export const MONEY_ACTIONS: Record<string, Record<string, FieldType>> = {
