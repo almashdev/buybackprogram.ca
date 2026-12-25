@@ -225,6 +225,8 @@ const upload = async (fields, bytes, headers = {}) => { const f = new FormData()
 ok('an upload that is not an image is refused by its bytes', (await upload({ kind: 'id_front', token: sale.token }, Buffer.from('MZ this is not a picture'))).status === 422);
 ok('an upload with a wrong link is refused', (await upload({ kind: 'id_front', token: 'c'.repeat(40) }, png)).status === 404);
 ok('a seller cannot upload an inspection photo', (await upload({ kind: 'intake_photo', token: sale.token }, png)).status === 422);
+const unread = await upload({ kind: 'id_front', token: sale.token }, png), why = await unread.json();
+ok('an ID photo nobody can read is asked for again at once, with the reason', unread.status === 422 && /too small to read/.test(why.message), JSON.stringify(why));
 const idUp = await (await upload({ kind: 'id_front', token: sale.token }, png)).json();
 ok('the seller uploads an ID photo by private link', idUp.ok === true && !!idUp.id, JSON.stringify(idUp));
 ok('the ID image is closed to the seller link, to Sales and to Intake, and open to Finance', (await get(`/files/${idUp.id}?t=${sale.token}`)).status === 404 && (await get(`/files/${idUp.id}`, { cookie: sales.cookie })).status === 404 && (await get(`/files/${idUp.id}`, { cookie: intake.cookie })).status === 404

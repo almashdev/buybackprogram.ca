@@ -22,7 +22,7 @@ export type Media = { reads: Array<{ doc_id: string; kind: string; fields: Recor
 export function DataPhoto({ path, alt }: { path: string; alt: string }) {
   const [uri, setUri] = useState<string | null>(null); const [bad, setBad] = useState(false);
   useEffect(() => { let on = true; setUri(null); setBad(false); api.get<{ uri: string }>('staff', path).then((r) => { if (on) { if (r.ok) setUri(r.data.uri); else setBad(true); } }); return () => { on = false; }; }, [path]);
-  return <Photo uri={uri} alt={alt} failed={bad} />;
+  return <Photo whole uri={uri} alt={alt} failed={bad} />;
 }
 
 /** The files of the sale. A photo opens in a sheet; a PDF opens in the PDF viewer. */

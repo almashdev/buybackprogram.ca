@@ -21,7 +21,7 @@ export function StaffChats(_p: ScreenProps) {
           <Section title="Last 30 days"><Kv rows={[['Waiting now', String(d.waiting)], ['Answered from the price table', String(d.answered_by.price_table)], ['Answered from the FAQ', String(d.answered_by.faq + d.answered_by.ai)], ['Answered by staff', String(d.answered_by.staff)]]} /></Section></>}
         render={(r) => <Card onPress={() => open(`/staff/chats/${r.id}`)}>
           <Row title={r.first_line ?? 'Chat'} detail={[r.has_email ? 'email given' : null, r.owner_name, r.path].filter(Boolean).join(' · ')} trailing={when(r.last_at)} />
-          <Tone tone={r.status === 'waiting' ? 'hot' : r.status === 'open' ? 'ok' : 'muted'}>{r.status === 'waiting' ? `waiting since ${when(r.waiting_since)}` : r.status}</Tone></Card>} />
+          <Tone tone={r.status === 'waiting' ? 'hot' : r.status === 'open' ? 'ok' : 'muted'}>{r.status === 'waiting' ? ['waiting', r.waiting_since && `since ${when(r.waiting_since)}`].filter(Boolean).join(' ') : r.status}</Tone></Card>} />
     )}</Load>
   );
 }

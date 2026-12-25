@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { axe, db, noNotice, shape, staffCookie } from './helpers';
 
@@ -197,7 +198,10 @@ test('a phone is quoted, tested, repriced with evidence, signed for, paid and ce
     const finId = (await sql`select id from app.staff where role = 'finance' and email like 'e2e-finance-%' order by created_at desc limit 1`)[0]!.id as string;
     await expect(door('staff_do', 'payout_prepare', { id: payout.id }, finId), 'the database refuses too').rejects.toThrow(/ID/);
     await shot(fin, '09-payout-blocked');
-    await s.getByTestId('id-photo-input').setInputFiles(picture);
+    // a photo that can be read: one that is too small, dark or blurred is asked for again (scripts/smoke.mjs)
+    const words = ['SAMPLE CARD', NAME, '1 Example St, Toronto', 'Not a real document'].map((t, i) => `<text x="60" y="${150 + i * 130}" font-size="64">${t}</text>`).join('');
+    const idCard = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760"><rect width="1200" height="760" fill="#cfd8e3"/>${words}</svg>`)).jpeg().toBuffer();
+    await s.getByTestId('id-photo-input').setInputFiles({ name: 'id.jpg', mimeType: 'image/jpeg', buffer: idCard });
     await expect(s.getByText('Your ID is with us for review.')).toBeVisible();
     await fin.goto('/staff/identity');
     await fin.locator('.pc', { hasText: NAME }).filter({ hasText: sale.code as string }).getByRole('button', { name: 'Approve: the name matches' }).click();

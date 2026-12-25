@@ -68,7 +68,7 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 ## Your ID {#id}
 > blurb: Why we ask and how to upload it.
 
-We check that the person who signed is the person who sold. Upload a clear photo of your ID from your sale page. Only our Finance team can open it, and your phone or browser keeps no copy after it is sent.
+We check that the person who signed is the person who sold. Upload a clear photo of your ID from your sale page. If it is too dark, blurred or small, the page says so at once and you take another one. Only our Finance team can open it, and your phone or browser keeps no copy after it is sent.
 
 ## Inspection and the final offer {#inspection}
 > blurb: If the grade differs.

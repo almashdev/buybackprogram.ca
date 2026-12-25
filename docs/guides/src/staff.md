@@ -103,7 +103,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 ## Check an ID {#identity}
 > blurb: For Finance: match the signer to the ID photo.
 
-1. Open **ID checks**. Each row shows the name signed on the bill of sale beside the ID photo.
+1. Open **ID checks**. Each row shows the name signed on the bill of sale beside the ID photo. The site asks the seller once for a new photo when one is too dark, blurred or small; the next one comes to you as it is.
 2. If the name and the photo match, press **Approve: the name matches**.
 3. If not, choose the one thing to fix (blurry, a corner cut off, the back is needed, expired, another name and so on), add your own words if you like, and press **Ask for a new picture**. The seller reads that exact fix in the email, the text and on their sale page.
 4. The new picture comes back here by itself with what you asked for beside it. While none comes, the seller is reminded after 1 day and after 3 days.
