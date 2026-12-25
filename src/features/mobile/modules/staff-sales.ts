@@ -48,7 +48,8 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
   if (role === 'admin' && l.phone && Array.isArray(l.phone_people)) {
     const seen = Array.isArray(l.phone_unlocks) ? (l.phone_unlocks as Array<{ staff_id: string; name: string }>) : [];
     for (const u of seen) out.push(def('lead_phone_hide', { id, to: u.staff_id }, { label: `Hide the phone from ${u.name}` }));
-    for (const x of (l.phone_people as Array<{ id: string; name: string }>).filter((x) => !seen.some((u) => u.staff_id === x.id))) out.push(def('lead_phone_unlock', { id, to: x.id }, { label: `Show the phone to ${x.name}` }));
+    const hidden = (l.phone_people as Array<{ id: string; name: string }>).filter((x) => !seen.some((u) => u.staff_id === x.id));
+    if (hidden.length) out.push(def('lead_phone_unlock', { id }, { fields: def('lead_phone_unlock').fields.map((x) => x.k === 'to' ? { ...x, options: hidden.map((p) => ({ value: p.id, label: p.name })) } : x) }));
   }
   out.push(def('lead_note_add', { id }, { fields: def('lead_note_add').fields.map((x) => x.k === 'kind' ? { ...x, init: l.has_phone && !l.first_reply_at ? 'call' : 'note' } : x) }));
   if (open) out.push(def('lead_set_status', { id }, { fields: def('lead_set_status').fields.map((x) => x.k === 'status' ? { ...x, init: String(l.status) } : x) }));

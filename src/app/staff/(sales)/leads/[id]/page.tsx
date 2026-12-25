@@ -27,6 +27,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   // a lead linked under Where they came from is not linked again under The whole person
   const linked = [src?.merged_into, src?.duplicate_of?.id, ...(src?.repeats ?? []).map((x) => x.id)], leads = (person?.leads ?? []).filter((x) => !linked.includes(x.id));
   const open = !['won', 'lost', 'spam'].includes(l.status);
+  const hidden = (l.phone_people ?? []).filter((p) => !(l.phone_unlocks ?? []).some((u) => u.staff_id === p.id));
   const full = l.phone && !l.phone.includes('•');
   return (
     <>
@@ -89,10 +90,10 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
             <p className="pm" style={{ marginBottom: '.5rem' }}>Sales see a number in full only on a lead they hold. Show it to one person here; it is hidden again by itself when the lead goes to someone else.</p>
             {(l.phone_unlocks ?? []).map((u) => <div key={u.staff_id} className="pm" style={{ marginBottom: '.5rem' }}>Shown to {u.name} since {when(u.since)}{u.by ? ` by ${u.by}` : ''}{u.reason ? `: ${u.reason}` : ''}
               <ActForm call="admin_do" name="lead_phone_hide" hidden={{ id, to: u.staff_id }} label="Hide it again" done="Hidden." inline /></div>)}
-            {l.phone_people.filter((p) => !(l.phone_unlocks ?? []).some((u) => u.staff_id === p.id)).map((p) => (
-              <ActForm key={p.id} call="admin_do" name="lead_phone_unlock" hidden={{ id, to: p.id }} label={`Show the phone to ${p.name}`} done="Shown." inline>
-                <label className="pl" htmlFor={`why-${p.id}`}>Reason (optional)</label><input id={`why-${p.id}`} name="reason" className="pi" maxLength={300} />
-              </ActForm>))}
+            {hidden.length ? <ActForm call="admin_do" name="lead_phone_unlock" hidden={{ id }} label="Show the phone" done="Shown.">
+              <label className="pl" htmlFor="show-to">Show it to</label><select id="show-to" name="to" className="pi" required defaultValue=""><option value="" disabled>Choose a person</option>{hidden.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+              <label className="pl" htmlFor="show-why">Reason (optional)</label><input id="show-why" name="reason" className="pi" maxLength={300} />
+            </ActForm> : null}
           </Card> : null}
           {open ? <Card title="Status">
             <ActForm call="staff_do" name="lead_set_status" hidden={{ id }} label="Update status">

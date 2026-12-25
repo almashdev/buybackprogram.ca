@@ -13,7 +13,7 @@ export default async function BugReports({ searchParams }: { searchParams: Promi
   return (
     <>
       <Head title="Bug reports" purpose={me.role === 'admin' ? 'Every report, newest first. Open one to triage it.' : 'The reports you sent and where each one stands.'} />
-      <p className="pm">{(['new', 'triaged', 'fixed', 'wont_fix'] as const).map((k) => <span key={k}><Link href={`/staff/bug-reports?status=${k}`}>{k.replace('_', ' ')}</Link> {r.counts[k] ?? 0}{' '}</span>)}<Link href="/staff/bug-reports">Show open ones</Link></p>
+      <p className="pm" style={{ marginBottom: '.75rem' }}>{(['new', 'triaged', 'fixed', 'wont_fix'] as const).map((k) => <span key={k}><Link href={`/staff/bug-reports?status=${k}`}>{k.replace('_', ' ')}</Link> {r.counts[k] ?? 0}{' '}</span>)}<Link href="/staff/bug-reports">Show open ones</Link></p>
       <Card title="Reports"><Table caption="Bug reports" rows={r.reports} empty="No bug reports here." cols={[
         { head: 'Report', cell: (b) => <Link href={`/staff/bug-reports/${b.id}`}>{b.number}</Link> }, { head: 'When', cell: (b) => when(b.created_at) },
         { head: 'By', cell: (b) => b.reporter?.name ?? '' }, { head: 'How bad', cell: (b) => SEVERITY[b.severity] ?? b.severity }, { head: 'Page', cell: (b) => b.page_path },

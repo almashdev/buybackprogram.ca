@@ -14,7 +14,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <>
       <Head title="Sales dashboard" purpose="From quote to payout: where sellers drop off, how fast we answer and pay, and which sources bring sales." />
       <Tabs current={`/staff/dashboard?days=${days}`} items={[7, 30, 90].map((n) => [`/staff/dashboard?days=${n}`, `Last ${n} days`] as [string, string])} />
-      <Tiles items={[{ k: 'Quotes shown', v: f.quotes ?? 0 }, { k: 'Sell requests', v: `${f.leads ?? 0} ${pct(f.leads ?? 0, f.quotes ?? 0)}` }, { k: 'Offers sent', v: f.offers ?? 0 }, { k: 'Accepted', v: `${f.accepted ?? 0} ${pct(f.accepted ?? 0, f.offers ?? 0)}` }, { k: 'Received', v: f.received ?? 0 }, { k: 'Paid', v: f.paid ?? 0 },
+      <Tiles items={[{ k: 'Quotes shown', v: f.quotes ?? 0 }, { k: 'Sell requests', v: <>{f.leads ?? 0}{f.quotes ? <small>{pct(f.leads ?? 0, f.quotes)} of quotes</small> : null}</> }, { k: 'Offers sent', v: f.offers ?? 0 }, { k: 'Accepted', v: <>{f.accepted ?? 0}{f.offers ? <small>{pct(f.accepted ?? 0, f.offers)} of offers</small> : null}</> }, { k: 'Received', v: f.received ?? 0 }, { k: 'Paid', v: f.paid ?? 0 },
         { k: 'Paid to sellers', v: cad(d.paid_cents) }, { k: 'Offers expired', v: f.expired ?? 0, warn: (f.expired ?? 0) > 0 }, { k: 'Returned', v: f.returned ?? 0 }]} />
       <Tiles items={[{ k: 'Average first reply', v: d.avg_first_reply_minutes === null ? 'No data yet' : `${d.avg_first_reply_minutes} min` }, { k: 'Average days from accepted to paid', v: d.avg_days_to_payout === null ? 'No data yet' : d.avg_days_to_payout },
         { k: 'Graded differently from the description', v: d.regrade_rate_pct === null ? 'No data yet' : `${d.regrade_rate_pct}%` }]} />

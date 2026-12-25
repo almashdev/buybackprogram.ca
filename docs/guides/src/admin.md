@@ -96,8 +96,8 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 
 Sales see a seller's number in full only on a lead they hold. When a salesperson needs the number of a lead they do not hold, they press **Ask an Admin to show the number** and you get a to-do.
 
-1. Open the lead. Under Who sees the phone, each Sales person has a button that says Show the phone to and their name.
-2. Add a reason if you like, then press the button for that person. They get an alert, and their ask is done.
+1. Open the lead. Under Who sees the phone, choose the person in **Show it to**.
+2. Add a reason if you like, then press **Show the phone**. They get an alert, and their ask is done.
 3. To take it back, press **Hide it again** beside their name.
 4. When the lead goes to someone else, every other person's view is hidden by itself.
 

@@ -1,5 +1,6 @@
 // What the app may ask the database to do on the staff pages, and how its values are shaped. Pure: unit tested without a
 // database. Each name is one staff_do action the website's forms already call (the database checks the role, as on the site).
+import { cad } from '../../../lib/cad.ts';
 import { shortWhen } from '../../../lib/dates.ts';
 
 export type FieldType = 'uuid' | 'text' | 'long' | 'cents' | 'bool' | 'date' | readonly string[];
@@ -65,7 +66,7 @@ export function shapeAction(name: string, values: unknown, table: Record<string,
 }
 
 // Words the website's portal uses (src/features/portal/ui.tsx), the same here.
-export const cad = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `$${Math.round(cents / 100).toLocaleString('en-CA')}`);
+export { cad };
 export const when = (iso: string | null | undefined): string => shortWhen(iso);
 export const monthLabel = (month: string): string => new Date(`${month}T12:00:00Z`).toLocaleDateString('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const monthOf = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;

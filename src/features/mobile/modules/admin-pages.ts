@@ -1,5 +1,6 @@
 // REQ-094, Admin slice: one builder per Admin page. Each takes what the website page reads from the database (same door
 // names, same shapes) and returns the page model the app draws, with the website's own words. Pure code, unit tested.
+import { cad } from '../../../lib/cad.ts';
 import { shortWhen } from '../../../lib/dates.ts';
 import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model';
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
@@ -11,7 +12,7 @@ import type { StaffPagesData } from '../../staff-pages/model.ts';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
 
 export const when = (iso: string | null | undefined): string => shortWhen(iso);
-export const cad = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `$${Math.round(cents / 100).toLocaleString('en-CA')}`);
+export { cad };
 const dollars = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : String(cents / 100));
 const ln = (head: string, v: unknown): string | null => (v === null || v === undefined || v === '' || v === false ? null : `${head}: ${String(v)}`);
 const lines = (...a: Array<string | null>): string[] => a.filter((x): x is string => x !== null);

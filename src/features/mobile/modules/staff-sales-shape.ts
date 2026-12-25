@@ -88,7 +88,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   finance_assumption_set: { ...A('Save', { key: 'code' }, [f('value', 'Value', 'text', { max: 40 })], 'Saved.'), admin: true },
   finance_assumption_set_cents: { ...A('Save', { key: 'code' }, [f('value', 'Value in dollars', 'cents')], 'Saved.'), admin: true, as: 'finance_assumption_set' },
   model_save: { ...A('Save model', { type: 'code' }, [f('name', 'Model name', 'text', { max: 80 }), f('brand', 'Brand', 'text', { max: 40 }), f('storages', 'Storage sizes (for example 128GB, 256GB)', 'text', { max: 80 })], 'Saved. Add its prices under Models with no price.'), admin: true },
-  lead_phone_unlock: { ...A('Show the phone', { id: 'uuid', to: 'uuid' }, [f('reason', 'Reason (optional)', 'text', { max: 300 })], 'Shown.'), admin: true },
+  lead_phone_unlock: { ...A('Show the phone', { id: 'uuid' }, [f('to', 'Show it to', 'pick', { required: true }), f('reason', 'Reason (optional)', 'text', { max: 300 })], 'Shown.'), admin: true },
   lead_phone_hide: { ...A('Hide it again', { id: 'uuid', to: 'uuid' }, [], 'Hidden.'), admin: true }
 };
 

@@ -2,7 +2,7 @@ import 'server-only';
 import type { SaleData } from '@/features/seller/SaleView';
 import { textPdf } from '@/lib/pdf';
 
-const money = (c: number | null | undefined) => (c === null || c === undefined ? '' : `$${(c / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const money = (c: number | null | undefined) => (c === null || c === undefined ? '' : `${c < 0 ? '-' : ''}$${(Math.abs(c) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const day = (iso: string | null | undefined) => (iso ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long' }).format(new Date(iso)) : 'not yet');
 
 /** The statement of a bulk deal as a PDF: every device, offered and paid, the reason for a change, the erasure record. */
