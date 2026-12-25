@@ -16,13 +16,19 @@ It replaces the older Capacitor shell in `apps/buyback` and its workflow `apps.y
 Everything here is under Almash Inc., never another brand's account. Claude never types a password, a key or a code; paste secrets yourself. The company-wide steps (1, 2 and the Expo account) are done once for all brands; the Firebase and store records are per app.
 
 1. **D-U-N-S number** for Almash Inc. (free, about 5 business days). Skip if it exists.
-2. **Apple Developer Program**, organisation, 99 USD a year (once for all brands). Then App Store Connect: make the app record `BuyBack Program`, bundle id `ca.buybackprogram.app`. Tell Claude the 10 character Team ID.
+2. **Apple Developer Program**, organisation, 99 USD a year (once for all brands). Then App Store Connect: make the app record `BuyBack Program`, bundle id `ca.buybackprogram.app`. Tell Claude the 10 character Team ID and the app's Apple ID (App Information, a number): Claude puts that number in `apps/buyback-native/eas.json` (`ascAppId`), which holds a placeholder today, and a submit fails until then.
 3. **Google Play Console**, organisation, 25 USD once (all brands). Make the app `BuyBack Program`, package `ca.buybackprogram.app`. After the first signed build, copy the app signing SHA-256 fingerprint (Play Console, Setup, App signing).
 4. **Expo account** (free, once): make an access token (expo.dev, Account settings, Access tokens) and add it as the GitHub secret `EXPO_TOKEN` on this repository.
 5. **Firebase** (console.firebase.google.com): make the project `buyback` with the Android app `ca.buybackprogram.app` and the iPhone app `ca.buybackprogram.app`. Upload the Apple push key (Apple Developer, Keys, Apple Push Notifications) to Firebase, Project settings, Cloud Messaging. Download `google-services.json`, `GoogleService-Info.plist` and the service account JSON (Project settings, Service accounts, Generate new private key).
-6. **Server env** (the Almash server's env file for buyback; paste yourself): `FCM_SERVICE_ACCOUNT` (the service account JSON on one line), `APP_APPLE_TEAM_ID` (step 2), `APP_ANDROID_CERT_SHA256` (step 3, comma separated if several), `MOBILE_ELEVATE_SECRET` (any random text of 32 characters or more; without it money cannot be sent from the app). The next deploy picks them up.
+6. **Server keys**: add these lines to the GitHub secret `APP_SECRETS` of this repository (environment `production`): `FCM_SERVICE_ACCOUNT` (the service account JSON on one line), `APP_APPLE_TEAM_ID` (step 2), `APP_ANDROID_CERT_SHA256` (step 3, comma separated if several), `MOBILE_ELEVATE_SECRET` (any random text of 32 characters or more; without it money cannot be sent from the app). For the Google button in the app, also `GOOGLE_IOS_CLIENT_ID` and `GOOGLE_ANDROID_CLIENT_ID` (Google Cloud, Credentials). The next deploy picks them up. To check: `https://buybackprogram.ca/.well-known/apple-app-site-association` opens a file, not a 404.
 7. **GitHub secrets** for the build: the two Firebase files as `GOOGLE_SERVICES_JSON` and `GOOGLE_SERVICE_INFO_PLIST` (base64 of each file).
 8. **Store keys for submitting** (each store makes the key; paste them yourself as GitHub secrets, base64 of the file): App Store Connect, Users and Access, Integrations, App Store Connect API, make a key with the App Manager role: `APP_STORE_CONNECT_API_KEY` (the .p8 file), `ASC_KEY_ID`, `ASC_ISSUER_ID`. Google Play Console, Setup, API access: make a service account with the Release manager role: `PLAY_SERVICE_ACCOUNT_JSON`.
+
+## Before the first build
+
+- The site must be live: the app talks only to buybackprogram.ca.
+- Staff phone keys: the app signs staff in with a phone key, and today an Admin can make one only for themselves (`docs/handoff/OWNER_STEPS.md`). Sellers are not affected.
+- Walk every screen on the Simulators: workflow `native-sim` with `screens` ticked. It opens the app on an iPhone, an iPad and an iPhone Duo (closed, open and folded) and keeps the pictures.
 
 ## Build and submit (Claude, once the steps above are done)
 

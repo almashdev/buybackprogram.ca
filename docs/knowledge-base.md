@@ -10,13 +10,13 @@ BuyBack Program (buybackprogram.ca) buys used phones, tablets and laptops in Can
 
 - Next.js 16 (App Router), TypeScript, Node 22, `output: 'standalone'`, one container on the Almash server behind Caddy. Cloudflare is DNS and proxy only. No Vercel, no Cloudflare Workers (owner rule, 2026-11-13). See `docs/hosting/README.md`.
 - Postgres: own database `buyback`, roles `bb_*`. The web role is a member of `service_role` and reaches the database only through `app.*` functions. It has no table access. Staff calls go through `app.door`.
-- `@almash/kit` is vendored in `packages/kit` (see `packages/kit/VENDORED_FROM`) and used as `@almash/kit/<module>`.
-- Email: Amazon SES for transactional and staff mail, Resend for marketing. Every email is built from `emails/` in the BuyBack theme.
+- `@almash/kit` is a git dependency pinned to a tag in `package.json` (kit-v0.60.3 on Dec 25) and used as `@almash/kit/<module>`. Never copy its files here.
+- Email: Amazon SES for every email. Every email is built from `emails/` in the BuyBack theme.
 - Scheduled work: the server's scheduler calls `POST /api/tick` every minute with `TICK_SECRET`.
 
 ## Roles
 
-Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with two-step sign-in). Sellers have no account until release 2; they use the private link `/my-request/<token>`.
+Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with two-step sign-in). Sellers have an account (`/account`: Almash account, Google, password, email link or text code) and a private link for each sale (`/sale/<token>`) and request (`/my-request/<token>`).
 
 ## Where things live
 
@@ -29,7 +29,7 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | Staff portal | `src/app/staff`, `src/app/admin`, `src/features/portal/` |
 | Hub contract | `src/app/internal/v1/[...path]/route.ts`, `src/app/sso/*` |
 | Server modules | `src/server/` (db, staff, site, mail, tick, forms, hub) |
-| Database | `db/migrations/0001` to `0058`, tests in `db/tests/` |
+| Database | `db/migrations/0001` to `0108`, tests in `db/tests/` |
 | Device tests (R5, 0056) | The checklist engine (`app.checklist_*`, reusable: no phone or sale column), the phone template, the seller self-test `/test/<link>` (`src/features/device-test`, `src/portable/checklist`, `/api/device-test`), the staff device test `/staff/sales/<id>/test/<device>`, grading through `app.intake_test_finish`, the seller's signature for price changes (`app.deduction_acceptance`), browser test `tests/e2e/self-test.mjs` |
 | Security audit (R5, 0057) | `docs/security/AUDIT-2026-11-20.md`, DB test `40_security_audit.sql`, `src/lib/request-safety.ts` |
 | Bulk deals (R3) | `db/migrations/0031_bulk_deals.sql`, `src/features/bulk/BulkCard.tsx`, `/staff/business`, statement `src/server/statement.ts`, `/sale/<token>/statement` |
@@ -39,6 +39,15 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | Risk and retention (R4) | `0038_risk_retention.sql`, device check adapter `src/integrations/imei`, `/staff/risk`, nightly `retention_run` |
 | Loader and motion (R5) | `src/components/loader/` (BrandLoader is the one loader; RouteProgress; skeletons), `src/portable/motion/` (tokens, runtime, pause control, LineDraw), `src/features/home/HeroMark.tsx` |
 | R48 port (R5, 0054) | texts fall back and drop (`app.texts_due`), `app.push_lost` and `PushKeeper`, staff inactivity (`app.session_state`, `/staff-restore`, `/admin/staff-access`), Work chats (`src/features/onboarding`), deduction evidence (`app.deduction_evidence`), disputes (`/staff/disputes`), tips (`app.tip`, ledger 2220), lead source and merge (`app.lead_extras`, `app.lead_merge`) |
+| Several devices (0102) | `app.lead_item`, `app.offer_create_list`, the Devices card on `/staff/leads/<id>` |
+| Price alerts (0103, 0108) | `app.price_watch`, started only by the button in our email |
+| Prices | `/staff/prices` (Models with no price, Change many prices at once), 0104 adds 70 models with no price |
+| Erasure certificate (0105) | `app.wipe_certificate_try`, `/certificate/<code>` |
+| Staff menu and search (0106) | `src/features/portal/menu.ts`, `/staff/search` (`app.desk_search`) |
+| Live map (0107) | kit `live-map`, `/staff/live-map` |
+| Data checks (0088, 0089) | `/staff/data-checks`, kit `data-checks` |
+| Phone app | `apps/buyback-native`, `/api/m/v1`, `src/features/mobile`; layouts in `apps/buyback-native/src/layout.ts` |
+| Investor updates | `src/content/investor-news.ts`, written by hand. `deck-updates.json` is generated and shown nowhere |
 | Emails | `emails/src/emails/*.mjs`, built into `src/emails/templates.generated.json` |
 | Checks | `scripts/check-all.sh` (the CI order, locally), `scripts/smoke.mjs`, `.github/workflows/ci.yml` |
 
@@ -71,7 +80,8 @@ Tables, buckets, scheduled jobs and Vercel features the old app used: none (no d
 | R2, R2A | Built and checked locally | `docs/releases/r2*.md`, `r2a.md` |
 | R3 | Built in six parts (0031 to 0044), checked locally; rows still open are marked in the plan | `docs/releases/r3.md` |
 | R4 | Parts 1 to 6 built (0038, 0039, 0045 to 0053, part 6 is the books at /staff/accounting), checked locally; only the Fable security audit is open | `docs/releases/r4.md` |
-| R5 | Part 1: the CarmaCars release 48 port (0054, 0055). Part 2: device tests (0056, 0058) and the security audit (0057). Checked locally; go-live steps in `docs/handoff/GO_LIVE.md` | `docs/releases/r5.md` |
+| R5 | Part 1: evidence, disputes, tips and staff access (0054, 0055). Part 2: device tests (0056, 0058) and the security audit (0057). Checked locally; go-live steps in `docs/handoff/GO_LIVE.md` | `docs/releases/r5.md` |
+| Dec 24 and 25 | Schema 0108. Built, not deployed: the domain is not registered yet | `docs/releases/2026-12-25.md` |
 
 New in R3 parts 4 to 6 and R4 parts 2 and 3: staff and Admin calls are rows in `app.door_route` (no door rewrite); outside services each have an adapter with a fake in `src/integrations/` (google, meta, maps, llm, media, ads, crm; media, ads and crm wait in production until their key is set, fakes only in CI and local runs); jobs are listed in `src/server/tick.ts`.
 
