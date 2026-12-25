@@ -1,4 +1,4 @@
--- 0124 (REQ-050, REQ-112): a live chat, before the agents are switched on. Kit 0.73.3, 0.73.6 and 0.74.1.
+-- 0126 (REQ-050, REQ-112): a live chat, before the agents are switched on. Kit 0.73.3, 0.73.6 and 0.74.1.
 --   1. A visitor who asks for a person after an automatic answer waits again in the reply watch, also when they ask a second time.
 --   2. An agent takes a chat nobody has after 2 minutes, and one a colleague has after 10 (app.agent_setting). A colleague has it when
 --      they answered in it, or opened it after the visitor wrote. The list of work is made once a minute.
@@ -63,4 +63,4 @@ select pg_temp.patch_fn('app._agent_guard(uuid, text, jsonb)'::regprocedure, $o$
 select pg_temp.patch_fn('app._agent_figure_error(uuid, text)'::regprocedure, $o$no half price, no discount. Hand back.'$o$,
   $n$no half price, no discount, and never the words costs nothing. Leave that sentence out and answer the rest. Hand back when it is all they ask.'$n$);
 
-update app.schema_marker set version = 124, applied_at = now();
+update app.schema_marker set version = 126, applied_at = now();

@@ -267,10 +267,10 @@ select test.ok('a search finds nothing of others there', (pg_temp.act('sales', '
 select pg_temp.says('and no note goes on the request it typed', 'sales', 'lead_note', jsonb_build_object('id', test.id('ag:typed'), 'body', 'Hello'), 'Check our records first%');
 select pg_temp.says('a chat is not closed on a person who waits', 'sales', 'chat_close', jsonb_build_object('id', test.id('ag:c2')), 'This person still waits%');
 update app.chat set seen_at = now() where id = test.id('ag:c2');
-select pg_temp.says('a colleague opened it: the agent stays out (0124)', 'sales', 'chat_reply', jsonb_build_object('id', test.id('ag:c2'), 'body', 'Your sale page shows where to add your ID.'), 'This chat has its answer, or a colleague%');
+select pg_temp.says('a colleague opened it: the agent stays out (0126)', 'sales', 'chat_reply', jsonb_build_object('id', test.id('ag:c2'), 'body', 'Your sale page shows where to add your ID.'), 'This chat has its answer, or a colleague%');
 update app.chat set seen_at = null where id = test.id('ag:c2');
 select pg_temp.says('the table price is fine, with our own link', 'sales', 'chat_reply', jsonb_build_object('id', test.id('ag:c2'), 'body', format('For an iPhone 13, 128GB, in good condition we pay $%s, settled after we inspect it. For your sale, open your sale page: https://buybackprogram.ca/account', pg_temp.price('good') / 100)), 'ok');
-select pg_temp.says('what costs nothing is left out, the rest is answered (0124)', 'sales', 'chat_reply', jsonb_build_object('id', test.id('ag:c2'), 'body', 'A quote costs nothing.'), '%Leave that sentence out and answer the rest%');
+select pg_temp.says('what costs nothing is left out, the rest is answered (0126)', 'sales', 'chat_reply', jsonb_build_object('id', test.id('ag:c2'), 'body', 'A quote costs nothing.'), '%Leave that sentence out and answer the rest%');
 select pg_temp.says('then it closes', 'sales', 'chat_close', jsonb_build_object('id', test.id('ag:c2')), 'ok');
 insert into app.chat (id, status, channel, external_id, last_in_at) values (test.id('ag:wa'), 'waiting', 'whatsapp', '15550100177', now());
 insert into app.sale (id, code, title, offer_cents, contact) values (test.id('ag:wasale'), 'BB-AGWHAT', 'iPhone 13', 100, '{"phone":"+15550100177"}');

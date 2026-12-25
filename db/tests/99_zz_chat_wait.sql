@@ -1,4 +1,4 @@
--- 0124: who has a live chat, how long an agent waits, and a visitor who asks for a person after an automatic answer.
+-- 0126: who has a live chat, how long an agent waits, and a visitor who asks for a person after an automatic answer.
 select test.suite('chat wait');
 select test.mk_staff('cw_ada', 'sales');
 create function pg_temp.waits(p_id uuid) returns boolean language sql as $$ select exists (select 1 from app._agent_inbox() i where i.ref like p_id || '@%') $$;
