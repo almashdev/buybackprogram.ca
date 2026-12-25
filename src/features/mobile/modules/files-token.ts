@@ -5,7 +5,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const PDF_SECONDS = 2 * 60;
 const MIN_SECRET = 32;
-export type PdfWhat = { k: 'statement'; month: string } | { k: 'accounting'; view: string; from?: string; to?: string; account?: string };
+export type PdfWhat = { k: 'statement'; month: string } | { k: 'sale_file'; id: string } | { k: 'accounting'; view: string; from?: string; to?: string; account?: string };
 const sign = (body: string, secret: string) => createHmac('sha256', secret).update(body).digest('base64url');
 const MONTH = /^\d{4}-\d{2}-01$/, DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -14,6 +14,7 @@ export function readPdfWhat(b: unknown): PdfWhat | null {
   const o = b && typeof b === 'object' ? (b as Record<string, unknown>) : {};
   const s = (k: string) => (typeof o[k] === 'string' ? (o[k] as string) : '');
   if (o.kind === 'statement') return MONTH.test(s('month')) ? { k: 'statement', month: s('month') } : null;
+  if (o.kind === 'sale_file') return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(s('id')) ? { k: 'sale_file', id: s('id') } : null;
   if (o.kind === 'accounting') {
     const view = s('view');
     if (!/^[a-z_]{1,20}$/.test(view)) return null;

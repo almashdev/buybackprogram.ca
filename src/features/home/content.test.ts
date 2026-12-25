@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkMeta } from '@almash/kit/src/seo/meta.ts';
-import { businessBenefits, faqs, howItWorks, whyUs } from './content.ts';
+import { an, payoutShort, businessBenefits, faqAnswer, faqPage, faqs, howItWorks, whyUs } from './content.ts';
 
 const facts = { site_name: 'BuyBack Program', site_email: 'sales@example.test', site_phone: '+15550100100', site_whatsapp: '', site_area: 'Toronto and the GTA', company_address: '', reply_time_text: 'within 2 hours',
   payout_time_text: 'within one business day of you accepting the final offer', payout_methods_text: 'Interac e-Transfer', stats_devices_bought: 0, stats_sellers_paid: 0, dropoff_enabled: true, dropoff_area_text: 'Ontario',
@@ -16,6 +16,11 @@ test('copy names only the payout methods in settings, and no unverified promise'
   assert.doesNotMatch(all, /[\u2014\u2013]/);
 });
 test('the FAQ keeps the eight questions of the existing site', () => assert.equal(faqs(facts).length, 8));
+test('the FAQ page answers blacklisted phones, parcel insurance and what goes in the box, and promises no cover (REQ-012)', () => {
+  const qa = faqPage(facts); assert.equal(new Set(qa.map((f) => f.question)).size, qa.length);
+  assert.match(faqAnswer(facts, 'blacklist'), /^No\. .*lost or stolen.*payment plan.*IMEI/); assert.match(faqAnswer(facts, 'insured'), /^Our terms do not include parcel insurance/); assert.match(faqAnswer(facts, 'box'), /packing slip/);
+  assert.doesNotMatch(qa.map((f) => f.answer).join(' '), /[\u2014\u2013]|we (insure|cover)|fully insured/i);
+});
 
 // Every fixed page's metadata: a title of 20 to 60 characters and a description of 70 to 160, none repeated.
 test('fixed page titles and descriptions are the right length and unique', () => {
@@ -35,3 +40,10 @@ test('fixed page titles and descriptions are the right length and unique', () =>
   }
   assert.ok(n >= 4, `only ${n} static page metas found`);
 });
+test('the payout tile holds a short value, and none when it cannot be short', () => {
+  assert.equal(payoutShort('within one business day of you accepting the final offer'), 'Within one business day');
+  assert.equal(payoutShort('the same day'), 'The same day');
+  assert.equal(payoutShort('as soon as our finance person has looked at your account'), null);
+  assert.equal(payoutShort(''), null);
+});
+test('a or an before a model name', () => { assert.deepEqual(['iPhone 13', 'Samsung Galaxy S24', 'OnePlus 13', 'MacBook Neo'].map(an), ['an', 'a', 'an', 'a']); });

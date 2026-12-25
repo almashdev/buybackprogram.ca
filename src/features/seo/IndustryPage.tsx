@@ -35,12 +35,12 @@ export async function IndustryPage({ type, industry, place }: { type: string; in
     { id: 'terms', heading: 'Bulk terms', icon: 'fleet', paras: [...businessBenefits(s), `Paid by ${s.payout_methods_text}, ${s.payout_time_text}.`, ...(d.place ? [`From ${d.place.name}: courier pickup from ${s.bulk_pickup_min_devices} devices; smaller lots ship with prepaid labels, usually ${d.place.days_min} to ${d.place.days_max} business days${d.place.carrier_confirmed ? '' : ' (an estimate)'}.`] : [])],
       stats: d.place ? [{ value: `${d.place.days_min} to ${d.place.days_max}`, unit: 'business days', label: `Prepaid label from ${d.place.name}`, icon: 'route' }] : undefined },
     linksSection('others', `Other devices from ${d.industry.plural}`, d.other_types.map((t) => ({ href: `/business/sell-${t.id}/${d.industry.slug}`, label: t.plural })), 'phone'),
-    linksSection('industries', `${d.type.plural} from other businesses`, d.related.map((r) => ({ href: `/business/sell-${r.type}/${r.slug}`, label: cap(r.name) })), 'building'),
+    linksSection('industries', `Other businesses that sell ${d.type.plural}`, d.related.map((r) => ({ href: `/business/sell-${r.type}/${r.slug}`, label: cap(r.name) })), 'building'),
   ].filter((x): x is VizSection => !!x);
   return (
     <Page title={`Sell your ${d.industry.name}'s ${d.type.plural}${where}`} lead={d.industry.intro} trail={trail}>
       <VizBoard sections={sections} />
-      <aside aria-labelledby="bulk-quote" className="bg-secondary rounded-2xl border border-border p-6 sm:p-8 h-fit max-w-[720px] mb-12"><h2 id="bulk-quote" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-4">Request a bulk quote</h2><LeadForm kind="bulk" /></aside>
+      <aside aria-labelledby="bulk-quote" className="bg-secondary rounded-2xl border border-border p-6 sm:p-8 h-fit max-w-[45rem] mb-12"><h2 id="bulk-quote" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-4">Request a bulk quote</h2><LeadForm kind="bulk" /></aside>
       <VizFaq items={d.industry.faq.map((f) => ({ question: f.q, answer: f.a }))} title={`Questions ${d.industry.plural} ask`} />
       <JsonLd trail={trail} path={path} nodes={[service(SITE, { name: `${d.type.name} buyback for ${d.industry.plural}${where}`, path, serviceType: 'Bulk used device buyback', areaServed: d.place ? [d.place.name] : ['Canada'] }), faqLd(d.industry.faq.map((f) => ({ question: f.q, answer: f.a })))]} />
     </Page>

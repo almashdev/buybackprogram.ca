@@ -1,17 +1,19 @@
 'use client';
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { StreetInput, usePostalFill } from '@/features/forms/AddressFill';
-import { acceptNow, birthdaySave, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, requestLink, saveBank, saveProfile, sellerAct, signIn, openLink, type SellerState } from './actions';
+import { acceptNow, birthdaySave, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, requestLink, saveBank, saveProfile, sellerAct, signIn, openLink, stopWatch, type SellerState } from './actions';
 
 const START: SellerState = { ok: false, message: '' };
 export const input = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber';
 export const label = 'block text-sm font-medium text-navy mb-1.5';
 const primary = 'bg-amber text-navy font-semibold px-6 py-3 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60';
 const ghost = 'border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg disabled:opacity-60';
-const ACTIONS = { act: sellerAct, acceptNow, signIn, requestLink, openLink, saveProfile, saveBank, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, birthdaySave } as const;
+const ACTIONS = { act: sellerAct, acceptNow, signIn, requestLink, openLink, saveProfile, saveBank, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, birthdaySave, stopWatch } as const;
 export interface Target { token?: string; id?: string }
+/** Sends the form without React's own reset after it: a refusal keeps every word that was typed. */
+export const sendKept = (e: React.FormEvent<HTMLFormElement>, run: (f: FormData) => void) => { e.preventDefault(); const f = new FormData(e.currentTarget); startTransition(() => run(f)); };
 const Msg = ({ s }: { s: SellerState }) => (s.message ? <p role={s.ok ? 'status' : 'alert'} className={`text-sm ${s.ok ? 'text-emerald-700' : 'text-destructive'}`}>{s.message}</p> : null);
 function Hidden({ t, action }: { t?: Target; action?: string }) {
   return <>{action ? <input type="hidden" name="_action" value={action} /> : null}{t?.token ? <input type="hidden" name="_token" value={t.token} /> : null}{t?.id ? <input type="hidden" name="_id" value={t.id} /> : null}</>;
@@ -23,7 +25,7 @@ export function SellerForm({ use, action, target, hidden = {}, button, children,
   useEffect(() => { if (state.ok) ref.current?.reset(); }, [state]);
   return (
     // money: a payout form is never machine-translated (a translator rewrites the fields and React loses them, release 46)
-    <form ref={ref} action={run} className="space-y-4" translate={money ? 'no' : undefined} onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
+    <form ref={ref} action={run} className="space-y-4" translate={money ? 'no' : undefined} onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); else sendKept(e, run); }}>
       <Hidden t={target} action={action} />{Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
       <div className="flex flex-wrap items-center gap-3"><button className={quiet ? ghost : primary} disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Working' : button}</button><Msg s={state} /></div>
@@ -52,7 +54,7 @@ export function AcceptForm({ target, bulk, company, price, methods, route, dropo
     if (m?.detail_label && !v('payout_detail')) out.push(m.detail_label);
     if (['d_owner', 'd_not_stolen', 'd_signed_out', 'd_truthful'].some((k) => f.get(k) !== 'on')) out.push('Each of the four declarations');
     setMissing(out);
-    if (out.length) e.preventDefault();
+    if (out.length) e.preventDefault(); else sendKept(e, run);
   }
   return (
     <form action={run} onSubmit={check} className="space-y-5" noValidate translate="no">
@@ -75,10 +77,10 @@ export function AcceptForm({ target, bulk, company, price, methods, route, dropo
       </div>
       <details className="rounded-lg border border-border p-4"><summary className="cursor-pointer font-semibold text-navy text-sm">{bulk ? 'Read the bulk sale agreement' : 'Read the bill of sale'}</summary><pre className="whitespace-pre-wrap text-xs text-grey-text mt-3 font-sans">{billText}</pre></details>
       <fieldset className="space-y-2 text-sm text-navy"><legend className={label}>I declare that</legend>
-        <label className="flex gap-2"><input type="checkbox" name="d_owner" className="mt-1" /> {bulk ? 'The company owns these devices, or has the right to sell them, and none is under a loan, lease or financing plan. I have the authority to sell them for the company.' : 'I own this device, or have the right to sell it, and nobody else has a claim on it (no loan, lease or payment plan).'}</label>
-        <label className="flex gap-2"><input type="checkbox" name="d_not_stolen" className="mt-1" /> {bulk ? 'None is reported lost or stolen.' : 'It is not reported lost or stolen.'}</label>
-        <label className="flex gap-2"><input type="checkbox" name="d_signed_out" className="mt-1" /> {bulk ? 'Each device will be removed from every account and from company device management, with activation lock off and erased, before it is collected.' : 'I have signed out of my accounts, switched off any activation lock and erased it, or I will before I send it.'}</label>
-        <label className="flex gap-2"><input type="checkbox" name="d_truthful" className="mt-1" /> {bulk ? 'The device list is true, and I accept the bulk sale agreement above for the company.' : 'What I told you about the device is true, and I accept the bill of sale above.'}</label>
+        <label className="flex gap-3 py-0.5"><input type="checkbox" name="d_owner" /> {bulk ? 'The company owns these devices, or has the right to sell them, and none is under a loan, lease or financing plan. I have the authority to sell them for the company.' : 'I own this device, or have the right to sell it, and nobody else has a claim on it (no loan, lease or payment plan).'}</label>
+        <label className="flex gap-3 py-0.5"><input type="checkbox" name="d_not_stolen" /> {bulk ? 'None is reported lost or stolen.' : 'It is not reported lost or stolen.'}</label>
+        <label className="flex gap-3 py-0.5"><input type="checkbox" name="d_signed_out" /> {bulk ? 'Each device will be removed from every account and from company device management, with activation lock off and erased, before it is collected.' : 'I have signed out of my accounts, switched off any activation lock and erased it, or I will before I send it.'}</label>
+        <label className="flex gap-3 py-0.5"><input type="checkbox" name="d_truthful" /> {bulk ? 'The device list is true, and I accept the bulk sale agreement above for the company.' : 'What I told you about the device is true, and I accept the bill of sale above.'}</label>
       </fieldset>
       <div className="flex flex-wrap items-center gap-4"><button className={primary} disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Signing' : `Accept ${price} and sign`}</button>
         <div>{missing.length ? <ul role="alert" className="text-sm text-destructive">{missing.map((x) => <li key={x}>{x} is missing.</li>)}</ul> : <Msg s={state} />}</div></div>

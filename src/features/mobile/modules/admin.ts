@@ -7,7 +7,7 @@ import type { AgentOverview } from '@almash/kit/agents';
 import { crawlerVerdict, type HealStatus } from '@almash/kit/heal';
 import { parseAdminChange, scenesText, learnError, type AcademyAdminData } from '@almash/kit/learn';
 import { deck } from '@/content/deck';
-import updates from '@/content/deck-updates.json';
+import { investorNews } from '@/content/investor-news';
 import { door, rpc } from '@/server/db';
 import { env } from '@/lib/env';
 import { gridCounts } from '@/server/grid';
@@ -15,6 +15,7 @@ import { howto, howtos } from '@/server/howto';
 import { guideHtml } from '@/server/media-jobs';
 import { investorDeps } from '@/server/investor';
 import { learn } from '@/features/learn/server';
+import type { StaffPagesData } from '@/features/staff-pages/model';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { ACTIONS, buildParams, readDo, type AdminPage } from './admin-shape';
 import * as P from './admin-pages';
@@ -64,13 +65,14 @@ const LOADERS: Record<string, Loader> = {
       ...(s.crawlers ? { crawlers: { verdict: crawlerVerdict(s.crawlers), day: s.crawlers.day, failing: s.crawlers.failing } } : {}) });
   },
   'market-prices': async (c) => {
-    const [list, prices] = await Promise.all([as<MarketRow[]>(c, 'staff_read', 'price_market'), as<{ rows: Array<{ model: string; model_name: string }> }>(c, 'staff_read', 'prices_list', { type: 'iphone' })]);
-    return P.marketPricesPage(list, [...new Map(prices.rows.map((r) => [r.model, r.model_name])).entries()]);
+    const [list, prices] = await Promise.all([as<MarketRow[]>(c, 'staff_read', 'price_market'), as<{ models: Array<{ slug: string; name: string }> }>(c, 'staff_read', 'prices_list', { type: 'iphone' })]);
+    return P.marketPricesPage(list, prices.models.map((m): [string, string] => [m.slug, m.name]));
   },
+  'staff-pages': async (c) => P.staffPagesPage(await as<StaffPagesData>(c, 'admin_read', 'staff_pages')),
   lens: async (c) => P.lensPage(await rpc<P.LensOverview>('lens_read', { p_by: me(c), p_aal: 'aal2', p_name: 'lens_overview', p: { days: 7 } })),
   agents: async (c) => P.agentsPage(await rpc<AgentOverview>('agent_overview', { p_staff: me(c) })),
   'reply-channels': async () => P.replyChannelsPage(await rpc<ReplyChannelRow[]>('reply_channel_matrix', {}), new Date()),
-  deck: async () => P.deckPage(deck as never, updates as never),
+  deck: async () => P.deckPage(deck as never, investorNews),
   academy: async (c) => {
     const d = await learn.admin(me(c)) as AcademyAdminData;
     return P.academyPage({ settings: d.settings, paths: d.paths, progress: d.progress, sections: d.sections.map((s) => ({ slug: s.slug, title: s.title, blurb: s.blurb, edited: s.edited,
@@ -125,10 +127,8 @@ export const adminHandlers: Handler[] = [
     if (run) return run(c, r.values);
     const a = ACTIONS[r.key]!;
     const p = buildParams(a, r.values); if (!p.ok) throw new MobileError(p.message, 'bad_request', 400);
-    const out = await as<Record<string, unknown>>(c, a.call, a.name, p.p);
-    // a new key is shown once, right after it is made
-    const shown = r.key === 'api_key_create' && out && typeof out.token === 'string' ? out.token : undefined;
-    return shown ? { shown } : {};
+    await as(c, a.call, a.name, p.p);
+    return {};
   } },
   ...investorHandlers
 ];

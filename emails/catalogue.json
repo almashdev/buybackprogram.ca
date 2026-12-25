@@ -119,8 +119,12 @@
   "variables": [
    "company_name",
    "device_count",
+   "device_rows",
    "device_types",
-   "first_name"
+   "first_name",
+   "has_ask",
+   "has_list",
+   "list_total"
   ]
  },
  {
@@ -218,6 +222,22 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "first_name"
+  ]
+ },
+ {
+  "code": "data_wipe_certificate",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "The sale is paid and every device we bought is recorded as erased.",
+  "timing": "At once, right after the payout email or when Intake record the erasure later",
+  "subject": "Your data-wipe certificate for sale {{sale_code}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "certificate_code",
+   "device_name",
+   "first_name",
+   "sale_code",
+   "sale_token"
   ]
  },
  {
@@ -338,7 +358,9 @@
   "variables": [
    "answer_by",
    "device_name",
+   "device_rows",
    "final_price",
+   "has_list",
    "offer_price",
    "payout_time",
    "reason",
@@ -468,7 +490,9 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "device_name",
+   "device_rows",
    "first_name",
+   "has_list",
    "offer_price",
    "offer_valid_until",
    "payout_time",
@@ -534,6 +558,37 @@
    "reference",
    "sale_code",
    "sale_token"
+  ]
+ },
+ {
+  "code": "price_watch_confirm",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Somebody asked for a price alert with an email address that has not started one before. At most once a day.",
+  "timing": "At once",
+  "subject": "Start your price alert: {{device_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "stop_token"
+  ]
+ },
+ {
+  "code": "price_watch_up",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "The price of a device a person asked us to watch went up by the amount in settings or more. One email for all of their devices, then quiet days.",
+  "timing": "Within minutes, never at night",
+  "subject": "Price up to {{new_price}}: {{device_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "has_more",
+   "link_path",
+   "new_price",
+   "old_price",
+   "price_rows",
+   "stop_token"
   ]
  },
  {
@@ -623,8 +678,12 @@
   "variables": [
    "condition_label",
    "device_name",
+   "device_rows",
    "first_name",
+   "has_ask",
+   "has_list",
    "has_quote",
+   "list_total",
    "quote_price",
    "quote_valid_until",
    "request_token",
@@ -775,10 +834,13 @@
    "company_name",
    "device_count",
    "device_name",
+   "device_rows",
    "first_reply_minutes",
+   "has_list",
    "intent_level",
    "lead_id",
    "lead_summary",
+   "list_total",
    "quote_price",
    "source"
   ]
@@ -1102,6 +1164,19 @@
   ]
  },
  {
+  "code": "staff_page_taken_down",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "An Admin took down the page of a person in Sales.",
+  "timing": "At once",
+  "subject": "Your page was taken down",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "reason"
+  ]
+ },
+ {
   "code": "staff_payout_due",
   "audience": "staff_finance",
   "category": "transactional",
@@ -1130,6 +1205,34 @@
    "final_price",
    "payout_time",
    "sale_code"
+  ]
+ },
+ {
+  "code": "staff_plan_ended",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "The included Pro of a page reached its last day, or an Admin ended it.",
+  "timing": "At once",
+  "subject": "Your page is on the Free plan",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "plan_name"
+  ]
+ },
+ {
+  "code": "staff_plan_granted",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "An Admin included Pro for the page of a person in Sales.",
+  "timing": "At once",
+  "subject": "{{plan_name}} is included for your page",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "has_until",
+   "plan_name",
+   "until"
   ]
  },
  {
@@ -1201,10 +1304,13 @@
    "company_name",
    "device_count",
    "device_name",
+   "device_rows",
    "first_reply_minutes",
+   "has_list",
    "intent_level",
    "lead_id",
    "lead_summary",
+   "list_total",
    "quote_price",
    "source"
   ]

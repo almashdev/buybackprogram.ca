@@ -1,3 +1,4 @@
+import { stop } from '@/lib/dates';
 import { ActForm } from '@/features/portal/Act';
 import { rewriteReasonText } from '@almash/kit/seo';
 import { gscConfig } from '@/integrations/search';
@@ -29,7 +30,7 @@ export function SearchConsole({ gsc, saved }: { gsc: Gsc; saved?: string }) {
           <>
             <p><Badge tone="ok">connected</Badge> {gsc.link.property ?? 'Property not picked yet'}, as {gsc.link.account_email ?? 'a Google account'}.</p>
             <p className="pm">{gsc.link.clicks.toLocaleString('en-CA')} clicks, {gsc.link.impressions.toLocaleString('en-CA')} shown, click rate {pct(gsc.link.ctr) || '0%'}, average position {pos(gsc.link.position) || 'none'}.
-              {gsc.link.last_sync_at ? ` Last read ${when(gsc.link.last_sync_at)}, for ${gsc.link.window_start} to ${gsc.link.window_end}.` : ' Not read yet: the first read happens within an hour.'}{gsc.link.sitemap_at ? ` Sitemap sent ${when(gsc.link.sitemap_at)}.` : ''}</p>
+              {gsc.link.last_sync_at ? ` Last read ${when(gsc.link.last_sync_at)}, for ${gsc.link.window_start} to ${gsc.link.window_end}.` : ' Not read yet: the first read happens within an hour.'}{gsc.link.sitemap_at ? ` Sitemap sent ${stop(when(gsc.link.sitemap_at))}` : ''}</p>
             {gsc.link.last_error && <p className="pf__err">{gsc.link.last_error}</p>}
             <ActForm call="admin_do" name="gsc_disconnect" label="Disconnect Google" done="Google is disconnected." />
           </>

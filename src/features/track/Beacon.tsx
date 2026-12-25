@@ -21,14 +21,16 @@ export const savedBonus = (): string => read('bb_bonus') ?? '';
 export const saveBonus = (code: string) => write('bb_bonus', code);
 let queue: Ev[] = [];
 let sid = '';
-function flush(end = false) {
-  if (!queue.length && !end) return;
+// app.visit_live counts a page as open for 2 minutes after its last sign (kit live-map BEAT_MS)
+const BEAT_MS = 45_000;
+function flush(end = false, beat = false) {
+  if (!queue.length && !end && !beat) return;
   const consent = read('bb_consent') === 'analytics' ? 'analytics' : 'essential';
   const q = new URLSearchParams(location.search);
   const utm: Record<string, string> = {};
   for (const k of ['source', 'medium', 'campaign', 'term', 'content']) { const v = q.get(`utm_${k}`); if (v) utm[k] = v; }
   const body = JSON.stringify({ sid, vid: visitorId(), consent, device: innerWidth < 640 ? 'phone' : innerWidth < 1024 ? 'tablet' : 'desktop', ref: document.referrer && !document.referrer.startsWith(location.origin) ? document.referrer : '',
-    landing: sessionStorage.getItem('bb_landing') ?? location.pathname, utm, end: end ? '1' : '0', events: queue });
+    landing: sessionStorage.getItem('bb_landing') ?? location.pathname, path: location.pathname, utm, end: end ? '1' : '0', events: queue });
   queue = [];
   if (!navigator.sendBeacon?.('/api/t', new Blob([body], { type: 'application/json' }))) void fetch('/api/t', { method: 'POST', body, keepalive: true, headers: { 'content-type': 'application/json' } }).catch(() => undefined);
 }
@@ -41,9 +43,13 @@ export function Beacon() {
     sid = sessionStorage.getItem('bb_sid') ?? uuid(); sessionStorage.setItem('bb_sid', sid);
     if (!sessionStorage.getItem('bb_landing')) sessionStorage.setItem('bb_landing', location.pathname);
     const bye = () => flush(true);
+    // still here: every 45 seconds while the page is on screen, and when a person comes back to it (the Live map)
+    const beat = () => { if (document.visibilityState === 'visible') flush(false, true); };
+    const shown = (e: PageTransitionEvent) => { if (e.persisted) beat(); };
+    const timer = setInterval(beat, BEAT_MS);
     const err = (e: ErrorEvent) => { void fetch('/api/client-error', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: e.message, stack: e.error?.stack, path: location.pathname }) }).catch(() => undefined); };
-    addEventListener('pagehide', bye); addEventListener('error', err);
-    return () => { removeEventListener('pagehide', bye); removeEventListener('error', err); };
+    addEventListener('pagehide', bye); addEventListener('error', err); addEventListener('pageshow', shown); document.addEventListener('visibilitychange', beat);
+    return () => { clearInterval(timer); removeEventListener('pagehide', bye); removeEventListener('error', err); removeEventListener('pageshow', shown); document.removeEventListener('visibilitychange', beat); };
   }, []);
   useEffect(() => { track('page_view'); partnerRef(); }, [path]);
   // the cookie notice is the kit's one compact bar (REQ-096)

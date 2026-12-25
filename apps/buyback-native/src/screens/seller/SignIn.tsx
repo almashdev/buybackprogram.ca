@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Constants from 'expo-constants';
 import * as Google from 'expo-auth-session/providers/google';
 import { api, saveSeller } from '../../session';
+import { almash } from '../../almash';
 import { useMe } from '../../auth';
 import { useNav } from '../../nav';
 import { Button, Field, H1, P, Reveal, Screen } from '../../ui';
@@ -10,19 +11,21 @@ import { Msg, Section, useDo } from './kit';
 const gx = (Constants.expoConfig?.extra ?? {}) as { googleIos?: string; googleAndroid?: string };
 
 /** Seller sign-in, with the site's words: password, an emailed link (also how a forgotten password is replaced), a text code
- *  when the site has it on, and Google through the system sign-in sheet (no web view) when the server has it on. */
+ *  when the site has it on, and Google (the system sign-in sheet) or an Almash account (the phone's browser), never a web view, when the server has them on. */
 export function SignIn({ next }: { next?: string }) {
   const { refresh } = useMe(); const { open } = useNav();
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
   const [phone, setPhone] = useState(''); const [code, setCode] = useState('');
-  const [hasPhone, setHasPhone] = useState(false); const [hasGoogle, setHasGoogle] = useState(false);
+  const [hasPhone, setHasPhone] = useState(false); const [hasGoogle, setHasGoogle] = useState(false); const [hasAlmash, setHasAlmash] = useState(false);
   const pw = useDo(), lk = useDo(), rs = useDo(), ps = useDo(), pv = useDo();
-  useEffect(() => { api.get<{ phone: boolean; google?: boolean }>('public', '/seller/methods').then((r) => { setHasPhone(r.ok && r.data.phone); setHasGoogle(r.ok && !!r.data.google && !!(gx.googleIos || gx.googleAndroid)); }); }, []);
-  const done = async (t: { token: string } | null) => { if (!t) return; await saveSeller(t.token); await refresh(); if (next && next.startsWith('/') && !next.startsWith('//')) open(next); };
+  useEffect(() => { api.get<{ phone: boolean; google?: boolean; almash?: boolean }>('public', '/seller/methods').then((r) => { setHasPhone(r.ok && r.data.phone); setHasGoogle(r.ok && !!r.data.google && !!(gx.googleIos || gx.googleAndroid)); setHasAlmash(r.ok && !!r.data.almash); }); }, []);
+  const onward = () => { if (next && next.startsWith('/') && !next.startsWith('//')) open(next); };
+  const done = async (t: { token: string } | null) => { if (!t) return; await saveSeller(t.token); await refresh(); onward(); };
   return (
     <Screen>
       <Reveal><H1>Sign in to your account</H1><P quiet>See your sales, answer an offer and follow your payout.</P></Reveal>
       {hasGoogle ? <GoogleButton done={done} /> : null}
+      {hasAlmash ? <AlmashButton done={onward} /> : null}
       <Section i={1}>
         <Field label="Email address" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="username" textContentType="username" />
         <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" />
@@ -38,7 +41,7 @@ export function SignIn({ next }: { next?: string }) {
       </Section>
       {hasPhone ? (
         <Section i={3} title="Sign in with a code by text">
-          <P quiet>For the mobile number on your account. The code works for a few minutes.</P>
+          <P quiet>For the mobile number you saved under Profile. The code works for a few minutes.</P>
           <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
           <Button kind="quiet" title="Text me a code" busy={ps.busy} disabled={!phone.trim()} onPress={async () => { await ps.run(() => api.post<{ message: string }>('public', '/seller/phone/start', { phone }), (d) => d.message); }} />
           <Msg m={ps.msg} />
@@ -50,6 +53,18 @@ export function SignIn({ next }: { next?: string }) {
       <P quiet>An account is made for you when you accept an offer. Have a private link from one of our emails? It opens your sale without signing in.</P>
       <Button kind="quiet" title="Get a quote" onPress={() => open('/#estimator')} />
     </Screen>
+  );
+}
+
+/** "Continue with your Almash account" (REQ-114): the phone's browser signs the person in and comes back by the app link (src/almash.ts). */
+function AlmashButton({ done }: { done: () => void }) {
+  const [bad, setBad] = useState<string | null>(null); const next = useRef(done); next.current = done;
+  useEffect(() => almash.on((r) => { if (r.ok) next.current(); else setBad(r.message); }), []);
+  return (
+    <Section i={0}>
+      <Button kind="quiet" title="Continue with your Almash account" onPress={async () => { setBad(null); await almash.start().catch(() => setBad('Your browser did not open. Try again.')); }} />
+      <Msg m={bad ? { ok: false, text: bad } : null} />
+    </Section>
   );
 }
 

@@ -26,6 +26,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `comeback_1m` | seller | marketing | A month after a quote that did not become a sale, when the person may get marketing email. The last one. | yes |
 | `comeback_1w` | seller | marketing | A week after a quote that did not become a sale, when the person may get marketing email. | yes |
 | `contact_received` | seller | transactional | A visitor sends the contact form. | yes |
+| `data_wipe_certificate` | seller | transactional | The sale is paid and every device we bought on it has a record of how it was erased. Once. | yes |
 | `device_dropoff_booked` | seller | transactional | Staff book a drop-off time for an accepted sale. | yes |
 | `device_inspected_ok` | seller | transactional | The inspection confirms the offered price. | yes |
 | `device_label_ready` | seller | transactional | Intake record the prepaid label for an accepted sale. | yes |
@@ -51,6 +52,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `rewards_bonus` | seller | transactional | A Platinum or Diamond seller's birthday, or the holiday season day (rewards). | yes |
 | `rewards_tier_up` | seller | transactional | A seller reaches a higher rewards tier by devices sold in two years. | yes |
 | `sell_continue_request` | seller | transactional | A visitor saved a quote with an email address and did not finish the sell request. | yes |
+| `price_watch_confirm` | seller | transactional | Somebody asked for a price alert with an address that has not started one before. The alert starts with the button in this email. | yes |
+| `price_watch_up` | seller | transactional | The price of a device a person asked us to watch went up by the amount in settings or more. One email for all of their devices, then quiet days. In the account and as a push too, for a signed-in seller. | yes |
 | `sell_request_received` | seller | transactional | A visitor sends a sell request from the estimator or the offer form. | yes |
 | `seller_account_created` | seller | transactional | A seller accepts their first offer. | yes |
 | `seller_data_check` | seller | transactional | Staff remind a seller of details to check on the account or a sale (at most once a day). | yes |
@@ -84,8 +87,11 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_offer_accepted` | staff_sales | transactional | A seller accepts an offer and signs. | yes |
 | `staff_offer_declined` | staff_sales | transactional | A seller declines an offer. | yes |
 | `staff_outside_review` | staff_sales | transactional | A new review shows on the business profile. Urgent tier for 1 or 2 stars. | yes |
+| `staff_page_taken_down` | staff_sales | transactional | An Admin took down the page of a person in Sales. | yes |
 | `staff_payout_due` | staff_finance | transactional | The final price of a sale is settled. | yes |
 | `staff_payout_late` | staff_finance | transactional | A payout passes the promised time with nothing blocking it. | yes |
+| `staff_plan_ended` | staff_sales | transactional | The included Pro of a page reached its last day, or an Admin ended it. | yes |
+| `staff_plan_granted` | staff_sales | transactional | An Admin included Pro for the page of a person in Sales. | yes |
 | `staff_restore_requested` | staff_admin | transactional | A suspended staff member asked for access back. | yes |
 | `staff_review_received` | staff_sales | transactional | A seller leaves a review. Urgent tier for 1 or 2 stars. | yes |
 | `staff_risk_hold` | staff_finance | transactional | A device is flagged on its IMEI check, or a payout day does not match the bank. | yes |

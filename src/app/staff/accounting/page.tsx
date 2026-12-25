@@ -1,3 +1,4 @@
+import { monthYear, shortDay } from '@/lib/dates';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
@@ -41,9 +42,9 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
       {ledgerTables(d).map((t) => (
         <Card key={t.title} title={t.title}>
           {t.rows.length === 0 ? <p className="pm">Nothing in this period.</p> : (
-            <div style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={t.title}><table className="ptable" data-testid={`ledger-${view}`}><caption className="sr-only">{t.title}</caption>
-              <thead><tr>{t.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
-              <tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody></table></div>)}
+            <div style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={t.title}><table className="ptable" role="table" data-testid={`ledger-${view}`}><caption className="sr-only">{t.title}</caption>
+              <thead role="rowgroup"><tr role="row">{t.head.map((h) => <th key={h} scope="col" role="columnheader">{h}</th>)}</tr></thead>
+              <tbody role="rowgroup">{t.rows.map((r, i) => <tr key={i} role="row">{r.map((c, k) => <td key={k} role="cell" data-l={t.head[k] || undefined}>{c}</td>)}</tr>)}</tbody></table></div>)}
         </Card>))}
       {view === 'journal' ? (
         <>
@@ -65,9 +66,9 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
           <Card title="Close a month">
             <p className="pm" style={{ marginBottom: '.5rem' }}>A closed month takes no manual entry or expense; anything posted for it by itself lands on the first open day after. Close a month once the bank statement matches.</p>
             <ActForm call="staff_do" name="ledger_period" label="Close the month" confirm="Close this month?" done="Closed."><label className="pl" htmlFor="lp-m">Month (any day in it)</label><input id="lp-m" type="date" name="month" required className="pi" /></ActForm>
-            {periods.length ? <ul style={{ marginTop: '.6rem' }}>{periods.map((p) => <li key={p.month} className="pm">{String(p.month).slice(0, 7)} closed {String(p.closed_at).slice(0, 10)}{p.by ? ` by ${p.by}` : ''}</li>)}</ul> : <p className="pm" style={{ marginTop: '.5rem' }}>No month is closed yet.</p>}
+            {periods.length ? <ul style={{ marginTop: '.6rem' }}>{periods.map((p) => <li key={p.month} className="pm">{monthYear(p.month)} closed {shortDay(p.closed_at)}{p.by ? ` by ${p.by}` : ''}</li>)}</ul> : <p className="pm" style={{ marginTop: '.5rem' }}>No month is closed yet.</p>}
             {me.role === 'admin' && periods.length ? <ActForm call="staff_do" name="ledger_period" hidden={{ action: 'reopen' }} label="Reopen" done="Reopened.">
-              <label className="pl" htmlFor="lp-r">Month</label><select id="lp-r" name="month" className="pi">{periods.map((p) => <option key={p.month} value={p.month}>{String(p.month).slice(0, 7)}</option>)}</select></ActForm> : null}
+              <label className="pl" htmlFor="lp-r">Month</label><select id="lp-r" name="month" className="pi">{periods.map((p) => <option key={p.month} value={p.month}>{monthYear(p.month)}</option>)}</select></ActForm> : null}
           </Card>
         </>
       ) : null}

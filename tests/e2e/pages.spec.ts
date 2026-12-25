@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { axe, noNotice, sellerWithSale, shape, staffCookie } from './helpers.ts';
 
-const PUBLIC = ['/', '/worth/iphone-13', '/devices', '/how-it-works', '/about', '/faq', '/contact', '/business', '/privacy', '/terms', '/cancellation', '/account/sign-in', '/sign-in', '/blog', '/careers'];
+const PUBLIC = ['/', '/worth/iphone-13', '/devices', '/how-it-works', '/about', '/faq', '/contact', '/business', '/privacy', '/terms', '/cancellation', '/account/sign-in', '/sign-in', '/blog', '/careers',
+  '/buy', '/buy/iphone-13', '/compare', '/compare/sell-vs-trade-in/iphone-13', '/shop', '/guides', '/events', '/sell-iphone', '/sell-other-android', '/sell-iphone/toronto', '/sell/iphone-13/clarington', '/offer/iphone-13/in/canada-ontario-toronto', '/in/canada-ontario-toronto', '/fr', '/fr/valeur/iphone-13', '/investor/sign-in', '/notes'];
 const STAFF: Record<'admin' | 'sales' | 'intake' | 'finance', string[]> = {
   admin: ['/admin', '/admin/health', '/admin/settings', '/admin/growth', '/admin/kpis', '/admin/seo', '/admin/staff-access', '/admin/guides', '/admin/agents'],
   sales: ['/staff', '/staff/sales', '/staff/todos', '/staff/unanswered', '/staff/chats', '/staff/guide', '/staff/agents'],
@@ -21,6 +22,13 @@ async function check(page: import('@playwright/test').Page, path: string) {
 
 test.describe('public pages', () => {
   for (const p of PUBLIC) test(`${p} renders, fits and passes axe`, async ({ page }) => { await noNotice(page); await check(page, p); });
+  test('the device list filters as you type and keeps every link in the page the server sends', async ({ page, request }) => {
+    const html = await (await request.get('/devices')).text();
+    expect(html).toContain('href="/worth/iphone-13"'); expect(html).toContain('href="/worth/iphone-18-pro"');
+    await noNotice(page); await page.goto('/devices');
+    const list = page.locator('main a[href^="/worth/"]'); await expect.poll(async () => { await page.getByLabel('Find your model').fill('iphone13 mini'); return list.count(); }).toBe(1);
+    await page.getByLabel('Find your model').fill('nokia'); await expect(page.getByText('No model matches that.')).toBeVisible();
+  });
   test('a missing page is a real 404', async ({ page }) => { expect((await page.goto('/no-such-page'))?.status()).toBe(404); });
 });
 

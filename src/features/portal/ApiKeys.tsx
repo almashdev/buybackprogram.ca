@@ -5,7 +5,7 @@ export interface Key { id: string; label: string; tail: string; scope: 'read' | 
 // Keys and connected assistants: whose, what they may do, when last used, and a button to turn one off.
 export function KeyTable({ rows, showWho }: { rows: Key[]; showWho?: boolean }) {
   return <Table caption="Keys and connected assistants" rows={rows} empty="Nothing connected yet." cols={[
-    { head: 'Name', cell: (k) => <>{k.label}<br /><span className="pm">{k.client ? 'Connected assistant' : 'API key'} ending {k.tail}</span></> },
+    { head: 'Name', cell: (k) => <>{k.label}<br /><span className="pm">{k.client ? 'Connected assistant' : 'Phone or script key'} ending {k.tail}</span></> },
     ...(showWho ? [{ head: 'Acts as', cell: (k: Key) => k.who }] : []),
     { head: 'May', cell: (k) => <Badge tone={k.scope === 'write' ? 'warm' : 'ok'}>{k.scope === 'write' ? 'read and change' : 'read only'}</Badge> },
     { head: 'Last used', cell: (k) => k.last_used_at ? `${when(k.last_used_at)} (${k.calls} calls)` : 'never' },

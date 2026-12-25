@@ -5,6 +5,7 @@ import { Button, Field, H1, P, Reveal, Screen, Card, useTheme } from '../../ui';
 import type { ScreenProps } from '../types';
 import { Gate } from './Gate';
 import { Async, Msg, Pick, Section, useDo, useLoad } from './kit';
+import { type } from '../../theme';
 import type { RewardsVM } from './types';
 
 /** /account/rewards: tier, tiers, bonus codes and the one-time birthday. */
@@ -19,7 +20,7 @@ function RewardsBody() {
         <P quiet>{r.lead}</P>
         <Section i={1}>
           <Text style={{ color: c.text2, fontSize: 13 }}>Your tier</Text>
-          <Text style={{ color: c.text, fontSize: 30, fontWeight: '700' }}>{r.tier}</Text>
+          <Text style={{ color: c.text, fontSize: type.display, fontWeight: '700' }}>{r.tier}</Text>
           <P quiet>{r.summary}</P>{r.next ? <P quiet>{r.next}</P> : null}
         </Section>
         <Section title="Tiers" i={2}>{r.tiers.map((t) => <P key={t.label}><Text style={{ fontWeight: '700' }}>{t.label}</Text>{`, ${t.text}`}</P>)}</Section>

@@ -1,21 +1,31 @@
 name: native-sim
 # REQ-094: proves the native app compiles. Unsigned: an iOS simulator build and an Android debug build, with throwaway Firebase
-# files (nothing real, nothing signed, nothing shipped). Runs when the app changes and by hand. Store builds are apps-native.yml.
+# files (nothing real, nothing signed for a store, nothing shipped). Runs when the app changes and by hand. Store builds are apps-native.yml.
+# By hand with `screens`: the site and a test database run on the Mac, the app opens every screen of every role on an iPhone Duo (closed, open,
+# turned, half open), an iPhone and an iPad 13, and the pictures and a short video per role are kept as artifacts (shots-<device>). A walk fails when a page reported an error, the app stopped or
+# a picture is missing (REQ-120). The hub address in the walk is a dead one: it only makes the Almash button show. No job here has a secret.
+# iPhone Duo needs Xcode 27.1: the runner label xcode-27 (Macs are short; run the failed jobs again when one was not given).
 on:
   workflow_dispatch:
+    inputs:
+      screens: { description: Walk every screen on the Simulators and keep the pictures, type: boolean, default: false }
+      only: { description: 'Walk one device only: duo, iphone or ipad', type: string, default: '' }
+      reuse: { description: 'Walk again with the app and site an earlier run built (its run number in the address)', type: string, default: '' }
   pull_request:
     paths: ['apps/buyback-native/**', '.github/workflows/native-sim.yml']
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 concurrency:
-  group: "native-sim-${{ github.ref }}"
+  group: "native-sim-${{ github.ref }}-${{ inputs.screens && github.run_id || 0 }}" # a walk is never stopped by the next one
   cancel-in-progress: true
 jobs:
   ios:
-    runs-on: macos-15
-    timeout-minutes: 60
+    if: ${{ !inputs.reuse }}
+    runs-on: ${{ inputs.screens && 'xcode-27' || 'macos-26' }}
+    timeout-minutes: 75
     defaults: { run: { working-directory: apps/buyback-native } }
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/buyback-native/package-lock.json }
       - run: npm ci --ignore-scripts
@@ -37,19 +47,126 @@ jobs:
           <key>GOOGLE_APP_ID</key><string>1:000000000000:ios:0000000000000000</string>
           </dict></plist>
           PL
+      - name: The walk's own entry and address (this copy only)
+        if: inputs.screens
+        run: node -e "const f=require('fs'),p=JSON.parse(f.readFileSync('package.json')),a=JSON.parse(f.readFileSync('app.json'));p.main='scripts/sim/entry.tsx';a.expo.extra.apiBase='http://localhost:3400/api/m/v1';f.writeFileSync('package.json',JSON.stringify(p));f.writeFileSync('app.json',JSON.stringify(a))"
+      - run: xcodebuild -version && xcrun simctl list runtimes
       - run: npx expo prebuild --platform ios --no-install
       - run: cd ios && pod install
-      - name: Build for the simulator, unsigned
+      - name: Build for the simulator
         run: |
-          cd ios
+          set -o pipefail; cd ios
           WS=$(ls -d *.xcworkspace | head -1)
-          xcodebuild -workspace "$WS" -scheme "${WS%.xcworkspace}" -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -40
+          # a walk needs the finished app with its script inside, signed to run locally so the Keychain works
+          MODE=${{ inputs.screens && '"-configuration Release CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES"' || '"-configuration Debug CODE_SIGNING_ALLOWED=NO"' }}
+          xcodebuild -workspace "$WS" -scheme "${WS%.xcworkspace}" $MODE -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO build > build.log || { grep -E "error:|fatal|FAILED" build.log | head -40; tail -40 build.log; exit 1; }
+          tail -3 build.log
+          # the widget and the Lock Screen card live in their own extension inside the app (REQ-120)
+          ls -d build/Build/Products/*-iphonesimulator/*.app/PlugIns/ExpoWidgetsTarget.appex || { echo '::error::the app was built without its widget'; exit 1; }
+          [ "${{ inputs.screens }}" = true ] && tar -C build/Build/Products/Release-iphonesimulator -czf ../app.tgz "$(cd build/Build/Products/Release-iphonesimulator && ls -d *.app)" || true
+      - if: inputs.screens
+        uses: actions/upload-artifact@v4
+        with: { name: app, path: apps/buyback-native/app.tgz, retention-days: 3 }
+  site: # the site and its test database, made on Linux and run beside the Simulator
+    if: ${{ inputs.screens && !inputs.reuse }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env: { NEXT_TELEMETRY_DISABLED: '1', APP_ENV: ci, NEXT_PUBLIC_APP_URL: 'http://localhost:3400' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Test database with a sign-in for every role
+        run: |
+          KEEP=1 BB_TEST_DB=bb_sim BB_PGURL=postgres://postgres:postgres@localhost:5432/postgres bash scripts/test-db.sh
+          DATABASE_URL=postgres://postgres:postgres@localhost:5432/bb_sim node apps/buyback-native/scripts/sim/seed.mjs plan.json
+          docker exec "${{ job.services.postgres.id }}" pg_dump -U postgres -Fc bb_sim > site.dump
+          tar -czf site.tgz .next/standalone .next/static server public site.dump plan.json
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: site.tgz, retention-days: 3 }
+  screens:
+    if: ${{ !cancelled() && inputs.screens && !contains(needs.*.result, 'failure') }}
+    needs: [ios, site]
+    strategy: { fail-fast: false, matrix: { device: '${{ fromJSON(inputs.only && format(''["{0}"]'', inputs.only) || ''["duo","iphone","ipad"]'') }}' } }
+    # the regular iPhone's first boot on the xcode-27 Macs lost the machine twice: it runs on the standard image (iOS 26)
+    runs-on: ${{ matrix.device == 'iphone' && 'macos-26' || 'xcode-27' }}
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { path: got, merge-multiple: true, pattern: '{app,site}', run-id: '${{ inputs.reuse || github.run_id }}', github-token: '${{ github.token }}' }
+      - name: Start the Simulator
+        run: |
+          xcodebuild -version; xcrun simctl list runtimes
+          # a runtime knows which devices it can run; the newest regular iPhone is taken
+          read -r RT TYPE < <(xcrun simctl list runtimes -j | python3 -c "
+          import json, re, sys
+          want = {'duo': r'iPhone Duo$', 'iphone': r'iPhone (\d+)$', 'ipad': r'iPad Pro 13-inch \(M(\d+)\)'}['${{ matrix.device }}']
+          found = [(int((m.groups() or ['0'])[0]), r['version'], r['identifier'], t['identifier']) for r in json.load(sys.stdin)['runtimes'] if r['platform'] == 'iOS' and r['isAvailable'] and r['version'] < '27.2' for t in r['supportedDeviceTypes'] for m in [re.match(want, t['name'])] if m]
+          print(*max(found)[2:])")
+          UDID=$(xcrun simctl create walk "$TYPE" "$RT"); echo "$TYPE on $RT: $UDID"; echo "UDID=$UDID" >> "$GITHUB_ENV"
+          tar -xzf got/app.tgz; tar -xzf got/site.tgz; cp -R public .next/standalone/public; cp -R .next/static .next/standalone/.next/static; sudo mdutil -a -i off > /dev/null || true
+          # a first boot can hang: 25 minutes, then once more from the start
+          boot() { xcrun simctl boot "$UDID" || true; perl -e 'alarm shift; exec @ARGV' 1500 xcrun simctl bootstatus "$UDID" -b > boot.txt; }
+          boot || { tail -3 boot.txt; echo 'The first boot hung: starting it again'; date; xcrun simctl shutdown "$UDID" || true; boot; }
+          tail -3 boot.txt; date
+          # a first boot keeps the Mac busy for a long time; anything started before it settles takes an hour
+          for i in $(seq 60); do L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); echo "$(date +%T) load $L"; [ "$L" -lt 12 ] && break; sleep 30; done
+          ps -Ao pcpu,rss,comm -r | head -12; memory_pressure | tail -1
+          time xcrun simctl install "$UDID" "$(ls -d *.app)"; date
+      - name: Start the database and the site
+        run: |
+          which postgres pg_ctl || HOMEBREW_NO_AUTO_UPDATE=1 brew install postgresql@17
+          BIN=$(dirname "$(which pg_ctl || ls /opt/homebrew/opt/postgresql@17/bin/pg_ctl)"); echo "$BIN" >> "$GITHUB_PATH"; export PATH="$BIN:$PATH"
+          initdb -D pg -U postgres -A trust > /dev/null; pg_ctl -D pg -o "-p 5433" -l pg.log -w start
+          psql -p 5433 -h 127.0.0.1 -U postgres -qc "create role anon nologin" -c "create role authenticated nologin" -c "create role service_role nologin" -c "create role heal_agent nologin" -c "create role bb_app login" -c "grant service_role to bb_app" -c "create database bb_sim" -c "grant connect on database bb_sim to bb_app"
+          pg_restore -p 5433 -h 127.0.0.1 -U postgres -d bb_sim site.dump
+          export DATABASE_URL=postgresql://bb_app@127.0.0.1:5433/bb_sim SESSION_SECRET=local-session-secret-local-session-0123 INTERNAL_KEY_ID=local INTERNAL_KEY_SECRET=local-secret-local-secret-local TICK_SECRET=local-tick EMAIL_PROVIDER=fake TEXT_PROVIDER=fake CAREERS_FEED_URL=http://127.0.0.1:9 HUB_INTERNAL_URL=http://127.0.0.1:9 HUB_KEY_ID=sim HUB_KEY_SECRET=sim-secret-sim-secret-sim-secret-00 APP_ENV=ci NEXT_PUBLIC_APP_URL=http://localhost:3400 PORT=3400 HOSTNAME=127.0.0.1 PAGE_CACHE_DIR="$RUNNER_TEMP/pages"
+          mkdir -p "$PAGE_CACHE_DIR"; nohup node server/entry.mjs > site.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://localhost:3400/api/m/v1/meta && break; sleep 2; done; curl -sf http://localhost:3400/api/m/v1/meta > /dev/null || { tail -40 site.log; exit 1; }
+      - name: duoctl (MIT, read and pinned to one commit; it folds the iPhone Duo)
+        if: matrix.device == 'duo'
+        run: |
+          git init -q duoctl && cd duoctl && git fetch -q --depth 1 https://github.com/skarol/duoctl c6ff3e961a9858fb061907448e702d7d1617dc4a && git checkout -q FETCH_HEAD
+          echo "DUOCTL=$PWD/skills/duoctl/scripts/duoctl" >> "$GITHUB_ENV"
+      - name: Open every screen
+        env: { DEVICE: '${{ matrix.device }}', DATABASE_URL: 'postgresql://postgres@127.0.0.1:5433/bb_sim' }
+        run: |
+          node apps/buyback-native/scripts/sim/drive.mjs plan.json shots & D=$!
+          date; time xcrun simctl launch "$UDID" ca.buybackprogram.app; date
+          wait $D
+      - if: always()
+        run: |
+          mkdir -p shots; cp site.log ~/Library/Logs/DiagnosticReports/*.ips shots/ 2>/dev/null || true; echo 'Crash reports on this Mac:'; ls ~/Library/Logs/DiagnosticReports | sed 's/-20.*//' | sort | uniq -c
+          uptime; for f in shots/*.ips; do [ -f "$f" ] && head -c 400 "$f"; done; tail -5 site.log || true
+          [ -n "$(find shots -name '*home*.png' | head -1)" ] || xcrun simctl spawn "$UDID" log show --last 20m --style compact --predicate 'process CONTAINS "BuyBack" AND messageType >= 16' 2>/dev/null | tail -30 || true
+          [ -n "$(ls shots/*.png 2>/dev/null)" ] || xcrun simctl io "$UDID" screenshot shots/last.png || true
+          echo 'The emptiest pictures (bytes, name):'; find shots -name '*.png' -exec stat -f '%z %N' {} + | sort -n | head -40
+          # smaller pictures: half size is enough to read
+          find shots -name '*.png' -print0 | xargs -0 -n 20 sips -Z 1400 > /dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'shots-${{ matrix.device }}', path: shots, retention-days: 7 }
   android:
+    if: ${{ !inputs.reuse }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults: { run: { working-directory: apps/buyback-native } }
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/buyback-native/package-lock.json }
       - uses: actions/setup-java@v4
@@ -65,4 +182,7 @@ jobs:
           JS
       - run: npx expo prebuild --platform android --no-install
       - name: Build the debug app
-        run: cd android && ./gradlew assembleDebug --no-daemon -x lint | tail -30
+        run: |
+          cd android && ./gradlew assembleDebug --no-daemon -x lint | tail -30
+          # the Home Screen widget is a receiver in the app itself (REQ-120)
+          grep -rlq --include=AndroidManifest.xml 'android.appwidget.provider' app/build/intermediates || { echo '::error::the app was built without its widget'; exit 1; }

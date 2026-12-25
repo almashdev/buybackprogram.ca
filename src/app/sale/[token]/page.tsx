@@ -14,5 +14,5 @@ export default async function SalePage({ params }: { params: Promise<{ token: st
   if (!/^[0-9a-f]{32,80}$/.test(token)) notFound();
   const [s, site] = await Promise.all([rpc<SaleData | null>('sale_public', { p_token: token }), siteFacts()]);
   if (!s || s.status === 'requested') notFound();
-  return <Page title={`${s.first_name === 'there' ? 'Hello' : s.first_name}, ${TITLE[s.status] ?? 'here is your sale'}`} trail={[['Home', '/'], ['Your sale']]}><SaleView s={s} target={{ token }} dropoffOffered={site.dropoff_enabled} /></Page>;
+  return <Page offers={false} title={`${s.first_name === 'there' ? 'Hello' : s.first_name}, ${TITLE[s.status] ?? 'here is your sale'}`} trail={[['Home', '/'], ['Your sale']]}><SaleView s={s} target={{ token }} dropoffOffered={site.dropoff_enabled} /></Page>;
 }

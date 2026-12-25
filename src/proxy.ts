@@ -2,6 +2,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { applyCheck, clearCookieHeader, cookieName, open, seal, setCookieHeader, standing, type CheckReply } from '@almash/kit/sso';
 import { signRequest } from '@almash/kit/internal';
 import { applySecurity, createShield, crossSiteRefusal, crossSiteWriteRefused, shieldResponse } from '@almash/kit/security';
+import { HANDLE_RE, pageRefCookie } from '@almash/kit/personal-page/model';
+import { foreignHost } from '@/features/staff-pages/model';
+import { ORIGIN } from '@/lib/site-seo';
+import { pageRoute } from '@/server/page-host';
 import { goneResponse, modelSlugOf, retiredModelPage } from '@/server/gone';
 
 // Before every page and route: the nonce CSP and security headers, the cross-site write guard (webhooks and the
@@ -40,8 +44,29 @@ async function staffCookie(req: NextRequest): Promise<string | null> {
   return next ? setCookieHeader('buyback', await seal(next, secret)) : clearCookieHeader('buyback');
 }
 
+// REQ-115 (0110): what a Sales person's own domain answers: their page at /, its photo, and nothing else of this site. Every other
+// address goes to the same address here with the page named, so the visit still counts. Null: this host is nobody's page.
+const PAGE_PHOTO = /^\/p\/[^/]+\/photo\/[^/]+$/;
+async function ownDomain(req: NextRequest, host: string): Promise<{ answer: Response } | { page: string } | null> {
+  let handle: string | null;
+  // no answer about a name that is not ours: say so, so Caddy and the visitor try again
+  try { handle = (await pageRoute(host)).handle; } catch { return { answer: new NextResponse('Back in a moment. Try again.', { status: 503, headers: { 'retry-after': '30' } }) }; }
+  if (!handle) return null;
+  const path = req.nextUrl.pathname;
+  if (path === '/' || (PAGE_PHOTO.test(path) && path.startsWith(`/p/${handle}/`))) return { page: handle };
+  if (path === `/p/${handle}`) return { answer: NextResponse.redirect(`https://${host}/`, 308) };
+  if (req.method !== 'GET' && req.method !== 'HEAD') return { answer: new NextResponse('Not found', { status: 404 }) };
+  const to = new URL(path, ORIGIN);
+  to.searchParams.set('via', handle);
+  return { answer: NextResponse.redirect(to, 307) };
+}
+
 export async function proxy(req: NextRequest) {
   const url = req.nextUrl;
+  // Caddy's question about a name and the health checks come from inside, on whatever name the caller used
+  const other = /^\/(internal\/|healthz|api\/(health|tick))/.test(url.pathname) ? null : foreignHost(req.headers.get('x-forwarded-host') ?? req.headers.get('host'), [new URL(ORIGIN).hostname, 'buybackprogram.ca']);
+  const own = other ? await ownDomain(req, other) : null;
+  if (own && 'answer' in own) return own.answer;
   const out = new Headers();
   const https = url.protocol === 'https:' || req.headers.get('x-forwarded-proto') === 'https';
   const { nonce } = applySecurity(out, { turnstile: true, upgrade: https });
@@ -49,7 +74,7 @@ export async function proxy(req: NextRequest) {
   const plain: Record<string, string> = Object.fromEntries(out.entries());
   // the address the visitor used (Caddy and server/entry.mjs pass it on), not the inner port the app listens on
   const seen = (() => { const h = req.headers.get('x-forwarded-host') ?? req.headers.get('host'); const u = new URL(req.url); if (h && /^[a-z0-9.-]+(:\d+)?$/i.test(h)) u.host = h; return u.toString(); })();
-  if (crossSiteWriteRefused(req.method, seen, req.headers.get('origin'), req.headers.get('sec-fetch-site'), ['/api/webhooks/', '/api/tick', '/internal/', '/unsubscribe/', '/api/mcp', '/api/oauth/', '/api/inbound/'])) return crossSiteRefusal(plain);
+  if (crossSiteWriteRefused(req.method, seen, req.headers.get('origin'), req.headers.get('sec-fetch-site'), ['/api/webhooks/', '/api/tick', '/internal/', '/unsubscribe/', '/price-alerts/', '/api/mcp', '/api/oauth/', '/api/inbound/'])) return crossSiteRefusal(plain);
   const s = shield(req.method, req.url, req.headers.get('user-agent'));
   if (s.kind !== 'pass') return shieldResponse(s, plain);
   // REQ-667 (0069): a retired model's page answers 410 Gone
@@ -58,6 +83,15 @@ export async function proxy(req: NextRequest) {
   h.set('x-nonce', nonce);
   h.set('content-security-policy', out.get('Content-Security-Policy') ?? '');
   h.set('x-pathname', url.pathname);
+  h.delete('x-own-page');
+  if (own && !PAGE_PHOTO.test(url.pathname)) {
+    h.set('x-own-page', own.page); // next.config.ts draws /own-page/<handle> for it
+    const res = NextResponse.next({ request: { headers: h } });
+    for (const [k, v] of out) res.headers.set(k, v);
+    return res;
+  }
+  // the page behind an own domain has no address of its own on this site
+  if (/^\/own-page(\/|$)/.test(url.pathname)) return new NextResponse('Not found', { status: 404, headers: plain });
   const portal = /^\/(staff|admin)(\/|$)/.test(url.pathname);
   const cookie = portal ? await staffCookie(req) : null;
   if (cookie?.includes('Max-Age=0')) {
@@ -69,6 +103,10 @@ export async function proxy(req: NextRequest) {
   const res = NextResponse.next({ request: { headers: h } });
   for (const [k, v] of out) res.headers.set(k, v);
   if (cookie) res.headers.append('set-cookie', cookie);
+  // a visit to a staff page, or from one on its own domain (?via=): the next form this visitor sends is that person's (0110)
+  const from = /^\/p\/([^/]+)$/.exec(url.pathname)?.[1] ?? url.searchParams.get('via') ?? '';
+  const visit = req.method === 'GET' && HANDLE_RE.test(from) ? await pageRoute(null, from).catch(() => null) : null;
+  if (visit?.via) res.headers.append('set-cookie', pageRefCookie(visit.via, visit.ref_days));
   // a public programmatic page (same for everyone): the Node entry may keep it in the page store (server/page-store.mjs)
   if (req.method === 'GET' && !url.search && PROGRAMMATIC.test(url.pathname) && !SESSION_COOKIE.test(req.headers.get('cookie') ?? '')) res.headers.set('x-page-public', '1');
   return res;

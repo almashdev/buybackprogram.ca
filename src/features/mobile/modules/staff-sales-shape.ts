@@ -2,13 +2,15 @@
 // It holds the one table of staff actions the app may run, the checks on what the phone sends, and small shaping helpers.
 // The database still decides who may do each action (staff_do checks the role), exactly as on the site.
 
+import { lineDetail, type QuoteLine } from '../../../lib/quote-list.ts';
+
 export type Kind = 'text' | 'long' | 'cents' | 'int' | 'bool' | 'pick' | 'date' | 'datetime';
 export interface Opt { value: string; label: string }
 /** One input of an action form. `k` is the parameter name the database function reads. */
 export interface Field { k: string; label: string; kind: Kind; max?: number; required?: boolean; options?: Opt[]; init?: string | boolean; hint?: string }
 /** What a hidden value is: an id, a short code, a whole number or a plain string. */
 type Hid = 'uuid' | 'code' | 'int' | 'str';
-export interface ActionSpec { label: string; hidden: Record<string, Hid>; fields: Field[]; done: string; confirm?: string; variant?: 'primary' | 'ghost' | 'danger'; /** Runs as admin_do (the database checks the Admin role). */ admin?: true; /** The database name when it differs from the key (one action with two ways to type its value). */ as?: string }
+export interface ActionSpec { label: string; hidden: Record<string, Hid>; fields: Field[]; done: string; confirm?: string; variant?: 'primary' | 'ghost' | 'danger'; /** Runs as admin_do (the database checks the Admin role). */ admin?: true; /** Also takes a price and a "leave out" for each line of a device list (price_1, skip_1, price_2 and so on). */ list?: true; /** The database name when it differs from the key (one action with two ways to type its value). */ as?: string }
 /** An action as the app draws it: the spec plus the hidden values already filled in and the name. */
 export interface ActionDef extends ActionSpec { name: string; values: Record<string, string> }
 
@@ -17,6 +19,11 @@ const f = (k: string, label: string, kind: Kind, extra: Partial<Field> = {}): Fi
 const A = (label: string, hidden: ActionSpec['hidden'], fields: Field[], done: string, extra: Partial<ActionSpec> = {}): ActionSpec => ({ label, hidden, fields, done, ...extra });
 
 /** Every staff action the Sales desk can run. The names are the database's staff_do names the website's forms use. */
+/** The box of one size and condition in a "prices of one model" form (staff_do:prices_model_set reads these keys). */
+export const priceKey = (storage: string, condition: string): string => `c_${storage.toLowerCase()}_${condition.replace(/-/g, '_')}`;
+const SIZES = ['16GB', '32GB', '64GB', '128GB', '256GB', '512GB', '1TB', '2TB', '4TB', '8TB', '16TB'];
+const GRADES = ['like-new', 'good', 'fair', 'broken'];
+const WIPE_OPTS = [{ value: '', label: 'Not erased yet' }, { value: 'factory_reset', label: 'Factory reset, and I checked it starts as new' }, { value: 'drive_erased', label: 'Drive erased with an erase tool' }, { value: 'destroyed', label: 'Destroyed (cannot be sold after this)' }];
 export const ACTIONS: Record<string, ActionSpec> = {
   greeting_set: A('Save', {}, [f('greeting_name', 'Name to greet you by', 'text', { max: 40 })], 'Saved.'),
   todo_close: A('Done', { id: 'uuid' }, [], 'Saved.'),
@@ -30,15 +37,18 @@ export const ACTIONS: Record<string, ActionSpec> = {
   lead_hold: A('Hold: I am on a call', { id: 'uuid' }, [], 'Held for you.'),
   lead_phone_ask: A('Ask an Admin to show the number', { id: 'uuid' }, [], 'An Admin has a to-do to show it to you.'),
   bulk_deal_create: A('Start the bulk deal', { lead_id: 'uuid' }, [], 'Started. Open it from the Offer card above.', { variant: 'primary' }),
-  offer_create: A('Make the offer', { lead_id: 'uuid' }, [f('model', 'Model address (for example iphone-13)', 'text', { max: 80 }), f('storage', 'Storage (for example 128GB)', 'text', { max: 8 }), f('condition', 'Condition', 'pick', { options: COND, init: 'good' }),
-    f('unit_cents', 'Price for each device in dollars (leave empty to use the quote or the table)', 'cents'), f('box', 'Original box included', 'bool'), f('charger', 'Original charger included', 'bool')], 'Saved as a draft. Send it from the sale page.', { variant: 'primary' }),
+  offer_create: A('Make the offer', { lead_id: 'uuid' }, [f('model', 'Model', 'pick', { required: true }), f('storage', 'Storage', 'pick', { options: SIZES.map((x) => ({ value: x, label: x })), init: '128GB' }), f('condition', 'Condition', 'pick', { options: COND, init: 'good' }),
+    f('carrier_locked', 'Carrier locked', 'bool'),
+    f('unit_cents', 'Price for each device in dollars (leave empty to use the quote or the table)', 'cents'), f('box', 'Original box included', 'bool'), f('charger', 'Original charger included', 'bool')], 'Saved as a draft. Send it from the sale page.', { variant: 'primary', list: true }),
   lead_merge: A('Merge them into one lead', { keep: 'uuid', drop: 'uuid' }, [], 'Merged.', { confirm: 'Merge these two leads? Notes and any sale move to the older one.' }),
   lead_note_add: A('Save', { id: 'uuid' }, [f('kind', 'What was it?', 'pick', { options: [{ value: 'call', label: 'Call' }, { value: 'email', label: 'Email' }, { value: 'text', label: 'Text' }, { value: 'note', label: 'Note only' }], init: 'note' }), f('body', 'Note', 'long', { max: 2000 })], 'Logged.'),
   lead_set_status: A('Update status', { id: 'uuid' }, [f('status', 'Status', 'pick', { options: ['new', 'contacted', 'qualified', 'quoted', 'won', 'lost', 'spam'].map((v) => ({ value: v, label: v })) }), f('reason', 'Reason (needed for lost)', 'text', { max: 300 })], 'Saved.'),
   price_set: A('Set', { model: 'code', storage: 'code', condition: 'code' }, [f('price_cents', 'New price in dollars', 'cents', { required: true }), f('active', 'Buying', 'bool')], 'Set.'),
+  prices_model_set: A('Save prices', { model: 'code' }, SIZES.flatMap((s) => GRADES.map((g) => f(priceKey(s, g), `${s}, ${g.replace('-', ' ')}, in dollars`, 'cents'))), 'Saved. They are on the site now.', { variant: 'primary' }),
   prices_reviewed: A('These prices are current', { type: 'code' }, [], 'Confirmed.', { variant: 'primary', confirm: 'Confirm every active price of this device type as current today?' }),
+  prices_shift: { ...A('Change the prices', { type: 'code' }, [f('model', 'Which model', 'pick'), f('percent', 'Percent, for example -5 or 3 (30 at most)', 'text', { max: 5, required: true })], 'Changed. Check a few in the list.', { confirm: 'Change every price you chose by this percent? They go live at once, and people who watch a price that goes up get an email.' }), admin: true },
   sale_walk_in: A('Start the sale', {}, [f('name', "Seller's full name", 'text', { max: 120 }), f('email', 'Email address', 'text', { max: 200 }), f('phone', 'Mobile number (optional, with +1)', 'text', { max: 30 }), f('model', 'Model address (for example iphone-13)', 'text', { max: 80 }),
-    f('storage', 'Storage (for example 128GB)', 'text', { max: 8 }), f('condition', 'Condition', 'pick', { options: COND, init: 'like-new' })], 'Started. Open it from Offers out.'),
+    f('storage', 'Storage (for example 128GB)', 'text', { max: 8 }), f('condition', 'Condition', 'pick', { options: COND, init: 'like-new' }), f('carrier_locked', 'Carrier locked', 'bool')], 'Started. Open it from Offers out.'),
   offer_send: A('Send the offer', { id: 'uuid' }, [], 'Sent.', { variant: 'primary' }),
   offer_accept_staff: A('Accepted by phone', { id: 'uuid' }, [], 'Accepted. The seller signs from the emailed link.', { confirm: 'Mark this offer as accepted for the seller? They get the link to sign the bill of sale.' }),
   offer_withdraw: A('Cancel this sale', { id: 'uuid' }, [f('reason', 'Reason (the seller reads this)', 'text', { max: 300 })], 'Saved.', { variant: 'danger', confirm: 'Cancel this sale? The seller is told.' }),
@@ -52,10 +62,22 @@ export const ACTIONS: Record<string, ActionSpec> = {
   intake_missing: A('Not in the shipment', { device_id: 'uuid', missing: 'str' }, [], 'Saved.'),
   intake_grade: A('Save the grade', { device_id: 'uuid' }, [f('condition', 'Grade against the checklist', 'pick'), f('imei', 'IMEI (dial *#06#), 15 digits', 'text', { max: 20 }), f('serial', 'Serial number (when there is no IMEI)', 'text', { max: 24 }),
     f('lock_state', 'Is it locked?', 'pick', { init: 'none', options: [{ value: 'none', label: 'No lock' }, { value: 'activation_lock', label: 'Activation lock is on (cannot be bought)' }, { value: 'managed', label: 'Managed by a company or school (cannot be bought)' }, { value: 'passcode', label: 'Passcode set, cannot open (cannot be bought)' }] }),
-    f('wiped', 'Erased and signed out', 'bool'), f('note', 'What you found (the seller reads this)', 'text', { max: 500 })], 'Graded.'),
+    f('wipe_method', 'How it was erased (goes on the certificate)', 'pick', { options: WIPE_OPTS.slice(0, 3), init: '' }), f('note', 'What you found (the seller reads this)', 'text', { max: 500 })], 'Graded.'),
+  intake_wipe: A('Record how it was erased', { device_id: 'uuid' }, [f('wipe_method', 'How it was erased (goes on the certificate)', 'pick', { options: WIPE_OPTS, init: '' })], 'Saved.'),
   imei_check_set: A('Record the IMEI check', { device_id: 'uuid' }, [f('result', 'Result', 'pick', { options: [{ value: 'clear', label: 'Clear: not blacklisted, not financed, no lock' }, { value: 'flagged', label: 'Flagged: hold the payout' }], init: 'clear' }), f('note', 'Where you checked it', 'text', { max: 300 }), f('reason', 'Why the hold can be lifted (kept in the audit log)', 'text', { max: 300 })], 'Recorded.'),
   intake_finish: A('Finish the inspection', { id: 'uuid' }, [f('reason', 'Reason, when the price is lower or the device cannot be bought (the seller reads this)', 'text', { max: 500 }), f('evidence_override', 'Admin only: go ahead without the missing evidence, and why (kept in the audit log)', 'text', { max: 500 }),
     f('final_cents', 'Final offer in dollars (only when a grade has no table price, or to pay more as an Admin)', 'cents')], 'Done. The seller has been told.', { variant: 'primary', confirm: 'Finish the inspection? The seller is emailed the result.' }),
+  // The bulk desk on a bulk sale (the website's BulkCard): paste the company's list, fix or remove one line.
+  bulk_lines_import: A('Read the list', { id: 'uuid' }, [f('text', 'Model, storage, condition, quantity, IMEI (optional): one line each', 'long', { max: 100000, required: true, hint: 'iPhone 13, 128GB, Good, 30' })], 'Read. Check the flagged lines below.'),
+  bulk_line_set: A('Save the line', { id: 'uuid' }, [f('model', 'Model (name or price table code)', 'text', { max: 80 }), f('storage', 'Storage', 'text', { max: 8 }), f('condition', 'Condition', 'pick', { options: COND }), f('quantity', 'Quantity', 'int'),
+    f('unit_cents', 'Price each in dollars (only to price by hand; far above the table needs an Admin)', 'cents')], 'Saved.'),
+  bulk_line_remove: A('Remove this line', { id: 'uuid', remove: 'str' }, [], 'Removed.', { as: 'bulk_line_set', variant: 'danger', confirm: 'Remove this line from the list?' }),
+  // Photo touch-ups of intake and seller photos: asked for by Intake, approved by a person, the original always kept.
+  photo_edit_request: A('Touch up', { doc_id: 'uuid' }, [f('kind', 'Touch-up', 'pick', { options: [{ value: 'clean', label: 'Plain background' }, { value: 'light', label: 'Fix the light' }, { value: 'straighten', label: 'Straighten' }], init: 'clean' })], 'Queued. The result shows here for you to approve.'),
+  photo_edit_approve: A('Approve', { id: 'uuid', approve: 'str' }, [], 'Approved.', { as: 'photo_edit_decide' }),
+  photo_edit_reject: A('Reject', { id: 'uuid', approve: 'str' }, [], 'Rejected.', { as: 'photo_edit_decide' }),
+  work_chat_confirm: A('Confirm', { grp: 'code' }, [f('joined', 'I joined the group', 'bool'), f('tag_set', 'I set my member tag', 'bool')], 'Saved.'),
+  release_seen_mark: A('Got it', { release: 'code' }, [], 'Saved.'),
   chat_reply: A('Reply', { id: 'uuid' }, [f('body', 'Reply', 'long', { max: 2000, required: true })], 'Sent.', { variant: 'primary' }),
   chat_close: A('Close the chat', { id: 'uuid' }, [], 'Closed. The visitor gets the transcript when they gave an email.'),
   staff_mode_set: A('Save', {}, [f('mode', 'Working today', 'pick', { options: [{ value: 'office', label: 'At the office' }, { value: 'remote', label: 'Remote' }, { value: 'off', label: 'Off today' }], init: 'office' })], 'Saved.'),
@@ -65,8 +87,8 @@ export const ACTIONS: Record<string, ActionSpec> = {
   payout_correct: { ...A('Record a correction', { sale_id: 'uuid' }, [f('amount_cents', 'Amount in dollars (minus for money to recover)', 'cents'), f('note', 'Reason', 'text', { max: 300 })], 'Recorded. A second person approves it.'), admin: true },
   finance_assumption_set: { ...A('Save', { key: 'code' }, [f('value', 'Value', 'text', { max: 40 })], 'Saved.'), admin: true },
   finance_assumption_set_cents: { ...A('Save', { key: 'code' }, [f('value', 'Value in dollars', 'cents')], 'Saved.'), admin: true, as: 'finance_assumption_set' },
-  model_save: { ...A('Save model', { type: 'code' }, [f('name', 'Model name', 'text', { max: 80 }), f('brand', 'Brand', 'text', { max: 40 })], 'Saved. Add its prices above or by import.'), admin: true },
-  lead_phone_unlock: { ...A('Show the phone', { id: 'uuid', to: 'uuid' }, [f('reason', 'Reason (optional)', 'text', { max: 300 })], 'Shown.'), admin: true },
+  model_save: { ...A('Save model', { type: 'code' }, [f('name', 'Model name', 'text', { max: 80 }), f('brand', 'Brand', 'text', { max: 40 }), f('storages', 'Storage sizes (for example 128GB, 256GB)', 'text', { max: 80 })], 'Saved. Add its prices under Models with no price.'), admin: true },
+  lead_phone_unlock: { ...A('Show the phone', { id: 'uuid' }, [f('to', 'Show it to', 'pick', { required: true }), f('reason', 'Reason (optional)', 'text', { max: 300 })], 'Shown.'), admin: true },
   lead_phone_hide: { ...A('Hide it again', { id: 'uuid', to: 'uuid' }, [], 'Hidden.'), admin: true }
 };
 
@@ -99,7 +121,8 @@ export function readAct(b: unknown): ActResult {
     else if (kind === 'int') { const n = Number(v); if (!Number.isInteger(n) || n < 0 || n > 3650) return { ok: false, message: 'That value is not valid.' }; p[k] = n; }
     else p[k] = v;
   }
-  for (const fl of spec.fields) {
+  const lines = spec.list ? Object.keys(vals).filter((k) => /^(price|skip)_[1-9][0-9]{0,2}$/.test(k)).map((k) => f(k, `Line ${k.split('_')[1]}`, k.startsWith('price') ? 'cents' : 'bool')) : [];
+  for (const fl of [...spec.fields, ...lines]) {
     const raw = vals[fl.k];
     if (fl.kind === 'bool') { if (raw === true || raw === 'true' || raw === 'on') p[fl.k] = true; continue; }
     const v = str(raw, fl.max ?? 300);
@@ -117,6 +140,12 @@ export function readAct(b: unknown): ActResult {
     p[fl.k] = v;
   }
   return { ok: true, name: spec.as ?? name, p, done: spec.done, admin: spec.admin === true };
+}
+
+/** The offer form for a device list: a price and a "leave out" for each line, then the accessories. */
+export function offerListFields(lines: QuoteLine[], fields: Field[]): Field[] {
+  return [...lines.flatMap((x) => [f(`price_${x.n}`, `${x.n}. ${x.model_name}, ${lineDetail(x)}${x.quantity > 1 ? ` x ${x.quantity}` : ''}: price for each in dollars`, 'cents', { hint: x.unit_price_cents && !x.expired ? `${x.unit_price_cents / 100} (their quote)` : x.unit_price_cents ? 'Empty uses the price table' : 'Needed: no table price' }),
+    ...(lines.length > 1 ? [f(`skip_${x.n}`, `Leave line ${x.n} out`, 'bool')] : [])]), ...fields.filter((x) => x.k === 'box' || x.k === 'charger')];
 }
 
 /** The portal role list for GET /staff/me. A staff member has one role, which is also their one function. Admin may open every portal. */
@@ -144,7 +173,7 @@ export function parsePriceCsv(csv: string): { ok: true; rows: Array<{ model: str
 /** Guide HTML (made by the kit's Markdown, which escapes author text) as plain blocks the app draws natively. */
 export type GuideBlock = { t: 'h'; text: string } | { t: 'p'; text: string } | { t: 'li'; text: string; n?: number };
 const ENT: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
-const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (e) => ENT[e] ?? e).replace(/\s+/g, ' ').trim();
+const plain = (h: string) => h.replace(/<(\w+)[^>]*aria-hidden="true"[^>]*>[^<]*<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (e) => ENT[e] ?? e).replace(/\s+/g, ' ').trim();
 export function htmlBlocks(html: string): GuideBlock[] {
   const out: GuideBlock[] = [];
   const re = /<(h[1-6]|p|li|ol|ul|pre|blockquote)\b[^>]*>([\s\S]*?)<\/\1>|<(ol|ul)\b[^>]*>/gi;
@@ -161,7 +190,7 @@ export function htmlBlocks(html: string): GuideBlock[] {
   return out;
 }
 
-/** Visitors now grouped by city, busiest first, for the native live map (a list: the app has no map library). */
+/** Visitors now grouped by city, busiest first, for app builds made before the street map. */
 export function byCity(vs: Array<{ city: string | null; region: string | null; level: 'cold' | 'warm' | 'hot' }>): Array<{ place: string; total: number; hot: number; warm: number }> {
   const m = new Map<string, { place: string; total: number; hot: number; warm: number }>();
   for (const v of vs) {

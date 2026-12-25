@@ -5,7 +5,7 @@ import { VIEWS, ledgerTables, ledgerText } from '@/features/ledger/ledger';
 // (staff/money/pdf, staff/accounting/export) and the app's signed link (api/m/v1/files/pdf) both build them here.
 export interface StatementLine { gl: string; label: string; side: 'in' | 'out'; cents: number; count: number }
 export interface StatementData { status: string; statement: { lines: StatementLine[]; in_cents: number; out_cents: number } }
-const money = (c: number) => `$${(c / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const money = (c: number) => `${c < 0 ? '-' : ''}$${(Math.abs(c) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const foot = () => ['BuyBack Program', `Printed ${new Date().toISOString().slice(0, 10)}`];
 export interface Made { bytes: Uint8Array; name: string }
 

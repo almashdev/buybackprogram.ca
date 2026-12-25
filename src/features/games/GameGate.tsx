@@ -32,6 +32,7 @@ export default function GameGate() {
   const path = usePathname();
   const [cfg, setCfg] = useState<GameCfg | null>(null);
   const [open, setOpen] = useState(false);
+  const [teaser, setTeaser] = useState(false);
   const [kind, setKind] = useState<GameKind>('wheel');
   const [draw, setDraw] = useState<Draw | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -47,10 +48,11 @@ export default function GameGate() {
   const start = useCallback(async () => {
     if (drawing.current) return;
     drawing.current = true; setRevealed(false); setDone(null); setErr('');
-    const r = (await fetch('/api/game', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'start', visitor: visitorId() }) }).then((x) => x.json()).catch(() => ({ ok: false }))) as Draw & { ok: boolean; reason?: string };
+    // the game's code and styles load before the card shows, so the card does not grow on screen
+    const [r] = await Promise.all([fetch('/api/game', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'start', visitor: visitorId() }) }).then((x) => x.json()).catch(() => ({ ok: false })) as Promise<Draw & { ok: boolean; reason?: string }>, import('./GameStage').catch(() => null)]);
     drawing.current = false;
     const m = read<GameMemory>(localStorage, KEY, {});
-    if (!r.ok) { if (r.reason === 'claimed') write(localStorage, KEY, { ...m, claimedAt: Date.now() }); return; }
+    if (!r.ok) { if (r.reason === 'claimed') write(localStorage, KEY, { ...m, claimedAt: Date.now() }); setTeaser(false); return; }
     const k = nextGame({ seen: m.seen, last: m.last, r: Math.random });
     if (!k) return;
     setKind(k); setDraw(r);
@@ -64,17 +66,19 @@ export default function GameGate() {
     const v = read<{ pages: number; startedAt: number }>(sessionStorage, VISIT, { pages: 0, startedAt: now });
     v.pages += 1; write(sessionStorage, VISIT, v);
     const t0 = setTimeout(() => setSaved(savedPrize(read<GameMemory>(localStorage, KEY, {}), now)?.label ?? null), 0);
-    const check = () => { if (!shown.current && mayShow(cfg, read<GameMemory>(localStorage, KEY, {}), { ...v, exit: exit.current }, Date.now())) void start(); };
+    // a game never opens by itself: a small button is offered, and not to somebody who is filling in a form
+    const busyForm = () => !!document.querySelector('#claim, [data-form-done], form input:focus, form textarea:focus, form select:focus');
+    const check = () => { if (!shown.current && !busyForm() && mayShow(cfg, read<GameMemory>(localStorage, KEY, {}), { ...v, exit: exit.current }, Date.now())) setTeaser(true); };
     const t = setTimeout(check, 1200);
     const timer = setTimeout(check, Math.max(0, cfg.seconds * 1000 - (now - v.startedAt)) + 300);
     const leave = (e: MouseEvent) => { if (e.clientY <= 0) { exit.current = true; check(); } };
     document.addEventListener('mouseout', leave);
     return () => { clearTimeout(t0); clearTimeout(t); clearTimeout(timer); document.removeEventListener('mouseout', leave); };
-  }, [path, cfg, start]);
+  }, [path, cfg]);
   useEffect(() => { if (open) box.current?.focus(); }, [open]);
   useEffect(() => { const q = window.matchMedia('(prefers-reduced-motion: reduce)'); const t = setTimeout(() => setReduced(q.matches), 0); return () => clearTimeout(t); }, []);
 
-  const close = () => { setOpen(false); shown.current = false; write(localStorage, KEY, { ...read<GameMemory>(localStorage, KEY, {}), closedAt: Date.now() }); };
+  const close = () => { setOpen(false); setTeaser(false); shown.current = false; write(localStorage, KEY, { ...read<GameMemory>(localStorage, KEY, {}), closedAt: Date.now() }); };
   const reveal = () => {
     setRevealed(true);
     if (draw) { write(localStorage, KEY, { ...read<GameMemory>(localStorage, KEY, {}), won: { label: draw.prize.label, at: Date.now() } }); setSaved(draw.prize.label); }
@@ -95,7 +99,8 @@ export default function GameGate() {
 
   return (
     <>
-      {saved && !open ? <div className="game-badge" data-ak-float="bl" data-ak-kind="game" data-ak-slot="0"><button type="button" className="btn" onClick={() => void start()}>Your bonus is saved: claim it</button></div> : null}
+      {saved && !open ? <div className="game-badge" data-ak-float="bl" data-ak-kind="game" data-ak-slot="0"><button type="button" className="btn" onClick={() => void start()}>Your bonus is saved: claim it</button></div>
+        : teaser && !open ? <div className="game-badge" data-ak-float="bl" data-ak-kind="game" data-ak-slot="0"><button type="button" className="btn" onClick={() => void start()}>Win a bonus</button></div> : null}
       {open && draw && prize ? (
         <div className="game" data-ak-card="" data-ak-kind="game" role="dialog" aria-modal="false" aria-labelledby="game-h" onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
           <div className="box" ref={box} tabIndex={-1}>
@@ -120,7 +125,7 @@ export default function GameGate() {
                 <form onSubmit={claim}>
                   <label className="field">First name<input type="text" name="first_name" autoComplete="given-name" maxLength={60} /></label>
                   <label className="field">Email address<input id="bb-game" type="email" name="email" autoComplete="email" required /></label><AppleRelayNote inputId="bb-game" className="text-xs" />
-                  <label className="field" style={{ display: 'flex', gap: '.5rem' }}><input type="checkbox" name="marketing" style={{ width: 'auto', marginTop: '.2rem' }} /> Also send me price updates. Unsubscribe in one click.</label>
+                  <label className="field" style={{ display: 'flex', gap: '.5rem' }}><input type="checkbox" name="marketing" style={{ width: '1.25rem', padding: 0, margin: 0 }} /> Also send me price updates. Unsubscribe in one click.</label>
                   {err ? <p className="note bad" role="alert">{err}</p> : null}
                   <button className="btn" disabled={busy}>{busy ? 'Sending' : 'Send my code'}</button>
                   <p className="small">One code per person. See the <Link href="/privacy">privacy policy</Link>.</p>

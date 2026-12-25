@@ -11,24 +11,21 @@ sort: 1
 You sign in through the Almash hub with your own account. The portal shows only the pages your role uses: Sales work leads and offers, Intake receives and inspects devices, Finance checks IDs and pays sellers. An Admin sees everything.
 
 1. Open the portal and sign in at the hub when it asks. You land on **Today**.
-2. **Today** lists the newest leads and your open to-dos. A number beside a menu item means work is waiting there.
-3. On a phone, the menu sits behind the **Menu** button at the top. It closes when you pick a page or press Esc.
-4. Read this guide once, then pass your sections in the **Academy**.
+2. **Today** lists the newest leads and your open to-dos. The menu below it is in groups. The group of the page you are on is open; press another group to open it. A number on a group or a page means work is waiting there.
+3. Looking for something? Type in **Find anything** at the top of the menu: a sale code, a name, an email, the end of a phone number, a tracking number, an IMEI, a model or a page. It shows only what your role may open.
+4. On a phone, the menu sits behind the **Menu** button at the top. It closes when you pick a page or press Esc.
+5. Read this guide once, then pass your sections in the **Academy**.
 
-| Menu item | Who uses it | What it is for |
-| --- | --- | --- |
-| **Leads** | Sales | Sell requests, bulk enquiries and contact messages |
-| **Quotes** | Sales | Every quote a visitor saw on the estimator |
-| **Price table** | Sales | The offer for each model, storage and condition |
-| **Live visitors** | Sales | Who is on the site now and what they looked at |
-| **Dashboard** | Sales | Leads by source and the sales funnel |
-| **Sales** | Everyone | Every sale from offer to payout |
-| **Intake** | Intake | Devices to receive, inspect and send back |
-| **Payouts** | Finance | Payouts to check, approve and send |
-| **ID checks** | Finance | Seller ID photos to review |
-| **To do** | Everyone | Your to-dos, done or moved to tomorrow |
-| **Alerts** | Everyone | What changed that you should know |
-| **Activity** | Everyone | Recent events and **Report a bug** |
+| Menu group | What is in it |
+| --- | --- |
+| Top of the menu | **Today** and **To do** |
+| **Customers** | Leads, chats, business enquiries, quotes, reviews and the live map (Sales) |
+| **Devices** | Sales, Intake, the shop, the price table and market prices |
+| **Money** | Payouts, ID checks, risk, disputes, the books (Finance) and commissions (Sales) |
+| **Reports** | The dashboard, your scorecard, activity and data checks |
+| **Help** | Alerts, this guide, the academy, agents, your account and your bug reports |
+
+You see only the pages your role may open, so your groups can be shorter.
 
 > Good to know: the shared phone line rings everyone. Answer with your own name only, never a business name. Never give out a personal number.
 
@@ -54,10 +51,11 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. On the lead, find **Make the offer**. If the seller has a quote, the offer starts at that price. Otherwise choose the model, storage and condition.
 2. Leave the price empty to use the quote or the table, or type a price for each device. A phone the quote marks as carrier-locked gets the lower locked price, the same as on our site, also after its quote ended.
-3. Tick the box and charger lines if they come with the device.
-4. Press **Make the offer**. A draft sale opens on **Sales**.
-5. On the sale page, check the details and send it. The seller gets an email with a private link to accept and sign.
-6. If the seller accepts on the phone, press **Accepted by phone**. They still sign the bill of sale from the emailed link.
+3. A request with several devices shows them all on the Devices card. Set a price for each line, or tick **Leave this line out**. You still make one offer for all of them. A line with no table price, or above the allowed difference, needs an Admin.
+4. Tick the box and charger lines if they come with the device.
+5. Press **Make the offer**. A draft sale opens on **Sales**.
+6. On the sale page, check the details and send it. The seller gets an email with a private link to accept and sign.
+7. If the seller accepts on the phone, press **Accepted by phone**. They still sign the bill of sale from the emailed link.
 
 | Status you see | What it means |
 | --- | --- |
@@ -76,9 +74,11 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 2. Change a price and press **Set**. The date of the change is saved with it.
 3. If the prices on screen are still right, press **These prices are current**.
 4. To change many rows at once, paste rows under **Import prices** and press **Import prices**. A bad row is named and nothing is changed until every row is right.
-5. To buy a new model, fill **Add a model** and press **Save model**.
-
-6. To see what used iPhones sell for, open **Market prices**. Each row shows the market median, the samples behind it by source, the offer and listing price it gives and the price in the table. Press **Pin** on a table price to stop the daily job changing it, or **Unpin** to let the market move it again. To add a price you saw on Marketplace, fill **Add a Marketplace sample** and press **Add the sample**.
+5. **Models with no price** lists every model that shows "ask us" because nobody has priced it. Open a model, type what we pay in dollars for each size and condition, and press Save. Empty boxes stay "ask us".
+6. To add a model (Admin), fill **Add a model** with its sizes too, for example 128GB, 256GB, and press **Save model**.
+7. To move many prices at once (Admin), use **Change many prices at once**: choose a model or a device type, how much up or down, and press **Change the prices**. A price that is too old stays "ask us". A cut never raises a price.
+8. "Watching" on a row shows how many people wait for a higher price. They get an email when it goes up enough.
+9. To see what used iPhones sell for, open **Market prices**. Each row shows the market median, the samples behind it by source, the offer and listing price it gives and the price in the table. Press **Pin** on a table price to stop the daily job changing it, or **Unpin** to let the market move it again. To add a price you saw on Marketplace, fill **Add a Marketplace sample** and press **Add the sample**.
 
 > Watch out: a model with no current price shows "Ask us" to sellers and drops out of search. Keep the table reviewed.
 
@@ -86,11 +86,15 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 > blurb: For Intake: receive by code, grade, check the IMEI, finish.
 
 1. Open **Intake**. Type or scan the sale code from the packing slip under Receive a device and press **Receive**.
-2. Open the sale. For a phone or tablet press **Test this device** and work through the device test (see "The device test"). A laptop, or a device on a bulk list, is graded with the short form: grade, IMEI or serial, lock state, wiped, then **Save the grade**.
+2. Open the sale. For a phone or tablet press **Test this device** and work through the device test (see "The device test"). A laptop, or a device on a bulk list, is graded with the short form: grade, IMEI or serial, lock state, how it was erased, then **Save the grade**.
 3. Add photos of the device from the sale page. The device test takes its own photos as you go.
 4. Record the IMEI check with **Record the IMEI check** when the device test did not already record it.
 5. Press **Finish the inspection**. If the grade matches the quote, the payout becomes due. If not, the seller gets a final offer to accept.
 6. A device the seller wants back goes under To send back. Ship it, then press **Record the return and email the seller**.
+
+7. Choose how each device was erased when you grade it. The device test fills this in when the erased check passes. On a paid sale, open Devices and choose **Record how it was erased**. When the last device is saved, the seller gets the data-wipe certificate by email.
+
+> Watch out: "Destroyed" can be chosen only after the payout, and never while the device is listed or reserved in the shop. Take it off the shop first.
 
 > Note: Intake never sees the seller's contact or payout details on the sale page. That is on purpose.
 
@@ -136,8 +140,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 ## Bulk business deals {#bulk}
 > blurb: For Sales: one company, one device list, one offer, one statement.
 
-1. Open **Business** for every company that asked to sell a fleet. Open the enquiry and press **Start the bulk deal**.
-2. On the deal, paste the company's device list in **Device list** and press **Read the list**. One line per model, storage and condition, with a quantity. Copy it straight from their spreadsheet.
+1. Open **Business** for every company that asked to sell a fleet. Open the enquiry and press **Start the bulk deal**. When the seller sent a device list, the deal opens with it filled in.
+2. No list yet? On the deal, paste the company's device list in **Device list** and press **Read the list**. One line per model, storage and condition, with a quantity. Copy it straight from their spreadsheet.
 3. Each line is priced from the price table, with the bulk change from Settings. A line we cannot price is flagged: press **Fix** to correct the model, storage or condition, or **Remove this line**.
 4. When nothing is flagged, press **Send the offer**. The company gets one price for the whole list. From the courier pickup threshold in Settings the deal is collected by courier; below it, by prepaid labels.
 5. The company's signer accepts on one page with their name and role. The deal then follows the normal steps: collect, receive, inspect, pay.
@@ -176,12 +180,20 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 ## Your to-dos, alerts and bug reports {#todos}
 > blurb: Keep your list short.
 
-1. **To do** lists your open to-dos. Press **Done** when it is finished or **Tomorrow** to move it.
+1. **To do** lists your open to-dos. Each one names the person and the device it is about. Press its title to open the record. Press **Done** when it is finished or **Tomorrow** to move it.
 2. Add your own with **Add**.
 3. **Alerts** shows what changed. Press **Mark all read** when you have seen them.
-4. Something broken? Open **Activity**, describe it under **Report a bug** and press **Send report**.
-5. In the BuyBack Program app, open **Alerts** and press **Turn alerts on** to get every alert that is not a digest on your phone. Choose the topics: new leads, sales, hot visitors, urgent alerts. Press **Send a test alert** to check it works.
+4. Something broken? Press **Report a bug** at the top of any page and say what you did and what you saw. **My bug reports**, in the Help group, shows where each report stands.
+5. Sign in to the app with your own phone key (see "Your phone app sign-in"). In the BuyBack Program app, open **Alerts** and press **Turn alerts on** to get every alert that is not a digest on your phone. Choose the topics: new leads, sales, hot visitors, urgent alerts. Press **Send a test alert** to check it works.
 6. Sellers get their updates the same way: by email always, in their account, as an app alert, and by text only for urgent ones. A seller who asks "did you text me?" can read the same words under **All updates** in their account.
+
+## Data checks {#data-checks}
+> blurb: Everyone: details that are missing or do not match, before they stop a payout.
+
+1. Open **Data checks** in the Reports group. The first list is sales, the second is sellers. **Must fix** stops the payout. **Check** is a warning to look at.
+2. Press the name to open the record and correct it there. The line goes away by itself.
+3. Sales, Finance and Admin can also press **Remind me later** (it comes back the next day), **It is correct** with a reason, or **Email the seller what to fix**. One seller gets that email at most once a day.
+4. The same list opens on the sale page, and the seller sees what to fix in their account.
 
 ## If something goes wrong {#problems}
 > kind: reference
@@ -196,7 +208,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 | "This payout is being sent through Airwallex" | Wait for Airwallex. An Admin can take it off Airwallex if it is stuck. |
 | A device arrived with no code | Match it by the seller's name on **Sales**, then receive it from the sale page. |
 | The seller did not get an email | Check their address on the sale page and send again with **Email the seller**. |
-| A page shows an error | Reload the page once. If it stays, use **Report a bug** on **Activity**. |
+| "Take it off the shop first" when you record how a device was erased | A device in the shop cannot be marked destroyed. Take the listing down, then try again. |
+| A page shows an error | Reload the page once. If it stays, press **Report a bug** at the top of the page. |
 
 ## Connect an assistant {#connect}
 > blurb: Let an assistant such as Claude read your work and help with notes and messages.
@@ -216,9 +229,10 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 ## Live map {#live-map}
 > blurb: Who is on the site now, roughly where, and what they looked at.
 
-1. Open **Live map**. Each dot is a visitor's city as their connection reports it, never an address. Amber is hot, yellow is warm.
-2. The list under the map shows the models each visitor looked at. When a visitor already has a lead nobody holds, press **Take the lead** to hold it and open it.
-3. The same button is on **Live visitors**. Call or write within the first reply target, as for any lead.
+1. Open **Live map**. A dot is a visitor, a ring is a lead and a dot in a ring is a sale. Press one, or its line in the list, to see the place, the page, where they came from and a button to the lead or sale. A place is the area their connection reports, to about 1 km, never an address.
+2. The buttons above the map turn **Visitors now**, **Last 7 days** and **Leads and sales** on and off. **World** shows people outside Ontario. **Full screen** suits a TV on the wall.
+3. The list under the map shows the models each recent visitor looked at and how interested they look. When a visitor already has a lead nobody holds, press **Take the lead** to hold it and open it.
+4. The same button is on **Live visitors**. Call or write within the first reply target, as for any lead.
 
 ## Messages from Messenger, Instagram and WhatsApp {#apps}
 > blurb: App messages land in Chats beside the website chat.
@@ -355,7 +369,21 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. If your phone stops getting alerts, the portal shows a note at the top. Open the BuyBack app, go to **Alerts** and press **Turn alerts on**. The app also turns them back on by itself when the phone still allows them.
 2. Access pauses after 5 days in a row without using the portal (you are warned by email on day 3). You then see only **You no longer have access**: press **Click here to restore it** and an Admin brings it back. You get **Your access is back** by email.
-3. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.
+3. Add the BuyBack Program widget to your phone's Home Screen or Lock Screen. It shows the next drop-offs and the count and first few things that wait for your role. It never shows a person's name or an amount, and signing out clears it.
+4. Tap an alert on your phone to open the page it is about. Press and hold the app icon for your main pages.
+5. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.
+
+## Your phone app sign-in {#my-account}
+> blurb: Everyone: a key for your phone, and money codes for Finance and Admin.
+
+1. In the browser of your phone, sign in to the portal and open **My account** in the Help group. Press **Confirm it is you** and type your sign-in code. It holds for 15 minutes.
+2. Type a name for the phone and press **Make my phone key**. Press **Copy the key**: it is shown only once.
+3. In the BuyBack Program app, open **More**, then **Staff sign-in**. Paste the key and press **Sign in**. The app shows the pages of your role.
+4. Lost a phone? Open **My account** and press **Turn off** beside its key. The app on that phone stops at once, and so do its alerts.
+5. Finance and Admin: to send money from the app, press **Set up my money codes** on the same page. Scan the picture with your authenticator app, type the 6-digit code it shows and press **Confirm the code**. You do this once.
+6. When you signed out of the app, that phone gets no more alerts for you.
+
+> Important: never send a phone key or a money code to anyone, also not to an Admin. Nobody from the team asks for one.
 
 ## Agents {#agents}
 > blurb: Everyone: ask the assistant of your role, and see what it did.
@@ -368,3 +396,30 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 6. An agent never holds a lead or a sale. After it answers a lead, the lead stays in the open pool, so claim it if you want it. The customer sees "Our team" as the name on its answers.
 
 > Tip: if you see a wrong answer from an agent, correct it with the customer and tell an Admin, who can give the agent extra instructions.
+
+## Intake in the phone app {#app-intake}
+> blurb: For Intake: the same device test, on the phone in your hand.
+
+1. Open the sale, tap Test this device, then Start the checklist. Answer each check. The app asks for a photo when one is needed.
+2. All checks shows what is left. A check you cannot do needs a reason. A check that must pass cannot be skipped.
+3. Finish the checklist grades and prices the device. It refuses while anything is open and names it.
+4. On an iPad, an open iPhone Duo or a phone on its side, the list and the page show side by side.
+
+## Speak instead of typing, and Lens {#speak-and-lens}
+> blurb: Everyone: dictate a note. Sales: see what made a page hard to use.
+
+1. Under a long text box, press **Speak instead of typing** and talk. The words appear in the box. Read them before you save. The recording is not kept.
+2. **Lens**, at the foot of **Live visitors**, shows how visitors used the pages: where they got stuck, and a replay of a visit. It holds only visitors who accepted all cookies.
+
+## Your own page {#my-page}
+> roles: sales
+> blurb: A public page with your name, your photo and today's prices.
+
+A person who writes to you from your page, or asks for a quote after a visit to it, becomes your lead.
+
+1. Open **My page** in the Customers group of the menu.
+2. Fill in your name, the page address, a headline and a few words, and add a photo.
+3. Choose up to 10 devices. Their prices follow the price table by themselves.
+4. Press **Save**, then **Publish**, and share the address.
+
+A visit counts for 30 days. To change the page address, unpublish the page first. An Admin can take a page down; you then see the reason on this screen.

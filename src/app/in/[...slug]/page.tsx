@@ -6,6 +6,7 @@ import { Page } from '@/components/Chrome';
 import { SITE } from '@/lib/site-seo';
 import { catalogue, siteFacts } from '@/server/site';
 import { placeBySlug, placeIndex, placeLabel, served } from '@/lib/seo/world';
+import { typeTitle } from '@/features/models/groups';
 import { VERBS } from '@/lib/seo/grid';
 import { redirectIfRetired } from '@almash/kit/src/seo/removed-pages-next.ts';
 import { retiredSlug } from '@/lib/seo/retired';
@@ -26,8 +27,8 @@ export default async function Hub({ params }: P) {
   return (
     <Page title={`Sell a used device in ${p.name}`} trail={trail} lead={ok ? `We buy used phones, tablets and laptops by mail from anywhere in Canada, including ${placeLabel(p)}. Paid by ${s.payout_methods_text}, ${s.payout_time_text}.` : `We do not buy from ${p.country} yet. Buying here is coming soon.`}>
       {p.population ? <p className="text-grey-text mb-8">{p.name} has about {p.population.toLocaleString('en-CA')} people (GeoNames, CC BY 4.0).</p> : null}
-      {ok ? cat.types.map((t) => <section key={t.id} className="mb-10" aria-labelledby={`t-${t.id}`}><h2 id={`t-${t.id}`} className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">{t.plural} we buy in {p.name}</h2>
-        <ul className="flex flex-wrap gap-3">{t.models.slice(0, 24).map((m) => <li key={m.slug}><Link className={pill} href={`/offer/${m.slug}/in/${p.slug}`}>{VERBS.offer} {m.name}</Link></li>)}</ul></section>) : null}
+      {ok ? cat.types.filter((t) => t.models.some((m) => m.storages.length)).map((t) => <section key={t.id} className="mb-10" aria-labelledby={`t-${t.id}`}><h2 id={`t-${t.id}`} className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">{typeTitle(t.plural)} we buy in {p.name}</h2>
+        <ul className="flex flex-wrap gap-3">{t.models.filter((m) => m.storages.length).slice(0, 24).map((m) => <li key={m.slug}><Link className={pill} href={`/offer/${m.slug}/in/${p.slug}`}>{VERBS.offer} {m.name}</Link></li>)}</ul></section>) : null}
       {kids.length ? <section className="mb-10" aria-labelledby="kids"><h2 id="kids" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">{p.kind === 'country' ? 'Provinces and states' : 'Biggest places'}</h2><ul className="flex flex-wrap gap-3">{kids.map((q) => <li key={q.slug}><Link className={pill} href={`/in/${q.slug}`}>{q.name}</Link></li>)}</ul></section> : null}
       {near.length ? <section aria-labelledby="near"><h2 id="near" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Nearby places</h2><ul className="flex flex-wrap gap-3">{near.map((q) => <li key={q.slug}><Link className={pill} href={`/in/${q.slug}`}>{q.name}</Link></li>)}</ul></section> : null}
     </Page>

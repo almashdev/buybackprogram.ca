@@ -15,5 +15,5 @@ export default async function TestPage({ params }: { params: Promise<{ token: st
   if (!/^[0-9a-f]{32}$/.test(token)) notFound();
   const t = await rpc<Got | null>('self_test_get', { p_token: token });
   if (!t || t.status === 'replaced') notFound();
-  return <Page title={`Test this ${t.model_name}`} trail={[['Home', '/'], ['Test your phone']]}><div className="max-w-[640px]"><SelfTest token={token} modelName={t.model_name} items={t.items} initial={t.results} finished={t.status === 'done' ? t.grade : null} /></div></Page>;
+  return <Page offers={false} title={`Test this ${t.model_name}`} trail={[['Home', '/'], ['Test your phone']]}><div className="max-w-[40rem]"><SelfTest token={token} modelName={t.model_name} items={t.items} initial={t.results} finished={t.status === 'done' ? t.grade : null} /></div></Page>;
 }

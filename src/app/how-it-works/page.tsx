@@ -18,7 +18,7 @@ export default async function HowItWorks() {
   const link = 'underline text-navy';
   return (
     <Page title="How selling your device works" lead="Four steps, from a quote in seconds to money in your account." trail={trail}>
-      <div className="max-w-[760px]">
+      <div className="max-w-[47.5rem]">
         <ol className="space-y-5">{howItWorks(s).map((st, i) => <li key={st.title} className="border border-border rounded-xl p-6 bg-card"><span className="text-amber-ink text-xs font-semibold uppercase tracking-wider">Step {i + 1}</span><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mt-2 mb-2">{st.title}</h2><p className="text-grey-text">{st.text}</p></li>)}</ol>
         <h2 className="font-[var(--font-clash)] text-navy text-2xl font-semibold mt-10 mb-3">What happens after we get your device</h2>
         <p className="text-grey-text mb-4">A person checks the device against the condition you chose and tests it, then we wipe it. If it matches, the offer stands. If it differs, we send a new offer before anything changes, and you can have the device back at no cost.</p>

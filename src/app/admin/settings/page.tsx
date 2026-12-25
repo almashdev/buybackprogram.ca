@@ -21,7 +21,7 @@ export default async function Settings() {
           {rows.filter((r) => r.grp === g).map((r) => (
             <div key={r.key} style={{ padding: '.5rem 0', borderBottom: '1px solid var(--p-line)' }}>
               <ActForm call="admin_do" name="setting_set" hidden={{ key: r.key }} label="Save" inline done="Saved.">
-                <label className="pl" htmlFor={`s-${r.key}`} style={{ flex: '1 1 16rem' }}>{r.label} {r.is_public ? <Badge>shown on the site</Badge> : null}</label>
+                <label className="pl" htmlFor={`s-${r.key}`} style={{ flex: '0 1 24rem' }}>{r.label} {r.is_public ? <Badge>shown on the site</Badge> : null}</label>
                 {typeof r.value === 'boolean' ? <select id={`s-${r.key}`} name="j:value" className="pi" defaultValue={String(r.value)}><option value="true">On</option><option value="false">Off</option></select>
                   : typeof r.value === 'number' ? <input id={`s-${r.key}`} name="j:value" className="pi" inputMode="decimal" pattern="[0-9.]+" defaultValue={r.value} style={{ width: '8rem' }} />
                   : <TextSetting id={`s-${r.key}`} value={String(r.value)} />}

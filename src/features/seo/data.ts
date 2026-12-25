@@ -13,6 +13,8 @@ export interface SeoPage {
 }
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
 /** One database read per programmatic page. A malformed address never reaches the database. */
+/** The /sell-<type>/<place> address part of a world place: those pages exist for Ontario's municipalities only, under the short name. */
+export const typePlace = (world: string): string | null => { const s = world.startsWith('canada-ontario-') ? world.slice('canada-ontario-'.length) : ''; return s && places.bySlug(s) ? s : null; };
 export async function seoPage(family: 'worth' | 'sell' | 'business', term: string | null, place: string | null, storage: string | null = null, condition: string | null = null): Promise<SeoPage> {
   const nf = { status: 'not_found' } as SeoPage;
   if ((term !== null && !SLUG.test(term)) || (place !== null && !SLUG.test(place))) return nf;
@@ -40,3 +42,8 @@ export async function industryPage(type: string, industry: string, place: string
 }
 export interface Industry { slug: string; name: string; plural: string; uses: string; types: Array<{ id: string; plural: string }> }
 export const industries = (): Promise<Industry[]> => rpc<Industry[]>('industries_public').catch(() => []);
+/** What we hold about selling from an Ontario place (mail days, sellers paid there), for the grid page that stands for /sell/<model>/<place>. */
+export async function localFacts(model: string, world: string): Promise<SeoPage['place']> {
+  const p = typePlace(world); if (!p) return null;
+  return seoPage('sell', model, p).then((d) => (d.status === 'ok' ? d.place : null)).catch(() => null);
+}

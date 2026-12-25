@@ -45,7 +45,9 @@ test('sitemap addresses: only stocked models and grades, in every core place, de
 test('the stock card lists real prices and is hidden with no stock', () => {
   const f = { name: 'iPhone 13', stock: stockFor('iPhone 13', items), gradeLabel: (id: string) => id, conditions: [{ id: 'good', label: 'Good', summary: 'Light wear.', checklist: ['No cracks'] }], others: [] };
   const s = stockBars(f)!; assert.equal(s.chart!.bars[0]!.text, '$450'); assert.equal(stockBars({ ...f, stock: [] }), null);
-  const b = buyBoard(f, null, []); assert.deepEqual(b.sections.map((x) => x.id), ['in-stock', 'grades', 'buyer-checklist']);
+  const b = buyBoard(f, null, []); assert.deepEqual(b.sections.map((x) => x.id), ['in-stock', 'grades', 'how', 'buyer-checklist']);
+  const none = buyBoard({ ...f, stock: [], conditions: [...f.conditions, { id: 'broken', label: 'Broken', summary: 'Cracked.', checklist: [] }] }, null, []).sections;
+  assert.deepEqual(none.map((x) => x.id), ['grades', 'how', 'buyer-checklist']); assert.deepEqual(none[0]!.table!.rows.map((r) => r[0]), ['Good'], 'with no stock the page still says what a grade means, never the broken one');
 });
 // Discretion (REQ-082): the buyers' pages never link or name the selling side, and no other page links to the buyers' tree.
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(f) ? [p] : []; });

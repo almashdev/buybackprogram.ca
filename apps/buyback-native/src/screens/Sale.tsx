@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { words, type Sale as S } from '../api';
 import { api } from '../session';
-import { useNav } from '../nav';
+import { useNav, useReturn } from '../nav';
 import { Button, Card, Empty, H1, P, Screen, Skeleton } from '../ui';
 import type { ScreenProps } from './types';
 
@@ -11,6 +11,7 @@ export function Sale({ params }: ScreenProps) {
   const [s, setS] = useState<S | null>(null); const [err, setErr] = useState<{ text: string; offline: boolean } | null>(null);
   const load = useCallback(async () => { const r = await api.sale(id); if (r.ok) { setS(r.data); setErr(null); } else setErr({ text: r.error, offline: r.code === 'offline' }); }, [id]);
   useEffect(() => { load(); }, [load]);
+  useReturn(() => { load(); });
   if (err && !s) return <Screen><Empty title={err.offline ? 'You are offline' : 'This did not load'} body={err.text} /><Button title="Try again" onPress={load} /></Screen>;
   if (!s) return <Screen><Skeleton lines={3} /></Screen>;
   return (

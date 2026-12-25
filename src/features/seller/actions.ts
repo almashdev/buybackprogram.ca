@@ -8,6 +8,7 @@ import { refusalMessage } from '@almash/kit/db';
 import { e164 } from '@almash/kit/comms';
 import { encryptField, fieldKeysFromEnv, last4, safeNext } from '@almash/kit/security';
 import { emailForm } from '@/lib/request-safety';
+import { readBirthday } from '@/features/mobile/modules/seller-core';
 import { MAX_PASSWORD } from '@/lib/password';
 import { rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
@@ -24,7 +25,7 @@ const mailSoon = () => after(() => runMail().catch(() => undefined));
 // from the private link or from the signed-in seller; the database checks it again and holds every rule.
 export async function sellerAct(_prev: SellerState, f: FormData): Promise<SellerState> {
   const action = String(f.get('_action'));
-  if (!['accept', 'decline', 'final_accept', 'final_decline', 'message', 'tip', 'test_start'].includes(action)) return { ok: false, message: 'That action is not available.' };
+  if (!['accept', 'decline', 'final_accept', 'final_decline', 'message', 'tip', 'test_start', 'ready'].includes(action)) return { ok: false, message: 'That action is not available.' };
   const token = str(f, '_token', 80), id = str(f, '_id', 36);
   const seller = token ? null : await getSeller();
   if (token ? !TOKEN.test(token) : !seller || !id || !UUID.test(id)) return { ok: false, message: 'That sale was not found.' };
@@ -37,11 +38,12 @@ export async function sellerAct(_prev: SellerState, f: FormData): Promise<Seller
     ip_key: who.key, ua: who.ua
   } : action === 'final_accept' ? { name: str(f, 'name', 120), declares: { seen: f.get('d_seen') === 'on' }, ip_key: who.key, ua: who.ua }
     : action === 'test_start' ? { n: Number(str(f, 'n', 2) ?? 1) || 1 }
+    : action === 'ready' ? { key: str(f, 'key', 20), on: f.get('on') === 'true' }
     : action === 'decline' ? { reason: str(f, 'reason') } : action === 'message' ? { body: str(f, 'body', 4000) }
     : action === 'tip' ? { cents: str(f, 'dollars', 12) ? Math.round(Number(str(f, 'dollars', 12)!.replace(/[$,\s]/g, '')) * 100) : Number(str(f, 'cents', 12)) } : {};
   try { await rpc('seller_act', { p_token: token, p_seller: seller?.id ?? null, p_id: token ? null : id, p_action: action, p }); }
   catch (e) { return { ok: false, message: refusalMessage(e) }; }
-  mailSoon();
+  if (action !== 'ready') mailSoon();
   revalidatePath('/sale', 'layout'); revalidatePath('/account', 'layout');
   return { ok: true, message: action === 'message' ? 'Sent. We reply by email.' : action === 'accept' ? 'Signed. Thank you.' : action === 'tip' ? 'Thank you. The team will see it.' : action === 'test_start' ? 'Your test code is ready.' : action === 'final_accept' ? 'Signed. Thank you.' : 'Saved.' };
 }
@@ -54,6 +56,15 @@ export async function acceptNow(_prev: SellerState, f: FormData): Promise<Seller
   let to: string;
   try { to = (await rpc<{ token: string }>('accept_now', { p_lead_token: token })).token; } catch (e) { return { ok: false, message: refusalMessage(e) }; }
   redirect(`/sale/${to}`);
+}
+
+/** Turn off one price alert from the account. The database checks that it is this seller's. */
+export async function stopWatch(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const seller = await getSeller(), id = str(f, 'watch', 36);
+  if (!seller || !id || !UUID.test(id)) return { ok: false, message: 'That price alert was not found.' };
+  try { await rpc('seller_price_watch_stop', { p_seller: seller.id, p_id: id }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  revalidatePath('/account');
+  return { ok: true, message: 'Stopped.' };
 }
 
 export async function signIn(_prev: SellerState, f: FormData): Promise<SellerState> {
@@ -169,9 +180,9 @@ export async function phoneCodeVerify(_prev: SellerState, f: FormData): Promise<
 export async function birthdaySave(_prev: SellerState, f: FormData): Promise<SellerState> {
   const s = await getSeller();
   if (!s) return { ok: false, message: 'Sign in again.' };
-  const m = str(f, 'month', 2) ?? '', d = (str(f, 'day', 2) ?? '').padStart(2, '0');
-  if (!/^(0[1-9]|1[0-2])$/.test(m) || !/^(0[1-9]|[12][0-9]|3[01])$/.test(d)) return { ok: false, message: 'Choose the month and type the day.' };
-  try { await rpc('seller_birthday_set', { p_seller: s.id, p_md: `${m}-${d}` }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  const b = readBirthday({ month: f.get('month'), day: f.get('day') });
+  if (!b.ok) return b;
+  try { await rpc('seller_birthday_set', { p_seller: s.id, p_md: b.md }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
   revalidatePath('/account/rewards');
   return { ok: true, message: 'Saved. Thank you.' };
 }

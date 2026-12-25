@@ -3,11 +3,15 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { faq as faqLd, pageMeta, product } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { Estimator } from '@/features/home/Estimator';
+import { PriceWatch } from '@/features/quote/PriceWatch';
 import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars, longDate, siteFacts, type SiteFacts } from '@/server/site';
 import { VizBoard, VizFaq, type VizLink, type VizSection } from '@almash/kit/seo-viz';
 import { linksSection, placeSection, priceSection } from './viz';
+import { an, noPriceText } from '@/features/home/content';
 import { seoPage, type SeoPage } from './data';
+import { sellTwin } from '@/lib/seo/grid';
+import { typeCrumb } from './type-hub';
 import { priceGaps } from './price-gaps';
 import { publicReviews } from '@/server/reviews';
 import { ShareButton } from '@/features/app-shell/ShareButton';
@@ -15,13 +19,12 @@ import { ShareButton } from '@/features/app-shell/ShareButton';
 // The "what is it worth" and "sell a model in a place" pages. Every number comes from the price table or a setting;
 // a missing fact drops its sentence. A page below the quality gate is still useful to a person but is not indexed.
 export interface OfferArgs { family: 'worth' | 'sell'; model: string; place?: string; storage?: string; condition?: string }
-/** "a" or "an" before a model name (an iPad, an iPhone, a Galaxy, an 11th gen). */
-const an = (name: string) => (/^(i[A-Z]|[aeiouAEIOU]|8|11|18)/.test(name) ? 'an' : 'a');
 const pathOf = (a: OfferArgs) => a.family === 'worth' ? `/worth/${a.model}${a.storage ? `/${a.storage}/${a.condition}` : ''}` : `/sell/${a.model}/${a.place}`;
 async function load(a: OfferArgs): Promise<SeoPage> {
   const d = await seoPage(a.family, a.model, a.place ?? null, a.storage ?? null, a.condition ?? null);
-  if (d.status === 'redirect' && d.to) permanentRedirect(d.to);
+  if (d.status === 'redirect' && d.to) permanentRedirect(sellTwin(d.to) ?? d.to);
   if (d.status !== 'ok' || !d.model) notFound();
+  const twin = sellTwin(pathOf(a)); if (twin) permanentRedirect(twin);
   return d;
 }
 const words = (a: OfferArgs, d: SeoPage) => {
@@ -30,9 +33,9 @@ const words = (a: OfferArgs, d: SeoPage) => {
   const title = a.place ? `Sell Your ${name} in ${d.place!.name}` : one ? `${name} ${one.storage} ${one.label}: What It Is Worth` : `What Is My ${name} Worth?`;
   const description = d.top_price_cents
     ? a.place ? `Sell your ${name} from ${d.place!.name}, Ontario. Our current offer is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)} by storage and condition. Mail it in with a prepaid label.`
-      : one ? `Our current offer for an ${name} with ${one.storage} in ${one.label.toLowerCase()} condition is ${dollars(one.price_cents)}. See the full price table and get a quote.`
+      : one ? `Our current offer for ${an(name)} ${name} with ${one.storage} in ${one.label.toLowerCase()} condition is ${dollars(one.price_cents)}. See the full price table and get a quote.`
       : `Our current offer for a used ${name} is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)} by storage and condition. See the full table and get a quote.`
-    : `We are not buying the ${name} online right now. Send us the details and a person replies with an offer.`;
+    : noPriceText(name);
   return { title, description, one };
 };
 export async function offerMetadata(a: OfferArgs): Promise<Metadata> {
@@ -59,7 +62,7 @@ function faqFor(a: OfferArgs, d: SeoPage, s: SiteFacts) {
 export async function OfferPage(a: OfferArgs) {
   const [d, s, cat, rv] = await Promise.all([load(a), siteFacts(), catalogue(), publicReviews(a.model, 6)]);
   const m = d.model!; const w = words(a, d); const path = pathOf(a);
-  const trail = [['Home', '/'], ['Devices we buy', '/devices'], ...(a.place || a.storage ? [[m.name, `/worth/${m.slug}`] as const] : []), [a.place ? d.place!.name : w.one ? `${w.one.storage}, ${w.one.label}` : m.name]] as Array<readonly [string, string?]>;
+  const trail = [['Home', '/'], typeCrumb(m), ...(a.place || a.storage ? [[m.name, `/worth/${m.slug}`] as const] : []), [a.place ? d.place!.name : w.one ? `${w.one.storage}, ${w.one.label}` : m.name]] as Array<readonly [string, string?]>;
   const storages = [...new Set(d.prices.map((p) => p.storage))];
   const conds = cat.conditions.filter((c) => d.prices.some((p) => p.condition === c.id));
   const qa = faqFor(a, d, s);
@@ -70,10 +73,9 @@ export async function OfferPage(a: OfferArgs) {
     ...d.related.map((r) => ({ href: `/worth/${r.slug}`, label: `What is my ${r.name} worth?` })),
     ...(!a.place && !a.storage && d.top_price_cents ? [{ href: `/compare/sell-vs-trade-in/${m.slug}`, label: `${m.name}: sell or trade it in?` }, { href: `/compare/sell-vs-private-sale/${m.slug}`, label: `${m.name}: sell to us or sell it yourself?` }] : []),
     ...(a.place || a.storage ? [{ href: `/worth/${m.slug}`, label: `${m.name} price table` }] : []),
-    ...d.places.map((p) => ({ href: `/sell/${m.slug}/${p.slug}`, label: `Sell my ${m.name} in ${p.name}` })),
+    ...d.places.map((p) => ({ href: sellTwin(`/sell/${m.slug}/${p.slug}`) ?? `/sell/${m.slug}/${p.slug}`, label: `Sell my ${m.name} in ${p.name}` })),
   ];
   const sections = [
-    m.intro && !a.place && !a.storage ? { id: 'about', heading: `About the ${m.name}`, icon: 'phone', paras: [m.intro] } : null,
     d.prices.length ? priceSection({ name: m.name, an: an(m.name), prices: d.prices, storages, conds, one: w.one ?? null, low: d.low_price_cents, top: d.top_price_cents, updated: d.updated_on, history: a.place ? null : d.history,
       paras: a.place ? [`From ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition, the same offer wherever you mail it from.`]
         : [`These are the prices we pay today for an unlocked ${m.name}. A carrier-locked ${m.name} is offered a little less. ${m.synonyms.length ? `Also searched as: ${m.synonyms.join(', ')}.` : ''}`.trim()],
@@ -88,16 +90,19 @@ export async function OfferPage(a: OfferArgs) {
   return (
     <Page title={w.title} trail={trail} lead={d.top_price_cents ? `Current offer: ${w.one ? dollars(w.one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined}>
       <div className="mb-6"><ShareButton title={w.title} path={path} /></div>
-      {m.intro && !a.place && !a.storage ? <p className="text-lg text-grey-text mb-8 max-w-[720px]">{m.intro}</p> : null}
+      {m.intro && !a.place && !a.storage ? <p className="text-lg text-grey-text mb-8 max-w-[45rem]">{m.intro}</p> : null}
+      {d.prices.length ? null : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">{noPriceText(m.name)}</p>}
       <VizBoard sections={sections} />
-      {d.prices.length ? null : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">We are not buying the {m.name} online right now. Use the form below and a person replies with an offer.</p>}
 
-      <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Get your {m.name} quote</h2>
-        <Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug }} /></aside>
+      <aside aria-labelledby="quote" className="mb-12 max-w-[45rem]"><h2 id="quote" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Get your {m.name} quote</h2>
+        <Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug, storage: w.one?.storage, condition: w.one?.condition }} /></aside>
+      {d.prices.length ? <aside aria-labelledby="price-alert" className="mb-12 max-w-[45rem] rounded-2xl border border-border bg-card p-6 sm:p-8"><h2 id="price-alert" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">Tell me when this price goes up</h2>
+        <p className="text-sm text-grey-text mb-5">Not ready to sell your {m.name}? We email you when we pay more for it.</p>
+        <PriceWatch devices={[{ model: m.slug, name: m.name, storages }]} conditions={conds} start={w.one ? { model: m.slug, storage: w.one.storage, condition: w.one.condition } : undefined} /></aside> : null}
 
       <VizFaq items={qa} title={`${m.name} questions`} />
 
-      {rv.rows.length ? <section aria-labelledby="reviews" className="mb-12 max-w-[760px]"><h2 id="reviews" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-1">What sellers say</h2>
+      {rv.rows.length ? <section aria-labelledby="reviews" className="mb-12 max-w-[47.5rem]"><h2 id="reviews" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-1">What sellers say</h2>
         <p className="text-sm text-grey-text mb-4">Written by people we paid, published as written. {rv.average !== null ? `${rv.average} out of 5 from ${rv.count} reviews.` : ''}</p>
         <ul className="space-y-4">{rv.rows.map((r) => <li key={r.name + r.date} className="rounded-xl border border-border bg-card p-4"><p className="text-amber" aria-label={`${r.rating} out of 5 stars`}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</p>
           <p className="text-navy mt-1">{r.body}</p><p className="text-xs text-grey-text mt-2">{r.name}{r.province ? `, ${r.province}` : ''}{r.model ? `, sold a ${r.model}` : ''}</p></li>)}</ul></section> : null}

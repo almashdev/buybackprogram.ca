@@ -1,5 +1,6 @@
 {
   "/staff/intake": "Board",
+  "/staff/account": "StaffAccount",
   "/staff/connect": "Connect",
   "/staff/alerts": "Alerts",
   "/staff/identity": "Identity",
@@ -11,7 +12,7 @@
   "/staff/disputes/[id]": "Dispute",
   "/staff/risk": "Risk",
   "/staff/reviews": "Reviews",
-  "/staff/shop": "Shop",
+  "/staff/shop": "StaffShop",
   "/staff/data-checks": "DataChecks",
   "/staff/agents": "Agents"
 }

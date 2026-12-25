@@ -7,6 +7,7 @@ test('classify picks the site page kinds', () => {
   assert.equal(classify('/about').kind, 'about');
   assert.equal(classify('/blog/a-post').kind, 'blog-post');
   assert.deepEqual(classify('/sell/iphone-15/toronto'), { kind: 'sell-place', a: ['iphone-15', 'toronto'] });
+  assert.deepEqual(classify('/sell-iphone'), { kind: 'type-hub', a: ['iphone'] });
   assert.deepEqual(classify('/sell-iphone/toronto'), { kind: 'type', a: ['iphone', 'toronto'] });
   assert.deepEqual(classify('/worth/iphone-15/128gb/good'), { kind: 'worth', a: ['iphone-15', '128gb', 'good'] });
   assert.deepEqual(classify('/offer/iphone-15/in/toronto'), { kind: 'grid', a: ['offer', 'iphone-15', 'in', 'toronto'] });
@@ -59,4 +60,10 @@ test('contact lines only show what settings hold', () => {
   const d = (e: string) => e;
   assert.deepEqual(contactLinks({ site_email: '', site_phone: '', site_whatsapp: '' }, d), []);
   assert.equal(contactLinks({ site_email: 'a@example.test', site_phone: '+15550100', site_whatsapp: '15550100' }, d).length, 3);
+});
+
+test('a staff page is its own kind, and a form carries the page this phone visited', () => {
+  assert.deepEqual(classify('/p/jordan-lee'), { kind: 'person', a: ['jordan-lee'] });
+  const r = leadBody({ form: 'contact', values: { name: 'Test' }, path: '/', via: 'jordan-lee' });
+  assert.equal(r.ok && r.raw.via, 'jordan-lee');
 });

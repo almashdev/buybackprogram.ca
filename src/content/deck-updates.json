@@ -12,7 +12,7 @@
   },
   {
     "id": "r5",
-    "title": "Release 5 (part 1): the CarmaCars release 48 port",
+    "title": "Release 5 (part 1): evidence, disputes, tips and staff access",
     "date": "2026-11-20",
     "summary": "Built 2026-11-20 (migrations 0054, 0055). Checked locally (no CI run and no deploy). Change record: docs/changes/2026-11-20-r5-r48-port.md.",
     "points": [
@@ -130,6 +130,20 @@
       "Careers: /careers shows only BuyBack's roles from the central feed and every Apply button opens the central application. No pay figures and no applicant data here.",
       "No reviews or testimonials were written. The four unsourced testimonials and the \"10,000+\" and \"500+\" stats of the old site are removed.",
       "Same site, new base. Same addresses and anchors, same look and copy, now reading settings. Old v0 leftovers, unused components and ignoreBuildErrors are gone."
+    ]
+  },
+  {
+    "id": "2026-12-25",
+    "title": "Several devices in one quote, the price table tools and the wider phone app",
+    "date": "2026-12-25",
+    "summary": "built and tested. Sellers put several devices in one quote, staff find any record from one box, and the phone app fits phones, tablets and folding phones.",
+    "points": [
+      "Sellers: several devices in one quote, price alerts that start only when the person presses the button in our email, a data-wipe certificate, sign-in with an Almash account.",
+      "Sales: a public page for each person at /p/ with today's prices, whose visitors become their leads; a Carrier locked choice for a walk-in sale.",
+      "Finance and Admin: money codes for the phone app, set up on My account. Every staff member makes a sign-in for the app there.",
+      "Sales: the Devices card on a lead, a bulk deal that opens with the list filled in, the lead dashboard and the live map.",
+      "Admin: Models with no price, Change many prices at once, Agent settings, Reply channels.",
+      "Intake: how each device was erased; destroyed is refused while the device is in the shop."
     ]
   }
 ]

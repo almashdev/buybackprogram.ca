@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { CRAWLER as KIT_CRAWLER } from '@almash/kit/src/security/bot-shield.ts';
-import { CRAWLER, PROGRAMMATIC, SESSION_COOKIE, Pace, PageStore, RenderGate, SingleFlight, cacheable, crawlerVerifier, isCrawler, keyOf, plan, proxyPeers, storable, swapNonce, visitorIp } from './page-store.mjs';
+import { CRAWLER, PROGRAMMATIC, SESSION_COOKIE, Pace, PageStore, RenderGate, SingleFlight, cacheable, crawlerVerifier, foreignHost, isCrawler, keyOf, plan, proxyPeers, storable, swapNonce, visitorIp } from './page-store.mjs';
 
 test('only plain programmatic GETs without a session are kept', () => {
   assert.equal(cacheable('GET', '/worth/iphone-13', ''), true);
@@ -124,4 +124,13 @@ test('REQ-667: CF-Connecting-IP counts only from Caddy or this container, else t
   assert.equal(looks, 1, 'Caddy looked up once a minute');
   t = 61_000; await isProxy('172.20.0.2');
   assert.equal(looks, 2);
+});
+
+test('a Sales person\'s own domain never uses the page store, by the same rule as the site', async () => {
+  const site = await import('../src/features/staff-pages/model.ts');
+  const ours = ['buybackprogram.ca'];
+  for (const [h, want] of [['buybackprogram.ca', null], ['www.buybackprogram.ca:443', null], ['sky.example.org', 'sky.example.org'], ['SKY.example.org.', 'sky.example.org'], ['notbuybackprogram.ca', 'notbuybackprogram.ca'],
+    ['buybackprogram.ca.example.org', 'buybackprogram.ca.example.org'], ['127.0.0.1:3000', null], ['localhost:3000', null], ['app.internal', null], ['', null], [undefined, null]]) {
+    assert.equal(foreignHost(h, ours), want); assert.equal(site.foreignHost(h, ours), want);
+  }
 });

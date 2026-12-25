@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 import { api, biometricOn, clearSeller, saveSeller, setBiometric } from '../../session';
 import { useMe } from '../../auth';
-import { turnOffAlerts, turnOnAlerts, refreshAlerts } from '../../push';
+import { ALERTS_NOT_OFF, ALERTS_OFF, turnOffAlerts, turnOnAlerts, refreshAlerts } from '../../push';
 import { thisToken } from '../staff/ops/token';
 import { Button, Card, Field, H1, H2, Note, P, Reveal, Screen, useTheme } from '../../ui';
 import { space } from '../../theme';
@@ -41,7 +41,7 @@ function Payout({ p }: { p: ProfileVM }) {
   return (
     <Section title="How you are paid" i={1}>
       <Pick label="Payout method" value={method} options={p.methods.map((m) => ({ value: m.id, label: m.label }))} onChange={setMethod} />
-      <Field label="Email address for an e-Transfer (or the wallet address for crypto)" value={detail} onChangeText={setDetail} autoCapitalize="none" maxLength={160} />
+      <Field label={p.methods.some((m) => m.id === 'crypto') ? 'Email address for an e-Transfer (or the wallet address for crypto)' : 'Email address for the e-Transfer'} value={detail} onChangeText={setDetail} autoCapitalize="none" maxLength={160} />
       <Field label="Mobile number (optional, for a text when something needs your answer soon)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" maxLength={20} />
       <Button title="Save payout details" busy={d.busy} onPress={async () => { await d.run(() => api.post('seller', '/seller/profile', { payout_method: method, payout_detail: detail, phone }), () => 'Saved.'); }} />
       <Msg m={d.msg} />
@@ -137,7 +137,7 @@ function Alerts() {
             </View>
           ))}
           <Button kind="quiet" title="Send a test alert" busy={busy} onPress={async () => { setBusy(true); const r = await api.post('seller', '/seller/push/test', {}); setBusy(false); setMsg(r.ok ? 'A test alert is on its way.' : r.error); }} />
-          <Button kind="quiet" title="Turn alerts off" busy={busy} onPress={async () => { setBusy(true); await turnOffAlerts('seller'); setMsg('Alerts are off for this phone.'); await load(); setBusy(false); }} />
+          <Button kind="quiet" title="Turn alerts off" busy={busy} onPress={async () => { setBusy(true); setMsg((await turnOffAlerts('seller')) ? ALERTS_OFF : ALERTS_NOT_OFF); await load(); setBusy(false); }} />
         </>
       ) : (
         <>

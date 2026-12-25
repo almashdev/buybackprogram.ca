@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parse, pathOf, indexable, coreUrl, coreCount, addressable, casePaths, USE_CASES } from './grid.ts';
+import { parse, pathOf, indexable, sellTwin, coreUrl, coreCount, addressable, casePaths, USE_CASES } from './grid.ts';
 import { placeIndex, placeLabel, served } from './world.ts';
 
 test('an address parses into model, storage, condition, use case and place', () => {
@@ -42,6 +42,13 @@ test('only the offer verb with a price in a core place, or a model use-case page
   assert.equal(indexable({ ...base, verb: 'offer', place: annex.slug }, true, annex, idx), false);
   assert.equal(indexable({ ...base, verb: 'offer', place: toronto.slug, use: 'students' }, true, toronto, idx), false);
   assert.equal(indexable({ ...base, verb: 'offer', place: null, use: 'students' }, true, null, idx), true);
+});
+test('one page for "sell my X in city": the /sell address of a grid place goes to the /offer page, a place the grid does not hold keeps its own', () => {
+  const idx = placeIndex(rows);
+  assert.equal(sellTwin('/sell/iphone-13/toronto', idx), '/offer/iphone-13/in/canada-ontario-toronto');
+  assert.equal(sellTwin('/sell/iphone-13/clarington', idx), null);
+  assert.equal(sellTwin('/sell/iphone-13', idx), null); assert.equal(sellTwin('/sell-iphone/toronto', idx), null);
+  assert.equal(sellTwin('/sell/iphone-13/toronto'), '/offer/iphone-13/in/canada-ontario-toronto', 'the committed place set holds it too');
 });
 test('counts are arithmetic and the sitemap address decodes', () => {
   const bases = ['/worth/a', '/worth/a/128gb/good', '/worth/b'];

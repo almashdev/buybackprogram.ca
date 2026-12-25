@@ -29,11 +29,11 @@ export default async function ShopDevice({ params }: { params: Promise<{ number:
   const trail = [['Home', '/'], ['Shop', '/shop'], [name]] as const;
   const [first, ...rest] = i.photos;
   return (
-    <Page title={`Used ${name}`} lead={`${i.condition_label} condition. Inspected, wiped and IMEI checked.`} trail={trail}>
+    <Page offers={false} title={`Used ${name}`} lead={`${i.condition_label} condition. Inspected, wiped and IMEI checked.`} trail={trail}>
       <div className="grid md:grid-cols-2 gap-10">
         <div className="space-y-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- served by our own route, sized by the box */}
-          {first ? <img src={`/shop-photo/${first}`} alt={`${name}, photo 1`} className="w-full rounded-2xl object-cover aspect-square bg-secondary" /> : null}
+          {first ? <img src={`/shop-photo/${first}`} alt={`${name}, photo 1`} className="w-full rounded-2xl object-cover aspect-square bg-secondary" /> : <p className="grid aspect-square place-items-center rounded-2xl bg-secondary text-sm text-grey-text">No photo yet</p>}
           {rest.length ? <ul className="grid grid-cols-4 gap-2">{rest.map((p, n) => <li key={p}>
             {/* eslint-disable-next-line @next/next/no-img-element -- served by our own route, sized by the box */}
             <a href={`/shop-photo/${p}`} target="_blank" rel="noopener"><img src={`/shop-photo/${p}`} alt={`${name}, photo ${n + 2}`} loading="lazy" className="rounded-lg object-cover aspect-square bg-secondary hover:opacity-90 transition-opacity" /></a></li>)}</ul> : null}

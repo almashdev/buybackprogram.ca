@@ -28,7 +28,7 @@ select test.ok('Admin changes a rule, kept in the audit log', (select warn_pct =
 
 -- account merge and earlier requests
 insert into app.seller (id, email, name, email_verified_at) values (test.id('au-keep'), 'keep@example.test', 'Robin Example', now()), (test.id('au-old'), 'old@example.test', null, null);
-update app.seller set phone = '+15550100123' where id = test.id('au-old');
+update app.seller set phone = '+15550100123', phone_own_at = now(), email_verified_at = now() where id = test.id('au-old');
 insert into app.lead (id, kind, form, email, name) values (test.id('au-lead'), 'sell', 'sell', 'old@example.test', 'Robin Example');
 insert into app.sale (id, code, title, offer_cents, status, seller_id) values (test.id('au-sale'), 'BB-AU0001', 'iPhone 12', 20000, 'offered', test.id('au-old'));
 select test.throws('a merge needs a reason', format($$select pg_temp.d('au_admin', 'admin_do', 'seller_merge', '{"keep_id":"%s","merge_email":"old@example.test"}')$$, test.id('au-keep')), 'same person');
@@ -67,14 +67,15 @@ select test.ok('a new verified address gets a new account', app.seller_oauth('{"
 select test.ok('and a welcome', exists (select 1 from app.notification_outbox where code = 'seller_account_created' and to_address = 'new@example.test'));
 
 -- API keys, the connector and previews
-select test.throws('Sales cannot make an API key', $$select pg_temp.d('au_sales', 'admin_do', 'api_key_create', '{"label":"My key","scope":"read"}')$$, 'administrators');
-create temp table k as select (pg_temp.d('au_admin', 'admin_do', 'api_key_create', '{"label":"Reports","scope":"read"}') ->> 'token') t;
+select test.throws('Sales cannot make an API key', $$select app.script_key_new(test.id('staff:au_sales'), 'My key', 'read')$$, 'administrators');
+create temp table k as select (app.script_key_new(test.id('staff:au_admin'), 'Reports', 'read') ->> 'token') t;
 select test.ok('the key is shown once and only its hash is kept', (select t like 'bbk_%' from k) and not exists (select 1 from app.api_key where token_hash = (select t from k)));
 select test.ok('a new key tells Admin', exists (select 1 from app.notification_outbox where code = 'staff_api_access'));
 select test.ok('the key signs in as its person', (select (app.api_auth(app.token_hash(t)) ->> 'staff_id')::uuid = test.id('staff:au_admin') from k));
 update app.staff set active = false where id = test.id('staff:au_admin');
 select test.ok('a suspended person''s key stops at once', (select not (app.api_auth(app.token_hash(t)) ->> 'ok')::boolean from k));
 update app.staff set active = true where id = test.id('staff:au_admin');
+update k set t = app.script_key_new(test.id('staff:au_admin'), 'Reports', 'read') ->> 'token' where true; -- 0111: the end of access ends the key for good
 update app.setting set value = '2' where key = 'api_calls_per_minute';
 select app.api_auth(app.token_hash(t)) from k; select app.api_auth(app.token_hash(t)) from k;
 select test.ok('the per-minute limit holds', (select (app.api_auth(app.token_hash(t)) ->> 'status') = '429' from k));

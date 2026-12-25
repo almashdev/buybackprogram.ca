@@ -9,10 +9,12 @@ import { purgeFiles } from './files';
 import { runMail } from './mail';
 import { runTexts } from './texts';
 import { runPush } from './push';
+import { runGlance } from './glance';
 import { runImeiChecks } from './risk';
 import { gscSync } from '@/integrations/search';
 import { sendAirwallexPayouts } from '@/integrations/payouts';
 import { FIXED_PAGES, gatedPages } from './pages';
+import { checkDomains } from './staff-pages';
 import { runUsage } from './usage';
 import { runMeta } from './meta';
 import { runIntent } from './intent';
@@ -44,6 +46,7 @@ export const JOBS: Job[] = [
   { name: 'sales', run: () => rpc('sales_tick') },
   { name: 'texts', run: () => runTexts() },
   { name: 'push', run: () => runPush() },
+  { name: 'glance', run: () => runGlance() },
   { name: 'lens', every: 60, run: () => rpc('lens_housekeeping') },
   { name: 'site_checks', every: 5, run: () => rpc('site_checks_run') },
   { name: 'indexnow', every: 10, run: indexNow },
@@ -58,6 +61,8 @@ export const JOBS: Job[] = [
   { name: 'purge', dailyAt: '03:30', run: () => rpc('purge_small') },
   { name: 'growth', dailyAt: '10:15', run: () => rpc('growth_tick') },
   { name: 'chats', every: 15, run: () => rpc('chats_tick') },
+  // 0104: a watched price that went up (by staff or the market job) emails the person who asked
+  { name: 'price_watch', every: 5, run: () => rpc('price_watch_tick') },
   { name: 'imei', every: 5, run: () => runImeiChecks() },
   { name: 'payouts', every: 5, run: () => sendAirwallexPayouts() },
   { name: 'retention', dailyAt: '03:45', run: () => rpc('retention_run') },
@@ -91,6 +96,9 @@ export const JOBS: Job[] = [
   { name: 'disputes', every: 60, run: () => rpc('disputes_tick') },
   // reference brand release 50 port (0067): crash To dos with no report for 24 hours close; the Admins' daily email from 07:00
   { name: 'crash_sweep', every: 60, run: () => rpc('crash_todos_sweep') },
+  // 0110: the DNS records of staff pages on an own domain, and included plans that reached their last day
+  { name: 'page_domains', every: 5, run: () => checkDomains() },
+  { name: 'plans', every: 15, run: () => rpc('plan_sweep') },
   { name: 'admin_digest', every: 15, run: () => sendAdminDigests() }
 ];
 

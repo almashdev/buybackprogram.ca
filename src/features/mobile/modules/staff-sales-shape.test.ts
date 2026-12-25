@@ -44,7 +44,7 @@ test('parsePriceCsv', () => {
   assert.equal(parsePriceCsv('model').ok, false);
 });
 test('htmlBlocks', () => {
-  const b = htmlBlocks('<h3>Claim</h3><p>Do &amp; go</p><ol><li>One</li><li>Two</li></ol><ul><li>Dot</li></ul>');
+  const b = htmlBlocks('<h3>Claim</h3><p>Do &amp; go</p><ol><li><span class="gd-n" aria-hidden="true">1</span><div class="gd-t">One</div></li><li>Two</li></ol><ul><li>Dot</li></ul>');
   assert.deepEqual(b, [{ t: 'h', text: 'Claim' }, { t: 'p', text: 'Do & go' }, { t: 'li', text: 'One', n: 1 }, { t: 'li', text: 'Two', n: 2 }, { t: 'li', text: 'Dot' }]);
 });
 test('byCity puts hot cities first', () => {
@@ -55,4 +55,21 @@ test('bug_report_update is an Admin action with the site form fields', () => {
   const r = readAct({ name: 'bug_report_update', hidden: { id: ID }, values: { status: 'wont_fix', fixed_in: '', note: 'Not a bug' } });
   assert.ok(r.ok); if (r.ok) { assert.equal(r.admin, true); assert.deepEqual(r.p, { id: ID, status: 'wont_fix', fixed_in: '', note: 'Not a bug' }); }
   assert.equal(readAct({ name: 'bug_report_update', hidden: { id: 'x' }, values: {} }).ok, false);
+});
+test('the prices of one model: only the boxes typed in are sent, in cents, under the keys the database reads', () => {
+  const r = readAct({ name: 'prices_model_set', hidden: { model: 'iphone-17' }, values: { c_256gb_like_new: '900', c_256gb_good: '', c_1tb_broken: '$210.50', c_3gb_good: '5' } });
+  assert.deepEqual(r.ok && r.p, { model: 'iphone-17', c_256gb_like_new: 90000, c_1tb_broken: 21050 });
+  assert.equal(readAct({ name: 'prices_model_set', hidden: { model: 'iphone-17' }, values: { c_256gb_good: 'lots' } }).ok, false);
+});
+test('the bulk desk and touch-ups send what the website forms send', () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  assert.deepEqual(readAct({ name: 'bulk_line_remove', hidden: { id, remove: 'true' } }), { ok: true, name: 'bulk_line_set', p: { id, remove: 'true' }, done: 'Removed.', admin: false });
+  const set = readAct({ name: 'bulk_line_set', hidden: { id }, values: { model: 'iPhone 13', storage: '128GB', condition: 'good', quantity: '30', unit_cents: '' } });
+  assert.deepEqual(set.ok && set.p, { id, model: 'iPhone 13', storage: '128GB', condition: 'good', quantity: 30 }); // no price typed: the table prices the line
+  const long = 'iPhone 13, 128GB, Good, 1\n'.repeat(500), read = readAct({ name: 'bulk_lines_import', hidden: { id }, values: { text: long } });
+  assert.equal(read.ok && read.p.text, long.trim()); // the longest list the database takes is not cut
+  assert.deepEqual((({ name, p }) => ({ name, p }))(readAct({ name: 'photo_edit_reject', hidden: { id, approve: 'false' } }) as { name: string; p: object }), { name: 'photo_edit_decide', p: { id, approve: 'false' } });
+});
+test('no action form asks for the same field twice', () => {
+  for (const [name, a] of Object.entries(ACTIONS)) assert.equal(new Set(a.fields.map((x) => x.k)).size, a.fields.length, name);
 });

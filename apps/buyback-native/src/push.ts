@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
-import messaging from '@react-native-firebase/messaging';
+import { deleteToken, getMessaging, getToken, onTokenRefresh, registerDeviceForRemoteMessages } from '@react-native-firebase/messaging';
 import { api, platform } from './session';
 
 /** Whose alerts: a staff phone key (the default) or the signed-in seller. Same server tables, different routes. */
@@ -13,9 +13,10 @@ const register = (who: Who, token: string) => api.post<Record<string, unknown>>(
 // are the person's notification choices on the server. Standard file from the kit (node_modules/@almash/kit/bin/native-app-scaffold.mjs).
 Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: true }) });
 
-async function fcmToken(): Promise<string> {
-  if (platform === 'ios') await messaging().registerDeviceForRemoteMessages();
-  return messaging().getToken();
+/** This phone's Firebase token: alerts, the widget and the card all go to it. */
+export async function fcmToken(): Promise<string> {
+  if (platform === 'ios') await registerDeviceForRemoteMessages(getMessaging());
+  return getToken(getMessaging());
 }
 const device = () => Device.modelName ?? 'Phone';
 
@@ -34,9 +35,15 @@ export async function refreshAlerts(who: Who = 'staff'): Promise<void> {
   const p = await Notifications.getPermissionsAsync();
   if (p.granted && Device.isDevice) await register(who, await fcmToken());
   stopRefresh?.();
-  stopRefresh = messaging().onTokenRefresh((t) => { void register(who, t); });
+  stopRefresh = onTokenRefresh(getMessaging(), (t) => { void register(who, t); });
 }
-export async function turnOffAlerts(who: Who = 'staff'): Promise<void> {
-  const t = Device.isDevice ? await fcmToken().catch(() => null) : null;
-  await api.post(who, `${route(who)}/remove`, { token: t });
+/** Takes this phone off the person's alerts, also when they sign out. When the site does not answer, the phone gives up its alert
+ *  address, so nothing more arrives on it. False when neither worked. */
+export async function turnOffAlerts(who: Who = 'staff'): Promise<boolean> {
+  stopRefresh?.(); stopRefresh = null;
+  if (!Device.isDevice) return true;
+  const t = await fcmToken().catch(() => null);
+  if (t && (await api.post(who, `${route(who)}/remove`, { token: t })).ok) return true;
+  return deleteToken(getMessaging()).then(() => true, () => false);
 }
+export const ALERTS_OFF = 'Alerts are off for this phone.', ALERTS_NOT_OFF = 'Alerts could not be turned off. Check the connection and try again.';

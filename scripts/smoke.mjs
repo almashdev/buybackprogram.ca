@@ -45,11 +45,12 @@ ok('a callback with no state is refused', (await get('/sso/callback?code=abc&sta
 
 // 2. quote from the price table, then the sell request
 const table = (await sql`select dp.price_cents from app.device_price dp join app.device_model m on m.id = dp.model_id where m.slug = 'iphone-13' and dp.storage = '128GB' and dp.condition = 'good'`)[0].price_cents;
-const q = await (await post('/api/quote', { model: 'iphone-13', storage: '128GB', condition: 'good', carrier_locked: false, quantity: 1 })).json();
+const quotes = async (...items) => (await post('/api/quote/list', { items })).json();
+const q = (await quotes({ model: 'iphone-13', storage: '128GB', condition: 'good', carrier_locked: false, quantity: 1, unit_price_cents: 999900 })).lines[0];
 ok('the estimator returns the price-table price', q.ask_us === false && q.unit_price_cents === table, JSON.stringify(q));
-const askUs = await (await post('/api/quote', { model: 'other', storage: '128GB', condition: 'good' })).json();
-ok('a model with no active price shows ask us', askUs.ask_us === true);
-ok('a malformed quote request is refused', (await post('/api/quote', { model: 'x; drop', storage: '1', condition: 'good' })).status === 400);
+const mixed = await quotes({ model: 'iphone-13', storage: '128GB', condition: 'good', quantity: 2 }, { model: 'other', storage: '128GB', condition: 'good', quantity: 1 });
+ok('a model with no active price shows ask us and is not in the total', mixed.lines[1].ask_us === true && mixed.total_cents === 2 * table && mixed.devices === 3, JSON.stringify(mixed));
+ok('a malformed quote request is refused', (await post('/api/quote/list', { items: [{ model: 'x; drop', storage: '1', condition: 'good', quantity: 1 }] })).status === 400);
 const email = `smoke-${run}@example.test`, phone = `+1555010${String(Date.now()).slice(-4)}`;
 const leadRes = await post('/api/lead', { kind: 'sell', name: 'Smoke Seller', email, phone, quote_id: q.quote_id, route: 'mail', heard_from: 'Google search', utm: { source: 'google', medium: 'organic' } });
 const lead = await leadRes.json();
@@ -62,6 +63,12 @@ const mine = await get(`/my-request/${lead.token}`);
 const mineHtml = await mine.text();
 ok('the request page offers to accept the quote at once', mineHtml.includes('Accept this quote'));
 ok('the seller page shows the request and the quote, and is noindex', mine.status === 200 && mineHtml.includes('iPhone 13') && /noindex/.test(mineHtml + (mine.headers.get('x-robots-tag') ?? '')));
+const listLead = await (await post('/api/lead', { kind: 'sell', name: 'Smoke List', email: `list-${run}@example.test`, items: mixed.lines, route: 'mail' })).json();
+const listHtml = listLead.token ? await (await get(`/my-request/${listLead.token}`)).text() : '';
+ok('a list of devices is one request with each device on its page', listLead.ok === true && listHtml.includes('iPhone 13') && listHtml.includes('Ask us') && !listHtml.includes('Accept this quote'), JSON.stringify(listLead));
+const watch = await (await post('/api/price-watch', { email: `watch-${run}@example.test`, model: 'iphone-13', storage: '128GB', condition: 'good' })).json();
+ok('a price alert is saved', watch.ok === true, JSON.stringify(watch));
+ok('a wrong price alert link stops nothing', (await get('/price-alerts/' + 'a'.repeat(64))).status === 404);
 ok('a wrong request link is a 404', (await get('/my-request/' + 'a'.repeat(40))).status === 404);
 
 // 3. the tick sends the emails in the brand theme
@@ -78,14 +85,18 @@ const u = await sql`select app.unsubscribe_email(${`unsub-${run}@example.test`})
 const worth = await get('/worth/iphone-13'); const wh = await worth.text();
 ok('a worth page answers 200 with its canonical, Product, Breadcrumb and FAQ markup', worth.status === 200 && /rel="canonical" href="[^"]*\/worth\/iphone-13"/.test(wh) && wh.includes('"@type":"Product"') && wh.includes('BreadcrumbList') && wh.includes('FAQPage'));
 ok('the worth page shows the table price', wh.includes(`$${Math.round(table / 100)}`));
-const place = await get('/sell/iphone-13/toronto'); const ph = await place.text();
+// REQ-012: one page per "sell my X in city". A place the grid holds answers a permanent redirect to its /offer page, in one hop.
+const twin = await get('/sell/iphone-13/toronto');
+ok('a sell page of a grid place redirects for good to its offer page', twin.status === 308 && (twin.headers.get('location') ?? '').endsWith('/offer/iphone-13/in/canada-ontario-toronto'), `${twin.status} ${twin.headers.get('location')}`);
+// clarington and lakeshore are not in the grid (@almash/kit/world-places), so their /sell pages stay behind the database's gate
+const place = await get('/sell/iphone-13/clarington'); const ph = await place.text();
 // the place gate's own answer (carrier days confirmed, place facts, sellers paid from the place: migration 0024)
-const confirmed = (await sql`select (app.seo_page('sell', 'iphone-13', 'toronto') ->> 'index')::boolean as local`)[0].local;
+const confirmed = (await sql`select (app.seo_page('sell', 'iphone-13', 'clarington') ->> 'index')::boolean as local`)[0].local;
 ok('a place page answers 200 and follows the gate', place.status === 200 && (confirmed ? /rel="canonical"/.test(ph) : /noindex/.test(ph) && !/rel="canonical"/.test(ph)));
-ok('a place page names its area from the kit place set', ph.includes('Toronto') && (await (await get('/sell/iphone-13/barrie')).text()).includes('Simcoe'));
+ok('a place page names its area from the kit place set', ph.includes('Clarington') && (await (await get('/sell/iphone-13/bradford-west-gwillimbury')).text()).includes('Simcoe'));
 ok('an upper-tier place has no page', (await get('/business/simcoe')).status === 404);
 const syn = await get('/sell/13-pro-max/toronto');
-ok('a synonym address answers a permanent redirect in one hop', [301, 308].includes(syn.status) && (syn.headers.get('location') ?? '').endsWith('/sell/iphone-13-pro-max/toronto'), `${syn.status} ${syn.headers.get('location')}`);
+ok('a synonym address answers a permanent redirect in one hop', [301, 308].includes(syn.status) && (syn.headers.get('location') ?? '').endsWith('/offer/iphone-13-pro-max/in/canada-ontario-toronto'), `${syn.status} ${syn.headers.get('location')}`);
 const nat = await get('/sell/iphone-13');
 ok('the national sell address redirects to the worth page', [301, 308].includes(nat.status) && (nat.headers.get('location') ?? '').endsWith('/worth/iphone-13'));
 // no soft 404s (docs/almash-port/design-rules-reels.md, HTTP status): a real 404 status, never a 200 not-found page
@@ -96,6 +107,10 @@ const robots = await (await get('/robots.txt')).text();
 ok('robots.txt closes the portals and the API and lists the sitemap', ['Disallow: /staff', 'Disallow: /admin', 'Disallow: /api/', 'Disallow: /internal/'].every((l) => robots.includes(l)) && /Sitemap: .*\/sitemap\.xml/.test(robots));
 const sm = await (await get('/sitemap.xml')).text();
 ok('the sitemap lists gated pages only', sm.includes('/worth/iphone-13<') && !sm.includes('/staff') && !sm.includes('/worth/other<') && (confirmed || !sm.includes('/sell/')));
+// REQ-012: a page per device type with the table's prices, and every offer on every page but home and the shop
+const typePage = await get('/sell-iphone'); const typeHtml = await typePage.text();
+ok('a device type page answers 200 with its canonical, the table price and a link to each model', typePage.status === 200 && /rel="canonical" href="[^"]*\/sell-iphone"/.test(typeHtml) && typeHtml.includes('href="/worth/iphone-13"') && sm.includes('/sell-iphone<') && /\$\d/.test(typeHtml));
+ok('the offer bar is on a content page, not on home or the shop', [typeHtml, wh].every((h) => h.includes('data-offers')) && !(await (await get('/')).text()).includes('data-offers') && !(await (await get('/shop')).text()).includes('data-offers'));
 // the grid pages (almash REQ-071): built when asked, noindex outside the core, a real 404 for an unknown address, sitemap index by file
 const gridOk = await (await get('/offer/iphone-13/in/canada-ontario-toronto')).text();
 ok('a grid page in a Canadian place renders with its h1 and canonical', /<h1[^>]*>[^<]*iPhone 13[^<]*Toronto/.test(gridOk) && /rel="canonical" href="[^"]*\/offer\/iphone-13\/in\/canada-ontario-toronto"/.test(gridOk));
@@ -126,7 +141,7 @@ if (e.SMOKE_ENTRY === '1') {
   for (const u of urls.slice(0, 120)) pages.set(u, await (await get(u)).text());
   const dup = nearDuplicates(pages), pairs = (pages.size * (pages.size - 1)) / 2;
   ok('indexable programmatic pages: near-duplicates (MinHash 0.5) under 1% of pairs', pages.size >= 10 && dup.length <= pairs * 0.01, `${pages.size} pages, ${dup.length} of ${pairs} pairs, e.g. ${dup.slice(0, 3).map((d) => `${d.a}~${d.b} ${d.similarity.toFixed(2)}`).join(', ')}`);
-  const twins = nearDuplicates(new Map([['/sell/iphone-13/toronto', ph], ['/sell/iphone-13/ottawa', await (await get('/sell/iphone-13/ottawa')).text()]]));
+  const twins = nearDuplicates(new Map([['/sell/iphone-13/clarington', ph], ['/sell/iphone-13/lakeshore', await (await get('/sell/iphone-13/lakeshore')).text()]]));
   ok('place pages that differ only by name are near-duplicates and stay out of search until they carry place facts', confirmed || (twins.length === 1 && /noindex/.test(ph)));
 }
 const titles = new Map();
@@ -223,7 +238,7 @@ const dev = (await sql`select id from app.sale_device where sale_id = ${sale.id}
 const imei = (() => { const base = '35' + String(Date.now()).slice(-12); let sum = 0; [...base].forEach((c, i) => { let d = Number(c); if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; } sum += d; }); return base + String((10 - (sum % 10)) % 10); })();
 // this sale is graded with the short grade form (the rule for laptops and bulk lists); section 21 walks the device test
 await sql`update app.setting set value = 'false' where key = 'device_test_required'`;
-await sellRow(intake, 'staff_do', 'intake_grade', { device_id: dev, condition: 'good', imei, lock_state: 'none', wiped: true });
+await sellRow(intake, 'staff_do', 'intake_grade', { device_id: dev, condition: 'good', imei, lock_state: 'none', wipe_method: 'factory_reset' });
 const photo = await (await upload({ kind: 'intake_photo', sale_id: sale.id, device_id: dev }, png, { cookie: intake.cookie })).json();
 ok('Intake adds an inspection photo from the sale page', photo.ok === true, JSON.stringify(photo));
 ok('Sales cannot add an inspection photo', (await upload({ kind: 'intake_photo', sale_id: sale.id }, png, { cookie: sales.cookie })).status === 403);
@@ -298,7 +313,7 @@ const shopUrl = `/shop/${shopNew.number.toLowerCase()}`;
 const shopPage = await get(shopUrl); const shopHtml = await shopPage.text();
 ok('shop: the device page shows the price, the form and Product data', shopPage.status === 200 && shopHtml.includes('$320') && shopHtml.includes('Ask to buy this device') && /"@type":"Product"/.test(shopHtml), String(shopPage.status));
 ok('shop: the shop lists it', (await (await get('/shop')).text()).includes(shopUrl));
-ok('shop: the sitemap lists it', (await (await get('/sitemap.xml')).text()).includes(shopUrl) && new RegExp(`rel="canonical" href="[^"]*${shopUrl}"`).test(shopHtml));
+ok("shop: the buyers' sitemap lists it, the sellers' one does not (REQ-082)", (await (await get('/buy-sitemaps/base.xml')).text()).includes(shopUrl) && !(await (await get('/sitemap.xml')).text()).includes('/shop') && new RegExp(`rel="canonical" href="[^"]*${shopUrl}"`).test(shopHtml));
 const photoId = (await sql`select id from app.resale_photo where item_id = ${shopNew.id}`)[0].id;
 const pub = await get(`/shop-photo/${photoId}`);
 ok('shop: the photo is public while listed', pub.status === 200 && pub.headers.get('content-type') === 'image/png' && pub.headers.get('x-content-type-options') === 'nosniff');
@@ -333,6 +348,9 @@ const chat1 = await post('/api/chat', { body: 'What do you pay for an iPhone 14?
 const chatTok = (await chat1.json()).token;
 const chatView = await (await get(`/api/chat?t=${chatTok}`)).json();
 ok('chat: a price question is answered from the price table', chat1.status === 200 && chatView.messages.some((m) => m.sender === 'bot' && /\$\d/.test(m.body)));
+await post('/api/chat', { token: chatTok, body: 'When do I get paid?', visitor: 'smoke-visitor-1234' });
+const paidView = await (await get(`/api/chat?t=${chatTok}`)).json();
+ok('chat: "When do I get paid?" is answered by the FAQ, with no person needed (REQ-012)', paidView.status !== 'waiting' && paidView.messages.some((m) => m.sender === 'bot' && /We pay by/.test(m.body)));
 await post('/api/chat', { token: chatTok, body: 'Can you fix the hinge on my garden gate?', visitor: 'smoke-visitor-1234' });
 ok('chat: a question outside the FAQ waits for a person', (await (await get(`/api/chat?t=${chatTok}`)).json()).status === 'waiting');
 ok('chat: an unknown chat is not found', (await get('/api/chat?t=' + 'a'.repeat(64))).status === 404);
@@ -363,7 +381,7 @@ for (const [who, c] of [['Admin', admin], ['Finance', finance]]) ok(`${who}: /st
 ok('Sales: /staff/risk is closed', [302, 307].includes((await get('/staff/risk', { cookie: sales.cookie })).status));
 // 14. access and usage (release 3 part 4): usage and API pages, the connector, OAuth metadata, inbound email, sign-in ways
 ok('Admin: /admin/usage and /admin/api answer 200; Sales cannot', (await get('/admin/usage', { cookie: admin.cookie })).status === 200 && (await get('/admin/api', { cookie: admin.cookie })).status === 200 && [302, 307].includes((await get('/admin/usage', { cookie: sales.cookie })).status));
-for (const [who, c] of [['Admin', admin], ['Sales', sales], ['Intake', intake], ['Finance', finance]]) ok(`${who}: /staff/connect answers 200`, (await get('/staff/connect', { cookie: c.cookie })).status === 200);
+for (const [who, c] of [['Admin', admin], ['Sales', sales], ['Intake', intake], ['Finance', finance]]) { ok(`${who}: /staff/connect answers 200`, (await get('/staff/connect', { cookie: c.cookie })).status === 200); ok(`${who}: /staff/account answers 200`, (await get('/staff/account', { cookie: c.cookie })).status === 200); }
 const mcpNo = await post('/api/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' });
 ok('the connector asks for sign-in with the resource metadata', mcpNo.status === 401 && (mcpNo.headers.get('www-authenticate') ?? '').includes('oauth-protected-resource'));
 const asMeta = await (await get('/.well-known/oauth-authorization-server')).json();
@@ -386,6 +404,10 @@ ok('the sign-in page offers a code by text', si.includes('Text me a code'));
 // 15. visitors and messaging (release 3 part 5)
 for (const [who, c] of [['Admin', admin], ['Sales', sales]]) ok(`${who}: /staff/live-map answers 200`, (await get('/staff/live-map', { cookie: c.cookie })).status === 200);
 ok('Intake: /staff/live-map is closed', [302, 307].includes((await get('/staff/live-map', { cookie: intake.cookie })).status));
+{ const map = (c) => get('/api/staff/live-map', c ? { cookie: c.cookie } : {}), mine = await map(sales);
+  ok('Sales: the live map answers with its pins', mine.status === 200 && Array.isArray((await mine.json()).pins));
+  ok('the live map says no to Intake and to a visitor', (await map(intake)).status === 403 && (await map(null)).status === 401);
+  ok("the map's own files are served", (await get('/live-map/world.geojson')).status === 200); }
 const pbPhone = `+1555011${String(Date.now()).slice(-4)}`;
 const pb = await post('/api/phone-box', { phone: pbPhone, quote_id: q.quote_id, path: '/worth/iphone-13' });
 ok('the phone number box makes a call-back lead', pb.status === 201 && (await sql`select count(*)::int n from app.lead where phone = ${pbPhone} and form = 'callback'`)[0].n === 1, String(pb.status));

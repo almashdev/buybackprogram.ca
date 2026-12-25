@@ -44,6 +44,14 @@ export function parse(verb: string, parts: string[]): Addr | null {
 }
 export const pathOf = (a: Addr): string => `/${a.verb}/${a.model}${a.storage ? `/${a.storage}/${a.condition}` : ''}${a.use ? `/for/${a.use}` : ''}${a.place ? `/in/${a.place}` : ''}`;
 
+/** "Sell my X in <Ontario place>" has one page: the grid's (/offer/<model>/in/<place>), which is in every core place of Canada, in
+ *  the grid sitemap and in the page count. The older /sell/<model>/<place> of the same place answers a permanent redirect to it.
+ *  Null where the grid has no page for the place (small townships): there the /sell page is the only one and stays, behind its own gate. */
+export function sellTwin(path: string, idx = placeIndex()): string | null {
+  const m = /^\/sell\/([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(path); const slug = `canada-ontario-${m?.[2]}`;
+  return m && idx.coreSlugs.has(slug) ? `/offer/${m[1]}/in/${slug}` : null;
+}
+
 /** The pages that may be indexed: offer pages with a price, in a place of the core or for a use case. */
 export const indexable = (a: Addr, priced: boolean, place: Place | null, idx = placeIndex()): boolean => a.verb === 'offer' && priced && (a.place ? !a.use && !!place && idx.coreSlugs.has(place.slug) : !!a.use);
 

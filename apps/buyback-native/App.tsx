@@ -1,56 +1,75 @@
-import { useCallback, useEffect, useState } from 'react';
-import { AppState } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Linking from 'expo-linking';
+import * as Notifications from 'expo-notifications';
+import * as QuickActions from 'expo-quick-actions';
+import { getInitialNotification, getMessaging, onNotificationOpenedApp } from '@react-native-firebase/messaging';
 import { ScreenGuard } from '@almash/kit/native-app/problem';
-import { PortalShell } from '@almash/kit/native-app/PortalShell';
+import { useAlertTaps, useGlance, useQuickActions } from '@almash/kit/native-app/useGlance';
 import { BRAND } from './src/theme';
-import { ThemeProvider, Screen, H1, Button, Skeleton } from './src/ui';
+import { ThemeProvider, Screen, H1, P, Button, Skeleton, useTheme } from './src/ui';
 import { AuthProvider, useMe } from './src/auth';
 import { NavProvider, useNav } from './src/nav';
-import { PORTALS } from './src/portals';
-import { api, biometricOn, hasKey, unlock } from './src/session';
+import { Shell } from './src/Shell';
+import { api, biometricOn, hasKey, hasSeller, unlock } from './src/session';
 import { refreshAlerts } from './src/push';
+import { glance } from './src/glance';
+import { QUICK } from './src/quick';
+import { createOpener, whenInFront } from './src/opener';
+import { appPath, isSignInReturn } from './src/links';
+import { isStaff } from './src/portals/menu';
+import { shouldLock } from './src/who';
 
-const SITE = 'https://buybackprogram.ca';
-const HOSTS = [SITE, 'https://www.buybackprogram.ca', 'buyback://'];
-/** A universal link or app link into the site ("https://buybackprogram.ca/test/<token>") as the site path to open. */
-const sitePath = (url: string): string | null => { const h = HOSTS.find((x) => url.startsWith(x)); return h ? '/' + url.slice(h.length).replace(/^\/+/, '') : null; };
-/** An investor sign-in link from an email ("/investor/in/<43 chars>") as the native sign-in screen with the link filled in. */
-const investorLink = (p: string): string | null => { const m = /^\/investor\/in\/([\w-]{43})\/?(?:[?#].*)?$/.exec(p); return m ? `/investor/sign-in?link=${m[1]}` : null; };
+const STORE = { ios: 'itms-apps://apps.apple.com/search?term=BuyBack%20Program', android: 'market://details?id=ca.buybackprogram.app' };
 
-function Shell() {
-  const { roles, ready } = useMe();
-  const { open } = useNav();
-  useEffect(() => {
-    const take = (url: string | null) => { const p = url ? sitePath(url) : null; if (p && p !== '/') open(investorLink(p) ?? p); };
-    Linking.getInitialURL().then(take).catch(() => {});
-    const sub = Linking.addEventListener('url', (e) => take(e.url));
-    return () => sub.remove();
-  }, [open]);
-  useEffect(() => { if (roles.some((r) => !['seller'].includes(r))) refreshAlerts().catch(() => {}); }, [roles]);
-  if (!ready) return <Screen><Skeleton lines={4} /></Screen>;
-  return <PortalShell portals={PORTALS} roles={roles} />;
+// What opens a page from outside the app: a link in an email, a widget or the card (all three are links), a tapped alert, the icon's menu.
+// The listeners are there from the first moment and the page waits in `opener` until the app is ready and unlocked.
+const opener = createOpener();
+const taps = { initial: () => getInitialNotification(getMessaging()), opened: (l: (m: { data?: Record<string, unknown> }) => void) => onNotificationOpenedApp(getMessaging(), l) };
+const take = (url: string | null) => { const p = url ? appPath(url) : null; if (p && p !== '/') opener.take(p); };
+let began = false;
+/** The frame of the signed-in or signed-out app. */
+function Home() {
+  const { roles } = useMe(); const { open } = useNav(); const staff = isStaff(roles), seller = roles.includes('seller');
+  useEffect(() => opener.attach(open), [open]);
+  useGlance(glance, roles.join());
+  useQuickActions(QuickActions, QUICK, roles, opener.take);
+  useEffect(() => { if (staff) refreshAlerts().catch(() => {}); else if (seller) refreshAlerts('seller').catch(() => {}); }, [staff, seller]);
+  return <Shell />;
 }
+const drawHome = () => <Home />;
+function Ready() { return useMe().ready ? <NavProvider home={drawHome} /> : <Plain><Skeleton lines={4} /></Plain>; }
+
+/** A page outside the frame (loading, locked, update): clear of the notch by itself. */
+function Plain({ children }: { children: React.ReactNode }) { const i = useSafeAreaInsets(); const { c } = useTheme(); return <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: i.top, paddingLeft: i.left, paddingRight: i.right }}><Screen>{children}</Screen></View>; }
 
 function Root() {
-  const [state, setState] = useState<'loading' | 'ok' | 'locked' | 'update'>('loading');
-  const check = useCallback(async () => {
-    const m = await api.meta();
-    if (!m.ok && m.code === 'update_app') return setState('update');
-    if ((await hasKey()) && !(await unlock())) return setState('locked');
-    setState('ok');
-  }, []);
-  useEffect(() => { Promise.resolve().then(check); }, [check]);
+  const [state, setState] = useState<'loading' | 'ok' | 'locked' | 'update'>('loading'); const away = useRef<number | null>(null);
+  const locks = async () => (await biometricOn()) && ((await hasKey()) || (await hasSeller()));
+  const check = useCallback(async () => { setState((await locks()) && !(await unlock()) ? 'locked' : 'ok'); }, []);
+  useAlertTaps(Notifications, taps, take);
   useEffect(() => {
-    const s = AppState.addEventListener('change', async (a) => { if (a === 'active' && (await hasKey()) && (await biometricOn()) && !(await unlock())) setState('locked'); });
+    // the link that started the app opens once; the return of a sign-in opens the account
+    if (!began) { began = true; Linking.getInitialURL().then((u) => { if (isSignInReturn(u)) opener.take('/account'); else take(u); }).catch(() => {}); }
+    const sub = Linking.addEventListener('url', (e) => take(e.url));
+    return () => sub.remove();
+  }, []);
+  useEffect(() => { api.meta().then((m) => { if (!m.ok && m.code === 'update_app') setState('update'); }); return whenInFront(AppState, () => { void check(); }); }, [check]);
+  useEffect(() => {
+    const s = AppState.addEventListener('change', async (a) => {
+      if (a === 'background') { away.current ??= Date.now(); return; }
+      if (a !== 'active') return;
+      const since = away.current; away.current = null;
+      if (shouldLock(since, Date.now()) && (await locks())) { opener.locking(); setState((x) => (x === 'ok' ? 'locked' : x)); if (await unlock()) setState((x) => (x === 'locked' ? 'ok' : x)); }
+    });
     return () => s.remove();
   }, []);
-  if (state === 'loading') return <Screen><Skeleton lines={4} /></Screen>;
-  if (state === 'update') return <Screen><H1>Update BuyBack</H1><Button title="Open the store" onPress={() => Linking.openURL(`${SITE}/app`)} /></Screen>;
-  if (state === 'locked') return <Screen><H1>BuyBack is locked</H1><Button title="Unlock" onPress={check} /></Screen>;
-  return <AuthProvider><NavProvider><Shell /></NavProvider></AuthProvider>;
+  if (state === 'loading') return <Plain><Skeleton lines={4} /></Plain>;
+  if (state === 'update') return <Plain><H1>Update BuyBack</H1><P quiet>This version is too old to use safely. The new one takes a minute.</P><Button title="Open the store" onPress={() => { Linking.openURL(STORE[process.env.EXPO_OS === 'android' ? 'android' : 'ios']).catch(() => {}); }} /></Plain>;
+  if (state === 'locked') return <Plain><H1>BuyBack is locked</H1><P quiet>Unlock with Face ID, your fingerprint or your passcode.</P><Button title="Unlock" onPress={check} /></Plain>;
+  return <AuthProvider><Ready /></AuthProvider>;
 }
 
 export default function App() {

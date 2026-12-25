@@ -15,7 +15,12 @@ export const PATHS = {
   staff_home: '/staff',
   sale: '/sale/{{sale_token}}',
   sale_statement: '/sale/{{sale_token}}/statement',
+  sale_certificate: '/sale/{{sale_token}}/certificate',
+  certificate: '/certificate/{{certificate_code}}',
   sale_review: '/sale/{{sale_token}}/review',
+  worth_price: '/worth/{{link_path}}#quote',
+  price_alerts_start: '/price-alerts/{{stop_token}}',
+  price_alerts: '/price-alerts/{{stop_token}}',
   worth_model: '/worth/{{model_slug}}',
   staff_reviews: '/staff/reviews',
   staff_chat: '/staff/chats/{{chat_id}}',
@@ -40,6 +45,7 @@ export const PATHS = {
   admin_staff_access: '/admin/staff-access',
   staff_restore: '/staff-restore',
   staff_academy: '/staff/academy',
+  staff_my_page: '/staff/my-page',
   staff_dispute: '/staff/disputes/{{dispute_id}}',
 };
 export function url(name) {

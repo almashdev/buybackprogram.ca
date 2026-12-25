@@ -19,7 +19,15 @@ const clock = (p: Parts) => `${p.h % 12 === 0 ? 12 : p.h % 12}:${p.min} ${p.h < 
 export const longDate = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${MONTHS[p.m - 1]} ${p.d}, ${p.y}` : ''; };
 /** "November 14" */
 export const dayMonth = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${MONTHS[p.m - 1]} ${p.d}` : ''; };
+/** "Nov 14, 2026" */
+export const shortDay = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${SHORT[p.m - 1]} ${p.d}, ${p.y}` : ''; };
+/** "November 2026" */
+export const monthYear = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${MONTHS[p.m - 1]} ${p.y}` : ''; };
 /** "Nov 14, 3:05 p.m." */
 export const shortWhen = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${SHORT[p.m - 1]} ${p.d}, ${clock(p)}` : ''; };
 /** "November 14, 3:05 p.m." */
 export const longWhen = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${MONTHS[p.m - 1]} ${p.d}, ${clock(p)}` : ''; };
+/** "Dec 25", with the year only when it is not this year */
+export const nearDay = (iso: string | number | Date | null | undefined, now: number | Date = Date.now()): string => { const p = iso == null ? null : parts(iso); return p ? `${SHORT[p.m - 1]} ${p.d}${p.y === parts(now)?.y ? '' : `, ${p.y}`}` : ''; };
+/** End a sentence with one full stop: "3:05 p.m." stays as it is, and nothing stays nothing. */
+export const stop = (t: string): string => { const s = t.trim(); return !s || /[.!?]$/.test(s) ? s : `${s}.`; };

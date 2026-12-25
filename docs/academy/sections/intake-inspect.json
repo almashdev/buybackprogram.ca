@@ -47,6 +47,13 @@
         },
         {
           "caption": "Press Finish the inspection. A matching grade makes the payout due; a different grade sends the seller a final offer to sign."
+        },
+        {
+          "caption": "Choose how each device was erased. After the payout, the seller gets a data-wipe certificate once every device has one.",
+          "points": [
+            "The device test fills it in when the erased check passes",
+            "Destroyed: only after the payout, never while it is in the shop"
+          ]
         }
       ]
     },
@@ -184,6 +191,16 @@
       ],
       "answer": 2,
       "explain": "The seller sees each result and photo, then signs or declines."
+    },
+    {
+      "prompt": "When does the seller get the data-wipe certificate?",
+      "options": [
+        "When the box arrives",
+        "After the payout, once every device says how it was erased",
+        "When they ask for it"
+      ],
+      "answer": 1,
+      "explain": "The certificate says how each device was erased, so every device needs an answer first."
     }
   ]
 }

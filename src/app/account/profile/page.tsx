@@ -10,12 +10,12 @@ export default async function Profile() {
   const me = await requireSeller('/account/profile');
   const h = await rpc<Home>('seller_home', { p_seller: me.id });
   return (
-    <Page title="Payout details and password" trail={[['Home', '/'], ['Your account', '/account'], ['Profile']]}>
-      <div className="max-w-[520px] space-y-10">
+    <Page offers={false} title="Payout details and password" trail={[['Home', '/'], ['Your account', '/account'], ['Profile']]}>
+      <div className="max-w-[32.5rem] space-y-10">
         <section><h2 className="font-[var(--font-clash)] text-navy text-lg font-semibold mb-3">How you are paid</h2>
           <SellerForm use="saveProfile" button="Save payout details" money>
             <div><label className={label} htmlFor="pm">Payout method</label><select id="pm" name="payout_method" className={input} defaultValue={h.payout_method ?? h.methods[0]?.id}>{h.methods.map((m) => <option key={m.id} value={m.id}>{m.label.charAt(0).toUpperCase() + m.label.slice(1)}</option>)}</select></div>
-            <div><label className={label} htmlFor="pd">Email address for an e-Transfer (or the wallet address for crypto)</label><input id="pd" name="payout_detail" className={input} defaultValue={h.payout_method === 'cheque' ? '' : h.payout_detail ?? ''} maxLength={160} /></div>
+            <div><label className={label} htmlFor="pd">{h.methods.some((m) => m.id === 'crypto') ? 'Email address for an e-Transfer (or the wallet address for crypto)' : 'Email address for the e-Transfer'}</label><input id="pd" name="payout_detail" className={input} defaultValue={h.payout_method === 'cheque' ? '' : h.payout_detail ?? ''} maxLength={160} /></div>
             <div><label className={label} htmlFor="ph">Mobile number (optional, for a text when something needs your answer soon)</label><input id="ph" name="phone" className={input} defaultValue={h.phone ?? ''} maxLength={20} autoComplete="tel" /></div>
           </SellerForm>
           <p className="text-sm text-grey-text mt-3">When payout details change we email you, and any payout in progress is checked again before it is sent.</p></section>

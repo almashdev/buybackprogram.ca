@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ACTIONS, MONEY_ACTIONS, SPECIAL, buildParams, localTime, readDo } from './admin-shape.ts';
+import type { StaffPageRow } from '../../staff-pages/model.ts';
 import * as P from './admin-pages.ts';
 import { BBI, investorHomePage, investorUpdatesPage, linkToken, sessionOf } from './admin-investor-shape.ts';
 import type { AdminPage, Block } from './admin-shape.ts';
@@ -59,8 +60,8 @@ test('every page only names known actions', () => {
   const marketing: P.Marketing = { events: [{ id: 'e', slug: 's', title: 'T', starts_at: '2026-12-01T10:00:00Z', ends_at: '2026-12-01T12:00:00Z', town: 'Town', status: 'draft' }], videos: [{ id: 'v', title: 'V', seconds: 20, caption: '', cover_text: 'c', status: 'ready', error: null, script: [{ s: 1, text: 'hook' }], publish_at: null }], next_slot: null, scenes: [{ slug: 'desk', label: 'Desk' }], models: [{ slug: 'iphone-14', name: 'iPhone 14' }], photos: [{ id: 'p', label: 'P', source: 'ai', status: 'done', error: null }], imports: [], ads: [{ id: 'a', code: 'x', channel: 'google', kind: 'model', headline: 'H', daily_cents: 1000, status: 'paused', paused_reason: null, spend7: 0, leads7: 0 }], ads_rules: { cap: 5000, max_per_lead: 2000, rise_pct: 10 }, directories: [{ slug: 'd', name: 'Dir', url: 'https://example.test', kind: 'k', status: 'to_do', listing_url: null, note: null }], channels: [{ id: 'c', name: 'N', token: 't', format: 'json', active: true, pulls: 0, last_pull_at: null }], answers: { name: 'BuyBack Program' } };
   assert.ok(known(P.marketingPage(marketing, 'https://example.test')));
   const key: P.ApiKey = { id: 'k', label: 'L', tail: 'abcd', scope: 'write', who: 'Staff One', mine: true, client: null, created_at: '2026-12-01T00:00:00Z', expires_at: null, last_used_at: null, calls: 0, revoked_at: null };
-  const api = P.apiPage({ rows: [key, { ...key, id: 'k2', revoked_at: '2026-12-02T00:00:00Z' }], enabled: true, per_minute: 60 }, 'https://example.test');
-  assert.ok(known(api)); assert.equal(keysIn(api.blocks).filter((k) => k === 'api_key_revoke').length, 1); assert.match(JSON.stringify(api), /"show":"token"/);
+  const api = P.apiPage({ rows: [key, { ...key, id: 'k2', revoked_at: '2026-12-02T00:00:00Z' }], enabled: true, per_minute: 60, phone_per_minute: 240 }, 'https://example.test');
+  assert.ok(known(api)); assert.equal(keysIn(api.blocks).filter((k) => k === 'api_key_revoke').length, 1); assert.equal(keysIn(api.blocks).includes('api_key_create'), false, 'a key never makes a key');
   const heal = P.healingPage({ counts: { open: 0, escalated: 1, healed_7d: 0, healed_by_playbook_7d: 0, attempts_7d: 0 }, incidents: [{ id: 'i', number: 4, title: 'Bad', detail: null, status: 'escalated', money: true, last_seen: '2026-12-01T00:00:00Z', attempts: 1, healed_at: null, healed_by: null, escalation_reason: 'why', resolution_note: null, tried: [] }], playbooks: [], actions: [{ key: 'a', label: 'A' }], server: { reported_at: null, web_tag: null, web_health: null, disk_pct: null, cert_days: null }, note: 'n' });
   assert.ok(known(heal)); assert.equal(keysIn(heal.blocks).includes('heal_save_fix'), false, 'a money incident never offers Save as fix');
   const inv = P.investorsAdminPage({ library: { kinds: [{ key: 'plan', label: 'Plan', items: [{ id: 'd', title: 'Doc', version: 1, file_kind: 'link', updated_on: '2026-11-24' }] }] }, investors: [{ id: 'i', name: 'Inv One', email: 'inv@example.test', status: 'active', note: null, last_seen_at: null }] });
@@ -125,4 +126,13 @@ test('reply channels: a row a channel with the kit words, a late one warns', () 
   assert.ok(known(pg));
   assert.match(JSON.stringify(pg), /"text":"Waiting too long","tone":"warn"/); assert.match(JSON.stringify(pg), /Last message in 30 min ago, last reply never/);
   assert.doesNotMatch(JSON.stringify(pg), /[\u2013\u2014]/);
+});
+
+test('staff pages: each person has only the actions that fit their page and plan', () => {
+  const row = (o: Partial<StaffPageRow>): StaffPageRow => ({ id: 'a', name: 'Test Person', may: true, handle: 'test-person', live: true, taken_down: false, reason: null, items: 2, domain: null, domain_live: null, plan: 'free', leads: 1, last_day: null, granted: false, note: null, ...o });
+  const of = (o: Partial<StaffPageRow>) => { const pg = P.staffPagesPage({ settings: { plans: [{ key: 'free', limits: { items: 10 } }], page: { on: true, ref_days: 30, reserved: ['admin'], blocked_words: [] } }, rows: [row(o)] }); assert.ok(known(pg)); const c = pg.blocks[0]!, list = c.t === 'card' ? c.blocks[0] : undefined, r = list?.t === 'rows' ? list.rows[0] : undefined; return [r!.badge!.text, ...(r!.acts ?? []).map((x) => x.label)]; };
+  assert.deepEqual(of({}), ['live', 'Take the page down', 'Include Pro at no charge']);
+  assert.deepEqual(of({ taken_down: true, live: false, granted: true, plan: 'pro' }), ['taken down', 'Allow the page again', 'End the included Pro']);
+  assert.deepEqual(of({ handle: null, live: null }), ['no page yet', 'Include Pro at no charge']);
+  assert.deepEqual(of({ may: false, live: false }), ['hidden: not in Sales now', 'Take the page down']);
 });

@@ -72,11 +72,15 @@ jobs:
         run: node node_modules/@almash/kit/bin/native-words-check.mjs buyback
       - name: Phone app contract (docs/apps/native-publish.md)
         run: node node_modules/@almash/kit/bin/native-app-check.mjs
+      - name: Phone app look, colours, sizes and Reduce Motion (REQ-117)
+        run: node node_modules/@almash/kit/bin/native-style-check.mjs
       # 3. migrations are history; the schema marker matches the newest one
       - name: Migration guard
         run: node node_modules/@almash/kit/bin/check-migrations.mjs
       - name: Notification registry (REQ-030)
         run: node node_modules/@almash/kit/bin/check-notification-registry.mjs
+      - name: Notification map (REQ-120)
+        run: npm run -s check:notifications
       - name: Agents (REQ-050)
         run: node node_modules/@almash/kit/bin/agents-sql.mjs --check
       # 4. unit tests

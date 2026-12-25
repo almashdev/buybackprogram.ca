@@ -6,7 +6,7 @@ import type { Deck } from '@almash/kit/learn';
 export const deck: Deck = {
   business: 'BuyBack Program',
   title: 'BuyBack Program: investor deck',
-  asOf: '2026-11-14',
+  asOf: '2026-12-25',
   slides: [
     { kind: 'title', title: 'BuyBack Program', subtitle: 'Sell your used phone, tablet or laptop for a fair price, paid by Interac e-Transfer.' },
     { kind: 'points', title: 'The problem', points: [
@@ -20,27 +20,30 @@ export const deck: Deck = {
       'Every device inspected against the seller answers, with a final offer when the grade differs.',
       'Payout by Interac e-Transfer, with the promise shown on every page.'
     ] },
-    { kind: 'points', title: 'The product today', points: [
-      'Public site: estimator, model price pages, sell request and bulk enquiry forms.',
-      'Seller portal: private sale link, e-signed bill of sale, packing slip, ID upload, payout history.',
-      'Staff portal by role: Sales leads and offers, Intake receiving and inspection, Finance ID checks and the payout ledger.',
-      'Admin: settings without a deploy, payout approvals, search pages, site health, staff training.'
-    ], note: 'Built on the shared Almash platform: own database, single sign-on for staff, shared phone line.' },
+    { kind: 'points', title: 'What is built and tested', points: [
+      'Public site: estimator for one or several devices, model price pages, price alerts, a live chat and a shop for devices we bought.',
+      'Seller account: private sale link, e-signed bill of sale, packing slip, phone self-test, ID upload, payout history and a data-wipe certificate.',
+      'Staff portal by role: Sales leads and offers, Intake receiving, device tests and grading, Finance ID checks, payouts and the books.',
+      'Admin: settings without a deploy, payout approvals, search pages, site health, staff training.',
+      'Business deals: device list, one offer, courier pickup and one payout statement.',
+      'A phone app for iPhone, iPad and Android that covers sellers and every staff role.'
+    ], note: 'Not open to the public yet: the web address is still to be registered. Built on the shared Almash platform: own database, single sign-on for staff, shared phone line.' },
     { kind: 'figures', title: 'What we buy', figures: [
       { label: 'Device types priced', value: '6', source: 'docs/handoff/EXISTING.md, estimator catalogue' },
-      { label: 'Models in the seed price table', value: '70', source: 'docs/handoff/EXISTING.md, estimator catalogue' },
+      { label: 'Models with a starting price', value: '72', source: 'db/migrations/0008_price_table.sql' },
+      { label: 'Newer models added, waiting for a first price', value: '70', source: 'db/migrations/0105_new_models.sql' },
       { label: 'Condition grades', value: '4', source: 'docs/handoff/OPEN_QUESTIONS.md, question 5' }
     ] },
     { kind: 'points', title: 'Revenue model', points: [
       'We buy devices at the offer in our price table and settle the final price at inspection.',
       'Business sellers sell a fleet in one deal with one payout statement.',
-      'How bought devices are resold, and at what margin: to confirm.'
+      'Bought devices can be sold again in our own shop. The margin: to confirm.'
     ] },
     { kind: 'figures', title: 'Market and search reach', figures: [
-      { label: 'Search page addresses the site can answer in Canada', value: '11.93 million', source: 'docs/handoff/SEO_PAGES.md, header table' },
-      { label: 'Of them in Ontario', value: '4.59 million', source: 'docs/handoff/SEO_PAGES.md, header table' },
-      { label: 'Launch sitemap', value: '19,428 pages', source: 'docs/handoff/SEO_PAGES.md, launch slice' }
-    ], note: 'A page enters search only when it carries facts of its own, so the indexed set grows with real sales.' },
+      { label: 'Page addresses the site can answer', value: 'about 168 million', source: 'src/lib/seo/grid.ts, addressable(), over the starting price table' },
+      { label: 'Of them offer pages for a place in Canada, ready for search while the price is current', value: 'about 3.2 million', source: 'src/lib/seo/grid.ts, coreCount(), over the starting price table' },
+      { label: 'Canadian places covered', value: '2,133', source: 'src/lib/seo/world.ts, the shared place set' }
+    ], note: 'Counted Dec 25. A page enters search only with a current price, so the set grows as more models are priced.' },
     { kind: 'figures', title: 'Traction', figures: [
       { label: 'Devices bought', value: 'to confirm', source: 'Staff portal, Sales, once live' },
       { label: 'Sellers paid', value: 'to confirm', source: 'Staff portal, Payouts, once live' }
@@ -52,11 +55,12 @@ export const deck: Deck = {
       'Staff learn each role in the academy before working alone.'
     ] },
     { kind: 'points', title: 'Roadmap', points: [
-      'Apps for iOS and Android, with push notices for every step of a sale.',
-      'Bulk business deals: device list import, bulk agreement, courier pickup, payout statement.',
-      'Reviews, campaigns and referral partners.',
-      'Stolen and locked device checks, data retention, and more brands by data entry.'
-    ], note: 'From docs/handoff/BUILD_PLAN.md, releases R2A, R3 and R4.' },
+      'Register the web address and open the site to the public.',
+      'Publish the phone app in the App Store and on Google Play.',
+      'Price the newer models, so every model gets an instant quote.',
+      'Connect an automatic check for stolen and unpaid devices. Until then our team records each check by hand.',
+      'Switch on the assistant of each staff role, one at a time.'
+    ], note: 'From docs/handoff/GO_LIVE.md. Business deals, reviews, campaigns, partners and the holds on stolen or locked devices are built and tested.' },
     { kind: 'text', title: 'The ask', body: 'The amount, its use and the terms are to confirm with the owner before this deck is shared.' },
     { kind: 'updates', title: 'Latest updates', count: 3 }
   ]

@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   if (!flow) return fail('state');
   const assertion = await exchangeCode((path, body) => hubPost(path, body), u.searchParams.get('code') ?? '');
   if (!assertion) return fail('code');
-  const v = await verifyAssertion(assertion, { slug: SLUG, nonce: flow.nonce, roles: ROLES, jti, keys: hubKeys(), issuer: env.hubIssuer });
+  const v = await verifyAssertion(assertion, { slug: SLUG, nonce: flow.nonce, roles: ROLES, jti, keys: hubKeys(), issuer: env.hubIssuer, minSfa: flow.minSfa });
   if (!v.ok) return fail(v.reason);
   const c = v.claims;
   await rpc('staff_sign_in', { p: { id: c.sub, email: c.email, name: c.name, role: c.role, owner: c.owner, sid: c.sid } });

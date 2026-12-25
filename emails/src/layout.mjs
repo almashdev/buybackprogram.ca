@@ -5,7 +5,7 @@ import { C, FONT, FONT_WORDMARK } from './brand.mjs';
 
 // The wordmark is text (no image to block): "BuyBack" then "Program" in amber, as on the site.
 const logo = (size, surface) =>
-  `<span style="font-family:${FONT_WORDMARK};font-size:${size}px;line-height:${size + 8}px;font-weight:800;letter-spacing:-0.3px;color:${surface === 'on-dark' ? '#FFFFFF' : C.black};">BuyBack<span style="color:${C.red};">Program</span></span>`;
+  `<span${size > 40 ? ' class="mark"' : ''} style="font-family:${FONT_WORDMARK};font-size:${size}px;line-height:${size + 8}px;font-weight:800;letter-spacing:-0.3px;color:${surface === 'on-dark' ? '#FFFFFF' : C.black};">BuyBack<span style="color:${C.red};">Program</span></span>`;
 import { url, PATHS } from './links.mjs';
 import { escapeHtml } from './engine.mjs';
 
@@ -220,6 +220,7 @@ a{text-decoration:underline;}
   .btn{width:100% !important;}
   .btn a{display:block !important;padding-left:12px !important;padding-right:12px !important;}
   .ref{display:none !important;}
+  .mark{font-size:36px !important;line-height:44px !important;}
   .fl{width:40% !important;}
   .kfv{font-size:17px !important;line-height:23px !important;}
 }
@@ -267,7 +268,7 @@ ${heroB.lead ? `<div style="font-family:${FONT};font-size:16px;line-height:25px;
 <tr><td height="34" style="height:34px;font-size:0;line-height:0;">&nbsp;</td></tr>
 ${blocksHtml(rest)}<tr><td class="px" style="padding:4px ${PAD}px 34px ${PAD}px;"><div class="rule" style="border-top:1px solid ${C.rule};padding-top:20px;font-family:${FONT};font-size:15px;line-height:23px;color:${C.ink};"><span class="tx">${inlineHtml(helpLine(email))}</span></div></td></tr>
 <tr><td class="px foot" bgcolor="${C.wash}" style="background-color:${C.wash};padding:26px ${PAD}px 30px ${PAD}px;">
-<div>${logo(118, 'on-light', 'logo-light')}<!--[if !mso]><!--><div class="logo-dark" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${logo(118, 'on-dark')}</div><!--<![endif]--></div>
+<div><div class="logo-light">${logo(60, 'on-light')}</div><!--[if !mso]><!--><div class="logo-dark" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${logo(60, 'on-dark')}</div><!--<![endif]--></div>
 <div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${esc(reason(email))}</div>
 ${marketing ? `<div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;"><a href="{{unsubscribe_url}}" class="tx" style="color:${C.ink};text-decoration:underline;font-weight:700;">Unsubscribe</a> at any time. It takes effect at once.</div>` : ''}
 ${staff ? '' : `<div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${inlineHtml(CONTACT_LINE).replace(/class="tx"/g, '')}</div>`}

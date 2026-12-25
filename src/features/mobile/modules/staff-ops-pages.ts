@@ -1,5 +1,6 @@
 // The staff pages of the website as app pages (staff-ops-model.ts): the same titles, words, tables and forms, built from the
 // same database reads. Pure: no server import, so each builder is unit tested with sample data.
+import { stop } from '../../../lib/dates.ts';
 import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model';
@@ -12,6 +13,8 @@ const f = (key: string, label: string, kind: Field['kind'] = 'text', more: Parti
 const words = (s: string) => s.replace(/_/g, ' ');
 
 // ---- Alerts
+const monthWord = (d: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', month: 'short', year: 'numeric' }).format(new Date(`${d.slice(0, 7)}-01T00:00:00Z`));
+const PAY_BY: Record<string, string> = { etransfer: 'Interac e-Transfer', bank: 'direct deposit', cash: 'cash', cheque: 'cheque', paypal: 'PayPal', crypto: 'crypto' };
 export interface AlertRow { id: string; tier: string; title: string; url: string; created_at: string; read_at: string | null }
 export function alertsPage(d: { unread: number; rows: AlertRow[] }): Page {
   const items: Item[] = d.rows.map((a) => ({ key: a.id, title: a.title, lines: [when(a.created_at)], to: a.url.startsWith('/') ? a.url : undefined,
@@ -26,10 +29,10 @@ export function identityPage(rows: IdCheck[]): Page {
   const pending = rows.filter((r) => r.status === 'pending'), done = rows.filter((r) => r.status !== 'pending');
   const blocks: Block[] = pending.length ? pending.map((c): Block => ({ t: 'list', title: `${c.signer_name ?? c.seller_name ?? 'Seller'}, sale ${c.sale_code ?? ''}`, empty: '', warn: true, items: [{
     key: c.id, title: `Signed as: ${c.signer_name ?? 'not signed'}`,
-    lines: [`Address given: ${[c.address.line1, c.address.city, c.address.province, c.address.postal].filter(Boolean).join(', ')}`, `Uploaded ${when(c.created_at)}.`, ...(c.docs.length ? [] : ['The image is no longer stored.'])],
+    lines: [`Address given: ${[c.address.line1, c.address.city, c.address.province, c.address.postal].filter(Boolean).join(', ') || 'none'}`, `Uploaded ${stop(when(c.created_at))}`, ...(c.docs.length ? [] : ['The image is no longer stored.'])],
     to: c.sale_id ? `/staff/sales/${c.sale_id}` : undefined, images: c.docs.map((id) => ({ id, alt: 'The uploaded ID' })),
     acts: [{ name: 'identity_review', label: 'Approve: the name matches', kind: 'primary', done: 'Approved.', values: { id: c.id, approve: true } },
-      { name: 'identity_review', label: 'Reject and ask again', done: 'Done.', values: { id: c.id, approve: false }, fields: [f('reason', 'What the seller must fix (they read this)', 'text', { hint: 'The photo is blurred. Please retake it in good light.' })] }] }] }))
+      { name: 'identity_review', label: 'Reject and ask again', kind: 'danger', done: 'Done.', values: { id: c.id, approve: false }, fields: [f('reason', 'What the seller must fix (they read this)', 'text', { hint: 'The photo is blurred. Retake it.' })] }] }] }))
     : [{ t: 'list', title: 'Waiting for review', empty: 'No ID is waiting.', items: [] }];
   blocks.push({ t: 'list', title: 'Reviewed in the last 14 days', empty: 'None.', items: done.map((c) => ({ key: c.id, title: `${when(c.reviewed_at)}: ${c.seller_name ?? 'Seller'}`, lines: c.reason ? [c.reason] : [], badges: [badge(c.status, c.status === 'approved' ? 'ok' : 'bad')] })) });
   return { title: 'ID checks', purpose: 'Compare the ID with the name on the bill of sale. Approve when the name matches and the ID is a real, current government photo ID. A payout stays blocked until then.', blocks };
@@ -59,7 +62,7 @@ export function moneyPage(d: MoneyData, tips: Tips, month: string, today = new D
   if (tips.rows.length) blocks.push({ t: 'table', title: 'Latest tips', head: ['Sale', 'Tip', 'Split', 'When'], empty: '', rows: tips.rows.slice(0, 20).map((r) => [r.code, cad(r.cents), (r.shares ?? []).map((x) => `${x.name} ${cad(x.cents)}`).join(', '), when(r.at)]) });
   blocks.push(...moneyAdmin(d.status, month, monthOf(today), me));
   return { title: 'Money', purpose: "Money in and out by ledger account for a month, and the expenses behind it (each is posted to the books at once; the GST/HST on a bill is an input tax credit). Last month's statement is drafted on the 1st; an Admin finalises it, and a final month takes no more changes.",
-    tabs: { param: 'month', current: month, items: months.map((m) => ({ value: m.month, label: `${m.month.slice(0, 7)} ${m.status}` })) },
+    tabs: { param: 'month', current: month, items: months.map((m) => ({ value: m.month, label: `${monthWord(m.month)}, ${m.status}` })) },
     pdfs: [{ label: 'Statement PDF', title: `Statement ${month.slice(0, 7)}`, what: { kind: 'statement', month } }],
     share: [{ label: 'Statement CSV', filename: `buyback-statement-${month.slice(0, 7)}.csv`, text: stmt }, { label: 'Expenses CSV', filename: `buyback-expenses-${month.slice(0, 7)}.csv`, text: exp }], primary: 'Add the expense', blocks };
 }
@@ -76,7 +79,7 @@ const awx = (a: NonNullable<Payout['awx']>): string => (a.queued ? (a.transfer_i
 /** The state line the website shows for a payout. */
 export function payoutState(y: Payout): string {
   if (y.awx && y.status !== 'sent') return awx(y.awx);
-  if (y.status === 'sent') return `Sent ${when(y.sent_at)}, ref ${y.reference}`;
+  if (y.status === 'sent') return `Sent ${when(y.sent_at)}${y.reference ? `, reference ${y.reference}` : ''}`;
   if (y.blockers.length) return y.blockers.join('. ');
   if (y.status === 'failed') return `Failed: ${y.fail_reason}`;
   if (y.status === 'ready' && y.needs_approval) return `Prepared by ${y.prepared_name}, waiting for an Admin`;
@@ -117,7 +120,7 @@ export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, c
     blocks.push({ t: 'list', title: PAYOUT_VIEWS.find(([x]) => x === v)![1], empty: v === 'open' ? 'Nothing to pay right now.' : 'Nothing here.', items: d.rows.map((y) => ({
       key: y.id, title: y.sale_code, to: `/staff/sales/${y.sale_id}`,
       badges: [...(y.kind === 'correction' ? [{ text: 'correction', tone: 'quiet' as Tone }] : []), ...(y.late ? [badge('late', 'bad')] : [])],
-      lines: [...(y.seller_name ? [y.seller_name] : []), `Amount: ${cad(y.amount_cents)}`, ...([y.method, y.detail].filter(Boolean).length ? [`Pay to: ${[y.method, y.detail].filter(Boolean).join(': ')}`] : []), payoutState(y), ...(y.status === 'ready' && y.needs_approval ? ['Needs an Admin who did not prepare it'] : [])],
+      lines: [...(y.seller_name ? [y.seller_name] : []), `Amount: ${cad(y.amount_cents)}`, ...([y.method, y.detail].filter(Boolean).length ? [`Pay by ${PAY_BY[String(y.method)] ?? y.method}${y.detail ? `: ${y.detail}` : ''}`] : []), payoutState(y), ...(y.status === 'ready' && y.needs_approval ? ['Needs an Admin who did not prepare it'] : [])],
       acts: [...payoutActs(y, d.awx_on), ...payoutAdminActs(y, me)] })) });
     blocks.push({ t: 'text', text: "Check each payout here. Sending the money or marking it sent asks for Face ID and your authenticator code first." });
   }
@@ -192,7 +195,7 @@ export function disputePage(p: Pack): Page {
   if (p.payouts.length) b.push({ t: 'table', title: 'Payouts', head: ['Kind', 'Amount', 'Tip left', 'Method', 'Status', 'Reference', 'Sent', 'Approved by'], empty: '', rows: p.payouts.map((y) => [y.kind, cad(y.amount_cents), y.tip_cents ? cad(y.tip_cents) : '', y.method ?? '', y.status, y.reference ?? '', `${when(y.sent_at)}${y.sent_by ? `, ${y.sent_by}` : ''}`, y.approved_by ?? '']) });
   if (p.notices.length) b.push({ t: 'table', title: 'Notices sent', head: ['Notice', 'To', 'Status', 'Sent', 'Delivery id'], empty: '', rows: p.notices.map((n) => [words(n.code), n.to, n.status, when(n.sent_at), n.message_id ?? '']) });
   if (p.messages.length || p.texts.length) b.push({ t: 'list', title: 'Messages and texts', empty: '', items: [...p.messages.map((m, i) => ({ key: `m${i}`, title: `${when(m.at)} ${m.from}`, lines: [m.body] })), ...p.texts.map((x, i) => ({ key: `t${i}`, title: `${when(x.at)} text (${x.status}${x.outcome ? `, ${x.outcome}` : ''})`, lines: [x.body] }))] });
-  if (p.history.length) b.push({ t: 'list', title: 'Steps of the sale', empty: '', items: p.history.map((h, i) => ({ key: `h${i}`, title: `${when(h.at)}: ${words(h.to_status)}`, lines: h.actor ? [h.actor] : [] })) });
+  if (p.history.length) b.push({ t: 'list', title: 'Steps of the sale', empty: '', items: p.history.map((h, i) => ({ key: `h${i}`, title: `${when(h.at)}: ${words(h.to_status)}`, lines: h.actor ? [/^[0-9a-f-]{36}$/.test(h.actor) ? 'Staff' : h.actor] : [] })) });
   if (p.other_sales.length) b.push({ t: 'list', title: "The seller's other sales", empty: '', items: p.other_sales.map((o) => ({ key: o.code, title: `${o.code}: ${words(o.status)}`, lines: o.paid_at ? [`paid ${when(o.paid_at)}`] : [] })) });
   b.push({ t: 'form', title: 'Update', act: { name: 'dispute_update', label: 'Save', done: 'Saved.', values: { id: d.id }, fields: [
     f('status', 'Status', 'pick', { options: ['open', 'submitted', 'won', 'lost', 'settled', 'closed'].map((x) => ({ value: x, label: x })), value: d.status }), f('note', 'How it ended or what was sent', 'long', { value: d.outcome_note ?? '' })] } });
@@ -244,7 +247,7 @@ export function shopPage(d: ShopData): Page {
     f('title', 'Model', 'text', { hint: 'For example iPhone 13 Pro' }), f('storage', 'Storage (optional)', 'text', { hint: '128GB' }), cond(), f('colour', 'Colour (optional)'), f('price_cents', 'Price in dollars', 'money'), f('description', 'About this device (optional)', 'long')] } });
   if (!d.items.length) blocks.push({ t: 'text', text: 'No devices in the shop list yet.' });
   for (const i of d.items) blocks.push({ t: 'list', title: `${i.number}: ${i.title}${i.storage ? `, ${i.storage}` : ''}`, empty: '', items: [{ key: i.id, title: `${cad(i.price_cents)}, ${i.condition_label}${i.colour ? `, ${i.colour}` : ''}${i.from_sale ? ', bought from a seller' : ''}`,
-    lines: [`Changed ${when(i.updated_at)}.`, ...(i.status !== 'sold' && !i.photos.length ? ['No photos yet. A device needs one before it is listed.'] : [])], badges: [badge(i.status, STATE_TONE[i.status])],
+    lines: [`Changed ${stop(when(i.updated_at))}`, ...(i.status !== 'sold' && !i.photos.length ? ['No photos yet. A device needs one before it is listed.'] : [])], badges: [badge(i.status, STATE_TONE[i.status])],
     images: i.photos.map((p, n) => ({ id: p.id, alt: `Photo ${n + 1}`, shop: true })), ...(i.status === 'sold' ? {} : { photoFor: i.id }),
     acts: i.status === 'sold' ? [] : [{ name: 'resale_save', label: 'Change the details', kind: 'quiet', done: 'Saved.', values: { id: i.id }, fields: [f('title', 'Model', 'text', { value: i.title }), f('storage', 'Storage', 'text', { value: i.storage ?? '' }), cond(i.condition), f('colour', 'Colour', 'text', { value: i.colour ?? '' }),
         f('price_cents', 'Price in dollars', 'money', { value: String(i.price_cents / 100) }), f('description', 'About this device', 'long', { value: i.description ?? '' })] },
@@ -255,12 +258,23 @@ export function shopPage(d: ShopData): Page {
 // ---- Connect an assistant
 export interface ApiKey { id: string; label: string; tail: string; scope: 'read' | 'write'; who: string; mine: boolean; client: string | null; created_at: string; expires_at: string | null; last_used_at: string | null; calls: number; revoked_at: string | null }
 export function connectPage(d: { rows: ApiKey[]; enabled: boolean }, address: string): Page {
+  const rows = d.rows.filter((k) => k.mine && k.client);
   return { title: 'Connect an assistant', purpose: 'An assistant such as Claude can read your leads, sales and prices and, if you allow it, add notes, To dos and messages for you. It has exactly your access, and shows you every change before making it.', blocks: [
     { t: 'kv', title: 'How to connect', rows: [['Connector address', address], ['Access', d.enabled ? 'On' : 'Switched off by an Admin']] },
     { t: 'text', text: 'Add a custom connector in the assistant with this address, sign in here when it asks, and choose read only or read and change. Payouts and holds always stay in the portal.' },
-    { t: 'list', title: 'What you connected', empty: 'Nothing connected yet.', items: d.rows.map((k) => ({ key: k.id, title: k.label, lines: [`${k.client ? 'Connected assistant' : 'API key'} ending ${k.tail}`, k.last_used_at ? `Last used ${when(k.last_used_at)} (${k.calls} calls)` : 'Last used: never', k.revoked_at ? `Turned off ${when(k.revoked_at)}` : k.expires_at ? `Ends ${when(k.expires_at)}` : 'Ends when turned off'],
-      badges: [badge(k.scope === 'write' ? 'read and change' : 'read only', k.scope === 'write' ? 'warm' : 'ok')],
-      acts: k.revoked_at ? [] : [{ name: 'api_key_revoke', label: 'Turn off', kind: 'danger', confirm: 'Turn this off now? Anything using it stops at once.', done: 'Turned off.', values: { id: k.id } }] })) }] };
+    { t: 'list', title: 'What you connected', empty: 'Nothing connected yet.', items: rows.map((k) => keyItem(k, 'Turn this off now? Anything using it stops at once.')) }] };
+}
+const keyItem = (k: ApiKey, confirm: string): Item => ({ key: k.id, title: k.label, lines: [`${k.client ? 'Connected assistant' : 'Key'} ending ${k.tail}`, k.last_used_at ? `Last used ${when(k.last_used_at)} (${k.calls} calls)` : 'Last used: never', k.revoked_at ? `Turned off ${when(k.revoked_at)}` : k.expires_at ? `Ends ${when(k.expires_at)}` : 'Ends when turned off'],
+  badges: [badge(k.scope === 'write' ? 'read and change' : 'read only', k.scope === 'write' ? 'warm' : 'ok')],
+  acts: k.revoked_at ? [] : [{ name: 'api_key_revoke', label: 'Turn off', kind: 'danger', confirm, done: 'Turned off.', values: { id: k.id } }] });
+
+// ---- My account (0111): a phone key and the money codes are made on the website, after a fresh second step; here is what stands and how to stop it
+export interface AccountData { money: boolean; money_since: string | null; enabled: boolean }
+export function accountPage(a: AccountData, keys: ApiKey[]): Page {
+  return { title: 'My account', purpose: 'Your sign-in for this app and your codes for sending money.', blocks: [
+    { t: 'text', title: 'Phone app', text: a.enabled ? 'To sign in on another phone, make a key for it on the website: Help, My account.' : 'App sign-in is switched off by an Admin.' },
+    { t: 'list', title: 'Your phones and keys', empty: 'No key yet.', items: keys.filter((k) => k.mine && !k.client).map((k) => keyItem(k, 'Turn this off now? The phone with this key is signed out, also when it is this one.')) },
+    ...(a.money ? [{ t: 'text', title: 'Money codes', text: a.money_since ? `Set up ${stop(when(a.money_since))} Lost the authenticator? Another Admin clears the codes on Staff access, then you set up new ones on the website.` : 'Not set up yet. To send money from this app, set them up on the website: Help, My account, Money codes.' } as Block] : [])] };
 }
 
 // ---- Accounting
@@ -281,7 +295,7 @@ export function accountingPage(views: Record<string, string>, view: string, d: {
     blocks.push({ t: 'form', title: 'Reverse an entry', act: { name: 'ledger_entry', label: 'Reverse it', confirm: 'Post a reversing entry?', done: 'Reversed.', values: { action: 'reverse' }, fields: [f('id', 'Entry number', 'int', { required: true })] } });
     blocks.push({ t: 'form', title: 'Close a month', intro: 'A closed month takes no manual entry or expense; anything posted for it by itself lands on the first open day after. Close a month once the bank statement matches.',
       act: { name: 'ledger_period', label: 'Close the month', confirm: 'Close this month?', done: 'Closed.', fields: [f('month', 'Month (any day in it)', 'date', { required: true })] } });
-    blocks.push({ t: 'list', title: 'Closed months', empty: 'No month is closed yet.', items: periods.map((p) => ({ key: String(p.month), title: String(p.month).slice(0, 7), lines: [`closed ${String(p.closed_at).slice(0, 10)}${p.by ? ` by ${p.by}` : ''}`],
+    blocks.push({ t: 'list', title: 'Closed months', empty: 'No month is closed yet.', items: periods.map((p) => ({ key: String(p.month), title: monthWord(String(p.month)), lines: [`closed ${String(p.closed_at).slice(0, 10)}${p.by ? ` by ${p.by}` : ''}`],
       acts: role === 'admin' ? [{ name: 'ledger_period', label: 'Reopen', kind: 'quiet', done: 'Reopened.', values: { action: 'reopen', month: String(p.month) } }] : [] })) });
   }
   return { title: 'Accounting', purpose: 'BuyBack keeps its own books. Every payout, fee, correction, shop sale, commission and expense is posted as a balanced entry within five minutes, once. Amounts in CAD.',
@@ -303,7 +317,7 @@ export function dataChecksPage(d: { sellers: CheckRow[]; sales: CheckRow[] }): P
     ...r.issues.map((i) => ({ key: `${r.id}:${i.key}`, title: `${subject === 'sale' ? `${r.code}: ${r.title}` : r.name ?? 'Seller'}: ${i.message}`, lines: [i.fix],
       to: subject === 'sale' ? `/staff/sales/${r.id}` : r.sale_id ? `/staff/sales/${r.sale_id}` : undefined,
       badges: [badge(i.severity === 'blocking' ? 'must fix' : 'check', i.severity === 'blocking' ? 'bad' : 'warm')], acts: checkActs(i, r.id) })),
-    { key: `${r.id}:remind`, title: `${subject === 'sale' ? r.code : r.name ?? 'Seller'}: remind the seller`, lines: [r.reminded_at ? `Last reminder ${when(r.reminded_at)}.` : 'Not reminded yet.'], acts: [remindAct(subject, r.id)] }]);
+    { key: `${r.id}:remind`, title: `${subject === 'sale' ? r.code : r.name ?? 'Seller'}: remind the seller`, lines: [r.reminded_at ? `Last reminder ${stop(when(r.reminded_at))}` : 'Not reminded yet.'], acts: [remindAct(subject, r.id)] }]);
   return { title: 'Data checks', purpose: 'Details that are missing or do not match. Must fix ones stop the payout; the others are warnings to check with the seller.', blocks: [
     { t: 'list', title: 'Sales', empty: 'Every sale under way checks out.', items: items(d.sales, 'sale') },
     { t: 'list', title: 'Sellers', empty: 'Every seller with a recent sale checks out.', items: items(d.sellers, 'seller') }] };

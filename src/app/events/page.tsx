@@ -16,10 +16,10 @@ export default async function Events() {
   const trail = [['Home', '/'], ['Events']] as const;
   return (
     <Page title="Trade-in days and events" lead="Meet us in person: bring your devices, get them checked and wiped, and get paid." trail={trail}>
-      {rows.length ? <ul className="grid gap-4 max-w-[760px]">{rows.map((e) => <li key={e.slug} className="bg-card border border-border rounded-lg p-5">
+      {rows.length ? <ul className="grid gap-4 max-w-[47.5rem]">{rows.map((e) => <li key={e.slug} className="bg-card border border-border rounded-lg p-5">
         <h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold"><Link className="underline" href={`/events/${e.slug}`}>{e.title}</Link></h2>
         <p className="text-grey-text text-sm mt-1">{longDate(e.starts_at)}, {e.place_name}, {e.town}</p><p className="text-grey-text mt-2">{e.summary}</p></li>)}</ul>
-        : <p className="text-grey-text max-w-[760px]">No event is planned right now. You can sell any day: <Link className="underline text-navy" href="/#estimator">get a quote in seconds</Link> and ship your device with a free prepaid label.</p>}
+        : <p className="text-grey-text max-w-[47.5rem]">No event is planned right now. You can sell any day: <Link className="underline text-navy" href="/#estimator">get a quote in seconds</Link> and ship your device with a free prepaid label.</p>}
       <JsonLd trail={trail} path="/events" />
     </Page>
   );

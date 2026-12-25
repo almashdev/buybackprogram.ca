@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { H1, P, Row, Screen, Button, Card, Note } from '../../../ui';
+import { Disclosure, H1, P, Row, Screen, Button, Card, Note } from '../../../ui';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, intent, useLoad, type ActionDef } from './kit';
@@ -18,12 +18,12 @@ export function StaffLeads({ query }: ScreenProps) {
       <Pulled data={d.rows} keyOf={(l) => l.id} reload={s.reload} searchLabel="Search leads" search={(l, q) => matches([l.name, l.email, l.company, what(l), l.owner_name, l.next_step], q)}
         actions={[{ id: 'pool', label: 'Open pool' }, { id: 'mine', label: 'Mine' }, { id: 'open', label: 'All open' }]} onAction={setScope}
         empty={{ title: 'No leads in this view.' }}
-        header={<><H1>Leads</H1><P quiet>Every enquiry from the site, newest first. Claim one from the open pool, call first when there is a number, then log the contact.</P>
+        header={<><H1>Leads</H1><P quiet>Newest first. Claim one, call first, then log the contact.</P>
           <Chips value={scope} onPick={setScope} items={[{ id: 'open', label: 'All open', n: d.counts.open }, { id: 'pool', label: 'Open pool', n: d.counts.pool }, { id: 'mine', label: 'Mine', n: d.counts.mine }, { id: 'closed', label: 'Closed' }]} /></>}
         render={(l) => (
           <Card onPress={() => open(`/staff/leads/${l.id}`)}>
             <Row title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={[what(l), cad(l.value_cents)].filter(Boolean).join(' · ')} trailing={when(l.created_at)} />
-            <P quiet>{l.status}{l.owner_name ? ` · ${l.owner_name}` : ' · open pool'}{l.next_step ? ` · ${l.next_step}` : ''}</P>
+            <P quiet>{l.status.charAt(0).toUpperCase() + l.status.slice(1)}{l.owner_name ? ` · ${l.owner_name}` : ' · open pool'}{l.next_step ? ` · ${l.next_step}` : ''}</P>
             {intent(l.intent_level, l.intent_score)}{lateLead(l) ? <Tone tone="bad">reply overdue</Tone> : null}
           </Card>)} />
     )}</Load>
@@ -33,10 +33,13 @@ export function StaffLeads({ query }: ScreenProps) {
 interface LeadData { lead: R; scripts: R[]; person: R | null; source: R | null; role: string; actions: ActionDef[]; merge: ActionDef[] }
 /** /staff/leads/[id]: the request, the offer step, where it came from, notes and the call helper. */
 export function StaffLead({ params }: ScreenProps) {
-  const s = useLoad<LeadData>(`/staff/leads/${encodeURIComponent(params.id ?? '')}`, 30000); const { open } = useNav(); const [script, setScript] = useState('');
+  const s = useLoad<LeadData>(`/staff/leads/${encodeURIComponent(params.id ?? '')}`, 30000); const { open } = useNav();
   return (
     <Load s={s}>{(d) => {
-      const l = d.lead, q = l.quote, src = d.source, person = d.person, act = (n: string) => d.actions.filter((a) => a.name === n);
+      const l = d.lead, q = l.quote, src = d.source, act = (n: string) => d.actions.filter((a) => a.name === n);
+      // a lead linked under Where they came from is not linked again under The whole person
+      const linked = [src?.merged_into, src?.duplicate_of?.id, ...(src?.repeats ?? []).map((x: R) => x.id)];
+      const person: R | null = d.person && { ...d.person, leads: d.person.leads.filter((x: R) => !linked.includes(x.id)) };
       const sale = person?.sales?.find((x: R) => x.lead);
       const full = l.phone && !String(l.phone).includes('•');
       const done = () => s.reload();
@@ -50,16 +53,20 @@ export function StaffLead({ params }: ScreenProps) {
               ['Quote', q ? `${cad(q.unit_price_cents)}${q.quantity > 1 ? ` each, ${q.quantity} devices` : ''}, held until ${when(q.valid_until)}${q.carrier_locked ? ', carrier locked' : ''}` : null], ['Route', l.device?.route === 'dropoff' ? 'Drop-off' : l.device?.route === 'mail' ? 'Mail-in' : null], ['Message', l.message],
               ['Intent', `${l.intent_level} (${l.intent_score})${l.ai_intent ? `. Read from their words: ${l.ai_intent.summary || l.ai_intent.readiness}` : ''}`], ['Looked at', (l.models_seen ?? []).map((m: R) => `${m.name} (${m.views})`).join(', ') || null],
               ['Came from', [l.utm?.source ? `${l.utm.source} / ${l.utm.medium ?? ''}` : null, l.referrer, l.heard_from ? `said: ${l.heard_from}` : null].filter(Boolean).join(' · ') || 'Direct'], ['Page', l.path],
+              ['Watching the price of', (src?.watching ?? []).map((w: R) => `${w.device}${w.price_cents ? ` (${cad(w.price_cents)} now)` : ''}`).join('; ') || null],
               ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Closed because', l.outcome_reason]]} />
             {l.phone && full ? <Button kind="quiet" title={`Call ${l.phone}`} onPress={() => open(`tel:${String(l.phone).replace(/[^+\d]/g, '')}`)} /> : null}
             {act('lead_phone_ask').map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
-            {['lead_phone_unlock', 'lead_phone_hide'].flatMap(act).map((a) => <ActionForm key={`${a.name}${a.hidden.to}`} a={a} onDone={done} quiet />)}
+            {act('lead_phone_unlock').length ? <Disclosure title="Show the phone number to a colleague">{act('lead_phone_unlock').map((a, i) => <ActionForm key={i} a={a} onDone={done} quiet />)}</Disclosure> : null}
+            {act('lead_phone_hide').map((a, i) => <ActionForm key={i} a={a} onDone={done} quiet />)}
             {l.phone_ask_open ? <P quiet>You asked an Admin to show the number.</P> : null}
             {l.visitor ? <Button kind="quiet" title="See what they looked at" onPress={() => open(`/staff/visitors?vid=${l.visitor}`)} /> : null}
           </Section>
+          {l.list ? <Section title={`Devices (${l.list.devices})`}>{l.list.lines.map((x: R) => <Row key={x.n} title={`${x.n}. ${x.model_name}${x.quantity > 1 ? ` x ${x.quantity}` : ''}`} detail={[x.storage, x.condition_label, x.carrier_locked ? 'carrier locked' : null, x.expired ? 'quote past its last day' : null].filter(Boolean).join(', ')} trailing={x.unit_price_cents ? `${cad(x.unit_price_cents)}${x.quantity > 1 ? ' each' : ''}` : 'ask us'} />)}
+            <P>{`Total quoted: ${cad(l.list.total_cents)}${l.list.ask_us_devices ? ` (${l.list.ask_us_devices} without a price, not in the total)` : ''}${l.list.valid_until ? `, held until ${when(l.list.valid_until)}` : ''}`}</P></Section> : null}
           {sale ? <Section title="Offer"><Row title={`${sale.code}, ${cad(sale.final_cents)}, ${String(sale.status).replace(/_/g, ' ')}`} detail="This request has its offer." onPress={() => open(`/staff/sales/${sale.id}`)} /></Section>
-            : <>{act('bulk_deal_create').map((a) => <Section key={a.name} title="Start the bulk deal"><P quiet>{`Turns this enquiry into one bulk sale for ${l.company ?? 'the company'}. On the sale page you paste their device list, check the flagged lines and send one offer for the lot.`}</P><ActionForm a={a} quiet onDone={done} /></Section>)}
-              {act('offer_create').map((a) => <Section key={a.name} title="Make the offer"><P quiet>{q && !q.expired ? `The offer starts at the seller's quote of ${cad(q.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One offer per request. It is saved as a draft; you send it from the sale page.</P><ActionForm a={a} quiet onDone={() => { s.reload(); open('/staff/sales'); }} /></Section>)}</>}
+            : <>{act('bulk_deal_create').map((a) => <Section key={a.name} title="Start the bulk deal"><P quiet>{`Turns this enquiry into one bulk sale for ${l.company ?? 'the company'}. ${l.list ? 'Their device list is filled in for you: check the flagged lines and send one offer for the lot.' : 'On the sale page you paste their device list, check the flagged lines and send one offer for the lot.'}`}</P><ActionForm a={a} quiet onDone={done} /></Section>)}
+              {act('offer_create').map((a) => <Section key={a.name} title="Make the offer"><P quiet>{l.list ? "Each device starts at the seller's quote, or at the price table when the quote has passed its last day. Enter a price only to change it." : q && !q.expired ? `The offer starts at the seller's quote of ${cad(q.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One offer per request. It is saved as a draft; you send it from the sale page.</P><ActionForm a={a} quiet onDone={() => { s.reload(); open('/staff/sales'); }} /></Section>)}</>}
           {src ? <Section title="Where they came from"><Kv rows={[['Source', src.source_channel ?? 'Direct'], ['Search words', src.search_terms ?? 'not sent by the search engine'], ['Landing page', src.landing_path], ['Came from', src.referrer]]} />
             {src.merged_into ? <Row title="Merged into the other lead" onPress={() => open(`/staff/leads/${src.merged_into}`)} /> : null}
             {[...(src.duplicate_of ? [src.duplicate_of] : []), ...(src.repeats ?? [])].map((o: R, i: number) => <Card key={o.id}><Tone tone="warm">same person</Tone><Row title={`${o.name ?? 'Lead'} of ${when(o.created_at)} (${o.status})`} onPress={() => open(`/staff/leads/${o.id}`)} />{d.merge[i] ? <ActionForm a={d.merge[i]!} quiet onDone={done} /> : null}</Card>)}</Section> : null}
@@ -76,8 +83,7 @@ export function StaffLead({ params }: ScreenProps) {
           </Section>
           <Section title="Call helper">
             <P quiet>Greet with your own name. Do not say a business name first.</P>
-            {d.scripts.map((x) => <Card key={x.code}><Row title={x.title} onPress={() => setScript(script === x.code ? '' : x.code)} />
-              {script === x.code ? (x.body.steps ? x.body.steps.map((t: string, i: number) => <P key={t}>{`${i + 1}. ${t}`}</P>) : <P>{x.body.a}</P>) : null}</Card>)}
+            {d.scripts.map((x) => <Disclosure key={x.code} title={x.title}>{x.body.steps ? x.body.steps.map((t: string, i: number) => <P key={t}>{`${i + 1}. ${t}`}</P>) : <P>{x.body.a}</P>}</Disclosure>)}
           </Section>
         </Screen>
       );

@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MessageCircle } from 'lucide-react';
 import { track, visitorId } from '@/features/track/Beacon';
 
 // The public chat. Prices are answered from the price table by the database; other questions are answered from our
@@ -28,6 +29,7 @@ export default function ChatWidget() {
   }, []);
   useEffect(() => { if (!open) return; const first = setTimeout(() => void load(), 0); const i = setInterval(() => { if (!document.hidden) void load(); }, 5000); return () => { clearTimeout(first); clearInterval(i); }; }, [open, load]);
   useEffect(() => { list.current?.lastElementChild?.scrollIntoView({ block: 'end' }); }, [msgs]);
+  useEffect(() => { if (!open) return; const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc); }, [open]);
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = e.currentTarget; const body = String(new FormData(f).get('body') ?? '').trim();
@@ -56,12 +58,12 @@ export default function ChatWidget() {
           </ol>
           <form onSubmit={send} className="border-t border-border p-2 flex gap-2">
             <label htmlFor="chat-body" className="sr-only">Your message</label>
-            <input id="chat-body" name="body" maxLength={1000} autoComplete="off" placeholder="For example: iPhone 13, 128GB, good" className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-border text-navy" />
+            <input id="chat-body" name="body" maxLength={1000} autoComplete="off" enterKeyHint="send" placeholder="iPhone 13, 128GB, good" className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-border text-navy" />
             <button data-bm="primary" className="bg-amber text-navy font-semibold px-4 rounded-lg min-h-11" disabled={busy} title={busy ? 'One moment: this is still working.' : undefined}>{busy ? '...' : 'Send'}</button>
           </form>
           {err ? <p role="alert" className="text-xs text-destructive px-3 pb-2">{err}</p> : null}
         </section>
-      ) : <button type="button" onClick={() => setOpen(true)} className="bg-navy text-white font-semibold px-5 py-3 rounded-full shadow-lg min-h-11">Chat with us</button>}
+      ) : <button type="button" onClick={() => setOpen(true)} className="fab" aria-label="Chat with us"><MessageCircle className="w-5 h-5" aria-hidden="true" /><span className="fab__w">Chat with us</span></button>}
     </div>
   );
 }

@@ -17,7 +17,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { PROGRAMMATIC_CC, Pace, PageStore, RenderGate, SingleFlight, cacheable, crawlerVerifier, isCrawler, keyOf, newNonce, plan, proxyPeers, storable, swapNonce, visitorIp } from './page-store.mjs';
+import { PROGRAMMATIC_CC, Pace, PageStore, RenderGate, SingleFlight, cacheable, crawlerVerifier, foreignHost, isCrawler, keyOf, newNonce, plan, proxyPeers, storable, swapNonce, visitorIp } from './page-store.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const num = (k, d) => (Number.isFinite(Number(process.env[k])) && process.env[k] !== '' && process.env[k] !== undefined ? Number(process.env[k]) : d);
@@ -26,6 +26,7 @@ const INNER = num('INNER_PORT', PORT + 1000);
 const SERVER = process.env.NEXT_SERVER_JS || (fs.existsSync(path.join(HERE, 'server.js')) ? path.join(HERE, 'server.js') : path.join(HERE, '..', '.next', 'standalone', 'server.js'));
 const BUILD_ID = (() => { try { return fs.readFileSync(path.join(path.dirname(SERVER), '.next', 'BUILD_ID'), 'utf8').trim(); } catch { return 'dev'; } })();
 const EPOCH = `${process.env.APP_VERSION || ''}:${BUILD_ID}`;
+const OURS = [new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://buybackprogram.ca').hostname, 'buybackprogram.ca'];
 const ON = process.env.PAGE_CACHE !== '0';
 const FRESH_MS = num('PAGE_CACHE_FRESH_S', 600) * 1000, SWR_MS = num('PAGE_CACHE_SWR_S', 86400) * 1000, STALE_MS = 7 * 86400e3, WAIT_MS = 4000;
 const store = ON ? new PageStore({ dir: process.env.PAGE_CACHE_DIR || '/data/page-cache', maxBytes: num('PAGE_CACHE_MAX_MB', 2048) * 1024 ** 2 }) : null;
@@ -137,7 +138,7 @@ async function programmatic(req, res) {
 }
 
 http.createServer((req, res) => {
-  if (store && cacheable(req.method, req.url ?? '/', req.headers.cookie)) {
+  if (store && !foreignHost(req.headers['x-forwarded-host'] ?? req.headers.host, OURS) && cacheable(req.method, req.url ?? '/', req.headers.cookie)) {
     programmatic(req, res).catch((e) => { log(`page: ${e.message}`); if (!res.headersSent) busy(res, 30); else res.end(); });
     return;
   }

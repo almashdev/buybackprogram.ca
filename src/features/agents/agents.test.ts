@@ -26,6 +26,6 @@ test('with no agent on, staff read who can switch one on', () => {
   assert.match(JSON.stringify(off), /An Admin switches them on/); assert.doesNotMatch(JSON.stringify(off), /agent_ask/);
 });
 test('the Agents page is in both menus', () => {
-  const shell = readFileSync('src/features/portal/Shell.tsx', 'utf8');
-  assert.match(shell, /'\/staff\/agents', 'Agents'/); assert.match(shell, /'\/admin\/agents', 'Agents'/);
+  const shell = readFileSync('src/features/portal/menu.ts', 'utf8');
+  assert.match(shell, /'\/staff\/agents', label: 'Agents'/); assert.match(shell, /'\/admin\/agents', label: 'Agent settings'/);
 });

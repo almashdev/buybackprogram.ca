@@ -25,6 +25,7 @@ test('Sales ask their own agent, cancel it, and read a refusal in words', async 
     await sql`delete from app.staff_release_seen where staff_id in (select id from app.staff where email like 'e2e-sales-%')`;
     await page.goto('/staff/agents');
     // What's new opens for sure and is closed by hand: it takes the focus when it opens, and text typed at that moment is lost
+    await page.getByTestId('whats-new-body').evaluate((e) => { e.scrollTop = e.scrollHeight; }); // read to the end, as staff do
     await page.getByTestId('whats-new-dismiss').click();
     await expect(page.getByTestId('whats-new-dismiss')).toBeHidden();
     await expect(page.getByTestId('agent-sales')).toBeVisible();

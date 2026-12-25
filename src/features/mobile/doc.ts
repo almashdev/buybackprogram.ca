@@ -4,22 +4,23 @@
 export type Cta = { label: string; to: string };
 export type Block =
   | { t: 'hero'; title: string; lead?: string; image?: string; alt?: string; cta?: Cta; cta2?: Cta }
-  | { t: 'h2'; text: string }
+  | { t: 'h2'; text: string; id?: string }
   | { t: 'p'; text: string }
   | { t: 'list'; items: string[] }
-  | { t: 'steps'; items: Array<{ title: string; text: string }> }
+  | { t: 'steps'; word?: string; items: Array<{ title: string; text: string }> }
   | { t: 'cards'; items: Array<{ title: string; text?: string; to?: string; image?: string; alt?: string; badge?: string }> }
   | { t: 'faq'; items: Array<{ q: string; a: string }> }
-  | { t: 'image'; url: string; alt: string }
+  | { t: 'image'; url: string; alt: string; /** a person: a small square */ face?: true }
   | { t: 'links'; items: Cta[] }
   | { t: 'table'; head: string[]; rows: string[][] }
   | { t: 'stat'; items: Array<{ label: string; value: string }> }
   | { t: 'cta'; label: string; to: string; text?: string }
   | { t: 'estimator' }
+  | { t: 'price_watch'; title: string; text: string; model: string; name: string; storages: string[]; devices?: Array<{ model: string; name: string; storages: string[] }>; conditions: Array<{ id: string; label: string }>; agree: string }
   | { t: 'form'; id: string; title?: string; fields: FormField[]; submit: string; done: string }
   | { t: 'note'; kind: 'ok' | 'warn' | 'bad'; text: string };
 export type FormField = { name: string; label: string; kind?: 'text' | 'email' | 'phone' | 'number' | 'long' | 'pick'; required?: boolean; options?: Array<{ value: string; label: string }>; hint?: string };
-export type PageDoc = { path: string; title: string; description?: string; trail?: Cta[]; blocks: Block[] };
+export type PageDoc = { path: string; title: string; description?: string; trail?: Cta[]; blocks: Block[]; /** a Sales person's page: a form sent within these days is theirs (0110) */ ref?: { handle: string; days: number } };
 
 /** Every `to` and cta in a doc, for tests that check each link opens a native screen. */
 export function docLinks(d: PageDoc): string[] {

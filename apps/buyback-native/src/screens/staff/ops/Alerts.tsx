@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import { api } from '../../../session';
-import { turnOffAlerts, turnOnAlerts } from '../../../push';
+import { ALERTS_NOT_OFF, ALERTS_OFF, turnOffAlerts, turnOnAlerts } from '../../../push';
 import { Button, Card, H2, Note, P, Skeleton, useTheme } from '../../../ui';
 import { space } from '../../../theme';
 import type { ScreenProps } from '../../types';
@@ -40,11 +40,11 @@ export function AlertsCard() {
             </View>
           ))}
           <Button kind="quiet" title="Send a test alert" busy={busy} onPress={async () => { setBusy(true); const r = await api.pushTest(); setBusy(false); setMsg(r.ok ? 'A test alert is on its way.' : r.error); }} />
-          <Button kind="quiet" title="Turn alerts off" busy={busy} onPress={async () => { setBusy(true); await turnOffAlerts(); setMsg('Alerts are off for this phone.'); await load(); setBusy(false); }} />
+          <Button kind="quiet" title="Turn alerts off" busy={busy} onPress={async () => { setBusy(true); setMsg((await turnOffAlerts()) ? ALERTS_OFF : ALERTS_NOT_OFF); await load(); setBusy(false); }} />
         </>
       ) : (
         <>
-          <P>Get a notice on this phone the moment your offer is ready, your device arrives or your payout is sent.</P>
+          <P>Get these alerts as a notice on this phone too, the moment they happen.</P>
           <Button title="Turn alerts on" busy={busy} onPress={async () => { setBusy(true); const r = await turnOnAlerts(); setMsg(r.message); await load(); setBusy(false); }} />
         </>
       )}

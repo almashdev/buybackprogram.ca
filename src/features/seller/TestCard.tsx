@@ -1,7 +1,9 @@
+import { stop } from '@/lib/dates';
 import { qrSvgPath } from '@/portable/checklist/qr';
 import { ORIGIN } from '@/lib/site-seo';
 import { longWhen } from '@/lib/dates';
 import { SellerForm, type Target } from './forms';
+import { PhotoGrid } from './PhotoGrid';
 
 interface Row { key: string; section: string; label: string; outcome: string; grade: string | null; reason: string | null; doc_ids: string[]; found: string | null }
 interface Grade { overall: string | null; counts: { pass: number; fail: number; skipped: number; not_possible: number }; differences?: Array<{ key: string; label: string; here: string }> }
@@ -18,8 +20,8 @@ function Results({ rows, q, open }: { rows: Row[]; q: string; open?: boolean }) 
   const loud = rows.filter((r) => r.outcome === 'fail' || r.outcome === 'skipped');
   const line = (r: Row) => { const [word, tone] = WORD[r.outcome] ?? [r.outcome, 'text-navy']; return (
     <li key={r.key} className="py-2 text-sm flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><span className="text-navy">{r.label}</span>
-      <span className="text-right"><span className={`font-semibold ${tone}`}>{r.found && r.outcome !== 'skipped' ? r.found : word}</span>{r.reason ? <span className="text-grey-text"> ({r.reason})</span> : null}
-        {r.doc_ids.map((d, i) => <a key={d} href={`/files/${d}${q}`} className="underline text-navy ml-2">Photo {i + 1}</a>)}</span></li>); };
+      <span className="text-right"><span className={`font-semibold ${tone}`}>{r.found && r.outcome !== 'skipped' ? r.found : word}</span>{r.reason ? <span className="text-grey-text"> ({r.reason})</span> : null}</span>
+      {r.doc_ids.length ? <PhotoGrid ids={r.doc_ids} q={q} name={`${r.label}, photo`} className="w-full" small /> : null}</li>); };
   return (
     <div>
       {loud.length ? <div className="rounded-lg border border-destructive/40 p-3 mb-3" data-testid="tests-loud"><p className="text-sm font-semibold text-navy">Failed or skipped</p><ul className="divide-y divide-border">{loud.map(line)}</ul></div> : null}
@@ -41,7 +43,7 @@ export function TestCard({ tests, target, readOnly }: { tests: DeviceTests[]; ta
         <section key={t.n} className={box} data-testid="device-tests">
           <h2 className={h2}>{t.staff ? 'What our tests found' : 'Test your phone'}{tests.length > 1 ? `: ${t.n}. ${t.model_name}` : ''}</h2>
           {t.staff ? <>
-            <p className="text-grey-text text-sm mb-3">We tested your {t.model_name} on {longWhen(t.staff.finished_at)}. Grade found: <b className="text-navy">{GRADE[t.staff.grade.overall ?? 'A']}</b>. Each result is below, with the photo where one was taken.</p>
+            <p className="text-grey-text text-sm mb-3">We tested your {t.model_name} on {stop(longWhen(t.staff.finished_at))} Grade found: <b className="text-navy">{GRADE[t.staff.grade.overall ?? 'A']}</b>. Each result is below, with the photo where one was taken.</p>
             {t.staff.grade.differences?.length ? <p className="text-sm text-navy mb-3">Different from your own test: {t.staff.grade.differences.map((d) => `${d.label} (we found it ${d.here === 'pass' ? 'works' : 'does not work'}, tested twice)`).join('; ')}.</p> : null}
             {t.accessory_cut_cents ? <p className="text-sm text-navy mb-3">Accessories promised in the offer were not in the box.</p> : null}
             <Results rows={t.staff.results} q={q} />
@@ -52,7 +54,7 @@ export function TestCard({ tests, target, readOnly }: { tests: DeviceTests[]; ta
           </> : null}
           {!t.staff && t.self?.status === 'open' && link && qr ? <div className="flex flex-wrap gap-5 items-start">
             <svg role="img" aria-label="QR code that opens the phone test" viewBox={`0 0 ${qr.size} ${qr.size}`} width="180" height="180" className="bg-white rounded-lg border border-border shrink-0" shapeRendering="crispEdges" data-testid="test-qr"><path d={qr.d} fill="#000" /></svg>
-            <div className="text-sm text-navy space-y-2 max-w-[340px]"><p><b>Scan this code with the phone you are selling.</b> The test opens on that phone and takes about eight minutes.</p>
+            <div className="text-sm text-navy space-y-2 max-w-[21.25rem]"><p><b>Scan this code with the phone you are selling.</b> The test opens on that phone and takes about eight minutes.</p>
               <p>Reading this on that phone? <a className="underline" href={`/test/${t.self.token}`} data-testid="test-link">Open the test here</a>.</p>
               <p className="text-grey-text">{t.self.results.length ? `${t.self.results.length} tests answered so far. ` : ''}The results show on this page when you send them.</p></div></div> : null}
           {!t.staff && t.can_start && !readOnly && t.self?.status !== 'open' ? <div className={t.self ? 'mt-4' : ''}>

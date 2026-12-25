@@ -17,13 +17,13 @@ export function stockBars(f: BuyFacts): VizSection | null {
     chart: { caption: 'Price of each device in stock', bars: rows.map((i) => ({ label: `${f.gradeLabel(i.condition)}${i.storage ? `, ${i.storage}` : ''}`, value: i.price_cents, text: usd(i.price_cents) })) },
     stats: [{ value: String(f.stock.length), label: 'In stock', key: true }, { value: usd(cheapest.price_cents), label: 'Lowest price', key: true }] };
 }
-/** V1 and V3: our grade definitions for the grades this model is stocked in. */
+/** V1 and V3: our grade definitions for the grades this model is stocked in; every grade but broken when none is in stock. */
 export function grades(f: BuyFacts): VizSection | null {
-  const have = f.conditions.filter((c) => c.summary && f.stock.some((i) => i.condition === c.id));
+  const have = f.conditions.filter((c) => c.summary && (f.stock.length ? f.stock.some((i) => i.condition === c.id) : c.id !== 'broken'));
   if (!have.length) return null;
-  return { id: 'grades', heading: `${f.name}: what each grade means`, icon: 'check',
+  return { id: 'grades', heading: f.name ? `${f.name}: what each grade means` : 'What each grade means', icon: 'check',
     paras: ['We grade every device against the same checklist, so a grade means the same on every listing.'],
-    table: { head: ['Grade', 'What it means'], rows: have.map((c) => [c.label, [c.summary, ...c.checklist.slice(0, 2)].join(' ')]) } };
+    table: { head: ['Grade', 'What it means'], rows: have.map((c) => [c.label, [c.summary, ...c.checklist.slice(0, 2)].map((t) => t.replace(/\.?$/, '.')).join(' ')]) } };
 }
 /** V10: what to check before you buy a used phone (our guide; the same on every page). */
 export function checklist(): VizSection {
@@ -31,10 +31,15 @@ export function checklist(): VizSection {
     paras: ['Four checks protect you on any used phone, from us or anyone else.'],
     timeline: [{ when: '1', title: 'Check the IMEI', sub: 'Dial *#06# and look the number up for a loss or theft report' }, { when: '2', title: 'Check it is unlocked', sub: 'Ask whether it works with any carrier' }, { when: '3', title: 'Check the battery', sub: 'Ask for the battery health figure' }, { when: '4', title: 'Check what is in the box', sub: 'Charger, cable and case change the price' }] };
 }
+/** How a purchase goes, in the shop's own words. */
+export function howItGoes(): VizSection {
+  return { id: 'how', heading: 'How to buy one', icon: 'route', paras: ['Every device is inspected, wiped and IMEI checked before it is listed.'],
+    timeline: [{ when: '1', title: 'Pick a device', sub: 'Each listing has its photos, grade and price' }, { when: '2', title: 'Ask to buy it', sub: 'Send your details from its page in the shop' }, { when: '3', title: 'A person confirms', sub: 'That it is yours, how you pay and how you get it' }] };
+}
 export const BUY_PLACE_IDS = ['people', 'income', 'commute', 'climate', 'nearby'] as const;
 export function buyBoard(f: BuyFacts, place: PlaceRef | null, nearby: PlaceRef[]): { sections: VizSection[]; sources: Source[] } {
   const also: VizSection | null = f.others.length ? { id: 'also-in-stock', heading: 'Also in stock', icon: 'phone', paras: ['Other models in stock now.'], links: f.others.slice(0, 12) } : null;
-  const own = [stockBars(f), grades(f), checklist(), also].filter((s): s is VizSection => !!s);
+  const own = [stockBars(f), grades(f), howItGoes(), checklist(), also].filter((s): s is VizSection => !!s);
   const loc = place ? placeBoard(makeCtx(place, nearby), BUY_PLACE_IDS) : { sections: [] as VizSection[], sources: [] as Source[] };
   return { sections: [...own, ...loc.sections], sources: [{ name: 'Our shop list', url: '/shop' }, ...loc.sources] };
 }

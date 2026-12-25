@@ -23,7 +23,9 @@ import { StaffBugReport } from './sales/StaffBugReport';
 import { StaffScorecard } from './sales/StaffScorecard';
 import { StaffAcademy } from './sales/StaffAcademy';
 import { StaffAcademySection } from './sales/StaffAcademySection';
+import { StaffMyPage } from './sales/StaffMyPage';
+import { StaffSearch } from './sales/StaffSearch';
 import { StaffGuide } from './sales/StaffGuide';
 
 export const salesScreens: Record<string, ScreenComponent> = { StaffToday, StaffLeads, StaffLead, StaffDashboard, StaffQuotes, StaffBusiness, StaffPrices, StaffMarketPrices, StaffVisitors, StaffLiveMap, StaffSales, StaffSale, StaffDeviceTest, StaffChats, StaffChat, StaffUnanswered, StaffTodos,
-  StaffModel, StaffActivity, StaffBugReports, StaffBugReport, StaffScorecard, StaffAcademy, StaffAcademySection, StaffGuide };
+  StaffModel, StaffActivity, StaffBugReports, StaffBugReport, StaffScorecard, StaffAcademy, StaffAcademySection, StaffGuide, StaffSearch, StaffMyPage };

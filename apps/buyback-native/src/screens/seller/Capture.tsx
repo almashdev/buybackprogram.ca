@@ -1,29 +1,35 @@
 import { useRef, useState } from 'react';
 import { Modal, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '../../session';
 import { Button, Note, P, success, useTheme } from '../../ui';
 import { space } from '../../theme';
 import { choosePhoto } from '../../pickers';
 
-/** Upload one photo to the site's seller upload door with the sale's private token (the same door and checks as the website). */
-export async function uploadPhoto(uri: string, kind: 'id_front' | 'device_photo', token: string): Promise<{ ok: boolean; message: string }> {
-  const m = await api.meta();
+type Sent = { ok: boolean; message: string; outcome?: string };
+/** Send one picture to one of the site's own upload doors (the same doors and checks as the website). */
+async function send(path: string, uri: string, name: string, fields: Record<string, string>): Promise<Sent> {
+  const m = await api.meta(); const lost = 'The upload did not finish. Check your connection and try again.';
   if (!m.ok) return { ok: false, message: m.error };
   const f = new FormData();
-  f.append('file', { uri, name: `${kind}.jpg`, type: 'image/jpeg' } as unknown as Blob);
-  f.append('kind', kind); f.append('token', token);
+  f.append('file', { uri, name, type: 'image/jpeg' } as unknown as Blob);
+  for (const [k, v] of Object.entries(fields)) f.append(k, v);
   try {
-    const r = await fetch(`${m.data.site}/api/upload`, { method: 'POST', body: f });
-    const j = (await r.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
-    return j?.ok ? { ok: true, message: 'Saved.' } : { ok: false, message: j?.message ?? 'The upload did not finish. Check your connection and try again.' };
-  } catch { return { ok: false, message: 'The upload did not finish. Check your connection and try again.' }; }
+    const r = await fetch(`${m.data.site}${path}`, { method: 'POST', body: f });
+    const j = (await r.json().catch(() => null)) as Partial<Sent> | null;
+    return j?.ok ? { ok: true, message: j.message ?? 'Saved.', outcome: j.outcome } : { ok: false, message: j?.message ?? lost };
+  } catch { return { ok: false, message: lost }; }
 }
+/** A photo for the sale: the ID or the device, with the sale's private token. */
+export const uploadPhoto = (uri: string, kind: 'id_front' | 'device_photo', token: string) => send('/api/upload', uri, `${kind}.jpg`, { kind, token });
+/** A screenshot for the seller's own test (the IMEI screen, the battery screen); the answer says what was read from it. */
+export const sendShot = (uri: string, item: string, token: string) => send('/api/device-test/shot', uri, `${item}.jpg`, { item, token });
 
 /** Take a photo with the phone's camera, or choose one from the library, and send it: the ID photo and the optional photos of the device. */
 export function PhotoButton({ title, kind, token, many, onSaved }: { title: string; kind: 'id_front' | 'device_photo'; token: string; many?: boolean; onSaved: () => void }) {
-  const { c } = useTheme(); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [perm, ask] = useCameraPermissions(); const cam = useRef<CameraView>(null); const [count, setCount] = useState(0);
+  const { c, reduce } = useTheme(); const enter = reduce ? 'none' : 'slide'; const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [perm, ask] = useCameraPermissions(); const cam = useRef<CameraView>(null); const [count, setCount] = useState(0); const i = useSafeAreaInsets();
   const snap = async () => {
     if (busy) return;
     setBusy(true);
@@ -47,8 +53,8 @@ export function PhotoButton({ title, kind, token, many, onSaved }: { title: stri
       <Button kind="quiet" title={title} onPress={() => { setMsg(null); setCount(0); setOpen(true); }} />
       <Button kind="quiet" title="Choose from your photos" busy={busy && !open} onPress={pick} />
       {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
-      <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
-        <View style={{ flex: 1, backgroundColor: c.bg, padding: space.l, gap: space.m, justifyContent: 'center' }}>
+      <Modal visible={open} animationType={enter} supportedOrientations={['portrait', 'landscape']} onRequestClose={() => setOpen(false)}>
+        <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: space.l + i.top, paddingBottom: space.l + i.bottom, paddingLeft: space.l + i.left, paddingRight: space.l + i.right, gap: space.m, justifyContent: 'center' }}>
           {perm?.granted ? <CameraView ref={cam} style={{ flex: 1, borderRadius: 16 }} facing="back" /> : <View style={{ flex: 1, justifyContent: 'center', gap: space.m }}><P>The camera takes the photo. It is used only for this photo.</P><Button title="Allow the camera" onPress={() => { ask(); }} /></View>}
           {msg && !msg.ok ? <Note kind="bad">{msg.text}</Note> : null}
           {perm?.granted ? <Button title={busy ? 'Uploading' : many && count ? `Take another (${count} saved)` : 'Take the photo'} busy={busy} onPress={snap} /> : null}

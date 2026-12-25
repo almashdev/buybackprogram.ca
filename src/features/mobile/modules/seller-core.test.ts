@@ -73,6 +73,9 @@ test('delete needs the word delete; birthday needs a real month and day; review 
   assert.deepEqual(readBirthday({ month: '03', day: '7' }), { ok: true, md: '03-07' });
   assert.equal(readBirthday({ month: '13', day: '7' }).ok, false);
   assert.equal(readBirthday({ month: '03', day: '' }).ok, false);
+  for (const [month, day] of [['02', '30'], ['04', '31']]) assert.equal(readBirthday({ month, day }).ok, false);
+  assert.deepEqual(readBirthday({ month: '02', day: '29' }), { ok: true, md: '02-29' });
+  assert.equal(readBirthday({ month: '12', day: '31' }).ok, true);
   assert.equal(readReview({ rating: 5, body: 'good' }).ok, true);
   assert.equal(readReview({ rating: 6 }).ok, false);
   assert.equal(readReview({}).ok, false);

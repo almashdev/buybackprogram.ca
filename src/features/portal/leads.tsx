@@ -10,10 +10,12 @@ export interface Lead {
 }
 export const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call' };
 export const what = (l: Lead) => l.kind === 'bulk' ? [l.company, l.device.device_count ? `${l.device.device_count} devices` : null].filter(Boolean).join(', ') : [l.device.model_name, l.device.storage, l.device.condition_label].filter(Boolean).join(', ');
+/** The name, or what the person did leave: many requests carry only an address or a number. */
+export const whoOf = (l: Pick<Lead, 'name' | 'company' | 'email' | 'phone'>) => l.name || l.company || l.email || l.phone || 'No name given';
 export const leadCols = [
   { head: 'Received', cell: (l: Lead) => <Link href={`/staff/leads/${l.id}`} data-guide="lead-open">{when(l.created_at)}</Link> },
   { head: 'Type', cell: (l: Lead) => KIND[l.kind] ?? l.kind },
-  { head: 'Who', cell: (l: Lead) => l.name ?? 'No name' },
+  { head: 'Who', cell: (l: Lead) => whoOf(l) },
   { head: 'What', cell: (l: Lead) => what(l) },
   { head: 'Value', num: true, cell: (l: Lead) => cad(l.value_cents) },
   { head: 'Intent', cell: (l: Lead) => <Badge tone={l.intent_level === 'hot' ? 'hot' : l.intent_level === 'warm' ? 'warm' : 'muted'}>{l.intent_level} {l.intent_score}</Badge> },

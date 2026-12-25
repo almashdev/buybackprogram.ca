@@ -2,7 +2,7 @@ import 'server-only';
 import type { SaleData } from '@/features/seller/SaleView';
 import { textPdf } from '@/lib/pdf';
 
-const money = (c: number | null | undefined) => (c === null || c === undefined ? '' : `$${(c / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const money = (c: number | null | undefined) => (c === null || c === undefined ? '' : `${c < 0 ? '-' : ''}$${(Math.abs(c) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const day = (iso: string | null | undefined) => (iso ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long' }).format(new Date(iso)) : 'not yet');
 
 /** The statement of a bulk deal as a PDF: every device, offered and paid, the reason for a change, the erasure record. */
@@ -15,7 +15,7 @@ export function bulkStatementText(s: SaleData): string | null {
     `Offered for the list: ${money(t.offered_cents)}`, `Final price: ${money(t.final_cents)}`, `Paid: ${money(t.paid_cents)}`,
     `Devices on the list: ${t.devices.length}. Repriced after inspection: ${t.lowered}. Not in the shipment: ${t.missing}. Not bought (locked or other reason): ${t.not_bought}. Erased by us: ${t.wiped}.`, '', 'DEVICES', '',
   ];
-  const rows = t.devices.map((d) => `${d.n}. ${d.model}${d.storage ? ` ${d.storage}` : ''}${d.id_tail ? ` (ID ending ${d.id_tail})` : ''}. Listed as ${d.quoted}${d.graded ? `, graded ${d.graded}` : ''}. Offered ${money(d.offered_cents)}, paid ${money(d.final_cents ?? 0)}${d.change_cents ? ` (change ${money(d.change_cents)})` : ''}.${d.note ? ` ${d.note}.` : ''}${d.missing ? '' : d.wiped ? ' Erased.' : ' Not erased (not bought).'}`);
+  const rows = t.devices.map((d) => `${d.n}. ${d.model}${d.storage ? ` ${d.storage}` : ''}${d.id_tail ? ` (ID ending ${d.id_tail})` : ''}. Listed as ${d.quoted}${d.graded ? `, graded ${d.graded}` : ''}. Offered ${money(d.offered_cents)}, paid ${money(d.final_cents ?? 0)}${d.change_cents ? ` (change ${money(d.change_cents)})` : ''}.${d.note ? ` ${d.note}.` : ''}${d.missing ? '' : d.wiped ? ' Erased.' : d.final_cents === 0 ? ' Not erased (not bought).' : ' Not erased yet.'}`);
   return [...head, ...rows, '', 'Every device we buy is erased before it is resold or recycled. Keep this statement for your asset records.'].join('\n');
 }
 

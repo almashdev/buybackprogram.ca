@@ -1,6 +1,7 @@
 import 'server-only';
 import { checkUpload, RULES, storageKey } from '@almash/kit/security';
 import { refusalMessage } from '@almash/kit/db';
+import { smallPhoto } from '@/integrations/media/edit';
 import { rpc } from './db';
 import { store } from './files';
 import { ask } from './staff';
@@ -55,4 +56,23 @@ export async function shopPhotoResponse(id: string, staffId: string | null): Pro
   if (!d || !file) return none;
   return new Response(file.body as BodyInit, { headers: { 'content-type': d.content_type, 'content-length': String(file.body.length), 'content-disposition': 'inline',
     'x-content-type-options': 'nosniff', 'cache-control': d.public ? 'public, max-age=300' : 'private, no-store' } });
+}
+
+/** The small copies already made, by photo: a photo never changes, so a copy is made once a run. */
+const small = new Map<string, Uint8Array>();
+/** The same photo at 256 pixels and under 30 KB, for the phone widget (REQ-120): public photos only, asked of the database each time. */
+export async function smallShopPhotoResponse(id: string): Promise<Response> {
+  const none = new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+  if (!/^[0-9a-f-]{36}$/.test(id)) return none;
+  const d = await rpc<{ key: string } | null>('shop_photo', { p_id: id, p_staff: null }).catch(() => null);
+  if (!d) return none;
+  let made = small.get(id);
+  if (!made) {
+    const file = await store().get(d.key);
+    made = (file && (await smallPhoto(file.body))) ?? undefined;
+    if (!made) return none;
+    if (small.size >= 200) small.delete(small.keys().next().value!);
+    small.set(id, made);
+  }
+  return new Response(made as BodyInit, { headers: { 'content-type': 'image/jpeg', 'content-length': String(made.length), 'content-disposition': 'inline', 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=300' } });
 }

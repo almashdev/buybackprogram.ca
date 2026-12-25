@@ -1,5 +1,9 @@
-BuyBack Program buys used phones, tablets and laptops in Canada. This app is for BuyBack staff: the intake board, the device checklist and test steps, the walk-in quote and the sale record. Sellers use the website. Staff sign in with the account we give them; the reviewer's staff demo account is in the sign-in fields of the store form.
+BuyBack Program buys used phones, tablets and laptops from people in Canada. In the app a seller picks a model and sees a price from our own price table, sends a sell request, accepts the offer and signs the one-page bill of sale, sends us the device, and is paid by Interac e-Transfer after inspection. We pay the person; nothing is sold for digital use in the app, so in-app purchase does not apply. The quote, the pages about each model, the chat and the search work without an account.
 
-Native features to try: Board, Checklist, Test, Quote, Sale, phone alerts (Settings, Alerts, Send a test alert), face or fingerprint unlock and account deletion (Settings).
+The same app is used by our own staff. Staff cannot sign up in the app: they make a phone key on our staff website. The review does not need one.
 
-A demo account for the review goes in the stores' sign-in fields at submission. Export compliance: the app uses only standard HTTPS (the build sets ITSAppUsesNonExemptEncryption to false).
+Native features to try: the phone test that runs on the device being sold (touch, several fingers, colours, vibration); the camera for device and ID photos on a sale; alerts (Account, Payout details and password, Alerts on this phone, Turn alerts on, Send a test alert); Face ID or fingerprint unlock on the same page; phone, tablet, landscape and dark layouts.
+
+Account deletion: Account, Payout details and password, Delete my account (type the word delete).
+
+A demo seller account goes in the stores' sign-in fields at submission. It has a sale at the offer step. Export compliance: the app uses only standard HTTPS (the build sets ITSAppUsesNonExemptEncryption to false).

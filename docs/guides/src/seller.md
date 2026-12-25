@@ -20,7 +20,9 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 2. Press **Get my quote**. The price is held for a number of days.
 3. Leave your name and email or phone. We reply with your offer.
 
-> Tip: ten or more devices? Choose 10 or more and send the business form instead. A person replies with a bulk offer.
+4. Selling more than one? Press **Add another device** and put them all in one quote. Change or remove any of them before you send. "Ask us" means we have no set price yet, so it is not in the total.
+
+> Tip: a list of ten or more devices goes to our business team. A person replies with one offer for all of them.
 
 > Tip: An Apple Hide My Email address may not get our messages. Use your real email address so your offer reaches you.
 
@@ -98,9 +100,25 @@ We check that the person who signed is the person who sold. Upload a clear photo
 1. We email you at every step of a sale. The same update is saved in your account: press **All updates** to read them, newest first.
 2. When something needs your answer soon (an offer about to end, a final offer, an ID photo, a payout that could not be sent, a security change), we also send a short text to the mobile number in your payout details. Reply STOP and we only email.
 3. On a phone, the BuyBack Program app sends the same updates as alerts. Open **Payout details and password** in the app and press **Turn alerts on**, then choose the topics you want.
-4. In the app you can also turn on **App lock** so it asks for Face ID or your fingerprint, and take device and ID photos with the camera right on your sale page.
+4. In the app you can also turn on **App lock** so it asks for Face ID or your fingerprint, and take device and ID photos with the camera right on your sale page. You can also test your phone and chat with us there.
+5. Add the BuyBack Program widget to your Home Screen or Lock Screen. It shows your next drop-off and what needs you, such as an offer to answer. On your drop-off day a card on the Lock Screen shows the appointment, then the device check. An iPhone takes the card down after 8 hours; our alerts carry on until you are paid. Neither shows your name or an amount, and signing out clears them.
+6. Tap an alert to open the page it is about.
 
 > Tip: change your mobile number under **Payout details and password**. A text only ever comes from our shared number and never asks for a password.
+
+## Price alerts {#price-alerts}
+> blurb: Not ready to sell? We email you when the price goes up.
+
+1. Get a quote, open **Not ready to sell? Tell me when this price goes up**, type your email and press **Tell me when it goes up**.
+2. We send you an email. Press the button in it to start the alert. Without that press nothing starts, and the request ends after 7 days.
+3. We email you when the price goes up enough to matter, at most once a week. An alert ends by itself after 180 days.
+4. Stop it from any of those emails, or under **Your price alerts** in your account.
+
+## Your data-wipe certificate {#wipe-certificate}
+> blurb: Proof of how your device was erased.
+
+1. After you are paid and every device is recorded as erased, we email you a data-wipe certificate. It says how each device was erased.
+2. Open it again from your sale page. Anyone you show it to can check its code on our site.
 
 ## If something goes wrong {#problems}
 > kind: reference
@@ -115,11 +133,12 @@ We check that the person who signed is the person who sold. Upload a clear photo
 | You have not heard from us | Reply to any of our emails or use the contact form. |
 
 ## Other ways to sign in {#sign-in-ways}
-> blurb: Google, or a code by text.
+> blurb: Your Almash account, Google, or a code by text.
 
-1. On the sign-in page press **Continue with Google** to use your Google account. If the address is already on an account, you are signed in to it; if not, an account is made for you.
-2. Or use **Text me a code**: type the mobile number on your account and enter the six digits from the text. The code works for a few minutes and only once.
-3. Two accounts by mistake? Write to us from either address and we join them into one. Both addresses then sign you in.
+1. Have an Almash account? On the sign-in page press **Continue with your Almash account**. If the email address is already on an account with us, you are signed in to it.
+2. Or press **Continue with Google** to use your Google account. If the address is already on an account, you are signed in to it; if not, an account is made for you.
+3. Or use **Text me a code**: type the mobile number on your account and enter the six digits from the text. The code works for a few minutes and only once.
+4. Two accounts by mistake? Write to us from either address and we join them into one. Both addresses then sign you in.
 
 ## Rewards {#rewards}
 > blurb: Tiers and bonuses for sellers who come back.

@@ -1,5 +1,6 @@
 // REQ-094, Admin slice: one builder per Admin page. Each takes what the website page reads from the database (same door
 // names, same shapes) and returns the page model the app draws, with the website's own words. Pure code, unit tested.
+import { cad } from '../../../lib/cad.ts';
 import { shortWhen } from '../../../lib/dates.ts';
 import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model';
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
@@ -7,10 +8,11 @@ import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, STATE_WORDS, channelName, for
 import { SAMPLE_CONDITIONS, sourceMix, type MarketRow } from '../../../lib/market-words.ts';
 import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
+import type { StaffPagesData } from '../../staff-pages/model.ts';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
 
 export const when = (iso: string | null | undefined): string => shortWhen(iso);
-export const cad = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `$${Math.round(cents / 100).toLocaleString('en-CA')}`);
+export { cad };
 const dollars = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : String(cents / 100));
 const ln = (head: string, v: unknown): string | null => (v === null || v === undefined || v === '' || v === false ? null : `${head}: ${String(v)}`);
 const lines = (...a: Array<string | null>): string[] => a.filter((x): x is string => x !== null);
@@ -54,7 +56,7 @@ export function sellerPage(id: string, d: SellerView): AdminPage {
     card('Join another account into this one', [p('For one person with two accounts. Their sales, ID check, payouts and updates move here, and both addresses sign in to this account. Both addresses get an email saying so. This cannot be undone from the portal.'),
       form('merge', { key: 'seller_merge', label: 'Join the accounts', hidden: { keep_id: id }, confirm: 'Move everything from that account into this one?', done: 'Joined.',
         fields: [text('merge_email', 'Email address of the other account', { kind: 'email', required: true }), text('reason', 'Why they are the same person', { required: true, max: 300, hint: 'The seller asked by phone and confirmed both addresses' })] })]),
-    ...d.sales.map((s) => card(`${s.code}: ${s.title}`, [{ t: 'kv', rows: ([['Status', s.status], ['Devices', String(s.quantity)], ['Offer', cad(s.offer_cents)], ['Bonus', s.bonus_cents ? cad(s.bonus_cents) : ''], ['Final', s.final_cents === null ? '' : cad(s.final_cents)], ['Route', s.route ?? ''], ['Offered', when(s.offered_at)], ['Accepted', when(s.accepted_at)], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Paid', when(s.paid_at)],
+    ...d.sales.map((s) => card(`${s.code}: ${s.title}`, [{ t: 'kv', rows: ([['Status', upFirst(String(s.status).replace(/_/g, ' '))], ['Devices', String(s.quantity)], ['Offer', cad(s.offer_cents)], ['Bonus', s.bonus_cents ? cad(s.bonus_cents) : ''], ['Final', s.final_cents === null ? '' : cad(s.final_cents)], ['Route', s.route ?? ''], ['Offered', when(s.offered_at)], ['Accepted', when(s.accepted_at)], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Paid', when(s.paid_at)],
       ['Payout', s.payout ? `${s.payout.status}, ${cad(s.payout.amount_cents)}${s.payout.method ? `, ${s.payout.method}` : ''}${s.payout.sent_at ? `, ${when(s.payout.sent_at)}` : ''}` : '']] as Array<[string, string]>).filter(([, v]) => v !== '') },
       rows('', s.devices.map((x) => ({ title: `${x.n}. ${x.model_name}${x.storage ? ` ${x.storage}` : ''}`, lines: lines(ln('Quoted', x.quoted), ln('Graded', x.graded)) }))),
       rows('', s.messages.map((m) => ({ title: `${m.sender === 'staff' ? 'Staff' : 'Seller'}, ${when(m.at)}`, lines: [m.body] })))]))
@@ -62,13 +64,13 @@ export function sellerPage(id: string, d: SellerView): AdminPage {
 }
 
 // ------------------------------------------------------------------ Staff access
-export interface AccessRow { id: string; name: string; role: string; last_seen_at: string | null; suspended_at: string | null; reason: string | null; restore_requested_at: string | null }
+export interface AccessRow { id: string; name: string; role: string; last_seen_at: string | null; suspended_at: string | null; reason: string | null; restore_requested_at: string | null; money_code?: boolean }
 export function staffAccessPage(d: { days: number; rows: AccessRow[] }): AdminPage {
   const out = d.rows.filter((r) => r.suspended_at);
-  return { title: 'Staff access', purpose: `A staff account not used for ${d.days} days in a row is suspended; the person is warned first and can ask for access back. The number of days is in Settings (staff_inactive_days).`, blocks: [
+  return { title: 'Staff access', purpose: `A staff account not used for ${d.days} days in a row is suspended; the person is warned first and can ask for access back. The number of days is in Settings, Staff.`, blocks: [
     card(`Suspended (${out.length})`, [rows('Nobody is suspended.', out.map((r) => ({ title: r.name, ...(r.restore_requested_at ? { badge: { text: `asked back ${when(r.restore_requested_at)}`, tone: 'warn' as Tone } } : {}),
       lines: lines(ln('Role', r.role), ln('Since', when(r.suspended_at)), ln('Why', r.reason)), acts: [{ key: 'staff_restore', label: 'Restore access', hidden: { staff_id: r.id }, done: 'Restored. They have been emailed.' }] })))], out.some((r) => r.restore_requested_at)),
-    card('Everyone', [rows('Nothing here yet.', d.rows.map((r) => ({ title: r.name, badge: r.suspended_at ? { text: 'suspended', tone: 'bad' as Tone } : { text: 'active', tone: 'ok' as Tone }, lines: lines(ln('Role', r.role), ln('Last used the portal', when(r.last_seen_at) || 'not yet')) })))])
+    card('Everyone', [rows('Nothing here yet.', d.rows.map((r) => ({ title: r.name, badge: r.suspended_at ? { text: 'suspended', tone: 'bad' as Tone } : { text: 'active', tone: 'ok' as Tone }, lines: lines(ln('Role', r.role), ln('Last used the portal', when(r.last_seen_at) || 'not yet'), r.money_code ? 'Money codes: set up. Lost the phone? Clear them on the website, Staff access.' : null) })))])
   ] };
 }
 
@@ -77,17 +79,18 @@ export interface Setting { key: string; value: string | number | boolean; label:
 export interface LegalRow { code: string; version: number; title: string; status: string }
 export interface EmailRule { template: string; label: string | null; default: 'now' | 'digest' | 'off'; mine: 'now' | 'digest' | 'off' | null; locked: boolean }
 export const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', sales: 'Offers, routes and returns', payout: 'Payout methods and limits', identity: 'ID checks and seller accounts', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers', chat: 'Chat and the assistant', reviews: 'Reviews', games: 'Prize game', partners: 'Referral partners', shop: 'Shop', risk: 'Risk and data retention', usage: 'Usage guard', access: 'Sign-in and API access' };
+const upFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export function settingsPage(rowsIn: Setting[], legal: LegalRow[], emailRules: EmailRule[]): AdminPage {
-  const groups: Array<[string, string]> = [...Object.entries(GROUPS), ...[...new Set(rowsIn.map((r) => r.grp))].filter((g) => !(g in GROUPS)).map((g): [string, string] => [g, g.charAt(0).toUpperCase() + g.slice(1)])];
+  const groups: Array<[string, string]> = [...Object.entries(GROUPS), ...[...new Set(rowsIn.map((r) => r.grp))].filter((g) => !(g in GROUPS)).map((g): [string, string] => [g, upFirst(g)])];
   const one = (r: Setting): Row => {
     const f: Field = typeof r.value === 'boolean' ? { name: 'value', label: r.label, kind: 'bool', value: r.value } : typeof r.value === 'number' ? { name: 'value', label: r.label, kind: 'number', value: r.value } : { name: 'value', label: r.label, kind: 'text', value: String(r.value), max: 300 };
     return { title: r.label, ...(r.is_public ? { badge: { text: 'shown on the site', tone: 'muted' as Tone } } : {}), acts: [{ key: 'setting_set', label: 'Save', hidden: { key: r.key }, done: 'Saved.', fields: [f] }] };
   };
   return { title: 'Settings', purpose: 'Every price rule, limit and promise the site shows. A change takes effect within five minutes and is recorded in the audit log.', blocks: [
-    card('Emails to you', [p('Staff emails to an Admin come in one daily email at 07:00, except those you choose to get at once (at most 3 an hour; more wait for the daily email). Security codes, legal notices, pay and receipts always come at once. Everything still shows in the bell.'),
-      rows('No staff emails yet.', emailRules.map((e) => ({ title: e.label ?? e.template.replace(/^staff_/, '').replace(/_/g, ' '), ...(e.locked ? { lines: ['Always at once'] } : { acts: [{ key: 'email_rule_set', label: 'Save', hidden: { template: e.template }, done: 'Saved.',
-        fields: [pick('mode', 'How it comes', [['', `Default (${{ now: 'At once', digest: 'Daily email', off: 'Off' }[e.default]})`], ['now', 'At once'], ['digest', 'Daily email'], ['off', 'Off']], e.mine ?? '')] }] }) })))]),
     ...groups.map(([g, title]) => card(title, [rows('No settings in this group.', rowsIn.filter((r) => r.grp === g).map(one))])).filter((c) => c.t === 'card' && (c.blocks[0] as { rows: Row[] }).rows.length > 0),
+    card('Emails to you', [p('Staff emails to an Admin come in one daily email at 07:00, except those you choose to get at once (at most 3 an hour; more wait for the daily email). Security codes, legal notices, pay and receipts always come at once. Everything still shows in the bell.'),
+      rows('No staff emails yet.', emailRules.map((e) => ({ title: upFirst(e.label ?? e.template.replace(/^staff_/, '').replace(/_/g, ' ')), ...(e.locked ? { lines: ['Always at once'] } : { acts: [{ key: 'email_rule_set', label: 'Save', hidden: { template: e.template }, done: 'Saved.',
+        fields: [pick('mode', 'How it comes', [['', `Default (${{ now: 'At once', digest: 'Daily email', off: 'Off' }[e.default]})`], ['now', 'At once'], ['digest', 'Daily email'], ['off', 'Off']], e.mine ?? '')] }] }) })))]),
     card('Legal texts', [p('The site shows the newest approved version. A draft is shown until one is approved. Approve only after the lawyer has reviewed the wording.'),
       rows('No legal texts.', legal.map((l) => ({ title: `${l.title}, version ${l.version}`, badge: { text: l.status, tone: l.status === 'approved' ? 'ok' as Tone : 'warn' as Tone },
         ...(l.status === 'draft' ? { acts: [{ key: 'legal_approve', label: 'Approve', hidden: { code: l.code, version: l.version }, confirm: 'Approve this wording for the public site?', done: 'Approved.' }] } : {}) })))])
@@ -274,14 +277,13 @@ export function usagePage(d: { rows: UsageRow[] }): AdminPage {
 
 // ------------------------------------------------------------------ API and connector, phone keys
 export interface ApiKey { id: string; label: string; tail: string; scope: 'read' | 'write'; who: string; mine: boolean; client: string | null; created_at: string; expires_at: string | null; last_used_at: string | null; calls: number; revoked_at: string | null }
-export function apiPage(d: { rows: ApiKey[]; enabled: boolean; per_minute: number }, appUrl: string): AdminPage {
+export function apiPage(d: { rows: ApiKey[]; enabled: boolean; per_minute: number; phone_per_minute: number }, appUrl: string): AdminPage {
   return { title: 'API and connector', purpose: "Connect an assistant such as Claude, or give a script a key. Each acts as one person with that person's role, and every change it makes is previewed first and kept in the audit log.", blocks: [
-    card('Connect an assistant', [{ t: 'kv', rows: [['Connector address', `${appUrl}/api/mcp`], ['Access', d.enabled ? 'On' : 'Off (Settings, sign-in and API access)'], ['Calls a minute, per key', String(d.per_minute)]] },
+    card('Connect an assistant', [{ t: 'kv', rows: [['Connector address', `${appUrl}/api/mcp`], ['Access', d.enabled ? 'On' : 'Off (Settings, sign-in and API access)'], ['Calls a minute, per key', String(d.per_minute)], ['Calls a minute, per phone', String(d.phone_per_minute)]] },
       p('In the assistant, add a custom connector with the address above. It opens our sign-in page; the person approves read only, or read and change. Every Admin gets an email when something connects.')]),
-    card('New API key', [p('The key is shown once, right after you make it. Send it as a bearer token to the connector address. It acts as you. The same key signs a phone in to the BuyBack app: a key that may read and change lets that phone make changes.'),
-      form('key', { key: 'api_key_create', label: 'Make the key', show: 'token', done: 'Made. Copy the key now, it is not shown again:', fields: [text('label', 'Name', { max: 80, required: true, hint: 'Weekly report sheet' }), pick('scope', 'It may', [['read', 'Read only'], ['write', 'Read and change (each change previewed first)']], 'read')] })]),
+    card('New API key', [p('A key for a script is made on the website, after your sign-in code: Admin, API and connector. For a phone, each person makes their own key there: Help, My account.')]),
     card('Keys and connected assistants', [rows('Nothing connected yet.', d.rows.map((k) => ({ title: k.label, badge: k.scope === 'write' ? { text: 'read and change', tone: 'warn' as Tone } : { text: 'read only', tone: 'ok' as Tone },
-      lines: lines(`${k.client ? 'Connected assistant' : 'API key'} ending ${k.tail}`, ln('Acts as', k.who), `Last used: ${k.last_used_at ? `${when(k.last_used_at)} (${k.calls} calls)` : 'never'}`, `Ends: ${k.revoked_at ? `Turned off ${when(k.revoked_at)}` : k.expires_at ? when(k.expires_at) : 'when turned off'}`),
+      lines: lines(`${k.client ? 'Connected assistant' : 'Phone or script key'} ending ${k.tail}`, ln('Acts as', k.who), `Last used: ${k.last_used_at ? `${when(k.last_used_at)} (${k.calls} calls)` : 'never'}`, `Ends: ${k.revoked_at ? `Turned off ${when(k.revoked_at)}` : k.expires_at ? when(k.expires_at) : 'when turned off'}`),
       ...(k.revoked_at ? {} : { acts: [{ key: 'api_key_revoke', label: 'Turn off', hidden: { id: k.id }, confirm: 'Turn this off now? Anything using it stops at once.', done: 'Turned off.', danger: true }] }) })))])
   ] };
 }
@@ -340,7 +342,7 @@ export function replyChannelsPage(list: ReplyChannelRow[], now: Date): AdminPage
 // ------------------------------------------------------------------ Agents (REQ-050, same words as the website page)
 export function agentsPage(d: AgentOverview): AdminPage {
   const on = d.roles.filter((r) => r.enabled), label = (role: string) => d.roles.find((r) => r.role === role)?.label ?? role;
-  return { title: 'Agents', purpose: 'An assistant for each staff role. Ask one for help, and see what it did.', blocks: [
+  return { title: 'Agent settings', purpose: 'An assistant for each staff role. Ask one for help, and see what it did.', blocks: [
     ...(on.length ? [form('ask', { key: 'agent_ask', label: 'Ask an agent', done: AGENT_DONE.ask, fields: [pick('role', 'Agent', on.map((r): [string, string] => [r.role, r.label])), text('title', 'What should it do', { required: true, max: 200 }), text('detail', 'Details (optional)', { kind: 'long', max: 4000 })] })]
       : [p('No agent is switched on. Switch one on below when it has passed its academy.')]),
     ...d.roles.map((r) => card(r.label, [p(`${agentState(r)}.`), p(`Last 7 days: ${r.done_7d} done, ${r.handed_back_7d} given to a person, ${r.failed_7d} failed.${r.waiting !== null ? ` Waiting now: ${r.waiting}.` : ''}${r.preview_only ? ' It prepares changes and never makes them.' : ''}`),
@@ -385,26 +387,44 @@ export function deckPage(deck: DeckLite, updates: UpdateLite[]): AdminPage {
   const slide = (s: DeckLite['slides'][number], i: number): Block => card(`${i + 1} of ${deck.slides.length}: ${s.title}`, [
     ...(s.kind === 'title' && s.subtitle ? [p(s.subtitle)] : []), ...(s.kind === 'points' && s.points ? [{ t: 'rows' as const, empty: '', rows: s.points.map((x) => ({ title: x })) }] : []), ...(s.kind === 'text' && s.body ? [p(s.body)] : []),
     ...(s.kind === 'figures' && s.figures ? [{ t: 'rows' as const, empty: '', rows: s.figures.map((f) => ({ title: `${f.label}: ${f.value}`, lines: [`Source: ${f.source}`] })) }] : []),
-    ...(s.kind === 'updates' ? [updates.length ? { t: 'rows' as const, empty: '', rows: updates.slice(0, s.count ?? 3).map((u) => ({ title: `${u.title}${u.date ? ` (${u.date})` : ''}`, lines: [u.summary] })) } : p('No release notes yet.')] : []),
+    ...(s.kind === 'updates' ? [updates.length ? { t: 'rows' as const, empty: '', rows: updates.slice(0, s.count ?? 3).map((u) => ({ title: `${u.title}${u.date ? ` (${u.date})` : ''}`, lines: [u.summary] })) } : p('No updates yet.')] : []),
     ...(s.note ? [p(`Notes: ${s.note}`)] : [])]);
   return { title: deck.title, ...(deck.asOf ? { purpose: `As of ${deck.asOf}` } : {}), blocks: [...deck.slides.map(slide),
-    card('Investor updates', [p('Written from the release notes in docs/releases, newest first.'), rows('No release notes yet.', updates.map((u) => ({ title: `${u.title}${u.date ? ` ${u.date}` : ''}`, lines: [...(u.summary ? [u.summary] : []), ...u.points] })))])] };
+    card('Investor updates', [p('What each release added, newest first.'), rows('No updates yet.', updates.map((u) => ({ title: `${u.title}${u.date ? ` ${u.date}` : ''}`, lines: [...(u.summary ? [u.summary] : []), ...u.points] })))])] };
 }
 
 // ------------------------------------------------------------------ Academy setup
 export interface AcademyAdmin { settings: { pass_bps: number; gate: boolean }; paths: Array<{ code: string; title: string; roles: string[]; sections: string[] }>; sections: Array<{ slug: string; title: string; blurb: string; edited: boolean; lessons: Array<{ id: string; sort: number; title: string; scenesText: string }>; questions: Array<{ id: string; sort: number; prompt: string; options: string[]; answer: number; explain: string }> }>; progress: Array<{ staff_id: string; name: string; role: string; total: number; passed: number; attempts: number; last_at: string | null }> }
 export function academyPage(d: AcademyAdmin): AdminPage {
   const q = (x: { prompt: string; options: string[]; answer: number; explain: string }): Field[] => [text('prompt', 'Question', { max: 400, value: x.prompt }), text('options', 'Options (one per line, 2 to 6)', { kind: 'long', value: x.options.join('\n') }), text('answer', 'Right option (its number in the list)', { kind: 'number', value: String(x.answer + 1) }), text('explain', 'Why (shown after a try)', { max: 600, value: x.explain })];
-  return { title: 'Academy setup', purpose: 'The lessons and quizzes come from the repository (docs/academy). An edit here is kept when new content arrives; the section then shows Edited here.', blocks: [
+  return { title: 'Academy setup', purpose: 'New lessons and quizzes arrive with each release. An edit you make here is kept, and the section then shows Edited here.', blocks: [
     card('Pass mark and gate', [form('learn', { key: 'learn_settings', label: 'Save settings', done: 'Saved.', fields: [text('pass_pct', 'Pass mark (%)', { kind: 'number', value: String(Math.round(d.settings.pass_bps / 100)) }), { name: 'gate', label: 'Gate: staff open only the academy and the guide until they pass their path', kind: 'bool', value: d.settings.gate }] })]),
     card('Progress', [rows('No staff yet.', d.progress.map((x) => ({ title: x.name, lines: [`Role: ${x.role}`, `Passed: ${x.passed} of ${x.total}`, `Attempts: ${x.attempts}`, ...(x.last_at ? [`Last try: ${x.last_at.slice(0, 10)}`] : [])] })))]),
-    card('Paths', [rows('No path yet. Paths come from docs/academy/paths.json.', d.paths.map((x) => ({ title: x.title, lines: [`for ${x.roles.join(', ')}: ${x.sections.length ? x.sections.join(', ') : 'no sections yet'}`] })))]),
+    card('Paths', [rows('No path yet. Paths arrive with a release.', d.paths.map((x) => ({ title: x.title, lines: [`for ${x.roles.join(', ')}: ${x.sections.length ? x.sections.join(', ') : 'no sections yet'}`] })))]),
     ...d.sections.map((s) => card(s.title, [
       ...(s.edited ? [{ t: 'note' as const, kind: 'warn' as const, text: 'Edited here' }] : []),
       form(`s-${s.slug}`, { key: 'learn_section', label: 'Save section', hidden: { slug: s.slug }, done: 'Saved.', fields: [text('title', 'Title', { max: 100, value: s.title, required: true }), text('blurb', 'Blurb', { max: 400, value: s.blurb })] }),
       rows('', s.lessons.map((l) => ({ title: `Lesson ${l.sort + 1}: ${l.title}`, acts: [{ key: 'learn_lesson', label: 'Edit lesson', hidden: { id: l.id }, done: 'Saved.', fields: [text('title', 'Title', { max: 100, value: l.title, required: true }), text('scenes', 'Scenes (one per block; first line the caption, "- " lines are points, "Say:" is read aloud)', { kind: 'long', value: l.scenesText, required: true })] }] }))),
       rows('', s.questions.map((x) => ({ title: `Question ${x.sort + 1}: ${x.prompt}`, acts: [{ key: 'learn_question', label: 'Edit question', hidden: { id: x.id }, done: 'Saved.', fields: q(x) }, { key: 'learn_question_delete', label: 'Delete question', hidden: { id: x.id }, confirm: 'Delete this question?', done: 'Deleted.', danger: true }] }))),
       form(`add-${s.slug}`, { key: 'learn_question_add', label: 'Add question', hidden: { slug: s.slug }, done: 'Added.', fields: q({ prompt: '', options: [], answer: 0, explain: '' }) })]))
+  ] };
+}
+
+// ------------------------------------------------------------------ Staff pages (0110)
+export function staffPagesPage(d: StaffPagesData): AdminPage {
+  const s = d.settings.page, free = d.settings.plans.find((x) => x.key === 'free')?.limits.items ?? 10;
+  return { title: 'Staff pages', purpose: "Each person in Sales can publish one page with today's prices and a form. A suspended person's page is hidden at once.", blocks: [
+    card('People and their pages', [rows('Nobody has the Sales role yet.', d.rows.map((r): Row => ({ title: r.name, ...(r.live && r.handle ? { to: `/p/${r.handle}` } : {}),
+      badge: r.taken_down ? { text: 'taken down', tone: 'bad' } : r.live ? { text: 'live', tone: 'ok' } : { text: !r.handle ? 'no page yet' : r.may ? 'not published' : 'hidden: not in Sales now', tone: 'muted' },
+      lines: lines(ln('Page', r.handle ? `/p/${r.handle}` : null), ln('Taken down because', r.taken_down ? r.reason : null), ln('Own address', r.domain ? `${r.domain}, ${r.domain_live ? 'on' : 'off'}` : null), ln('Messages', r.leads),
+        ln('Plan', `${r.plan === 'pro' ? 'Pro' : 'Free'}${r.granted ? `, included${r.last_day ? `, last day ${longDay(r.last_day)}` : ''}` : ''}`), ln('Note', r.note)),
+      acts: [
+        ...(r.taken_down ? [{ key: 'page_takedown', label: 'Allow the page again', hidden: { id: r.id, on: false }, done: 'They can publish it again.' }] : r.handle ? [{ key: 'page_takedown', label: 'Take the page down', hidden: { id: r.id, on: true }, danger: true, done: 'Taken down. They have been told.', fields: [text('reason', 'Reason (they read it)', { required: true, max: 300 })] }] : []),
+        ...(r.granted ? [{ key: 'plan_grant_end', label: 'End the included Pro', hidden: { id: r.id }, confirm: 'End Pro for this person? Their page goes back to the Free plan now.', done: 'Ended.' }] : r.may ? [{ key: 'plan_grant', label: 'Include Pro at no charge', hidden: { id: r.id }, done: 'Pro is on.', fields: [text('until', 'Last day (empty: no end)', { hint: '2027-01-31', max: 10 }), text('note', 'Note for Admins (optional)', { max: 300 })] }] : [])
+      ] })))]),
+    card('Rules of the pages', [p('Pro is never sold here: BuyBack Program takes no card payments. An Admin includes it for a person above.'),
+      form('rules', { key: 'page_settings', label: 'Save the rules', done: 'Saved.', fields: [{ name: 'on', label: 'Staff pages are on', kind: 'bool', value: s.on }, text('items', 'Devices on a Free page', { kind: 'number', value: String(free) }), text('ref_days', 'Days a visit counts for a lead', { kind: 'number', value: String(s.ref_days) }),
+        text('reserved', 'Page addresses nobody may use, with a comma between', { kind: 'long', value: s.reserved.join(', ') }), text('blocked_words', 'Words nobody may use, with a comma between', { kind: 'long', value: s.blocked_words.join(', ') })] })])
   ] };
 }
 

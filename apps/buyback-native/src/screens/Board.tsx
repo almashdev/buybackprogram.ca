@@ -3,8 +3,8 @@ import { Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { saleCode, type Board as B, type SaleRow } from '../api';
 import { api } from '../session';
-import { useNav } from '../nav';
-import { Badge, Button, Card, Empty, Field, H1, H2, Note, P, PullActionsList, Reveal, Screen, Skeleton, success, useTheme } from '../ui';
+import { useNav, useReturn } from '../nav';
+import { Badge, Button, Card, Trouble, Field, H1, H2, Note, P, PullActionsList, Reveal, Screen, Skeleton, success, useTheme } from '../ui';
 import { space } from '../theme';
 import type { ScreenProps } from './types';
 import { statusWords } from './staff/ops/status';
@@ -20,11 +20,12 @@ const sections = (b: B): Section[] => [
 /** /staff/intake: the Intake board. Scan a device in by the code on the packing slip, inspect them against the checklist, and send back what cannot be bought. */
 export function Board(_: ScreenProps) {
   const { c } = useTheme(); const { open } = useNav();
-  const [b, setB] = useState<B | null>(null); const [err, setErr] = useState<{ text: string; offline: boolean } | null>(null); const [ok, setOk] = useState<string | null>(null); const [bad, setBad] = useState<string | null>(null);
+  const [b, setB] = useState<B | null>(null); const [err, setErr] = useState<{ text: string; code: string } | null>(null); const [ok, setOk] = useState<string | null>(null); const [bad, setBad] = useState<string | null>(null);
   const [code, setCode] = useState(''); const [busy, setBusy] = useState(false); const [scan, setScan] = useState(false);
   const [perm, ask] = useCameraPermissions();
-  const load = useCallback(async () => { const r = await api.board(); if (r.ok) { setB(r.data); setErr(null); } else setErr({ text: r.error, offline: r.code === 'offline' }); }, []);
+  const load = useCallback(async () => { const r = await api.board(); if (r.ok) { setB(r.data); setErr(null); } else setErr({ text: r.error, code: r.code }); }, []);
   useEffect(() => { load(); }, [load]);
+  useReturn(() => { load(); });
   const receive = async (raw: string) => {
     const k = saleCode(raw); if (!k) { setScan(false); return setBad('Scan or type the sale code, like BB-7K3M9Q.'); }
     setBusy(true); const r = await api.receive(k); setBusy(false); setScan(false);
@@ -40,12 +41,12 @@ export function Board(_: ScreenProps) {
     );
   }
   if (!b && !err) return <Screen><Skeleton lines={5} /></Screen>;
-  if (!b && err) return <Screen><Empty title={err.offline ? 'You are offline' : 'This did not load'} body={err.text} /><Button title="Try again" onPress={load} /></Screen>;
+  if (!b && err) return <Screen><Trouble text={err.text} code={err.code} retry={load} /></Screen>;
   const board = b!;
   const header = (
     <View style={{ gap: space.m, padding: space.l, paddingBottom: space.s }}>
       <H1>Intake</H1>
-      <P quiet>Receive devices by scanning the code on the packing slip, inspect them against the checklist, and send back what cannot be bought.</P>
+      <P quiet>Receive, inspect, and send back what cannot be bought.</P>
       <Card>
         <H2>Receive a device</H2>
         <Field label="Scan or type the sale code" value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} placeholder="BB-7K3M9Q" maxLength={12} />

@@ -1,3 +1,4 @@
+import { almashReady } from '@/server/almash-login';
 import 'server-only';
 import { after } from 'next/server';
 import { e164 } from '@almash/kit/comms';
@@ -40,9 +41,9 @@ export const session = async (id: string) => ({ token: await openAppSession(id) 
 
 export const sellerAuthHandlers: Handler[] = [
   { method: 'GET', pattern: '/seller/methods', auth: 'public', perMinute: 30, run: async () => {
-    const m = await rpc<{ google: boolean; phone: boolean }>('signin_methods').catch(() => ({ google: false, phone: false }));
+    const m = await rpc<{ google: boolean; phone: boolean; almash: boolean }>('signin_methods').catch(() => ({ google: false, phone: false, almash: false }));
     // Google shows only when the site has it on and the app's client ids are set on the server.
-    return { phone: m.phone, google: m.google && googleClientIds().length > 0 };
+    return { phone: m.phone, google: m.google && googleClientIds().length > 0, almash: m.almash && almashReady() };
   } },
   // Same checks and limits as the site's signIn action.
   { method: 'POST', pattern: '/seller/sign-in', auth: 'public', perMinute: 20, run: async (c) => {

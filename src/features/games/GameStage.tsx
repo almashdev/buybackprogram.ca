@@ -12,4 +12,6 @@ const THEME: GameThemeValue = {
   words: { prize: 'prize', off: 'on your sale' }
 };
 const COLOURS = ['#F59E0B', '#FFFFFF', '#FBBF24', '#0d1830', '#4ade80'];
-export default function GameStage(p: Omit<GameStageProps, 'theme' | 'colours'>) { return <KitStage {...p} theme={THEME} colours={COLOURS} />; }
+// The kit draws the short word at full size up to four letters: "$10 extra" came out about 5px tall in a slot, so "$10".
+const brief = <T extends { short: string }>(w: T): T => ({ ...w, short: w.short.replace(/ extra$/, '') });
+export default function GameStage(p: Omit<GameStageProps, 'theme' | 'colours'>) { return <KitStage {...p} prize={brief(p.prize)} prizes={p.prizes.map(brief)} theme={THEME} colours={COLOURS} />; }

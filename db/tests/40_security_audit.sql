@@ -27,7 +27,7 @@ select app.seller_act(null, test.id('sa-victim'), test.id('sa-s3'), 'accept', pg
 select test.ok('the signed-in seller may change their own payout details while signing', (select payout_detail = 'vic.new@example.test' from app.seller where id = test.id('sa-victim')) and (select status = 'accepted' from app.sale where id = test.id('sa-s3')));
 
 -- ---------------------------------------------------------------- F2: a sign-in code cannot be guessed without end
-update app.seller set phone = '+15550100456' where id = test.id('sa-victim');
+update app.seller set phone = '+15550100456', phone_own_at = now(), email_verified_at = now() where id = test.id('sa-victim');
 select app.phone_code_start('+15550100456', '654321');
 select app.phone_code_verify('+15550100456', '000001'); select app.phone_code_verify('+15550100456', '000002'); select app.phone_code_verify('+15550100456', '000003'); select app.phone_code_verify('+15550100456', '000004');
 select test.ok('each wrong code is counted', (select tries = 4 and used_at is null from app.seller_phone_code where phone = '+15550100456' order by created_at desc limit 1));

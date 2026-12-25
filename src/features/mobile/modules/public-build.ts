@@ -1,18 +1,25 @@
 import 'server-only';
 import { env } from '@/lib/env';
+import { COMPANY, RUN_BY } from '@/lib/company';
+import { ITEMS_TITLE, pageCards } from '@/features/staff-pages/model';
+import { pageRoute } from '@/server/page-host';
+import { livePages, photoPath, staffPage } from '@/server/staff-pages';
 import { publicRead, rpc } from '@/server/db';
 import { catalogue, dollars, longDate, phoneDisplay, siteFacts, type SiteFacts } from '@/server/site';
 import { posts, post } from '@/server/blog';
 import { publishedNotes, publishedNote } from '@/server/notes';
 import { howtos, howto, comparePage } from '@/server/howto';
+import { certificateWords, checkCertificate } from '@/server/certificate';
 import { eventsList } from '@/server/events';
 import { shopList, shopItem, shopPath } from '@/server/shop';
-import { businessBenefits, faqs, howItWorks, whyUs } from '@/features/home/content';
+import { an, businessBenefits, faqPage, faqs, howItWorks, whyUs } from '@/features/home/content';
+import { compareGroups, deviceGroups, frGroups } from '@/features/models/groups';
 import { FR, FR_FAQ, FR_COND, frDate, frMoney } from '@/features/i18n/fr';
+import { OFFERS_TITLE, offerList } from '@/features/offers/offers';
 import { seoPage } from '@/features/seo/data';
 import type { Block, PageDoc } from '../doc';
 import { classify, contactLinks, eyebrow, htmlBlocks, leadForm, mdBlocks, page, type PageAnswer, type Route } from './public-doc';
-import { buildFamily } from './public-build-seo';
+import { buildFamily, priceWatchAny } from './public-build-seo';
 import { buyHub } from './public-buy';
 
 // REQ-094: the public pages of the site as docs for the native app. Each builder reads what the site page reads (same functions, same
@@ -31,7 +38,7 @@ async function home(): Promise<PageDoc> {
     { t: 'stat', items: stats },
     ...(sample?.status === 'ok' && sample.top_price_cents && sample.model ? [{ t: 'cards', items: [{ title: sample.model.name, text: 'Current offer from our price table', badge: `up to ${dollars(sample.top_price_cents)}`, to: `/worth/${sample.model.slug}` }] } as Block] : []),
     H('Instant quote', 'What is your device worth?'), { t: 'p', text: 'Enter your device details and see a real quote in seconds. No commitment.' }, { t: 'estimator' },
-    { t: 'links', items: [...cat.types.map((t) => ({ label: t.plural, to: `/devices#${t.id}` })), { label: 'Damaged devices', to: '/devices#conditions' }, { label: 'Bulk and business', to: '/business' }] },
+    { t: 'links', items: [...cat.types.map((t) => ({ label: t.plural, to: `/sell-${t.id}` })), { label: 'Damaged devices', to: '/devices#conditions' }, { label: 'Bulk and business', to: '/business' }] },
     H('How it works', 'Simple. Fast. Done.'), { t: 'steps', items: howItWorks(s) },
     H('Get an offer', 'Send us your device details'), { t: 'p', text: `Prefer to skip the estimator? Tell us what you have and a person replies ${s.reply_time_text}.` }, leadForm('sell', { dropoff: s.dropoff_enabled }),
     { t: 'h2', text: 'What to expect' }, { t: 'list', items: [`Reply ${s.reply_time_text}`, `Paid by ${s.payout_methods_text}`, `${s.site_area}, or mail it from anywhere in Canada`] }, ...contact(s),
@@ -52,16 +59,12 @@ async function about(): Promise<PageDoc> {
     { t: 'h2', text: 'Where we work' }, { t: 'p', text: `${s.site_area} gets local service. Anywhere else in Canada, you mail your device in with a prepaid label and follow every step online.` },
     { t: 'h2', text: 'How we treat your device and your data' }, { t: 'p', text: 'Every device is checked by a person, and every device is wiped before it is resold. You get a bill of sale for every device you sell. If the condition differs from what you chose, we send a new offer before anything changes, and you can have the device back at no cost.' },
     { t: 'h2', text: 'For businesses' }, { t: 'p', text: 'Offices, schools, clinics and retailers sell their old devices to us in bulk: one offer for the lot, collection arranged, one payment and one statement.' }, { t: 'links', items: [{ label: 'Selling for a business', to: '/business' }] },
-    { t: 'h2', text: 'Who we are' }, { t: 'p', text: 'BuyBack Program is part of Almash Corp, a Toronto company. Questions? Read the FAQ or contact us.' }, { t: 'links', items: [{ label: 'FAQ', to: '/faq' }, { label: 'Contact us', to: '/contact' }] }]);
+    { t: 'h2', text: 'Who we are' }, { t: 'p', text: `BuyBack Program is part of ${COMPANY.name}, a ${COMPANY.city} company. Questions? Read the FAQ or contact us.` }, { t: 'links', items: [{ label: 'FAQ', to: '/faq' }, { label: 'Contact us', to: '/contact' }] }]);
 }
 
 async function faq(): Promise<PageDoc> {
   const s = await siteFacts();
-  const qa = [...faqs(s),
-    { question: 'What if the device is not in the condition I chose?', answer: 'After inspection we confirm the final offer. If the condition differs from what you chose, we send a new offer first. You accept it, or we return the device at no cost to you.' },
-    { question: 'Do I need to remove my accounts first?', answer: 'Yes. Turn off Find My (iPhone, iPad, Mac) or remove your Google account (Android), then factory reset. A device with an activation lock still on cannot be bought.' },
-    { question: 'How long is my quote held?', answer: `Your quote is held for ${s.quote_valid_days} days from the moment you see it, so you have time to ship or drop the device off.` }];
-  return page('/faq', 'Questions and answers', 'Quotes, offers, inspection, payment and what we buy, in plain words.', [['Home', '/'], ['FAQ']], [{ t: 'faq', items: faqItems(qa) }, { t: 'p', text: 'Still unsure? Ask us, see the devices we buy or get a quote now.' }, { t: 'links', items: [{ label: 'Ask us', to: '/contact' }, { label: 'The devices we buy', to: '/devices' }, { label: 'Get a quote now', to: '/' }] }]);
+  return page('/faq', 'Questions and answers', 'Quotes, offers, inspection, payment and what we buy, in plain words.', [['Home', '/'], ['FAQ']], [{ t: 'faq', items: faqItems(faqPage(s)) }, { t: 'p', text: 'Still unsure? Ask us, see the devices we buy or get a quote now.' }, { t: 'links', items: [{ label: 'Ask us', to: '/contact' }, { label: 'The devices we buy', to: '/devices' }, { label: 'Get a quote now', to: '/' }] }]);
 }
 
 async function how(): Promise<PageDoc> {
@@ -73,15 +76,16 @@ async function how(): Promise<PageDoc> {
 }
 
 async function contactPage(): Promise<PageDoc> {
-  const s = await siteFacts();
+  const [s, people] = await Promise.all([siteFacts(), livePages().catch(() => [])]);
   return page('/contact', 'Contact us', `Send us a message and we reply ${s.reply_time_text} during business hours.`, [['Home', '/'], ['Contact']], [
-    ...contact(s), { t: 'p', text: `Selling ${s.bulk_threshold} or more devices? Use the business form for one bulk offer. Many answers are in the FAQ.` }, { t: 'links', items: [{ label: 'Business form', to: '/business' }, { label: 'FAQ', to: '/faq' }] }, leadForm('contact')]);
+    ...contact(s), { t: 'p', text: `Selling ${s.bulk_threshold} or more devices? Use the business form for one bulk offer. Many answers are in the FAQ.` }, { t: 'links', items: [{ label: 'Business form', to: '/business' }, { label: 'FAQ', to: '/faq' }] }, leadForm('contact'),
+    ...(people.length ? [{ t: 'h2', text: 'Write to one of us' } as Block, { t: 'cards', items: people.map((x) => ({ title: x.name, text: x.headline ?? undefined, to: `/p/${x.handle}` })) } as Block] : [])]);
 }
 
 type Legal = { code: string; version: number; title: string; body_md: string; updated_at: string };
 async function legal(code: 'terms' | 'privacy'): Promise<PageDoc | null> {
   const t = await publicRead(`legal:${code}`, () => rpc<Legal | null>('public_legal', { p_code: code }));
-  return t ? page(`/${code}`, t.title, `Version ${t.version}, ${longDate(t.updated_at)}.`, [['Home', '/'], [t.title]], mdBlocks(t.body_md, origin())) : null;
+  return t ? page(`/${code}`, t.title, `Version ${t.version}, ${longDate(t.updated_at)}.`, [['Home', '/'], [t.title]], [{ t: 'p', text: RUN_BY }, ...mdBlocks(t.body_md, origin())]) : null;
 }
 
 async function cancellation(): Promise<PageDoc> {
@@ -92,6 +96,16 @@ async function cancellation(): Promise<PageDoc> {
     { t: 'h2', text: 'A final offer' }, { t: 'p', text: 'If the inspected condition differs from your answers, we send a revised offer. You can accept it, or decline it and have the device returned to you at no cost.' },
     { t: 'h2', text: 'Getting your device back' }, { t: 'p', text: 'A declined device is sent back to you with tracking, at our cost. The return steps and the days it takes are shown on your sale page.' },
     { t: 'h2', text: 'More' }, { t: 'p', text: 'This page sums up the terms of use. If the two ever differ, the terms apply.' }, { t: 'links', items: [{ label: 'Terms of use', to: '/terms' }, { label: 'Contact us', to: '/contact' }] }]);
+}
+
+/** A Sales person's page (0110): who they are, the devices they buy with today's prices, and a form that reaches them. */
+async function person(handle: string): Promise<PageDoc | null> {
+  const [p, cat, route] = await Promise.all([staffPage(handle), catalogue(), pageRoute(null, handle)]); if (!p) return null;
+  const items = pageCards(cat, p.items), photo = photoPath(p);
+  return { ...page(`/p/${p.handle}`, p.name, p.headline ?? undefined, [['Home', '/'], ['Contact', '/contact'], [p.name]], [
+    ...(photo ? [{ t: 'image', url: `${origin()}${photo}`, alt: p.name, face: true } as Block] : []), ...(p.bio ?? '').split(/\n+/).filter((x) => x.trim()).map((text): Block => ({ t: 'p', text })),
+    ...(items.length ? [{ t: 'h2', text: ITEMS_TITLE } as Block, { t: 'cards', items: items.map((x) => ({ title: x.title, text: x.note ?? undefined, to: x.href })) } as Block] : []),
+    { ...leadForm('contact', { title: `Write to ${p.name}` }), done: `Your message is on its way.\n${p.name} will answer you.` }, ...(p.badge ? [{ t: 'p', text: 'Powered by BuyBack Program' } as Block] : [])]), ref: { handle: p.handle, days: route.ref_days } };
 }
 
 const dateLong = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -174,18 +188,17 @@ async function event(slug: string): Promise<PageDoc | null> {
 
 async function devices(): Promise<PageDoc> {
   const cat = await catalogue();
-  const b: Block[] = [];
-  for (const t of cat.types) { b.push({ t: 'h2', text: t.plural }, { t: 'links', items: t.models.map((m) => ({ label: m.storages.length ? `What is my ${m.name} worth?` : `${m.name}: ask us for an offer`, to: `/worth/${m.slug}` })) }); }
-  b.push({ t: 'h2', text: 'How we grade condition' }, ...cat.conditions.flatMap((c): Block[] => [{ t: 'p', text: `${c.label}: ${c.summary}` }, { t: 'list', items: c.checklist }]),
-    { t: 'p', text: `We do not buy smartwatches or earbuds at the moment. Selling ${cat.bulk_threshold} devices or more?` }, { t: 'links', items: [{ label: 'See business sales', to: '/business' }] });
-  return page('/devices', 'Devices we buy', 'Pick your model to see what we pay today by storage and condition.', [['Home', '/'], ['Devices we buy']], b);
+  const b: Block[] = deviceGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.map((m) => ({ label: `${m.name}: ${m.note}`, to: m.href! })) }]);
+  b.push({ t: 'h2', text: 'How we grade condition', id: 'conditions' }, ...cat.conditions.flatMap((c): Block[] => [{ t: 'p', text: `${c.label}: ${c.summary}` }, { t: 'list', items: c.checklist }]),
+    { t: 'p', text: `We do not buy smartwatches or earbuds at the moment. Selling ${cat.bulk_threshold} devices or more?` }, { t: 'links', items: [{ label: 'See business sales', to: '/business' }] }, ...priceWatchAny(cat.types.flatMap((t) => t.models), cat.conditions));
+  return page('/devices', 'Devices we buy', 'Find your model to see what we pay today by storage and condition. No price yet? Ask us and a person replies with an offer.', [['Home', '/'], ['Devices we buy']], b);
 }
 
 const photo = (id: string) => `${origin()}/shop-photo/${id}`;
 async function shop(): Promise<PageDoc> {
   const items = await shopList();
   return page('/shop', 'Shop used devices', 'Quality-checked phones, tablets and laptops at fair prices. Every device is inspected, wiped and IMEI checked before it is listed.', [['Home', '/'], ['Shop']], [
-    ...(items.length ? [{ t: 'cards', items: items.map((i) => ({ title: i.title, text: `${[i.storage, i.colour].filter(Boolean).join(', ')}${[i.storage, i.colour].some(Boolean) ? '. ' : ''}${dollars(i.price_cents)} CAD`, to: shopPath(i.number), badge: i.status === 'reserved' ? `${i.condition_label}, Reserved` : i.condition_label, image: i.photos[0] ? photo(i.photos[0]) : undefined, alt: `${i.title}${i.storage ? `, ${i.storage}` : ''}` })) } as Block]
+    ...(items.length ? [{ t: 'cards', items: items.map((i) => ({ title: i.title, text: `${[i.storage, i.colour].filter(Boolean).join(', ')}${[i.storage, i.colour].some(Boolean) ? '. ' : ''}${dollars(i.price_cents)} CAD`, to: shopPath(i.number), badge: i.status === 'reserved' ? `${i.condition_label}, Reserved` : i.condition_label, image: i.photos[0] ? photo(i.photos[0]) : '', alt: `${i.title}${i.storage ? `, ${i.storage}` : ''}` })) } as Block]
       : [{ t: 'h2', text: 'No devices for sale right now.' } as Block, { t: 'p', text: 'We add devices as they pass inspection. Selling one instead? See what we pay.' } as Block, { t: 'links', items: [{ label: 'See what we pay', to: '/devices' }] } as Block]),
     { t: 'p', text: 'Pick a device and ask to buy it. A person on the team confirms it is yours, how you pay and how you get it. Want to sell a device?' }, { t: 'links', items: [{ label: 'Get an instant quote', to: '/' }] }]);
 }
@@ -193,7 +206,7 @@ async function shopDevice(n: string): Promise<PageDoc | null> {
   const i = await shopItem(n); if (!i) return null;
   const name = [i.title, i.storage].filter(Boolean).join(' ');
   return page(shopPath(i.number), `Used ${name}`, `${i.condition_label} condition. Inspected, wiped and IMEI checked.`, [['Home', '/'], ['Shop', '/shop'], [name]], [
-    ...i.photos.map((p, k): Block => ({ t: 'image', url: photo(p), alt: `${name}, photo ${k + 1}` })),
+    ...(i.photos.length ? i.photos.map((p, k): Block => ({ t: 'image', url: photo(p), alt: `${name}, photo ${k + 1}` })) : [{ t: 'image', url: '', alt: name } as Block]),
     { t: 'stat', items: [{ label: 'Price', value: `${dollars(i.price_cents)} CAD` }] },
     ...(i.status === 'reserved' ? [{ t: 'note', kind: 'warn', text: 'Reserved for another buyer. Ask to be next.' } as Block] : []),
     { t: 'h2', text: 'Details' }, { t: 'list', items: ([['Model', i.title], ['Storage', i.storage], ['Colour', i.colour], ['Condition', `${i.condition_label}: ${i.condition_summary}`], ['Shop number', i.number]] as const).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`) },
@@ -204,8 +217,7 @@ async function shopDevice(n: string): Promise<PageDoc | null> {
 
 async function compareHub(): Promise<PageDoc> {
   const cat = await catalogue();
-  const b: Block[] = [];
-  for (const t of cat.types) { const priced = t.models.filter((m) => m.storages.length); if (!priced.length) continue; b.push({ t: 'h2', text: t.plural }, { t: 'links', items: priced.flatMap((m) => [{ label: `${m.name}: sell or trade in`, to: `/compare/sell-vs-trade-in/${m.slug}` }, { label: `${m.name}: sell to us or yourself`, to: `/compare/sell-vs-private-sale/${m.slug}` }]) }); }
+  const b: Block[] = compareGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.flatMap((m) => m.links!.map((l, i) => ({ label: `${m.name}: ${i ? 'sell to us or yourself' : 'sell or trade in'}`, to: l.href }))) }]);
   b.push({ t: 'p', text: 'BuyBack Program is not affiliated with any store, carrier or marketplace. We only state our own prices and terms.' });
   return page('/compare', 'Sell it to us, trade it in or sell it yourself?', 'Pick your model. Each page puts our price for it today next to the other ways to part with it.', [['Home', '/'], ['Compare']], b);
 }
@@ -226,14 +238,14 @@ async function compare(channel: string, model: string): Promise<PageDoc | null> 
     ['Payment risk', `We pay you by ${d.payout_methods || 'Interac e-Transfer'}${d.payout_time ? `, ${d.payout_time}` : ''}`, 'Fake payments and returns are your risk'],
     ['If something is wrong', `A revised offer, or the device back at no cost within ${d.return_days} days`, 'Disputes with the buyer are yours to settle'],
     ['Your data', 'We erase every device we buy', 'You must erase it yourself and trust the buyer']];
-  const qa = [{ question: `How much do you pay for a ${m.name}?`, answer: `Today we pay ${dollars(d.low_cents)} to ${dollars(d.top_cents)} for a ${m.name}, depending on storage and condition. The table below lists every price.` },
+  const qa = [{ question: `How much do you pay for ${an(m.name)} ${m.name}?`, answer: `Today we pay ${dollars(d.low_cents)} to ${dollars(d.top_cents)} for ${an(m.name)} ${m.name}, depending on storage and condition. This page lists every price.` },
     { question: 'How long is your price held?', answer: `Your quote holds the price for ${d.quote_valid_days} days. We confirm it when we inspect the device.` },
     { question: 'What if my device is in worse condition than I said?', answer: `You get a revised offer. Accept it, or decline and we send the device back at no cost within ${d.return_days} days.` }];
   const other = d.channel === 'trade-in' ? 'private-sale' : 'trade-in';
   return page(`/compare/sell-vs-${d.channel}/${m.slug}`, `${m.name}: sell it to us or ${w.title}?`, `What we pay today and what each way asks of you. Prices checked ${d.updated_on ? longDate(d.updated_on) : 'today'}.`, [['Home', '/'], ['Devices we buy', '/devices'], [`${m.name}: sell or ${w.title}`]], [
     { t: 'h2', text: 'Side by side' }, { t: 'table', head: ['', 'Selling to BuyBack Program', w.short.charAt(0).toUpperCase() + w.short.slice(1)], rows },
     { t: 'p', text: 'BuyBack Program is not affiliated with any store, carrier or marketplace. We only state our own prices and terms.' },
-    { t: 'h2', text: `What we pay for a ${m.name} today` }, { t: 'list', items: d.prices.map((x) => `${x.storage}, ${x.label}: ${dollars(x.price_cents)}`) }, { t: 'cta', label: `Get my ${m.name} quote`, to: `/worth/${m.slug}` },
+    { t: 'h2', text: `What we pay for ${an(m.name)} ${m.name} today` }, { t: 'list', items: d.prices.map((x) => `${x.storage}, ${x.label}: ${dollars(x.price_cents)}`) }, { t: 'cta', label: `Get my ${m.name} quote`, to: `/worth/${m.slug}` },
     { t: 'h2', text: 'Questions' }, { t: 'faq', items: faqItems(qa) },
     ...(d.related.length ? [{ t: 'h2', text: 'Compare other models' } as Block, { t: 'links', items: [...d.related.map((r) => ({ label: `${r.name}: sell or ${w.title}`, to: `/compare/sell-vs-${d.channel}/${r.slug}` })), { label: `${m.name}: sell or ${WAY[other].title}`, to: `/compare/sell-vs-${other}/${m.slug}` }] } as Block] : [])]);
 }
@@ -243,24 +255,29 @@ async function fr(kind: 'fr-home' | 'fr-faq' | 'fr-how' | 'fr-worth', a: string[
   const en = { label: 'English', to: kind === 'fr-faq' ? '/faq' : kind === 'fr-how' ? '/how-it-works' : '/' };
   if (kind === 'fr-home') {
     const cat = await catalogue();
-    return page('/fr', FR.homeTitle, FR.homeLead, [['Accueil', '/fr'], ['Vendre un appareil']], [{ t: 'h2', text: 'Comment ça marche' }, { t: 'steps', items: FR.steps.map(([title, text]) => ({ title, text })) }, { t: 'h2', text: FR.devicesTitle },
-      { t: 'links', items: cat.types.flatMap((t) => t.models).map((m) => ({ label: `Valeur d'un ${m.name}`, to: `/fr/valeur/${m.slug}` })) }, { t: 'links', items: [{ label: 'Comment ça marche, étape par étape', to: '/fr/comment-ca-marche' }, { label: 'Questions et réponses', to: '/fr/faq' }] },
+    return page('/fr', FR.homeTitle, FR.homeLead, [['Accueil', '/fr'], ['Vendre un appareil']], [{ t: 'h2', text: 'Comment ça marche' }, { t: 'steps', word: 'Étape', items: FR.steps.map(([title, text]) => ({ title, text })) }, 
+      ...frGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.map((m) => ({ label: `${m.name}: ${m.note}`, to: m.href! })) }]), { t: 'links', items: [{ label: 'Comment ça marche, étape par étape', to: '/fr/comment-ca-marche' }, { label: 'Questions et réponses', to: '/fr/faq' }] },
       { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: FR.ctaQuote, to: '/' }, en] }]);
   }
   if (kind === 'fr-faq') return page('/fr/faq', 'Questions et réponses', 'Offres, inspection, paiement et ce que nous achetons, en mots simples.', [['Accueil', '/fr'], ['Questions']], [{ t: 'faq', items: FR_FAQ.map((f) => ({ q: f.question, a: f.answer })) }, { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: 'Voir les appareils que nous achetons', to: '/fr' }, en] }]);
-  if (kind === 'fr-how') return page('/fr/comment-ca-marche', 'Comment vendre votre appareil', 'Quatre étapes, d’une offre en quelques secondes jusqu’au paiement.', [['Accueil', '/fr'], ['Comment ça marche']], [{ t: 'steps', items: FR.steps.map(([title, text]) => ({ title, text })) }, { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: FR.ctaQuote, to: '/' }, en] }]);
+  if (kind === 'fr-how') return page('/fr/comment-ca-marche', 'Comment vendre votre appareil', 'Quatre étapes, d’une offre en quelques secondes jusqu’au paiement.', [['Accueil', '/fr'], ['Comment ça marche']], [{ t: 'steps', word: 'Étape', items: FR.steps.map(([title, text]) => ({ title, text })) }, { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: FR.ctaQuote, to: '/' }, en] }]);
   const d = await seoPage('worth', a[0]!, null);
   if (d.status !== 'ok' || !d.model) return null;
   const m = d.model; const intro = await rpc<string | null>('fr_intro', { p_slug: m.slug }).catch(() => null);
   const conds = [...new Set(d.prices.map((p) => p.condition))], storages = [...new Set(d.prices.map((p) => p.storage))];
-  return page(`/fr/valeur/${m.slug}`, `Combien vaut mon ${m.name}?`, d.top_price_cents ? `Notre offre actuelle: de ${frMoney(d.low_price_cents)} à ${frMoney(d.top_price_cents)} selon le stockage et l'état.` : 'Nous ne l’achetons pas en ligne pour le moment. Écrivez-nous et une personne vous répond avec une offre.', [['Accueil', '/fr'], [`Valeur d'un ${m.name}`]], [
+  return page(`/fr/valeur/${m.slug}`, `Combien vaut mon ${m.name}?`, d.top_price_cents ? `Notre offre actuelle: de ${frMoney(d.low_price_cents)} à ${frMoney(d.top_price_cents)} selon le stockage et l'état.` : FR.noPrice, [['Accueil', '/fr'], [`Valeur d'un ${m.name}`]], [
     ...(intro ? [{ t: 'p', text: intro } as Block] : []),
-    ...(d.prices.length ? [{ t: 'h2', text: `Prix pour un ${m.name}, fixés le ${frDate(d.updated_on)}` } as Block, { t: 'table', head: ['Stockage', ...conds.map((c) => FR_COND[c] ?? c)], rows: storages.map((st) => [st, ...conds.map((c) => { const p = d.prices.find((x) => x.storage === st && x.condition === c); return p ? frMoney(p.price_cents) : ''; })]) } as Block] : []),
+    ...(d.prices.length ? [{ t: 'h2', text: `Prix pour un ${m.name}, fixés le ${frDate(d.updated_on)}` } as Block, { t: 'table', head: ['Stockage', ...conds.map((c) => FR_COND[c] ?? c)], rows: storages.map((st) => [st, ...conds.map((c) => { const p = d.prices.find((x) => x.storage === st && x.condition === c); return p ? frMoney(p.price_cents) : 'Écrivez-nous'; })]) } as Block] : []),
     { t: 'p', text: FR.noteEnglish }, { t: 'links', items: [{ label: FR.ctaQuote, to: `/worth/${m.slug}` }, { label: 'Tous les appareils', to: '/fr' }] }]);
 }
 
+async function certificate(code: string): Promise<PageDoc> {
+  const c = await checkCertificate(code), w = certificateWords(c);
+  return page(`/certificate/${code}`, w.title, undefined, [['Home', '/'], ['Check a certificate']], [{ t: 'note', kind: c ? 'ok' : 'bad', text: w.text }, ...(w.rows.length ? [{ t: 'table', head: w.head, rows: w.rows } as Block] : []), { t: 'p', text: w.note }, { t: 'links', items: [{ label: 'Write to us', to: '/contact' }] }]);
+}
+
 async function signIn(): Promise<PageDoc> {
-  return page('/sign-in', 'Staff sign-in', 'Staff sign in with a phone key from an Admin, with two-step sign-in on the site. Selling a device? No account needed.', [['Home', '/'], ['Staff sign-in']], [{ t: 'links', items: [{ label: 'Get a quote', to: '/' }] }]);
+  return page('/sign-in', 'Staff sign-in', 'Staff sign in with a phone key. Make yours on the website: Help, My account. Selling a device? No account needed.', [['Home', '/'], ['Staff sign-in']], [{ t: 'links', items: [{ label: 'Get a quote', to: '/' }] }]);
 }
 
 async function catchAll(path: string): Promise<PageAnswer | null> {
@@ -268,8 +285,18 @@ async function catchAll(path: string): Promise<PageAnswer | null> {
   return null;
 }
 
+/** The pages with no offer bar, as on the site: the home page (it has a section for each offer), the buying side (REQ-082) and pages that are not content. */
+const NO_OFFERS = new Set<Route['kind']>(['home', 'shop', 'shop-item', 'buy-hub', 'buy', 'certificate', 'signin', 'catch-all']);
+/** Every offer at the end of a page: the site's bar (src/components/OfferBar.tsx) from the same list. */
+async function withOffers(kind: Route['kind'], doc: PageAnswer | null): Promise<PageAnswer | null> {
+  if (!doc || 'redirect' in doc || NO_OFFERS.has(kind)) return doc;
+  const lang = kind.startsWith('fr-') ? 'fr' : 'en', list = offerList(await siteFacts(), lang);
+  return { ...doc, blocks: [...doc.blocks, { t: 'h2', text: OFFERS_TITLE[lang] }, { t: 'links', items: list.map((o) => ({ label: `${o.label}: ${o.hint}`, to: o.href })) }] };
+}
+
 /** The doc for a site path, a redirect, or null (the site answers 404). */
-export async function buildPage(path: string): Promise<PageAnswer | null> {
+export const buildPage = async (path: string): Promise<PageAnswer | null> => withOffers(classify(path).kind, await pageFor(path));
+async function pageFor(path: string): Promise<PageAnswer | null> {
   const r: Route = classify(path); const a = r.a;
   switch (r.kind) {
     case 'home': return home();
@@ -296,6 +323,8 @@ export async function buildPage(path: string): Promise<PageAnswer | null> {
     case 'compare-hub': return compareHub();
     case 'compare': return compare(a[0]!, a[1]!);
     case 'fr-home': case 'fr-faq': case 'fr-how': case 'fr-worth': return fr(r.kind, a);
+    case 'certificate': return certificate(a[0]!);
+    case 'person': return person(a[0]!);
     case 'signin': return signIn();
     case 'catch-all': return catchAll(path);
     default: return buildFamily(r);

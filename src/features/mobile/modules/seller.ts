@@ -38,7 +38,7 @@ async function act(c: Ctx, by: { id: string; seller: string } | { token: string 
   if (!a.ok) return refuse(a.message);
   const account = 'seller' in by;
   await guard(() => rpc('seller_act', { p_token: account ? null : by.token, p_seller: account ? by.seller : null, p_id: account ? by.id : null, p_action: a.action, p: a.p }));
-  mailSoon();
+  if (a.action !== 'ready') mailSoon();
   return { message: ACT_DONE[a.action], sale: await saleView(by) };
 }
 
@@ -49,9 +49,15 @@ export const sellerHandlers: Handler[] = [
   ...sellerFileHandlers,
   { method: 'GET', pattern: '/seller/home', auth: 'seller', perMinute: 60, run: async (c) => {
     const me = full(c);
-    const [h, n, codes] = await Promise.all([rpc<Parameters<typeof shapeHome>[0]>('seller_home', { p_seller: me.id }), rpc<{ unread: number }>('seller_notices', { p_seller: me.id, p_limit: 1 }),
-      rpc<Parameters<typeof shapeHome>[1]['codes']>('seller_bonus_codes', { p_seller: me.id }).catch(() => [])]);
-    return shapeHome(h, { first_name: me.first_name, terms_due: me.terms_due, unread: n.unread, codes });
+    const [h, n, codes, watches] = await Promise.all([rpc<Parameters<typeof shapeHome>[0]>('seller_home', { p_seller: me.id }), rpc<{ unread: number }>('seller_notices', { p_seller: me.id, p_limit: 1 }),
+      rpc<Parameters<typeof shapeHome>[1]['codes']>('seller_bonus_codes', { p_seller: me.id }).catch(() => []),
+      rpc<Parameters<typeof shapeHome>[1]['watches']>('seller_price_watches', { p_seller: me.id }).catch(() => [])]);
+    return shapeHome(h, { first_name: me.first_name, terms_due: me.terms_due, unread: n.unread, codes, watches });
+  } },
+  { method: 'POST', pattern: '/seller/watches/:id/stop', auth: 'seller', perMinute: 30, write: true, run: async (c) => {
+    if (!UUID.test(c.params.id!)) return refuse('That price alert was not found.', 'not_found');
+    await guard(() => rpc('seller_price_watch_stop', { p_seller: c.seller!.id, p_id: c.params.id! }));
+    return { message: 'Stopped.' };
   } },
   { method: 'POST', pattern: '/seller/terms/accept', auth: 'seller', perMinute: 10, write: true, run: async (c) => { await rpc('seller_terms_accept', { p_seller: c.seller!.id }); return { ok: true }; } },
   { method: 'GET', pattern: '/seller/updates', auth: 'seller', perMinute: 60, run: async (c) => {

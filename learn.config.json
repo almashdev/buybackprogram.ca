@@ -18,6 +18,7 @@
   "ui": [
     "src",
     "node_modules/@almash/kit/src/ledger",
+    "node_modules/@almash/kit/src/live-map",
     "node_modules/@almash/kit/src/native",
     "node_modules/@almash/kit/src/heal",
     "node_modules/@almash/kit/src/agents",
@@ -25,7 +26,13 @@
     "node_modules/@almash/kit/src/push",
     "node_modules/@almash/kit/src/games",
     "node_modules/@almash/kit/src/motion",
-    "node_modules/@almash/kit/src/loader"
+    "node_modules/@almash/kit/src/loader",
+    "node_modules/@almash/kit/src/lead-dashboard",
+    "node_modules/@almash/kit/src/reply-watch",
+    "node_modules/@almash/kit/src/dictation",
+    "node_modules/@almash/kit/src/lens",
+    "node_modules/@almash/kit/src/bug-report",
+    "node_modules/@almash/kit/src/customer-login"
   ],
   "ignoreLabels": [],
   "sql": {

@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Alert, Share, Switch, Text, View } from 'react-native';
 import { api } from '../../../session';
 import { useMoney } from '../../../useMoney';
-import { useNav } from '../../../nav';
-import { Badge, Button, Card, Empty, Field, H1, H2, Note, P, Photo, Pressy, PullActionsList, Reveal, Row, Sheet, Skeleton, success, useTheme } from '../../../ui';
+import { useNav, useReturn } from '../../../nav';
+import { Badge, Button, Card, Chips, Details, Empty, Field, H1, H2, Note, OverSheets, P, Photo, Pick, PullActionsList, Reveal, Row, SearchBox, Sheet, Skeleton, Toast, Trouble, success, useTheme } from '../../../ui';
 import { space } from '../../../theme';
+import { dayWords } from '../sales/logic';
 import { PdfButtons, PhotoAdd, PhotoRemove, useChanged } from './files';
 import { actValues, doPath, filterBlocks, missing, pagePath, type Act, type Block, type Img, type Item, type Page } from './model';
 
@@ -23,19 +24,13 @@ function Pic({ img }: { img: Img }) {
     api.get<{ uri: string }>('staff', `/staff/ops/file/${encodeURIComponent(img.id)}${img.shop ? '?shop=1' : ''}`).then((r) => { if (!live) return; if (r.ok) { cache.set(img.id, r.data.uri); setUri(r.data.uri); } else setErr(true); });
     return () => { live = false; };
   }, [img.id, img.shop, uri]);
-  if (err) return <P quiet>The picture could not be loaded.</P>;
-  return <Photo uri={uri} alt={img.alt} />;
+  return <Photo uri={uri} alt={img.alt} failed={err} />;
 }
 
 function Control({ f, v, set }: { f: NonNullable<Act['fields']>[number]; v: string | boolean | undefined; set: (x: string | boolean) => void }) {
   const { c } = useTheme();
   if (f.kind === 'bool') return <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}><Text style={{ flex: 1, color: c.text }}>{f.label}</Text><Switch value={v === true} onValueChange={set} accessibilityLabel={f.label} /></View>;
-  if (f.kind === 'pick') return (
-    <View style={{ gap: space.xs }}>
-      <Text style={{ color: c.text2, fontWeight: '600', fontSize: 13 }}>{f.label}</Text>
-      {(f.options ?? []).map((o) => <Pressy key={o.value} label={o.label} onPress={() => set(o.value)}><View style={{ borderWidth: 1, borderColor: v === o.value ? c.ink : c.line, borderRadius: 10, padding: space.m, backgroundColor: v === o.value ? c.surface : c.card }}><Text style={{ color: c.text }}>{o.label}{v === o.value ? ' (chosen)' : ''}</Text></View></Pressy>)}
-    </View>
-  );
+  if (f.kind === 'pick') return <Pick label={f.label} value={String(v ?? '')} options={f.options ?? []} onChange={set} />;
   return <Field label={f.label} value={typeof v === 'string' ? v : ''} onChangeText={set} placeholder={f.hint} multiline={f.kind === 'long'} keyboardType={f.kind === 'money' ? 'decimal-pad' : f.kind === 'int' ? 'number-pad' : 'default'} autoCapitalize={f.kind === 'text' || f.kind === 'long' ? 'sentences' : 'none'} autoCorrect={false} />;
 }
 
@@ -54,23 +49,31 @@ function ActSheet({ act, onClose, onDone, post }: { act: Act | null; onClose: ()
     <Sheet open onClose={onClose} title={act.label}>
       {(act.fields ?? []).map((f) => <Control key={f.key} f={f} v={typed[f.key]} set={(x) => setTyped((t) => ({ ...t, [f.key]: x }))} />)}
       {err ? <Note kind="bad">{err}</Note> : null}
-      <Button title={act.label} kind={act.kind === 'quiet' ? 'quiet' : act.kind === 'primary' ? 'accent' : 'primary'} busy={busy} onPress={send} />
+      <Button title={act.label} kind={act.kind === 'primary' ? 'accent' : act.kind ?? 'primary'} busy={busy} onPress={send} />
     </Sheet>
   );
 }
 
+/** The lines of a card: "Name: value" lines as a small table, the others as text, in their order. */
+function Lines({ lines }: { lines: string[] }) {
+  const out: ReactNode[] = []; let kv: Array<[string, string]> = [];
+  const flush = () => { if (kv.length) { out.push(<Details key={out.length} rows={kv} />); kv = []; } };
+  for (const l of lines.map(dayWords)) { const m = /^([^:.]{2,32}): (.{1,60})$/.exec(l); if (m && !/^\w{3} \d+, \d+/.test(l)) kv.push([m[1]!, m[2]!]); else { flush(); out.push(<P key={out.length} quiet>{l}</P>); } }
+  flush(); return <>{out}</>;
+}
+
 function ItemCard({ it, i, run }: { it: Item; i: number; run: (a: Act) => void }) {
-  const { open } = useNav();
+  const { open } = useNav(); const { c } = useTheme();
   return (
     <Reveal i={i}>
       <Card>
-        <Text accessibilityRole="header" style={{ fontWeight: '700', fontSize: 16 }}>{it.title}</Text>
+        <Text accessibilityRole="header" style={{ fontWeight: '700', fontSize: 16, color: c.text }}>{it.title}</Text>
         {(it.badges ?? []).map((b) => (b.tone === 'quiet' ? <P key={b.text} quiet>{b.text}</P> : <Badge key={b.text} kind={b.tone}>{b.text}</Badge>))}
-        {(it.lines ?? []).map((l, n) => <P key={n} quiet>{l}</P>)}
+        <Lines lines={it.lines ?? []} />
         {(it.images ?? []).map((m) => <View key={m.id} style={{ gap: space.s }}><Pic img={m} />{m.shop && it.photoFor ? <PhotoRemove id={m.id} /> : null}</View>)}
         {it.photoFor ? <PhotoAdd itemId={it.photoFor} /> : null}
         {it.to ? <Button kind="quiet" title="Open" onPress={() => open(it.to!)} /> : null}
-        {(it.acts ?? []).map((a) => <Button key={a.name + a.label} title={a.label} kind={a.kind === 'primary' ? 'accent' : a.kind === 'quiet' ? 'quiet' : 'primary'} onPress={() => run(a)} />)}
+        {(it.acts ?? []).map((a) => <Button key={a.name + a.label} title={a.label} kind={a.kind === 'primary' ? 'accent' : a.kind ?? (it.acts!.some((x) => x.kind === 'primary') ? 'quiet' : 'primary')} onPress={() => run(a)} />)}
       </Card>
     </Reveal>
   );
@@ -81,7 +84,7 @@ function BlockView({ b, run }: { b: Block; run: (a: Act) => void }) {
   const head = (t?: string) => (t ? <H2>{t}</H2> : null);
   switch (b.t) {
     case 'tiles': return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{b.items.map((t, i) => <View key={t.k} style={{ flexGrow: 1, flexBasis: '45%' }}><Reveal i={i}><Card><P quiet>{t.k}</P><Text style={{ fontSize: 20, fontWeight: '700', color: t.warn ? c.warn : c.text }}>{t.v}</Text></Card></Reveal></View>)}</View>;
-    case 'kv': return <View style={{ gap: space.s }}>{head(b.title)}<Card>{b.rows.filter(([, v]) => v !== '').map(([k, v]) => <Row key={k} title={v} detail={k} />)}</Card></View>;
+    case 'kv': return <View style={{ gap: space.s }}>{head(b.title)}<Card><Details rows={b.rows} /></Card></View>;
     case 'text': return <View style={{ gap: space.s }}>{head(b.title)}<P>{b.text}</P></View>;
     case 'note': return <Note kind={b.kind}>{b.text}</Note>;
     case 'form': return <Card><H2>{b.title}</H2>{b.intro ? <P quiet>{b.intro}</P> : null}<Button title={b.act.label} kind={b.act.kind === 'primary' ? 'accent' : 'primary'} onPress={() => run(b.act)} /></Card>;
@@ -102,17 +105,18 @@ function BlockView({ b, run }: { b: Block; run: (a: Act) => void }) {
 export function OpsPage({ name, query = {}, id, footer }: { name: string; query?: Record<string, string>; id?: string; footer?: ReactNode }) {
   const { c } = useTheme();
   const [q, setQ] = useState<Record<string, string>>(query);
-  const [page, setPage] = useState<Page | null>(null); const [err, setErr] = useState<{ text: string; offline: boolean } | null>(null);
+  const [page, setPage] = useState<Page | null>(null); const [err, setErr] = useState<{ text: string; code: string } | null>(null);
   const [msg, setMsg] = useState<string | null>(null); const [act, setAct] = useState<Act | null>(null);
   const money = useMoney();
   const post = (a: Act, values: Record<string, string | number | boolean>) => (a.money ? money.run(doPath(a), { name: a.name, values }) : api.post('staff', doPath(a), { name: a.name, values }));
-  const [search, setSearch] = useState(''); const [showSearch, setShowSearch] = useState(false); const [filter, setFilter] = useState(false);
+  const [search, setSearch] = useState('');
   const load = useCallback(async (nq: Record<string, string>) => {
     const r = await api.get<Page>('staff', pagePath(name, { ...nq, id }));
-    if (r.ok) { setPage(r.data); setErr(null); } else setErr({ text: r.error, offline: r.code === 'offline' });
+    if (r.ok) { setPage(r.data); setErr(null); } else setErr({ text: r.error, code: r.code });
   }, [name, id]);
   useEffect(() => { load(q); }, [load, q]);
   useChanged(() => { load(q); });
+  useReturn(() => { load(q); });
   const run = (a: Act) => {
     if ((a.fields ?? []).length) return setAct(a);
     (async () => {
@@ -122,35 +126,30 @@ export function OpsPage({ name, query = {}, id, footer }: { name: string; query?
     })();
   };
   const prim = page?.primary ? (page.blocks.find((b) => b.t === 'form' && b.title === page.primary) as Extract<Block, { t: 'form' }> | undefined) : undefined;
-  const actions = [...(prim ? [{ id: 'new', label: 'New' }] : []), ...(page?.tabs ? [{ id: 'filter', label: 'Filter' }] : []), ...(page?.share?.length ? [{ id: 'share', label: 'Share' }] : [])];
-  const onAction = (a: string) => { if (a === 'new' && prim) run(prim.act); else if (a === 'filter') setFilter(true); else if (a === 'share' && page?.share?.[0]) void Share.share({ message: page.share[0].text, title: page.share[0].filename }); };
+  const actions = [...(prim ? [{ id: 'new', label: 'New' }] : []), ...(page?.share?.length ? [{ id: 'share', label: 'Share' }] : [])];
+  const onAction = (a: string) => { if (a === 'new' && prim) run(prim.act); else if (a === 'share' && page?.share?.[0]) void Share.share({ message: page.share[0].text, title: page.share[0].filename }); };
+  const many = (page?.blocks ?? []).reduce((n, b) => n + (b.t === 'list' ? b.items.length : b.t === 'table' ? b.rows.length : 0), 0) > 8;
   const header = (
     <View style={{ gap: space.m, padding: space.l, paddingBottom: space.s }}>
-      {page ? <><H1>{page.title}</H1>{page.purpose ? <P quiet>{page.purpose}</P> : null}</> : null}
+      {page ? <><H1>{page.title}</H1>{page.purpose ? <P quiet>{dayWords(page.purpose)}</P> : null}</> : null}
       {page?.tabs ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-          {page.tabs.items.map((t) => <Pressy key={t.value} role="tab" label={t.label} onPress={() => setQ((x) => ({ ...x, [page.tabs!.param]: t.value }))}><Text style={{ color: t.value === page.tabs!.current ? c.ink : c.text2, fontWeight: t.value === page.tabs!.current ? '700' : '500', textDecorationLine: t.value === page.tabs!.current ? 'underline' : 'none', paddingHorizontal: space.s }}>{t.label}</Text></Pressy>)}
-        </View>
+        <Chips items={page.tabs.items.map((t) => ({ id: t.value, label: t.label }))} value={page.tabs.current} onPick={(v) => setQ((x) => ({ ...x, [page.tabs!.param]: v }))} />
       ) : null}
       <PdfButtons pdfs={page?.pdfs} />
       {page?.share?.map((s) => <Button key={s.filename} kind="quiet" title={s.label} onPress={() => Share.share({ message: s.text, title: s.filename })} />)}
-      {showSearch ? <Field label="Search" value={search} onChangeText={setSearch} autoCorrect={false} autoCapitalize="none" /> : null}
-      {msg ? <Note kind="ok">{msg}</Note> : null}
+      {many || search ? <SearchBox label="Search this page" value={search} onChange={setSearch} /> : null}
     </View>
   );
   if (!page && !err) return <View style={{ flex: 1, padding: space.l, backgroundColor: c.bg }}><Skeleton lines={5} /></View>;
-  if (!page && err) return <View style={{ flex: 1, padding: space.l, gap: space.m, backgroundColor: c.bg }}><Empty title={err.offline ? 'You are offline' : 'This did not load'} body={err.text} /><Button title="Try again" onPress={() => load(q)} /></View>;
+  if (!page && err) return <View style={{ flex: 1, padding: space.l, backgroundColor: c.bg }}><Trouble text={err.text} code={err.code} retry={() => load(q)} /></View>;
   const blocks = filterBlocks(page!.blocks, search);
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <PullActionsList<Block> data={blocks} keyExtractor={(_b, i) => String(i)} header={header} actions={actions} onAction={onAction} onRefresh={() => load(q)} hasSearch onSearch={() => setShowSearch((s) => !s)}
+    <OverSheets node={money.sheet}><View style={{ flex: 1, backgroundColor: c.bg }}>
+      <PullActionsList<Block> data={blocks} keyExtractor={(_b, i) => String(i)} header={header} actions={actions} onAction={onAction} onRefresh={() => load(q)}
         renderItem={({ item }) => <View style={{ paddingHorizontal: space.l, paddingVertical: space.s }}><BlockView b={item} run={run} /></View>}
         ListEmptyComponent={search ? <Empty title="No match" body="Try other words." /> : null} ListFooterComponent={<View style={{ padding: space.l, gap: space.m }}>{err ? <><Note kind="bad">{err.text}</Note><Button kind="quiet" title="Try again" onPress={() => load(q)} /></> : null}{footer}<View style={{ height: space.xxl }} /></View>} />
       <ActSheet act={act} post={post} onClose={() => setAct(null)} onDone={(m) => { setAct(null); setMsg(m); load(q); }} />
-      {money.sheet}
-      <Sheet open={filter} onClose={() => setFilter(false)} title="Show">
-        {page?.tabs?.items.map((t) => <Button key={t.value} kind={t.value === page.tabs!.current ? 'primary' : 'quiet'} title={t.label} onPress={() => { setQ((x) => ({ ...x, [page.tabs!.param]: t.value })); setFilter(false); }} />)}
-      </Sheet>
-    </View>
+      <Toast text={msg} clear={() => setMsg(null)} />
+    </View></OverSheets>
   );
 }

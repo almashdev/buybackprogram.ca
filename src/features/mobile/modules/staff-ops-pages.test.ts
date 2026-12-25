@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ACTIONS, MONEY_ACTIONS } from './staff-ops-shape.ts';
 import { ADMIN_ACTIONS } from './staff-ops-admin.ts';
-import { alertsPage, commissionsPage, connectPage, disputesPage, identityPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
+import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, identityPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
 import type { Act, Block, Page } from './staff-ops-model.ts';
 
 const acts = (p: Page): Act[] => p.blocks.flatMap((b: Block) => (b.t === 'form' ? [b.act] : b.t === 'list' ? b.items.flatMap((i) => i.acts ?? []) : []));
@@ -34,7 +34,7 @@ test('every action a page offers is on the server list with only its own fields'
   allowed(shopPage({ items: [{ id: 'i1', number: 'S1001', title: 'Phone', storage: null, condition: 'good', condition_label: 'Good', colour: null, description: null, price_cents: 10000, status: 'draft', from_sale: false, updated_at: '2026-12-01', photos: [] }], ready: [{ id: 'd1', model_name: 'M', storage: null, condition: 'good', sale_code: 'BB-TEST01' }], conditions: [{ id: 'good', label: 'Good' }], photos_max: 6 }));
   allowed(identityPage([{ id: 'c1', created_at: '2026-12-01', status: 'pending', reason: null, reviewed_at: null, seller_name: null, signer_name: 'Test Person', address: {}, sale_id: 's1', sale_code: 'BB-TEST01', docs: ['d1'] }]));
   allowed(alertsPage({ unread: 1, rows: [] }));
-  allowed(connectPage({ rows: [{ id: 'k1', label: 'Key', tail: 'abcd', scope: 'read', who: 'x', mine: true, client: null, created_at: '', expires_at: null, last_used_at: null, calls: 0, revoked_at: null }], enabled: true }, 'https://example.test/api/mcp'));
+  allowed(connectPage({ rows: [{ id: 'k1', label: 'Key', tail: 'abcd', scope: 'read', who: 'x', mine: true, client: 'Assistant', created_at: '', expires_at: null, last_used_at: null, calls: 0, revoked_at: null }], enabled: true }, 'https://example.test/api/mcp'));
 });
 test('a final month takes no new expense, and the statement can be shared', () => {
   const d = { month: '2026-11-01', status: 'final' as const, statement: { lines: [{ gl: '4000', label: 'Sales', side: 'in' as const, cents: 5000, count: 2 }], in_cents: 5000, out_cents: 0 }, finalised_at: null, expenses: [{ id: 'e1', spent_on: '2026-11-01', category: 'rent', gl: '5100', amount_cents: 100, vendor: 'V', note: null }], categories: [], months: [{ month: '2026-11-01', status: 'final' }] };
@@ -67,4 +67,12 @@ test('Money and Accounting offer their PDFs, and Shop devices take photos', () =
   const items = shop.blocks.flatMap((b) => (b.t === 'list' ? b.items : []));
   assert.equal(items.find((i) => i.key === 'i1')!.photoFor, 'i1');
   assert.equal(items.find((i) => i.key === 'i2')!.photoFor, undefined);
+});
+test('My account: own phone keys only, and money codes only for who may send money', () => {
+  const k = { id: 'k1', label: 'My iPhone', tail: 'abcd', scope: 'write' as const, who: 'x', mine: true, client: null, created_at: '', expires_at: null, last_used_at: null, calls: 0, revoked_at: null };
+  const keys = [k, { ...k, id: 'k2', mine: false }, { ...k, id: 'k3', client: 'Assistant' }];
+  const sales = accountPage({ money: false, money_since: null, enabled: true }, keys), fin = accountPage({ money: true, money_since: null, enabled: true }, keys);
+  allowed(sales);
+  assert.deepEqual(acts(sales).map((a) => a.values?.id), ['k1']);
+  assert.ok(!JSON.stringify(sales).includes('Money codes')); assert.match(JSON.stringify(fin), /Help, My account, Money codes/);
 });

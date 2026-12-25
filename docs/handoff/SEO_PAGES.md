@@ -1,5 +1,7 @@
 # BuyBack SEO pages (programmatic)
 
+> The counts on this page are from the first plan and are out of date. The real ones show in Admin, Search; the rule is REQ-029 (`docs/owner/requirements.md`). Counted Dec 25 over the starting price table: about 168 million addresses, about 3.2 million of them offer pages for a place in Canada.
+
 Used Apple device buyback (iPhone, iPad, MacBook, Apple Watch, AirPods, Mac desktops; other brands later). Programmatic pages answer "sell my <model> <place>", "how much is my <model> worth", "sell broken <model>", "sell iPhones for my business" and "sell vs trade-in", each with BuyBack's own current offer price for that model, storage and condition, payout speed, and how to send it or drop it off. BuyBack buys by mail anywhere in Canada; drop-off is Ontario only (OPEN_QUESTIONS 3), so places outside Canada stay switched off.
 
 Read first: `docs/handoff/SEO_STRATEGY.md` in the Almash repo (shared approach, the shared place set in `@almash/kit/places`, the shared generator `@almash/kit/seo-pages`, cross-site linking rules, the totals of every business).

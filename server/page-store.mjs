@@ -16,6 +16,13 @@ export const SESSION_COOKIE = /(?:^|;\s*)(?:__Host-)?(?:bb_seller|buyback_staff|
 export const PROGRAMMATIC_CC = 'public, max-age=600, s-maxage=86400, stale-while-revalidate=604800';
 
 /** Whether a request may be answered from (and stored in) the page store. */
+/** A public name that is not this site's: a Sales person's own domain. The same rule as foreignHost in src/features/staff-pages/model.ts
+ *  (a test compares them). Such a visit never reads or fills the page store and never shares a render. */
+export function foreignHost(raw, ours) {
+  const h = String(raw ?? '').trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
+  if (!/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(h) || /\.(internal|local|localhost|lan|home|corp)$/.test(h)) return null;
+  return ours.some((d) => d && (h === d || h.endsWith(`.${d}`))) ? null : h;
+}
 export function cacheable(method, rawUrl, cookie) {
   if (method !== 'GET' && method !== 'HEAD') return false;
   const q = rawUrl.indexOf('?');

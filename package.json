@@ -7,7 +7,9 @@
     "node": ">=22"
   },
   "scripts": {
+    "predev": "npm run -s prebuild",
     "dev": "next dev --port 3107",
+    "prebuild": "node node_modules/@almash/kit/bin/live-map-assets.mjs public",
     "build": "next build",
     "start": "node .next/standalone/server.js",
     "lint": "eslint --max-warnings=0 . && almash-component-rules",
@@ -22,12 +24,21 @@
     "learn:check": "node --experimental-strip-types --no-warnings node_modules/@almash/kit/bin/learn.mjs check",
     "check:old-features": "node scripts/check-old-features.mjs",
     "check:migrations": "node node_modules/@almash/kit/bin/check-migrations.mjs",
+    "check:notifications": "node node_modules/@almash/kit/bin/notification-map.mjs",
     "check:registry": "node node_modules/@almash/kit/bin/check-notification-registry.mjs",
     "smoke": "node scripts/smoke.mjs",
     "check": "bash scripts/check-all.sh"
   },
+  "browserslist": [
+    "chrome >= 80",
+    "edge >= 80",
+    "firefox >= 78",
+    "safari >= 13.1",
+    "ios_saf >= 13.4",
+    "samsung >= 13"
+  ],
   "dependencies": {
-    "@almash/kit": "github:almashdev/almash#kit-v0.56.0",
+    "@almash/kit": "github:almashdev/almash#kit-v0.70.0",
     "lucide-react": "^0.564.0",
     "next": "16.4.6",
     "postgres": "^3.4.9",

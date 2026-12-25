@@ -1,0 +1,24 @@
+/* Staff pages and plans (REQ-115): the kit's page, editor and plan cards in the BuyBack Program colours. */
+.bb-pages {
+  --pp-accent: #0F1B2D; --pp-on-accent: #fff; --pp-text: #0F1B2D; --pp-muted: #4B5563; --pp-line: #E5E7EB; --pp-line-strong: #6B7280; --pp-chip: #F3F4F6; --pp-surface: #fff; --pp-focus: #B45309; --pp-info-bg: #FEF3C7; --pp-bad: #B91C1C;
+  --pl-accent: #0F1B2D; --pl-on-accent: #fff; --pl-text: #0F1B2D; --pl-muted: #4B5563; --pl-line: #E5E7EB; --pl-line-strong: #6B7280; --pl-chip: #FEF3C7; --pl-chip-text: #92400E; --pl-focus: #B45309; --pl-info-bg: #FEF3C7; --pl-good: #047857;
+}
+.bb-pages h1, .bb-pages h2, .bb-pages h3 { font-family: var(--font-clash), system-ui, sans-serif; font-weight: 700; }
+.bb-pages .akpp-btn { cursor: pointer; text-decoration: none; }
+.bb-pages .akpp:not(.akpp-edit) .akpp-btn { background: #F59E0B; color: #0F1B2D; }
+.bb-pages .akpp p a, .bb-pages .akpp-state a { text-decoration: underline; text-underline-offset: .2em; }
+.bb-pages .akpp-items strong { font-size: 1.0625rem; }
+.bb-pages .akpp-items a { min-height: 44px; transition: border-color 180ms ease; }
+.bb-pages .akpp-items a:hover { border-color: #F59E0B; }
+.bb-pages .akpp-photo--none { color: #92400E; background: #FEF3C7; }
+/* the editor inside a portal card */
+.bb-pages .akpp-edit { max-width: none; margin: 0; padding: 0; gap: 1.5rem; }
+.bb-pages .akpp-edit .akpp-form { max-width: 44rem; }
+.bb-pages .akpp-edit fieldset { max-height: 24rem; overflow-y: auto; padding-right: .5rem; }
+@media (min-width: 640px) { .bb-pages .akpp-edit fieldset { grid-template-columns: 1fr 1fr; column-gap: 1.5rem; } .bb-pages .akpp-edit legend, .bb-pages .akpp-edit fieldset > p { grid-column: 1 / -1; } }
+.bb-pages .akpp-state form { margin: 0; }
+/* the kit's line "Paid by card, and renewed from the same card" is not true here: nothing is sold (0110) */
+.bb-pages .akpl-small { display: none; }
+.bb-photo { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.bb-photo img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) { .bb-pages .akpp-items a { transition: none; } }

@@ -1,5 +1,8 @@
 import 'server-only';
 import { publicRead, rpc } from './db';
+import { catalogueRead } from './site';
+import { typePaths } from '@/features/seo/type-hub';
+import { sellTwin } from '@/lib/seo/grid';
 
 // The fixed public pages (always indexable) and the gated programmatic pages from the database. One list feeds the
 // sitemap, llms.txt and the page-list tests.
@@ -24,6 +27,12 @@ export const FIXED_PAGES: Array<{ path: string; name: string; note: string }> = 
   { path: '/terms', name: 'Terms of use', note: 'How quotes and offers work.' },
   { path: '/cancellation', name: 'Cancel a sale', note: 'How to decline an offer and get a device back at no cost.' }
 ];
-/** The gated pages; a failed read with no last good copy throws (the sitemap answers 503 naming the read, REQ-148). */
-export const gatedPagesRead = (): Promise<Array<{ path: string; lastmod: string | null }>> => publicRead('seo_sitemap', () => rpc<Array<{ path: string; lastmod: string | null }>>('seo_sitemap'));
-export const gatedPages = (): Promise<Array<{ path: string; lastmod: string | null }>> => gatedPagesRead().catch(() => []);
+type Gated = Array<{ path: string; lastmod: string | null }>;
+/** The gated pages; a failed read with no last good copy throws (the sitemap answers 503 naming the read, REQ-148). The device type
+ *  pages (/sell-iphone) join here with the date of the newest price page; a /sell page that redirects to its grid page is left out. */
+export const gatedPagesRead = async (): Promise<Gated> => {
+  const [rows, cat] = await Promise.all([publicRead('seo_sitemap', () => rpc<Gated>('seo_sitemap')), catalogueRead()]);
+  const newest = rows.reduce<string | null>((d, r) => (r.lastmod && (!d || r.lastmod > d) ? r.lastmod : d), null);
+  return [...typePaths(cat).map((path) => ({ path, lastmod: newest })), ...rows.filter((r) => !sellTwin(r.path))];
+};
+export const gatedPages = (): Promise<Gated> => gatedPagesRead().catch(() => []);

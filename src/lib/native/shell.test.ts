@@ -43,6 +43,10 @@ test('universal links: only with a Team ID; every page but files and feeds; shar
   const c = a.applinks.details[0]!.components;
   assert.deepEqual(c.at(-1), { '/': '/*' }, 'everything else opens in the app');
   assert.ok(c.some((x) => x['/'] === '/api/*' && x.exclude === true));
+  for (const p of ['/account/almash/*', '/account/sign-in/google/*']) assert.ok(c.some((x) => x['/'] === p && x.exclude === true), `${p} stays in the browser`);
+  assert.ok(!c.some((x) => x.exclude && ['/app/*', '/app/account-callback'].includes(String(x['/']))), 'the end of the Almash sign-in opens the app (REQ-114)');
+  const native = JSON.parse(readFileSync(new URL('../../../apps/buyback-native/app.json', import.meta.url), 'utf8')) as { expo: { android: { intentFilters: Array<{ data: Array<{ pathPrefix: string }> }> } } };
+  assert.ok(native.expo.android.intentFilters[0]!.data.some((d) => d.pathPrefix === '/app/account-callback'));
 });
 
 test('app links: only with well-formed fingerprints, deduplicated', () => {

@@ -1,5 +1,5 @@
 /* Staff and Admin portal: one set of tokens and components for every role, in the brand's navy and amber. */
-.portal { --p-navy: #0F1B2D; --p-amber: #F59E0B; --p-line: #E5E7EB; --p-mid: #4B5563; --p-wash: #F3F4F6; --p-bad: #B91C1C; --p-ok: #047857; min-height: 100dvh; background: var(--p-wash); color: var(--p-navy); display: grid; grid-template-columns: 220px 1fr; }
+.portal { --p-navy: #0F1B2D; --p-amber: #F59E0B; --p-line: #E5E7EB; --p-mid: #4B5563; --p-wash: #F3F4F6; --p-bad: #B91C1C; --p-ok: #047857; min-height: 100vh; min-height: 100dvh; background: var(--p-wash); color: var(--p-navy); display: grid; grid-template-columns: 220px 1fr; }
 .portal a { color: inherit; }
 .pnav { background: var(--p-navy); color: #fff; padding: 1.25rem 1rem; display: flex; flex-direction: column; gap: .25rem; }
 .pnav a { padding: .55rem .75rem; border-radius: 6px; color: rgba(255,255,255,.8); text-decoration: none; font-size: .9rem; display: flex; justify-content: space-between; }
@@ -18,7 +18,7 @@
 .pt { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
 .pt__i { background: #fff; border: 1px solid var(--p-line); border-radius: 10px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .2rem; text-decoration: none; }
 /* (owner: "you can fit more than 2 buttons side by side on the top dash") a phone shows three Today tiles a row; a lone last tile takes the row */
-@media (max-width: 39.99rem) { .pt { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } .pt > :last-child:nth-child(3n+1) { grid-column: 1 / -1; } .pt__i { padding: .6rem .5rem; } .pt__i span { overflow-wrap: break-word; hyphens: none; } .pt__i b { font-size: 1.25rem; } }
+@media (max-width: 39.99rem) { .pt { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } .pt > :last-child:nth-child(3n+1) { grid-column: 1 / -1; } .pt__i { padding: .6rem .5rem; } .pt__i span { overflow-wrap: break-word; hyphens: none; } .pt__i { container-type: inline-size; } /* "$13,325" stays on one line */ .pt .pt__i b { font-size: clamp(1rem, 18cqi, 1.25rem); } }
 .pt__i span { font-size: .78rem; color: var(--p-mid); } .pt__i b { font-size: 1.5rem; } .pt__i.is-warn { border-color: var(--p-amber); background: #FFFBEB; }
 .pg { display: inline-block; border-radius: 999px; padding: .1rem .6rem; font-size: .75rem; font-weight: 600; background: var(--p-wash); color: var(--p-mid); }
 .pg--hot { background: #FEE2E2; color: #991B1B; } .pg--warm { background: #FEF3C7; color: #92400E; } .pg--ok { background: #D1FAE5; color: #065F46; } .pg--bad { background: #FEE2E2; color: #991B1B; }
@@ -36,7 +36,7 @@
 .pb { border-radius: 6px; padding: .5rem .95rem; font-weight: 600; font-size: .875rem; cursor: pointer; border: 1px solid var(--p-navy); background: #fff; color: var(--p-navy); text-decoration: none; display: inline-block; }
 .pb--primary { background: var(--p-amber); border-color: var(--p-amber); } .pb--danger { border-color: var(--p-bad); color: var(--p-bad); } .pb:disabled { opacity: .6; }
 .pgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
-@media (max-width: 860px) { .portal { grid-template-columns: 1fr; } .pnav { flex-direction: row; flex-wrap: wrap; align-items: center; } .pnav__sec, .pnav__who { display: none; } .pnav__brand { padding: 0 .5rem 0 0; } .pgrid { grid-template-columns: 1fr; } .pkv > div { grid-template-columns: 1fr; gap: 0; } }
+@media (max-width: 860px) { .portal { grid-template-columns: minmax(0, 1fr); } .pnav { flex-direction: row; flex-wrap: wrap; align-items: center; } .pnav__sec, .pnav__who { display: none; } .pnav__brand { padding: 0 .5rem 0 0; } .pgrid { grid-template-columns: minmax(0, 1fr); } .pkv > div { grid-template-columns: 1fr; gap: 0; } }
 
 /* r44 port: on a phone the portal menu is a Menu button; open, it covers the page with the button kept at the top, so a
    long menu scrolls and still closes (Esc closes it too). */
@@ -73,11 +73,12 @@ html, body { overflow-x: clip; }
 .aknew{--accent:#F59E0B;--on-brand:#0F1B2D}
 
 /* Portal tables on a phone: the page-wide "wrap anywhere" rule above squeezed every column to a few letters ("iPho ne 13",
-   a Done button drawn as a column). A table keeps its words whole and scrolls sideways inside its own box instead. */
+   a Done button drawn as a column). A table keeps its words whole; on a phone each row is a card (below). */
 .ptable, .ptable td, .ptable th { overflow-wrap: normal; word-break: normal; hyphens: none; }
 .ptable .pb { white-space: nowrap; }
-@media (max-width: 39.99rem) { .ptable { min-width: 36rem; } }
-.pt__i b { overflow-wrap: normal; white-space: nowrap; }
+.pt__i b { overflow-wrap: break-word; }
+/* a second figure in a tile ("5" and its amount) goes under the first, whole */
+.pt__i b small { display: block; font-size: .78rem; font-weight: 600; white-space: nowrap; }
 
 /* Guides and settings (kit learn): a dark navy accent so links and ghost buttons read on white (axe contrast). */
 .lr, .pmain .lr-card { --accent: #0b1f3a; --accent-fg: #fff; }
@@ -88,10 +89,94 @@ html, body { overflow-x: clip; }
 
 /* REQ-055: What's new and Report a bug sit at the top of the page (not inside the phone menu, where a closed menu hid the pop-up too) */
 .ptools { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; margin-bottom: .75rem; }
-.ptools svg { width: 18px; height: 18px; flex: none; }
+/* the kit draws the bug icon with no size, so it fills the button */
+.ptools .pb { display: inline-flex; align-items: center; gap: .4rem; } .ptools .pb svg { width: 1.1em; height: 1.1em; flex: none; }
 
 /* The kit alerts list and leads dashboard in this brand's colours (REQ-112). */
 .portal {
   --akal-ink: var(--p-navy); --akal-line: var(--p-line); --akal-muted: var(--p-mid); --akal-surface: #fff; --akal-accent: #1D4ED8; --akal-urgent: var(--p-bad); --akal-radius: 10px;
   --akld-ink: var(--p-navy); --akld-line: var(--p-line); --akld-muted: var(--p-mid); --akld-surface: #fff; --akld-accent: #1D4ED8; --akld-second: #92400E; --akld-third: var(--p-ok); --akld-radius: 10px;
 }
+
+/* Price table, "Models with no price": one folded row for each model, its size and condition boxes inside. */
+.pnp { border-top: 1px solid var(--p-line); }
+.pnp summary { cursor: pointer; min-height: 2.75rem; padding: .65rem 0; }
+.pnp .pf { padding-bottom: 1rem; }
+.pnp__row { border: 0; padding: 0; margin: 0 0 .75rem; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .5rem; max-width: 40rem; }
+.pnp__row label { display: block; } .pnp__row .pi { width: 100%; }
+
+/* The menu: a search box, two rows and folded groups. The group of the open page is open. */
+.pnav__find input { width: 100%; min-height: 2.5rem; margin-bottom: .5rem; padding: .45rem .75rem; border-radius: 6px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff; font-size: 1rem; }
+.pnav__find input::placeholder { color: rgba(255,255,255,.75); }
+.pnav__g > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: .55rem .75rem; border-radius: 6px; font-size: .9rem; font-weight: 600; color: #fff; }
+.pnav__g > summary::-webkit-details-marker { display: none; }
+.pnav__g > summary::after { content: ""; margin-left: auto; width: .45rem; height: .45rem; border-right: 2px solid rgba(255,255,255,.6); border-bottom: 2px solid rgba(255,255,255,.6); transform: rotate(45deg); }
+.pnav__g[open] > summary::after { transform: rotate(-135deg); }
+.pnav__g > summary:hover { background: rgba(255,255,255,.08); }
+.pnav__g > a { padding-left: 1.5rem; }
+.pnav__g[open] > summary .pnav__n { display: none; }
+@media (min-width: 861px) { .pnav { position: sticky; top: 0; max-height: 100vh; max-height: 100dvh; overflow-y: auto; } }
+@media (max-width: 860px) {
+  /* as strong as the rule that hides them, or a phone menu shows no search and no groups */
+  .pmenu.is-open > form.pnav__find, .pmenu.is-open > details.pnav__g { display: block; }
+  .pmenu.is-open a, .pmenu.is-open summary { min-height: 44px; align-items: center; }
+}
+
+/* A table on a phone: each row is a card, its first column the title, every other column "name: value", an empty one left out. */
+.ptable__sub { display: block; margin-top: .15rem; }
+.pacts { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
+/* a long message or address wraps inside its column instead of pushing the other columns off the screen */
+.ptable__long { min-width: 14rem; overflow-wrap: anywhere; }
+/* cards up to the width where the menu folds (860px), so a tablet does not scroll a table sideways */
+@media (max-width: 53.75rem) {
+  .ptable__long { min-width: 0; }
+  .ptable, .ptable tbody, .ptable tr { display: block; }
+  .ptable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ptable tr { padding: .75rem 0; border-bottom: 1px solid var(--p-line); } .ptable tr:last-child { border-bottom: 0; }
+  .ptable td { display: flow-root; padding: .15rem 0 .15rem 7rem; border: 0; overflow-wrap: anywhere; }
+  .ptable td::before { content: attr(data-l); float: left; margin-left: -7rem; width: 6.5rem; overflow-wrap: anywhere; color: var(--p-mid); font-size: .8rem; line-height: 1.3rem; }
+  .ptable td:first-child { padding-left: 0; font-weight: 600; font-size: .95rem; } .ptable td:first-child .pm { font-weight: 400; } .ptable td:first-child::before { content: none; }
+  .ptable td:not([data-l]):not(:first-child) { padding: .4rem 0 0; } .ptable td:not([data-l])::before { content: none; }
+  .ptable td:empty { display: none; }
+  .ptable .num { text-align: left; }
+  /* a cell with a form: its label above, the form the whole card wide */
+  .ptable td[data-l]:has(form) { padding-left: 0; } .ptable td[data-l]:has(form)::before { float: none; display: block; margin: 0 0 .25rem; width: auto; }
+  .ptable .pb { white-space: normal; overflow-wrap: break-word; }
+}
+.plist li { padding: .5rem 0; border-bottom: 1px solid var(--p-line); } .plist li:last-child { border-bottom: 0; } .plist .pm { display: block; }
+.plist a { font-weight: 600; text-decoration: underline; } .psearch { margin-bottom: 1rem; } .psearch .pi { flex: 1 1 14rem; min-height: 2.75rem; font-size: 1rem; }
+.ptable td > a, .pm a { text-decoration: underline; }
+/* the Live map and its small card (kit live-map) in the portal's navy */
+.portal .lm { --lm-accent: var(--p-navy); --lm-line: var(--p-line); --lm-radius: 10px; margin-bottom: 1rem; }
+.portal .lm-go { color: var(--lm-accent-ink); }
+
+/* a status pill never breaks in two */
+.pg, .pmain .lr-badge { white-space: nowrap; }
+/* settings, "Emails to you": the name and its choice sit together */
+.pmain li.lr-row { justify-content: flex-start; flex-wrap: wrap; column-gap: 1rem; }
+.pmain li.lr-row:not(.iv-person) > span:first-child { flex: 0 1 20rem; }
+/* investor documents: the file box draws its own button, so nothing is cut */
+.pmain .iv-field > span { line-height: 1.5; overflow-wrap: anywhere; }
+.pmain .iv-field input[type=file] { border: 0; padding: 0; background: transparent; min-height: 2.75rem; line-height: 2.75rem; }
+.pmain .iv-kind { margin-top: 1rem; }
+/* What's new and Report a bug keep icon and words on one line */
+.ptools .pb { white-space: nowrap; }
+@media (max-width: 860px) {
+  /* a short page: the top bar keeps its own height */
+  .portal { grid-template-rows: auto 1fr; }
+  /* logo left, Menu right */
+  .pmenu:not(.is-open) > .pmenu__toggle { order: 1; }
+  /* What's new and Report a bug live in the Menu (their pop-ups stay outside it, so a closed menu does not hide them) */
+  .ptools { margin: 0; }
+  .ptools > [data-testid="whats-new-link"], .ptools > [data-testid="bug-report-open"] { display: none; }
+  .portal:has(.pmenu.is-open) .ptools { position: fixed; z-index: 49; left: 0; right: 0; bottom: 0; justify-content: flex-start; background: var(--p-navy); border-top: 1px solid rgba(255,255,255,.2); padding: .6rem max(1rem, env(safe-area-inset-right, 0px)) calc(.6rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); }
+  .portal:has(.pmenu.is-open) .ptools > [data-testid="whats-new-link"], .portal:has(.pmenu.is-open) .ptools > [data-testid="bug-report-open"] { display: inline-flex; min-height: 44px; align-items: center; background: var(--p-navy); color: #fff; border-color: rgba(255,255,255,.4); }
+  .portal:has(.pmenu.is-open) .pmenu.is-open { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+  .portal:has(.pmenu.is-open) .fab { display: none; }
+}
+/* a pill beside a button keeps its own height */
+.ph__acts { align-items: center; }
+/* the academy's progress table fits a phone */
+@media (max-width: 39.99rem) { .pmain .lr-table th, .pmain .lr-table td { padding: .3rem .15rem; font-size: .75rem; } }
+/* on a wide screen Done and Tomorrow sit side by side */
+@media (min-width: 53.76rem) { .ptable .pacts { flex-wrap: nowrap; } }
