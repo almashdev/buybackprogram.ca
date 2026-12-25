@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       screens: { description: Walk every screen on the Simulators and keep the pictures, type: boolean, default: false }
+      only: { description: 'Walk one device only: duo, iphone or ipad', type: string, default: '' }
       reuse: { description: 'Walk again with the app and site an earlier run built (its run number in the address)', type: string, default: '' }
   pull_request:
     paths: ['apps/buyback-native/**', '.github/workflows/native-sim.yml']
@@ -89,7 +90,7 @@ jobs:
   screens:
     if: ${{ !cancelled() && inputs.screens && !contains(needs.*.result, 'failure') }}
     needs: [ios, site]
-    strategy: { fail-fast: false, matrix: { device: [duo, iphone, ipad] } }
+    strategy: { fail-fast: false, matrix: { device: '${{ fromJSON(inputs.only && format(''["{0}"]'', inputs.only) || ''["duo","iphone","ipad"]'') }}' } }
     runs-on: xcode-27
     timeout-minutes: 150
     steps:
