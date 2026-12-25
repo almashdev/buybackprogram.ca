@@ -1,5 +1,6 @@
 -- 0101: the estimator and an offer give one price for a carrier-locked device, from the same settings.
 select test.suite('locked price');
+select set_config('lp.began', clock_timestamp()::text, false);
 update app.device_price set set_on = current_date, active = true;
 create function pg_temp.lp_quote(p_locked boolean) returns jsonb language sql as $$ select app.quote_make(jsonb_build_object('model', 'iphone-13', 'storage', '128GB', 'condition', 'good', 'carrier_locked', p_locked)) $$;
 create function pg_temp.lp_table(p_locked boolean) returns integer language sql as $$ select p.price_cents from app.device_model m, app.price_for(m.id, '128GB', 'good', p_locked) p where m.slug = 'iphone-13' $$;
@@ -27,6 +28,6 @@ select test.eq('a new factor in Settings moves both', pg_temp.lp_offer('lp7', tr
 select test.ok('to a lower price', pg_temp.lp_table(true) < pg_temp.lp_table(false) * 0.82);
 update app.setting set value = (select value from lp_keep) where key = 'carrier_locked_multiplier';
 select test.eq('a device with no current price has none, locked or not', (select p.price_cents from app.device_model m, app.price_for(m.id, '9TB', 'good', true) p where m.slug = 'iphone-13'), null);
--- leave nothing waiting for the files after this one
+-- leave no waiting lead and no queued mail behind: the smoke test's own mail must not stand behind it
 update app.lead set unassigned_alerted_at = now(), status = 'lost', outcome_reason = 'Test' where email like 'lp_@example.test';
-delete from app.notification_outbox where status = 'queued' and to_address like 'lp_@example.test';
+delete from app.notification_outbox where status = 'queued' and created_at >= current_setting('lp.began')::timestamptz;
