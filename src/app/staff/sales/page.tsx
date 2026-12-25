@@ -23,7 +23,7 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
           <label className="pl" htmlFor="w-name">Seller's full name</label><input id="w-name" name="name" className="pi" maxLength={120} />
           <label className="pl" htmlFor="w-email">Email address</label><input id="w-email" name="email" type="email" className="pi" />
           <label className="pl" htmlFor="w-phone">Mobile number (optional, with +1)</label><input id="w-phone" name="phone" className="pi" />
-          <DevicePick id="w" types={cat.types} conditions={cat.conditions} />
+          <DevicePick id="w" types={cat.types} conditions={cat.conditions} /><label className="pm"><input type="checkbox" name="b:carrier_locked" /> Carrier locked</label>
         </ActForm></Card> : null}
     </>
   );
