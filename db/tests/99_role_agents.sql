@@ -374,6 +374,8 @@ select test.throws('but not another role''s', format($$select app.agent_desk_do(
 select test.eq('the server role reaches no table and no helper of the agents', (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'app' and c.relname like 'agent\_%' and c.relkind = 'r' and has_table_privilege('service_role', c.oid, 'select'))
   + (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'app' and p.proname like '\_agent\_%' and has_function_privilege('service_role', p.oid, 'execute')), 0::bigint);
 -- the mail this file queued goes, so the smoke test's own mail is not behind it in the queue
+-- and its open leads count as announced: one waiting lead mails every Sales person the tests made
+update app.lead set unassigned_alerted_at = now() where unassigned_alerted_at is null and email like 'ag-%@example.test';
 delete from app.notification_outbox where status = 'queued' and created_at >= current_setting('agents.began')::timestamptz;
 -- leave every agent off and the drop-off address empty, as a new site has them
 update app.setting set value = '""' where key = 'dropoff_address_text';
