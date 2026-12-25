@@ -93,8 +93,6 @@ select pg_temp.patch_fn('app.document_add(jsonb)'::regprocedure,
   $$  if v_kind = 'id_front' then perform app.identity_submit(s, v_id); end if;
   if nullif(p ->> 'item', '') is not null then
     if v_kind <> 'intake_photo' or nullif(p ->> 'device_id', '') is null then raise exception 'That check takes no photo.' using errcode = 'P0001'; end if;
-    -- as for every answer of a device test: its photos are photos of this very sale
-    if not exists (select 1 from app.sale_device x where x.id = (p ->> 'device_id')::uuid and x.sale_id = s.id) then raise exception 'That device is not on this sale.' using errcode = 'P0001'; end if;
     perform app.checklist_photo_add((p ->> 'device_id')::uuid, p ->> 'item', v_id, v_staff);
   end if;$$);
 
