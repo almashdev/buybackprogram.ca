@@ -1,4 +1,4 @@
--- 0101: the staff desk. One search over leads, sales, sellers, disputes and models, each only for the roles that may open it; a
+-- 0106: the staff desk. One search over leads, sales, sellers, disputes and models, each only for the roles that may open it; a
 -- To do says who or what it is about and links to the record; and "quote to request" counts people, so it can never pass 100%.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
@@ -80,4 +80,4 @@ end $$;
 revoke all on function app.prices_shift(jsonb) from public, anon, authenticated, service_role;
 insert into app.door_route (route, fn, roles, refusal) values ('admin_do:prices_shift', 'app.prices_shift', array[]::text[], 'Changing many prices at once is for administrators.');
 
-update app.schema_marker set version = 101, applied_at = now();
+update app.schema_marker set version = 106, applied_at = now();

@@ -1,4 +1,4 @@
--- 0097: several different devices in one quote. A list is a set of lines, each its own model, storage, condition, carrier lock and
+-- 0102: several different devices in one quote. A list is a set of lines, each its own model, storage, condition, carrier lock and
 -- count. Every line with a current price is a frozen app.quote row (the same rules as a single quote); a line with no price is
 -- "ask us" and never adds to the total. One send makes ONE lead with its lines (app.lead_item) and ONE sale that holds every
 -- device at its own price. From the setting bulk_threshold up, the list goes to the business desk and fills the bulk deal.
@@ -269,4 +269,4 @@ select pg_temp.patch_fn('app.bill_of_sale_text(app.sale,text,text,text)'::regpro
 revoke all on function app.locked_price(integer, boolean), app.list_title(integer, text[]), app.quote_list(jsonb), app.list_rows(jsonb), app.list_vars(jsonb), app.lead_list(uuid), app.lead_list_ready(uuid),
   app.list_sale(app.lead, jsonb, integer, jsonb, text, text, timestamptz), app.offer_create_list(app.lead, jsonb), app.bulk_from_list(uuid, uuid), app.sale_list_vars(app.sale) from public, anon, authenticated, service_role;
 grant execute on function app.quote_list(jsonb) to service_role;
-update app.schema_marker set version = 97, applied_at = now();
+update app.schema_marker set version = 102, applied_at = now();

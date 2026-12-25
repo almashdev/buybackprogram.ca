@@ -1,4 +1,4 @@
-# 0100: the seller's side after the quote, and the data-wipe certificate
+# 0105: the seller's side after the quote, and the data-wipe certificate
 
 - **What happens now**: the sale page, the request page and the phone app open with one card: what the seller does, what we do and by when. One set of words for both (`src/features/seller/next-step.ts`), dates from the sale and the settings. The get-ready steps have ticks kept with the sale (`app.sale.ready_steps`), the label file opens from the card, and a parcel links to the carrier's own tracking page (Canada Post, Purolator, UPS, FedEx).
 - **How a device was erased** is now recorded: factory reset, drive erased, or destroyed (`sale_device.wipe_method`, `wiped_at`, `wiped_by`, `wiped_role`). The old tick box said only yes or no. Devices graded through the device test were moved to factory reset; devices ticked by hand keep no method, so no certificate claims more than was recorded.
@@ -6,7 +6,7 @@
 - **Email** `data_wipe_certificate` is its own email, not a line in the payout email: a device is often erased after the money went out, and a promise in the payout email would then be false. When the payout is recorded and a bought device has no method, Intake gets a To do.
 - A destroyed device cannot be added to the shop.
 - Backward compatible: new columns, tables and functions; the grade form still accepts a save without the new field. `intake_grade` refuses the old `wiped: true` without a method, so an old open tab is asked to reload its form.
-- Tests: db/tests/61_wipe_certificate.sql, src/features/seller/next-step.test.ts, src/lib/pdf.test.ts, tests/e2e/sale-flow.spec.ts. Schema marker 0100.
+- Tests: db/tests/61_wipe_certificate.sql, src/features/seller/next-step.test.ts, src/lib/pdf.test.ts, tests/e2e/sale-flow.spec.ts. Schema marker 0105.
 
 ## For staff
 - Grading asks **how the device was erased** in place of the tick box. The device test fills it in when the erased check passes.

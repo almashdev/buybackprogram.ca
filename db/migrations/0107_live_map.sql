@@ -1,4 +1,4 @@
--- 0102: the Live map on the shared street map (REQ-112). From the kit's sql/live-map.sql.tmpl (0.54.0).
+-- 0107: the Live map on the shared street map (REQ-112). From the kit's sql/live-map.sql.tmpl (0.54.0).
 -- What changes: visits are kept in app.visit_live (place to about 1 km, 8 days) and app.live_map answers the shared map. The old
 -- function of that name (visitors now with the models they looked at, their intent and their lead) becomes app.live_visitors behind
 -- the same door route, so the list under the map, the phone app and the image before this one keep working. A lead keeps the
@@ -201,4 +201,4 @@ from app.visitor_session s
 where s.last_at > now() - interval '8 days' and s.vid ~ '^[A-Za-z0-9_-]{8,64}$' and split_part(split_part(s.path, '?', 1), '#', 1) ~ '^/[^?#[:space:]]*$'
   and s.path !~ '^/(admin|staff|account|sso|sign-in|api|app|internal)(/|$)' and (s.lat is null or abs(s.lat) <= 90) and (s.lng is null or abs(s.lng) <= 180);
 
-update app.schema_marker set version = 102, applied_at = now();
+update app.schema_marker set version = 107, applied_at = now();

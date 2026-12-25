@@ -1,4 +1,4 @@
--- 0100: how a device was erased, the data-wipe certificate, and the seller's get-ready ticks.
+-- 0105: how a device was erased, the data-wipe certificate, and the seller's get-ready ticks.
 select test.suite('wipe certificate');
 select test.mk_staff('wc_intake', 'intake'); select test.mk_staff('wc_fin', 'finance'); select test.mk_staff('wc_sales', 'sales');
 create function pg_temp.d(p_who text, p_name text, p jsonb default '{}', p_call text default 'staff_do') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;

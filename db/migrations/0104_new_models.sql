@@ -1,4 +1,4 @@
--- 0099: the models sold in Canada since the price table was first filled, with their real storage sizes and no price. A model
+-- 0104: the models sold in Canada since the price table was first filled, with their real storage sizes and no price. A model
 -- with no price shows "ask us" and stays out of the search index and the sitemap, exactly as before, until Sales or an Admin
 -- prices it. Sources for every model and size: docs/changes/2026-12-24-0099_new_models.md. New here:
 --   app.device_model.storages   the sizes a model is sold in (the price form and "ask us" read it; a price still decides what is quoted)
@@ -154,4 +154,4 @@ select pg_temp.patch_fn('app.model_save(jsonb)'::regprocedure, $o$  returning id
     update app.device_model set storages = string_to_array(upper(regexp_replace(p ->> 'storages', '\s', '', 'g')), ',') where id = v_id;
   end if;$n$);
 
-update app.schema_marker set version = 99, applied_at = now();
+update app.schema_marker set version = 104, applied_at = now();
