@@ -314,3 +314,6 @@ body:has(.phone-menu[open]) [data-ak-float] { display: none !important; }
 
 /* the small button that opens a prize game (GameGate): nothing opens by itself */
 .game-badge .btn { display: inline-block; background: #F59E0B; color: #0F1B2D; font-weight: 700; font-size: .9rem; padding: .7rem 1.1rem; border-radius: 999px; border: 0; cursor: pointer; min-height: 44px; max-width: min(14rem, 60vw); box-shadow: 0 6px 20px #0003; }
+
+/* Lens: figures and bars in navy, the pale accent cannot be read (kit 0.73.4) */
+.lens { --accent: var(--navy); }
