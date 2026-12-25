@@ -28,13 +28,13 @@ const pick = (name: string, label: string, options: Array<[string, string]>, val
 
 // ------------------------------------------------------------------ Overview
 export interface Lead { id: string; created_at: string; kind: string; status: string; name: string | null; device: Record<string, string | undefined>; company: string | null; value_cents: number | null; intent_score: number; intent_level: string; owner_name: string | null; next_step: string | null; first_reply_at: string | null; first_reply_due_at: string | null }
-export interface Today { leads: { pool: number; open: number; unanswered: number }; leads_today: number; leads_7d: number; quotes_today: number; quotes_7d: number; todos_open: number; visitors_live: number; checks_failing: number; by_source: Array<{ source: string; leads: number; won: number }>; newest: Lead[] }
+export interface Today { leads: { pool: number; open: number; unanswered: number }; leads_today: number; leads_7d: number; quotes_today: number; quotes_7d: number; quote_people_7d: number; quote_requests_7d: number; todos_open: number; visitors_live: number; checks_failing: number; by_source: Array<{ source: string; leads: number; won: number }>; newest: Lead[] }
 export interface StaffRow { id: string; name: string; role: string; active: boolean; last_sign_in_at: string | null }
 const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call' };
 const what = (l: Lead) => (l.kind === 'bulk' ? [l.company, l.device.device_count ? `${l.device.device_count} devices` : null].filter(Boolean).join(', ') : [l.device.model_name, l.device.storage, l.device.condition_label].filter(Boolean).join(', '));
 export function overviewPage(t: Today, staff: StaffRow[], now = Date.now()): AdminPage {
   return { title: 'Overview', purpose: 'The business at a glance: quotes, leads, where they come from, and whether the site is healthy.', blocks: [
-    { t: 'tiles', items: [{ k: 'Quotes, 7 days', v: String(t.quotes_7d), to: '/staff/quotes' }, { k: 'Leads, 7 days', v: String(t.leads_7d), to: '/staff/leads' }, { k: 'Quote to lead', v: t.quotes_7d ? `${Math.round((t.leads_7d / t.quotes_7d) * 100)}%` : 'n/a' },
+    { t: 'tiles', items: [{ k: 'Quotes, 7 days', v: String(t.quotes_7d), to: '/staff/quotes' }, { k: 'Leads, 7 days', v: String(t.leads_7d), to: '/staff/leads' }, { k: 'Quote to request', v: t.quote_people_7d ? `${Math.round((t.quote_requests_7d / t.quote_people_7d) * 100)}%` : 'n/a' },
       { k: 'Open pool', v: String(t.leads.pool), warn: t.leads.pool > 0, to: '/staff/leads?scope=pool' }, { k: 'Reply overdue', v: String(t.leads.unanswered), warn: t.leads.unanswered > 0 }, { k: 'Site checks failing', v: String(t.checks_failing), warn: t.checks_failing > 0, to: '/admin/health' }] },
     card('Leads by source, 30 days', [rows('No leads yet.', t.by_source.map((s) => ({ title: s.source, lines: [`Leads: ${s.leads}`, `Won: ${s.won}`] })))]),
     card('Newest leads', [rows('No new leads.', t.newest.map((l) => {

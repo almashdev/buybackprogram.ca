@@ -76,7 +76,7 @@ export function Thumbs({ ids, token, name }: { ids: string[]; token: string; nam
         {ids.map((id, i) => bad.includes(id) ? null : <View key={id} style={{ width: 88 }}><Pressy role="button" label={`${words(i)}, open full size`} onPress={() => setAt(i)}><Photo uri={url(id)} alt={words(i)} ratio={1} onFail={() => setBad((b) => [...b, id])} /></Pressy></View>)}
       </View>
       {bad.length ? <><P quiet>{ids.length === 1 ? 'The photo did not load.' : bad.length === ids.length ? 'The photos did not load.' : `${bad.length} of ${ids.length} photos did not load.`}</P><Button kind="quiet" title="Try again" onPress={() => setBad([])} /></> : null}
-      <Sheet open={at !== null} onClose={() => setAt(null)} title={at === null ? name : words(at)}>{at === null ? null : <Photo uri={url(ids[at]!)} alt={words(at)} ratio={3 / 4} />}</Sheet>
+      <Sheet open={at !== null} onClose={() => setAt(null)} title={at === null ? name : words(at)}>{at === null ? null : <Photo whole uri={url(ids[at]!)} alt={words(at)} ratio={3 / 4} />}</Sheet>
     </View>
   );
 }

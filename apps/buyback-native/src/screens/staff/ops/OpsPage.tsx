@@ -25,7 +25,7 @@ function Pic({ img }: { img: Img }) {
     api.get<{ uri: string }>('staff', `/staff/ops/file/${encodeURIComponent(img.id)}${img.shop ? '?shop=1' : ''}`).then((r) => { if (!live) return; if (r.ok) { cache.set(img.id, r.data.uri); setUri(r.data.uri); } else setErr(true); });
     return () => { live = false; };
   }, [img.id, img.shop, uri]);
-  return <Photo uri={uri} alt={img.alt} failed={err} />;
+  return <Photo whole uri={uri} alt={img.alt} failed={err} />;
 }
 
 function Control({ f, v, set }: { f: NonNullable<Act['fields']>[number]; v: string | boolean | undefined; set: (x: string | boolean) => void }) {
