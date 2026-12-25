@@ -62,17 +62,17 @@ function FormView({ act, run, done, compact }: { act: Act; run: Runner; done: ()
     <View style={{ gap: space.m }}>
       {(act.fields ?? []).map((f) => <FieldView key={f.name} f={f} v={v[f.name] ?? ''} set={(x) => setV((s) => ({ ...s, [f.name]: x }))} file={file} pickFile={pickFile} />)}
       {gaps.length ? <P quiet>{`Still needed: ${gaps.join(', ')}.`}</P> : null}
-      <Button title={act.label} kind={act.danger ? 'quiet' : compact ? 'quiet' : 'primary'} busy={busy} disabled={gaps.length > 0} onPress={() => (act.confirm ? setAsk(true) : send())} />
+      <Button title={act.label} kind={act.danger ? 'danger' : compact ? 'quiet' : 'primary'} busy={busy} disabled={gaps.length > 0} onPress={() => (act.confirm ? setAsk(true) : send())} />
       {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
       {act.show && msg?.ok ? <P quiet>Copy it now: it is not shown again.</P> : null}
-      <Sheet open={ask} onClose={() => setAsk(false)} title="Are you sure?"><P>{act.confirm ?? ''}</P><Button title={act.label} onPress={send} /></Sheet>
+      <Sheet open={ask} onClose={() => setAsk(false)} title="Are you sure?"><P>{act.confirm ?? ''}</P><Button title={act.label} kind={act.danger ? 'danger' : 'primary'} onPress={send} /></Sheet>
     </View>
   );
 }
 
 function ActButton({ act, run, done }: { act: Act; run: Runner; done: () => void }) {
   const [open, setOpen] = useState(false);
-  if (act.fields?.length) return (<><Button title={act.label} kind="quiet" onPress={() => setOpen(true)} /><Sheet open={open} onClose={() => setOpen(false)} title={act.label}><FormView act={act} run={run} done={() => { done(); }} compact /></Sheet></>);
+  if (act.fields?.length) return (<><Button title={act.label} kind={act.danger ? 'danger' : 'quiet'} onPress={() => setOpen(true)} /><Sheet open={open} onClose={() => setOpen(false)} title={act.label}><FormView act={act} run={run} done={() => { done(); }} compact /></Sheet></>);
   return <FormView act={act} run={run} done={done} compact />;
 }
 

@@ -11,18 +11,20 @@ import { NavProvider, useNav } from './src/nav';
 import { Shell } from './src/Shell';
 import { api, biometricOn, hasKey, hasSeller, unlock } from './src/session';
 import { onAlertTap, refreshAlerts } from './src/push';
-import { appPath } from './src/links';
+import { appPath, isSignInReturn } from './src/links';
 import { isStaff } from './src/portals/menu';
 import { shouldLock } from './src/who';
 
 const STORE = { ios: 'itms-apps://apps.apple.com/search?term=BuyBack%20Program', android: 'market://details?id=ca.buybackprogram.app' };
 
+let began = false;
 /** The frame of the signed-in or signed-out app, and what opens a page from outside it: a link in an email and a tapped alert. */
 function Home() {
   const { roles } = useMe(); const { open } = useNav(); const staff = isStaff(roles), seller = roles.includes('seller');
   useEffect(() => {
     const take = (url: string | null) => { const p = url ? appPath(url) : null; if (p && p !== '/') open(p); };
-    Linking.getInitialURL().then(take).catch(() => {});
+    // the link that started the app opens once, not again after each unlock; the return of a sign-in opens the account
+    if (!began) { began = true; Linking.getInitialURL().then((u) => { if (isSignInReturn(u)) open('/account'); else take(u); }).catch(() => {}); }
     const sub = Linking.addEventListener('url', (e) => take(e.url));
     const tap = onAlertTap(take);
     return () => { sub.remove(); tap(); };

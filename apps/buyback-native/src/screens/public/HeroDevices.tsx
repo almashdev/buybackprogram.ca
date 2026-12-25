@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { BRAND } from '../../theme';
+import { TINT, type } from '../../theme';
 import { useTheme } from '../../ui';
 
 // The home hero's picture, drawn natively like the site's: a phone with the three steps lighting one after another, the device name
 // turning through what we buy, and two rings pulsing behind it. Decorative. Under reduced motion it stands still.
 const STEPS = ['Get a quote', 'Mail it or drop it off', 'Get paid'];
 const DEVICES = ['iPhone', 'Android phone', 'iPad', 'MacBook'];
-const N = BRAND.light.ink, AMBER = BRAND.light.accent;
 
 // The BuyBack mark above the heading, the same paths as the site's HeroMark (public/icon.svg): the amber arrow traces its circle, then the
 // arrowhead and the white B fill in. Under reduced motion it shows at once.
@@ -18,7 +17,7 @@ const ARC_LEN = 310, B_LEN = 420;
 const APath = Animated.createAnimatedComponent(Path);
 
 export function HeroMark() {
-  const { reduce } = useTheme();
+  const { c, reduce } = useTheme();
   const v = useRef(new Animated.Value(reduce ? 1 : 0)).current;
   useEffect(() => {
     if (reduce) { v.setValue(1); return; }
@@ -33,17 +32,17 @@ export function HeroMark() {
   return (
     <View accessibilityRole="image" accessibilityLabel="BuyBack Program" style={{ width: 64, height: 64 }}>
       <Svg viewBox="0 0 180 180" width={64} height={64}>
-        <APath d={ARC} fill="none" stroke={AMBER} strokeWidth={15} strokeLinecap="round" {...dash(ARC_LEN)} strokeDashoffset={arcOff} />
-        <APath d={HEAD} fill={AMBER} stroke={AMBER} strokeWidth={6} strokeLinejoin="round" fillOpacity={fill} strokeOpacity={fill} />
-        <APath d={B} fill="#FFFFFF" fillOpacity={fill} />
-        <APath d={B} fill="none" stroke="#FFFFFF" strokeWidth={3} {...dash(B_LEN)} strokeDashoffset={bOff} strokeOpacity={bOut} />
+        <APath d={ARC} fill="none" stroke={c.accent} strokeWidth={15} strokeLinecap="round" {...dash(ARC_LEN)} strokeDashoffset={arcOff} />
+        <APath d={HEAD} fill={c.accent} stroke={c.accent} strokeWidth={6} strokeLinejoin="round" fillOpacity={fill} strokeOpacity={fill} />
+        <APath d={B} fill={c.text} fillOpacity={fill} />
+        <APath d={B} fill="none" stroke={c.text} strokeWidth={3} {...dash(B_LEN)} strokeDashoffset={bOff} strokeOpacity={bOut} />
       </Svg>
     </View>
   );
 }
 
 export function HeroDevices() {
-  const { reduce } = useTheme();
+  const { c, reduce } = useTheme();
   const [k, setK] = useState(0);
   const fade = useRef(new Animated.Value(1)).current; const ring = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -53,25 +52,24 @@ export function HeroDevices() {
     return () => { clearInterval(t); a.stop(); };
   }, [reduce, fade, ring]);
   const on = k % STEPS.length;
-  const r = (scale: [number, number], op: number) => ({ position: 'absolute' as const, width: 220, height: 220, borderRadius: 110, borderWidth: 1, borderColor: AMBER, opacity: ring.interpolate({ inputRange: [0, 1], outputRange: [op, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: scale }) }] });
+  const r = (scale: [number, number], op: number) => ({ position: 'absolute' as const, width: 220, height: 220, borderRadius: 110, borderWidth: 1, borderColor: c.accent, opacity: ring.interpolate({ inputRange: [0, 1], outputRange: [op, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: scale }) }] });
   return (
     <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ height: 300, alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View style={r([0.9, 1.25], 0.5)} /><Animated.View style={r([0.7, 1.05], 0.3)} />
-      <View style={{ width: 170, height: 270, borderRadius: 28, borderWidth: 2, borderColor: 'rgba(245,158,11,0.5)', backgroundColor: 'rgba(255,255,255,0.08)', padding: 16, alignItems: 'center', gap: 8 }}>
-        <View style={{ width: 54, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)' }} />
-        <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12, marginTop: 8 }}>We buy your</Text>
-        <Animated.Text style={{ color: AMBER, fontSize: 20, fontWeight: '700', opacity: fade }}>{DEVICES[k % DEVICES.length]}</Animated.Text>
+      <View style={{ width: 200, height: 280, borderRadius: 28, borderWidth: 2, borderColor: c.accent, backgroundColor: c.card, padding: 16, alignItems: 'center', gap: 8 }}>
+        <View style={{ width: 54, height: 6, borderRadius: 3, backgroundColor: c.line }} />
+        <Text allowFontScaling={false} style={{ color: c.text2, fontSize: type.small, marginTop: 8 }}>We buy your</Text>
+        <Animated.Text allowFontScaling={false} style={{ color: c.accent, fontSize: type.h2, fontWeight: '700', opacity: fade }}>{DEVICES[k % DEVICES.length]}</Animated.Text>
         <View style={{ gap: 10, marginTop: 10, alignSelf: 'stretch' }}>
           {STEPS.map((s, i) => (
             <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: i === on ? 1 : 0.45 }}>
-              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: i === on ? AMBER : 'rgba(255,255,255,0.4)' }} />
-              <Text style={{ color: '#FFFFFF', fontSize: 12 }}>{s}</Text>
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: i === on ? c.accent : c.text2 }} />
+              <Text allowFontScaling={false} style={{ flex: 1, color: c.text, fontSize: type.small }}>{s}</Text>
             </View>
           ))}
         </View>
-        <View style={{ marginTop: 'auto', alignSelf: 'stretch', height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.15)' }}><View style={{ width: `${((on + 1) / STEPS.length) * 100}%`, height: 4, borderRadius: 2, backgroundColor: AMBER }} /></View>
+        <View style={{ marginTop: 'auto', alignSelf: 'stretch', height: 4, borderRadius: 2, backgroundColor: c.line }}><View style={{ width: `${((on + 1) / STEPS.length) * 100}%`, height: 4, borderRadius: 2, backgroundColor: c.accent }} /></View>
       </View>
     </View>
   );
 }
-export const NAVY = N;

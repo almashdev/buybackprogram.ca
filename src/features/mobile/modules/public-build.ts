@@ -198,7 +198,7 @@ const photo = (id: string) => `${origin()}/shop-photo/${id}`;
 async function shop(): Promise<PageDoc> {
   const items = await shopList();
   return page('/shop', 'Shop used devices', 'Quality-checked phones, tablets and laptops at fair prices. Every device is inspected, wiped and IMEI checked before it is listed.', [['Home', '/'], ['Shop']], [
-    ...(items.length ? [{ t: 'cards', items: items.map((i) => ({ title: i.title, text: `${[i.storage, i.colour].filter(Boolean).join(', ')}${[i.storage, i.colour].some(Boolean) ? '. ' : ''}${dollars(i.price_cents)} CAD`, to: shopPath(i.number), badge: i.status === 'reserved' ? `${i.condition_label}, Reserved` : i.condition_label, image: i.photos[0] ? photo(i.photos[0]) : undefined, alt: `${i.title}${i.storage ? `, ${i.storage}` : ''}` })) } as Block]
+    ...(items.length ? [{ t: 'cards', items: items.map((i) => ({ title: i.title, text: `${[i.storage, i.colour].filter(Boolean).join(', ')}${[i.storage, i.colour].some(Boolean) ? '. ' : ''}${dollars(i.price_cents)} CAD`, to: shopPath(i.number), badge: i.status === 'reserved' ? `${i.condition_label}, Reserved` : i.condition_label, image: i.photos[0] ? photo(i.photos[0]) : '', alt: `${i.title}${i.storage ? `, ${i.storage}` : ''}` })) } as Block]
       : [{ t: 'h2', text: 'No devices for sale right now.' } as Block, { t: 'p', text: 'We add devices as they pass inspection. Selling one instead? See what we pay.' } as Block, { t: 'links', items: [{ label: 'See what we pay', to: '/devices' }] } as Block]),
     { t: 'p', text: 'Pick a device and ask to buy it. A person on the team confirms it is yours, how you pay and how you get it. Want to sell a device?' }, { t: 'links', items: [{ label: 'Get an instant quote', to: '/' }] }]);
 }
@@ -206,7 +206,7 @@ async function shopDevice(n: string): Promise<PageDoc | null> {
   const i = await shopItem(n); if (!i) return null;
   const name = [i.title, i.storage].filter(Boolean).join(' ');
   return page(shopPath(i.number), `Used ${name}`, `${i.condition_label} condition. Inspected, wiped and IMEI checked.`, [['Home', '/'], ['Shop', '/shop'], [name]], [
-    ...i.photos.map((p, k): Block => ({ t: 'image', url: photo(p), alt: `${name}, photo ${k + 1}` })),
+    ...(i.photos.length ? i.photos.map((p, k): Block => ({ t: 'image', url: photo(p), alt: `${name}, photo ${k + 1}` })) : [{ t: 'image', url: '', alt: name } as Block]),
     { t: 'stat', items: [{ label: 'Price', value: `${dollars(i.price_cents)} CAD` }] },
     ...(i.status === 'reserved' ? [{ t: 'note', kind: 'warn', text: 'Reserved for another buyer. Ask to be next.' } as Block] : []),
     { t: 'h2', text: 'Details' }, { t: 'list', items: ([['Model', i.title], ['Storage', i.storage], ['Colour', i.colour], ['Condition', `${i.condition_label}: ${i.condition_summary}`], ['Shop number', i.number]] as const).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`) },

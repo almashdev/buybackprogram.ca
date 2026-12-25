@@ -2,7 +2,8 @@ name: native-sim
 # REQ-094: proves the native app compiles. Unsigned: an iOS simulator build and an Android debug build, with throwaway Firebase
 # files (nothing real, nothing signed for a store, nothing shipped). Runs when the app changes and by hand. Store builds are apps-native.yml.
 # By hand with `screens`: the site and a test database run on the Mac, the app opens every screen of every role on an iPhone Duo (closed, open,
-# turned, half open), an iPhone and an iPad 13, and the pictures are kept as artifacts. No job here has a secret.
+# turned, half open), an iPhone and an iPad 13, and the pictures and a short video per role are kept as artifacts (shots-<device>). A walk fails when a page reported an error, the app stopped or
+# a picture is missing (REQ-120). The hub address in the walk is a dead one: it only makes the Almash button show. No job here has a secret.
 # iPhone Duo needs Xcode 27.1: the runner label xcode-27 (Macs are short; run the failed jobs again when one was not given).
 on:
   workflow_dispatch:
@@ -24,6 +25,7 @@ jobs:
     defaults: { run: { working-directory: apps/buyback-native } }
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/buyback-native/package-lock.json }
       - run: npm ci --ignore-scripts
@@ -75,6 +77,7 @@ jobs:
     env: { NEXT_TELEMETRY_DISABLED: '1', APP_ENV: ci, NEXT_PUBLIC_APP_URL: 'http://localhost:3400' }
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -96,6 +99,7 @@ jobs:
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
@@ -110,7 +114,7 @@ jobs:
           found = [(int((m.groups() or ['0'])[0]), r['version'], r['identifier'], t['identifier']) for r in json.load(sys.stdin)['runtimes'] if r['platform'] == 'iOS' and r['isAvailable'] and r['version'] < '27.2' for t in r['supportedDeviceTypes'] for m in [re.match(want, t['name'])] if m]
           print(*max(found)[2:])")
           UDID=$(xcrun simctl create walk "$TYPE" "$RT"); echo "$TYPE on $RT: $UDID"; echo "UDID=$UDID" >> "$GITHUB_ENV"
-          tar -xzf got/app.tgz; tar -xzf got/site.tgz; sudo mdutil -a -i off > /dev/null || true
+          tar -xzf got/app.tgz; tar -xzf got/site.tgz; cp -R public .next/standalone/public; cp -R .next/static .next/standalone/.next/static; sudo mdutil -a -i off > /dev/null || true
           # a first boot can hang: 25 minutes, then once more from the start
           boot() { xcrun simctl boot "$UDID" || true; perl -e 'alarm shift; exec @ARGV' 1500 xcrun simctl bootstatus "$UDID" -b > boot.txt; }
           boot || { tail -3 boot.txt; echo 'The first boot hung: starting it again'; date; xcrun simctl shutdown "$UDID" || true; boot; }
@@ -126,7 +130,7 @@ jobs:
           initdb -D pg -U postgres -A trust > /dev/null; pg_ctl -D pg -o "-p 5433" -l pg.log -w start
           psql -p 5433 -h 127.0.0.1 -U postgres -qc "create role anon nologin" -c "create role authenticated nologin" -c "create role service_role nologin" -c "create role heal_agent nologin" -c "create role bb_app login" -c "grant service_role to bb_app" -c "create database bb_sim" -c "grant connect on database bb_sim to bb_app"
           pg_restore -p 5433 -h 127.0.0.1 -U postgres -d bb_sim site.dump
-          export DATABASE_URL=postgresql://bb_app@127.0.0.1:5433/bb_sim SESSION_SECRET=local-session-secret-local-session-0123 INTERNAL_KEY_ID=local INTERNAL_KEY_SECRET=local-secret-local-secret-local TICK_SECRET=local-tick EMAIL_PROVIDER=fake TEXT_PROVIDER=fake CAREERS_FEED_URL=http://127.0.0.1:9 APP_ENV=ci NEXT_PUBLIC_APP_URL=http://localhost:3400 PORT=3400 HOSTNAME=127.0.0.1 PAGE_CACHE_DIR="$RUNNER_TEMP/pages"
+          export DATABASE_URL=postgresql://bb_app@127.0.0.1:5433/bb_sim SESSION_SECRET=local-session-secret-local-session-0123 INTERNAL_KEY_ID=local INTERNAL_KEY_SECRET=local-secret-local-secret-local TICK_SECRET=local-tick EMAIL_PROVIDER=fake TEXT_PROVIDER=fake CAREERS_FEED_URL=http://127.0.0.1:9 HUB_INTERNAL_URL=http://127.0.0.1:9 HUB_KEY_ID=sim HUB_KEY_SECRET=sim-secret-sim-secret-sim-secret-00 APP_ENV=ci NEXT_PUBLIC_APP_URL=http://localhost:3400 PORT=3400 HOSTNAME=127.0.0.1 PAGE_CACHE_DIR="$RUNNER_TEMP/pages"
           mkdir -p "$PAGE_CACHE_DIR"; nohup node server/entry.mjs > site.log 2>&1 &
           for i in $(seq 60); do curl -sf http://localhost:3400/api/m/v1/meta && break; sleep 2; done; curl -sf http://localhost:3400/api/m/v1/meta > /dev/null || { tail -40 site.log; exit 1; }
       - name: duoctl (MIT, read and pinned to one commit; it folds the iPhone Duo)
@@ -159,6 +163,7 @@ jobs:
     defaults: { run: { working-directory: apps/buyback-native } }
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/buyback-native/package-lock.json }
       - uses: actions/setup-java@v4

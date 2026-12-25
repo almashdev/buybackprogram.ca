@@ -15,6 +15,10 @@ The app is fully native (no web view, no website link in place of a screen) and 
 - A phone key that is over the calls limit for the minute answers `rate`, never `auth`: only `auth` signs a phone out (`keyRefusal` in `contract.ts`).
 - Both sides change together (APP+WEB): a new site page or action needs its endpoint and screen in the same PR.
 
+- Almash account (REQ-114): `src/almash-login.ts` (rules, tested) and `src/almash.ts` (the phone's parts). The button on the sign-in screen shows only when `GET /seller/methods` says `almash`. The browser opens `/account/almash/start?app=1&challenge=...`; the hub's answer comes back to `/app/account-callback`, which opens the app (universal link, Android app link in `app.json`) and is a plain page on a phone without the app; the app then posts the code and its verifier to `/seller/almash`. `/account/almash/*` is left out of the universal links, so the browser keeps the steps in between.
+- Colours and text sizes come from `src/theme.ts`. A navy panel is `<Panel>` (ui.tsx), which gives what stands in it the panel's own colours. A button that rejects, removes or cancels is `kind="danger"`. `native-style-check` holds this (REQ-117).
+- The Simulator walk (`native-sim.yml` with `screens`) fails when a page reports an error, the app stops, or a picture is missing (REQ-120). Pictures: `shots-duo`, `shots-iphone`, `shots-ipad`, one folder per pose, and `video/` with one film per role.
+
 ## Checks
 
-`npm test` (root, includes the mobile contract and registry tests), `npm test` and `npx tsc --noEmit` in `apps/buyback-native`, the parity check above, `node scripts/merge-parity.mjs --check`.
+`npm test` (root, includes the mobile contract and registry tests), `npm test` and `npx tsc --noEmit` in `apps/buyback-native`, the parity check above, `node node_modules/@almash/kit/bin/native-style-check.mjs` from the repo root, `node scripts/merge-parity.mjs --check`.

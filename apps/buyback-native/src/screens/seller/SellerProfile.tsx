@@ -41,7 +41,7 @@ function Payout({ p }: { p: ProfileVM }) {
   return (
     <Section title="How you are paid" i={1}>
       <Pick label="Payout method" value={method} options={p.methods.map((m) => ({ value: m.id, label: m.label }))} onChange={setMethod} />
-      <Field label="Email address for an e-Transfer (or the wallet address for crypto)" value={detail} onChangeText={setDetail} autoCapitalize="none" maxLength={160} />
+      <Field label={p.methods.some((m) => m.id === 'crypto') ? 'Email address for an e-Transfer (or the wallet address for crypto)' : 'Email address for the e-Transfer'} value={detail} onChangeText={setDetail} autoCapitalize="none" maxLength={160} />
       <Field label="Mobile number (optional, for a text when something needs your answer soon)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" maxLength={20} />
       <Button title="Save payout details" busy={d.busy} onPress={async () => { await d.run(() => api.post('seller', '/seller/profile', { payout_method: method, payout_detail: detail, phone }), () => 'Saved.'); }} />
       <Msg m={d.msg} />

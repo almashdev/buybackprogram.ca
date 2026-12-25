@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, clearSeller, clearStaff, hasKey, hasSeller, lastWho, saveWho } from './session';
+import { onAlmashSignIn } from './almash';
 import { investorRole } from './screens/admin/investorSession';
 import { mergeWho, type Who } from './who';
 
@@ -25,6 +26,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveWho(who.roles.length ? JSON.stringify(who) : null);
     setMe(who); setReady(true);
   }, []);
-  useEffect(() => { Promise.resolve().then(refresh); }, [refresh]);
+  useEffect(() => { Promise.resolve().then(refresh); return onAlmashSignIn(() => { void refresh(); }); }, [refresh]);
   return <C.Provider value={{ ...me, ready, refresh }}>{children}</C.Provider>;
 }

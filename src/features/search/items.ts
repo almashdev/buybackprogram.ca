@@ -22,6 +22,11 @@ const PAGES: Item[] = [
   { t: 'Terms of use', s: 'How quotes and offers work', h: '/terms', g: 'pages' }
 ];
 
+/** The model typed in full comes first, before its Pro and Max; the rest keep the order they came in. */
+export function exactFirst<T extends { title: string }>(rows: T[], typed: string): T[] {
+  const exact = `my ${typed.trim().toLowerCase()} worth`;
+  return [...rows].sort((a, b) => Number(b.title.toLowerCase().includes(exact)) - Number(a.title.toLowerCase().includes(exact)));
+}
 export function searchItems(models: Array<{ slug: string; name: string }>): Item[] {
   // shortest name first: "iphone 13" offers the iPhone 13 before its Pro and Max
   return [...PAGES, ...[...models].sort((a, b) => a.name.length - b.name.length).map((m): Item => ({ t: `What is my ${m.name} worth?`, s: 'Current prices by storage and condition', h: `/worth/${m.slug}`, g: 'models', w: m.name }))];

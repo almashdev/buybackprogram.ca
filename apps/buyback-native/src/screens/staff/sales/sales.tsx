@@ -91,7 +91,7 @@ export function StaffSale({ params }: ScreenProps) {
             {x.blockers?.length && ['inspected', 'final_offer_accepted'].includes(x.status) ? <P>{`Before the payout: ${x.blockers.join('. ')}.`}</P> : null}</Section>
           <Section title="Messages with the seller">
             {x.messages.length ? x.messages.map((m: R) => <P key={m.id}>{`${m.sender === 'seller' ? 'Seller' : m.staff ?? 'Staff'} ${when(m.at)}: ${m.body}`}</P>) : <P quiet>No messages yet.</P>}
-            {(x.texts ?? []).map((t: R) => <P key={t.at}>{`Text by ${t.by} ${when(t.at)} (${t.status}): ${t.body}`}</P>)}
+            {(x.texts ?? []).map((t: R, k: number) => <P key={`${k}${t.at}`}>{`Text by ${t.by} ${when(t.at)} (${t.status === 'fell_back' ? 'went by email instead' : t.status}): ${t.body}`}</P>)}
             {act('sale_message_send', 'sale_text_send').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}
           </Section>
           {fin && x.payouts?.length ? <Section title="Payouts">{x.payouts.map((y: R, i: number) => <Row key={y.id ?? i} title={`${y.kind}: ${cad(y.amount_cents)}`} detail={`${y.status}${y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}${y.reference || y.fail_reason ? ` · ${y.reference ?? y.fail_reason}` : ''}`} />)}<Button kind="quiet" title="Open payouts" onPress={() => open('/staff/payouts')} /></Section> : null}
@@ -102,7 +102,7 @@ export function StaffSale({ params }: ScreenProps) {
           <SaleFiles docs={x.documents as SaleDoc[]} />
           {intake || fin ? <SaleMedia m={d.media} done={done} /> : null}
           <Section title="Notes (staff only)">{act('sale_note_add').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}{x.notes.map((n: R) => <P key={n.id}>{`${n.author ?? 'Staff'} ${when(n.at)}: ${n.body}`}</P>)}</Section>
-          <Section title="History">{x.history.map((h: R) => <P key={h.at + h.to}>{`${when(h.at)}: ${STATUS[h.to] ?? h.to} (${h.by})`}</P>)}</Section>
+          <Section title="History">{x.history.map((h: R, k: number) => <P key={`${k}${h.at}`}>{`${when(h.at)}: ${STATUS[h.to] ?? h.to} (${h.by})`}</P>)}</Section>
           {act('offer_withdraw').map((a) => <Section key={a.name} title="Cancel"><ActionForm a={a} quiet onDone={done} /></Section>)}
         </Screen>
       );

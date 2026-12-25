@@ -82,6 +82,11 @@
               "scheme": "https",
               "host": "buybackprogram.ca",
               "pathPrefix": "/investor/in"
+            },
+            {
+              "scheme": "https",
+              "host": "buybackprogram.ca",
+              "pathPrefix": "/app/account-callback"
             }
           ],
           "category": [

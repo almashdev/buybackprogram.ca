@@ -121,7 +121,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
 
           <Card title="Messages with the seller">
             {s.messages.length ? <ul>{s.messages.map((m) => <li key={m.id} className="pm" style={{ padding: '.4rem 0', borderBottom: '1px solid var(--p-line)' }}><b>{m.sender === 'seller' ? 'Seller' : m.staff ?? 'Staff'}</b> {when(m.at)}<br />{m.body}</li>)}</ul> : <p className="pm">No messages yet.</p>}
-            {s.texts.length ? <ul>{s.texts.map((t) => <li key={t.at} className="pm" style={{ padding: '.4rem 0' }}><b>Text by {t.by}</b> {when(t.at)} <Badge tone={t.status === 'sent' ? 'ok' : t.status === 'failed' ? 'bad' : 'warm'}>{t.status}</Badge><br />{t.body}</li>)}</ul> : null}
+            {s.texts.length ? <ul>{s.texts.map((t) => <li key={t.at} className="pm" style={{ padding: '.4rem 0' }}><b>Text by {t.by}</b> {when(t.at)} <Badge tone={t.status === 'sent' ? 'ok' : t.status === 'failed' ? 'bad' : 'warm'}>{t.status === 'fell_back' ? 'went by email instead' : t.status}</Badge><br />{t.body}</li>)}</ul> : null}
             {sales ? <><ActForm call="staff_do" name="sale_message_send" hidden={{ id }} label="Email the seller" done="Sent."><label className="pl" htmlFor="m-body">Message (sent in the BuyBack email design, saved here)</label><textarea id="m-body" name="body" rows={3} className="pi" maxLength={4000} /></ActForm>
               <div style={{ marginTop: '.75rem' }}><ActForm call="staff_do" name="sale_text_send" hidden={{ id }} label="Text the seller" done="Queued."><label className="pl" htmlFor="t-body">Text (signed with your first name; do not name the business)</label><input id="t-body" name="body" className="pi" maxLength={400} /></ActForm></div></> : null}
           </Card>

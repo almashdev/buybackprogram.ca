@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { Button, Card, Disclosure, Field, H2, Note, P, Photo, Pressy, Reveal, Sheet, useTheme } from '../../ui';
-import { space, type } from '../../theme';
+import { space, TINT, type } from '../../theme';
 import { useNav } from '../../nav';
 import { Check, Pick, Section, useFileUrl, PriceLines } from './kit';
 import { Qr } from './Draw';
@@ -31,7 +31,7 @@ export function Go({ l }: { l: GoVM }) {
 /** "What happens now", first on a sale and on a request (the site's NextCard). */
 export function NowCard({ n }: { n: NowVM }) {
   const { open } = useNav(); const { c } = useTheme();
-  const eye = (t: string) => <Text accessibilityRole="header" style={{ color: c.text2, fontSize: 12, letterSpacing: 1 }}>{t.toUpperCase()}</Text>;
+  const eye = (t: string) => <Text accessibilityRole="header" style={{ color: c.text2, fontSize: type.small, letterSpacing: 1 }}>{t.toUpperCase()}</Text>;
   return (
     <Reveal i={1}>
       <Card>
@@ -174,7 +174,7 @@ export function TipCard({ tip, act, busy }: { tip: NonNullable<SaleVM['tip']>; a
       <P quiet>{tip.intro}</P>
       {tip.options.map((o) => <Check key={o.cents} on={pick === o.cents} set={() => { setPick(o.cents); setOwn(''); }}>{o.label}</Check>)}
       <Field label={tip.max} value={own} onChangeText={(v) => { setOwn(v); setPick(null); }} keyboardType="decimal-pad" />
-      <Button title="Leave the tip" busy={busy} disabled={pick === null && !own.trim()} onPress={async () => { await act(pick !== null ? { action: 'tip', cents: pick } : { action: 'tip', dollars: own }); setTipping(false); }} />
+      <Button title="Leave the tip" busy={busy} disabled={pick === null && !own.trim()} onPress={async () => { if (await act(pick !== null ? { action: 'tip', cents: pick } : { action: 'tip', dollars: own })) setTipping(false); }} />
     </Card>
   );
 }
@@ -226,8 +226,8 @@ export function Messages({ m, act, busy }: { m: NonNullable<SaleVM['messages']>;
     <Section title="Messages" i={6}>
       {m.empty ? <P quiet>{m.empty}</P> : null}
       {m.list.map((x) => (
-        <View key={x.id} style={{ backgroundColor: x.mine ? 'rgba(245,158,11,0.12)' : c.surface, borderRadius: 10, padding: space.m, marginLeft: x.mine ? space.xl : 0, marginRight: x.mine ? 0 : space.xl, gap: 2 }}>
-          <Text style={{ color: c.text2, fontSize: 12 }}>{x.who}</Text><Text style={{ color: c.text }}>{x.body}</Text>
+        <View key={x.id} style={{ backgroundColor: x.mine ? TINT : c.surface, borderRadius: 10, padding: space.m, marginLeft: x.mine ? space.xl : 0, marginRight: x.mine ? 0 : space.xl, gap: 2 }}>
+          <Text style={{ color: c.text2, fontSize: type.small }}>{x.who}</Text><Text style={{ color: c.text }}>{x.body}</Text>
         </View>
       ))}
       {m.can_send ? <><Field label="Your message" value={body} onChangeText={setBody} multiline maxLength={4000} style={{ minHeight: 88, textAlignVertical: 'top' }} />

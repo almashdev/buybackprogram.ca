@@ -3,7 +3,7 @@ import { ScrollView, Text, TextInput, View } from 'react-native';
 import { api, chatToken, saveChatToken } from '../../session';
 import { useIsFocused } from '../../nav';
 import { H1, Note, P, Pressy, Skeleton, Trouble, useTheme } from '../../ui';
-import { HIT, space, type } from '../../theme';
+import { HIT, ON_ACCENT, space, type } from '../../theme';
 
 type Msg = { id: number; sender: 'visitor' | 'bot' | 'staff'; body: string; name: string | null };
 type View1 = { status: 'open' | 'waiting' | 'closed'; messages: Msg[] };
@@ -46,7 +46,7 @@ export function LiveChat() {
       </ScrollView>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.s, padding: space.s, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.card }}>
         <TextInput accessibilityLabel="Your message" placeholder="Your message" placeholderTextColor={c.text2} value={body} onChangeText={setBody} maxLength={1000} multiline style={{ flex: 1, minWidth: 0, minHeight: HIT, maxHeight: 120, borderRadius: 22, borderWidth: 1, borderColor: c.line, paddingHorizontal: space.l, paddingVertical: 10, fontSize: type.input, color: c.text, backgroundColor: c.bg }} />
-        <Pressy label="Send" disabled={busy || !body.trim()} onPress={send}><View style={{ minHeight: HIT, paddingHorizontal: space.l, borderRadius: 22, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', opacity: busy || !body.trim() ? 0.5 : 1 }}><Text style={{ color: '#0F1B2D', fontWeight: '700', fontSize: type.body }}>Send</Text></View></Pressy>
+        <Pressy label="Send" disabled={busy || !body.trim()} onPress={send}><View style={{ minHeight: HIT, paddingHorizontal: space.l, borderRadius: 22, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', opacity: busy || !body.trim() ? 0.5 : 1 }}><Text style={{ color: ON_ACCENT, fontWeight: '700', fontSize: type.body }}>Send</Text></View></Pressy>
       </View>
     </View>
   );

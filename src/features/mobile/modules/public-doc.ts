@@ -140,12 +140,12 @@ export function leadForm(kind: LeadKind, o: { dropoff?: boolean; item?: string; 
   const f: FormField[] = [{ name: 'name', label: 'Your name', kind: 'text', required: true }];
   if (kind === 'bulk') f.push({ name: 'company', label: 'Company name', kind: 'text', required: true });
   f.push({ name: 'email', label: 'Email address', kind: 'email' }, { name: 'phone', label: 'Phone number', kind: 'phone' });
-  if (kind === 'sell' || kind === 'ask_us') f.push({ name: 'model_name', label: 'Device model', kind: 'text', required: true, hint: o.modelName ?? 'For example iPhone 13 Pro, 256GB' });
+  if (kind === 'sell' || kind === 'ask_us') f.push({ name: 'model_name', label: 'Device model', kind: 'text', required: true, hint: o.modelName ?? 'iPhone 13 Pro, 256GB' });
   if (kind === 'sell') {
     f.push({ name: 'bonus_code', label: 'Bonus code (optional)', kind: 'text' });
     f.push({ name: 'route', label: 'How will you send it?', kind: 'pick', options: [{ value: 'mail', label: 'Mail it in (prepaid label)' }, ...(o.dropoff ? [{ value: 'dropoff', label: 'Drop it off' }] : [])] });
   }
-  if (kind === 'bulk') { f.push({ name: 'device_count', label: 'How many devices?', kind: 'pick', options: opt(BANDS) }); f.push({ name: 'device_types', label: 'Device types', kind: 'text', hint: 'For example iPhones and iPads' }); }
+  if (kind === 'bulk') { f.push({ name: 'device_count', label: 'How many devices?', kind: 'pick', options: opt(BANDS) }); f.push({ name: 'device_types', label: 'Device types', kind: 'text', hint: 'iPhones and iPads' }); }
   f.push({ name: 'heard_from', label: 'How did you hear about us?', kind: 'pick', options: [{ value: '', label: 'Choose one (optional)' }, ...opt(HEARD)] });
   f.push({ name: 'message', label: kind === 'contact' ? 'Your message' : 'Anything we should know? (optional)', kind: 'long', required: kind === 'contact' });
   f.push({ name: 'consent_marketing', label: 'Send me BuyBack Program offers and price updates by email. You can unsubscribe in one click at any time.', kind: 'pick', options: [{ value: '', label: 'No thanks' }, { value: 'on', label: 'Yes, send me offers' }] });
