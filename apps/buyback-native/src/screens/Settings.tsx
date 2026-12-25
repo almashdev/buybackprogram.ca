@@ -20,7 +20,7 @@ export function Settings() {
   }, [staff]);
   const row = (label: string, value: boolean, on: (v: boolean) => void) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m, minHeight: 44 }}>
-      <Text style={{ flex: 1, fontSize: type.body, color: c.text }}>{label}</Text><Switch value={value} onValueChange={on} accessibilityLabel={label} />
+      <Text style={{ flex: 1, fontSize: type.body, color: c.text }}>{label}</Text><Switch style={{ alignSelf: 'center' }} value={value} onValueChange={on} accessibilityLabel={label} />
     </View>
   );
   const leave = async () => { setBusy(true); try { await turnOffAlerts(); } catch { /* the key is removed anyway */ } await clearStaff(); await refresh(); setBusy(false); };

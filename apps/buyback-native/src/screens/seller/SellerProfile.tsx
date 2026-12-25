@@ -86,7 +86,7 @@ function Unlock() {
     <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}>
         <Text style={{ flex: 1, color: c.text, fontSize: 16 }}>Unlock with Face ID or fingerprint</Text>
-        <Switch value={on} onValueChange={async (v) => { if (await setBiometric(v)) { setOn(v); setMsg(null); } else setMsg('Face ID or a fingerprint is not set up on this phone.'); }} accessibilityLabel="Unlock with Face ID or fingerprint" />
+        <Switch style={{ alignSelf: 'center' }} value={on} onValueChange={async (v) => { if (await setBiometric(v)) { setOn(v); setMsg(null); } else setMsg('Face ID or a fingerprint is not set up on this phone.'); }} accessibilityLabel="Unlock with Face ID or fingerprint" />
       </View>
       {msg ? <Note kind="warn">{msg}</Note> : null}
     </Card>
@@ -133,7 +133,7 @@ function Alerts() {
           {st.all.map((t) => (
             <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
               <View style={{ flex: 1 }}><Text style={{ color: c.text, fontWeight: '700' }}>{st.labels[t]?.label ?? t}</Text><P quiet>{st.labels[t]?.hint ?? ''}</P></View>
-              <Switch value={st.topics.includes(t)} onValueChange={(v) => toggle(t, v)} accessibilityLabel={st.labels[t]?.label ?? t} />
+              <Switch style={{ alignSelf: 'center' }} value={st.topics.includes(t)} onValueChange={(v) => toggle(t, v)} accessibilityLabel={st.labels[t]?.label ?? t} />
             </View>
           ))}
           <Button kind="quiet" title="Send a test alert" busy={busy} onPress={async () => { setBusy(true); const r = await api.post('seller', '/seller/push/test', {}); setBusy(false); setMsg(r.ok ? 'A test alert is on its way.' : r.error); }} />

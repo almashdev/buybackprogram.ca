@@ -36,7 +36,7 @@ export function AlertsCard() {
           {st.all.map((t) => (
             <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
               <View style={{ flex: 1 }}><Text style={{ color: c.text, fontWeight: '700' }}>{st.labels[t]?.label ?? t}</Text><P quiet>{st.labels[t]?.hint ?? ''}</P></View>
-              <Switch value={st.topics.includes(t)} onValueChange={(v) => toggle(t, v)} accessibilityLabel={st.labels[t]?.label ?? t} />
+              <Switch style={{ alignSelf: 'center' }} value={st.topics.includes(t)} onValueChange={(v) => toggle(t, v)} accessibilityLabel={st.labels[t]?.label ?? t} />
             </View>
           ))}
           <Button kind="quiet" title="Send a test alert" busy={busy} onPress={async () => { setBusy(true); const r = await api.pushTest(); setBusy(false); setMsg(r.ok ? 'A test alert is on its way.' : r.error); }} />
