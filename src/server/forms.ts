@@ -52,7 +52,7 @@ export type WatchResult = { ok: true; message: string } | { ok: false; message: 
 /** A price alert: honeypot, rate limit, bot check, then app.price_watch_add. The phone app cannot
  *  show the web bot check, so it has a tighter limit instead (as submitAppLead). The words agreed to are ours, never the caller's. */
 export async function addPriceWatch(raw: Record<string, unknown>, app = false): Promise<WatchResult> {
-  const done = (device: string, days: number) => `Done. We email you when the price of your ${device} goes up. The alert ends by itself after ${days} days, or when you stop it.`;
+  const done = (device: string, days: number) => `Done. If this is your first price alert, we sent you an email: press the button in it to start. Then we email you when the price of your ${device} goes up. The alert ends by itself after ${days} days, or when you stop it.`;
   if (typeof raw.website === 'string' && raw.website.trim()) return { ok: true, message: 'Done.' }; // honeypot
   const who = await clientKey();
   if (!(await allowed('price_watch', who.key, 20, '1 hour'))) return { ok: false, message: 'Too many requests from this connection. Try again in an hour.' };

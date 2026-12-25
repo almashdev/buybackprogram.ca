@@ -41,9 +41,9 @@ begin
       or exists (select 1 from app.sale_device d where d.sale_id = x.id and (d.imei = v_digits or upper(d.serial) = upper(v_q))) order by x.updated_at desc limit 8) s), '[]'::jsonb);
   if v_sales then
     v_out := v_out || coalesce((select jsonb_agg(jsonb_build_object('kind', 'lead', 'title', coalesce(nullif(l.name, ''), 'No name given'), 'detail', concat_ws(', ', nullif(l.company, ''), l.device ->> 'model_name'), 'status', l.status, 'url', '/staff/leads/' || l.id) order by l.created_at desc)
-      from (select * from app.lead x where x.name ilike v_like or x.company ilike v_like or x.device ->> 'model_name' ilike v_like
+      from (select * from app.lead x where app.lead_visible(x.owner_id, x.status) and (x.name ilike v_like or x.company ilike v_like or x.device ->> 'model_name' ilike v_like
         -- a contact detail finds the lead only for the person who may see it
-        or ((v_role = 'admin' or x.owner_id = app.staff_now()) and (x.email ilike v_like or (v_digits is not null and regexp_replace(coalesce(x.phone, ''), '\D', '', 'g') like '%' || v_digits))) order by x.created_at desc limit 8) l), '[]'::jsonb)
+        or ((v_role = 'admin' or x.owner_id = app.staff_now()) and (x.email ilike v_like or (v_digits is not null and regexp_replace(coalesce(x.phone, ''), '\D', '', 'g') like '%' || v_digits)))) order by x.created_at desc limit 8) l), '[]'::jsonb)
       || coalesce((select jsonb_agg(jsonb_build_object('kind', 'model', 'title', m.name, 'detail', 'Price table', 'url', '/staff/prices?type=' || m.type_id || '&model=' || m.slug) order by m.name)
       from (select * from app.device_model x where x.active and x.name ilike v_like order by x.name limit 5) m), '[]'::jsonb);
   end if;
@@ -61,20 +61,25 @@ revoke all on function app.desk_search(jsonb) from public, anon, authenticated, 
 insert into app.door_route (route, fn, roles, refusal) values ('staff_read:desk_search', 'app.desk_search', null, null);
 
 -- Admin: raise or lower many prices at once, for one device type or one model. Whole dollars to the nearest 5, each through price_set
--- (its limits, its audit trail and the price alerts all apply). A paused price stays paused.
+-- (its limits, its audit trail and the price alerts all apply). A paused price stays paused, a price too old to show stays "ask us"
+-- until a person confirms it, and a price that follows the market still follows it.
 create function app.prices_shift(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
 declare v_pct numeric := (p ->> 'percent')::numeric; r record; n integer := 0; v_new integer;
 begin
   if v_pct is null or v_pct = 0 or abs(v_pct) > 30 then raise exception 'Type a percent from -30 to 30, not zero.' using errcode = 'P0001'; end if;
   if nullif(p ->> 'type', '') is null then raise exception 'Choose the device type.' using errcode = 'P0001'; end if;
-  for r in select m.slug, d.storage, d.condition, d.price_cents, d.active from app.device_price d join app.device_model m on m.id = d.model_id
-    where m.type_id = p ->> 'type' and (nullif(p ->> 'model', '') is null or m.slug = p ->> 'model') loop
-    v_new := greatest((round(r.price_cents * (1 + v_pct / 100) / 500) * 500)::integer, 500);
+  for r in select m.slug, d.storage, d.condition, d.price_cents, d.active, d.market_pinned, d.id from app.device_price d join app.device_model m on m.id = d.model_id
+    where m.type_id = p ->> 'type' and (nullif(p ->> 'model', '') is null or m.slug = p ->> 'model')
+      and d.set_on >= current_date - app.setting_num('price_max_age_days', 14)::integer loop
+    v_new := (round(r.price_cents * (1 + v_pct / 100) / 500) * 500)::integer;
+    -- rounding never turns a cut into a raise, nor a raise into a cut
+    v_new := case when v_pct < 0 then least(greatest(v_new, 500), r.price_cents) else greatest(v_new, r.price_cents) end;
     if v_new = r.price_cents then continue; end if;
     perform app.price_set(jsonb_build_object('model', r.slug, 'storage', r.storage, 'condition', r.condition, 'price_cents', v_new, 'active', r.active));
+    update app.device_price set market_pinned = r.market_pinned where id = r.id;
     n := n + 1;
   end loop;
-  if n = 0 then raise exception 'No price changes at that percent.' using errcode = 'P0001'; end if;
+  if n = 0 then raise exception 'No current price changes at that percent. A price that needs a review is not changed here.' using errcode = 'P0001'; end if;
   return jsonb_build_object('ok', true, 'rows', n);
 end $$;
 revoke all on function app.prices_shift(jsonb) from public, anon, authenticated, service_role;

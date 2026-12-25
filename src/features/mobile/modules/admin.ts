@@ -3,6 +3,7 @@ import type { DoorCall } from '@almash/kit/db';
 import { adminArchive, adminSaveDocument, adminSaveInvestor, adminSendLink, adminRead } from '@almash/kit/investor';
 import type { MarketRow } from '@/lib/market-words';
 import type { ReplyChannelRow } from '@almash/kit/reply-watch/model';
+import type { AgentOverview } from '@almash/kit/agents';
 import { crawlerVerdict, type HealStatus } from '@almash/kit/heal';
 import { parseAdminChange, scenesText, learnError, type AcademyAdminData } from '@almash/kit/learn';
 import { deck } from '@/content/deck';
@@ -67,6 +68,7 @@ const LOADERS: Record<string, Loader> = {
     return P.marketPricesPage(list, prices.models.map((m): [string, string] => [m.slug, m.name]));
   },
   lens: async (c) => P.lensPage(await rpc<P.LensOverview>('lens_read', { p_by: me(c), p_aal: 'aal2', p_name: 'lens_overview', p: { days: 7 } })),
+  agents: async (c) => P.agentsPage(await rpc<AgentOverview>('agent_overview', { p_staff: me(c) })),
   'reply-channels': async () => P.replyChannelsPage(await rpc<ReplyChannelRow[]>('reply_channel_matrix', {}), new Date()),
   deck: async () => P.deckPage(deck as never, updates as never),
   academy: async (c) => {
@@ -85,6 +87,9 @@ const learnDo = async (c: Ctx, f: FormData): Promise<Out> => {
   const change = parseAdminChange(f); if (!change) return bad('That change was not understood.');
   try { await learn.save(me(c), change); } catch (e) { throw new MobileError(learnError(e), 'refused', 422); }
   return {};
+};
+const agentDo = (action: string, keys: string[]) => async (c: Ctx, v: Record<string, unknown>): Promise<Out> => {
+  await rpc('agent_desk_do', { p_staff: me(c), p_action: action, p: Object.fromEntries(keys.map((k) => [k, k === 'on' ? v.on === true || v.on === 'true' : str(v, k, 4000)])) }); return {};
 };
 /** Actions that need more than one database call, an rpc with the Admin's id, or a kit function. Same calls as the site's server actions. */
 const RUNNERS: Record<string, (c: Ctx, v: Record<string, unknown>) => Promise<Out>> = {
@@ -107,7 +112,9 @@ const RUNNERS: Record<string, (c: Ctx, v: Record<string, unknown>) => Promise<Ou
   learn_lesson: (c, v) => learnDo(c, form({ op: 'lesson', ...v })),
   learn_question: (c, v) => learnDo(c, form({ op: 'question', ...v })),
   learn_question_add: (c, v) => learnDo(c, form({ op: 'question_add', ...v })),
-  learn_question_delete: (c, v) => learnDo(c, form({ op: 'question_delete', ...v }))
+  learn_question_delete: (c, v) => learnDo(c, form({ op: 'question_delete', ...v })),
+  agent_ask: agentDo('ask', ['role', 'title', 'detail']), agent_cancel: agentDo('cancel', ['id']), agent_retry: agentDo('retry', ['id']),
+  agent_switch: agentDo('switch', ['role', 'on']), agent_note: agentDo('note', ['role', 'note'])
 };
 
 export const adminHandlers: Handler[] = [

@@ -34,14 +34,14 @@ create index lead_item_condition on app.lead_item (condition);
 alter table app.lead_item enable row level security;
 revoke all on app.lead_item from public, anon, authenticated;
 
--- The carrier-locked price, in one place (it was inside quote_make).
+-- The carrier-locked price of an amount, in one place: app.price_for uses it, and so do the list, a bulk line and the grade.
 create function app.locked_price(p_cents integer, p_locked boolean) returns integer language sql stable security definer set search_path = app, pg_temp as $$
   select case when not coalesce(p_locked, false) or p_cents is null then p_cents
     else greatest((round(p_cents * app.setting_num('carrier_locked_multiplier', 0.9) / r.x) * r.x)::integer, r.x) end
   from (select greatest(app.setting_num('quote_round_dollars', 5)::integer, 1) * 100 as x) r $$;
-select pg_temp.patch_fn('app.quote_make(jsonb)'::regprocedure, $o$case when v_locked then greatest((round(v_price * app.setting_num('carrier_locked_multiplier', 0.9) / v_round) * v_round)::integer, v_round) else v_price end$o$, 'app.locked_price(v_price, v_locked)');
-select pg_temp.patch_fn('app.quote_make(jsonb)'::regprocedure, $o$
-  v_round integer := greatest(app.setting_num('quote_round_dollars', 5)::integer, 1) * 100;$o$, '');
+create or replace function app.price_for(p_model uuid, p_storage text, p_condition text, p_locked boolean, out price_cents integer, out set_on date)
+language sql stable security definer set search_path = app, pg_temp as $$
+  select app.locked_price(pc.price_cents, p_locked), pc.set_on from app.price_current(p_model, p_storage, p_condition) pc $$;
 
 /* "3 devices: iPhone 13, iPad Air and 1 more model" (or the one device by its name). */
 create function app.list_title(p_devices integer, p_names text[]) returns text language sql immutable set search_path = app as $$
@@ -90,6 +90,7 @@ begin
     v_lines := v_lines || jsonb_build_array(jsonb_build_object('quote_id', q -> 'quote_id', 'ask_us', q ->> 'quote_id' is null, 'model', q -> 'model', 'model_name', q -> 'model_name', 'storage', q -> 'storage', 'condition', q -> 'condition',
       'condition_label', q -> 'condition_label', 'carrier_locked', q -> 'carrier_locked', 'quantity', v_qty, 'unit_price_cents', q -> 'unit_price_cents', 'line_cents', (q ->> 'unit_price_cents')::bigint * v_qty, 'valid_until', q -> 'valid_until', 'repriced', v_re));
   end loop;
+  if v_total > 2000000000 then raise exception 'This list is too large for the form. Send the business team a message with your device list.' using errcode = 'P0001'; end if;
   return jsonb_build_object('lines', v_lines, 'total_cents', v_total, 'devices', v_dev, 'ask_us_devices', v_ask, 'valid_until', v_until, 'threshold', v_thr, 'route', case when v_dev >= v_thr then 'business' else 'online' end, 'title', app.list_title(v_dev, v_names));
 end $$;
 
@@ -206,7 +207,7 @@ begin
   for i in select * from app.lead_item where lead_id = l.id order by n loop
     v_name := concat_ws(' ', i.model_name, i.storage);
     if coalesce((p ->> ('skip_' || i.n))::boolean, false) then v_skip := v_skip || v_name; continue; end if;
-    v_table := app.locked_price((select pc.price_cents from app.price_current(i.model_id, i.storage, i.condition) pc), i.carrier_locked);
+    v_table := (select pc.price_cents from app.price_for(i.model_id, i.storage, i.condition, i.carrier_locked) pc);
     v_frozen := case when i.valid_until > now() then i.unit_price_cents end;
     v_unit := coalesce((p ->> ('price_' || i.n))::integer, v_frozen, v_table);
     if v_unit is null then raise exception 'Line % (%) has no current price. Enter the price to offer, or leave the line out.', i.n, v_name using errcode = 'P0001'; end if;

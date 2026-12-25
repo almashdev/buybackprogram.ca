@@ -69,3 +69,21 @@ select app.seller_act((select token from app.sale where id = test.id('wc-c')), n
 select test.eq('a tick is remembered once and can be taken back', (select ready_steps from app.sale where id = test.id('wc-c')), array['back_up']);
 select test.throws('an unknown step is refused', $$select app.seller_act((select token from app.sale where id = test.id('wc-c')), null, null, 'ready', '{"key": "x", "on": true}')$$, 'not found');
 select test.throws('the steps close once the device is with us', $$select app.seller_act((select token from app.sale where id = test.id('wc-a')), null, null, 'ready', '{"key": "pack", "on": true}')$$, 'moved on');
+
+-- the same answer again keeps the date of the certificate; a device for sale in the shop is not destroyed
+update app.sale_device set wiped_at = now() - interval '5 days' where id = test.id('wc-b1');
+select pg_temp.d('wc_intake', 'intake_wipe', jsonb_build_object('device_id', test.id('wc-b1'), 'wipe_method', 'factory_reset'));
+select test.ok('the same method again changes no date', (select wiped_at < now() - interval '4 days' from app.sale_device where id = test.id('wc-b1')));
+insert into app.resale_item (sale_device_id, title, condition, price_cents, status) values (test.id('wc-b1'), 'iPhone 12', 'good', 30000, 'listed');
+select test.throws('a device for sale in the shop cannot be destroyed', $$select pg_temp.d('wc_intake', 'intake_wipe', jsonb_build_object('device_id', test.id('wc-b1'), 'wipe_method', 'destroyed'))$$, 'for sale in the shop');
+delete from app.resale_item where sale_device_id = test.id('wc-b1');
+
+-- a carrier-locked device found in a lower grade gets the locked price of that grade (0108)
+insert into app.sale (id, code, title, quantity, offer_cents, kind, status, seller_id, expires_at, offered_at, received_at, contact)
+  values (test.id('wc-l'), 'BB-WCL001', 'iPhone 13', 1, 100000, 'online', 'received', test.id('wc-seller'), now(), now(), now(), '{"name": "Wren Example", "email": "wcseller@example.test"}');
+insert into app.sale_device (id, sale_id, n, model_id, model_name, storage, quoted_condition, unit_cents, carrier_locked, imei_check, missing)
+  select test.id('wc-l1'), test.id('wc-l'), 1, m.id, m.name, '128GB', 'like-new', 100000, true, 'pending', false from app.device_model m where m.slug = 'iphone-13';
+select set_config('app.via_device_test', '1', false);
+select pg_temp.d('wc_intake', 'intake_grade', jsonb_build_object('device_id', test.id('wc-l1'), 'condition', 'good', 'serial', 'WCSERIALL', 'lock_state', 'none', 'wipe_method', 'factory_reset'));
+select set_config('app.via_device_test', '', false);
+select test.ok('locked and one grade lower: the locked price of that grade', (select d.final_unit_cents = app.locked_price(p.price_cents, true) and d.final_unit_cents < p.price_cents from app.sale_device d join app.device_price p on p.model_id = d.model_id and p.storage = d.storage and p.condition = 'good' where d.id = test.id('wc-l1')));

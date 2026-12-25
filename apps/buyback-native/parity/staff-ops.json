@@ -12,5 +12,6 @@
   "/staff/risk": "Risk",
   "/staff/reviews": "Reviews",
   "/staff/shop": "StaffShop",
-  "/staff/data-checks": "DataChecks"
+  "/staff/data-checks": "DataChecks",
+  "/staff/agents": "Agents"
 }

@@ -1,3 +1,5 @@
+import { customerSignInNotice } from '@almash/kit/customer-login';
+import { almash, sellerOfAlmash } from '@/server/almash-login';
 import 'server-only';
 import { createPublicKey, verify } from 'node:crypto';
 import { refusalMessage } from '@almash/kit/db';
@@ -53,5 +55,14 @@ export const sellerGoogleHandlers: Handler[] = [
     let id: string;
     try { id = await rpc<string>('seller_oauth', { p: { provider: 'google', sub: r.who.sub, email: r.who.email, email_verified: String(r.who.email_verified), name: r.who.name } }); } catch (e) { return bad(refusalMessage(e)); }
     return session(id);
+  } },
+  // the Almash login (REQ-114): the app hands over the hub's one-time code and its own verifier
+  { method: 'POST', pattern: '/seller/almash', auth: 'public', perMinute: 20, run: async (c) => {
+    const who = await clientKey();
+    if (!(await allowed('seller_google', who.key, 20, '1 hour'))) return bad('Too many tries. Wait a little.', 'rate');
+    const p = await almash.finishApp((c.body ?? {}) as { code?: unknown; verifier?: unknown });
+    if (!p) return bad(customerSignInNotice('expired')!);
+    const r = await sellerOfAlmash(p.email);
+    return r.ok ? session(r.id) : bad(customerSignInNotice(r.reason)!);
   } }
 ];

@@ -5,17 +5,22 @@ import { Page } from '@/components/Chrome';
 import { SellerForm, input, label } from '@/features/seller/forms';
 import { getSeller } from '@/server/seller';
 import { rpc } from '@/server/db';
+import { customerSignInNotice } from '@almash/kit/customer-login';
+import { AlmashSignInButton } from '@almash/kit/customer-login/button';
+import { almashReady } from '@/server/almash-login';
 import { googleReady } from '@/integrations/google/oauth';
 
 // Seller sign-in: a password, or a link by email (which is also how a forgotten password is replaced).
-export default async function SignIn({ searchParams }: { searchParams: Promise<{ next?: string; google?: string }> }) {
+export default async function SignIn({ searchParams }: { searchParams: Promise<{ next?: string; google?: string; almash?: string }> }) {
   if (await getSeller()) redirect('/account');
   const sp = await searchParams, next = sp.next ?? '';
-  const m = await rpc<{ google: boolean; phone: boolean }>('signin_methods').catch(() => ({ google: false, phone: false }));
-  const google = m.google && googleReady();
+  const m = await rpc<{ google: boolean; phone: boolean; almash: boolean }>('signin_methods').catch(() => ({ google: false, phone: false, almash: false }));
+  const google = m.google && googleReady(), almash = m.almash && almashReady(), notice = customerSignInNotice(sp.almash);
   return (
     <Page title="Sign in to your account" lead="See your sales, answer an offer and follow your payout." trail={[['Home', '/'], ['Sign in']]}>
       <div className="max-w-[460px] space-y-10">
+        {notice ? <p role="status" className="rounded-lg border border-amber bg-amber/10 p-4 text-navy text-sm">{notice}</p> : null}
+        {almash ? <AlmashSignInButton next={next} className="inline-flex w-full justify-center items-center border border-navy text-navy font-semibold px-5 py-3 rounded-lg" /> : null}
         {google ? <div><a href={`/account/sign-in/google${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="inline-flex w-full justify-center items-center gap-2 border border-navy text-navy font-semibold px-5 py-3 rounded-lg">Continue with Google</a>
           {sp.google ? <p role="alert" className="text-sm text-destructive mt-2">{sp.google.slice(0, 200)}</p> : null}</div> : null}
         <SellerForm use="signIn" button="Sign in" hidden={{ next }}>

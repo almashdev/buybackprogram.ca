@@ -8,6 +8,12 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'The list under it still shows what each visitor looked at, and takes the lead in one tap.',
       'Visitors now counts a person until two minutes after they close the site. Your own visits to the site are not counted.'
     ] },
+  { release: 'p2026-12-24-agents', date: '2026-12-24', summary: 'Each staff role has its own assistant, once an Admin switches it on.',
+    items: [
+      'Agents (in the menu) says if the agent of your role is on. Ask it for help there and read what it did.',
+      'An agent answers from our records and never sends a payout. It opens a To do when a person must act.',
+      'When you answer a seller on a sale, its To do closes by itself.'
+    ] },
   { release: 'p2026-12-19-ports', date: '2026-12-19', summary: 'The chat answers a payment or legal question at once.',
     items: [
       'A chat question about a payment or a legal matter gets a fixed answer at once, and a person still takes over.',

@@ -260,3 +260,15 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 1. Staff emails to an Admin come in one daily email at 07:00, except the kinds set to come at once (at most 3 an hour).
 2. Open **Settings**. Under **Emails to you**, choose for each kind: at once, daily email or off, and press **Save**.
 3. Security codes, legal notices and payouts always come at once. Everything still shows under **Alerts**.
+
+## Agents {#agents}
+> blurb: One assistant for each staff role: switch it on, guide it and see what it did.
+
+1. Open **Agents**. Each card says where that agent stands: no key yet, academy not passed, ready to switch on, or on. Every agent starts off.
+2. When a card says that the agent is ready to switch on, press **Switch on**. Start with one agent, read what it does for a few days, then switch on the next. **Switch off** stops it at once.
+3. Under **Extra instructions**, write what this agent must know that is not in its brief, such as a holiday. Press **Save**. It reads them with its next item.
+4. **What the agents did** lists each item with its result and every step. **Run again** starts a stopped item once more. **Cancel** stops one that waits.
+5. The Admin agent only looks and prepares. It changes nothing: it hands each decision to you.
+6. The rules are in the database. An agent previews each change before it makes it, reads our record before it states a fact or an amount, stays with one person in each item, never asks for an ID, never sends a reminder to a person who asked us to stop, and has no tool for payouts, access, settings or deletions.
+
+> Important: an agent is not a person. It does not show in the staff list, it gets no email, and you cannot give it a lead, a sale or a To do.

@@ -19,7 +19,7 @@ export const START = { heading: 'Sell your first device', text: 'Your offers, la
 /** The fix is written for staff; the seller reads it about themselves (website and app). */
 export const sellerFix = (fix: string) => fix.replace('The seller signs it from the sale page in their account.', 'Sign it on the page of the sale.');
 const onlyOnce = (rows: HomeVM['checks']): HomeVM['checks'] => rows.filter((r, i) => rows.findIndex((x) => x.text === r.text) === i);
-export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean; unread: number; codes: Array<{ code: string; cents: number; min_sale_cents: number; expires_at: string }>; watches: Array<{ id: string; device: string; model: string; storage: string; condition: string; ends_at: string; price_cents: number | null }> }): HomeVM {
+export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean; unread: number; codes: Array<{ code: string; cents: number; min_sale_cents: number; expires_at: string }>; watches: Array<{ id: string; device: string; model: string; storage: string; condition: string; ends_at: string; price_cents: number | null; waiting?: boolean }> }): HomeVM {
   const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
   return {
     title: `${o.first_name === 'there' ? 'Your' : `${o.first_name}, your`} account`,
@@ -31,7 +31,7 @@ export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean
     sales: h.sales.map((s) => ({ id: s.id, title: s.title, amount: dollars(s.final_cents ?? s.offer_cents), status: STATUS[s.status] ?? s.status, meta: `${s.code}, ${longDate(s.created_at)}` })),
     requests: h.requests.map((r) => ({ token: r.token, text: `${r.device ?? 'Your request'}, sent ${longDate(r.created_at)}` })),
     codes: o.codes.map((c) => `${c.code}: ${dollars(c.cents)} extra on your next sale${c.min_sale_cents ? ` of ${dollars(c.min_sale_cents)} or more` : ''}, good until ${longDate(c.expires_at)}. It is added to your offer by itself.`),
-    watches: o.watches.map((w) => ({ id: w.id, device: w.device, text: `${w.price_cents ? `We pay ${dollars(w.price_cents)} now. ` : ''}We tell you when it goes up, until ${longDate(w.ends_at)}.`, to: `/worth/${w.model}/${w.storage.toLowerCase()}/${w.condition}` })),
+    watches: o.watches.map((w) => ({ id: w.id, device: w.device, text: `${w.price_cents ? `We pay ${dollars(w.price_cents)} now. ` : ''}${w.waiting ? 'To start it, press the button in our email.' : `We tell you when it goes up, until ${longDate(w.ends_at)}.`}`, to: `/worth/${w.model}/${w.storage.toLowerCase()}/${w.condition}` })),
     checks: onlyOnce((h.data_checks ?? []).map((i) => ({ key: i.key, blocking: i.severity === 'blocking', text: `${i.severity === 'blocking' ? 'Must fix: ' : ''}${i.message} ${sellerFix(i.fix)}`.trim() }))),
     paid_line: `Paid to you so far: ${dollars(h.paid_cents)}. Signed in as ${h.email}.`
   };

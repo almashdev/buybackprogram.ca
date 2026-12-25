@@ -39,6 +39,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `final_offer_signed` | seller | transactional | The seller signs for the price changes and accepts the final offer. | yes |
 | `game_code` | seller | transactional | A visitor claims the prize they won in the game. | yes |
 | `game_code_reminder` | seller | marketing | A prize code three days from its last day, not used yet, when the person agreed to marketing email. Once. | yes |
+| `lead_staff_message` | seller | transactional | Our team answers a question or a request a person sent through a form. | yes |
 | `marketing_campaign` | seller | marketing | An Admin sends a campaign to everyone who may get marketing email, paced by the daily cap. | yes |
 | `offer_expired` | seller | transactional | An offer passes its last day without an answer. | yes |
 | `offer_ready` | seller | transactional | Sales send the offer for a sell request. | yes |
@@ -51,6 +52,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `rewards_bonus` | seller | transactional | A Platinum or Diamond seller's birthday, or the holiday season day (rewards). | yes |
 | `rewards_tier_up` | seller | transactional | A seller reaches a higher rewards tier by devices sold in two years. | yes |
 | `sell_continue_request` | seller | transactional | A visitor saved a quote with an email address and did not finish the sell request. | yes |
+| `price_watch_confirm` | seller | transactional | Somebody asked for a price alert with an address that has not started one before. The alert starts with the button in this email. | yes |
 | `price_watch_up` | seller | transactional | The price of a device a person asked us to watch went up by the amount in settings or more. One email for all of their devices, then quiet days. In the account and as a push too, for a signed-in seller. | yes |
 | `sell_request_received` | seller | transactional | A visitor sends a sell request from the estimator or the offer form. | yes |
 | `seller_account_created` | seller | transactional | A seller accepts their first offer. | yes |

@@ -51,7 +51,7 @@ select test.eq('a seller sees only their own updates', (select count(*)::integer
 
 select test.ok('every urgent seller notice has a text and every text is urgent', not exists (select 1 from app.notification_type where (urgent and audience = 'seller' and text_body is null) or (text_body is not null and not urgent)));
 select test.ok('every seller notice type that is not a link or a code has account wording', not exists (select 1 from app.notification_type where audience = 'seller' and category = 'transactional' and notice_title is null
-  and code not in ('account_sign_in_link', 'account_password_reset', 'sell_continue_request', 'account_deleted')));
+  and code not in ('account_sign_in_link', 'account_password_reset', 'sell_continue_request', 'account_deleted', 'price_watch_confirm')));
 select test.ok('no notice or text wording has a long dash or a placeholder left over', not exists (select 1 from app.notification_type where concat(notice_title, notice_body, text_body) ~ '[\u2013\u2014]|\{\{'));
 select test.throws('a text that is not urgent is refused', $$update app.notification_type set text_body = 'This is not urgent at all.' where code = 'payout_sent'$$, 'notification_type_text_urgent');
 select test.ok('old notices are purged on schedule', (select app.purge_small() is null or true));

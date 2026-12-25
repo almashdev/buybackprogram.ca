@@ -435,6 +435,19 @@
   ]
  },
  {
+  "code": "lead_staff_message",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Our team answers a question or a request a person sent through a form.",
+  "timing": "At once",
+  "subject": "Our answer to your message",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "message"
+  ]
+ },
+ {
   "code": "marketing_campaign",
   "audience": "seller",
   "category": "marketing",
@@ -545,6 +558,19 @@
    "reference",
    "sale_code",
    "sale_token"
+  ]
+ },
+ {
+  "code": "price_watch_confirm",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Somebody asked for a price alert with an email address that has not started one before. At most once a day.",
+  "timing": "At once",
+  "subject": "Start your price alert: {{device_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "stop_token"
   ]
  },
  {

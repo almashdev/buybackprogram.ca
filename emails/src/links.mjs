@@ -19,6 +19,7 @@ export const PATHS = {
   certificate: '/certificate/{{certificate_code}}',
   sale_review: '/sale/{{sale_token}}/review',
   worth_price: '/worth/{{link_path}}#quote',
+  price_alerts_start: '/price-alerts/{{stop_token}}',
   price_alerts: '/price-alerts/{{stop_token}}',
   worth_model: '/worth/{{model_slug}}',
   staff_reviews: '/staff/reviews',

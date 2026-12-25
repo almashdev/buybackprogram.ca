@@ -81,6 +81,9 @@ begin
   if d.missing or d.graded_at is null then raise exception 'Grade the device first, then record how it was erased.' using errcode = 'P0001'; end if;
   if v_method is not null and v_method not in ('factory_reset', 'drive_erased', 'destroyed') then raise exception 'Choose how it was erased.' using errcode = 'P0001'; end if;
   if v_method = 'destroyed' and s.status not in ('paid_out', 'closed') then raise exception 'A device can be destroyed only after its seller is paid. Until then it may have to go back.' using errcode = 'P0001'; end if;
+  -- the same answer again changes nothing, so the date on a certificate stays
+  if v_method is not distinct from d.wipe_method then return jsonb_build_object('ok', true); end if;
+  if v_method = 'destroyed' and exists (select 1 from app.resale_item r where r.sale_device_id = d.id and r.status in ('listed', 'reserved')) then raise exception 'This device is for sale in the shop. Take it off the shop first.' using errcode = 'P0001'; end if;
   update app.sale_device set wiped = v_method is not null, wipe_method = v_method, wiped_at = case when v_method is not null then now() end, wiped_by = case when v_method is not null then app.staff_now() end,
     wiped_role = case when v_method is not null then app.role_now() end where id = d.id;
   insert into app.audit_log (actor, action, subject, detail) values (app.staff_now()::text, 'device_erased', s.code, jsonb_build_object('device', d.n, 'from', d.wipe_method, 'to', v_method));
