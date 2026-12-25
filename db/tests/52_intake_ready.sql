@@ -68,6 +68,13 @@ select app.intake_followups((select t from n0)); select app.intake_followups((se
 select test.eq('one reminder after a day', (select count(*) from app.notification_outbox where code = 'seller_identity_rejected' and to_address = 'ready@example.test'), 2::bigint);
 select app.intake_followups((select t from n0) + interval '3 days'); select app.intake_followups((select t from n0) + interval '5 days');
 select test.eq('one more after three, and no third', (select count(*) from app.notification_outbox where code = 'seller_identity_rejected' and to_address = 'ready@example.test'), 3::bigint);
+-- a late first run: one reminder, not two in the same hour, and its link is the sale that still waits (the earlier reminders go first: their keys would hide a second one)
+delete from app.notification_outbox where dedupe_key like 'id-again:%' and to_address = 'ready@example.test';
+update app.identity_check set reminded = 0, reminded_at = null, sale_id = null where seller_id = (select seller_id from irs) and status = 'rejected';
+select app.intake_followups((select t from n0) + interval '20 days'); select app.intake_followups((select t from n0) + interval '20 days 30 minutes');
+select test.eq('a late first run reminds once', (select count(*) || ' ' || bool_and(vars ->> 'sale_id' = (select id::text from irs)) from app.notification_outbox where code = 'seller_identity_rejected' and to_address = 'ready@example.test'), '2 true');
+update app.identity_check set sale_id = (select id from irs) where seller_id = (select seller_id from irs) and status = 'rejected';
+select test.ok('a sale from before the rule is not chased', app.records_missing((select jsonb_populate_record(s, '{"status": "paid_out", "received_at": "2026-12-20 15:00Z"}') from app.sale s where s.id = (select id from irs)), '2026-12-26 15:00Z') is null);
 create temp table idmail as select count(*) n from app.notification_outbox where code = 'staff_identity_review' and to_address = (select email from app.staff where id = test.id('staff:ir_fin'));
 select pg_temp.irdoc((select id from irs), 'id_back');
 select test.ok('the back opens the check again by itself, with both sides and what was asked', (select jsonb_array_length(r -> 'docs') = 2 and r ->> 'asked' like 'The front is fine.%' and jsonb_array_length(r -> 'fixes') = 7 from jsonb_array_elements(pg_temp.ird('ir_fin', 'staff_read', 'identity_queue')) r where r ->> 'status' = 'pending' and r ->> 'sale_id' = (select id::text from irs)));

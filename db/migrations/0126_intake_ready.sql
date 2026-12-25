@@ -80,7 +80,7 @@ select pg_temp.patch_fn('app.identity_review(jsonb)'::regprocedure, $$  perform 
   end if;
   perform app.live_bump(array['identity', 'sales', 'payouts']);$$);
 select pg_temp.patch_fn('app.identity_queue(jsonb)'::regprocedure, $$'address', s.address,$$, $$'address', s.address,
-    'asked', case when c.status = 'pending' then (select o.reason from app.identity_check o where o.seller_id = c.seller_id and o.status = 'rejected' order by o.created_at desc limit 1) end,
+    'asked', case when c.status = 'pending' then (select case when o.status = 'rejected' then o.reason end from app.identity_check o where o.seller_id = c.seller_id and o.created_at < c.created_at order by o.created_at desc limit 1) end,
     'fixes', case when c.status = 'pending' then (select jsonb_agg(jsonb_build_object('code', f.code, 'label', f.label, 'fix', f.fix) order by f.sort) from app.id_fix f) end,$$);
 -- the newest picture of each side: the one that was not good enough does not stand beside the new one
 select pg_temp.patch_fn('app.identity_queue(jsonb)'::regprocedure, $$from app.document x where x.seller_id = c.seller_id and x.kind in ('id_front', 'id_back') and x.purged_at is null)$$,
@@ -181,17 +181,18 @@ create index record_chase_staff on app.record_chase (staff_id);
 alter table app.record_chase enable row level security;
 revoke all on app.record_chase from public, anon, authenticated;
 
--- what a received sale still misses, in words; null when nothing does. Sold on or sent back: nothing is asked any more.
+-- what a received sale still misses, in words; null when nothing does. Sold on or sent back: nothing is asked any more. Nor is
+-- it for a sale that came in before this rule. Photos are asked for only while they can be added.
 create function app.records_missing(s app.sale, p_now timestamptz default now()) returns text
 language sql stable security definer set search_path = app, pg_temp as $$
   select nullif(concat_ws(', ',
     case when s.status = 'received' and exists (select 1 from app.sale_device d where d.sale_id = s.id and not d.missing
       and case when app.device_test_needed(d, s) then (app.device_test_run(d.id, 'staff', array['done'])).id is null else d.graded_at is null end) then 'the device test' end,
-    case when not exists (select 1 from app.document o where o.sale_id = s.id and o.kind = 'intake_photo') then 'the inspection photos' end,
+    case when s.status = 'received' and not exists (select 1 from app.document o where o.sale_id = s.id and o.kind = 'intake_photo') then 'the inspection photos' end,
     case when s.status <> 'received' and exists (select 1 from app.sale_device d where d.sale_id = s.id and not d.missing and d.final_unit_cents is distinct from 0 and d.imei_check = 'pending') then 'the IMEI check' end,
     case when s.status in ('inspected', 'final_offer_accepted', 'paid_out') and exists (select 1 from app.sale_device d where d.sale_id = s.id and not d.missing and d.final_unit_cents is distinct from 0 and d.wipe_method is null) then 'how it was erased' end), '')
   where s.status in ('received', 'inspected', 'final_offer_sent', 'final_offer_accepted', 'paid_out')
-    and s.received_at < p_now - make_interval(hours => greatest(app.setting_num('intake_records_hours', 4)::integer, 1)) and s.received_at > p_now - interval '60 days' $$;
+    and s.received_at < p_now - make_interval(hours => greatest(app.setting_num('intake_records_hours', 4)::integer, 1)) and s.received_at > p_now - interval '60 days' and s.received_at >= '2026-12-25 05:00Z' $$;
 
 -- Every half hour. Between 9 am and 8 pm the person who did the work hears once a day for two days, then the Admins once a day
 -- for a week, then once a week. One To do a sale, which closes by itself. The seller whose ID needs a new picture is
@@ -238,15 +239,17 @@ begin
     n_sent := n_sent + 1;
   end loop;
   if v_awake then
-    for c in select i.id, i.reason, i.reminded, i.sale_id, x.email, x.name from app.identity_check i join app.seller x on x.id = i.seller_id
+    for c in select i.id, i.reason, i.reminded, i.sale_id, i.seller_id, x.email, x.name from app.identity_check i join app.seller x on x.id = i.seller_id
         where i.status = 'rejected' and i.reminded < 2 and i.reviewed_at < p_now - case i.reminded when 0 then interval '1 day' else interval '3 days' end and i.reviewed_at > p_now - interval '30 days'
+          and i.reviewed_at >= '2026-12-25 05:00Z' and (i.reminded_at is null or i.reminded_at < p_now - interval '47 hours')
           and x.deleted_at is null and (x.id_verified_until is null or x.id_verified_until <= p_now)
           and not exists (select 1 from app.identity_check n where n.seller_id = i.seller_id and n.created_at > i.created_at)
           and exists (select 1 from app.sale o where o.seller_id = i.seller_id and o.status in ('accepted', 'label_sent', 'dropoff_booked', 'received', 'inspected', 'final_offer_sent', 'final_offer_accepted'))
         for update of i skip locked loop
-      select * into s from app.sale where id = c.sale_id;
+      -- the sale that still waits for the ID, not one that ended since
+      select * into s from app.sale o where o.seller_id = c.seller_id and o.status in ('accepted', 'label_sent', 'dropoff_booked', 'received', 'inspected', 'final_offer_sent', 'final_offer_accepted') order by (o.id = c.sale_id) desc, o.created_at desc limit 1;
       update app.identity_check set reminded = reminded + 1, reminded_at = p_now where id = c.id;
-      perform app.notify('seller_identity_rejected', c.email, jsonb_build_object('first_name', app.first_name(c.name), 'reason', coalesce(c.reason, ''), 'sale_id', c.sale_id, 'sale_token', coalesce(s.token, ''), 'sale_code', coalesce(s.code, '')), 'id-again:' || c.id || ':' || c.reminded);
+      perform app.notify('seller_identity_rejected', c.email, jsonb_build_object('first_name', app.first_name(c.name), 'reason', coalesce(c.reason, ''), 'sale_id', s.id, 'sale_token', coalesce(s.token, ''), 'sale_code', coalesce(s.code, '')), 'id-again:' || c.id || ':' || c.reminded);
       n_ids := n_ids + 1;
     end loop;
   end if;
