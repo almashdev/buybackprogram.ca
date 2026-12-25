@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, type FlatList } from 'react-native';
 import { api } from '../../session';
 import { useNav } from '../../nav';
-import { Button, Empty, Field, P, PullActionsList, Skeleton, Trouble, useTheme } from '../../ui';
+import { PageName } from '../../bar';
+import { Button, Empty, Field, P, PullActionsList, Screen, Skeleton, Trouble, useTheme } from '../../ui';
 import { space } from '../../theme';
 import type { ScreenProps } from '../types';
 import { BlockView, useGo } from './Blocks';
@@ -37,20 +38,21 @@ export function DocPage({ path, hash, n, find }: ScreenProps & { find?: { label:
   useEffect(() => { if (loaded && hash) { const t = setTimeout(() => jump(hash), 120); return () => clearTimeout(t); } }, [loaded, hash, n]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = useGo(onAnchor);
   const act = (id: string) => (id === 'quote' ? go('/') : id === 'search' ? open('/search') : open('/contact'));
-  if (st.s === 'loading') return <View style={{ flex: 1, padding: space.l, backgroundColor: c.bg }}><Skeleton lines={6} /></View>;
+  if (st.s === 'loading') return <Screen><Skeleton lines={6} /></Screen>;
   if (st.s === 'err') return (
-    <View style={{ flex: 1, padding: space.l, gap: space.m, backgroundColor: c.bg }}>
+    <Screen>
       {st.missing ? <Empty title="Page not found" body="That page is not here. Try the search, or see the devices we buy." /> : <Trouble text={st.msg} code={st.offline ? 'offline' : undefined} retry={() => { setSt({ s: 'loading' }); load(); }} />}
       {st.missing ? <><Button title="Search" onPress={() => open('/search')} /><Button kind="quiet" title="The devices we buy" onPress={() => open('/devices')} /></> : null}
-    </View>
+    </Screen>
   );
   const shown = find ? findModels(st.doc.blocks, typed) : st.doc.blocks;
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <PageName title={st.doc.title} />
       <PullActionsList<Block> listRef={list} data={shown} keyExtractor={(b, i) => `${i}${b.t}`} onRefresh={load}
         actions={[{ id: 'quote', label: 'Get a quote' }, { id: 'search', label: 'Search' }, { id: 'contact', label: 'Contact' }]} onAction={act}
-        contentContainerStyle={{ padding: space.l, gap: space.m }} keyboardShouldPersistTaps="handled" onScrollToIndexFailed={() => {}}
-        header={find ? <View style={{ paddingHorizontal: space.l, paddingTop: space.s }}><Field label={find.label} value={typed} onChangeText={setTyped} autoCapitalize="none" autoCorrect={false} returnKeyType="search" /></View> : undefined}
+        pad onScrollToIndexFailed={() => {}}
+        header={find ? <Field label={find.label} value={typed} onChangeText={setTyped} autoCapitalize="none" autoCorrect={false} returnKeyType="search" /> : undefined}
         renderItem={({ item, index }) => <BlockView b={item} i={index} path={st.doc.path} go={go} />}
         ListEmptyComponent={<P quiet>{typed ? find?.none : 'Nothing here yet.'}</P>} />
     </View>

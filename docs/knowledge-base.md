@@ -10,7 +10,7 @@ BuyBack Program (buybackprogram.ca) buys used phones, tablets and laptops in Can
 
 - Next.js 16 (App Router), TypeScript, Node 22, `output: 'standalone'`, one container on the Almash server behind Caddy. Cloudflare is DNS and proxy only. No Vercel, no Cloudflare Workers (owner rule, 2026-11-13). See `docs/hosting/README.md`.
 - Postgres: own database `buyback`, roles `bb_*`. The web role is a member of `service_role` and reaches the database only through `app.*` functions. It has no table access. Staff calls go through `app.door`.
-- `@almash/kit` is a git dependency pinned to a tag in `package.json` (kit-v0.60.3 on Dec 25) and used as `@almash/kit/<module>`. Never copy its files here.
+- `@almash/kit` is a git dependency pinned to a tag in `package.json` (kit-v0.74.0 on Dec 25) and used as `@almash/kit/<module>`. Never copy its files here.
 - Email: Amazon SES for every email. Every email is built from `emails/` in the BuyBack theme.
 - Scheduled work: the server's scheduler calls `POST /api/tick` every minute with `TICK_SECRET`.
 
@@ -82,7 +82,7 @@ Tables, buckets, scheduled jobs and Vercel features the old app used: none (no d
 | R3 | Built in six parts (0031 to 0044), checked locally; rows still open are marked in the plan | `docs/releases/r3.md` |
 | R4 | Parts 1 to 6 built (0038, 0039, 0045 to 0053, part 6 is the books at /staff/accounting), checked locally; only the Fable security audit is open | `docs/releases/r4.md` |
 | R5 | Part 1: evidence, disputes, tips and staff access (0054, 0055). Part 2: device tests (0056, 0058) and the security audit (0057). Checked locally; go-live steps in `docs/handoff/GO_LIVE.md` | `docs/releases/r5.md` |
-| Dec 24 and 25 | Schema 0118. Built, not deployed: the domain is not registered yet | `docs/releases/2026-12-25.md` |
+| Dec 24 and 25 | Schema 0132. Built, not deployed: the domain is not registered yet | `docs/releases/2026-12-25.md` |
 
 New in R3 parts 4 to 6 and R4 parts 2 and 3: staff and Admin calls are rows in `app.door_route` (no door rewrite); outside services each have an adapter with a fake in `src/integrations/` (google, meta, maps, llm, media, ads, crm; media, ads and crm wait in production until their key is set, fakes only in CI and local runs); jobs are listed in `src/server/tick.ts`.
 

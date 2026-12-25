@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
+import { Aside } from '../../bar';
 import { Route } from '../../nav';
 import { space } from '../../theme';
 import { Segments } from '../../ui';
@@ -10,7 +11,7 @@ function Switcher({ items }: { items: Array<{ label: string; path: string }> }) 
   return (
     <View style={{ flex: 1 }}>
       <View style={{ paddingHorizontal: space.l, paddingBottom: space.xs }}><Segments value={at} onPick={setAt} items={items.map((x) => ({ id: x.path, label: x.label }))} /></View>
-      <View style={{ flex: 1 }}><Route path={at} /></View>
+      <Aside on><View style={{ flex: 1 }}><Route path={at} /></View></Aside>
     </View>
   );
 }

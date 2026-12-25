@@ -1,17 +1,24 @@
 // The app's one component set. Most pieces come from the kit (REQ-094). Those drawn here decide whether the app feels native: Screen (clear
-// of the notch, the home bar and the keyboard), Sheet (scrolls, and rises with the keyboard), Row, Group and Details (lists as in the phone's
+// of the notch, the bar and the keyboard), Sheet (scrolls, and rises with the keyboard), Row, Group and Details (lists as in the phone's
 // own Settings), Chips and Segments (choices), SearchBox, and the plain states (Trouble, Empty, Photo). Screens import only this file.
-import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
-import { ActivityIndicator, Animated, FlatList, Image, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type FlatListProps } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode, type Ref } from 'react';
+import { ActivityIndicator, Animated, Image, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type FlatList, type FlatListProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card as KitCard, H2, P, Pressy } from '@almash/kit/native-app/ui';
 import { HIT, radius, space, ThemeProvider, type, useTheme } from '@almash/kit/native-app/theme';
 import { ON_ACCENT, PANEL, SEGMENT_DARK } from './theme';
-import { defaultPull, onRelease, pullPhase, resist, trayIndex, type PullAction, type PullPhase } from '@almash/kit/native-app/pull-actions';
+import type { PullAction } from '@almash/kit/native-app/pull-actions';
+import { PullActionsList as KitList } from '@almash/kit/native-app/PullActions';
+import { useBarActs } from '@almash/kit/native-app/bar';
+// what a page under the bar is made of; the kit's own Screen has no pull to refresh and keeps no room for our tabs
+import { HeadCtx, ScrollOff, useBarScroll } from '@almash/kit/src/native-app/rn/bar-head.ts';
+import { BarTitle, GlideScroll } from '@almash/kit/src/native-app/rn/bar-title.tsx';
+import { usePullHold } from '@almash/kit/src/native-app/rn/hold.ts';
+import { BarSearch } from './bar';
 import { Icon, type IconName } from './icons';
 
-export { Badge, Field, H1, H2, Note, P, Pressy, Reveal, Skeleton, success } from '@almash/kit/native-app/ui';
+export { H1 } from './bar';
+export { Badge, Field, H2, Note, P, Pressy, Reveal, Skeleton, success } from '@almash/kit/native-app/ui';
 export { ThemeProvider, useTheme } from '@almash/kit/native-app/theme';
 export { Icon, type IconName } from './icons';
 
@@ -34,65 +41,34 @@ function PanelBox({ children, center }: { children: ReactNode; center?: boolean 
 /** The space a screen keeps free at its end for the home bar. A tab has the tab bar there, so it needs none; the navigator sets it. */
 export const EndPad = createContext(0);
 
-/** How many sheets and full-screen windows are open. A drag inside one also reaches the list it was opened from, so a list does not pull while one is. */
-let over = 0;
-export function usePullHold(open: boolean) { useEffect(() => { if (!open) return; over++; return () => { over--; }; }, [open]); }
-
-type Parts = 'refreshControl' | 'onScroll' | 'onRefresh' | 'ListEmptyComponent' | 'ListFooterComponent' | 'ListHeaderComponent';
+type Parts = 'refreshControl' | 'onScroll' | 'onRefresh' | 'ListEmptyComponent' | 'ListFooterComponent' | 'ListHeaderComponent' | 'contentContainerStyle';
 type ListProps<T> = Omit<FlatListProps<T>, Parts> & {
   actions?: PullAction[]; onAction: (id: string) => void; onRefresh: () => Promise<unknown> | void; header?: ReactNode; listRef?: Ref<FlatList<T>>;
-  ListEmptyComponent?: ReactElement | null; ListFooterComponent?: ReactElement | null;
+  ListEmptyComponent?: ReactElement | null; ListFooterComponent?: ReactElement | null; /** the rows keep the page's own margin and stand apart */ pad?: boolean;
 };
-/** The pull-down list: pull to refresh, pull further and hold for the actions. The rules (how far, which action) are the kit's; the gesture is drawn
- *  here because the kit's own list (0.50) also pulls on a drag inside a sheet it opened, on a drag that only reached the top halfway, and keeps
- *  the callbacks of its first drawing. Here a pull counts only when the finger went down with the list at its top and nothing open over it. */
-export function PullActionsList<T>({ actions = [], onAction, onRefresh, header, listRef, contentContainerStyle, ListEmptyComponent, ListFooterComponent, ...list }: ListProps<T>) {
-  const { c, reduce } = useTheme(); const end = useContext(EndPad);
-  const now = useRef({ actions, onAction, onRefresh }); now.current = { actions, onAction, onRefresh };
-  const top = useRef(true), began = useRef(true), since = useRef<number | null>(null), box = useRef<ComponentRef<typeof View>>(null), at = useRef({ x: 0, w: 360 });
-  const y = useRef(new Animated.Value(0)).current; const [phase, setPhase] = useState<PullPhase>('idle'); const [slot, setSlot] = useState(-1);
-  const pan = useRef((() => {
-    const cfg = () => ({ ...defaultPull, hasSearch: false, actions: now.current.actions });
-    const held = () => (since.current === null ? 0 : Date.now() - since.current);
-    const phaseAt = (dy: number) => pullPhase(cfg(), dy, held(), { atTop: began.current && top.current, modal: over > 0 });
-    const stop = () => { since.current = null; setPhase('idle'); setSlot(-1); Animated.timing(y, { toValue: 0, duration: 200, useNativeDriver: true }).start(); };
-    return PanResponder.create({
-      onStartShouldSetPanResponderCapture: () => { began.current = top.current && over === 0; return false; },
-      onMoveShouldSetPanResponder: (_e, g) => began.current && top.current && over === 0 && g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx),
-      onPanResponderGrant: () => { box.current?.measureInWindow((x, _y, w) => { at.current = { x, w }; }); },
-      onPanResponderMove: (_e, g) => {
-        if (g.dy < defaultPull.trayAt) since.current = null; else since.current ??= Date.now();
-        const next = phaseAt(g.dy);
-        setPhase((p) => { if (p !== next && (next === 'refresh' || next === 'tray')) Haptics.selectionAsync().catch(() => {}); return next; });
-        if (next === 'tray') setSlot(trayIndex(g.moveX - at.current.x, at.current.w, now.current.actions.length));
-        y.setValue(reduce ? 0 : resist(g.dy));
-      },
-      onPanResponderRelease: (_e, g) => {
-        const r = onRelease(cfg(), phaseAt(g.dy), g.dy, g.moveX - at.current.x, at.current.w); stop();
-        if (r.kind === 'refresh') Promise.resolve(now.current.onRefresh()).catch(() => {}); else if (r.kind === 'action') now.current.onAction(r.id);
-      },
-      onPanResponderTerminate: stop
-    });
-  })()).current;
-  return (
-    <View ref={box} style={{ flex: 1 }} {...pan.panHandlers}>
-      {phase === 'tray' ? <View accessibilityLiveRegion="polite" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, flexDirection: 'row', gap: space.s, padding: space.m }}>
-        {actions.map((a, i) => <View key={a.id} style={{ flex: 1, minHeight: HIT, alignItems: 'center', justifyContent: 'center', borderRadius: radius.inner, backgroundColor: i === slot ? c.ink : c.surface }}><Text numberOfLines={1} style={{ color: i === slot ? c.onInk : c.text, fontSize: type.small, fontWeight: '600' }}>{a.label}</Text></View>)}
-      </View> : phase === 'refresh' ? <Text style={{ position: 'absolute', top: space.s, alignSelf: 'center', color: c.text2, fontSize: type.small }}>Release to refresh</Text> : null}
-      <Animated.View style={{ flex: 1, transform: [{ translateY: y }] }}>
-        <FlatList<T> ref={listRef} keyboardShouldPersistTaps="handled" {...list} contentContainerStyle={[{ paddingBottom: space.xl + end }, contentContainerStyle]} ListHeaderComponent={header ? <>{header}</> : undefined}
-          ListEmptyComponent={ListEmptyComponent ?? undefined} ListFooterComponent={ListFooterComponent ?? undefined} onScroll={(e) => { top.current = e.nativeEvent.contentOffset.y <= 0; }} scrollEventThrottle={16} />
-      </Animated.View>
-    </View>
-  );
+/** Whether this page runs on under the iPhone's bar: the phone then keeps the last line clear of the home bar by itself. */
+const useUnder = () => { const h = useContext(HeadCtx); return !!h && Platform.OS === 'ios'; };
+/** The pull-down list, the kit's own: pull to refresh, pull further and hold for the actions. The same actions stand in the bar: what makes something new in sight, the rest in its menu. */
+export function PullActionsList<T>({ actions = [], onAction, header, pad, ListEmptyComponent, ListFooterComponent, renderItem, ...list }: ListProps<T>) {
+  const end = useContext(EndPad), under = useUnder(), head = useContext(HeadCtx);
+  useBarActs(actions.filter((a) => a.id !== 'search').map((a) => { const make = a.id === 'new' || a.id === 'scan'; return { key: make ? 'primary' : 'page', item: { label: a.label, onPress: () => onAction(a.id), ...(a.id === 'new' ? { icon: 'plus' as const, sf: 'plus' } : {}) } }; }));
+  const at = (x: ReactNode, top = 0) => (pad && x ? <View style={{ paddingHorizontal: space.l, paddingTop: top }}>{x}</View> : x);
+  return <KitList<T> keyboardShouldPersistTaps="handled" {...list} actions={actions} onAction={onAction} header={header ? at(header, head?.tab ? 0 : space.l) : undefined}
+    renderItem={pad && renderItem ? (x) => <View style={{ paddingHorizontal: space.l }}>{renderItem(x)}</View> : renderItem} contentContainerStyle={{ paddingBottom: space.xl + (under ? 0 : end), gap: pad ? space.m : 0 }}
+    ListEmptyComponent={ListEmptyComponent ? <>{at(ListEmptyComponent)}</> : undefined} ListFooterComponent={ListFooterComponent ? <>{at(ListFooterComponent)}</> : undefined} />;
 }
 
 export function Screen({ children, scroll = true, pad = true, onRefresh }: { children: ReactNode; scroll?: boolean; pad?: boolean; onRefresh?: () => Promise<unknown> | void }) {
-  const { c } = useTheme(); const end = useContext(EndPad); const [busy, setBusy] = useState(false);
+  const { c } = useTheme(); const end = useContext(EndPad); const [busy, setBusy] = useState(false); const still = useRef(new Animated.Value(0)).current;
+  const { head, under, onY } = useBarScroll(scroll);
   const pull = async () => { setBusy(true); await onRefresh?.(); setBusy(false); };
-  const inner = { padding: pad ? space.l : 0, gap: space.m, paddingBottom: (pad ? space.xl : 0) + end };
+  const inner = { padding: pad ? space.l : 0, gap: space.m, paddingBottom: (pad ? space.xl : 0) + (under ? 0 : end) };
   if (!scroll) return <View style={[{ flex: 1, backgroundColor: c.bg }, inner]}>{children}</View>;
-  return <ScrollView refreshControl={onRefresh ? <RefreshControl refreshing={busy} onRefresh={pull} tintColor={c.text2} /> : undefined} style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentInsetAdjustmentBehavior="never">{children}</ScrollView>;
+  const same = { refreshControl: onRefresh ? <RefreshControl refreshing={busy} onRefresh={pull} tintColor={c.text2} /> : undefined, style: { flex: 1, backgroundColor: c.bg }, keyboardShouldPersistTaps: 'handled', keyboardDismissMode: 'interactive' } as const;
+  if (!head) return <ScrollView {...same} contentContainerStyle={inner} contentInsetAdjustmentBehavior="never">{children}</ScrollView>;
+  // under the bar the page starts with its large title, and the bar follows it
+  return <GlideScroll {...same} shift={still} contentInsetAdjustmentBehavior="automatic" bounces={!under || !!onRefresh} scrollEventThrottle={16} onScroll={(e) => { onY(e.nativeEvent.contentOffset.y); }}>
+    <ScrollOff.Provider value={true}><BarTitle /><View style={head.tab && pad ? { ...inner, paddingTop: 0 } : inner}>{children}</View></ScrollOff.Provider></GlideScroll>;
 }
 
 // A phone shows one sheet at a time and opens the next only from inside the one on screen. A question that can come from any
@@ -208,6 +184,9 @@ export function Chips({ items, value, onPick }: { items: Array<{ id: string; lab
     </View>
   );
 }
+
+/** The search of a page's own list: in the bar at the top, or here where the page has no bar of its own. */
+export function ListSearch(p: { label: string; value: string; onChange: (v: string) => void }) { return <BarSearch {...p} plain={<SearchBox {...p} />} />; }
 
 /** The search field of a list: always in view, with a clear button. */
 export function SearchBox({ label, value, onChange, onSubmit, autoFocus }: { label: string; value: string; onChange: (v: string) => void; onSubmit?: () => void; autoFocus?: boolean }) {

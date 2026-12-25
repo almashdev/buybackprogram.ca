@@ -114,6 +114,8 @@ export function StaffVisitors({ query }: ScreenProps) {
   );
 }
 
+/** The map's own question every few seconds: who is on the site now. A refusal takes the visitors off the screen. */
+const askMap = async (q: string) => { const r = await api.get<unknown>('staff', `/staff/live-map/ask${q}`); return r.ok ? { status: 200, body: r.data } : { status: r.code === 'auth' ? 401 : r.code === 'not_found' ? 403 : 0, body: { error: r.error } }; };
 /** /staff/live-map: the site's street map drawn natively (REQ-112), then what each recent visitor looked at. */
 export function StaffLiveMap(_p: ScreenProps) {
   const s = useLoad<R>('/staff/live-map', 10000); const { open } = useNav();
@@ -121,7 +123,7 @@ export function StaffLiveMap(_p: ScreenProps) {
     <Load s={s}>{(d) => (
       <Screen>
         <H1>Live map</H1>
-        <LiveMap site={SITE} data={d.map} area="Ontario" words={{ lead: 'Lead', order: 'Sale' }} onOpen={open} />
+        <LiveMap site={SITE} data={d.map} ask={askMap} area="Ontario" words={{ lead: 'Lead', order: 'Sale' }} onOpen={open} />
         <Section title={`What they looked at, last ${d.minutes} minutes`}>{d.visitors.length ? d.visitors.map((v: R) => <Card key={v.sid}><Row title={place(v as any)} detail={`${v.models?.length ? `Looked at ${v.models.map((m: R) => m.name).join(', ')}` : v.path ?? ''} · ${v.pages} ${v.pages === 1 ? 'page' : 'pages'}`} trailing={when(v.last_at)} />
           {intent(v.level, v.score)}
           {!v.lead ? <Button kind="quiet" title="History" onPress={() => open(`/staff/visitors?vid=${v.vid}`)} />

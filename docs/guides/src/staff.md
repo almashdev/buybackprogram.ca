@@ -187,7 +187,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 1. **To do** lists your open to-dos. Each one names the person and the device it is about. Press its title to open the record. Press **Done** when it is finished or **Tomorrow** to move it. **Also:** on a To do means that the same person has more than one thing waiting. Do them all in one contact, then press **Done**.
 2. Add your own with **Add**.
 3. **Alerts** shows what changed. Press **Mark all read** when you have seen them. An alert also counts as read once you open it, or the page it is about, on the site or in the app. When a colleague opens a chat, its alerts go away for everybody and come back when the visitor writes again. A To do counts until it is done.
-4. Something broken? Press **Report a bug** at the top of any page and say what you did and what you saw. **My bug reports**, in the Help group, shows where each report stands.
+4. Something broken? Press **Report a bug** at the top of any page and say what you did and what you saw. Add up to six pictures at once: they send while you write, and you can press **Send report** before they are all there. In the app, **Report a bug** is in the menu at the top right of a page and under **More**. **My bug reports**, in the Help group, shows where each report stands.
 5. Sign in to the app with your own phone key (see "Your phone app sign-in"). In the BuyBack Program app, open **Alerts** and press **Turn alerts on** to get every alert that is not a digest on your phone. Choose the topics: new leads, sales, hot visitors, urgent alerts. Press **Send a test alert** to check it works.
 6. Sellers get their updates the same way: by email always, in their account, as an app alert, and by text only for urgent ones. A seller who asks "did you text me?" can read the same words under **All updates** in their account.
 
@@ -236,7 +236,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 1. Open **Live map**. A dot is a visitor, a ring is a lead and a dot in a ring is a sale. Press one, or its line in the list, to see the place, the page, where they came from and a button to the lead or sale. A place is the area their connection reports, to about 1 km, never an address.
 2. The buttons above the map turn **Visitors now**, **Last 7 days** and **Leads and sales** on and off. **World** shows people outside Ontario. **Full screen** suits a TV on the wall.
 3. The list under the map shows the models each recent visitor looked at and how interested they look. When a visitor already has a lead nobody holds, press **Take the lead** to hold it and open it.
-4. The same button is on **Live visitors**. Call or write within the first reply target, as for any lead.
+4. The map asks who is here every few seconds, so a new visitor shows within about 5 seconds, on the website and in the app.
+5. The same button is on **Live visitors**. Call or write within the first reply target, as for any lead.
 
 ## Messages from Messenger, Instagram and WhatsApp {#apps}
 > blurb: App messages land in Chats beside the website chat.
@@ -375,7 +376,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 2. Access pauses after 5 days in a row without using the portal (you are warned by email on day 3). You then see only **You no longer have access**: press **Click here to restore it** and an Admin brings it back. You get **Your access is back** by email.
 3. Add the BuyBack Program widget to your phone's Home Screen or Lock Screen. It shows the next drop-offs and the count and first few things that wait for your role. It never shows a person's name or an amount, and signing out clears it. A mark such as **2 late** means a lead, a chat or a return has passed its time. On an iPhone you choose what it shows: press and hold the widget, tap Edit Widget, then Show, and pick one of your lists, such as **Drop-offs**.
 4. Tap an alert on your phone to open the page it is about. Press and hold the app icon for your main pages.
-5. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.
+5. At the top of every page of the app are its name and its buttons: **Find anything**, **To do**, **Alerts** and the menu with the rest. On a page you opened, the way back is at the left. On a list, type in the search field at the top. If you have more than one portal, the button at the top left changes it.
+6. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.
 
 ## Your phone app sign-in {#my-account}
 > blurb: Everyone: a key for your phone, and money codes for Finance and Admin.

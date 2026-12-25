@@ -109,6 +109,7 @@
         }
       ],
       "expo-quick-actions",
+      "@almash/kit/native-app/bar-plugin",
       "@react-native-firebase/app",
       "@react-native-firebase/messaging",
       [

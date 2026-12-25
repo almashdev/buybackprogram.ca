@@ -5,6 +5,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenGuard } from '@almash/kit/native-app/problem';
 import { Frame } from '@almash/kit/native-app/Layout';
+import { BarFrame } from '@almash/kit/native-app/bar';
+import { Aside, Bar } from './bar';
 import { EndPad, Empty, H2, Icon, P, Pressy, Screen, useTheme } from './ui';
 import { HIT, space, type } from './theme';
 import { BAR, panes, sideTabs } from './layout';
@@ -17,7 +19,7 @@ import { PhotoTray } from './PhotoTray';
 import { listOf, tabFor, type Portal } from './portals/menu';
 
 // In-app navigation by site path: every link in the app is a site path, and parity.json says which native screen shows it. Pages open on
-// the phone's own navigation stack (native header, back button, swipe back, and the page underneath kept as it was).
+// the phone's own navigation stack (the kit's bar with a way back, swipe back, and the page underneath kept as it was).
 const MAP: ParityMap = { ...(parity as ParityMap), ...LOCAL };
 type Pages = { home: { screen?: string; params?: { hash: string; n: number } } | undefined; page: { path: string }; pdf: { url: string; title: string } };
 const ref = createNavigationContainerRef<Pages>();
@@ -42,13 +44,14 @@ export function Route({ path, hash, n }: { path: string; hash?: string; n?: numb
   return <C key={path} path={r.path} params={r.params} query={r.query} hash={hash ?? r.hash} n={n} />;
 }
 
-/** Keeps a page clear of both side insets and above the keyboard. `bar`: the tabs stand left of it and keep the left inset themselves. Each pane caps its own width (Frame). */
-function PageFrame({ children, end = 0, bar }: { children: ReactNode; end?: number; bar?: boolean }) {
+type BarOf = Omit<Parameters<typeof BarFrame>[0], 'children'>;
+/** A screen: its bar at the top, then the page, clear of both side insets and above the keyboard. `side`: the tabs stand left of it and keep the left inset themselves. Each pane caps its own width (Frame). */
+function PageFrame({ children, end = 0, side, bar }: { children: ReactNode; end?: number; side?: boolean; bar: BarOf }) {
   const { c } = useTheme(); const i = useSafeAreaInsets();
   return (
     <EndPad.Provider value={end}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={i.top + 44} style={{ flex: 1, backgroundColor: c.bg }}>
-        <View style={{ flex: 1, flexDirection: 'row', marginLeft: bar ? 0 : i.left, marginRight: i.right }}>{children}</View>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.bg }}>
+        <View style={{ flex: 1, marginLeft: side ? 0 : i.left, marginRight: i.right }}><BarFrame {...bar}><View style={{ flex: 1, flexDirection: 'row' }}>{children}</View></BarFrame></View>
       </KeyboardAvoidingView>
     </EndPad.Provider>
   );
@@ -62,7 +65,7 @@ function ListPane({ width, hidden, pick, children }: { width: number; hidden?: b
 
 /** The body of a tab. In a wide window a tab that is a list or a menu (`master`) shows the page of a row beside it. The page stays the same one when
  *  the window folds: it then covers the list, with a way back, and what was typed in it is kept. In a narrow window a row opens on the stack. */
-export function TabFrame({ master, children }: { master: boolean; children: ReactNode }) {
+export function TabFrame({ master, bar, children }: { master: boolean; bar: BarOf; children: ReactNode }) {
   const { width, height } = useWindowDimensions(); const i = useSafeAreaInsets(); const { c } = useTheme(); const nav = useNav(); const front = useIsFocused();
   const side = sideTabs(width, height), p = panes(width, i, side ? BAR : 0), split = master && p.split;
   const [at, setAt] = useState<string | null>(null); const alone = at !== null && !split;
@@ -71,11 +74,11 @@ export function TabFrame({ master, children }: { master: boolean; children: Reac
   useEffect(() => { if (!alone || !front) return; const s = BackHandler.addEventListener('hardwareBackPress', () => { setAt(null); return true; }); return () => s.remove(); }, [alone, front]);
   const inPane = useMemo(() => ({ ...nav, back: close }), [nav, close]);
   return (
-    <PageFrame bar={side}>
-      <ListPane key="list" width={split ? p.list : 0} hidden={alone} pick={pick}>{children}</ListPane>
+    <PageFrame side={side} bar={bar}>
+      <ListPane key="list" width={split ? p.list : 0} hidden={alone} pick={pick}><Aside on={split || alone}>{children}</Aside></ListPane>
       {at !== null || split ? <View key="page" style={{ flex: 1 }}>
         {alone ? <View style={{ paddingHorizontal: space.s }}><Pressy label="Go back" onPress={close}><View style={{ flexDirection: 'row', alignItems: 'center', minHeight: HIT, gap: space.xs }}><Icon name="back" color={c.ink} /><Text style={{ color: c.ink, fontSize: type.body }}>Back</Text></View></Pressy></View> : null}
-        <N.Provider value={inPane}><Frame>{at !== null ? <ScreenGuard key={at}><Route path={at} /></ScreenGuard> : <View style={{ flex: 1, justifyContent: 'center' }}><Empty title="Nothing open" body="Choose a row on the left. It opens here." /></View>}</Frame></N.Provider>
+        <N.Provider value={inPane}><Frame>{at !== null ? <Aside on><ScreenGuard key={at}><Route path={at} /></ScreenGuard></Aside> : <View style={{ flex: 1, justifyContent: 'center' }}><Empty title="Nothing open" body="Choose a row on the left. It opens here." /></View>}</Frame></N.Provider>
       </View> : null}
     </PageFrame>
   );
@@ -87,14 +90,15 @@ function Page({ route, navigation }: { route: { params: { path: string } }; navi
   const p = panes(width, i, 0), list = listOf(path, roles), split = p.split && list !== null;
   const pick = useCallback((to: string) => { if (listOf(to, roles) !== list) return false; navigation.setParams({ path: to }); return true; }, [list, roles, navigation]);
   return (
-    <PageFrame end={Math.max(i.bottom, 1)}>
-      {split ? <ListPane key="list" width={p.list} pick={pick}><ScreenGuard key={list}><Route path={list} /></ScreenGuard></ListPane> : null}
-      <View key="page" style={{ flex: 1 }}><Frame><ScreenGuard key={path}><Route path={path} /></ScreenGuard></Frame></View>
+    <PageFrame end={Math.max(i.bottom, 1)} bar={{ at: { path } }}>
+      {split ? <ListPane key="list" width={p.list} pick={pick}><Aside on><ScreenGuard key={list}><Route path={list} /></ScreenGuard></Aside></ListPane> : null}
+      <View key="page" style={{ flex: 1 }}><Frame><Aside on={split}><ScreenGuard key={path}><Route path={path} /></ScreenGuard></Aside></Frame></View>
     </PageFrame>
   );
 }
-function PdfPage({ route }: { route: { params: { url: string } } }) { const i = useSafeAreaInsets(); return <View style={{ flex: 1, paddingBottom: i.bottom, paddingLeft: i.left, paddingRight: i.right }}><ScreenGuard key={route.params.url}><PdfViewer url={route.params.url} /></ScreenGuard></View>; }
+function PdfPage({ route }: { route: { params: { url: string; title: string } } }) { const i = useSafeAreaInsets(); return <View style={{ flex: 1, paddingBottom: i.bottom, paddingLeft: i.left, paddingRight: i.right }}><BarFrame at={{ path: '/app/pdf' }} title={route.params.title}><ScreenGuard key={route.params.url}><PdfViewer url={route.params.url} /></ScreenGuard></BarFrame></View>; }
 
+const canGoBack = () => ref.isReady() && ref.canGoBack();
 export function NavProvider({ home }: { home: () => ReactNode }) {
   const { c, dark } = useTheme();
   const [portal, setPortal] = useState<Portal | undefined>(undefined); const at = useRef(portal); at.current = portal; const n = useRef(0);
@@ -116,11 +120,14 @@ export function NavProvider({ home }: { home: () => ReactNode }) {
   return (
     <N.Provider value={nav}>
       <NavigationContainer ref={ref} theme={theme} onReady={() => { const w = waiting.current; waiting.current = null; if (w) open(w); }}>
-        <Stack.Navigator screenOptions={{ headerTitle: '', headerBackButtonDisplayMode: 'minimal', headerTintColor: c.ink, headerShadowVisible: false, headerStyle: { backgroundColor: c.bg }, contentStyle: { backgroundColor: c.bg } }}>
-          <Stack.Screen name="home" component={Home} options={{ headerShown: false }} />
-          <Stack.Screen name="page" component={Page} />
-          <Stack.Screen name="pdf" component={PdfPage} options={({ route }) => ({ headerTitle: route.params.title })} />
-        </Stack.Navigator>
+        <Bar open={open} back={back} canGoBack={canGoBack}>
+          {/* every screen has the kit's bar (src/bar.tsx), so the stack draws none; swipe back stays the phone's own */}
+          <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
+            <Stack.Screen name="home" component={Home} />
+            <Stack.Screen name="page" component={Page} />
+            <Stack.Screen name="pdf" component={PdfPage} />
+          </Stack.Navigator>
+        </Bar>
         <PhotoTray open={open} />
       </NavigationContainer>
     </N.Provider>

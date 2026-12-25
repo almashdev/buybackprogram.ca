@@ -3,7 +3,7 @@ import { Alert, Share, Switch, Text, View } from 'react-native';
 import { api } from '../../../session';
 import { useMoney } from '../../../useMoney';
 import { useNav, useReturn } from '../../../nav';
-import { Badge, Button, Card, Chips, Details, Empty, Field, H1, H2, Note, OverSheets, P, Photo, Pick, PullActionsList, Reveal, Row, SearchBox, Sheet, Skeleton, Toast, Trouble, success, useTheme } from '../../../ui';
+import { Badge, Button, Card, Chips, Details, Empty, Field, H1, H2, Note, OverSheets, P, Photo, Pick, PullActionsList, Reveal, Row, Screen, ListSearch, Sheet, Skeleton, Toast, Trouble, success, useTheme } from '../../../ui';
 import { space } from '../../../theme';
 import { dayWords } from '../sales/logic';
 import { later } from '../../../uploads';
@@ -141,11 +141,11 @@ export function OpsPage({ name, query = {}, id, footer }: { name: string; query?
       ) : null}
       <PdfButtons pdfs={page?.pdfs} />
       {page?.share?.map((s) => <Button key={s.filename} kind="quiet" title={s.label} onPress={() => Share.share({ message: s.text, title: s.filename })} />)}
-      {many || search ? <SearchBox label="Search this page" value={search} onChange={setSearch} /> : null}
+      {many || search ? <ListSearch label="Search this page" value={search} onChange={setSearch} /> : null}
     </View>
   );
-  if (!page && !err) return <View style={{ flex: 1, padding: space.l, backgroundColor: c.bg }}><Skeleton lines={5} /></View>;
-  if (!page && err) return <View style={{ flex: 1, padding: space.l, backgroundColor: c.bg }}><Trouble text={err.text} code={err.code} retry={() => load(q)} /></View>;
+  if (!page && !err) return <Screen><Skeleton lines={5} /></Screen>;
+  if (!page && err) return <Screen><Trouble text={err.text} code={err.code} retry={() => load(q)} /></Screen>;
   const blocks = filterBlocks(page!.blocks, search);
   return (
     <OverSheets node={money.sheet}><View style={{ flex: 1, backgroundColor: c.bg }}>
