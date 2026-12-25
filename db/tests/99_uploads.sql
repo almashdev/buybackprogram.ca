@@ -32,6 +32,7 @@ select test.ok('an answer saved after them keeps the photos', (select cardinalit
 select pg_temp.add('up-5', (select photo from up_i));
 select test.ok('a check that is only a photo passes with it', (select cardinality(doc_ids) = 1 and outcome = 'pass' from pg_temp.res((select photo from up_i))));
 select test.throws('Sales adds no photo to a check', format('select pg_temp.add(%L, %L, %L, %L)', 'up-6', (select photo from up_i), 'up-a', 'up_sales'), 'added by Intake');
+select test.throws('a photo filed on another sale never joins the check of this device', format($$select app.document_add(jsonb_build_object('kind', 'intake_photo', 'sale_id', %L, 'device_id', %L, 'key', 'intake/up-7', 'content_type', 'image/jpeg', 'bytes', 100, 'sha256', 'aa', 'staff_id', %L, 'item', %L))$$, test.id('up-b'), test.id('up-a1'), test.id('staff:up_intake'), (select photo from up_i)), 'not on this sale');
 select test.throws('the test does not finish without its photos', format($$select pg_temp.d('staff_do', 'intake_test_finish', jsonb_build_object('device_id', %L))$$, test.id('up-a1')), '.');
 
 -- a photo of a device for sale
