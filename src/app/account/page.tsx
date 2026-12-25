@@ -24,7 +24,7 @@ export default async function Account() {
   const issues = readIssues(h.data_checks).map((i) => ({ ...i, fix: sellerFix(i.fix) })).filter((i, n, all) => all.findIndex((x) => x.message === i.message && x.fix === i.fix) === n);
   const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
   return (
-    <Page title={`${me.first_name === 'there' ? 'Your' : `${me.first_name}, your`} account`} trail={[['Home', '/'], ['Your account']]}>
+    <Page offers={false} title={`${me.first_name === 'there' ? 'Your' : `${me.first_name}, your`} account`} trail={[['Home', '/'], ['Your account']]}>
       <div className="max-w-[760px] space-y-6">
         {/* REQ-029: what to fix on the account or a sale under way, the same list staff see (kit data-checks) */}
         {issues.length ? <DataCheckPopup issues={issues} who="your account">{issues.some((i) => i.key.startsWith('seller_')) ? <Link className="underline" href="/account/profile">Open Payout details and password</Link> : null}</DataCheckPopup> : null}

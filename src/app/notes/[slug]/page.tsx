@@ -2,6 +2,7 @@ import '@almash/kit/blog/blog.css';
 import { notFound } from 'next/navigation';
 import { BlogPostView, postMeta } from '@almash/kit/blog/pages';
 import { Footer, JsonLd, Navigation } from '@/components/Chrome';
+import { OfferBar } from '@/components/OfferBar';
 import { NOTES } from '@/features/notes/config';
 import { SITE } from '@/lib/site-seo';
 import { publishedNote } from '@/server/notes';
@@ -20,5 +21,5 @@ export async function generateMetadata({ params }: Props) {
 export default async function Note({ params }: Props) {
   const p = await publishedNote((await params).slug);
   if (!p) notFound();
-  return <><JsonLd trail={[['Home', '/'], ['Notes', '/notes'], [p.title]]} path={`/notes/${p.slug}`} /><Navigation /><main className="pt-24"><BlogPostView seo={SITE} cfg={NOTES} post={p} /></main><Footer /></>;
+  return <><JsonLd trail={[['Home', '/'], ['Notes', '/notes'], [p.title]]} path={`/notes/${p.slug}`} /><Navigation /><main className="pt-24"><BlogPostView seo={SITE} cfg={NOTES} post={p} /></main><OfferBar /><Footer /></>;
 }

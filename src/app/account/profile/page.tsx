@@ -10,7 +10,7 @@ export default async function Profile() {
   const me = await requireSeller('/account/profile');
   const h = await rpc<Home>('seller_home', { p_seller: me.id });
   return (
-    <Page title="Payout details and password" trail={[['Home', '/'], ['Your account', '/account'], ['Profile']]}>
+    <Page offers={false} title="Payout details and password" trail={[['Home', '/'], ['Your account', '/account'], ['Profile']]}>
       <div className="max-w-[520px] space-y-10">
         <section><h2 className="font-[var(--font-clash)] text-navy text-lg font-semibold mb-3">How you are paid</h2>
           <SellerForm use="saveProfile" button="Save payout details" money>

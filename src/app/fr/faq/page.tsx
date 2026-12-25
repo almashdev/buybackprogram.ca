@@ -19,7 +19,7 @@ export default async function FaqFr() {
   const trail = [['Accueil', '/fr'], ['Questions']] as const;
   return (
     <div lang="fr-CA">
-      <Page title="Questions et réponses" lead="Offres, inspection, paiement et ce que nous achetons, en mots simples." trail={trail}>
+      <Page offers="fr" title="Questions et réponses" lead="Offres, inspection, paiement et ce que nous achetons, en mots simples." trail={trail}>
         <div className="max-w-[760px] divide-y divide-border bg-card rounded-2xl border border-border px-6">
           {FR_FAQ.map((f) => (<section key={f.question} className="py-5"><h2 className="font-semibold text-navy text-lg">{f.question}</h2><p className="text-grey-text mt-2">{f.answer}</p></section>))}
         </div>

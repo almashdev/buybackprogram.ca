@@ -42,3 +42,8 @@ export async function industryPage(type: string, industry: string, place: string
 }
 export interface Industry { slug: string; name: string; plural: string; uses: string; types: Array<{ id: string; plural: string }> }
 export const industries = (): Promise<Industry[]> => rpc<Industry[]>('industries_public').catch(() => []);
+/** What we hold about selling from an Ontario place (mail days, sellers paid there), for the grid page that stands for /sell/<model>/<place>. */
+export async function localFacts(model: string, world: string): Promise<SeoPage['place']> {
+  const p = typePlace(world); if (!p) return null;
+  return seoPage('sell', model, p).then((d) => (d.status === 'ok' ? d.place : null)).catch(() => null);
+}

@@ -2,10 +2,11 @@ import { pageField } from '@almash/kit/track';
 import 'server-only';
 import { refusalMessage } from '@almash/kit/db';
 import { escalationFor } from '@almash/kit/chat';
-import { HOLD } from '@/features/chat/topics';
+import { HOLD, siteAnswer } from '@/features/chat/topics';
 import { answerFromFaq, type Faq } from '@/integrations/llm';
 import { allowed, clientKey } from './forms';
 import { rpc } from './db';
+import { siteFacts } from './site';
 
 export interface ChatView { status: 'open' | 'waiting' | 'closed'; has_email: boolean; messages: Array<{ id: number; sender: 'visitor' | 'bot' | 'staff'; body: string; at: string; name: string | null }> }
 
@@ -21,7 +22,11 @@ export async function chatSend(b: { token?: unknown; body?: unknown; visitor?: u
     // Instant reply (REQ-103): a payment or legal question reads a fixed answer at once, then a person takes over
     const why = r.needs_ai ? escalationFor(body) : null;
     if (why && HOLD[why]) { await rpc('chat_bot_say', { p_token: r.token, p_body: HOLD[why], p_source: 'faq' }); await rpc('chat_handoff', { p_token: r.token, p_why: `instant reply: ${why}` }); }
-    else if (r.needs_ai) await aiAnswer(r.token, body, r.faq ?? [], r.facts ?? {});
+    else if (r.needs_ai) {
+      const known = siteAnswer(body, await siteFacts());
+      if (known) await rpc('chat_bot_say', { p_token: r.token, p_body: known, p_source: 'faq' });
+      else await aiAnswer(r.token, body, r.faq ?? [], r.facts ?? {});
+    }
     return { ok: true, token: r.token };
   } catch (e) { return { ok: false, message: refusalMessage(e) }; }
 }

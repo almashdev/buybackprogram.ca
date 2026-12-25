@@ -28,10 +28,11 @@ export function DocPage({ path, hash, n, find }: ScreenProps & { find?: { label:
   }, [path]);
   useEffect(() => { setSt({ s: 'loading' }); load(); }, [load]);
   const blocks: Block[] = st.s === 'ok' ? st.doc.blocks : [];
-  const onAnchor = (id: string) => { const k = blocks.findIndex((b) => blockAnchor(b) === id); if (k >= 0) list.current?.scrollToIndex({ index: k, animated: true }); else if (id) open(`/#${id}`); };
+  const jump = (id: string) => { const k = blocks.findIndex((b) => blockAnchor(b) === id); if (k >= 0) list.current?.scrollToIndex({ index: k, animated: true }); return k >= 0; };
+  const onAnchor = (id: string) => { if (!jump(id) && id) open(`/#${id}`); };
   const loaded = st.s === 'ok';
-  // a link such as /#estimator opens the page at that part
-  useEffect(() => { if (loaded && hash) { const t = setTimeout(() => onAnchor(hash), 120); return () => clearTimeout(t); } }, [loaded, hash, n]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a link such as /#estimator opens the page at that part; a part this page does not have leaves it at the top
+  useEffect(() => { if (loaded && hash) { const t = setTimeout(() => jump(hash), 120); return () => clearTimeout(t); } }, [loaded, hash, n]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = useGo(onAnchor);
   const act = (id: string) => (id === 'quote' ? go('/') : id === 'search' ? open('/search') : open('/contact'));
   if (st.s === 'loading') return <View style={{ flex: 1, padding: space.l, backgroundColor: c.bg }}><Skeleton lines={6} /></View>;

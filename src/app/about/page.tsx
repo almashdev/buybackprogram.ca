@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { pageMeta } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
+import { COMPANY } from '@/lib/company';
 import { SITE } from '@/lib/site-seo';
 import { siteFacts } from '@/server/site';
 
@@ -26,7 +27,7 @@ export default async function About() {
         <h2 className={h}>For businesses</h2>
         <p className={p}>Offices, schools, clinics and retailers sell their old devices to us in bulk: one offer for the lot, collection arranged, one payment and one statement. See <Link className="underline text-navy" href="/business">selling for a business</Link>.</p>
         <h2 className={h}>Who we are</h2>
-        <p className={p}>BuyBack Program is part of Almash, a Toronto group of businesses. Questions? Read the <Link className="underline text-navy" href="/faq">FAQ</Link> or <Link className="underline text-navy" href="/contact">contact us</Link>.</p>
+        <p className={p}>BuyBack Program is part of {COMPANY.name}, a {COMPANY.city} company. Questions? Read the <Link className="underline text-navy" href="/faq">FAQ</Link> or <Link className="underline text-navy" href="/contact">contact us</Link>.</p>
       </div>
       <JsonLd trail={trail} path="/about" />
     </Page>

@@ -8,6 +8,7 @@ import { dollars, siteFacts } from '@/server/site';
 import { VizBoard, type VizSection } from '@almash/kit/seo-viz';
 import { linksSection, modelChart, placeSection } from './viz';
 import { typePage } from './data';
+import { typeCrumb } from './type-hub';
 
 // BB4: one device type in one place (/sell-<type>/<place>). Every figure comes from the price table, the carrier
 // table or settings; the page is indexed only once the place has its local signal.
@@ -21,7 +22,7 @@ export async function typeMetadata(type: string, place: string): Promise<Metadat
 export async function TypePage({ type, place }: { type: string; place: string }) {
   const [d, s] = await Promise.all([load(type, place), siteFacts()]);
   const path = `/sell-${d.type.id}/${d.place.slug}`;
-  const trail = [['Home', '/'], ['Devices we buy', '/devices'], [`${d.type.plural} in ${d.place.name}`]] as Array<readonly [string, string?]>;
+  const trail = [['Home', '/'], typeCrumb({ type: d.type.id }), [d.place.name]] as Array<readonly [string, string?]>;
   const sections: VizSection[] = [
     { id: 'prices', heading: `Top prices for ${d.type.plural} today`, icon: 'dollar', paras: [], stats: d.models[0] ? [{ value: dollars(d.models[0].top_cents), label: `Top offer: ${d.models[0].name}`, icon: 'dollar', key: true }, { value: String(d.models.length), label: `${d.type.plural} we price`, icon: 'phone', key: true }] : undefined,
       chart: d.models.length >= 2 ? modelChart(d.models) : undefined, links: d.models.map((m) => ({ href: `/worth/${m.slug}`, label: m.name })) },

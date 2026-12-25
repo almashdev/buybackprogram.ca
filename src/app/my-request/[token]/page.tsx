@@ -21,7 +21,7 @@ export default async function MyRequest({ params }: { params: Promise<{ token: s
   if (/^quote-[0-9a-f-]{36}$/.test(token)) {
     const q = await rpc<Quote | null>('quote_get', { p_id: token.slice(6) });
     if (!q) notFound();
-    return <Page title="Your saved quote" trail={trail}><p className="text-2xl font-[var(--font-clash)] text-navy font-semibold">{dollars(q.unit_price_cents)} for your {q.model_name}, {q.storage}, {q.condition_label}</p>
+    return <Page offers={false} title="Your saved quote" trail={trail}><p className="text-2xl font-[var(--font-clash)] text-navy font-semibold">{dollars(q.unit_price_cents)} for your {q.model_name}, {q.storage}, {q.condition_label}</p>
       <p className="text-grey-text mt-2 mb-6">{q.expired ? 'This quote has passed its last day. Get a fresh one in a few seconds.' : `Held until ${longDate(q.valid_until)}.`}</p>
       <Link data-bm="primary" className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg" href="/#estimator">{q.expired ? 'Get a new quote' : 'Finish my sell request'}</Link></Page>;
   }
@@ -30,7 +30,7 @@ export default async function MyRequest({ params }: { params: Promise<{ token: s
   if (!r) notFound();
   if (r.sale_token) redirect(`/sale/${r.sale_token}`); // the offer exists: its page has everything
   return (
-    <Page title={r.first_name ? `${r.first_name}, here is your request` : 'Your request'} trail={trail}>
+    <Page offers={false} title={r.first_name ? `${r.first_name}, here is your request` : 'Your request'} trail={trail}>
       <div className="max-w-[640px] space-y-6">
         <NextCard n={nextForRequest(r, s.reply_time_text)} />
         <dl className="grid grid-cols-[6rem_1fr] sm:grid-cols-[10rem_1fr] gap-y-3 text-sm"><dt className="text-grey-text">Sent on</dt><dd className="text-navy">{longDate(r.created_at)}</dd>

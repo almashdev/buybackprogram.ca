@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { SiteMenu } from '@almash/kit/site-menu';
 import { MENU } from './menu';
+import { OfferBar } from './OfferBar';
 import { PhoneMenu } from './PhoneMenu';
 import { headers } from 'next/headers';
 import { breadcrumbs, graph, jsonLdScript, organization, website, type Trail } from '@almash/kit/seo';
@@ -23,11 +24,11 @@ export function Wordmark({ small }: { small?: boolean }) {
 export function Navigation() {
   return (
     <header className="fixed top-0 left-0 right-0 z-40 bg-navy/[0.97] backdrop-blur-[12px] border-b border-amber/15">
-      <div className="max-w-[1200px] mx-auto px-3 sm:px-4 h-[68px] flex items-center justify-between">
+      <div className="max-w-[1200px] mx-auto px-3 sm:px-4 h-[68px] flex items-center justify-between xl:gap-6">
         <Link href="/"><Wordmark /></Link>
-        <div className="flex items-center gap-1 min-[360px]:gap-4 xl:gap-6">
+        <div className="flex items-center gap-1 min-[360px]:gap-4">
           <div className="hidden xl:flex items-center gap-7">
-            <div style={{ '--sm-fg': 'rgb(255 255 255 / .7)', '--sm-hover': 'var(--amber)', '--sm-panel-bg': '#0F1B2D', '--sm-panel-fg': '#fff', '--sm-border': 'rgb(255 255 255 / .14)', '--sm-gap': '1.25rem', '--sm-size': '.875rem' } as CSSProperties}><SiteMenu items={MENU} /></div>
+            <div style={{ '--sm-fg': 'rgb(255 255 255 / .7)', '--sm-hover': 'var(--amber)', '--sm-panel-bg': '#0F1B2D', '--sm-panel-fg': '#fff', '--sm-border': 'rgb(255 255 255 / .14)', '--sm-gap': '1rem', '--sm-size': '.875rem' } as CSSProperties}><SiteMenu items={MENU} /></div>
           </div>
           <SiteSearch brand="buyback" groups={GROUPS} order={['models', 'pages', 'help']} placeholder="A model, a page, a question" />
           <Link data-bm="primary" href="/#get-offer" className="hidden xl:inline shrink-0 whitespace-nowrap bg-amber text-navy font-semibold px-5 py-2 rounded-md hover:bg-amber-light transition-colors text-sm btn--sm">Get an offer</Link>
@@ -43,9 +44,10 @@ export function Navigation() {
   );
 }
 
+/** The seller side's footer. The shop is the buying side and is not linked here (REQ-082, menu.ts BUYER_SIDE; menu.test.ts holds it). */
 export async function Footer() {
   const s = await siteFacts();
-  const links = [['Devices we buy', '/devices'], ['Shop used devices', '/shop'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Your account', '/account'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Cancel a sale', '/cancellation'], ['Notes', '/notes']] as const;
+  const links = [['Devices we buy', '/devices'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Your account', '/account'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Cancel a sale', '/cancellation'], ['Notes', '/notes']] as const;
   return (
     <footer className="bg-navy py-10 px-6">
       <div className="max-w-[1100px] mx-auto flex flex-col gap-6">
@@ -76,8 +78,9 @@ export function Crumbs({ trail }: { trail: Trail }) {
   );
 }
 
-/** The shell of an inner public page: nav, a navy header with breadcrumbs and the one h1, the body, the footer. */
-export function Page({ title, lead, trail, children }: { title: string; lead?: string; trail: Trail; children: React.ReactNode }) {
+/** The shell of an inner public page: nav, a navy header with breadcrumbs and the one h1, the body, every offer (REQ-012), the footer.
+ *  `offers` is off on private pages (a person's own sale) and in the shop (the buying side), and "fr" on the French pages. */
+export function Page({ title, lead, trail, offers = 'en', children }: { title: string; lead?: string; trail: Trail; offers?: 'en' | 'fr' | false; children: React.ReactNode }) {
   return (
     <>
       <Navigation />
@@ -87,6 +90,7 @@ export function Page({ title, lead, trail, children }: { title: string; lead?: s
         </header>
         <div className="max-w-[1148px] mx-auto px-6 py-12">{children}</div>
       </main>
+      {offers ? <OfferBar lang={offers} /> : null}
       <Footer />
     </>
   );

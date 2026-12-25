@@ -214,7 +214,7 @@
 }
 
 /* Anchors clear the fixed navigation. */
-section[id], [id="claim"] { scroll-margin-top: 80px; }
+section[id], aside[id], [id="claim"] { scroll-margin-top: 80px; }
 details > summary::-webkit-details-marker { display: none; }
 .legal h2 { font-family: var(--font-clash), system-ui, sans-serif; font-weight: 600; font-size: 1.35rem; margin: 2rem 0 0.75rem; color: var(--navy); }
 .legal > :first-child { margin-top: 0; }

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { render } from '@almash/kit/guides';
 import { pageMeta } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
+import { RUN_BY } from '@/lib/company';
 import { SITE } from '@/lib/site-seo';
 import { publicRead, rpc } from '@/server/db';
 import { longDate } from '@/server/site';
@@ -18,6 +19,7 @@ export async function LegalPage({ code }: { code: 'privacy' | 'terms' }) {
   const trail = [['Home', '/'], [t.title]] as const;
   return (
     <Page title={t.title} lead={`Version ${t.version}, ${longDate(t.updated_at)}.`} trail={trail}>
+      <p className="max-w-[760px] text-navy mb-8">{RUN_BY}</p>
       <div className="legal max-w-[760px]" dangerouslySetInnerHTML={{ __html: render(t.body_md).html }} />
       <JsonLd trail={trail} path={`/${code}`} />
     </Page>

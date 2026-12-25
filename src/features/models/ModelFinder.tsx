@@ -18,7 +18,7 @@ export function ModelFinder({ groups, lang = 'en' }: { groups: ModelGroup[]; lan
       <div className="max-w-[560px]" role="search"><label htmlFor="find-model" className="block font-semibold text-navy mb-2">{w.label}</label>
         <input id="find-model" type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={w.placeholder} autoComplete="off" enterKeyHint="search" className="w-full px-4 py-3 rounded-lg border border-[#6B7280] bg-card text-navy text-base focus:outline-none focus:ring-2 focus:ring-amber" />
         <p className="text-sm text-grey-text mt-2" role="status">{w.count(total)}</p></div>
-      <nav aria-label={w.jump} className="mt-4 mb-8"><ul className="flex flex-wrap gap-2">{shown.map((g) => <li key={g.id}><a href={`#${g.id}`} className="inline-flex items-center min-h-11 px-4 rounded-full border border-border bg-card text-navy text-sm font-medium hover:border-amber">{g.title}</a></li>)}</ul></nav>
+      {groups.length < 2 ? <div className="mb-6" /> : <nav aria-label={w.jump} className="mt-4 mb-8"><ul className="flex flex-wrap gap-2">{shown.map((g) => <li key={g.id}><a href={`#${g.id}`} className="inline-flex items-center min-h-11 px-4 rounded-full border border-border bg-card text-navy text-sm font-medium hover:border-amber">{g.title}</a></li>)}</ul></nav>}
       {shown.map((g) => (
         <section key={g.id} id={g.id} aria-labelledby={`h-${g.id}`} className="mb-10"><h2 id={`h-${g.id}`} className={`${h2} mb-4`}>{g.title}</h2>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">{g.models.map((m) => <li key={m.name}>{m.href

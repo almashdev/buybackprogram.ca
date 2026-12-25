@@ -96,7 +96,7 @@ export function BlockView({ b, i, path, go }: { b: Block; i: number; path: strin
       case 'stat': return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{b.items.map((s) => <View key={s.label} style={{ flexBasis: s.value.length > 14 ? '100%' : '45%', flexGrow: 1, flexShrink: 1, backgroundColor: c.card, borderRadius: radius.inner, borderWidth: 1, borderColor: c.line, padding: space.m }}><Text style={{ color: c.accentInk, fontSize: s.value.length > 14 ? type.h3 : type.h2, fontWeight: '700' }}>{s.value}</Text><Text style={{ color: c.text2, fontSize: type.small }}>{s.label}</Text></View>)}</View>;
       case 'cta': return <View style={{ backgroundColor: NAVY, borderRadius: radius.outer, padding: space.xl, gap: space.m, alignItems: 'center' }}>{b.text ? <Text style={{ color: '#FFFFFF', fontSize: type.h2, fontWeight: '600', textAlign: 'center' }}>{b.text}</Text> : null}<Button kind="accent" title={b.label} onPress={() => go(b.to)} /></View>;
       case 'estimator': return <Estimator preset={presetModel(path)} spec={presetSpec(path)} path={path} />;
-      case 'price_watch': return <Card><H2>{b.title}</H2><P quiet>{b.text}</P><PriceWatch devices={[{ model: b.model, name: b.name, storages: b.storages }]} conditions={b.conditions} start={presetSpec(path) ?? undefined} agree={b.agree} path={path} /></Card>;
+      case 'price_watch': return <Card><H2>{b.title}</H2><P quiet>{b.text}</P><PriceWatch devices={b.devices ?? [{ model: b.model, name: b.name, storages: b.storages }]} conditions={b.conditions} start={presetSpec(path) ?? undefined} agree={b.agree} path={path} /></Card>;
       case 'form': return <Card><FormBlock form={b} path={path} /></Card>;
       case 'note': return <Note kind={b.kind}>{b.text}</Note>;
     }

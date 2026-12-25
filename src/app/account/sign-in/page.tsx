@@ -17,7 +17,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   const m = await rpc<{ google: boolean; phone: boolean; almash: boolean }>('signin_methods').catch(() => ({ google: false, phone: false, almash: false }));
   const google = m.google && googleReady(), almash = m.almash && almashReady(), notice = customerSignInNotice(sp.almash);
   return (
-    <Page title="Sign in to your account" lead="See your sales, answer an offer and follow your payout." trail={[['Home', '/'], ['Sign in']]}>
+    <Page offers={false} title="Sign in to your account" lead="See your sales, answer an offer and follow your payout." trail={[['Home', '/'], ['Sign in']]}>
       <div className="max-w-[460px] space-y-10">
         {notice ? <p role="status" className="rounded-lg border border-amber bg-amber/10 p-4 text-navy text-sm">{notice}</p> : null}
         {almash ? <AlmashSignInButton next={next} className="inline-flex w-full justify-center items-center border border-navy text-navy font-semibold px-5 py-3 rounded-lg" /> : null}

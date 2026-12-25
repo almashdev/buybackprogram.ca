@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { axe, noNotice, sellerWithSale, shape, staffCookie } from './helpers.ts';
 
 const PUBLIC = ['/', '/worth/iphone-13', '/devices', '/how-it-works', '/about', '/faq', '/contact', '/business', '/privacy', '/terms', '/cancellation', '/account/sign-in', '/sign-in', '/blog', '/careers',
-  '/buy', '/buy/iphone-13', '/compare', '/compare/sell-vs-trade-in/iphone-13', '/shop', '/guides', '/events', '/sell-iphone/toronto', '/sell/iphone-13/toronto', '/offer/iphone-13/in/canada-ontario-toronto', '/in/canada-ontario-toronto', '/fr', '/fr/valeur/iphone-13', '/investor/sign-in', '/notes'];
+  '/buy', '/buy/iphone-13', '/compare', '/compare/sell-vs-trade-in/iphone-13', '/shop', '/guides', '/events', '/sell-iphone', '/sell-other-android', '/sell-iphone/toronto', '/sell/iphone-13/clarington', '/offer/iphone-13/in/canada-ontario-toronto', '/in/canada-ontario-toronto', '/fr', '/fr/valeur/iphone-13', '/investor/sign-in', '/notes'];
 const STAFF: Record<'admin' | 'sales' | 'intake' | 'finance', string[]> = {
   admin: ['/admin', '/admin/health', '/admin/settings', '/admin/growth', '/admin/kpis', '/admin/seo', '/admin/staff-access', '/admin/guides', '/admin/agents'],
   sales: ['/staff', '/staff/sales', '/staff/todos', '/staff/unanswered', '/staff/chats', '/staff/guide', '/staff/agents'],

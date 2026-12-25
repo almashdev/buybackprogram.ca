@@ -11,7 +11,7 @@ export default async function Updates() {
   const n = await rpc<Notices>('seller_notices', { p_seller: me.id, p_limit: 50 });
   if (n.unread) await rpc('seller_notices_read', { p_seller: me.id });
   return (
-    <Page title="Your updates" trail={[['Home', '/'], ['Your account', '/account'], ['Updates']]}>
+    <Page offers={false} title="Your updates" trail={[['Home', '/'], ['Your account', '/account'], ['Updates']]}>
       <div className="max-w-[760px] space-y-4">
         <p className="text-grey-text">Everything we have sent you about your sales, newest first. We email every update, and text you as well when something needs your answer soon.</p>
         {n.rows.length ? <ul className="space-y-3">{n.rows.map((r) => <li key={r.id} className={`rounded-xl border bg-card p-5 ${r.urgent && !r.read ? 'border-amber' : 'border-border'}`}>

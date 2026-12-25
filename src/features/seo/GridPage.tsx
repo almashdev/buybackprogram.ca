@@ -8,7 +8,8 @@ import { an, noPriceText } from '@/features/home/content';
 import { Estimator } from '@/features/home/Estimator';
 import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars, longDate, siteFacts } from '@/server/site';
-import { seoPage, typePlace, TYPES } from './data';
+import { localFacts, seoPage, typePlace, TYPES } from './data';
+import { typeCrumb } from './type-hub';
 import { indexable, parse, pathOf, ucBySlug, USE_CASES, VERBS, type Addr } from '@/lib/seo/grid';
 import { VizBoard, VizFaq, type VizLink, type VizSection } from '@almash/kit/seo-viz';
 import { linksSection, placeSection, priceSection } from './viz';
@@ -53,11 +54,12 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
   const a = parse(verb, parts); if (!a) notFound();
   const [{ d, place, one, use }, s, cat] = await Promise.all([load(a), siteFacts(), catalogue()]);
   const m = d.model!; const name = m.name; const w = words(a, name, one, place, use); const path = pathOf(a);
+  const local = place ? await localFacts(m.slug, place.slug) : null;
   const idx = placeIndex(); const near = place ? idx.nearby(place, 8) : [];
   const ok = place ? served(place) : true;
   const around = place ? idx.around(place, 12).filter((a) => a.km <= 40) : [];
   const worth = `/worth/${m.slug}${a.storage ? `/${a.storage}/${a.condition}` : ''}`;
-  const trail = [['Home', '/'], ['Devices we buy', '/devices'], [name, worth], ...(use ? [[use.name, `/offer/${m.slug}${a.storage ? `/${a.storage}/${a.condition}` : ''}/for/${use.slug}`] as const] : []), ...(place ? [[place.name]] : [[w.core]])] as Array<readonly [string, string?]>;
+  const trail = [['Home', '/'], typeCrumb(m), [name, worth], ...(use ? [[use.name, `/offer/${m.slug}${a.storage ? `/${a.storage}/${a.condition}` : ''}/for/${use.slug}`] as const] : []), ...(place ? [[place.name]] : [[w.core]])] as Array<readonly [string, string?]>;
   const conds = cat.conditions.filter((c) => d.prices.some((p) => p.condition === c.id)); const storages = [...new Set(d.prices.map((p) => p.storage))];
   const qa: Array<{ question: string; answer: string }> = [];
   if (d.top_price_cents) qa.push({ question: `How much is ${an(name)} ${name} worth?`, answer: `Our current offer for ${an(name)} ${name} is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition. The price table was last set on ${longDate(d.updated_on)}.` });
@@ -67,7 +69,7 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
   const typeOk = (TYPES as readonly string[]).includes(m.type);
   const ref = (p: Place) => ({ slug: p.slug, name: p.name, lat: p.lat, lng: p.lng, kind: p.kind, parent: null });
   const board = sellBoard({ name, prices: d.prices, one: one ? { storage: one.storage, condition: one.condition } : null, updatedOn: d.updated_on ? longDate(d.updated_on) : null, history: d.history, conditions: cat.conditions,
-    site: s, place: d.place && ok ? { name: place!.name, days_min: d.place.days_min, days_max: d.place.days_max, carrier_confirmed: d.place.carrier_confirmed } : null }, place ? ref(place) : null, near.map(ref));
+    site: s, place: local && ok ? { name: place!.name, days_min: local.days_min, days_max: local.days_max, carrier_confirmed: local.carrier_confirmed } : null }, place ? ref(place) : null, near.map(ref));
   const more: VizLink[] = [
     { href: worth, label: `${name} price page` },
     ...(place ? [{ href: `/in/${place.slug}`, label: `Sell a device in ${place.name}` }] : []),
@@ -79,7 +81,7 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
     use ? { id: 'plan', heading: `Selling for ${use.audience}`, icon: 'users', paras: [use.plan, ...use.tips, ...(use.business ? [`Selling ${s.bulk_min_devices} devices or more? Ask for a business quote.`] : [])],
       stats: use.business ? [{ value: String(s.bulk_min_devices), unit: 'devices', label: 'Bulk quote starts at', icon: 'fleet', key: true }] : undefined, links: use.business ? [{ href: '/business', label: 'Ask for a business quote' }] : undefined } : null,
     d.prices.length ? priceSection({ name, an: an(name), prices: d.prices, storages, conds, one, low: d.low_price_cents, top: d.top_price_cents, updated: d.updated_on, paras: ['The same offer wherever you mail it from.'], links: [{ href: worth, label: `See the full ${name} price page` }] }) : null,
-    place ? placeSection({ heading: `${ok ? 'Selling from' : 'About'} ${place.name}`, place: place.name, served: ok, population: place.population, payout: s.payout_time_text, paras: [
+    place ? placeSection({ heading: `${ok ? 'Selling from' : 'About'} ${place.name}`, place: place.name, served: ok, population: place.population, payout: s.payout_time_text, sellers: local?.sellers_paid, paras: [
       `${place.name} is ${place.kind === 'country' ? 'a country' : place.kind === 'region' ? `in ${place.country}` : `in ${place.region || place.country}`}${place.population ? `, with a population of about ${pop(place.population)} (GeoNames)` : ''}.`,
       ...(ok ? [`Mail it in: we email a prepaid label, so you send it from ${place.name} without a trip.`, `Paid by ${s.payout_methods_text}, ${s.payout_time_text}.`, ...(s.dropoff_enabled ? [`Drop-off: ${s.dropoff_area_text}.`] : [])]
         : [`We do not buy from ${place.country} yet. Buying here is coming soon, and the offer above is for devices mailed from Canada.`])] }) : null,

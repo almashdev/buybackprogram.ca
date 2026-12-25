@@ -3,10 +3,11 @@ import 'server-only';
 import type { VizLink, VizSection, VizStat } from '@almash/kit/seo-viz';
 import { catalogue, dollars, longDate, siteFacts } from '@/server/site';
 import { publicReviews } from '@/server/reviews';
-import { an, businessBenefits, noPriceText, payoutShort } from '@/features/home/content';
-import { typeTitle } from '@/features/models/groups';
-import { industries, industryPage, seoPage, typePage, typePlace, TYPES, type PriceRow, type SeoPage } from '@/features/seo/data';
-import { indexable as _unused, parse as parseGrid, pathOf as gridPath, ucBySlug, USE_CASES, VERBS, type Addr } from '@/lib/seo/grid';
+import { an, businessBenefits, howItWorks, noPriceText, payoutShort } from '@/features/home/content';
+import { priceNote, typeTitle } from '@/features/models/groups';
+import { hubCities, typeCrumb, typeHub, TYPE_IDS } from '@/features/seo/type-hub';
+import { industries, industryPage, localFacts, seoPage, typePage, typePlace, TYPES, type PriceRow, type SeoPage } from '@/features/seo/data';
+import { indexable as _unused, parse as parseGrid, pathOf as gridPath, sellTwin, ucBySlug, USE_CASES, VERBS, type Addr } from '@/lib/seo/grid';
 import { sellBoard } from '@/lib/seo/data-blocks';
 import { placeBySlug, placeIndex, placeLabel, served, type Place } from '@/lib/seo/world';
 import type { Block } from '../doc';
@@ -42,13 +43,14 @@ const noPrice = (name: string): Block[] => [{ t: 'note', kind: 'warn', text: noP
 // ---- /worth and /sell/<model>/<place> --------------------------------------------------------------------------------
 async function offer(a: { family: 'worth' | 'sell'; model: string; place?: string; storage?: string; condition?: string }): Promise<PageAnswer | null> {
   const [d, s, cat] = await Promise.all([seoPage(a.family, a.model, a.place ?? null, a.storage ?? null, a.condition ?? null), siteFacts(), catalogue()]);
-  if (d.status === 'redirect' && d.to) return { redirect: d.to };
+  if (d.status === 'redirect' && d.to) return { redirect: sellTwin(d.to) ?? d.to };
   if (d.status !== 'ok' || !d.model) return null;
+  const twin = a.place ? sellTwin(`/sell/${a.model}/${a.place}`) : null; if (twin) return { redirect: twin };
   const m = d.model; const rv = await publicReviews(a.model, 6);
   const one = d.one_price_cents ? d.prices.find((p) => p.storage.toLowerCase() === a.storage && p.condition === a.condition) ?? null : null;
   const title = a.place ? `Sell Your ${m.name} in ${d.place!.name}` : one ? `${m.name} ${one.storage} ${one.label}: What It Is Worth` : `What Is My ${m.name} Worth?`;
   const path = a.family === 'worth' ? `/worth/${a.model}${a.storage ? `/${a.storage}/${a.condition}` : ''}` : `/sell/${a.model}/${a.place}`;
-  const trail: Trail = [['Home', '/'], ['Devices we buy', '/devices'], ...(a.place || a.storage ? [[m.name, `/worth/${m.slug}`] as const] : []), [a.place ? d.place!.name : one ? `${one.storage}, ${one.label}` : m.name]];
+  const trail: Trail = [['Home', '/'], typeCrumb(m), ...(a.place || a.storage ? [[m.name, `/worth/${m.slug}`] as const] : []), [a.place ? d.place!.name : one ? `${one.storage}, ${one.label}` : m.name]];
   const storages = [...new Set(d.prices.map((p) => p.storage))]; const conds = cat.conditions.filter((c) => d.prices.some((p) => p.condition === c.id));
   const qa: Array<{ question: string; answer: string }> = [];
   if (d.top_price_cents) qa.push({ question: `How much is a used ${m.name} worth?`, answer: `Our current offer for ${an(m.name)} ${m.name} is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition. The price table was last set on ${longDate(d.updated_on)}.` });
@@ -61,7 +63,7 @@ async function offer(a: { family: 'worth' | 'sell'; model: string; place?: strin
   const priceLinks: VizLink[] = a.family === 'worth' && !a.storage && !a.place ? d.prices.map((p) => ({ href: at(p.storage, p.condition), label: `${p.storage}, ${p.label}: ${dollars(p.price_cents)}` })) : [];
   const more: VizLink[] = [...d.related.map((r) => ({ href: `/worth/${r.slug}`, label: `What is my ${r.name} worth?` })),
     ...(!a.place && !a.storage && d.top_price_cents ? [{ href: `/compare/sell-vs-trade-in/${m.slug}`, label: `${m.name}: sell or trade it in?` }, { href: `/compare/sell-vs-private-sale/${m.slug}`, label: `${m.name}: sell to us or sell it yourself?` }] : []),
-    ...(a.place || a.storage ? [{ href: `/worth/${m.slug}`, label: `${m.name} price table` }] : []), ...d.places.map((p) => ({ href: `/sell/${m.slug}/${p.slug}`, label: `Sell my ${m.name} in ${p.name}` }))];
+    ...(a.place || a.storage ? [{ href: `/worth/${m.slug}`, label: `${m.name} price table` }] : []), ...d.places.map((p) => ({ href: sellTwin(`/sell/${m.slug}/${p.slug}`) ?? `/sell/${m.slug}/${p.slug}`, label: `Sell my ${m.name} in ${p.name}` }))];
   const sections = [
     d.prices.length ? priceSection({ name: m.name, prices: d.prices, storages, conds, one, low: d.low_price_cents, top: d.top_price_cents, updated: d.updated_on, history: a.place ? null : d.history,
       paras: a.place ? [`From ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition, the same offer wherever you mail it from.`] : [`These are the prices we pay today for an unlocked ${m.name}. A carrier-locked device is offered a little less. ${m.synonyms.length ? `Also searched as: ${m.synonyms.join(', ')}.` : ''}`.trim()],
@@ -94,16 +96,17 @@ async function grid(verb: string, parts: string[]): Promise<PageAnswer | null> {
   const idx = placeIndex(); const near = place ? idx.nearby(place, 8) : []; const ok = place ? served(place) : true;
   const around = place ? idx.around(place, 12).filter((x) => x.km <= 40) : [];
   const worth = `/worth/${m.slug}${a.storage ? `/${a.storage}/${a.condition}` : ''}`;
-  const trail: Trail = [['Home', '/'], ['Devices we buy', '/devices'], [name, worth], ...(use ? [[use.name, `/offer/${m.slug}${a.storage ? `/${a.storage}/${a.condition}` : ''}/for/${use.slug}`] as const] : []), ...(place ? [[place.name] as const] : [[core] as const])];
+  const trail: Trail = [['Home', '/'], typeCrumb(m), [name, worth], ...(use ? [[use.name, `/offer/${m.slug}${a.storage ? `/${a.storage}/${a.condition}` : ''}/for/${use.slug}`] as const] : []), ...(place ? [[place.name] as const] : [[core] as const])];
   const conds = cat.conditions.filter((c) => d.prices.some((p) => p.condition === c.id)); const storages = [...new Set(d.prices.map((p) => p.storage))];
   const qa: Array<{ question: string; answer: string }> = [];
   if (d.top_price_cents) qa.push({ question: `How much is ${an(name)} ${name} worth?`, answer: `Our current offer for ${an(name)} ${name} is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition. The price table was last set on ${longDate(d.updated_on)}.` });
   if (one) qa.push({ question: `What do you pay for ${an(name)} ${name} with ${one.storage} in ${one.label.toLowerCase()} condition?`, answer: `${dollars(one.price_cents)}, set on ${longDate(one.set_on)}.` });
   if (place) qa.push({ question: `Can I sell my ${name} from ${place.name}?`, answer: ok ? `Yes. We email a prepaid label and buy by mail from anywhere in Canada, including ${placeLabel(place)}.` : `Not yet. Buying from ${place.country} is coming soon; today we buy by mail from Canada.` });
+  const local = place ? await localFacts(m.slug, place.slug) : null;
   const typeOk = (TYPES as readonly string[]).includes(m.type);
   const ref = (p: Place) => ({ slug: p.slug, name: p.name, lat: p.lat, lng: p.lng, kind: p.kind, parent: null });
   const board = sellBoard({ name, prices: d.prices, one: one ? { storage: one.storage, condition: one.condition } : null, updatedOn: d.updated_on ? longDate(d.updated_on) : null, history: d.history, conditions: cat.conditions,
-    site: s, place: d.place && ok ? { name: place!.name, days_min: d.place.days_min, days_max: d.place.days_max, carrier_confirmed: d.place.carrier_confirmed } : null }, place ? ref(place) : null, near.map(ref));
+    site: s, place: local && ok ? { name: place!.name, days_min: local.days_min, days_max: local.days_max, carrier_confirmed: local.carrier_confirmed } : null }, place ? ref(place) : null, near.map(ref));
   const more: VizLink[] = [{ href: worth, label: `${name} price page` }, ...(place ? [{ href: `/in/${place.slug}`, label: `Sell a device in ${place.name}` }] : []),
     ...(typeOk && place && typePlace(place.slug) ? [{ href: `/sell-${m.type}/${typePlace(place.slug)}`, label: `Every ${m.type_name} we buy in ${place.name}` }] : []),
     ...(place ? near.map((q) => ({ href: `${path.replace(/\/in\/[^/]+$/, '')}/in/${q.slug}`, label: `${VERBS[a.verb]} ${name} in ${q.name}` })) : []),
@@ -112,7 +115,7 @@ async function grid(verb: string, parts: string[]): Promise<PageAnswer | null> {
   const sections = [
     use ? { id: 'plan', heading: `Selling for ${use.audience}`, paras: [use.plan, ...use.tips, ...(use.business ? [`Selling ${s.bulk_min_devices} devices or more? Ask for a business quote.`] : [])], stats: use.business ? [{ value: String(s.bulk_min_devices), unit: 'devices', label: 'Bulk quote starts at' }] : undefined, links: use.business ? [{ href: '/business', label: 'Ask for a business quote' }] : undefined } : null,
     d.prices.length ? priceSection({ name, prices: d.prices, storages, conds, one, low: d.low_price_cents, top: d.top_price_cents, updated: d.updated_on, paras: ['The same offer wherever you mail it from.'], links: [{ href: worth, label: `See the full ${name} price page` }] }) : null,
-    place ? placeSection({ heading: `${ok ? 'Selling from' : 'About'} ${place.name}`, place: place.name, served: ok, population: place.population, payout: s.payout_time_text, paras: [
+    place ? placeSection({ heading: `${ok ? 'Selling from' : 'About'} ${place.name}`, place: place.name, served: ok, population: place.population, payout: s.payout_time_text, sellers: local?.sellers_paid, paras: [
       `${place.name} is ${place.kind === 'country' ? 'a country' : place.kind === 'region' ? `in ${place.country}` : `in ${place.region || place.country}`}${place.population ? `, with a population of about ${pop(place.population)} (GeoNames)` : ''}.`,
       ...(ok ? [`Mail it in: we email a prepaid label, so you send it from ${place.name} without a trip.`, `Paid by ${s.payout_methods_text}, ${s.payout_time_text}.`, ...(s.dropoff_enabled ? [`Drop-off: ${s.dropoff_area_text}.`] : [])] : [`We do not buy from ${place.country} yet. Buying here is coming soon, and the offer above is for devices mailed from Canada.`])] }) : null,
     ...board.sections,
@@ -135,9 +138,28 @@ async function typePageDoc(type: string, place: string): Promise<PageAnswer | nu
       `Paid by ${s.payout_methods_text}, ${s.payout_time_text}. Your quote is held for ${s.quote_valid_days} days.`, ...(s.dropoff_enabled ? [`Drop-off is also open in ${s.dropoff_area_text}.`] : [])] }),
     links('nearby', `Sell your ${d.type.plural} in a nearby place`, d.related.map((r) => ({ href: `/sell-${d.type.id}/${r.slug}`, label: r.name }))),
     links('others', `Other devices in ${d.place.name}`, d.types.map((t) => ({ href: `/sell-${t.id}/${d.place.slug}`, label: t.plural })))].filter(nonEmpty);
-  return page(`/sell-${d.type.id}/${d.place.slug}`, `Sell your ${d.type.plural} in ${d.place.name}`, `Get today's price in a minute, mail it free from ${d.place.name} and get paid ${s.payout_time_text}.`, [['Home', '/'], ['Devices we buy', '/devices'], [`${d.type.plural} in ${d.place.name}`]], [
+  return page(`/sell-${d.type.id}/${d.place.slug}`, `Sell your ${d.type.plural} in ${d.place.name}`, `Get today's price in a minute, mail it free from ${d.place.name} and get paid ${s.payout_time_text}.`, [['Home', '/'], typeCrumb({ type: d.type.id }), [d.place.name]], [
     ...vizAll(sections), { t: 'h2', text: 'Get your exact price' }, { t: 'p', text: "Choose the model, storage and condition and the estimator shows today's price from our table." }, { t: 'estimator' },
     { t: 'p', text: 'Selling ten or more for a business?' }, { t: 'links', items: [{ label: `Business sales in ${d.place.name}`, to: `/business/${d.place.slug}` }] }]);
+}
+
+/** "Tell me when a price goes up" for a list of models (the site's PriceWatchBox); nothing when none has a price. */
+export function priceWatchAny(models: Array<{ slug: string; name: string; storages: string[] }>, conditions: Array<{ id: string; label: string }>): Block[] {
+  const devices = models.filter((m) => m.storages.length).map((m) => ({ model: m.slug, name: m.name, storages: m.storages })); const first = devices[0];
+  return first ? [{ t: 'price_watch', title: 'Tell me when a price goes up', text: 'Not ready to sell? Pick your device and we email you when we pay more for it.', ...first, devices, conditions: conditions.map((c) => ({ id: c.id, label: c.label })), agree: WATCH_CONSENT }] : [];
+}
+// ---- /sell-<type> ------------------------------------------------------------------------------------------------------
+async function typeHubDoc(type: string): Promise<PageAnswer | null> {
+  const [cat, s] = await Promise.all([catalogue(), siteFacts()]); const d = typeHub(cat, s, type); if (!d) return null;
+  return page(`/sell-${type}`, d.h1, d.lead, [['Home', '/'], ['Devices we buy', '/devices'], [d.plural]], [
+    { t: 'h2', text: 'Get your quote' }, { t: 'estimator' },
+    { t: 'h2', text: `${d.plural} we buy` }, { t: 'links', items: d.models.map((m) => ({ label: `${m.name}: ${priceNote(m.top_cents)}`, to: `/worth/${m.slug}` })) },
+    ...(d.priced[0] ? [{ t: 'h2', text: `Top prices for ${d.one}s today` } as Block, { t: 'stat', items: [{ label: `Top offer: ${d.priced[0].name}`, value: dollars(d.priced[0].top_cents) }, { label: 'Models with a price', value: String(d.priced.length) }, { label: 'Quote held', value: `${s.quote_valid_days} days` }] } as Block] : []),
+    { t: 'h2', text: `How to sell your ${d.one}` }, { t: 'steps', items: howItWorks(s) },
+    { t: 'h2', text: 'What each condition means' }, { t: 'list', items: cat.conditions.map((c) => `${c.label}: ${c.summary}`) }, { t: 'links', items: [{ label: 'The full checklist', to: '/devices#conditions' }] },
+    { t: 'h2', text: `Sell your ${d.one} from your city` }, { t: 'links', items: [...hubCities(type).map((c) => ({ label: c.label, to: c.href })), { label: 'Every province', to: '/in' }] },
+    { t: 'h2', text: 'Other devices we buy' }, { t: 'links', items: TYPE_IDS.filter((x) => x !== type).flatMap((x) => { const o = typeHub(cat, s, x); return o ? [{ label: o.h1, to: `/sell-${x}` }] : []; }) },
+    ...priceWatchAny(d.priced, cat.conditions), ...faqBlock(`Questions about selling your ${d.one}`, d.faq)]);
 }
 
 // ---- /business ---------------------------------------------------------------------------------------------------------
@@ -180,7 +202,7 @@ async function inPlace(slug: string): Promise<PageAnswer | null> {
   const near = idx.nearby(p, 12), kids = idx.children(p, 24);
   const b: Block[] = [];
   if (p.population) b.push({ t: 'p', text: `${p.name} has about ${p.population.toLocaleString('en-CA')} people (GeoNames, CC BY 4.0).` });
-  if (ok) for (const [t, models] of cat.types.map((t) => [t, t.models.filter((m) => m.storages.length)] as const)) if (models.length) b.push({ t: 'h2', text: `${typeTitle(t.plural)} we buy in ${p.name}` }, { t: 'links', items: models.slice(0, 24).map((m) => ({ label: `${VERBS.offer} ${m.name}`, to: `/offer/${m.slug}/in/${p.slug}` })) });
+  if (ok) for (const [t, models] of cat.types.map((t) => [t, t.models.filter((m) => m.storages.length)] as const)) if (models.length) b.push({ t: 'h2', text: `${typeTitle(t.plural)} we buy in ${p.name}`, id: `t-${t.id}` }, { t: 'links', items: models.slice(0, 24).map((m) => ({ label: `${VERBS.offer} ${m.name}`, to: `/offer/${m.slug}/in/${p.slug}` })) });
   if (kids.length) b.push({ t: 'h2', text: p.kind === 'country' ? 'Provinces and states' : 'Biggest places' }, { t: 'links', items: kids.map((q) => ({ label: q.name, to: `/in/${q.slug}` })) });
   if (near.length) b.push({ t: 'h2', text: 'Nearby places' }, { t: 'links', items: near.map((q) => ({ label: q.name, to: `/in/${q.slug}` })) });
   return page(`/in/${p.slug}`, `Sell a used device in ${p.name}`, ok ? `We buy used phones, tablets and laptops by mail from anywhere in Canada, including ${placeLabel(p)}. Paid by ${s.payout_methods_text}, ${s.payout_time_text}.` : `We do not buy from ${p.country} yet. Buying here is coming soon.`, [['Home', '/'], ['Places', '/in'], [p.name]], b);
@@ -197,6 +219,7 @@ export async function buildFamily(r: Route): Promise<PageAnswer | null> {
     case 'sell-place': return offer({ family: 'sell', model: a[0]!, place: a[1] });
     case 'sell-model': { const d = await seoPage('worth', a[0]!, null); if (d.status === 'redirect' && d.to) return { redirect: d.to }; return d.status === 'ok' && d.model ? { redirect: `/worth/${d.model.slug}` } : null; }
     case 'grid': return grid(a[0]!, a.slice(1));
+    case 'type-hub': return typeHubDoc(a[0]!);
     case 'type': return typePageDoc(a[0]!, a[1]!);
     case 'business': return business();
     case 'business-place': return business(a[0]);

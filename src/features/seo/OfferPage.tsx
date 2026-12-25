@@ -10,6 +10,8 @@ import { VizBoard, VizFaq, type VizLink, type VizSection } from '@almash/kit/seo
 import { linksSection, placeSection, priceSection } from './viz';
 import { an, noPriceText } from '@/features/home/content';
 import { seoPage, type SeoPage } from './data';
+import { sellTwin } from '@/lib/seo/grid';
+import { typeCrumb } from './type-hub';
 import { priceGaps } from './price-gaps';
 import { publicReviews } from '@/server/reviews';
 import { ShareButton } from '@/features/app-shell/ShareButton';
@@ -20,8 +22,9 @@ export interface OfferArgs { family: 'worth' | 'sell'; model: string; place?: st
 const pathOf = (a: OfferArgs) => a.family === 'worth' ? `/worth/${a.model}${a.storage ? `/${a.storage}/${a.condition}` : ''}` : `/sell/${a.model}/${a.place}`;
 async function load(a: OfferArgs): Promise<SeoPage> {
   const d = await seoPage(a.family, a.model, a.place ?? null, a.storage ?? null, a.condition ?? null);
-  if (d.status === 'redirect' && d.to) permanentRedirect(d.to);
+  if (d.status === 'redirect' && d.to) permanentRedirect(sellTwin(d.to) ?? d.to);
   if (d.status !== 'ok' || !d.model) notFound();
+  const twin = sellTwin(pathOf(a)); if (twin) permanentRedirect(twin);
   return d;
 }
 const words = (a: OfferArgs, d: SeoPage) => {
@@ -59,7 +62,7 @@ function faqFor(a: OfferArgs, d: SeoPage, s: SiteFacts) {
 export async function OfferPage(a: OfferArgs) {
   const [d, s, cat, rv] = await Promise.all([load(a), siteFacts(), catalogue(), publicReviews(a.model, 6)]);
   const m = d.model!; const w = words(a, d); const path = pathOf(a);
-  const trail = [['Home', '/'], ['Devices we buy', '/devices'], ...(a.place || a.storage ? [[m.name, `/worth/${m.slug}`] as const] : []), [a.place ? d.place!.name : w.one ? `${w.one.storage}, ${w.one.label}` : m.name]] as Array<readonly [string, string?]>;
+  const trail = [['Home', '/'], typeCrumb(m), ...(a.place || a.storage ? [[m.name, `/worth/${m.slug}`] as const] : []), [a.place ? d.place!.name : w.one ? `${w.one.storage}, ${w.one.label}` : m.name]] as Array<readonly [string, string?]>;
   const storages = [...new Set(d.prices.map((p) => p.storage))];
   const conds = cat.conditions.filter((c) => d.prices.some((p) => p.condition === c.id));
   const qa = faqFor(a, d, s);
@@ -70,7 +73,7 @@ export async function OfferPage(a: OfferArgs) {
     ...d.related.map((r) => ({ href: `/worth/${r.slug}`, label: `What is my ${r.name} worth?` })),
     ...(!a.place && !a.storage && d.top_price_cents ? [{ href: `/compare/sell-vs-trade-in/${m.slug}`, label: `${m.name}: sell or trade it in?` }, { href: `/compare/sell-vs-private-sale/${m.slug}`, label: `${m.name}: sell to us or sell it yourself?` }] : []),
     ...(a.place || a.storage ? [{ href: `/worth/${m.slug}`, label: `${m.name} price table` }] : []),
-    ...d.places.map((p) => ({ href: `/sell/${m.slug}/${p.slug}`, label: `Sell my ${m.name} in ${p.name}` })),
+    ...d.places.map((p) => ({ href: sellTwin(`/sell/${m.slug}/${p.slug}`) ?? `/sell/${m.slug}/${p.slug}`, label: `Sell my ${m.name} in ${p.name}` })),
   ];
   const sections = [
     d.prices.length ? priceSection({ name: m.name, an: an(m.name), prices: d.prices, storages, conds, one: w.one ?? null, low: d.low_price_cents, top: d.top_price_cents, updated: d.updated_on, history: a.place ? null : d.history,
@@ -93,9 +96,9 @@ export async function OfferPage(a: OfferArgs) {
 
       <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Get your {m.name} quote</h2>
         <Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug, storage: w.one?.storage, condition: w.one?.condition }} /></aside>
-      {d.prices.length ? <section aria-labelledby="price-alert" className="mb-12 max-w-[720px] rounded-2xl border border-border bg-card p-6 sm:p-8"><h2 id="price-alert" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">Tell me when this price goes up</h2>
+      {d.prices.length ? <aside aria-labelledby="price-alert" className="mb-12 max-w-[720px] rounded-2xl border border-border bg-card p-6 sm:p-8"><h2 id="price-alert" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">Tell me when this price goes up</h2>
         <p className="text-sm text-grey-text mb-5">Not ready to sell your {m.name}? We email you when we pay more for it.</p>
-        <PriceWatch devices={[{ model: m.slug, name: m.name, storages }]} conditions={conds} start={w.one ? { model: m.slug, storage: w.one.storage, condition: w.one.condition } : undefined} /></section> : null}
+        <PriceWatch devices={[{ model: m.slug, name: m.name, storages }]} conditions={conds} start={w.one ? { model: m.slug, storage: w.one.storage, condition: w.one.condition } : undefined} /></aside> : null}
 
       <VizFaq items={qa} title={`${m.name} questions`} />
 

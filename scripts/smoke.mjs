@@ -85,14 +85,18 @@ const u = await sql`select app.unsubscribe_email(${`unsub-${run}@example.test`})
 const worth = await get('/worth/iphone-13'); const wh = await worth.text();
 ok('a worth page answers 200 with its canonical, Product, Breadcrumb and FAQ markup', worth.status === 200 && /rel="canonical" href="[^"]*\/worth\/iphone-13"/.test(wh) && wh.includes('"@type":"Product"') && wh.includes('BreadcrumbList') && wh.includes('FAQPage'));
 ok('the worth page shows the table price', wh.includes(`$${Math.round(table / 100)}`));
-const place = await get('/sell/iphone-13/toronto'); const ph = await place.text();
+// REQ-012: one page per "sell my X in city". A place the grid holds answers a permanent redirect to its /offer page, in one hop.
+const twin = await get('/sell/iphone-13/toronto');
+ok('a sell page of a grid place redirects for good to its offer page', twin.status === 308 && (twin.headers.get('location') ?? '').endsWith('/offer/iphone-13/in/canada-ontario-toronto'), `${twin.status} ${twin.headers.get('location')}`);
+// clarington and lakeshore are not in the grid (@almash/kit/world-places), so their /sell pages stay behind the database's gate
+const place = await get('/sell/iphone-13/clarington'); const ph = await place.text();
 // the place gate's own answer (carrier days confirmed, place facts, sellers paid from the place: migration 0024)
-const confirmed = (await sql`select (app.seo_page('sell', 'iphone-13', 'toronto') ->> 'index')::boolean as local`)[0].local;
+const confirmed = (await sql`select (app.seo_page('sell', 'iphone-13', 'clarington') ->> 'index')::boolean as local`)[0].local;
 ok('a place page answers 200 and follows the gate', place.status === 200 && (confirmed ? /rel="canonical"/.test(ph) : /noindex/.test(ph) && !/rel="canonical"/.test(ph)));
-ok('a place page names its area from the kit place set', ph.includes('Toronto') && (await (await get('/sell/iphone-13/barrie')).text()).includes('Simcoe'));
+ok('a place page names its area from the kit place set', ph.includes('Clarington') && (await (await get('/sell/iphone-13/bradford-west-gwillimbury')).text()).includes('Simcoe'));
 ok('an upper-tier place has no page', (await get('/business/simcoe')).status === 404);
 const syn = await get('/sell/13-pro-max/toronto');
-ok('a synonym address answers a permanent redirect in one hop', [301, 308].includes(syn.status) && (syn.headers.get('location') ?? '').endsWith('/sell/iphone-13-pro-max/toronto'), `${syn.status} ${syn.headers.get('location')}`);
+ok('a synonym address answers a permanent redirect in one hop', [301, 308].includes(syn.status) && (syn.headers.get('location') ?? '').endsWith('/offer/iphone-13-pro-max/in/canada-ontario-toronto'), `${syn.status} ${syn.headers.get('location')}`);
 const nat = await get('/sell/iphone-13');
 ok('the national sell address redirects to the worth page', [301, 308].includes(nat.status) && (nat.headers.get('location') ?? '').endsWith('/worth/iphone-13'));
 // no soft 404s (docs/almash-port/design-rules-reels.md, HTTP status): a real 404 status, never a 200 not-found page
@@ -103,6 +107,10 @@ const robots = await (await get('/robots.txt')).text();
 ok('robots.txt closes the portals and the API and lists the sitemap', ['Disallow: /staff', 'Disallow: /admin', 'Disallow: /api/', 'Disallow: /internal/'].every((l) => robots.includes(l)) && /Sitemap: .*\/sitemap\.xml/.test(robots));
 const sm = await (await get('/sitemap.xml')).text();
 ok('the sitemap lists gated pages only', sm.includes('/worth/iphone-13<') && !sm.includes('/staff') && !sm.includes('/worth/other<') && (confirmed || !sm.includes('/sell/')));
+// REQ-012: a page per device type with the table's prices, and every offer on every page but home and the shop
+const typePage = await get('/sell-iphone'); const typeHtml = await typePage.text();
+ok('a device type page answers 200 with its canonical, the table price and a link to each model', typePage.status === 200 && /rel="canonical" href="[^"]*\/sell-iphone"/.test(typeHtml) && typeHtml.includes('href="/worth/iphone-13"') && sm.includes('/sell-iphone<') && /\$\d/.test(typeHtml));
+ok('the offer bar is on a content page, not on home or the shop', [typeHtml, wh].every((h) => h.includes('data-offers')) && !(await (await get('/')).text()).includes('data-offers') && !(await (await get('/shop')).text()).includes('data-offers'));
 // the grid pages (almash REQ-071): built when asked, noindex outside the core, a real 404 for an unknown address, sitemap index by file
 const gridOk = await (await get('/offer/iphone-13/in/canada-ontario-toronto')).text();
 ok('a grid page in a Canadian place renders with its h1 and canonical', /<h1[^>]*>[^<]*iPhone 13[^<]*Toronto/.test(gridOk) && /rel="canonical" href="[^"]*\/offer\/iphone-13\/in\/canada-ontario-toronto"/.test(gridOk));
@@ -133,7 +141,7 @@ if (e.SMOKE_ENTRY === '1') {
   for (const u of urls.slice(0, 120)) pages.set(u, await (await get(u)).text());
   const dup = nearDuplicates(pages), pairs = (pages.size * (pages.size - 1)) / 2;
   ok('indexable programmatic pages: near-duplicates (MinHash 0.5) under 1% of pairs', pages.size >= 10 && dup.length <= pairs * 0.01, `${pages.size} pages, ${dup.length} of ${pairs} pairs, e.g. ${dup.slice(0, 3).map((d) => `${d.a}~${d.b} ${d.similarity.toFixed(2)}`).join(', ')}`);
-  const twins = nearDuplicates(new Map([['/sell/iphone-13/toronto', ph], ['/sell/iphone-13/ottawa', await (await get('/sell/iphone-13/ottawa')).text()]]));
+  const twins = nearDuplicates(new Map([['/sell/iphone-13/clarington', ph], ['/sell/iphone-13/lakeshore', await (await get('/sell/iphone-13/lakeshore')).text()]]));
   ok('place pages that differ only by name are near-duplicates and stay out of search until they carry place facts', confirmed || (twins.length === 1 && /noindex/.test(ph)));
 }
 const titles = new Map();
@@ -305,7 +313,7 @@ const shopUrl = `/shop/${shopNew.number.toLowerCase()}`;
 const shopPage = await get(shopUrl); const shopHtml = await shopPage.text();
 ok('shop: the device page shows the price, the form and Product data', shopPage.status === 200 && shopHtml.includes('$320') && shopHtml.includes('Ask to buy this device') && /"@type":"Product"/.test(shopHtml), String(shopPage.status));
 ok('shop: the shop lists it', (await (await get('/shop')).text()).includes(shopUrl));
-ok('shop: the sitemap lists it', (await (await get('/sitemap.xml')).text()).includes(shopUrl) && new RegExp(`rel="canonical" href="[^"]*${shopUrl}"`).test(shopHtml));
+ok("shop: the buyers' sitemap lists it, the sellers' one does not (REQ-082)", (await (await get('/buy-sitemaps/base.xml')).text()).includes(shopUrl) && !(await (await get('/sitemap.xml')).text()).includes('/shop') && new RegExp(`rel="canonical" href="[^"]*${shopUrl}"`).test(shopHtml));
 const photoId = (await sql`select id from app.resale_photo where item_id = ${shopNew.id}`)[0].id;
 const pub = await get(`/shop-photo/${photoId}`);
 ok('shop: the photo is public while listed', pub.status === 200 && pub.headers.get('content-type') === 'image/png' && pub.headers.get('x-content-type-options') === 'nosniff');
@@ -340,6 +348,9 @@ const chat1 = await post('/api/chat', { body: 'What do you pay for an iPhone 14?
 const chatTok = (await chat1.json()).token;
 const chatView = await (await get(`/api/chat?t=${chatTok}`)).json();
 ok('chat: a price question is answered from the price table', chat1.status === 200 && chatView.messages.some((m) => m.sender === 'bot' && /\$\d/.test(m.body)));
+await post('/api/chat', { token: chatTok, body: 'When do I get paid?', visitor: 'smoke-visitor-1234' });
+const paidView = await (await get(`/api/chat?t=${chatTok}`)).json();
+ok('chat: "When do I get paid?" is answered by the FAQ, with no person needed (REQ-012)', paidView.status !== 'waiting' && paidView.messages.some((m) => m.sender === 'bot' && /We pay by/.test(m.body)));
 await post('/api/chat', { token: chatTok, body: 'Can you fix the hinge on my garden gate?', visitor: 'smoke-visitor-1234' });
 ok('chat: a question outside the FAQ waits for a person', (await (await get(`/api/chat?t=${chatTok}`)).json()).status === 'waiting');
 ok('chat: an unknown chat is not found', (await get('/api/chat?t=' + 'a'.repeat(64))).status === 404);

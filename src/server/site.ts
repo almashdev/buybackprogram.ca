@@ -17,7 +17,9 @@ const FALLBACK: SiteFacts = { site_name: 'BuyBack Program', site_email: '', site
 
 /** Site facts (public settings). Cached; the page still renders from the fallback if the database has never answered. */
 export const siteFacts = (): Promise<SiteFacts> => publicRead('site', async () => ({ ...FALLBACK, ...(await rpc<Partial<SiteFacts>>('public_site')) })).catch(() => FALLBACK);
-export const catalogue = (): Promise<Catalogue> => publicRead('catalogue', () => rpc<Catalogue>('catalogue')).catch(() => ({ types: [], conditions: [], bulk_threshold: 10, quote_valid_days: 7 }));
+/** Throws when there is no last good copy (the sitemap must not be a shorter list, REQ-148); pages use catalogue(). */
+export const catalogueRead = (): Promise<Catalogue> => publicRead('catalogue', () => rpc<Catalogue>('catalogue'));
+export const catalogue = (): Promise<Catalogue> => catalogueRead().catch(() => ({ types: [], conditions: [], bulk_threshold: 10, quote_valid_days: 7 }));
 
 export const dollars = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `$${Math.round(cents / 100).toLocaleString('en-CA')}`);
 export const phoneDisplay = (e164: string): string => { const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(e164); return m ? `(${m[1]}) ${m[2]}-${m[3]}` : e164; };

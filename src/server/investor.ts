@@ -7,6 +7,7 @@ import type { DeckUpdate } from '@almash/kit/learn';
 import updates from '@/content/deck-updates.json';
 import { rpc } from '@/server/db';
 import { env, SLUG } from '@/lib/env';
+import { COMPANY } from '@/lib/company';
 import { requireAdmin } from '@/server/staff';
 
 // The investor portal (kit investor; reference platform release 50, 4300 and 4301): BuyBack Program's own documents
@@ -18,7 +19,7 @@ export function investorDeps(): InvestorDeps {
   deps ??= {
     slug: SLUG, base: '/investor', secure: env.appUrl.startsWith('https://'),
     fileSecret: env.raw('FILE_LINK_SECRET') || env.sessionSecret,
-    brand: { name: BUSINESS, origin: env.appUrl, accent: '#0F1B2D', accentText: '#ffffff', logoUrl: `${env.appUrl}/brand/buyback-mark.svg`, footer: 'BuyBack Program, part of Almash, a Toronto group of businesses.', contactEmail: 'investors@buybackprogram.ca' },
+    brand: { name: BUSINESS, origin: env.appUrl, accent: '#0F1B2D', accentText: '#ffffff', logoUrl: `${env.appUrl}/brand/buyback-mark.svg`, footer: `BuyBack Program, a brand of ${COMPANY.name}, ${COMPANY.place}.`, contactEmail: 'investors@buybackprogram.ca' },
     call: <T,>(name: string, p: Record<string, unknown>) => rpc<T>('investor', { p_name: name, p })
   };
   return deps;

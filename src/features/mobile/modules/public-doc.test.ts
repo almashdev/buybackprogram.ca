@@ -7,6 +7,7 @@ test('classify picks the site page kinds', () => {
   assert.equal(classify('/about').kind, 'about');
   assert.equal(classify('/blog/a-post').kind, 'blog-post');
   assert.deepEqual(classify('/sell/iphone-15/toronto'), { kind: 'sell-place', a: ['iphone-15', 'toronto'] });
+  assert.deepEqual(classify('/sell-iphone'), { kind: 'type-hub', a: ['iphone'] });
   assert.deepEqual(classify('/sell-iphone/toronto'), { kind: 'type', a: ['iphone', 'toronto'] });
   assert.deepEqual(classify('/worth/iphone-15/128gb/good'), { kind: 'worth', a: ['iphone-15', '128gb', 'good'] });
   assert.deepEqual(classify('/offer/iphone-15/in/toronto'), { kind: 'grid', a: ['offer', 'iphone-15', 'in', 'toronto'] });

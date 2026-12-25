@@ -11,7 +11,7 @@ export const eyebrow = (label: string, heading: string): string => `${label}\n${
 export type RouteKind =
   | 'home' | 'about' | 'faq' | 'how' | 'contact' | 'terms' | 'privacy' | 'cancellation' | 'careers' | 'devices' | 'search' | 'signin'
   | 'blog' | 'blog-post' | 'notes' | 'note' | 'guides' | 'guide' | 'events' | 'event' | 'shop' | 'shop-item' | 'buy-hub' | 'buy' | 'compare-hub' | 'compare'
-  | 'fr-home' | 'fr-faq' | 'fr-how' | 'fr-worth' | 'in-hub' | 'in-place' | 'sell-model' | 'sell-place' | 'type' | 'worth' | 'grid'
+  | 'fr-home' | 'fr-faq' | 'fr-how' | 'fr-worth' | 'in-hub' | 'in-place' | 'sell-model' | 'sell-place' | 'type' | 'type-hub' | 'worth' | 'grid'
   | 'business' | 'business-place' | 'industry' | 'certificate' | 'catch-all';
 export interface Route { kind: RouteKind; a: string[] }
 export const TYPE_PAGES: Record<string, string> = { 'sell-iphone': 'iphone', 'sell-ipad': 'ipad', 'sell-macbook': 'macbook', 'sell-samsung-galaxy': 'samsung-galaxy', 'sell-google-pixel': 'google-pixel', 'sell-other-android': 'other-android' };
@@ -34,6 +34,7 @@ export function classify(path: string): Route {
   if (first === 'sell' && n === 3) return { kind: 'sell-place', a: [s[1]!, s[2]!] };
   if (first === 'worth' && n === 4) return { kind: 'worth', a: [s[1]!, s[2]!, s[3]!] };
   if (first === 'business' && n >= 3 && n <= 4 && /^sell-/.test(s[1]!) && TYPE_PAGES[s[1]!]) return { kind: 'industry', a: [TYPE_PAGES[s[1]!]!, s[2]!, ...(n === 4 ? [s[3]!] : [])] };
+  if (first && TYPE_PAGES[first] && n === 1) return { kind: 'type-hub', a: [TYPE_PAGES[first]!] };
   if (first && TYPE_PAGES[first] && n === 2) return { kind: 'type', a: [TYPE_PAGES[first]!, s[1]!] };
   if (n === 2 && first && ONE[first]) return { kind: ONE[first]!, a: [s[1]!] };
   if (n >= 2 && first === 'buy') return { kind: 'buy', a: s.slice(1) };

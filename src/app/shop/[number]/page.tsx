@@ -29,7 +29,7 @@ export default async function ShopDevice({ params }: { params: Promise<{ number:
   const trail = [['Home', '/'], ['Shop', '/shop'], [name]] as const;
   const [first, ...rest] = i.photos;
   return (
-    <Page title={`Used ${name}`} lead={`${i.condition_label} condition. Inspected, wiped and IMEI checked.`} trail={trail}>
+    <Page offers={false} title={`Used ${name}`} lead={`${i.condition_label} condition. Inspected, wiped and IMEI checked.`} trail={trail}>
       <div className="grid md:grid-cols-2 gap-10">
         <div className="space-y-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- served by our own route, sized by the box */}

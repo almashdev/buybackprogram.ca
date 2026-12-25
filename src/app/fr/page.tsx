@@ -21,7 +21,7 @@ export default async function Accueil() {
   const trail = [['Accueil', '/fr'], ['Vendre un appareil']] as const;
   return (
     <div lang="fr-CA">
-      <Page title={FR.homeTitle} lead={FR.homeLead} trail={trail}>
+      <Page offers="fr" title={FR.homeTitle} lead={FR.homeLead} trail={trail}>
         <h2 className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Comment ça marche</h2>
         <ol className="grid md:grid-cols-2 gap-4 mb-10">{FR.steps.map(([t, d], i) => <li key={t} className="bg-card border border-border rounded-lg p-4"><p className="font-semibold text-navy">{i + 1}. {t}</p><p className="text-grey-text text-sm mt-1">{d}</p></li>)}</ol>
         <h2 className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">{FR.devicesTitle}</h2>

@@ -1,5 +1,6 @@
 import 'server-only';
 import { env } from '@/lib/env';
+import { COMPANY, RUN_BY } from '@/lib/company';
 import { publicRead, rpc } from '@/server/db';
 import { catalogue, dollars, longDate, phoneDisplay, siteFacts, type SiteFacts } from '@/server/site';
 import { posts, post } from '@/server/blog';
@@ -8,13 +9,14 @@ import { howtos, howto, comparePage } from '@/server/howto';
 import { certificateWords, checkCertificate } from '@/server/certificate';
 import { eventsList } from '@/server/events';
 import { shopList, shopItem, shopPath } from '@/server/shop';
-import { an, businessBenefits, faqs, howItWorks, whyUs } from '@/features/home/content';
+import { an, businessBenefits, faqPage, faqs, howItWorks, whyUs } from '@/features/home/content';
 import { compareGroups, deviceGroups, frGroups } from '@/features/models/groups';
 import { FR, FR_FAQ, FR_COND, frDate, frMoney } from '@/features/i18n/fr';
+import { OFFERS_TITLE, offerList } from '@/features/offers/offers';
 import { seoPage } from '@/features/seo/data';
 import type { Block, PageDoc } from '../doc';
 import { classify, contactLinks, eyebrow, htmlBlocks, leadForm, mdBlocks, page, type PageAnswer, type Route } from './public-doc';
-import { buildFamily } from './public-build-seo';
+import { buildFamily, priceWatchAny } from './public-build-seo';
 import { buyHub } from './public-buy';
 
 // REQ-094: the public pages of the site as docs for the native app. Each builder reads what the site page reads (same functions, same
@@ -33,7 +35,7 @@ async function home(): Promise<PageDoc> {
     { t: 'stat', items: stats },
     ...(sample?.status === 'ok' && sample.top_price_cents && sample.model ? [{ t: 'cards', items: [{ title: sample.model.name, text: 'Current offer from our price table', badge: `up to ${dollars(sample.top_price_cents)}`, to: `/worth/${sample.model.slug}` }] } as Block] : []),
     H('Instant quote', 'What is your device worth?'), { t: 'p', text: 'Enter your device details and see a real quote in seconds. No commitment.' }, { t: 'estimator' },
-    { t: 'links', items: [...cat.types.map((t) => ({ label: t.plural, to: `/devices#${t.id}` })), { label: 'Damaged devices', to: '/devices#conditions' }, { label: 'Bulk and business', to: '/business' }] },
+    { t: 'links', items: [...cat.types.map((t) => ({ label: t.plural, to: `/sell-${t.id}` })), { label: 'Damaged devices', to: '/devices#conditions' }, { label: 'Bulk and business', to: '/business' }] },
     H('How it works', 'Simple. Fast. Done.'), { t: 'steps', items: howItWorks(s) },
     H('Get an offer', 'Send us your device details'), { t: 'p', text: `Prefer to skip the estimator? Tell us what you have and a person replies ${s.reply_time_text}.` }, leadForm('sell', { dropoff: s.dropoff_enabled }),
     { t: 'h2', text: 'What to expect' }, { t: 'list', items: [`Reply ${s.reply_time_text}`, `Paid by ${s.payout_methods_text}`, `${s.site_area}, or mail it from anywhere in Canada`] }, ...contact(s),
@@ -54,16 +56,12 @@ async function about(): Promise<PageDoc> {
     { t: 'h2', text: 'Where we work' }, { t: 'p', text: `${s.site_area} gets local service. Anywhere else in Canada, you mail your device in with a prepaid label and follow every step online.` },
     { t: 'h2', text: 'How we treat your device and your data' }, { t: 'p', text: 'Every device is checked by a person, and every device is wiped before it is resold. You get a bill of sale for every device you sell. If the condition differs from what you chose, we send a new offer before anything changes, and you can have the device back at no cost.' },
     { t: 'h2', text: 'For businesses' }, { t: 'p', text: 'Offices, schools, clinics and retailers sell their old devices to us in bulk: one offer for the lot, collection arranged, one payment and one statement.' }, { t: 'links', items: [{ label: 'Selling for a business', to: '/business' }] },
-    { t: 'h2', text: 'Who we are' }, { t: 'p', text: 'BuyBack Program is part of Almash, a Toronto group of businesses. Questions? Read the FAQ or contact us.' }, { t: 'links', items: [{ label: 'FAQ', to: '/faq' }, { label: 'Contact us', to: '/contact' }] }]);
+    { t: 'h2', text: 'Who we are' }, { t: 'p', text: `BuyBack Program is part of ${COMPANY.name}, a ${COMPANY.city} company. Questions? Read the FAQ or contact us.` }, { t: 'links', items: [{ label: 'FAQ', to: '/faq' }, { label: 'Contact us', to: '/contact' }] }]);
 }
 
 async function faq(): Promise<PageDoc> {
   const s = await siteFacts();
-  const qa = [...faqs(s),
-    { question: 'What if the device is not in the condition I chose?', answer: 'After inspection we confirm the final offer. If the condition differs from what you chose, we send a new offer first. You accept it, or we return the device at no cost to you.' },
-    { question: 'Do I need to remove my accounts first?', answer: 'Yes. Turn off Find My (iPhone, iPad, Mac) or remove your Google account (Android), then factory reset. A device with an activation lock still on cannot be bought.' },
-    { question: 'How long is my quote held?', answer: `Your quote is held for ${s.quote_valid_days} days from the moment you see it, so you have time to ship or drop the device off.` }];
-  return page('/faq', 'Questions and answers', 'Quotes, offers, inspection, payment and what we buy, in plain words.', [['Home', '/'], ['FAQ']], [{ t: 'faq', items: faqItems(qa) }, { t: 'p', text: 'Still unsure? Ask us, see the devices we buy or get a quote now.' }, { t: 'links', items: [{ label: 'Ask us', to: '/contact' }, { label: 'The devices we buy', to: '/devices' }, { label: 'Get a quote now', to: '/' }] }]);
+  return page('/faq', 'Questions and answers', 'Quotes, offers, inspection, payment and what we buy, in plain words.', [['Home', '/'], ['FAQ']], [{ t: 'faq', items: faqItems(faqPage(s)) }, { t: 'p', text: 'Still unsure? Ask us, see the devices we buy or get a quote now.' }, { t: 'links', items: [{ label: 'Ask us', to: '/contact' }, { label: 'The devices we buy', to: '/devices' }, { label: 'Get a quote now', to: '/' }] }]);
 }
 
 async function how(): Promise<PageDoc> {
@@ -83,7 +81,7 @@ async function contactPage(): Promise<PageDoc> {
 type Legal = { code: string; version: number; title: string; body_md: string; updated_at: string };
 async function legal(code: 'terms' | 'privacy'): Promise<PageDoc | null> {
   const t = await publicRead(`legal:${code}`, () => rpc<Legal | null>('public_legal', { p_code: code }));
-  return t ? page(`/${code}`, t.title, `Version ${t.version}, ${longDate(t.updated_at)}.`, [['Home', '/'], [t.title]], mdBlocks(t.body_md, origin())) : null;
+  return t ? page(`/${code}`, t.title, `Version ${t.version}, ${longDate(t.updated_at)}.`, [['Home', '/'], [t.title]], [{ t: 'p', text: RUN_BY }, ...mdBlocks(t.body_md, origin())]) : null;
 }
 
 async function cancellation(): Promise<PageDoc> {
@@ -177,8 +175,8 @@ async function event(slug: string): Promise<PageDoc | null> {
 async function devices(): Promise<PageDoc> {
   const cat = await catalogue();
   const b: Block[] = deviceGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.map((m) => ({ label: `${m.name}: ${m.note}`, to: m.href! })) }]);
-  b.push({ t: 'h2', text: 'How we grade condition' }, ...cat.conditions.flatMap((c): Block[] => [{ t: 'p', text: `${c.label}: ${c.summary}` }, { t: 'list', items: c.checklist }]),
-    { t: 'p', text: `We do not buy smartwatches or earbuds at the moment. Selling ${cat.bulk_threshold} devices or more?` }, { t: 'links', items: [{ label: 'See business sales', to: '/business' }] });
+  b.push({ t: 'h2', text: 'How we grade condition', id: 'conditions' }, ...cat.conditions.flatMap((c): Block[] => [{ t: 'p', text: `${c.label}: ${c.summary}` }, { t: 'list', items: c.checklist }]),
+    { t: 'p', text: `We do not buy smartwatches or earbuds at the moment. Selling ${cat.bulk_threshold} devices or more?` }, { t: 'links', items: [{ label: 'See business sales', to: '/business' }] }, ...priceWatchAny(cat.types.flatMap((t) => t.models), cat.conditions));
   return page('/devices', 'Devices we buy', 'Find your model to see what we pay today by storage and condition. No price yet? Ask us and a person replies with an offer.', [['Home', '/'], ['Devices we buy']], b);
 }
 
@@ -273,8 +271,18 @@ async function catchAll(path: string): Promise<PageAnswer | null> {
   return null;
 }
 
+/** The pages with no offer bar, as on the site: the home page (it has a section for each offer), the buying side (REQ-082) and pages that are not content. */
+const NO_OFFERS = new Set<Route['kind']>(['home', 'shop', 'shop-item', 'buy-hub', 'buy', 'certificate', 'signin', 'catch-all']);
+/** Every offer at the end of a page: the site's bar (src/components/OfferBar.tsx) from the same list. */
+async function withOffers(kind: Route['kind'], doc: PageAnswer | null): Promise<PageAnswer | null> {
+  if (!doc || 'redirect' in doc || NO_OFFERS.has(kind)) return doc;
+  const lang = kind.startsWith('fr-') ? 'fr' : 'en', list = offerList(await siteFacts(), lang);
+  return { ...doc, blocks: [...doc.blocks, { t: 'h2', text: OFFERS_TITLE[lang] }, { t: 'links', items: list.map((o) => ({ label: `${o.label}: ${o.hint}`, to: o.href })) }] };
+}
+
 /** The doc for a site path, a redirect, or null (the site answers 404). */
-export async function buildPage(path: string): Promise<PageAnswer | null> {
+export const buildPage = async (path: string): Promise<PageAnswer | null> => withOffers(classify(path).kind, await pageFor(path));
+async function pageFor(path: string): Promise<PageAnswer | null> {
   const r: Route = classify(path); const a = r.a;
   switch (r.kind) {
     case 'home': return home();
