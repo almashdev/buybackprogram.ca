@@ -91,7 +91,8 @@ jobs:
     if: ${{ !cancelled() && inputs.screens && !contains(needs.*.result, 'failure') }}
     needs: [ios, site]
     strategy: { fail-fast: false, matrix: { device: '${{ fromJSON(inputs.only && format(''["{0}"]'', inputs.only) || ''["duo","iphone","ipad"]'') }}' } }
-    runs-on: xcode-27
+    # the regular iPhone's first boot on the xcode-27 Macs lost the machine twice: it runs on the standard image (iOS 26)
+    runs-on: ${{ matrix.device == 'iphone' && 'macos-26' || 'xcode-27' }}
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
