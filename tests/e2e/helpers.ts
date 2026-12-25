@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import AxeBuilder from '@axe-core/playwright';
 import { createHash, randomBytes } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
@@ -55,4 +56,10 @@ export async function sellerWithSale(): Promise<{ cookie: string; saleId: string
     await sql`select app.seller_session_open(${sellerId}, ${createHash('sha256').update(raw).digest('hex')}, 'e2e')`;
     return { cookie: `bb_seller=${raw}`, saleId: s.id as string, code: s.code as string };
   } finally { await sql.end(); }
+}
+
+/** A picture of a made-up ID card that can be read: a photo that is too small, dark or blurred is asked for again. */
+export async function idCard(name: string): Promise<Buffer> {
+  const words = ['SAMPLE CARD', name, '1 Example St, Toronto', 'Not a real document'].map((t, i) => `<text x="60" y="${150 + i * 130}" font-size="64">${t}</text>`).join('');
+  return sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760"><rect width="1200" height="760" fill="#cfd8e3"/>${words}</svg>`)).jpeg().toBuffer();
 }

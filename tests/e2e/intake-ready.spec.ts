@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { axe, db, newsRead, noNotice, shape, staffCookie } from './helpers';
+import { axe, db, idCard, newsRead, noNotice, shape, staffCookie } from './helpers';
 
 // 0129: Good to go or Not yet at the bench, and an ID that comes back with the one thing to fix and goes on by itself.
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const cookie = (v: string) => { const i = v.indexOf('='); return { name: v.slice(0, i), value: v.slice(i + 1), domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' as const }; };
 async function sale(status: string) {
   const sql = db();
@@ -49,7 +48,7 @@ test('Finance names the one thing to fix, the seller sends it, and the check goe
     await expect(id).toContainText('One thing to fix on your ID'); await expect(id).toContainText('We also need the back of the ID'); await expect(id).toContainText('The back of your ID');
     await axe(seller, 'the ID to fix'); await shape(seller, 'the ID to fix');
     await id.scrollIntoViewIfNeeded(); await seller.screenshot({ path: `test-results/ready-seller-${w}.png` });
-    await seller.getByTestId('id-photo-input').setInputFiles({ name: 'back.png', mimeType: 'image/png', buffer: PNG });
+    await seller.getByTestId('id-photo-input').setInputFiles({ name: 'back.jpg', mimeType: 'image/jpeg', buffer: await idCard('Robin Example') });
     await expect.poll(async () => (await sql`select count(*)::int n from app.identity_check where sale_id = ${s.id} and status = 'pending'`)[0]!.n).toBe(1);
     await expect(seller.getByText('Your ID is with us for review.')).toBeVisible();
     await own.close();
