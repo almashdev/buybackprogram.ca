@@ -138,7 +138,7 @@ jobs:
           wait $D
       - if: always()
         run: |
-          mkdir -p shots; cp site.log ~/Library/Logs/DiagnosticReports/*.ips shots/ 2>/dev/null || true
+          mkdir -p shots; cp site.log ~/Library/Logs/DiagnosticReports/*.ips shots/ 2>/dev/null || true; echo 'Crash reports on this Mac:'; ls ~/Library/Logs/DiagnosticReports | sed 's/-20.*//' | sort | uniq -c
           uptime; for f in shots/*.ips; do [ -f "$f" ] && head -c 400 "$f"; done; tail -5 site.log || true
           [ -n "$(find shots -name '*home*.png' | head -1)" ] || xcrun simctl spawn "$UDID" log show --last 20m --style compact --predicate 'process CONTAINS "BuyBack" AND messageType >= 16' 2>/dev/null | tail -30 || true
           [ -n "$(ls shots/*.png 2>/dev/null)" ] || xcrun simctl io "$UDID" screenshot shots/last.png || true
