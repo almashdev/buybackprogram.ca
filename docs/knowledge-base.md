@@ -29,7 +29,7 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | Staff portal | `src/app/staff`, `src/app/admin`, `src/features/portal/` |
 | Hub contract | `src/app/internal/v1/[...path]/route.ts`, `src/app/sso/*` |
 | Server modules | `src/server/` (db, staff, site, mail, tick, forms, hub) |
-| Database | `db/migrations/0001` to `0114`, tests in `db/tests/` |
+| Database | `db/migrations/0001` to `0115`, tests in `db/tests/` |
 | Device tests (R5, 0056) | The checklist engine (`app.checklist_*`, reusable: no phone or sale column), the phone template, the seller self-test `/test/<link>` (`src/features/device-test`, `src/portable/checklist`, `/api/device-test`), the staff device test `/staff/sales/<id>/test/<device>`, grading through `app.intake_test_finish`, the seller's signature for price changes (`app.deduction_acceptance`), browser test `tests/e2e/self-test.mjs` |
 | Security audit (R5, 0057) | `docs/security/AUDIT-2026-11-20.md`, DB test `40_security_audit.sql`, `src/lib/request-safety.ts` |
 | Bulk deals (R3) | `db/migrations/0031_bulk_deals.sql`, `src/features/bulk/BulkCard.tsx`, `/staff/business`, statement `src/server/statement.ts`, `/sale/<token>/statement` |
@@ -82,7 +82,7 @@ Tables, buckets, scheduled jobs and Vercel features the old app used: none (no d
 | R3 | Built in six parts (0031 to 0044), checked locally; rows still open are marked in the plan | `docs/releases/r3.md` |
 | R4 | Parts 1 to 6 built (0038, 0039, 0045 to 0053, part 6 is the books at /staff/accounting), checked locally; only the Fable security audit is open | `docs/releases/r4.md` |
 | R5 | Part 1: evidence, disputes, tips and staff access (0054, 0055). Part 2: device tests (0056, 0058) and the security audit (0057). Checked locally; go-live steps in `docs/handoff/GO_LIVE.md` | `docs/releases/r5.md` |
-| Dec 24 and 25 | Schema 0114. Built, not deployed: the domain is not registered yet | `docs/releases/2026-12-25.md` |
+| Dec 24 and 25 | Schema 0115. Built, not deployed: the domain is not registered yet | `docs/releases/2026-12-25.md` |
 
 New in R3 parts 4 to 6 and R4 parts 2 and 3: staff and Admin calls are rows in `app.door_route` (no door rewrite); outside services each have an adapter with a fake in `src/integrations/` (google, meta, maps, llm, media, ads, crm; media, ads and crm wait in production until their key is set, fakes only in CI and local runs); jobs are listed in `src/server/tick.ts`.
 
