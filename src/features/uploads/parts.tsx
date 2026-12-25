@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, type ComponentProps } from 'react';
+import { useLayoutEffect, type ComponentProps } from 'react';
 import { useRouter } from 'next/navigation';
 import { guestKey } from '@almash/kit/uploads';
 import { MultiPhoto } from '@almash/kit/uploads/picker';
@@ -30,7 +30,7 @@ export function ShopPicker({ itemId, already, max }: { itemId: string; already: 
 export function SellerFiles({ saleId, token, kind, already = 0 }: { saleId: string; token?: string; kind: 'id_front' | 'device_photo'; already?: number }) {
   const router = useRouter();
   const b = box(token ? 'link' : 'seller'), id = kind === 'id_front';
-  useEffect(() => { if (!token) return; void b.setUser(guestKey('bb')); return b.onSaved(() => router.refresh()); }, [b, token, router]);
+  useLayoutEffect(() => { if (!token) return; void b.setUser(guestKey('bb')); return b.onSaved(() => router.refresh()); }, [b, token, router]);
   return <MultiPhoto box={b} group={`sale:${saleId}:${kind}`} sender="file" args={{ kind, ...(token ? { token } : { id: saleId }) }} alone keep={!id} accept={id ? PAPER : PICTURES} maxMb={id ? 15 : 12} already={already} max={id ? 1 : 20}
     label={id ? 'The front of your ID' : 'Photos of the device'} hint={id ? 'A photo or a PDF. It is never kept on this phone.' : 'Pick as many as you like. They send while you carry on.'} chooseLabel={id ? 'Choose a photo' : undefined} buttonClass={siteBtn} testId={id ? 'id-photo' : 'device-photos'} />;
 }

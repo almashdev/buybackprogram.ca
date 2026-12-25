@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { createHash, randomBytes } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
 import postgres from 'postgres';
+import { STAFF_NOTES } from '../../src/features/whats-new/notes';
 import { cookieName, newSession, seal } from '@almash/kit/src/sso/session.ts';
 
 export const db = () => postgres(process.env.SMOKE_PGURL ?? process.env.DATABASE_URL ?? '', { max: 1, onnotice: () => undefined });
@@ -36,6 +37,12 @@ export async function staffCookie(role: 'admin' | 'sales' | 'intake' | 'finance'
     const now = Math.floor(Date.now() / 1000);
     return `${cookieName('buyback')}=${await seal(newSession({ sid: `e2e-${role}-${run}`, sub: id, role, functions: [], aal: 'aal2', sfa: now, mv: 1 }), process.env.SESSION_SECRET ?? '')}`;
   } finally { await sql.end(); }
+}
+
+/** This run's person of a role has read every What's new note. */
+export async function newsRead(role: string): Promise<void> {
+  const sql = db();
+  try { for (const n of STAFF_NOTES) await sql`insert into app.staff_release_seen (staff_id, release) select id, ${n.release} from app.staff where email = ${`e2e-${role}-${run}@example.test`} on conflict do nothing`; } finally { await sql.end(); }
 }
 
 /** A seller with one sale, and their account cookie. */

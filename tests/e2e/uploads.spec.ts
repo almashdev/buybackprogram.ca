@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { axe, db, noNotice, staffCookie } from './helpers';
+import { axe, db, newsRead, noNotice, staffCookie } from './helpers';
 
 // REQ-112: many photos picked at once go out behind the person, who moves on. A step that needs them waits for them, the person
 // does not. The same photo sent twice is stored once, and only the account that sent it gets its answer.
@@ -12,6 +12,7 @@ async function sale(status: string): Promise<{ id: string; token: string; device
   try {
     const s = (await sql`insert into app.sale (code, title, offer_cents, status, expires_at, offered_at, accepted_at, contact) values (app.sale_code(), 'MacBook Air', 30500, ${status}, now() + interval '5 days', now(), now(), ${sql.json({ name: 'Avery Example', email: 'e2e-photos@example.test' })}) returning id, token`)[0]!;
     const d = (await sql`insert into app.sale_device (sale_id, n, model_name, quoted_condition, unit_cents, serial) values (${s.id}, 1, 'MacBook Air', 'good', 30500, 'E2EPHOTOS') returning id`)[0]!;
+    await sql`insert into app.agreement (sale_id, kind, template_version, body, sha256, signer_name, declarations) values (${s.id}, 'bill_of_sale', 1, 'Bill of sale', 'aa', 'Avery Example', '{}')`;
     return { id: s.id as string, token: s.token as string, device: d.id as string };
   } finally { await sql.end(); }
 }
@@ -43,7 +44,7 @@ test('Intake finishes the inspection with photos on their way: it is finished wh
   const s = await sale('received'); await noNotice(page); await page.context().addCookies([cookie(await staffCookie('intake'))]);
   const sql = db();
   try {
-    await page.addLocatorHandler(page.getByTestId('whats-new'), async (n) => { await n.getByTestId('whats-new-body').evaluate((e) => { e.scrollTop = e.scrollHeight; }); await n.locator('.aknew__ok').click(); });
+    await newsRead('intake');
     const staff = (await sql`select id from app.staff where role = 'intake' and email like 'e2e-intake-%' order by created_at desc limit 1`)[0]!.id as string;
     await sql`select app.door(${staff}, 'aal2', 'staff_do', 'intake_grade', ${sql.json({ device_id: s.device, condition: 'good', serial: 'E2EPHOTOS', lock_state: 'none', wipe_method: 'drive_erased' })})`;
     const open = await slow(page);

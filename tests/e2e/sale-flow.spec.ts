@@ -89,7 +89,8 @@ test('a phone is quoted, tested, repriced with evidence, signed for, paid and ce
     const picture = { name: 'photo.png', mimeType: 'image/png', buffer: await s.screenshot() };
     await it.goto(`/staff/sales/${id}`);
     await expect(it.getByText('The seller has ticked: backed up.')).toBeVisible();
-    await it.getByLabel('Tracking number of the prepaid label').fill('1234567890123456');
+    // What's new opens once the page has loaded and can take the focus from a field that is being typed in
+    await expect(async () => { const f = it.getByLabel('Tracking number of the prepaid label'); await f.fill('1234567890123456'); await expect(f).toHaveValue('1234567890123456', { timeout: 500 }); }).toPass();
     await it.getByTestId('label-file-input').setInputFiles(picture);
     await expect.poll(async () => (await sql`select count(*)::int n from app.document where sale_id = ${id} and kind = 'label'`)[0]!.n).toBe(1);
     await it.getByRole('button', { name: 'Save and email the label details' }).click();
