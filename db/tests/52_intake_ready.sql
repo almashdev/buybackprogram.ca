@@ -1,4 +1,4 @@
--- 0126: the one thing to fix on an ID, Good to go or Not yet, missing records chased
+-- 0128: the one thing to fix on an ID, Good to go or Not yet, missing records chased
 select test.suite('intake ready');
 update app.setting set value = 'false' where key = 'device_test_required';
 select test.mk_staff('ir_fin', 'finance'); select test.mk_staff('ir_int', 'intake'); select test.mk_staff('ir_sales', 'sales'); select test.mk_staff('ir_admin', 'admin');
