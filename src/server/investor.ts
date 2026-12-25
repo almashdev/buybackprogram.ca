@@ -3,14 +3,13 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { investorCookie, investorFeed, investorLibrary, investorMe, investorNoticesRead, type FeedItem, type InvestorDeps, type InvestorMe, type Library } from '@almash/kit/investor';
-import type { DeckUpdate } from '@almash/kit/learn';
-import updates from '@/content/deck-updates.json';
+import { investorNews } from '@/content/investor-news';
 import { rpc } from '@/server/db';
 import { env, SLUG } from '@/lib/env';
 import { requireAdmin } from '@/server/staff';
 
 // The investor portal (kit investor; reference platform release 50, 4300 and 4301): BuyBack Program's own documents
-// and release notes only. The database decides everything through app.investor(p_name, p).
+// and news only. The database decides everything through app.investor(p_name, p).
 export const BUSINESS = 'BuyBack Program';
 const SISTERS = ['CarmaCars', 'Ajar', 'EJAR', 'Boook', 'BuyBack', 'CleanGuys', 'Clean Guys', 'TokenRocket', 'PiggyBank', 'Zillions', 'AdRunners', 'Almash'].filter((b) => b !== 'BuyBack');
 let deps: InvestorDeps | null = null;
@@ -36,4 +35,4 @@ export async function requireInvestor(): Promise<{ me: InvestorMe; cookie: strin
 }
 export const readLibrary = (cookie: string): Promise<Library> => investorLibrary(investorDeps(), cookie);
 export const markNoticesRead = (cookie: string): Promise<void> => investorNoticesRead(investorDeps(), cookie);
-export const investorFeedItems = (): FeedItem[] => investorFeed(updates as DeckUpdate[], { brands: SISTERS });
+export const investorFeedItems = (): FeedItem[] => investorFeed(investorNews, { brands: SISTERS });

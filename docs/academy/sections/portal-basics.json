@@ -14,7 +14,14 @@
           ]
         },
         {
-          "caption": "Today shows the newest leads and your open to-dos. A number beside a menu item means work waits there."
+          "caption": "Today shows the newest leads and your open to-dos. The menu is in groups; a number on a group or a page means work waits there.",
+          "points": [
+            "The group of your page is open",
+            "Press another group to open it"
+          ]
+        },
+        {
+          "caption": "Type a sale code, a name, an IMEI or a page name in Find anything at the top of the menu."
         }
       ]
     },
@@ -22,14 +29,35 @@
       "title": "To-dos, alerts and bugs",
       "scenes": [
         {
-          "caption": "Press Done when a to-do is finished, or Tomorrow to move it."
+          "caption": "Each to-do names the person and the device. Press its title to open the record, Done when it is finished, or Tomorrow to move it."
         },
         {
-          "caption": "Report a bug on the Activity page, with what you pressed and what you saw.",
+          "caption": "Press Report a bug at the top of any page, and say what you pressed and what you saw.",
           "points": [
             "One bug per report",
             "Say which page"
           ]
+        }
+      ]
+    },
+    {
+      "title": "Your agent",
+      "scenes": [
+        {
+          "caption": "Each role can have an agent: an assistant that does ordinary work for that role. It works only after an Admin switches it on."
+        },
+        {
+          "caption": "On the Agents page, say what it should do, add the sale code and press Ask.",
+          "points": [
+            "Read its answer before you use it",
+            "Correct a wrong answer and tell an Admin"
+          ]
+        },
+        {
+          "caption": "Needs a person means the agent stopped. Read what it found and finish the work yourself."
+        },
+        {
+          "caption": "No agent sends a payout, checks an ID, clears an IMEI or changes a price. People do that."
         }
       ]
     },
@@ -66,7 +94,7 @@
             "alt": "Do report a bug with what you pressed and saw; do not reload ten times",
             "pairs": [
               {
-                "do": "Report a bug on the Activity page",
+                "do": "Press Report a bug at the top of the page",
                 "dont": "Keep it to yourself"
               },
               {
@@ -139,7 +167,7 @@
       "options": [
         "In a text to a colleague",
         "On the public contact form",
-        "On the Activity page, under Report a bug",
+        "With Report a bug, at the top of every page",
         "On a napkin, folded into a plane"
       ],
       "answer": 2,
@@ -155,6 +183,36 @@
       ],
       "answer": 1,
       "explain": "A reload fixes a page left open across a new version. If it stays, report it."
+    },
+    {
+      "prompt": "Your agent shows Needs a person. What do you do?",
+      "options": [
+        "Ask it again until it agrees",
+        "Read what it found and finish the work yourself",
+        "Wait for it to finish"
+      ],
+      "answer": 1,
+      "explain": "The agent stopped because a person must decide. It opened a To do for the team."
+    },
+    {
+      "prompt": "Which of these may an agent do?",
+      "options": [
+        "Send a payout",
+        "Approve an ID",
+        "Answer a seller who has waited, once it is switched on"
+      ],
+      "answer": 2,
+      "explain": "Agents do ordinary work only. Payouts, IDs, IMEI holds and prices stay with people."
+    },
+    {
+      "prompt": "A seller calls and gives you a sale code. What is the quickest way to the sale?",
+      "options": [
+        "Scroll through every sale",
+        "Ask a colleague",
+        "Type the code in Find anything"
+      ],
+      "answer": 2,
+      "explain": "Find anything opens a sale by its code, a name, a tracking number or an IMEI."
     }
   ]
 }

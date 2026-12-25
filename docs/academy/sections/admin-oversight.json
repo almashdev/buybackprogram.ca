@@ -26,6 +26,47 @@
       ]
     },
     {
+      "title": "Switching on an agent",
+      "scenes": [
+        {
+          "caption": "Open Agent settings. Every agent starts off. A card says what is missing before it can be switched on.",
+          "points": [
+            "A key for the AI service",
+            "The agent passed its academy",
+            "Your press on Switch on"
+          ]
+        },
+        {
+          "caption": "Start with one agent. Read What the agents did for a few days, then switch on the next."
+        },
+        {
+          "caption": "Write what an agent must know, such as a holiday, under Extra instructions. Switch off stops it at once."
+        }
+      ]
+    },
+    {
+      "title": "Reply channels",
+      "scenes": [
+        {
+          "caption": "Reply channels lists each way customers write to us, with its state: answering, waiting too long, off or not connected."
+        },
+        {
+          "caption": "A message with no reply after 10 minutes opens a To do. Answer the customer and the row is good again."
+        }
+      ]
+    },
+    {
+      "title": "The whole team at a glance",
+      "scenes": [
+        {
+          "caption": "Lead dashboard, on Leads, shows every lead by source: sales started, phones bought and money paid."
+        },
+        {
+          "caption": "Live map shows visitors, leads and sales on a street map, for you and for Sales."
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {
@@ -159,6 +200,36 @@
       ],
       "answer": 2,
       "explain": "An unlock never carries to a new holder, and every show and hide is audited."
+    },
+    {
+      "prompt": "An agent card says it is ready to switch on. What is a good way to start?",
+      "options": [
+        "Switch on every agent at once",
+        "Switch on one and read what it did for a few days",
+        "Give it a lead of its own"
+      ],
+      "answer": 1,
+      "explain": "You learn what one agent does before you trust the next. An agent never holds a lead."
+    },
+    {
+      "prompt": "An agent does something wrong. What stops it at once?",
+      "options": [
+        "Switch off, on Agent settings",
+        "A To do for Sales",
+        "Waiting until midnight"
+      ],
+      "answer": 0,
+      "explain": "Switch off stops it at once."
+    },
+    {
+      "prompt": "A row on Reply channels says waiting too long. What fixes it?",
+      "options": [
+        "Reload the page",
+        "Switch the channel off",
+        "Answer the customer who waits"
+      ],
+      "answer": 2,
+      "explain": "The row follows the customer: once they have an answer, it is good again."
     }
   ]
 }

@@ -7,7 +7,7 @@ import type { AgentOverview } from '@almash/kit/agents';
 import { crawlerVerdict, type HealStatus } from '@almash/kit/heal';
 import { parseAdminChange, scenesText, learnError, type AcademyAdminData } from '@almash/kit/learn';
 import { deck } from '@/content/deck';
-import updates from '@/content/deck-updates.json';
+import { investorNews } from '@/content/investor-news';
 import { door, rpc } from '@/server/db';
 import { env } from '@/lib/env';
 import { gridCounts } from '@/server/grid';
@@ -70,7 +70,7 @@ const LOADERS: Record<string, Loader> = {
   lens: async (c) => P.lensPage(await rpc<P.LensOverview>('lens_read', { p_by: me(c), p_aal: 'aal2', p_name: 'lens_overview', p: { days: 7 } })),
   agents: async (c) => P.agentsPage(await rpc<AgentOverview>('agent_overview', { p_staff: me(c) })),
   'reply-channels': async () => P.replyChannelsPage(await rpc<ReplyChannelRow[]>('reply_channel_matrix', {}), new Date()),
-  deck: async () => P.deckPage(deck as never, updates as never),
+  deck: async () => P.deckPage(deck as never, investorNews),
   academy: async (c) => {
     const d = await learn.admin(me(c)) as AcademyAdminData;
     return P.academyPage({ settings: d.settings, paths: d.paths, progress: d.progress, sections: d.sections.map((s) => ({ slug: s.slug, title: s.title, blurb: s.blurb, edited: s.edited,

@@ -386,10 +386,10 @@ export function deckPage(deck: DeckLite, updates: UpdateLite[]): AdminPage {
   const slide = (s: DeckLite['slides'][number], i: number): Block => card(`${i + 1} of ${deck.slides.length}: ${s.title}`, [
     ...(s.kind === 'title' && s.subtitle ? [p(s.subtitle)] : []), ...(s.kind === 'points' && s.points ? [{ t: 'rows' as const, empty: '', rows: s.points.map((x) => ({ title: x })) }] : []), ...(s.kind === 'text' && s.body ? [p(s.body)] : []),
     ...(s.kind === 'figures' && s.figures ? [{ t: 'rows' as const, empty: '', rows: s.figures.map((f) => ({ title: `${f.label}: ${f.value}`, lines: [`Source: ${f.source}`] })) }] : []),
-    ...(s.kind === 'updates' ? [updates.length ? { t: 'rows' as const, empty: '', rows: updates.slice(0, s.count ?? 3).map((u) => ({ title: `${u.title}${u.date ? ` (${u.date})` : ''}`, lines: [u.summary] })) } : p('No release notes yet.')] : []),
+    ...(s.kind === 'updates' ? [updates.length ? { t: 'rows' as const, empty: '', rows: updates.slice(0, s.count ?? 3).map((u) => ({ title: `${u.title}${u.date ? ` (${u.date})` : ''}`, lines: [u.summary] })) } : p('No updates yet.')] : []),
     ...(s.note ? [p(`Notes: ${s.note}`)] : [])]);
   return { title: deck.title, ...(deck.asOf ? { purpose: `As of ${deck.asOf}` } : {}), blocks: [...deck.slides.map(slide),
-    card('Investor updates', [p('Written from the release notes in docs/releases, newest first.'), rows('No release notes yet.', updates.map((u) => ({ title: `${u.title}${u.date ? ` ${u.date}` : ''}`, lines: [...(u.summary ? [u.summary] : []), ...u.points] })))])] };
+    card('Investor updates', [p('What each release added, newest first.'), rows('No updates yet.', updates.map((u) => ({ title: `${u.title}${u.date ? ` ${u.date}` : ''}`, lines: [...(u.summary ? [u.summary] : []), ...u.points] })))])] };
 }
 
 // ------------------------------------------------------------------ Academy setup

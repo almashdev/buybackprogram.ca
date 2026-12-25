@@ -8,7 +8,7 @@ sort: 2
 > kind: start
 > blurb: What the Admin section adds to the staff portal.
 
-As an Admin you see every staff page plus the Admin section at the bottom of the menu. Everything in the staff guide applies to you too.
+As an Admin you see every staff page plus the Admin pages. They sit in the same menu groups as the staff pages: most are under Reports, Growth and Setup. Everything in the staff guide applies to you too.
 
 1. Open **Overview** for leads by source over 30 days, the newest leads and the staff list.
 2. Open **Settings** to change wording, limits and switches without a deploy.
@@ -20,6 +20,9 @@ As an Admin you see every staff page plus the Admin section at the bottom of the
 | **Overview** | The day at a glance and who is on staff |
 | **Settings** | Every setting by group, and the legal texts |
 | **Search** | Search Console, shipping days by province, redirects |
+| **Agent settings** | Switch each role's agent on or off and see what it did |
+| **Reply channels** | Who waits too long for an answer |
+| **Lens** | How visitors use the pages, and where they get stuck |
 | **Site health** | Checks, data health, scheduled jobs, browser errors and bug reports |
 | **Academy setup** | Pass mark, the gate, lessons, questions and progress |
 | **Investor deck** | The deck and the investor updates |
@@ -122,7 +125,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 | Finance says a payout is stuck | It is above the limit. Open **Payouts** and press **Approve**, or raise the limit in **Settings**. |
 | A seller sees a payout method you do not offer | Switch it off in **Settings**. |
 | The sitemap has no sell pages | Expected until sellers from a place are paid and the province's shipping days are confirmed. |
-| A check stays red on **Site health** | Fix the cause, then press **Check now**. If it is a bug, write it under **Report a bug**. |
+| A check stays red on **Site health** | Fix the cause, then press **Check now**. If it is a bug, press **Report a bug** at the top of the page. |
 | Emails stop going out | Look at Scheduled jobs on **Site health** and the email settings. Sale emails never wait for quiet hours. |
 | A staff member is locked out | Their access comes from the hub. Restore it there, then ask them to sign in again. |
 
@@ -168,9 +171,9 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 ## Messaging apps, call backs and addresses {#apps-admin}
 > blurb: Switches for the parts added in release 3, part 5.
 
-1. Messenger, Instagram and WhatsApp messages arrive in Chats once the app keys are on the server (owner step 32). Switch them off in **Settings**, chat.
+1. Messenger, Instagram and WhatsApp messages arrive in Chats once the app keys are on the server. Switch them off in **Settings**, chat.
 2. The call-back box under a quote and its daily limit per connection are in **Settings**, leads.
-3. Street suggestions in the address form need the address provider key (owner step 33) and stop at the daily cap on **Usage**; the province and town still fill from the postal code.
+3. Street suggestions in the address form need the address provider key on the server and stop at the daily cap on **Usage**; the province and town still fill from the postal code.
 4. Sign-in emails always go out: other mail stops the set reserve short of the daily email limit (**Settings**, email).
 
 ## Social posts and outside reviews {#social}
@@ -252,7 +255,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 ## Reply channels {#reply-channels}
 > blurb: Each way customers write to us, and who waits too long.
 
-**Reply channels** lists each way customers write to us (now the live chat). For each one it shows when the last message came in, when the last reply went out, who answered this week (code, the assistant or a person) and how many messages waited past the window. A message with no reply in 10 minutes also opens a To do for Admins. Answer the customer, and the row is good again.
+**Reply channels** lists each way customers write to us (now the live chat). For each one it shows its state (answering, waiting too long, off or not connected), when the last message came in, when the last reply went out, who answered this week (code, the assistant or a person) and how many messages waited past the window. A message with no reply in 10 minutes also opens a To do for Admins. Answer the customer, and the row is good again.
 
 ## Emails to you {#emails-to-you}
 > blurb: One daily email instead of many.
@@ -264,7 +267,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 ## Agents {#agents}
 > blurb: One assistant for each staff role: switch it on, guide it and see what it did.
 
-1. Open **Agents**. Each card says where that agent stands: no key yet, academy not passed, ready to switch on, or on. Every agent starts off.
+1. Open **Agent settings** in the Setup group. Each card says where that agent stands: no key yet, academy not passed, ready to switch on, or on. Every agent starts off.
 2. When a card says that the agent is ready to switch on, press **Switch on**. Start with one agent, read what it does for a few days, then switch on the next. **Switch off** stops it at once.
 3. Under **Extra instructions**, write what this agent must know that is not in its brief, such as a holiday. Press **Save**. It reads them with its next item.
 4. **What the agents did** lists each item with its result and every step. **Run again** starts a stopped item once more. **Cancel** stops one that waits.
@@ -272,3 +275,25 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 6. The rules are in the database. An agent previews each change before it makes it, reads our record before it states a fact or an amount, stays with one person in each item, never asks for an ID, never sends a reminder to a person who asked us to stop, and has no tool for payouts, access, settings or deletions.
 
 > Important: an agent is not a person. It does not show in the staff list, it gets no email, and you cannot give it a lead, a sale or a To do.
+
+## Change many prices at once {#many-prices}
+> blurb: Move the prices of a model or a whole device type in one step.
+
+1. Open **Price table** and find **Change many prices at once**.
+2. Choose one model or every model of a type, then the change: up to 30 percent up or down, rounded to the nearest 5 dollars.
+3. Press **Change the prices** and say yes. The new prices show at once, and people who watch a price that goes up get an email. Check a few rows in the list.
+4. A price past its review date is left alone and stays "ask us", so an old price never comes back by itself. A cut never raises a price. A paused price stays paused.
+
+> Note: only an Admin can price a line of an offer that has no table price, or go above the allowed difference. Sales then asks you to make that offer.
+
+## Lens {#lens}
+> blurb: See where visitors get stuck.
+
+1. Open **Lens** in the Reports group. **Overview** shows the pages where people get stuck. **Recordings** replays single visits; the **Trouble** filter keeps the ones with a problem. **Heat maps** shows where people press.
+2. Only visitors who accepted all cookies are recorded.
+
+## Where the lead dashboard gets its numbers {#lead-dashboard}
+> blurb: Sales started, phones bought and money paid, by source.
+
+1. Open **Leads**, then **Lead dashboard**. Choose today, 7, 30 or 90 days, or all time.
+2. An Admin sees every lead. A salesperson sees their own leads and the open pool, so their totals are smaller than yours.

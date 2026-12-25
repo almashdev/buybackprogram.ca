@@ -10,6 +10,12 @@
           "caption": "On the lead, Make the offer starts from the seller quote, or the price table when there is no quote."
         },
         {
+          "caption": "A request with several devices lists them all on the Devices card. Set a price for each line, or leave a line out, then make one offer.",
+          "points": [
+            "A line with no table price needs an Admin"
+          ]
+        },
+        {
           "caption": "The offer is saved as a draft. You send it from the sale page; the seller signs from the emailed link.",
           "points": [
             "Accepted by phone still needs the signed bill of sale"
@@ -28,6 +34,12 @@
         },
         {
           "caption": "Market prices shows what used iPhones sell for, with the offer and listing price it gives. Pin a table price to stop the daily job changing it."
+        },
+        {
+          "caption": "Models with no price lists what nobody has priced yet. Those models show \"ask us\" until you save a price.",
+          "points": [
+            "Watching: people who wait for a higher price"
+          ]
         }
       ]
     },
@@ -163,6 +175,16 @@
       ],
       "answer": 1,
       "explain": "The import is all or nothing."
+    },
+    {
+      "prompt": "A request lists three phones and one has no price in the table. What do you do?",
+      "options": [
+        "Make three offers",
+        "Guess a price for it",
+        "Leave that line out, or ask an Admin to make the offer"
+      ],
+      "answer": 2,
+      "explain": "One offer covers every line. A line with no table price needs an Admin."
     }
   ]
 }

@@ -9,7 +9,7 @@ import { env } from '@/lib/env';
 import { rpc } from './db';
 
 // Files (ID images, device and inspection photos) live in the server's own storage through the kit's Store shape:
-// the mounted data folder (STORAGE_DIR, /data/buyback/files in the container) or an S3-compatible bucket when its
+// the mounted data folder (STORAGE_DIR, /data/files in the container) or an S3-compatible bucket when its
 // keys are set. Never a public folder: a file is served only by /files/<id> after the database says who may open it.
 function diskStore(root: string): Store {
   const at = (k: string) => join(root, safeKey(k));

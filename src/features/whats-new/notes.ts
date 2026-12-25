@@ -2,6 +2,53 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-menu', date: '2026-12-25', summary: 'The menu is in groups, and Find anything opens a record.',
+    items: [
+      'Today and To do are at the top. The rest is in groups; press a group to open it.',
+      'Type a sale code, a name, an IMEI or a page in Find anything at the top of the menu.',
+      'Each To do names the person and the device. Press its title to open the record.'
+    ] },
+  { release: 'p2026-12-25-devices', date: '2026-12-25', summary: 'One request can hold several devices.',
+    items: [
+      'The Devices card on a lead lists every device. Set a price for each line, or leave a line out, then make one offer.',
+      'A line with no table price needs an Admin.',
+      'A bulk deal opens with the seller\'s list filled in.'
+    ] },
+  { release: 'p2026-12-25-prices', date: '2026-12-25', summary: 'New ways to keep the price table full.',
+    items: [
+      'Models with no price lists every model that still shows "ask us". Type a price for each size and condition and save.',
+      'Admin: Change many prices at once moves a model or a whole type. A price that is too old stays "ask us", and a cut never raises a price.',
+      'Watching shows how many people wait for a higher price. They press a button in our email to start the alert.'
+    ] },
+  { release: 'p2026-12-25-erase', date: '2026-12-25', summary: 'Say how each device was erased.',
+    items: [
+      'Choose how a device was erased when you grade it. The device test fills it in when the erased check passes.',
+      'After the payout the seller gets a data-wipe certificate once every device has an answer.',
+      'Destroyed is refused while the device is in the shop. Take it off the shop first.'
+    ] },
+  { release: 'p2026-12-25-app', date: '2026-12-25', summary: 'The phone app does more of your work.',
+    items: [
+      'Intake: open the sale, tap Test this device, then Start the checklist. The app asks for each photo and shows what is left.',
+      'Sales: answer live chats and open the files of a sale.',
+      'Sellers can test their phone and chat with us in the app.',
+      'On an iPad, an open iPhone Duo or a phone on its side, the list and the page show side by side.'
+    ] },
+  { release: 'p2026-12-24-data-checks', date: '2026-12-24', summary: 'Data checks finds missing details before a payout stops.',
+    items: [
+      'Open Data checks in the Reports group. Must fix stops the payout; Check is a warning.',
+      'Sales, Finance and Admin can email the seller what to fix, be reminded later, or say it is correct and why.'
+    ] },
+  { release: 'p2026-12-24-lead-dashboard', date: '2026-12-24', summary: 'Lead dashboard, and one alert card for each person.',
+    items: [
+      'On Leads, Lead dashboard shows how sellers reached us, sales started, phones bought and what we paid.',
+      'Alerts about the same person sit on one card, with the reasons they look ready to sell.'
+    ] },
+  { release: 'p2026-12-24-dictation', date: '2026-12-24', summary: 'Speak a note instead of typing it.',
+    items: ['Press Speak instead of typing under a long text box. Read the words before you save. The recording is not kept.'] },
+  { release: 'p2026-12-24-lens', date: '2026-12-24', summary: 'Lens shows where visitors get stuck.',
+    items: ['Sales finds it at the foot of Live visitors, Admin in the Reports group. It holds only visitors who accepted all cookies.'] },
+  { release: 'p2026-12-24-cookie-jar', date: '2026-12-24', summary: 'A new prize game: guess the cookies in the jar.',
+    items: ['A seller may say they won a bonus in it. The bonus works like any other game bonus.'] },
   { release: 'p2026-12-24-live-map', date: '2026-12-24', summary: 'The Live map is a real street map.',
     items: [
       'Live map (Sales and Admin) shows visitors now and in the last 7 days, with leads and sales, on a street map. Press a dot for the place, the page and the lead.',
@@ -10,7 +57,7 @@ export const STAFF_NOTES: ReleaseNote[] = [
     ] },
   { release: 'p2026-12-24-agents', date: '2026-12-24', summary: 'Each staff role has its own assistant, once an Admin switches it on.',
     items: [
-      'Agents (in the menu) says if the agent of your role is on. Ask it for help there and read what it did.',
+      'Agents (in the Help group) says if the agent of your role is on. Ask it for help there and read what it did.',
       'An agent answers from our records and never sends a payout. It opens a To do when a person must act.',
       'When you answer a seller on a sale, its To do closes by itself.'
     ] },
@@ -21,7 +68,7 @@ export const STAFF_NOTES: ReleaseNote[] = [
     ] },
   { release: 'p2026-12-19-market', date: '2026-12-19', summary: 'Market prices shows what used iPhones sell for.',
     items: [
-      'Market prices (Sales menu, and Admin menu) shows the market median, the offer and listing price and the price in the table for each iPhone.',
+      'Market prices (Devices group) shows the market median, the offer and listing price and the price in the table for each iPhone.',
       'Pin a table price to stop the daily job changing it, or unpin it to follow the market.',
       'Add a price you saw on Marketplace with Add a Marketplace sample. The daily job also reads Kijiji.',
       'The same page is in the phone app.'
@@ -31,7 +78,7 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Press / or Ctrl+K to search any page, from the site or the portal.',
       'Unanswered shows every lead and chat still waiting for a reply, oldest first, late ones marked.',
       'Reviews: ratings after a payout, with an alert for a low one.',
-      'The chat assistant and the staff assistant now run on our own server model.',
-      'Report a bug is at the top of every page; your reports are under Bug reports.'
+      'The chat answers from our price table and our FAQ. A person answers the rest.',
+      'Report a bug is at the top of every page; your reports are under My bug reports.'
     ] }
 ];
