@@ -92,7 +92,7 @@ jobs:
     needs: [ios, site]
     strategy: { fail-fast: false, matrix: { device: '${{ fromJSON(inputs.only && format(''["{0}"]'', inputs.only) || ''["duo","iphone","ipad"]'') }}' } }
     runs-on: xcode-27
-    timeout-minutes: 150
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -109,7 +109,12 @@ jobs:
           found = [(int((m.groups() or ['0'])[0]), r['version'], r['identifier'], t['identifier']) for r in json.load(sys.stdin)['runtimes'] if r['platform'] == 'iOS' and r['isAvailable'] and r['version'] < '27.2' for t in r['supportedDeviceTypes'] for m in [re.match(want, t['name'])] if m]
           print(*max(found)[2:])")
           UDID=$(xcrun simctl create walk "$TYPE" "$RT"); echo "$TYPE on $RT: $UDID"; echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID"; tar -xzf got/app.tgz; tar -xzf got/site.tgz
+          tar -xzf got/app.tgz; tar -xzf got/site.tgz; sudo mdutil -a -i off > /dev/null || true
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -3; date
+          # a first boot keeps the Mac busy for a long time; anything started before it settles takes an hour
+          for i in $(seq 60); do L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); echo "$(date +%T) load $L"; [ "$L" -lt 12 ] && break; sleep 30; done
+          ps -Ao pcpu,rss,comm -r | head -12; memory_pressure | tail -1
+          time xcrun simctl install "$UDID" "$(ls -d *.app)"; date
       - name: Start the database and the site
         run: |
           which postgres pg_ctl || HOMEBREW_NO_AUTO_UPDATE=1 brew install postgresql@17
@@ -128,13 +133,14 @@ jobs:
       - name: Open every screen
         env: { DEVICE: '${{ matrix.device }}', DATABASE_URL: 'postgresql://postgres@127.0.0.1:5433/bb_sim' }
         run: |
-          xcrun simctl bootstatus "$UDID" -b > /dev/null; xcrun simctl status_bar "$UDID" override --time 9:41 --batteryLevel 100 || true
           node apps/buyback-native/scripts/sim/drive.mjs plan.json shots & D=$!
-          xcrun simctl install "$UDID" "$(ls -d *.app)"; xcrun simctl launch "$UDID" ca.buybackprogram.app
+          date; time xcrun simctl launch "$UDID" ca.buybackprogram.app; date
           wait $D
       - if: always()
         run: |
           mkdir -p shots; cp site.log ~/Library/Logs/DiagnosticReports/*.ips shots/ 2>/dev/null || true
+          uptime; for f in shots/*.ips; do [ -f "$f" ] && head -c 400 "$f"; done; tail -5 site.log || true
+          [ -n "$(find shots -name '*home*.png' | head -1)" ] || xcrun simctl spawn "$UDID" log show --last 20m --style compact --predicate 'process CONTAINS "BuyBack" AND messageType >= 16' 2>/dev/null | tail -30 || true
           [ -n "$(ls shots/*.png 2>/dev/null)" ] || xcrun simctl io "$UDID" screenshot shots/last.png || true
           # smaller pictures: half size is enough to read
           find shots -name '*.png' -print0 | xargs -0 -n 20 sips -Z 1400 > /dev/null || true

@@ -6,7 +6,7 @@ import http from 'node:http';
 import { execFileSync, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 const [planFile, out] = process.argv.slice(2), { UDID, DEVICE, DUOCTL, DATABASE_URL } = process.env, plan = JSON.parse(fs.readFileSync(planFile)), run = promisify(execFile);
-fs.mkdirSync(out, { recursive: true }); const log = fs.createWriteStream(`${out}/log.txt`, { flags: 'a' }), say = (s) => { console.log(s); log.write(s + '\n'); };
+fs.mkdirSync(out, { recursive: true }); const log = fs.createWriteStream(`${out}/log.txt`, { flags: 'a' }), say = (s) => { console.log(`${new Date().toISOString().slice(11, 19)} ${s}`); log.write(s + '\n'); };
 let next = null, id = 0, now = null, calls = [], errors = []; const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 http.createServer((q, r) => { let b = ''; q.on('data', (d) => { b += d; }); q.on('end', () => { now = { ...JSON.parse(b), at: Date.now() }; calls.push(...now.calls); errors.push(...now.errors); r.end(JSON.stringify(next)); }); }).listen(3499);
 const until = async (f, ms, what) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return true; await wait(100); } say(`TIMEOUT ${what}`); return false; };
