@@ -15,9 +15,14 @@ export interface HomeVM { title: string; terms_due: boolean; unread_note: string
   /** REQ-029: what to fix on the account or a sale under way (the site's data check pop-up). */ checks: Array<{ key: string; blocking: boolean; text: string }> }
 /** What an account without a sale shows (website and app). */
 export const START = { heading: 'Sell your first device', text: 'Your offers, labels, inspection results and payouts will show here.', steps: [{ title: 'Get a quote', text: 'Choose the model, storage and condition. It takes a few seconds.' }, { title: 'Accept and send it', text: 'Sign online, then use our prepaid label or drop it off.' }, { title: 'Get paid', text: 'We inspect the device, settle the price with you and pay you.' }] };
+/** A check is written for staff; the seller reads it about themselves (website and app). */
+const FOR_SELLER: Record<string, { message?: string; fix: string }> = {
+  sale_agreement: { fix: 'Sign it on the page of the sale. Nothing is paid before that.' },
+  sale_name_mismatch: { message: 'The name signed on your bill of sale is not the name on your account.', fix: 'Contact us and we put it right with you.' },
+  seller_payout_name: { fix: 'We pay only you. Use an account in your own name.' }
+};
+export const forSeller = <T extends { key: string; message: string; fix: string }>(i: T): T => ({ ...i, ...FOR_SELLER[i.key] });
 /** Several sales can miss the same thing: the seller reads each sentence once. */
-/** The fix is written for staff; the seller reads it about themselves (website and app). */
-export const sellerFix = (fix: string) => fix.replace('The seller signs it from the sale page in their account.', 'Sign it on the page of the sale.');
 const onlyOnce = (rows: HomeVM['checks']): HomeVM['checks'] => rows.filter((r, i) => rows.findIndex((x) => x.text === r.text) === i);
 export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean; unread: number; codes: Array<{ code: string; cents: number; min_sale_cents: number; expires_at: string }>; watches: Array<{ id: string; device: string; model: string; storage: string; condition: string; ends_at: string; price_cents: number | null; waiting?: boolean }> }): HomeVM {
   const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
@@ -32,7 +37,7 @@ export function shapeHome(h: HomeIn, o: { first_name: string; terms_due: boolean
     requests: h.requests.map((r) => ({ token: r.token, text: `${r.device ?? 'Your request'}, sent ${longDate(r.created_at)}` })),
     codes: o.codes.map((c) => `${c.code}: ${dollars(c.cents)} extra on your next sale${c.min_sale_cents ? ` of ${dollars(c.min_sale_cents)} or more` : ''}, good until ${longDate(c.expires_at)}. It is added to your offer by itself.`),
     watches: o.watches.map((w) => ({ id: w.id, device: w.device, text: `${w.price_cents ? `We pay ${dollars(w.price_cents)} now. ` : ''}${w.waiting ? 'To start it, press the button in our email.' : `We tell you when it goes up, until ${longDate(w.ends_at)}.`}`, to: `/worth/${w.model}/${w.storage.toLowerCase()}/${w.condition}` })),
-    checks: onlyOnce((h.data_checks ?? []).map((i) => ({ key: i.key, blocking: i.severity === 'blocking', text: `${i.severity === 'blocking' ? 'Must fix: ' : ''}${i.message} ${sellerFix(i.fix)}`.trim() }))),
+    checks: onlyOnce((h.data_checks ?? []).map(forSeller).map((i) => ({ key: i.key, blocking: i.severity === 'blocking', text: `${i.severity === 'blocking' ? 'Must fix: ' : ''}${i.message} ${i.fix}`.trim() }))),
     paid_line: `Paid to you so far: ${dollars(h.paid_cents)}. Signed in as ${h.email}.`
   };
 }

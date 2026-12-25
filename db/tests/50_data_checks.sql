@@ -17,6 +17,7 @@ select test.eq('the seller sees the name, phone, postal code and payout checks',
   (select string_agg(i ->> 'key', ',' order by i ->> 'key') from jsonb_array_elements(app.data_issues_of('seller', test.id('dc:seller'))) i), 'seller_name,seller_payout,seller_phone,seller_postal');
 select test.eq('a sale accepted without the bill of sale is blocking', (select i ->> 'severity' from jsonb_array_elements(app.data_issues_of('sale', test.id('dc:sale'))) i where i ->> 'key' = 'sale_agreement'), 'blocking');
 select test.eq('a bill signed in another name is a warning', (select string_agg(i ->> 'key', ',') from jsonb_array_elements(app.data_issues_of('sale', test.id('dc:sale2'))) i), 'sale_name_mismatch');
+select test.ok('no message that is emailed to the seller speaks about the seller', not exists (select 1 from unnest(array[test.id('dc:sale'), test.id('dc:sale2')]) s, jsonb_array_elements(app.data_issues_of('sale', s)) i where i ->> 'message' ilike '%the seller%'));
 select test.eq('a seller with good details has nothing open', jsonb_array_length(app.data_issues_of('seller', test.id('dc:good'))), 0);
 insert into app.payout_bank (party_id, account_holder, institution_no, transit_no, account_no, account_last4) values (test.id('dc:good'), 'Other Company', '001', '12345', 'enc', '1234');
 update app.seller set payout_method = 'bank' where id = test.id('dc:good');

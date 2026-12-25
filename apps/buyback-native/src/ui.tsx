@@ -244,12 +244,13 @@ export function Trouble({ text, code, retry }: { text: string; code?: string; re
   return <View style={{ gap: space.m }}><Empty title={code === 'offline' ? 'You are offline' : no ? 'Not available' : 'This did not load'} body={text} />{retry && !no ? <Button title="Try again" onPress={retry} /> : null}</View>;
 }
 
-/** A picture with a quiet place while it loads (`uri` null), and words when it cannot or when there is none yet (`uri` empty). */
-export function Photo({ uri, alt, ratio = 4 / 3, failed }: { uri: string | null; alt: string; ratio?: number; failed?: boolean }) {
+/** A picture with a quiet place while it loads (`uri` null), and words when it cannot or when there is none yet (`uri` empty). With `onFail`
+ *  the caller says it, once for a row of pictures. */
+export function Photo({ uri, alt, ratio = 4 / 3, failed, onFail }: { uri: string | null; alt: string; ratio?: number; failed?: boolean; onFail?: () => void }) {
   const { c } = useTheme(); const [bad, setBad] = useState(false);
   if (uri === '') return <View style={{ aspectRatio: 2, backgroundColor: c.surface, borderRadius: radius.inner, alignItems: 'center', justifyContent: 'center', padding: space.m }}><Text accessibilityLabel={`${alt}: no photo yet`} style={{ color: c.text2, fontSize: type.body }}>No photo yet</Text></View>;
-  if (failed || bad) return <P quiet>{`${alt}: the picture could not be loaded.`}</P>;
-  return <View style={{ aspectRatio: ratio, backgroundColor: c.surface, borderRadius: radius.inner, overflow: 'hidden' }}>{uri ? <Image source={{ uri }} accessibilityLabel={alt} onError={() => setBad(true)} style={{ flex: 1 }} resizeMode="cover" /> : null}</View>;
+  if (failed || bad) return onFail ? null : <P quiet>{`${alt}: the picture could not be loaded.`}</P>;
+  return <View style={{ aspectRatio: ratio, backgroundColor: c.surface, borderRadius: radius.inner, overflow: 'hidden' }}>{uri ? <Image source={{ uri }} accessibilityLabel={alt} onError={() => { setBad(true); onFail?.(); }} style={{ flex: 1 }} resizeMode="cover" /> : null}</View>;
 }
 
 /** One choice from a list. Up to four short choices are pills; more open in a sheet, with a search field when the list is long. */
