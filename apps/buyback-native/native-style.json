@@ -1,0 +1,10 @@
+{
+  "theme": "src/brand.ts",
+  "css": "src/app/globals.css",
+  "light": {
+    "ink": "--navy",
+    "bg": "--background",
+    "accent": "--amber",
+    "text": "--foreground"
+  }
+}

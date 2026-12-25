@@ -9,6 +9,7 @@ import { purgeFiles } from './files';
 import { runMail } from './mail';
 import { runTexts } from './texts';
 import { runPush } from './push';
+import { runGlance } from './glance';
 import { runImeiChecks } from './risk';
 import { gscSync } from '@/integrations/search';
 import { sendAirwallexPayouts } from '@/integrations/payouts';
@@ -45,6 +46,7 @@ export const JOBS: Job[] = [
   { name: 'sales', run: () => rpc('sales_tick') },
   { name: 'texts', run: () => runTexts() },
   { name: 'push', run: () => runPush() },
+  { name: 'glance', run: () => runGlance() },
   { name: 'lens', every: 60, run: () => rpc('lens_housekeeping') },
   { name: 'site_checks', every: 5, run: () => rpc('site_checks_run') },
   { name: 'indexnow', every: 10, run: indexNow },

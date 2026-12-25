@@ -28,6 +28,9 @@ const films = async () => { say('== video'); for (const [role, r] of Object.entr
 const rate = () => { if (DATABASE_URL) try { execFileSync('psql', [DATABASE_URL, '-qc', 'delete from app.rate_limit_hits']); } catch { /* the next one tries again */ } };
 const slug = (p) => (p === '/' ? 'home' : p.slice(1).replaceAll('/', '_').slice(0, 60));
 async function walk(pose, core) { say(`== ${pose}`); await look(); for (const [role, r] of Object.entries(plan)) { rate(); await tell({ store: r.store }); await shot(`${pose}/${role}-0-start`); let k = 0; for (const p of core ? r.core : r.paths) { if (k++ % 8 === 0) { rate(); if (k > 1) await tell({ store: r.store }); } await tell({ path: p }); await shot(`${pose}/${role}-${slug(p)}`); } } }
+/** The Lock Screen card outside the app (REQ-120): the seller's sale in progress starts it, then another app is in front and the Dynamic Island (on an iPad the
+ *  status bar) shows it. A picture for a person to look at: nothing on a Simulator can add the widget to the Home Screen or read the island. */
+const outside = async (name) => { rate(); await tell({ store: plan.seller.store }); await tell({ path: '/account' }); await wait(3000); await sim('launch', UDID, 'com.apple.Preferences').catch((e) => say(`FAULT Settings did not open: ${e.message.slice(0, 120)}`)); await wait(4000); await shot(`outside/${name}`); await sim('launch', UDID, BUNDLE); await wait(2000); };
 const ui = async (what, v) => { await run('xcrun', ['simctl', 'ui', UDID, what, v]); await wait(1500); };
 
 if (!(await until(() => now, 25 * 60_000, 'the app never asked for work'))) process.exit(1);
@@ -47,9 +50,9 @@ if (DEVICE === 'duo') {
   for (const [a, name] of [[['open'], 'open'], [['rotate', 'portrait'], 'open-tall'], [['rotate', 'landscape'], 'open-wide'], [['half'], 'half'], [['close'], 'closed-again']]) { await duo(...a); await wait(1200); await quiet(); await look(); await shot(`fold/sheet-${name}`); }
   await tell({ store: plan.sales.store }); await tell({ path: sale }); await duo('swipe', W / 2, 520, W / 2, 220, '--duration', 0.4); await wait(900);
   for (const [a, name] of [[['close'], '1-closed'], [['open', '--duration', 1.5], '2-open'], [['rotate', 'portrait'], '3-tall'], [['rotate', 'landscape'], '4-wide'], [['half'], '5-half'], [['close', '--duration', 1.5], '6-closed']]) { await duo(...a); await wait(1200); await quiet(); await look(); await shot(`fold/sale-${name}`); }
-  await walk('closed'); await duo('open'); await duo('rotate', 'landscape'); await wait(1500); await walk('open-wide'); await films();
+  await walk('closed'); await outside('closed'); await duo('open'); await wait(1500); await outside('open'); await duo('rotate', 'landscape'); await wait(1500); await walk('open-wide'); await films();
   await duo('rotate', 'portrait'); await wait(1500); await walk('open-tall', true); await duo('rotate', 'landscape'); await duo('half'); await wait(1500); await walk('half', true);
   await duo('open'); await ui('appearance', 'dark'); await walk('open-wide-dark', true); await duo('close'); await wait(1500); await walk('closed-dark', true);
   await ui('appearance', 'light'); await ui('content_size', 'accessibility-medium'); await walk('closed-large-text', true); await duo('open'); await wait(1500); await walk('open-wide-large-text', true);
-} else { await walk('light'); await films(); await ui('appearance', 'dark'); await walk('dark', true); await ui('appearance', 'light'); await ui('content_size', 'accessibility-medium'); await walk('large-text', true); }
+} else { await walk('light'); await outside('light'); await films(); await ui('appearance', 'dark'); await walk('dark', true); await ui('appearance', 'light'); await ui('content_size', 'accessibility-medium'); await walk('large-text', true); }
 say(`== done: ${n} pictures, ${bad} with errors, ${faults.length} faults`); process.exit(faults.length ? 1 : 0);

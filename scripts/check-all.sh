@@ -19,6 +19,7 @@ step "native app"; (cd apps/buyback-native && npm ci --ignore-scripts --silent &
 step "native parity"; (cd apps/buyback-native && node scripts/merge-parity.mjs --check); node node_modules/@almash/kit/bin/native-parity-check.mjs buyback; node node_modules/@almash/kit/bin/native-app-check.mjs; node node_modules/@almash/kit/bin/native-words-check.mjs buyback; node node_modules/@almash/kit/bin/native-style-check.mjs
 step "migration guard"; node node_modules/@almash/kit/bin/check-migrations.mjs
 step "notification registry (REQ-030)"; node node_modules/@almash/kit/bin/check-notification-registry.mjs
+step "notification map: every event, its phone surfaces and the screen a tap opens (REQ-120)"; npm run -s check:notifications
 step "agents (REQ-050)"; node node_modules/@almash/kit/bin/agents-sql.mjs --check
 step "unit tests"; npm test 2>&1 | grep -E "^# (tests|pass|fail)"
 step "store app"; node apps/buyback/scripts/check-app.mjs

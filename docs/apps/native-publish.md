@@ -7,6 +7,9 @@ It replaces the older Capacitor shell in `apps/buyback` and its workflow `apps.y
 
 - The app, its API client tests, the mobile API and phone alert registration.
 - Phone alerts: each in-app notice is also a phone alert on every phone that turned alerts on, unless the person turned phones off for that topic. The words are the notice title only. Turning alerts on sends a test alert. Alerts leave the server from the minute tick through Firebase (`FCM_SERVICE_ACCOUNT`); without it the queue waits.
+- Widgets (Home Screen and Lock Screen), the live card of a sale (Lock Screen and Dynamic Island, sellers only) and the icon menu, from app version 1.1.0. The server starts and updates the card from the minute tick through the same Firebase key, so a card that starts with the app closed needs step 5 (the Apple push key).
+- On iPhone the widget is a second target, `ca.buybackprogram.app.ExpoWidgetsTarget`. It needs its own provisioning profile; EAS makes it with the app's when the first build signs in to Apple.
+- `docs/notifications/map.json` says which page each alert opens. `npm run check:notifications` fails for an event with no page.
 - Universal links and app links: `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` answer 404 until the two values below are set, then serve the file.
 - The manual EAS build workflow `.github/workflows/apps-native.yml`. Store listing words: `docs/apps/store-listing.md`.
 - `node node_modules/@almash/kit/bin/native-app-check.mjs` lists any gap in all of the above (CI runs it).

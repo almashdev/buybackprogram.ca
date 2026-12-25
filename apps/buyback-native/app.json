@@ -3,7 +3,7 @@
     "name": "BuyBack Program",
     "slug": "buyback",
     "scheme": "buyback",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "default",
     "icon": "../buyback/assets/icon-only.png",
     "userInterfaceStyle": "automatic",
@@ -98,6 +98,17 @@
       "googleServicesFile": "./google-services.json"
     },
     "plugins": [
+      [
+        "@almash/kit/native-app/glance-plugin",
+        {
+          "name": "BuyBack Program",
+          "description": "Your next drop-off and what needs you.",
+          "symbol": "iphone",
+          "brand": "#F59E0B",
+          "back": "#111F33"
+        }
+      ],
+      "expo-quick-actions",
       "@react-native-firebase/app",
       "@react-native-firebase/messaging",
       [

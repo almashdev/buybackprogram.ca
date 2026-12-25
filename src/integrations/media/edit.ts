@@ -1,3 +1,12 @@
+/** The small copy the phone widget shows (REQ-120): at most 256 pixels and 30 KB, upright, with nothing of the camera's data. Null when it cannot be made. */
+export const SMALL_BYTES = 30_000;
+export async function smallPhoto(bytes: Uint8Array): Promise<Uint8Array | null> {
+  const { default: sharp } = await import('sharp');
+  const img = await sharp(Buffer.from(bytes), { limitInputPixels: 80_000_000 }).rotate().resize({ width: 256, height: 256, fit: 'inside', withoutEnlargement: true }).flatten({ background: '#ffffff' }).png().toBuffer().catch(() => null);
+  if (!img) return null;
+  for (const quality of [74, 50, 30]) { const out = await sharp(img).jpeg({ quality }).toBuffer(); if (out.length <= SMALL_BYTES) return new Uint8Array(out); }
+  return null;
+}
 /** Plain image processing with sharp, on the server. No AI: the device is never changed, so the photo shows its true
  *  condition. clean = upright, trimmed, on a light grey ground; light = exposure and contrast evened out;
  *  straighten = upright and cropped square on the middle. */

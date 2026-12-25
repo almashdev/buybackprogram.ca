@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
-import { getInitialNotification, getMessaging, getToken, onNotificationOpenedApp, onTokenRefresh, registerDeviceForRemoteMessages } from '@react-native-firebase/messaging';
+import { getMessaging, getToken, onTokenRefresh, registerDeviceForRemoteMessages } from '@react-native-firebase/messaging';
 import { api, platform } from './session';
 
 /** Whose alerts: a staff phone key (the default) or the signed-in seller. Same server tables, different routes. */
@@ -13,7 +13,8 @@ const register = (who: Who, token: string) => api.post<Record<string, unknown>>(
 // are the person's notification choices on the server. Standard file from the kit (node_modules/@almash/kit/bin/native-app-scaffold.mjs).
 Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: true }) });
 
-async function fcmToken(): Promise<string> {
+/** This phone's Firebase token: alerts, the widget and the card all go to it. */
+export async function fcmToken(): Promise<string> {
   if (platform === 'ios') await registerDeviceForRemoteMessages(getMessaging());
   return getToken(getMessaging());
 }
@@ -27,15 +28,6 @@ export async function turnOnAlerts(who: Who = 'staff'): Promise<{ ok: boolean; m
   const r = await register(who, await fcmToken());
   if (!r.ok) return { ok: false, message: r.error };
   return { ok: true, message: 'Alerts are on for this phone.' };
-}
-/** Runs `go` with the page of an alert the person tapped, whether the app was closed, in the background or open. Returns the stop function. */
-export function onAlertTap(go: (url: string) => void): () => void {
-  let last = '';
-  const take = (id: string | undefined, url: unknown) => { if (typeof url !== 'string' || !url || (id && id === last)) return; last = id ?? ''; go(url); };
-  getInitialNotification(getMessaging()).then((m) => take(m?.messageId, m?.data?.url)).catch(() => {});
-  const fcm = onNotificationOpenedApp(getMessaging(), (m) => take(m.messageId, m.data?.url));
-  const local = Notifications.addNotificationResponseReceivedListener((r) => take(r.notification.request.identifier, r.notification.request.content.data?.url));
-  return () => { fcm(); local.remove(); };
 }
 let stopRefresh: (() => void) | null = null;
 /** Re-register on every start and whenever Firebase rotates the token, so alerts never stop silently. */
