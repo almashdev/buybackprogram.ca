@@ -89,6 +89,16 @@ do $chat$ begin
     perform app.live_bump(array['messages', 'alerts']);
   end if;$n$);
 
+  -- the visitor writes again before anybody answered: it counts again, for everybody while it waits, else for the person who took it
+  perform pg_temp.patch_fn('app.chat_visitor_message(text, text)'::regprocedure,
+    $o$visitor_typing_at = null where id = c.id;
+$o$, $n$visitor_typing_at = null where id = c.id;
+  if c.status in ('waiting', 'human') then
+    update app.alert set read_at = null where code = 'chat_waiting' and read_at is not null and position(c.id::text in url) > 0 and (c.status = 'waiting' or staff_id = c.assigned_to);
+    if found then perform app.live_bump(array['alerts']); end if;
+  end if;
+$n$);
+
   -- alerts of chats a person opened before this, or that are over, no longer count
   update app.alert a set read_at = now() from app.chat_conversation c
    where a.read_at is null and a.code = 'chat_waiting' and position(c.id::text in a.url) > 0 and app.chat_unread_of(c.id) = 0;
@@ -100,6 +110,14 @@ create or replace function app.chat_get(p jsonb) returns jsonb language sql secu
   select jsonb_build_object('id', c.id, 'status', c.status, 'email', c.email, 'lead_id', c.lead_id, 'path', c.path, 'visitor', c.visitor, 'created_at', c.created_at, 'owner_name', (select name from app.staff where id = c.owner_id),
     'messages', (select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'sender', m.sender, 'body', m.body, 'at', m.at, 'source', m.source, 'staff', (select name from app.staff where id = m.staff_id)) order by m.id), '[]'::jsonb) from app.chat_message m where m.chat_id = c.id))
   from app.chat c where c.id = (p ->> 'id')::uuid $$;
+-- the visitor writes again before anybody answered: it counts again, for everybody while it waits, else for the person who took it
+select pg_temp.patch_fn('app.chat_send(jsonb)'::regprocedure, $o$  update app.chat set last_at = now() where id = c.id;
+$o$, $n$  update app.chat set last_at = now() where id = c.id;
+  if c.status = 'waiting' or c.owner_id is not null then
+    update app.alert set read_at = null where url = '/staff/chats/' || c.id and read_at is not null and (c.status = 'waiting' or staff_id = c.owner_id);
+    if found then perform app.live_bump(array['alerts']); end if;
+  end if;
+$n$);
 -- the Alerts page always lists every alert the menu counts, however old
 select pg_temp.patch_fn('app.alerts_list(jsonb)'::regprocedure, 'where staff_id = app.staff_now() order by created_at desc limit 100)',
   'where staff_id = app.staff_now() order by (read_at is null) desc, created_at desc limit greatest(100, (select count(*) from app.alert where staff_id = app.staff_now() and read_at is null)))');
