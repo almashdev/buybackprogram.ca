@@ -182,7 +182,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. **To do** lists your open to-dos. Each one names the person and the device it is about. Press its title to open the record. Press **Done** when it is finished or **Tomorrow** to move it.
 2. Add your own with **Add**.
-3. **Alerts** shows what changed. Press **Mark all read** when you have seen them.
+3. **Alerts** shows what changed. Press **Mark all read** when you have seen them. An alert also counts as read once you open it, or the page it is about, on the site or in the app. When a colleague opens a chat, its alerts go away for everybody and come back when the visitor writes again. A To do counts until it is done.
 4. Something broken? Press **Report a bug** at the top of any page and say what you did and what you saw. **My bug reports**, in the Help group, shows where each report stands.
 5. Sign in to the app with your own phone key (see "Your phone app sign-in"). In the BuyBack Program app, open **Alerts** and press **Turn alerts on** to get every alert that is not a digest on your phone. Choose the topics: new leads, sales, hot visitors, urgent alerts. Press **Send a test alert** to check it works.
 6. Sellers get their updates the same way: by email always, in their account, as an app alert, and by text only for urgent ones. A seller who asks "did you text me?" can read the same words under **All updates** in their account.
