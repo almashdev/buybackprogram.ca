@@ -8,6 +8,12 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'The code adds a percent of the devices\' price to one offer, once for each person, and never with another code. If the inspection lowers the price, the bonus goes down with it.',
       'Sales: see the holidays under Reviews and bonus codes. Admins: change them under Growth, Holiday greetings.'
     ] },
+  { release: 'p2026-12-25-ready', date: '2026-12-25', summary: 'Good to go, or Not yet, on every sale.',
+    items: [
+      'Intake and the sale page say Good to go or Not yet, and what is missing.',
+      'Finance: when an ID picture is not good, pick what is wrong. The seller reads the exact fix and the check carries on by itself once the new picture is in.',
+      'A missing device test or photo is chased: first the person who did the intake, then the Admins.'
+    ] },
   { release: 'p2026-12-25-id-photos', date: '2026-12-25', summary: 'An ID photo nobody can read is asked for again at once.',
     items: [
       'The site looks at each ID photo as it arrives. One that is too dark, blurred or small is asked for again at once, and the seller reads why.',

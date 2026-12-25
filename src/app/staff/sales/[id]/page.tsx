@@ -9,13 +9,14 @@ import { BulkCard } from '@/features/bulk/BulkCard';
 import { SaleMedia } from '@/features/media/SaleMedia';
 import { ask, requireStaff } from '@/server/staff';
 import { WIPE } from '@/lib/wipe';
+import { GoodToGo, type ReadyLine } from '@almash/kit/ready';
 import { SaleDataChecks } from '@/features/data-checks/StaffDataChecks';
 
 interface Device { id: string; n: number; model_name: string; storage: string | null; quoted_condition: string; graded_condition: string | null; unit_cents: number; final_unit_cents: number | null; imei: string | null; serial: string | null; lock_state: string; wiped: boolean; wipe_method: string | null; wiped_at: string | null; wiped_by: string | null; note: string | null;
   imei_check: 'pending' | 'clear' | 'flagged'; imei_check_note: string | null; missing: boolean; test_needed: boolean; test_done: boolean; accessory_cut_cents: number; self_test: { status: string; pass: number; fail: number; skipped: number } | null; graded_by: string | null; graded_at: string | null }
 type Full = SaleRow & { token: string | null; bonus_cents: number; offered_at: string | null; accepted_at: string | null; accepted_by: string | null; carrier: string | null; tracking: string | null; dropoff_at: string | null; inspected_at: string | null;
   final_offer_reason: string | null; return_reason: string | null; return_due_by: string | null; return_tracking: string | null; paid_at: string | null; cancelled_reason: string | null; email: string | null; phone: string | null; address: Record<string, string | null> | null; seller_id: string | null;
-  payout_method: string | null; payout_detail: string | null; data_checks: unknown; identity: string; signed: { at: string; name: string } | null; blockers: string[]; devices: Device[]; grades: Array<{ id: string; label: string; checklist: string[] }>;
+  payout_method: string | null; payout_detail: string | null; data_checks: unknown; identity: string; signed: { at: string; name: string } | null; ready: { what: string; lines: ReadyLine[] } | null; devices: Device[]; grades: Array<{ id: string; label: string; checklist: string[] }>;
   documents: Array<{ id: string; kind: string; at: string; by_staff: boolean }>; payouts: Array<{ id: string; kind: string; amount_cents: number; status: string; method: string | null; sent_at: string | null; reference: string | null; needs_approval: boolean; fail_reason: string | null }>;
   history: Array<{ to: string; at: string; by: string }>; notes: Array<{ id: string; body: string; at: string; author: string | null }>; messages: Array<{ id: string; sender: string; body: string; at: string; staff: string | null }>; texts: Array<{ body: string; at: string; status: string; by: string }>;
   dropoff_address: string; ready_steps: string[]; certificate: { ready: boolean; waiting: number; code: string | null; issued_at: string | null } | null };
@@ -42,12 +43,12 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
         {sales && ['requested', 'offered'].includes(s.status) ? <ActForm call="staff_do" name="offer_accept_staff" hidden={{ id }} label="Accepted by phone" confirm="Mark this offer as accepted for the seller? They get the link to sign the bill of sale." done="Accepted. The seller signs from the emailed link." /> : null}
       </Head>
       <SaleDataChecks issues={s.data_checks} who={`${s.code}, ${s.seller_name ?? 'seller'}`} saleId={s.id} sellerId={s.seller_id} />
-      {s.blockers.length && ['inspected', 'final_offer_accepted'].includes(s.status) ? <Card title="Before the payout" warn><p className="pm">{s.blockers.join('. ')}.</p></Card> : null}
+      {s.ready ? <GoodToGo what={s.ready.what} lines={intake ? s.ready.lines : s.ready.lines.map((l) => ({ ...l, href: null }))} /> : null}
       <div className="pgrid">
         <div>
           {s.kind === 'bulk' && (sales || intake) ? <BulkCard id={id} status={s.status} token={s.token} admin={admin} /> : null}
 
-          {intake && pre && s.signed ? <Card title="Get the device here">
+          {intake && pre && s.signed ? <Card id="way" title="Get the device here">
             <p className="pm" style={{ marginBottom: '.75rem' }}>{s.ready_steps.length ? `The seller has ticked: ${s.ready_steps.map((k) => READY[k] ?? k).join(', ')}.` : 'The seller has not ticked any get-ready step yet.'}</p>
             <ActForm call="staff_do" name="label_set" hidden={{ id }} label="Save and email the label details" done="Sent to the seller.">
               <label className="pl" htmlFor="l-car">Carrier</label><input id="l-car" name="carrier" className="pi" defaultValue={s.carrier ?? 'Canada Post'} maxLength={60} />
@@ -63,7 +64,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
             <ActForm call="staff_do" name="intake_receive" hidden={{ id }} label="Receive it now (the device is here)" variant="primary" done="Received." />
           </Card> : null}
 
-          {s.devices.length ? <Card title={s.status === 'received' ? 'Inspect and grade' : 'Devices'}>
+          {s.devices.length ? <Card id="devices" title={s.status === 'received' ? 'Inspect and grade' : 'Devices'}>
             {s.devices.map((d) => <div key={d.id} style={{ padding: '.6rem 0', borderBottom: '1px solid var(--p-line)' }}>
               <p style={{ fontWeight: 600 }}>{s.devices.length > 1 ? `${d.n}. ` : ''}{d.model_name}{d.storage ? `, ${d.storage}` : ''} <span className="pm">described as {d.quoted_condition}, offered {cad(d.unit_cents)}</span>{d.missing ? <> <Badge tone="bad">not in the shipment</Badge></> : null}</p>
               {d.graded_at && !d.missing ? <p className="pm">Graded {d.graded_condition} by {d.graded_by}, {stop(when(d.graded_at))} {d.imei ? `IMEI ${d.imei}. ` : ''}{d.serial ? `Serial ${d.serial}. ` : ''}Lock: {d.lock_state.replace('_', ' ')}. {d.wipe_method ? `${WIPE[d.wipe_method]}${d.wiped_by ? ` by ${d.wiped_by}` : ''}, ${stop(when(d.wiped_at))} ` : d.wiped ? 'Marked erased, but not how. ' : 'Not erased yet. '}{d.note ?? ''}
@@ -96,17 +97,17 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
                 <label className="sr-only" htmlFor={`cn-${d.id}`}>Where it was checked</label><input id={`cn-${d.id}`} name="note" className="pi" placeholder="Where you checked it" maxLength={300} />
                 {d.imei_check === 'flagged' ? <><label className="sr-only" htmlFor={`cr-${d.id}`}>Why the hold can be lifted</label><input id={`cr-${d.id}`} name="reason" className="pi" placeholder="Why the hold can be lifted (kept in the audit log)" maxLength={300} /></> : null}</ActForm></div> : null}
             </div>)}
-            {intake && s.status === 'received' ? <div style={{ marginTop: '1rem' }}>
+            {intake && s.status === 'received' ? <div id="photos" style={{ marginTop: '1rem' }}>
               <SalePhotos saleId={id} label="Inspection photos" testId="inspection-photos" />
               <p className="pm" style={{ margin: '.5rem 0' }}>{s.documents.filter((x) => x.kind === 'intake_photo').length} inspection photos saved. At least one is needed.</p>
-              <StepForm waits={[`sale:${id}:`, `check:${id}:`]} title={`Inspection of ${s.code}`} href={`/staff/sales/${id}`} call="staff_do" name="intake_finish" hidden={{ id }} label="Finish the inspection" variant="primary" confirm="Finish the inspection? The seller is emailed the result." done="Done. The seller has been told.">
+              <div id="finish"><StepForm waits={[`sale:${id}:`, `check:${id}:`]} title={`Inspection of ${s.code}`} href={`/staff/sales/${id}`} call="staff_do" name="intake_finish" hidden={{ id }} label="Finish the inspection" variant="primary" confirm="Finish the inspection? The seller is emailed the result." done="Done. The seller has been told.">
                 <label className="pl" htmlFor="f-reason">Reason, when the price is lower or the device cannot be bought (the seller reads this)</label><input id="f-reason" name="reason" className="pi" maxLength={500} />
                 {admin && ev && ev.missing_count > 0 ? <><label className="pl" htmlFor="f-ovr">Admin only: go ahead without the missing evidence, and why (kept in the audit log)</label><input id="f-ovr" name="evidence_override" className="pi" maxLength={500} /></> : null}
                 <label className="pl" htmlFor="f-cents">Final offer in dollars (only when a grade has no table price{admin ? ', or to pay more' : ''})</label><input id="f-cents" name="$:final_cents" className="pi" inputMode="decimal" style={{ width: '8rem' }} />
-              </StepForm></div> : null}
+              </StepForm></div></div> : null}
           </Card> : null}
 
-          {ev && ev.devices.length ? <Card title="Evidence for each price change" warn={ev.missing_count > 0}>
+          {ev && ev.devices.length ? <Card id="evidence" title="Evidence for each price change" warn={ev.missing_count > 0}>
             <p className="pm" style={{ marginBottom: '.5rem' }}>Every device paid less than offered needs photos of that device, what was found, the IMEI check and the lock check. The inspection cannot finish until each one has it.</p>
             <ul>{ev.devices.map((e) => <li key={e.device_id} className="pm" style={{ padding: '.4rem 0', borderTop: '1px solid var(--p-line)' }}>
               <b>{ev.devices.length > 1 || s.devices.length > 1 ? `${e.n}. ` : ''}{e.model_name}</b>: {cad(e.deduction_cents)} less ({e.quoted} described, {e.graded} found). Photos {e.photos} of {e.photos_needed}. IMEI check {e.imei_check}. Lock: {e.lock_state.replace('_', ' ')}.{e.note ? ` Found: ${e.note}` : ''}

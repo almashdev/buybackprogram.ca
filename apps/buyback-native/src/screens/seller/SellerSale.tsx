@@ -47,7 +47,7 @@ export function SaleBody({ by }: { by: { id: string } | { token: string } }) {
             <Section title={s.id_card.heading} i={4}>
               {s.id_card.reason ? <Note kind="bad">{s.id_card.reason}</Note> : null}
               <P quiet>{s.id_card.text}</P>
-              <MultiPhoto {...sellerPhotos(s, 'id_front', acct)} label="The front of your ID" hint="It is never kept on this phone." chooseLabel="Choose a photo" />
+              <MultiPhoto {...sellerPhotos(s, s.id_card.side ?? 'id_front', acct)} label={`The ${s.id_card.side === 'id_back' ? 'back' : 'front'} of your ID`} hint="It is never kept on this phone." chooseLabel="Choose a photo" />
             </Section>
           ) : null}
           {s.id_wait ? <P>{s.id_wait}</P> : null}

@@ -27,12 +27,12 @@ export function ShopPicker({ itemId, already, max }: { itemId: string; already: 
 }
 
 /** The seller's side of a sale, in the account or on its private link. An ID photo is never kept on the device. */
-export function SellerFiles({ saleId, token, kind, already = 0 }: { saleId: string; token?: string; kind: 'id_front' | 'device_photo'; already?: number }) {
+export function SellerFiles({ saleId, token, kind, already = 0 }: { saleId: string; token?: string; kind: 'id_front' | 'id_back' | 'device_photo'; already?: number }) {
   const router = useRouter();
-  const b = box(token ? 'link' : 'seller'), id = kind === 'id_front';
+  const b = box(token ? 'link' : 'seller'), id = kind !== 'device_photo';
   useLayoutEffect(() => { if (!token) return; void b.setUser(guestKey('bb')); return b.onSaved(() => router.refresh()); }, [b, token, router]);
   return <MultiPhoto box={b} group={`sale:${saleId}:${kind}`} sender="file" args={{ kind, ...(token ? { token } : { id: saleId }) }} alone keep={!id} accept={id ? PAPER : PICTURES} maxMb={id ? 15 : 12} already={already} max={id ? 1 : 20}
-    label={id ? 'The front of your ID' : 'Photos of the device'} hint={id ? 'A photo or a PDF. It is never kept on this phone.' : 'Pick as many as you like. They send while you carry on.'} chooseLabel={id ? 'Choose a photo' : undefined} buttonClass={siteBtn} testId={id ? 'id-photo' : 'device-photos'} />;
+    label={id ? `The ${kind === 'id_back' ? 'back' : 'front'} of your ID` : 'Photos of the device'} hint={id ? 'A photo or a PDF. It is never kept on this phone.' : 'Pick as many as you like. They send while you carry on.'} chooseLabel={id ? 'Choose a photo' : undefined} buttonClass={siteBtn} testId={id ? 'id-photo' : 'device-photos'} />;
 }
 
 const LATER = 'Saves by itself when your photos arrive. You can carry on.';

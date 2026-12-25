@@ -765,12 +765,13 @@
   "code": "seller_identity_rejected",
   "audience": "seller",
   "category": "transactional",
-  "trigger": "Finance reject an ID.",
-  "timing": "At once",
-  "subject": "We need a clearer photo of your ID",
+  "trigger": "Finance ask for a new picture of an ID, and again after one day and three days while none came.",
+  "timing": "At once, then between 9 am and 8 pm",
+  "subject": "One thing to fix on your ID",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
-   "reason"
+   "reason",
+   "sale_token"
   ]
  },
  {
@@ -1076,6 +1077,22 @@
    "days",
    "days_left",
    "first_name"
+  ]
+ },
+ {
+  "code": "staff_intake_records",
+  "audience": "staff_intake",
+  "category": "transactional",
+  "trigger": "A received device still has no device test, inspection photos, IMEI check or erased record after the hours in settings.",
+  "timing": "Once a day between 9 am and 8 pm: two days to the person who did the work, then to the Admins",
+  "subject": "Records missing on {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "missing",
+   "person",
+   "sale_code",
+   "sale_id"
   ]
  },
  {

@@ -108,6 +108,7 @@ export interface AppFunctions {
   indexnow_done: { args: ['p']; returns: 'void' };
   indexnow_take: { args: ['p_limit']; returns: 'jsonb' };
   industries_public: { args: []; returns: 'jsonb' };
+  intake_followups: { args: ['p_now']; returns: 'jsonb' };
   intent_set: { args: ['p']; returns: 'void' };
   intent_take: { args: ['p_limit']; returns: 'jsonb' };
   internal_action: { args: ['p_staff', 'p_action', 'p_target', 'p_params']; returns: 'jsonb' };
@@ -229,6 +230,7 @@ export interface AppFunctions {
   rate_check: { args: ['p_key', 'p_max', 'p_window']; returns: 'boolean' };
   rate_limit: { args: ['p_key', 'p_max', 'p_window']; returns: 'boolean' };
   rate_limit_purge: { args: []; returns: 'integer' };
+  records_missing: { args: ['s', 'p_now']; returns: 'text' };
   redirect_for: { args: ['p_path']; returns: 'text' };
   reply_channel_matrix: { args: ['p_now']; returns: 'jsonb' };
   reply_in: { args: ['p']; returns: 'void' };
@@ -242,6 +244,8 @@ export interface AppFunctions {
   rewards_tick: { args: []; returns: 'jsonb' };
   sale_id_for: { args: ['p_token', 'p_seller', 'p_id']; returns: 'uuid' };
   sale_public: { args: ['p_token']; returns: 'jsonb' };
+  sale_ready: { args: ['s']; returns: 'jsonb' };
+  sale_ready_short: { args: ['s']; returns: 'jsonb' };
   sale_tip_state: { args: ['p_token', 'p_seller', 'p_id']; returns: 'jsonb' };
   sales_tick: { args: []; returns: 'jsonb' };
   script_key_new: { args: ['p_staff', 'p_label', 'p_scope']; returns: 'jsonb' };

@@ -2,12 +2,12 @@ import { hero, button, notice } from '../components.mjs';
 import { FROM } from '../brand.mjs';
 export default {
   code: 'seller_identity_rejected', audience: 'seller', category: 'transactional', from: FROM.sales, digest: false,
-  trigger: 'Finance reject an ID.', timing: 'At once',
-  subject: 'We need a clearer photo of your ID',
-  preheader: 'A quick retake fixes it.',
+  trigger: 'Finance ask for a new picture of an ID, and again after one day and three days while none came.', timing: 'At once, then between 9 am and 8 pm',
+  subject: 'One thing to fix on your ID',
+  preheader: 'Send the new picture and we carry on.',
   body: [
-    hero('ID not accepted', 'Please send your ID again', 'We could not confirm it from the photo.'),
+    hero('Your ID', 'One thing to fix', 'We could not confirm your ID yet. This is all that is left to do.'),
     notice('alert', 'What to fix', '{{reason}}'),
-    button('Open my account', '@account'),
+    button('Send the new picture', '@sale'),
   ],
 };

@@ -19,7 +19,7 @@ export interface SaleVM {
   accept: null | { amount: string; detail: string; rows: PriceLine[]; note: string; heading: string; bulk: boolean; company: string | null; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; bill_title: string; bill_text: string; declares: string[]; can_decline: boolean; button: string };
   final: null | { heading: string; intro: string; found: string; lines: string[]; rows: PriceLine[]; price: string; price_change_title: string; price_change_text: string | null; declare: string; return_note: string; can_act: boolean; inspection_photos: string[]; tests_note: string | null; sign_button: string };
   signed_line: string | null; tip: null | { thanks: string } | { intro: string; options: Array<{ label: string; cents: number }>; max: string; max_cents: number };
-  price_signed: string | null; tests: TestVM[]; id_card: null | { heading: string; reason: string | null; text: string }; id_wait: string | null;
+  price_signed: string | null; tests: TestVM[]; id_card: null | { heading: string; reason: string | null; text: string; side?: 'id_front' | 'id_back' }; id_wait: string | null;
   messages: null | { empty: string | null; list: Array<{ id: string; mine: boolean; who: string; body: string }>; can_send: boolean };
   can_upload: boolean;
 }

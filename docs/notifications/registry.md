@@ -60,7 +60,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `seller_data_check` | seller | transactional | Staff remind a seller of details to check on the account or a sale (at most once a day). | yes |
 | `seller_identity_approved` | seller | transactional | Finance approve an ID. | yes |
 | `seller_identity_needed` | seller | transactional | A seller signs and has no approved ID check. | yes |
-| `seller_identity_rejected` | seller | transactional | Finance reject an ID. | yes |
+| `seller_identity_rejected` | seller | transactional | Finance ask for a new picture of an ID, and again after one day and three days while none came. | yes |
 | `seller_staff_message` | seller | transactional | Staff write to the seller from the sale page. | yes |
 | `staff_academy_nudge` | staff_sales | transactional | A staff member's academy path is not finished and nothing moved for a day or more. | yes |
 | `staff_access_restored` | staff_sales | transactional | An Admin restored a suspended staff account. | yes |
@@ -81,6 +81,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_final_offer_signed` | staff_finance | transactional | A seller signs for the price changes and accepts the final offer. | yes |
 | `staff_identity_review` | staff_finance | transactional | A seller uploads an ID. | yes |
 | `staff_inactive_warning` | staff_sales | transactional | A staff member has not used the portal for a few days. | yes |
+| `staff_intake_records` | staff_intake | transactional | A received device still has no device test, inspection photos, IMEI check or erased record after the hours in settings. | yes |
 | `staff_job_failed` | staff_admin | transactional | A minute-tick job fails. | yes |
 | `staff_lead_email` | staff_sales | transactional | A person with an open lead emails one of our addresses. | yes |
 | `staff_ledger_statement` | staff_admin | transactional | On the 1st, the books post last month and send Finance the result. | yes |

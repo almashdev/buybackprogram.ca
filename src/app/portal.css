@@ -184,3 +184,7 @@ html, body { overflow-x: clip; }
 @media (min-width: 53.76rem) { .ptable .pacts { flex-wrap: nowrap; } }
 /* holiday greetings (kit): its buttons are the portal's own */
 .pmain .hgr .btn { border: 1px solid var(--p-navy); border-radius: 6px; background: #fff; color: var(--p-navy); font-weight: 600; font-size: .875rem; }
+/* Good to go or Not yet (kit ready) */
+.gtg { --gtg-wait: #92400E; --gtg-good: var(--p-ok); margin-bottom: 1rem; background: #fff; } .gtg__title { font-weight: 700; }
+.gtg__act { display: inline-flex; align-items: center; border: 1px solid var(--p-navy); border-radius: 6px; padding: .4rem .95rem; font-weight: 600; font-size: .875rem; text-decoration: none; background: #fff; }
+.gtg__hint, .gtg__who { color: var(--p-mid); }
