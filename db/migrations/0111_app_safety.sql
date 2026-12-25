@@ -56,7 +56,9 @@ begin
   select * into s from app.staff where id = k.staff_id and active and suspended_at is null;
   if s.id is null then return jsonb_build_object('ok', false, 'status', 401, 'message', 'The person this key belongs to no longer has access.'); end if;
   if not app.setting_bool('api_access_enabled', true) then return jsonb_build_object('ok', false, 'status', 403, 'message', 'API access is switched off.'); end if;
-  v_phone := coalesce(p_app, false) and k.client_id is null;
+  -- a connected assistant works at the connector address, where each change is previewed: never in the app's own API
+  if p_app and k.client_id is not null then return jsonb_build_object('ok', false, 'status', 403, 'message', 'A connected assistant cannot use the app. Make a phone key on My account.'); end if;
+  v_phone := coalesce(p_app, false);
   if v_phone then v_free := app.rate_limit('phone:' || k.id, app.setting_num('phone_calls_per_minute', 240)::integer, interval '1 minute');
   else v_free := app.rate_limit('api:' || k.id, app.setting_num('api_calls_per_minute', 60)::integer, interval '1 minute'); end if;
   if not v_free then return jsonb_build_object('ok', false, 'status', 429, 'message', 'Too many calls this minute. Wait a little.'); end if;
@@ -72,11 +74,19 @@ select pg_temp.patch_fn('app.api_token_new(uuid,text,text,text,integer)'::regpro
 -- Not a door route: the door does not know when the second step was passed, the server action does.
 create function app.phone_key_new(p_staff uuid, p_label text) returns jsonb language sql security definer set search_path = app, pg_temp as $$
   select app.api_token_new(p_staff, p_label, 'write', null, null) $$;
+-- A key for a script, for an Admin. No longer a door route: a key could make a new key with it, so that ending a lost phone's key ended nothing.
+delete from app.door_route where route = 'admin_do:api_key_create';
+drop function app.api_key_create(jsonb);
+create function app.script_key_new(p_staff uuid, p_label text, p_scope text) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
+begin
+  if not exists (select 1 from app.staff where id = p_staff and active and suspended_at is null and (owner or role = 'admin')) then raise exception 'This is for administrators.' using errcode = '42501'; end if;
+  return app.api_token_new(p_staff, p_label, p_scope, null, null);
+end $$;
 alter table app.push_device add column key_id uuid references app.api_key (id) on delete cascade;
 create index push_device_key on app.push_device (key_id) where key_id is not null;
 create function app.api_key_ended() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
 begin
-  delete from app.push_device where key_id = new.id;
+  delete from app.push_device where key_id = new.id or key_id is null and staff_id = new.staff_id; -- one registered before this names no key
   return new;
 end $$;
 create trigger api_key_ended after update of revoked_at on app.api_key for each row when (old.revoked_at is null and new.revoked_at is not null) execute function app.api_key_ended();
@@ -104,7 +114,7 @@ select pg_temp.patch_fn('app.push_notify(uuid,uuid,text,text,text,text,text,bool
 -- by the time it was due: an alert held back for later is not thrown away because it was written long ago
 select pg_temp.patch_fn('app.push_result(jsonb)'::regprocedure, $o$where created_at < now() - interval '14 days'$o$, $n$where send_after < now() - interval '14 days'$n$);
 
-revoke all on function app.money_totp_self(uuid, text, bigint), app.money_totp_clear(uuid, uuid), app.staff_account(jsonb), app.api_auth(text, boolean), app.phone_key_new(uuid, text), app.api_key_ended(), app.staff_ended()
+revoke all on function app.money_totp_self(uuid, text, bigint), app.money_totp_clear(uuid, uuid), app.staff_account(jsonb), app.api_auth(text, boolean), app.phone_key_new(uuid, text), app.script_key_new(uuid, text, text), app.api_key_ended(), app.staff_ended()
   from public, anon, authenticated, service_role;
-grant execute on function app.money_totp_self(uuid, text, bigint), app.money_totp_clear(uuid, uuid), app.api_auth(text, boolean), app.phone_key_new(uuid, text) to service_role;
+grant execute on function app.money_totp_self(uuid, text, bigint), app.money_totp_clear(uuid, uuid), app.api_auth(text, boolean), app.phone_key_new(uuid, text), app.script_key_new(uuid, text, text) to service_role;
 update app.schema_marker set version = 111, applied_at = now();

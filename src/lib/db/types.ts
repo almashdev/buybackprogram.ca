@@ -230,6 +230,7 @@ export interface AppFunctions {
   sale_public: { args: ['p_token']; returns: 'jsonb' };
   sale_tip_state: { args: ['p_token', 'p_seller', 'p_id']; returns: 'jsonb' };
   sales_tick: { args: []; returns: 'jsonb' };
+  script_key_new: { args: ['p_staff', 'p_label', 'p_scope']; returns: 'jsonb' };
   self_test_finish: { args: ['p_token']; returns: 'jsonb' };
   self_test_get: { args: ['p_token']; returns: 'jsonb' };
   self_test_sale: { args: ['p_token']; returns: 'uuid' };

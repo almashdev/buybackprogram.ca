@@ -41,7 +41,7 @@ export function SignIn({ next }: { next?: string }) {
       </Section>
       {hasPhone ? (
         <Section i={3} title="Sign in with a code by text">
-          <P quiet>For the mobile number on your account. The code works for a few minutes.</P>
+          <P quiet>For the mobile number you saved under Profile. The code works for a few minutes.</P>
           <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
           <Button kind="quiet" title="Text me a code" busy={ps.busy} disabled={!phone.trim()} onPress={async () => { await ps.run(() => api.post<{ message: string }>('public', '/seller/phone/start', { phone }), (d) => d.message); }} />
           <Msg m={ps.msg} />

@@ -44,3 +44,25 @@ update app.setting s set value = k.value from keep_q k where k.key = s.key;
 select test.throws('February 31 is no birthday', format($$select app.seller_birthday_set('%s', '02-31')$$, (select a from t)), 'does not have that day');
 select app.seller_birthday_set((select a from t), '02-29');
 select test.eq('February 29 is', (select birth_md from app.seller where id = (select a from t)), '02-29');
+
+-- a stranger types somebody's address and their own phone, and signs: the text code never opens the account, before or after the owner proves it
+insert into app.lead (id, kind, form, name, email, phone) values (test.id('tk-lead'), 'sell', 'sell', 'Mallory Example', 'tk-victim@example.test', '+15550107777');
+insert into app.sale (id, code, title, offer_cents, status, lead_id, contact, expires_at) values (test.id('tk-sale'), 'BB-TKTK01', 'iPhone 13', 20000, 'offered', test.id('tk-lead'), '{"name":"Mallory Example","email":"tk-victim@example.test","phone":"+15550107777"}', now() + interval '1 day');
+insert into app.sale_device (sale_id, n, model_name, storage, quoted_condition, unit_cents) values (test.id('tk-sale'), 1, 'iPhone 13', '128GB', 'good', 20000);
+create function pg_temp.tk_sign() returns jsonb language sql as $$ select '{"name":"Mallory Example","address":{"line1":"1 Test St","city":"Toronto","province":"ON","postal":"M5V 1A1"},"payout_method":"etransfer","payout_detail":"mallory@example.test","ip_key":"k","ua":"test","declares":{"owner":true,"not_stolen":true,"signed_out":true,"truthful":true}}'::jsonb $$;
+select app.seller_act((select token from app.sale where id = test.id('tk-sale')), null, null, 'accept', pg_temp.tk_sign());
+create temp table tk as select id from app.seller where email = 'tk-victim@example.test';
+select app.push_register(jsonb_build_object('seller_id', (select id from tk), 'platform', 'ios', 'token', repeat('t', 60)));
+select app.phone_code_start('+15550107777', '135790');
+select test.ok('a number typed on a form gets no code', not exists (select 1 from app.text_outbox where to_phone = '+15550107777' and body like '%135790%'));
+select app.seller_prove((select id from tk));
+select test.ok('the proof clears the number and the phone''s alerts', (select phone is null and phone_own_at is null from app.seller where id = (select id from tk)) and not exists (select 1 from app.push_device where seller_id = (select id from tk)));
+select test.ok('a signed sale keeps its way to be paid, and the owner is told where it goes', (select payout_detail = 'mallory@example.test' from app.seller where id = (select id from tk)) and exists (select 1 from app.notification_outbox where code = 'account_security_notice' and to_address = 'tk-victim@example.test' and vars::text like '%mallory@example.test%'));
+insert into app.seller (id, email, payout_method, payout_detail, phone) values (test.id('tk-two'), 'tk-two@example.test', 'etransfer', 'mallory@example.test', '+15550107777');
+select app.seller_prove(test.id('tk-two'));
+select test.ok('with no signed sale the way to be paid goes too', (select payout_method is null and payout_detail is null and phone is null from app.seller where id = test.id('tk-two')));
+select app.seller_for('tk-two@example.test', 'Two Example', '+15550107777');
+select test.ok('a form never adds a number to an account that exists', (select phone is null from app.seller where id = test.id('tk-two')));
+select app.seller_profile_save(test.id('tk-two'), '{"payout_method":"etransfer","payout_detail":"two@example.test","phone":"+15550108888"}');
+select app.phone_code_start('+15550108888', '246802');
+select test.eq('the number the seller saved signs in', app.phone_code_verify('+15550108888', '246802'), test.id('tk-two'));

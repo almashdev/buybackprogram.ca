@@ -51,7 +51,6 @@ export const ACTIONS: Record<string, ActionDef> = {
   channel_add: def('admin_do', 'channel_add', { name: 's', format: 's' }),
   channel_off: def('admin_do', 'channel_off', { id: 's' }),
   usage_rule_set: def('admin_do', 'usage_rule_set', { service: 's', daily_limit: 's', warn_pct: 's' }),
-  api_key_create: def('admin_do', 'api_key_create', { label: 's', scope: 's' }),
   api_key_revoke: def('staff_do', 'api_key_revoke', { id: 's' }),
   seo_draft_queue: def('admin_do', 'seo_draft_queue'),
   seo_draft_decide: def('admin_do', 'seo_draft_decide', { id: 's', approve: 'b', body: 's' }),

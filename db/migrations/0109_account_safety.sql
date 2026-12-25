@@ -12,13 +12,36 @@ begin
   execute replace(d, p_old, p_new);
 end $$;
 
--- The person has just proved the address. A password or a session from before that may be somebody else's.
+-- The number a seller saved while signed in: the only one that opens an account by text. A number typed on a form proves nobody, so it is
+-- never added to an account that exists.
+alter table app.seller add column phone_own_at timestamptz;
+select pg_temp.patch_fn('app.seller_profile_save(uuid,jsonb)'::regprocedure, 'phone = coalesce(nullif(trim(p ->> ''phone''), ''''), phone) where id = p_seller;',
+  'phone = coalesce(nullif(trim(p ->> ''phone''), ''''), phone), phone_own_at = case when nullif(trim(p ->> ''phone''), '''') is not null then now() else phone_own_at end where id = p_seller;');
+select pg_temp.patch_fn('app.seller_for(text,text,text)'::regprocedure, 'phone = coalesce(app.seller.phone, excluded.phone), ', '');
+select pg_temp.patch_fn('app.phone_code_start(text,text)'::regprocedure, 'where phone = p_phone and deleted_at is null order by', 'where phone = p_phone and deleted_at is null and email_verified_at is not null and phone_own_at is not null order by');
+select pg_temp.patch_fn('app.phone_code_verify(text,text)'::regprocedure, 'where phone = p_phone and used_at is null and expires_at > now() order by', 'where phone = p_phone and used_at is null and expires_at > now() and exists (select 1 from app.seller x where x.id = seller_id and x.phone = p_phone and x.phone_own_at is not null and x.email_verified_at is not null and x.deleted_at is null) order by');
+select pg_temp.patch_fn('app.seller_merge(jsonb)'::regprocedure, 'phone = coalesce(k.phone, m.phone),', 'phone = coalesce(k.phone, m.phone), phone_own_at = case when k.phone is not null then k.phone_own_at else m.phone_own_at end,');
+
+-- The person has just proved the address. A password, a session, a phone or a way to be paid from before that may be somebody else's.
+-- With a signed sale in progress or a payout on record the way to be paid stays (the payout needs it), and the owner is told where it goes.
 create function app.seller_prove(p_seller uuid) returns void language plpgsql security definer set search_path = app, pg_temp as $$
+declare s app.seller;
 begin
-  update app.seller set email_verified_at = now(), password_hash = null where id = p_seller and email_verified_at is null;
+  update app.seller set email_verified_at = now(), password_hash = null, phone = null, phone_own_at = null, phone_verified_at = null where id = p_seller and email_verified_at is null returning * into s;
   if found then
     delete from app.seller_session where seller_id = p_seller;
     update app.seller_link set used_at = now() where seller_id = p_seller and used_at is null;
+    update app.seller_phone_code set used_at = now() where seller_id = p_seller and used_at is null;
+    delete from app.push_device where seller_id = p_seller;
+    if s.payout_method is null then null;
+    elsif exists (select 1 from app.sale x join app.agreement a on a.sale_id = x.id where x.seller_id = p_seller and x.status in ('accepted', 'label_sent', 'dropoff_booked', 'received', 'inspected', 'final_offer_sent', 'final_offer_accepted'))
+      or exists (select 1 from app.payout where seller_id = p_seller) then
+      perform app.notify('account_security_notice', s.email, jsonb_build_object('first_name', app.first_name(s.name), 'what', 'Your account is confirmed. Your payout goes to ' || case s.payout_method when 'cash' then 'you in cash' else coalesce(s.payout_detail, 'the way you chose') end || '. Is that not yours? Change it under Profile'), null);
+    else
+      update app.seller set payout_method = null, payout_detail = null where id = p_seller;
+      update app.payout_bank set is_current = false where party_id = p_seller and is_current;
+      update app.todo set done_at = now() where done_at is null and source in (select 'payout_bank:' || id::text from app.payout_bank where party_id = p_seller);
+    end if;
   end if;
 end $$;
 select pg_temp.patch_fn('app.seller_oauth(jsonb)'::regprocedure, 'update app.seller set email_verified_at = coalesce(email_verified_at, now()) where id = v;', 'perform app.seller_prove(v);');

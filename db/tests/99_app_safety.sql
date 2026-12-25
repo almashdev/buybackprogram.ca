@@ -53,8 +53,8 @@ select test.eq('the same key outside the app has the other limit', (select app.a
 select test.eq('and stops there', (select app.api_auth(app.token_hash(t)) ->> 'status' from pk where w = 'as_sales'), '429');
 insert into app.oauth_client (id, name, redirect_uris) values ('as-client', 'Assistant', array['https://assistant.example.test/cb']);
 create temp table ck as select app.api_token_new(test.id('staff:as_sales'), 'Assistant', 'write', 'as-client', 90) ->> 'token' t;
-select app.api_auth(app.token_hash(t), true) from ck;
-select test.eq('a connected assistant keeps its own limit, also through the app', (select app.api_auth(app.token_hash(t), true) ->> 'status' from ck), '429');
+select app.api_auth(app.token_hash(t)) from ck;
+select test.eq('a connected assistant keeps its own limit', (select app.api_auth(app.token_hash(t)) ->> 'status' from ck), '429');
 update app.setting set value = '240' where key = 'phone_calls_per_minute'; update app.setting set value = '60' where key = 'api_calls_per_minute';
 update app.staff set last_seen_at = now() - interval '4 days' where id = test.id('staff:as_intake');
 select app.api_auth(app.token_hash(t), true) from pk where w = 'as_intake';
@@ -101,3 +101,15 @@ select test.ok('days away end the key and the alerts of the phone as well', (sel
 select test.eq('the key of an Admin still works', (select app.api_auth(app.token_hash(t), true) ->> 'ok' from pk where w = 'as_admin'), 'true');
 select test.eq('no browser role can call the new functions', has_function_privilege('anon', 'app.money_totp_self(uuid, text, bigint)', 'execute') or has_function_privilege('authenticated', 'app.money_totp_clear(uuid, uuid)', 'execute') or has_function_privilege('authenticated', 'app.phone_key_new(uuid, text)', 'execute'), false);
 update app.staff set active = false where id in (select test.id('staff:' || x) from unnest(array['as_admin', 'as_admin2', 'as_fin', 'as_sales', 'as_intake', 'as_owner', 'as_away']) x);
+-- a key makes no key, a connected assistant is not a phone, and an old alert row ends with any key of its person
+select test.ok('no door route makes a key', not exists (select 1 from app.door_route where route like '%api_key_create'));
+select test.mk_staff('ks_admin', 'admin'); select test.mk_staff('ks_sales', 'sales');
+select test.throws('Sales make no script key', $$select app.script_key_new(test.id('staff:ks_sales'), 'Mine', 'read')$$, 'administrators');
+create temp table ks as select app.script_key_new(test.id('staff:ks_admin'), 'Report', 'write') ->> 'token' as t;
+insert into app.oauth_client (id, name, redirect_uris) values ('ks-client', 'Test assistant', array['https://example.test/cb']) on conflict do nothing;
+create temp table kc as select app.api_token_new(test.id('staff:ks_admin'), 'Assistant', 'write', 'ks-client', 90) ->> 'token' as t;
+select test.eq('an assistant''s key is refused in the app', (select app.api_auth(app.token_hash(t), true) ->> 'status' from kc), '403');
+select test.eq('and works at its own address', (select app.api_auth(app.token_hash(t), false) ->> 'ok' from kc), 'true');
+insert into app.push_device (staff_id, platform, token) values (test.id('staff:ks_admin'), 'ios', repeat('k', 60));
+update app.api_key set revoked_at = now() where token_hash = (select app.token_hash(t) from ks);
+select test.ok('an alert row with no key ends with the key', not exists (select 1 from app.push_device where staff_id = test.id('staff:ks_admin')));

@@ -127,10 +127,8 @@ export const adminHandlers: Handler[] = [
     if (run) return run(c, r.values);
     const a = ACTIONS[r.key]!;
     const p = buildParams(a, r.values); if (!p.ok) throw new MobileError(p.message, 'bad_request', 400);
-    const out = await as<Record<string, unknown>>(c, a.call, a.name, p.p);
-    // a new key is shown once, right after it is made
-    const shown = r.key === 'api_key_create' && out && typeof out.token === 'string' ? out.token : undefined;
-    return shown ? { shown } : {};
+    await as(c, a.call, a.name, p.p);
+    return {};
   } },
   ...investorHandlers
 ];

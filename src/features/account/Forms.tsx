@@ -1,7 +1,7 @@
 'use client';
 import { useActionState } from 'react';
 import { CopyTag } from '@/features/onboarding/CopyTag';
-import { clearMoneyCodes, makePhoneKey, moneyCodes, type KeyState, type MoneyState } from './actions';
+import { clearMoneyCodes, makePhoneKey, makeScriptKey, moneyCodes, type KeyState, type MoneyState } from './actions';
 
 const End = ({ label, pending, error, danger }: { label: string; pending: boolean; error: string; danger?: boolean }) => (
   <span className="pf__end"><button className={`pb ${danger ? 'pb--danger btn--sm' : 'pb--primary'}`} disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Working' : label}</button>
@@ -13,6 +13,17 @@ export function PhoneKeyForm() {
   return (<>
     <form action={act} className="pf"><label className="pl" htmlFor="pk-l">Name of the phone</label><input id="pk-l" name="label" className="pi" minLength={2} maxLength={80} placeholder="My iPhone" required /><End label="Make my phone key" pending={pending} error={s.message} /></form>
     {s.token ? <div role="status" style={{ marginTop: '.75rem', overflowWrap: 'anywhere' }}><p className="pm">Copy the key now: it is not shown again. In the BuyBack Program app, open More, Staff sign-in, paste it and press Sign in. Never send it to anyone.</p><CopyTag tag={s.token} label="Copy the key" /></div> : null}
+  </>);
+}
+
+/** Admin: a key for a script, shown once. */
+export function ScriptKeyForm() {
+  const [s, act, pending] = useActionState<KeyState, FormData>(makeScriptKey, { message: '' });
+  return (<>
+    <form action={act} className="pf"><label className="pl" htmlFor="k-l">Name</label><input id="k-l" name="label" className="pi" minLength={2} maxLength={80} placeholder="Weekly report sheet" required />
+      <label className="pl" htmlFor="k-s">It may</label><select id="k-s" name="scope" className="pi" defaultValue="read"><option value="read">Read only</option><option value="write">Read and change (each change previewed first)</option></select>
+      <End label="Make the key" pending={pending} error={s.message} /></form>
+    {s.token ? <div role="status" style={{ marginTop: '.75rem', overflowWrap: 'anywhere' }}><p className="pm">Made. Copy the key now, it is not shown again.</p><CopyTag tag={s.token} label="Copy the key" /></div> : null}
   </>);
 }
 

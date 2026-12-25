@@ -28,6 +28,17 @@ export async function makePhoneKey(_prev: KeyState, f: FormData): Promise<KeySta
   } catch (e) { return { message: refusalMessage(e) }; }
 }
 
+/** Admin: a key for a script or a report tool, shown once. */
+export async function makeScriptKey(_prev: KeyState, f: FormData): Promise<KeyState> {
+  const me = await requireAdmin('/admin/api');
+  const no = await refused(me); if (no) return { message: no };
+  try {
+    const r = await rpc<{ token: string }>('script_key_new', { p_staff: me.id, p_label: String(f.get('label') ?? '').slice(0, 80), p_scope: f.get('scope') === 'write' ? 'write' : 'read' });
+    revalidatePath('/admin/api');
+    return { message: '', token: r.token };
+  } catch (e) { return { message: refusalMessage(e) }; }
+}
+
 export interface MoneyState { message: string; done?: boolean; setup?: { secret: string; qr: { size: number; d: string } } }
 /** Without a code: a new secret, shown to this person only. With a code: the secret is kept when the code is right. */
 export async function moneyCodes(_prev: MoneyState, f: FormData): Promise<MoneyState> {
