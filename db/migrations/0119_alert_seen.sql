@@ -123,4 +123,15 @@ select pg_temp.patch_fn('app.alerts_list(jsonb)'::regprocedure, 'where staff_id 
   'where staff_id = app.staff_now() order by (read_at is null) desc, created_at desc limit greatest(100, (select count(*) from app.alert where staff_id = app.staff_now() and read_at is null)))');
 -- alerts of chats that are over no longer count
 update app.alert a set read_at = now() from app.chat c where a.read_at is null and a.url = '/staff/chats/' || c.id and c.status <> 'waiting';
+
+-- ------------------------------------------------------------------ sign-in mail, then customer emails go first, and staff notices never use the whole daily limit
+-- A busy day of staff notices used the limit up, and a customer's receipt or payout email then waited until the next day.
+insert into app.setting (key, value, label, grp, is_public) values
+  ('email_customer_reserve', '100', 'Emails kept back each day for customers, so staff notices and marketing never use the whole daily limit', 'email', false);
+select pg_temp.patch_fn('app.outbox_due(integer)'::regprocedure,
+  $o$and send_after <= now() order by send_after limit least(p_limit, 100)$o$,
+  $n$and send_after <= now() order by (code not in ('account_sign_in_link', 'account_password_reset', 'account_security_notice')), (category <> 'transactional'), send_after limit least(p_limit, 100)$n$);
+select pg_temp.patch_fn('app.outbox_due(integer)'::regprocedure,
+  $o$'signin_reserve', app.setting_num('email_signin_reserve', 25),$o$,
+  $n$'signin_reserve', app.setting_num('email_signin_reserve', 25), 'customer_reserve', app.setting_num('email_customer_reserve', 100),$n$);
 update app.schema_marker set version = 119, applied_at = now();

@@ -10,6 +10,14 @@ select app.notify('account_sign_in_link', 'signin@example.test', '{"link_token":
 update app.notification_outbox set rendered_at = now(), subject = 's', html = 'h', body_text = 't' where to_address = 'signin@example.test';
 select test.ok('a sign-in email is marked for the reserve', (select bool_or((r ->> 'signin')::boolean) from jsonb_array_elements(app.outbox_due(100) -> 'rows') r where r ->> 'to' = 'signin@example.test'));
 select test.ok('the reserve is a setting', (app.outbox_due(1) ->> 'signin_reserve')::integer = 25);
+select test.ok('customers have a reserve of their own', (app.outbox_due(1) ->> 'customer_reserve')::integer = 100);
+-- sign-in mail first, then a customer's email, before a staff notice that has waited longer
+select app.notify('payout_sent', 'reserve-seller@example.test', '{"first_name":"Sam"}', null), app.notify('payout_sent', 'reserve-staff@example.test', '{"first_name":"Lee"}', null);
+update app.notification_outbox set rendered_at = now(), subject = 's', html = 'h', body_text = 't' where to_address in ('reserve-seller@example.test', 'reserve-staff@example.test');
+update app.notification_outbox set category = 'staff', send_after = now() - interval '9 days' where to_address = 'reserve-staff@example.test';
+create temp table due_order as select r ->> 'to' as t, n from jsonb_array_elements(app.outbox_due(100) -> 'rows') with ordinality x(r, n);
+select test.ok('a sign-in email goes before the customer emails', (select n from due_order where t = 'signin@example.test') < (select n from due_order where t = 'reserve-seller@example.test'));
+select test.ok('a customer email goes before a staff notice that has waited longer', (select n from due_order where t = 'reserve-seller@example.test') < coalesce((select n from due_order where t = 'reserve-staff@example.test'), 101));
 
 -- messaging apps
 select test.ok('a price question from Messenger gets the table price at once', (app.meta_inbound('{"channel":"messenger","from":"psid-1001","name":"Sam Example","text":"How much do you pay for an iPhone 13?","mid":"m-1"}') ->> 'ok')::boolean);
