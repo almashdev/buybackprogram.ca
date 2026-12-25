@@ -1,10 +1,11 @@
 import 'server-only';
-import { checkUpload, RULES, storageKey } from '@almash/kit/security';
+import { checkUpload, RULES } from '@almash/kit/security';
 import { refusalMessage } from '@almash/kit/db';
 import { smallPhoto } from '@/integrations/media/edit';
 import { rpc } from './db';
-import { store } from './files';
+import { store, storeFile, type Saved } from './files';
 import { ask } from './staff';
+import { ownerOf } from './uploads';
 
 // The resale shop (ported from the earlier resale branch): public reads are fresh on every view, so a sold device
 // leaves the shop at once. Photos: the type is read from the bytes (JPEG or PNG), the key is built here, the database
@@ -25,18 +26,14 @@ export const shopPath = (number: string): string => `/shop/${number.toLowerCase(
 type StaffDo = (name: string, params: Record<string, unknown>) => Promise<unknown>;
 const asSession: StaffDo = (name, params) => ask('staff_do', name, params);
 
-export async function addShopPhoto(itemId: string, file: File, run: StaffDo = asSession): Promise<{ ok: true } | { ok: false; message: string }> {
-  if (!/^[0-9a-f-]{36}$/.test(itemId)) return { ok: false, message: 'That device was not found.' };
-  if (file.size > RULES.photo.maxBytes) return { ok: false, message: `The file is larger than ${Math.round(RULES.photo.maxBytes / 1024 / 1024)} MB.` };
+export async function addShopPhoto(itemId: string, file: File, by: { staffId: string; headers?: Headers; run?: StaffDo }): Promise<Saved> {
+  if (!/^[0-9a-f-]{36}$/.test(itemId)) return { ok: false, status: 422, message: 'That device was not found.' };
+  if (file.size > RULES.photo.maxBytes) return { ok: false, status: 422, message: `The file is larger than ${Math.round(RULES.photo.maxBytes / 1024 / 1024)} MB.` };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const c = checkUpload(bytes, RULES.photo);
-  if (!c.ok) return c;
-  const key = storageKey('resale', c.ext);
-  await store().put(key, bytes, c.contentType);
-  try {
-    await run('resale_photo_add', { item_id: itemId, key, content_type: c.contentType, bytes: bytes.length });
-    return { ok: true };
-  } catch (e) { await store().delete(key).catch(() => undefined); return { ok: false, message: refusalMessage(e) }; }
+  if (!c.ok) return { ok: false, status: 422, message: c.message };
+  return storeFile({ headers: by.headers, owner: ownerOf.staff(by.staffId), place: 'shop_photo', about: itemId, prefix: 'resale', ext: c.ext, bytes, contentType: c.contentType },
+    async (key) => await (by.run ?? asSession)('resale_photo_add', { item_id: itemId, key, content_type: c.contentType, bytes: bytes.length }) as { id: string });
 }
 
 export async function removeShopPhoto(photoId: string, run: StaffDo = asSession): Promise<{ ok: true } | { ok: false; message: string }> {

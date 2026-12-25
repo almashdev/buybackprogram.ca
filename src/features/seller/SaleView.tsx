@@ -3,7 +3,8 @@ import { dollars, longDate } from '@/server/site';
 import { longWhen } from '@/lib/dates';
 import { priceRows } from '@/lib/quote-list';
 import type { Statement } from '@/features/bulk/BulkCard';
-import { AcceptForm, SellerForm, Upload, type Method, type Target } from './forms';
+import { SellerFiles } from '@/features/uploads/parts';
+import { AcceptForm, SellerForm, type Method, type Target } from './forms';
 import { input, label } from './styles';
 import { TipCard } from './TipCard';
 import { TestCard, type DeviceTests } from './TestCard';
@@ -106,13 +107,13 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
       {needId && !readOnly ? <section className={`${box} border-amber`} id="your-id"><h2 className={h2}>{s.identity === 'rejected' ? 'We need a clearer photo of your ID' : 'Add a photo of your ID'}</h2>
         {s.identity === 'rejected' && s.identity_reason ? <p className="text-destructive text-sm mb-2">{s.identity_reason}</p> : null}
         <p className="text-grey-text text-sm mb-4">The law on second-hand goods asks us to confirm who we buy from. Take a photo of the front of your driver's licence, passport or provincial photo card. The name must match the name you signed with. The photo is deleted after it is reviewed. Nothing is paid before this step.</p>
-        <Upload target={target} kind="id_front" button="Take or choose a photo of your ID" capture="environment" /></section> : null}
+        <SellerFiles saleId={s.id} token={target.token} kind="id_front" /></section> : null}
       {s.signed && s.identity === 'pending' && !ended ? <p className="rounded-lg bg-secondary px-4 py-3 text-sm text-navy">Your ID is with us for review. This usually takes less than one business day.</p> : null}
 
       {ready && !readOnly ? <section className={box}><h2 className={h2}>Photos before you send it (optional)</h2>
         <p className="text-sm text-grey-text mb-3">Photos of the device as you send it help if a parcel is damaged on the way.</p>
         <PhotoGrid ids={photos('device_photo').map((p) => p.id)} q={q} name="Your photo" className="mb-4" />
-        <Upload target={target} kind="device_photo" button="Add photos of the device" capture="environment" /></section> : null}
+        <SellerFiles saleId={s.id} token={target.token} kind="device_photo" already={photos('device_photo').length} /></section> : null}
 
       {s.offered_at ? <section className={box}><h2 className={h2}>Messages</h2>
         {s.messages.length ? <ul className="space-y-3 mb-5">{s.messages.map((m) => <li key={m.id} className={`rounded-lg px-4 py-3 text-sm ${m.sender === 'seller' ? 'bg-amber/10 ml-8' : 'bg-secondary mr-8'}`}><p className="text-xs text-grey-text mb-1">{m.sender === 'seller' ? 'You' : m.staff}, {when(m.at)}</p><p className="text-navy whitespace-pre-wrap">{m.body}</p></li>)}</ul> : <p className="text-grey-text text-sm mb-4">Questions about this sale? Write to us here.</p>}

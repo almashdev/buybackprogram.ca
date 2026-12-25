@@ -4,5 +4,5 @@ import { BODY_LIMITS, readCall, shopPhoto } from '@/features/mobile/modules/file
 export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   const c = await readCall(req, BODY_LIMITS.photo, '/staff/ops/shop-photo');
-  return c instanceof Response ? c : shopPhoto(c.staffId, c.body);
+  return c instanceof Response ? c : shopPhoto(c.staffId, c.body, c.headers);
 }

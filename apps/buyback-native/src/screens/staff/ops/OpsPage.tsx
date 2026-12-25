@@ -6,6 +6,7 @@ import { useNav, useReturn } from '../../../nav';
 import { Badge, Button, Card, Chips, Details, Empty, Field, H1, H2, Note, OverSheets, P, Photo, Pick, PullActionsList, Reveal, Row, SearchBox, Sheet, Skeleton, Toast, Trouble, success, useTheme } from '../../../ui';
 import { space } from '../../../theme';
 import { dayWords } from '../sales/logic';
+import { later } from '../../../uploads';
 import { PdfButtons, PhotoAdd, PhotoRemove, useChanged } from './files';
 import { actValues, doPath, filterBlocks, missing, pagePath, type Act, type Block, type Img, type Item, type Page } from './model';
 
@@ -71,7 +72,7 @@ function ItemCard({ it, i, run }: { it: Item; i: number; run: (a: Act) => void }
         {(it.badges ?? []).map((b) => (b.tone === 'quiet' ? <P key={b.text} quiet>{b.text}</P> : <Badge key={b.text} kind={b.tone}>{b.text}</Badge>))}
         <Lines lines={it.lines ?? []} />
         {(it.images ?? []).map((m) => <View key={m.id} style={{ gap: space.s }}><Pic img={m} />{m.shop && it.photoFor ? <PhotoRemove id={m.id} /> : null}</View>)}
-        {it.photoFor ? <PhotoAdd itemId={it.photoFor} /> : null}
+        {it.photoFor ? <PhotoAdd itemId={it.photoFor} already={(it.images ?? []).filter((m) => m.shop).length} max={it.photoMax ?? 8} /> : null}
         {it.to ? <Button kind="quiet" title="Open" onPress={() => open(it.to!)} /> : null}
         {(it.acts ?? []).map((a) => <Button key={a.name + a.label} title={a.label} kind={a.kind === 'primary' ? 'accent' : a.kind ?? (it.acts!.some((x) => x.kind === 'primary') ? 'quiet' : 'primary')} onPress={() => run(a)} />)}
       </Card>
@@ -121,6 +122,9 @@ export function OpsPage({ name, query = {}, id, footer }: { name: string; query?
     if ((a.fields ?? []).length) return setAct(a);
     (async () => {
       if (a.confirm && !(await confirm(a.confirm))) return;
+      // a device is listed only with its photos: with some still on their way the listing waits for them
+      const id = String(a.values?.id ?? ''), wait = a.name === 'resale_status' && a.values?.to === 'listed' ? later({ id, path: doPath(a), body: { name: a.name, values: actValues(a, {}) }, waits: [`shop:${id}`], label: 'Shop device', href: '/staff/shop' }) : null;
+      if (wait) return setMsg(wait.text);
       const r = await post(a, actValues(a, {}));
       if (r.ok) { success(); setMsg(a.done); load(q); } else setMsg(r.error);
     })();

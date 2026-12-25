@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { SignOutForm } from '@/features/uploads/Tray';
 import { getStaff } from '@/server/staff';
 import { rpc } from '@/server/db';
 import '../portal.css';
@@ -30,7 +31,7 @@ export default async function StaffRestore() {
         <p className="pm" style={{ marginBottom: '1rem' }}>Your portal access was paused because it was not used for several days in a row. Ask for it back and an Admin will restore it. You will get an email the moment it is back.</p>
         {r.requested_at ? <p className="pg pg--ok" role="status">Asked. An Admin has been told.</p> : null}
         <form action={ask} style={{ marginTop: '1rem' }}><button className="pb pb--primary">Click here to restore it</button></form>
-        <form action="/sso/logout" method="post" style={{ marginTop: '1rem' }}><button className="pb">Sign out</button></form>
+        <SignOutForm sides={['staff']} action="/sso/logout" style={{ marginTop: '1rem' }}><button className="pb">Sign out</button></SignOutForm>
       </div>
     </main>
   );

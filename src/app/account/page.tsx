@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { SellerGuide } from '@/features/guide-me/Help';
 import { Page } from '@/components/Chrome';
 import { SellerForm } from '@/features/seller/forms';
+import { SignOutForm } from '@/features/uploads/Tray';
 import { acceptTerms, signOut } from '@/features/seller/actions';
 import { rpc } from '@/server/db';
 import { requireSeller } from '@/server/seller';
@@ -49,7 +50,7 @@ export default async function Account() {
           <SellerForm use="stopWatch" hidden={{ watch: w.id }} button="Stop" quiet /></li>)}</ul></section> : null}
         <p className="text-sm text-grey-text">Paid to you so far: <b className="text-navy">{dollars(h.paid_cents)}</b>. Signed in as {h.email}.</p>
         <div className="flex flex-wrap gap-4 items-center">{h.sales.length ? <span className="guide-words"><SellerGuide /></span> : null}<Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/account/updates">All updates</Link><Link className="underline text-navy" href="/account/rewards">Rewards</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
-          <form action={signOut}><button className="underline text-grey-text">Sign out</button></form></div>
+          <SignOutForm sides={['seller', 'link']} action={signOut}><button className="underline text-grey-text">Sign out</button></SignOutForm></div>
       </div>
     </Page>
   );

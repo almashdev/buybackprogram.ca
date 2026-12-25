@@ -3,9 +3,10 @@ import { refusalMessage } from '@almash/kit/db';
 import { adminSaveDocument } from '@almash/kit/investor';
 import { apiWho } from '@/server/api-access';
 import { door } from '@/server/db';
-import { saveUpload } from '@/server/files';
-import { allowed, clientKey } from '@/server/forms';
+import { saveUpload, type Saved } from '@/server/files';
+import { allowed } from '@/server/forms';
 import { investorDeps } from '@/server/investor';
+import { isRefusal } from '@/server/uploads';
 import { addShopPhoto, removeShopPhoto } from '@/server/shop';
 import { MOBILE_MIN_BUILD, READ_ONLY_KEY, UUID, bearerKey, keyRefusal } from '../contract';
 import { decodeBase64, safeName } from './files-shape';
@@ -18,34 +19,42 @@ const H = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
 export const ok = (data: unknown = {}) => Response.json({ ok: true, data }, { headers: H });
 export const bad = (error: string, code: 'auth' | 'refused' | 'bad_request' | 'rate' | 'update_app' | 'not_found', status: number) => Response.json({ ok: false, error, code }, { status, headers: H });
 
-/** Who is calling (a write key), then the JSON body under `limit` bytes. A Response is the answer to send when it fails. */
-export async function readCall(req: Request, limit: number, bucket: string): Promise<{ staffId: string; body: Record<string, unknown> } | Response> {
+/** Who is calling (a write key), then the body under `limit` bytes: JSON, or a form with a `file` as the app's upload queue sends it
+ *  (JSON with base64 stays for installed older versions). A Response is the answer to send when it fails. */
+export async function readCall(req: Request, limit: number, bucket: string): Promise<{ staffId: string; body: Record<string, unknown>; headers: Headers } | Response> {
   const build = Number(req.headers.get('x-buyback-build') ?? '0');
   if (Number.isFinite(build) && build > 0 && build < MOBILE_MIN_BUILD) return bad('Update BuyBack to keep going.', 'update_app', 426);
   const k = bearerKey(req.headers.get('authorization'));
   const a = k ? await apiWho(`Bearer ${k}`, true) : null;
   if (!a || !a.ok) return bad(...keyRefusal(a));
   if (a.who.scope !== 'write') return bad(READ_ONLY_KEY, 'refused', 403);
-  const who = await clientKey();
-  if (!(await allowed(`m:POST${bucket}:${a.who.key_id}`, null, 20, '1 minute'))) return bad('Too many tries. Wait a minute and try again.', 'rate', 429);
+  // many photos picked at once arrive close together, each once; a refusal here is tried again by the phone
+  const type = req.headers.get('content-type') ?? '', form = type.startsWith('multipart/form-data');
+  if (!(await allowed(`m:POST${bucket}:${form ? 'form:' : ''}${a.who.key_id}`, null, form ? 120 : 20, '1 minute'))) return bad('Too many tries. Wait a minute and try again.', 'rate', 429);
   if (Number(req.headers.get('content-length') ?? 0) > limit) return bad('That file is too large.', 'bad_request', 413);
-  void who;
   // read with a running cap: a chunked body with no length header is never buffered past the limit
-  let text = '';
+  const parts: Uint8Array[] = [];
   if (req.body) {
-    const rd = req.body.getReader(), dec = new TextDecoder(); let n = 0;
-    for (;;) { const { done, value } = await rd.read().catch(() => ({ done: true, value: undefined })); if (done) break; n += value!.length; if (n > limit) { await rd.cancel().catch(() => {}); return bad('That file is too large.', 'bad_request', 413); } text += dec.decode(value, { stream: true }); }
+    const rd = req.body.getReader(); let n = 0;
+    for (;;) { const { done, value } = await rd.read().catch(() => ({ done: true, value: undefined })); if (done) break; n += value!.length; if (n > limit) { await rd.cancel().catch(() => {}); return bad('That file is too large.', 'bad_request', 413); } parts.push(value!); }
   }
-  if (text.length > limit) return bad('That file is too large.', 'bad_request', 413);
+  const sent = Buffer.concat(parts);
   let body: unknown = null;
-  try { body = JSON.parse(text); } catch { /* answered below */ }
+  try { body = form ? Object.fromEntries(await new Response(sent, { headers: { 'content-type': type } }).formData()) : JSON.parse(sent.toString('utf8')); } catch { /* answered below */ }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return bad('The file could not be read. Try again.', 'bad_request', 400);
-  return { staffId: a.who.staff_id, body: body as Record<string, unknown> };
+  return { staffId: a.who.staff_id, body: body as Record<string, unknown>, headers: req.headers };
 }
+/** The photo of a call: the file of a form, or the older base64 JSON. A Response when there is none or it is too large. */
+function photoOf(b: Record<string, unknown>, none: string): File | Response {
+  if (b.file instanceof File) return b.file.size ? b.file : bad(none, 'bad_request', 400);
+  const bytes = decodeBase64(b.data, MAX_PHOTO);
+  return bytes ? new File([bytes as BlobPart], safeName(b.name, 'photo.jpg')) : bad(typeof b.data === 'string' && b.data ? 'The file is larger than 12 MB.' : none, 'bad_request', 400);
+}
+const saved = (r: Saved) => (r.ok ? ok({ id: r.id }) : bad(r.message, 'refused', r.status));
 
 const MAX_PHOTO = 12 * 1024 * 1024, MAX_PDF = 20 * 1024 * 1024;
 /** Add or remove a Shop photo as this staff member: the website's addShopPhoto and removeShopPhoto, with this person's database door. */
-export async function shopPhoto(staffId: string, b: Record<string, unknown>): Promise<Response> {
+export async function shopPhoto(staffId: string, b: Record<string, unknown>, headers: Headers): Promise<Response> {
   const run = (name: string, p: Record<string, unknown>) => door({ id: staffId, aal: 'aal2' }, 'staff_do', name, p);
   try {
     if (typeof b.remove === 'string' && b.remove) {
@@ -53,16 +62,14 @@ export async function shopPhoto(staffId: string, b: Record<string, unknown>): Pr
       const r = await removeShopPhoto(b.remove, run);
       return r.ok ? ok() : bad(r.message, 'refused', 422);
     }
-    const bytes = decodeBase64(b.data, MAX_PHOTO);
-    if (!bytes) return bad(typeof b.data === 'string' && b.data ? 'The file is larger than 12 MB.' : 'Choose a photo to upload.', 'bad_request', 400);
-    const r = await addShopPhoto(String(b.item_id ?? ''), new File([bytes as BlobPart], safeName(b.name, 'photo.jpg')), run);
-    return r.ok ? ok() : bad(r.message, 'refused', 422);
-  } catch (e) { return bad(refusalMessage(e), 'refused', 422); }
+    const file = photoOf(b, 'Choose a photo to upload.');
+    return file instanceof Response ? file : saved(await addShopPhoto(String(b.item_id ?? ''), file, { staffId, headers, run }));
+  } catch (e) { return bad(refusalMessage(e), 'refused', isRefusal(e) ? 422 : 503); }
 }
 
 const SALE_KINDS = ['intake_photo', 'label', 'return_label', 'other', 'device_photo'] as const;
 /** Add an inspection photo, a label or another file to a sale, as the website's upload door does for staff (same kinds, same Intake rule, saveUpload). */
-export async function saleFile(staffId: string, b: Record<string, unknown>): Promise<Response> {
+export async function saleFile(staffId: string, b: Record<string, unknown>, headers: Headers): Promise<Response> {
   const kind = SALE_KINDS.find((k) => k === b.kind), sale = String(b.sale_id ?? ''), device = typeof b.device_id === 'string' && b.device_id ? b.device_id : null;
   if (!kind || !UUID.test(sale) || (device && !UUID.test(device))) return bad('That file type is not accepted here.', 'bad_request', 400);
   try {
@@ -70,11 +77,9 @@ export async function saleFile(staffId: string, b: Record<string, unknown>): Pro
     const who = await as<{ role: string }>('whoami');
     if (kind === 'intake_photo' && who.role !== 'admin' && who.role !== 'intake') return bad('Inspection photos are added by Intake.', 'refused', 403);
     if (!(await as('sale_get', { id: sale }))) return bad('That sale was not found.', 'not_found', 404);
-    const bytes = decodeBase64(b.data, MAX_PHOTO);
-    if (!bytes) return bad(typeof b.data === 'string' && b.data ? 'The file is larger than 12 MB.' : 'Choose a file to upload.', 'bad_request', 400);
-    const r = await saveUpload(new File([bytes as BlobPart], safeName(b.name, 'photo.jpg')), kind, sale, { staffId, deviceId: device });
-    return r.ok ? ok({ id: r.id }) : bad(r.message, 'refused', 422);
-  } catch (e) { return bad(refusalMessage(e), 'refused', 422); }
+    const file = photoOf(b, 'Choose a file to upload.');
+    return file instanceof Response ? file : saved(await saveUpload(file, kind, sale, { staffId, deviceId: device, item: typeof b.item === 'string' && b.item ? b.item : null, headers }));
+  } catch (e) { return bad(refusalMessage(e), 'refused', isRefusal(e) ? 422 : 503); }
 }
 
 /** Add an investor document (a PDF) or a new version of one, as this Admin: the website's adminSaveDocument. */

@@ -2,11 +2,13 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { checkUpload, RULES, storageKey } from '@almash/kit/security';
+import { checkUpload, RULES } from '@almash/kit/security';
 import { MemoryStore, s3Store, safeKey, type Store } from '@almash/kit/storage';
 import { refusalMessage } from '@almash/kit/db';
+import { storeOnce, uploadKey, uploadObjectKey } from '@almash/kit/uploads/server';
 import { env } from '@/lib/env';
 import { rpc } from './db';
+import { isRefusal, ownerOf, rpc as receipts } from './uploads';
 
 // Files (ID images, device and inspection photos) live in the server's own storage through the kit's Store shape:
 // the mounted data folder (STORAGE_DIR, /data/files in the container) or an S3-compatible bucket when its
@@ -32,19 +34,32 @@ export function store(): Store {
 
 export type UploadKind = 'id_front' | 'id_back' | 'device_photo' | 'intake_photo' | 'label' | 'return_label' | 'other' | 'test_shot';
 const PREFIX: Record<UploadKind, string> = { id_front: 'id', id_back: 'id', device_photo: 'seller', intake_photo: 'intake', label: 'labels', return_label: 'labels', other: 'other', test_shot: 'seller' };
-/** One upload: size cap, the type read from the bytes, a key built here, then the database records it (and its rules). */
-export async function saveUpload(file: File, kind: UploadKind, saleId: string, opts: { staffId?: string; deviceId?: string | null }): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+export type Saved = { ok: true; id: string } | { ok: false; message: string; status: 422 | 503 };
+/**
+ * Stores checked bytes and lets the database record them. A file that comes with a device's key (`headers`) is stored once however
+ * often it is sent: the same key of the same account is the same place. Refused, the file leaves again; on an outage it stays for the next try.
+ */
+export async function storeFile(o: { headers?: Headers; owner: string; place: string; about: string; prefix: string; ext: string; bytes: Uint8Array; contentType: string }, record: (key: string) => Promise<{ id: string }>): Promise<Saved> {
+  const key = uploadKey(o.headers);
+  const at = uploadObjectKey(o.prefix, `${o.owner}:${o.place}:${o.about}`, key, o.ext);
+  try {
+    const r = await storeOnce(receipts, { owner: o.owner, place: o.place, key }, async () => {
+      await store().put(at, o.bytes, o.contentType);
+      try { return { id: (await record(at)).id }; } catch (e) { if (!key || isRefusal(e)) await store().delete(at).catch(() => undefined); throw e; }
+    });
+    return r.ok ? { ok: true, id: r.answer.id } : { ok: false, status: 503, message: 'One moment.' };
+  } catch (e) { return { ok: false, status: isRefusal(e) ? 422 : 503, message: refusalMessage(e) }; }
+}
+
+/** One upload: size cap, the type read from the bytes, a key built here, then the database records it (and its rules). `item`: the check of the device test the photo is for. */
+export async function saveUpload(file: File, kind: UploadKind, saleId: string, opts: { staffId?: string; deviceId?: string | null; item?: string | null; headers?: Headers }): Promise<Saved> {
   const rule = kind === 'label' || kind === 'return_label' || kind === 'other' || kind === 'id_front' || kind === 'id_back' ? RULES.document : RULES.photo;
-  if (file.size > rule.maxBytes) return { ok: false, message: `The file is larger than ${Math.round(rule.maxBytes / 1024 / 1024)} MB.` };
+  if (file.size > rule.maxBytes) return { ok: false, status: 422, message: `The file is larger than ${Math.round(rule.maxBytes / 1024 / 1024)} MB.` };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const c = checkUpload(bytes, rule);
-  if (!c.ok) return c;
-  const key = storageKey(PREFIX[kind], c.ext);
-  await store().put(key, bytes, c.contentType);
-  try {
-    const r = await rpc<{ id: string }>('document_add', { p: { kind, sale_id: saleId, device_id: opts.deviceId ?? null, key, content_type: c.contentType, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), staff_id: opts.staffId ?? null } });
-    return { ok: true, id: r.id };
-  } catch (e) { await store().delete(key).catch(() => undefined); return { ok: false, message: refusalMessage(e) }; }
+  if (!c.ok) return { ok: false, status: 422, message: c.message };
+  return storeFile({ headers: opts.headers, owner: opts.staffId ? ownerOf.staff(opts.staffId) : ownerOf.sale(saleId), place: kind, about: saleId, prefix: PREFIX[kind], ext: c.ext, bytes, contentType: c.contentType },
+    (key) => rpc<{ id: string }>('document_add', { p: { kind, sale_id: saleId, device_id: opts.deviceId ?? null, key, content_type: c.contentType, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), staff_id: opts.staffId ?? null, item: opts.item ?? null } }));
 }
 
 /** The purge job: files past their date (ID images after review, a deleted account's files) leave storage for good. */

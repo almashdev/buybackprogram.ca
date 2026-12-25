@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-25-photos', date: '2026-12-25', summary: 'Add many photos at once and carry on.',
+    items: [
+      'Intake: pick as many inspection or device test photos as you like from the camera roll. They send by themselves while you go on, on the website and in the app.',
+      'Finish the inspection with photos still on their way: it saves by itself when they arrive.',
+      'Shop photos and the label file go the same way. A line at the foot of the page says what is still sending.'
+    ] },
   { release: 'p2026-12-25-seen', date: '2026-12-25', summary: 'Alerts go away once opened.',
     items: [
       'Open an alert, or the page it is about, and it counts as read on your phone and your computer.',

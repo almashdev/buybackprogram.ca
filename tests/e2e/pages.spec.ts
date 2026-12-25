@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { axe, noNotice, sellerWithSale, shape, staffCookie } from './helpers.ts';
+import { axe, newsRead, noNotice, sellerWithSale, shape, staffCookie } from './helpers.ts';
 
 const PUBLIC = ['/', '/worth/iphone-13', '/devices', '/how-it-works', '/about', '/faq', '/contact', '/business', '/privacy', '/terms', '/cancellation', '/account/sign-in', '/sign-in', '/blog', '/careers',
   '/buy', '/buy/iphone-13', '/compare', '/compare/sell-vs-trade-in/iphone-13', '/shop', '/guides', '/events', '/sell-iphone', '/sell-other-android', '/sell-iphone/toronto', '/sell/iphone-13/clarington', '/offer/iphone-13/in/canada-ontario-toronto', '/in/canada-ontario-toronto', '/fr', '/fr/valeur/iphone-13', '/investor/sign-in', '/notes'];
@@ -50,8 +50,7 @@ for (const role of ['admin', 'sales', 'intake', 'finance'] as const) {
       const ctx = await browser.newContext({ extraHTTPHeaders: { cookie }, ...test.info().project.use });
       const page = await ctx.newPage();
       await noNotice(page);
-      // the What's new pop-up opens once per person and release; the portal pages are checked behind it
-      await page.addInitScript(() => { const t = setInterval(() => { document.querySelector<HTMLButtonElement>('.aknew__ok')?.click(); }, 200); setTimeout(() => clearInterval(t), 5000); });
+      await newsRead(role); // the pop-up opens once per person and release and would cover the page
       for (const p of STAFF[role]) { await check(page, p); }
       await ctx.close();
     });

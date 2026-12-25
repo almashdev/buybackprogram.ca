@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../../session';
 import { useNav } from '../../../nav';
-import { choosePhoto, takePhoto } from '../../../pickers';
-import { Button, Card, Details, Disclosure, Note, P, Photo, Row, Sheet, success } from '../../../ui';
-import { pickPdf } from '../../admin/upload';
+import { MultiPhoto } from '@almash/kit/native-app/upload-parts';
+import { useUploads } from '@almash/kit/uploads';
+import { choosePdf } from '../../../pickers';
+import { labelFile, uploads } from '../../../uploads';
+import { Button, Card, Details, Disclosure, Note, P, Photo, Row, Sheet } from '../../../ui';
 import { ActionForm, Section, Tone, type ActionDef } from './kit';
 import { when } from './logic';
 
@@ -42,28 +44,11 @@ export function SaleFiles({ docs }: { docs: SaleDoc[] }) {
   );
 }
 
-/** Add an inspection photo (of one device, or of the whole sale) or the label file. */
-export function SaleAdd({ sale, kind, device, title, done }: { sale: string; kind: 'intake_photo' | 'label'; device?: string; title: string; done: () => void }) {
-  const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const send = async (pick: () => Promise<{ name: string; data: string } | null | 'unreadable'>) => {
-    setOpen(false); setMsg(null);
-    const f = await pick(); if (!f) return;
-    if (f === 'unreadable') return setMsg({ ok: false, text: 'That file could not be read. Try another one.' });
-    setBusy(true); const r = await api.post('staff', '/staff/sale-file', { sale_id: sale, device_id: device, kind, name: f.name, data: f.data }); setBusy(false);
-    if (!r.ok) return setMsg({ ok: false, text: r.error });
-    success(); setMsg({ ok: true, text: 'Saved.' }); done();
-  };
-  const photo = (get: typeof takePhoto) => async () => { const p = await get(); return p ? (p.base64 ? { name: p.name, data: p.base64 } : 'unreadable' as const) : null; };
-  return (
-    <>
-      <Button kind="quiet" title={title} busy={busy} onPress={() => setOpen(true)} />
-      {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
-      <Sheet open={open} onClose={() => setOpen(false)} title={title}>
-        <Button title="Take a photo" onPress={() => send(photo(takePhoto))} /><Button kind="quiet" title="Choose from the library" onPress={() => send(photo(choosePhoto))} />
-        {kind === 'label' ? <Button kind="quiet" title="Choose a PDF" onPress={() => send(pickPdf)} /> : null}
-      </Sheet>
-    </>
-  );
+/** The label file of a sale: one photo or PDF, sent while the work goes on. */
+export function LabelAdd({ sale }: { sale: string }) {
+  const [msg, setMsg] = useState<string | null>(null); const o = labelFile(sale); useUploads(uploads);
+  const pdf = async () => { const p = await choosePdf(); if (p) setMsg(uploads.add({ group: o.group, sender: o.sender, args: o.args, alone: true, shrink: false, name: p.name, file: { uri: p.uri, name: p.name, type: p.type, size: p.size || 1 }, limit: { bytes: 15 * 1024 * 1024 } }) ? null : uploads.words.signIn); };
+  return <><MultiPhoto {...o} label="Label file (PDF or photo)" chooseLabel="Choose a photo" />{uploads.group(o.group).length ? null : <Button kind="quiet" title="Choose a PDF" onPress={pdf} />}{msg ? <Note kind="bad">{msg}</Note> : null}</>;
 }
 
 /** What the photos say (it helps the person checking, it never approves) and the touch-ups for the shop listing. */

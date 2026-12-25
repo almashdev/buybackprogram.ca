@@ -5,7 +5,8 @@ import { space, TINT, type } from '../../theme';
 import { useNav } from '../../nav';
 import { Check, Pick, Section, useFileUrl, PriceLines } from './kit';
 import { Qr } from './Draw';
-import { PhotoButton } from './Capture';
+import { MultiPhoto } from '@almash/kit/native-app/upload-parts';
+import type { sellerPhotos } from '../../uploads';
 import type { GoVM, NowVM, ResultSet, SaleVM, TestVM } from './types';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
@@ -49,7 +50,7 @@ export function NowCard({ n }: { n: NowVM }) {
 }
 
 /** The get-ready steps. A tick shows at once and is saved with the sale; a refused tick goes back. */
-export function ReadyCard({ r, act, token, canUpload, onSaved }: { r: NonNullable<SaleVM['ready']>; act: ActFn; token: string; canUpload: boolean; onSaved: () => void }) {
+export function ReadyCard({ r, act, photos, token, canUpload }: { r: NonNullable<SaleVM['ready']>; act: ActFn; photos: ReturnType<typeof sellerPhotos>; token: string; canUpload: boolean }) {
   const [now, setNow] = useState<Record<string, boolean>>({});
   const tick = async (key: string, on: boolean) => { setNow((p) => ({ ...p, [key]: on })); await act({ action: 'ready', key, on }); setNow((p) => { const q = { ...p }; delete q[key]; return q; }); };
   const steps = r.steps.map((s) => ({ ...s, done: now[s.key] ?? s.done })), done = steps.filter((s) => s.done).length;
@@ -59,7 +60,7 @@ export function ReadyCard({ r, act, token, canUpload, onSaved }: { r: NonNullabl
       {steps.map((s) => <View key={s.key} style={{ gap: space.xs }}><Check on={s.done} set={(v) => { if (canUpload) tick(s.key, v); }}>{s.title}</Check>
         <View style={{ paddingLeft: 24 + space.m, gap: space.xs }}>{s.lines.map((l) => <View key={l.text}><P quiet>{l.text}</P>{l.link ? <Go l={l.link} /> : null}</View>)}</View></View>)}
       <P quiet>{r.note}</P>
-      {canUpload ? <View style={{ gap: space.s }}><P quiet>{r.photo_text}</P><Thumbs ids={r.photos} token={token} name="Your photo" /><PhotoButton title="Add photos of the device" kind="device_photo" token={token} many onSaved={onSaved} /></View> : null}
+      {canUpload ? <View style={{ gap: space.s }}><P quiet>{r.photo_text}</P><Thumbs ids={r.photos} token={token} name="Your photo" /><MultiPhoto {...photos} already={r.photos.length} label="Photos of the device" hint="Pick as many as you like. They send while you carry on." /></View> : null}
     </Section>
   );
 }

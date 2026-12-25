@@ -8,6 +8,7 @@ import { learn } from '@/features/learn/server';
 import { store } from '@/server/files';
 import { env } from '@/lib/env';
 import { rpc } from '@/server/db';
+import { once, ownerOf } from '@/server/uploads';
 import { liveMap } from '@/server/live-map';
 import { catalogue, type Catalogue } from '@/server/site';
 import { pagesLike } from '@/features/portal/menu';
@@ -92,8 +93,11 @@ export const staffSalesHandlers: Handler[] = [
   }),
   { method: 'POST', pattern: '/staff/desk/act', auth: 'staff', perMinute: 60, write: true, run: async (c) => {
     const a = readAct(c.body); if (!a.ok) throw new MobileError(a.message, 'bad_request', 400);
-    const r = await c.asStaff<Row>(a.admin ? 'admin_do' : 'staff_do', a.name, a.p);
-    return { ok: true, message: a.done, result: r && typeof r === 'object' ? r : {} };
+    // a step that waited for its photos carries a key (REQ-112): the same one sent twice is done once
+    return once(c.headers.get('idempotency-key'), ownerOf.staff(c.staff!.staff_id), 'step', async () => {
+      const r = await c.asStaff<Row>(a.admin ? 'admin_do' : 'staff_do', a.name, a.p);
+      return { ok: true, message: a.done, result: r && typeof r === 'object' ? r : {} };
+    });
   } },
 
   get('/staff/leads', async (c) => {

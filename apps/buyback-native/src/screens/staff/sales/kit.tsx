@@ -76,14 +76,17 @@ export function Tone({ children, tone }: { children: ReactNode; tone?: 'hot' | '
 export const intent = (level: string, score: number) => <Tone tone={level === 'hot' ? 'hot' : level === 'warm' ? 'warm' : 'muted'}>{`${level} ${score}`}</Tone>;
 
 /** One staff action as the website's form: its inputs, its button and the answer beside it. The server owns the list of actions; the database owns who may. */
-export function ActionForm({ a, onDone, values, quiet }: { a: ActionDef; onDone?: (r: Record<string, unknown>) => void; values?: Record<string, string>; quiet?: boolean }) {
+export function ActionForm({ a, onDone, values, quiet, later }: { a: ActionDef; /** a step that needs photos still on their way: what to say, or null to send it now */ later?: (body: unknown) => { ok: boolean; text: string } | null; onDone?: (r: Record<string, unknown>) => void; values?: Record<string, string>; quiet?: boolean }) {
   const init = () => Object.fromEntries(a.fields.map((f) => [f.k, f.kind === 'bool' ? !!f.init : String(f.init ?? '')]));
   const [v, setV] = useState<Record<string, string | boolean>>(init); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null); const [ask, setAsk] = useState(false);
   const { c } = useTheme();
   const missing = a.fields.filter((f) => f.required && f.kind !== 'bool' && String(v[f.k] ?? '').trim() === '').map((f) => f.label);
   const run = async () => {
-    setAsk(false); setBusy(true);
-    const r = await api.post<{ message: string; result: Record<string, unknown> }>('staff', '/staff/desk/act', { name: a.name, hidden: { ...a.values, ...(values ?? {}) }, values: v });
+    setAsk(false);
+    const body = { name: a.name, hidden: { ...a.values, ...(values ?? {}) }, values: v }, wait = later?.(body);
+    if (wait) return setMsg(wait);
+    setBusy(true);
+    const r = await api.post<{ message: string; result: Record<string, unknown> }>('staff', '/staff/desk/act', body);
     setBusy(false);
     if (!r.ok) return setMsg({ ok: false, text: r.error });
     success(); setMsg({ ok: true, text: r.data.message || a.done }); setV(init()); onDone?.(r.data.result ?? {});

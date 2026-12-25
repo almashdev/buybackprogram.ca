@@ -6,6 +6,7 @@ import { allowed, clientKey } from '@/server/forms';
 import { catalogue, siteFacts } from '@/server/site';
 import { cleanValue } from '@/features/device-test/shot';
 import { HANDLERS } from '@/features/mobile/modules';
+import { isRefusal, once, ownerOf } from '@/server/uploads';
 import { alertSeen } from '@/server/alert-seen';
 import { verifyElevation } from '@/features/mobile/modules/elevate';
 import { sellerFromRequest } from '@/features/mobile/modules/seller-auth';
@@ -20,7 +21,8 @@ export const dynamic = 'force-dynamic';
 const done = <T,>(data: T, status = 200) => new Response(answerJson({ ok: true, data } satisfies MobileAnswer<T>), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 const fail = (error: string, code: Extract<MobileAnswer<never>, { ok: false }>['code'], status: number) =>
   Response.json({ ok: false, error, code } satisfies MobileAnswer<never>, { status, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
-const refuse = (e: unknown) => fail(refusalMessage(e), 'refused', 422);
+// a save that waited for its photos (it carries a key) is tried again after an outage, and shown to the person only when it was refused
+const refuse = (e: unknown, req: Request) => (req.headers.has('idempotency-key') && !isRefusal(e) ? fail(refusalMessage(e), 'rate', 503) : fail(refusalMessage(e), 'refused', 422));
 
 // Routes the slices add (modules/*): content pages, seller, staff and Admin screens. Same rules as the routes below.
 async function handleModule(req: Request, path: string[]): Promise<Response> {
@@ -52,7 +54,7 @@ async function handleModule(req: Request, path: string[]): Promise<Response> {
     asStaff: (call, name, p = {}) => door({ id: staff!.staff_id, aal: 'aal2' }, call, name, p) as never };
   // the page a staff member opened in the app reads the alerts that point at it, as on the website
   if (staff && req.method === 'GET') await alertSeen(staff.staff_id, [], `/${joined}${ctx.query.size ? `?${ctx.query}` : ''}`);
-  try { return done(await h.run(ctx)); } catch (e) { return e instanceof MobileError ? fail(e.message, e.code, e.status) : refuse(e); }
+  try { return done(await h.run(ctx)); } catch (e) { return e instanceof MobileError ? fail(e.message, e.code, e.status) : refuse(e, req); }
 }
 
 async function handle(req: Request, path: string[]): Promise<Response> {
@@ -126,7 +128,11 @@ async function handle(req: Request, path: string[]): Promise<Response> {
         const value = a.v.text ? { text: a.v.text } : a.v.number ? { number: a.v.number } : cleanValue(a.v.value);
         return done(await asStaff('staff_do', 'intake_test_save', { device_id: id, item: a.v.item, outcome: a.v.outcome, choice: a.v.choice, value, skip_reason: a.v.skip_reason, scale_shown: a.v.scale_shown, retested: a.v.retested, ...(a.v.doc_ids ? { doc_ids: a.v.doc_ids } : {}) }));
       }
-      case 'POST /staff/devices/:id/test/finish': { if (!id || !UUID.test(id)) return fail('That device was not found.', 'not_found', 404); return done(await asStaff('staff_do', 'intake_test_finish', { device_id: id })); }
+      case 'POST /staff/devices/:id/test/finish': { if (!id || !UUID.test(id)) return fail('That device was not found.', 'not_found', 404);
+        // one that waited for its photos carries a key: tried again after a lost answer it is not refused as already finished
+        const key = req.headers.get('idempotency-key'), finish = () => asStaff('staff_do', 'intake_test_finish', { device_id: id });
+        return done(key ? await once(key, ownerOf.staff(staff!.staff_id), 'step', async () => { await finish(); return { ok: true }; }) : await finish());
+      }
       // phone alerts for the staff member the key belongs to (the same tables and topics as the site's alert settings)
       case 'POST /staff/push': {
         const r = readPush(body); if (!r.ok) return fail(r.message, 'bad_request', 400);
@@ -139,7 +145,7 @@ async function handle(req: Request, path: string[]): Promise<Response> {
       case 'POST /staff/push/test': return done(await rpc('push_test', { p: { staff_id: staff!.staff_id } }));
     }
     return fail('Not found.', 'not_found', 404);
-  } catch (e) { return refuse(e); }
+  } catch (e) { return refuse(e, req); }
 }
 
 export async function GET(req: Request, ctx: { params: Promise<{ path: string[] }> }) { return handle(req, (await ctx.params).path); }

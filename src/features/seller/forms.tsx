@@ -1,7 +1,6 @@
 'use client';
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { StreetInput, usePostalFill } from '@/features/forms/AddressFill';
 import { input, label } from './styles';
 import { acceptNow, birthdaySave, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, requestLink, saveBank, saveProfile, sellerAct, signIn, openLink, stopWatch, type SellerState } from './actions';
@@ -9,7 +8,12 @@ import { acceptNow, birthdaySave, changePassword, deleteAccount, phoneCodeStart,
 const START: SellerState = { ok: false, message: '' };
 const primary = 'bg-amber text-navy font-semibold px-6 py-3 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60';
 const ghost = 'border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg disabled:opacity-60';
-const ACTIONS = { act: sellerAct, acceptNow, signIn, requestLink, openLink, saveProfile, saveBank, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, birthdaySave, stopWatch } as const;
+/** Deletes the account. Photos still waiting on this device go first. */
+async function gone(s: SellerState, f: FormData): Promise<SellerState> {
+  if (String(f.get('confirm') ?? '').trim().toLowerCase() === 'delete') await (await import('@/features/uploads/boxes')).forget('seller', 'link');
+  return deleteAccount(s, f);
+}
+const ACTIONS = { act: sellerAct, acceptNow, signIn, requestLink, openLink, saveProfile, saveBank, changePassword, deleteAccount: gone, phoneCodeStart, phoneCodeVerify, birthdaySave, stopWatch } as const;
 export interface Target { token?: string; id?: string }
 /** Sends the form without React's own reset after it: a refusal keeps every word that was typed. */
 export const sendKept = (e: React.FormEvent<HTMLFormElement>, run: (f: FormData) => void) => { e.preventDefault(); const f = new FormData(e.currentTarget); startTransition(() => run(f)); };
@@ -87,31 +91,3 @@ export function AcceptForm({ target, bulk, company, price, methods, route, dropo
   );
 }
 
-/** Photo or ID upload: the file goes to /api/upload, the page reloads its data when it is saved. */
-export function Upload({ target, saleId, kind, button, capture, deviceId }: { target?: Target; saleId?: string; kind: string; button: string; capture?: 'environment' | 'user'; deviceId?: string }) {
-  const router = useRouter();
-  const [msg, setMsg] = useState<SellerState>(START);
-  const [busy, setBusy] = useState(false);
-  async function send(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = [...(e.target.files ?? [])];
-    if (!files.length) return;
-    setBusy(true); setMsg(START);
-    let last: SellerState = START;
-    for (const file of files.slice(0, 8)) {
-      const f = new FormData();
-      f.set('file', file); f.set('kind', kind);
-      if (target?.token) f.set('token', target.token); if (target?.id) f.set('id', target.id); if (saleId) f.set('sale_id', saleId); if (deviceId) f.set('device_id', deviceId);
-      try { const r = await fetch('/api/upload', { method: 'POST', body: f }); last = (await r.json()) as SellerState; } catch { last = { ok: false, message: 'The upload did not finish. Check your connection and try again.' }; }
-      if (!last.ok) break;
-    }
-    setMsg(last.ok ? { ok: true, message: files.length > 1 ? `${files.length} files saved.` : 'Saved.' } : last); setBusy(false); e.target.value = '';
-    if (last.ok) router.refresh();
-  }
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <label className={`${ghost} cursor-pointer inline-block`} style={{ opacity: busy ? 0.6 : 1 }}>{busy ? 'Uploading' : button}
-        <input type="file" className="sr-only" accept="image/jpeg,image/png,application/pdf" capture={capture} multiple={kind !== 'id_front'} onChange={send} disabled={busy} /></label>
-      <Msg s={msg} />
-    </div>
-  );
-}

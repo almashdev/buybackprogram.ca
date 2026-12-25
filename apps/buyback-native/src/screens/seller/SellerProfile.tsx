@@ -72,7 +72,7 @@ function Pass({ p, done }: { p: ProfileVM; done: () => Promise<unknown> }) {
   return (
     <Section title={p.has_password ? 'Change your password' : 'Choose a password'} i={3}>
       <Field label="New password (10 characters or more)" value={pw} onChangeText={setPw} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
-      <Button kind="quiet" title="Save password" busy={d.busy} disabled={pw.length < 10} onPress={async () => { const r = await d.run(() => api.post<{ token: string; message: string }>('seller', '/seller/password', { password: pw }), (x) => x.message); if (r) { await saveSeller(r.token); setPw(''); await done(); } }} />
+      <Button kind="quiet" title="Save password" busy={d.busy} disabled={pw.length < 10} onPress={async () => { const r = await d.run(() => api.post<{ token: string; message: string }>('seller', '/seller/password', { password: pw }), (x) => x.message); if (r) { await saveSeller(r.token, true); setPw(''); await done(); } }} />
       <Msg m={d.msg} />
     </Section>
   );

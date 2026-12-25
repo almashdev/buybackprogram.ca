@@ -68,7 +68,7 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 ## Your ID {#id}
 > blurb: Why we ask and how to upload it.
 
-We check that the person who signed is the person who sold. Upload a clear photo of your ID from your sale page. Only our Finance team can open it.
+We check that the person who signed is the person who sold. Upload a clear photo of your ID from your sale page. Only our Finance team can open it, and your phone or browser keeps no copy after it is sent.
 
 ## Inspection and the final offer {#inspection}
 > blurb: If the grade differs.
@@ -100,7 +100,7 @@ We check that the person who signed is the person who sold. Upload a clear photo
 1. We email you at every step of a sale. The same update is saved in your account: press **All updates** to read them, newest first.
 2. When something needs your answer soon (an offer about to end, a final offer, an ID photo, a payout that could not be sent, a security change), we also send a short text to the mobile number in your payout details. Reply STOP and we only email.
 3. On a phone, the BuyBack Program app sends the same updates as alerts. Open **Payout details and password** in the app and press **Turn alerts on**, then choose the topics you want.
-4. In the app you can also turn on **App lock** so it asks for Face ID or your fingerprint, and take device and ID photos with the camera right on your sale page. You can also test your phone and chat with us there.
+4. In the app you can also turn on **App lock** so it asks for Face ID or your fingerprint, and add device and ID photos right on your sale page. Pick several device photos at once from your camera roll: they send while you carry on. You can also test your phone and chat with us there.
 5. Add the BuyBack Program widget to your Home Screen or Lock Screen. It shows your next drop-off and what needs you, such as an offer to answer. On your drop-off day a card on the Lock Screen shows the appointment, then the device check. An iPhone takes the card down after 8 hours; our alerts carry on until you are paid. Neither shows your name or an amount, and signing out clears them.
 6. Tap an alert to open the page it is about.
 

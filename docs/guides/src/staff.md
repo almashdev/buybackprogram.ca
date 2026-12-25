@@ -87,9 +87,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. Open **Intake**. Type or scan the sale code from the packing slip under Receive a device and press **Receive**.
 2. Open the sale. For a phone or tablet press **Test this device** and work through the device test (see "The device test"). A laptop, or a device on a bulk list, is graded with the short form: grade, IMEI or serial, lock state, how it was erased, then **Save the grade**.
-3. Add photos of the device from the sale page. The device test takes its own photos as you go.
+3. Add photos of the device from the sale page: pick as many as you like at once from the camera roll, or take one. They send by themselves while you go on, also on the next page. A small line at the foot of the page says how many are still on their way. The device test takes its own photos as you go.
 4. Record the IMEI check with **Record the IMEI check** when the device test did not already record it.
-5. Press **Finish the inspection**. If the grade matches the quote, the payout becomes due. If not, the seller gets a final offer to accept.
+5. Press **Finish the inspection**. With photos still on their way you can press it at once: it saves by itself when they arrive. If the grade matches the quote, the payout becomes due. If not, the seller gets a final offer to accept.
 6. A device the seller wants back goes under To send back. Ship it, then press **Record the return and email the seller**.
 
 7. Choose how each device was erased when you grade it. The device test fills this in when the erased check passes. On a paid sale, open Devices and choose **Record how it was erased**. When the last device is saved, the seller gets the data-wipe certificate by email.
@@ -326,7 +326,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. On the sale press **Test this device**, then **Start the device test**. The checks come in sections: Identity and locks, Buttons and biometrics, Working checks, Screen glass, Back and frame, Camera lens and ports, Liquid and battery, Parts and accessories, Photo set.
 2. Answer every check. Press each button on the phone and watch the screen answer before you press **Pass**. For the glass and the frame, answer zone by zone: no marks, light scratches, deep scratches, chip or crack; no marks, light scuff, dent, badly damaged.
-3. A failed check takes its photo with **Add a photo**. For a mark on the glass, frame or lens, put a ruler or a coin beside it and tick **A ruler or coin is in the photo for scale**.
+3. A failed check takes its photos, several at once if you like: pick them from the camera roll or take one, then go on with the next check while they send. For a mark on the glass, frame or lens, put a ruler or a coin beside it and tick **A ruler or coin is in the photo for scale**.
 4. Where the seller ran their own test, its result shows beside the check. If you find something different, test it a second time and tick the box that says you tested it a second time. Sales are told what differs.
 5. A check you cannot do is skipped only with **Skip this check** and a reason. The checks marked **must pass to buy** (IMEI, locks, accounts, blacklist) cannot be skipped.
 6. Take the photo set: front, back, four edges, four corners and the camera lenses.
@@ -338,7 +338,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 ## Evidence for a price change {#evidence}
 > blurb: For Intake: what a lower price needs before the inspection can finish.
 
-1. When a device is worth less than offered, it needs its evidence: photos of that device (two by default; **Add photos of this device** under the device), what you found written in the grade, the IMEI check recorded with **Record the IMEI check**, and the lock state.
+1. When a device is worth less than offered, it needs its evidence: photos of that device (two by default; **Photos of this device** under the device), what you found written in the grade, the IMEI check recorded with **Record the IMEI check**, and the lock state.
 2. **Evidence for each price change** on the sale shows each device, the amount taken off and what is still needed. A To do names what is missing and closes by itself once it is all there.
 3. **Finish the inspection** refuses while anything is missing and says what. A one-device sale may use the sale's inspection photos.
 4. For a phone or tablet the evidence also names each check of the device test that lowered the grade, with its photos. The seller sees the same list and signs for it; the signed acceptance is in the dispute pack.
@@ -400,9 +400,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 ## Intake in the phone app {#app-intake}
 > blurb: For Intake: the same device test, on the phone in your hand.
 
-1. Open the sale, tap Test this device, then Start the checklist. Answer each check. The app asks for a photo when one is needed.
+1. Open the sale, tap Test this device, then Start the checklist. Answer each check. The app asks for a photo when one is needed. Pick several at once from your photos or take one, then press Next check: they send while you work, also with the app in the background.
 2. All checks shows what is left. A check you cannot do needs a reason. A check that must pass cannot be skipped.
-3. Finish the checklist grades and prices the device. It refuses while anything is open and names it.
+3. Finish the checklist grades and prices the device. It waits for photos still on their way and then finishes by itself. It refuses while anything is open and names it.
 4. On an iPad, an open iPhone Duo or a phone on its side, the list and the page show side by side.
 
 ## Speak instead of typing, and Lens {#speak-and-lens}
