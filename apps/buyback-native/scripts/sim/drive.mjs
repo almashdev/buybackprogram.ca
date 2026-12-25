@@ -4,8 +4,9 @@
 // entry.tsx in the app asks this script what to do next and tells it the window, the safe area, the calls and the errors.
 import fs from 'node:fs';
 import http from 'node:http';
-import { execFileSync, execFile, spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
+import postgres from 'postgres';
 const [planFile, out] = process.argv.slice(2), { UDID, DEVICE, DUOCTL, DATABASE_URL } = process.env, plan = JSON.parse(fs.readFileSync(planFile)), run = promisify(execFile);
 fs.mkdirSync(out, { recursive: true }); const log = fs.createWriteStream(`${out}/log.txt`, { flags: 'a' }), faults = [], say = (s) => { if (/^(FAULT|ERRORS)/.test(s)) { faults.push(s); console.log(`::error::${DEVICE}: ${s.split('\n').slice(0, 2).join(' ')}`); } console.log(`${new Date().toISOString().slice(11, 19)} ${s}`); log.write(s + '\n'); };
 let next = null, id = 0, now = null, calls = [], errors = []; const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -25,7 +26,7 @@ const shot = async (name) => { n++; const f = `${out}/${name.replace(/[0-9a-f]{8
 async function film(role, r) { fs.mkdirSync(`${out}/video`, { recursive: true }); const f = `${out}/video/${role}.mp4`; let why = ''; rate(); await tell({ store: r.store }); const p = spawn('xcrun', ['simctl', 'io', UDID, 'recordVideo', ...(display ? [`--display=${display}`] : []), '--codec', 'h264', '--force', f], { stdio: ['ignore', 'ignore', 'pipe'] }), gone = new Promise((ok) => { p.once('exit', ok); }); p.stderr.on('data', (d) => { why += d; }); await wait(2000);
   for (const x of r.core.slice(0, 10)) { await tell({ path: x }); await wait(700); } p.kill('SIGINT'); await Promise.race([gone, wait(20_000)]); if (!fs.existsSync(f)) say(`FAULT no video of ${role}: ${why.trim().slice(-300)}`); }
 const films = async () => { say('== video'); for (const [role, r] of Object.entries(plan)) await film(role, r); };
-const rate = () => { if (DATABASE_URL) try { execFileSync('psql', [DATABASE_URL, '-qc', 'delete from app.rate_limit_hits']); } catch { /* the next one tries again */ } };
+const db = DATABASE_URL ? postgres(DATABASE_URL, { max: 1, onnotice() {} }) : null, rate = () => { db?.unsafe('delete from app.rate_limit_hits').catch(() => { /* the next one tries again */ }); };
 const slug = (p) => (p === '/' ? 'home' : p.slice(1).replaceAll('/', '_').slice(0, 60));
 async function walk(pose, core) { say(`== ${pose}`); await look(); for (const [role, r] of Object.entries(plan)) { rate(); await tell({ store: r.store }); await shot(`${pose}/${role}-0-start`); let k = 0; for (const p of core ? r.core : r.paths) { if (k++ % 8 === 0) { rate(); if (k > 1) await tell({ store: r.store }); } await tell({ path: p }); /* pictures and map files load outside the app's own calls */ await wait(/live-map/.test(p) ? 5000 : /shop|sale/.test(p) ? 800 : 0); await shot(`${pose}/${role}-${slug(p)}`); } } }
 /** The Lock Screen card outside the app (REQ-120): the seller's sale in progress starts it, then another app is in front and the Dynamic Island (on an iPad the
