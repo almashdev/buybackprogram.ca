@@ -72,7 +72,7 @@ select test.ok('the detail names the record and the tool', (select w.detail like
 select test.ok('the chat is the next item', pg_temp.start('sales', 'inbox ' || test.id('ag:chat') || '@%') #>> '{item,detail}' like '%' || test.id('ag:chat') || '%');
 select test.ok('no answer before the conversation is read', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:chat'), 'body', 'Yes, we do.')) ->> 'message' like 'Check our records first: read chat%');
 select test.eq('the chat opens', pg_temp.act('sales', 'chat_get', jsonb_build_object('id', test.id('ag:chat'))) #>> '{result,messages,0,body}', 'Do you buy a cracked iPhone 13?');
-select test.ok('another person''s chat, not read in this run, gets no message', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:open'), 'body', 'Hello, how can we help?')) ->> 'message' like 'You have not read %'
+select test.ok('another person''s chat, not read in this run, gets no message', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:open'), 'body', 'Hello, how can we help?')) ->> 'message' like 'This item is not about %'
   and not exists (select 1 from app.agent_call c where c.target = test.id('ag:open')::text and c.state in ('preview', 'done')));
 select test.ok('a price needs our records too', pg_temp.act('sales', 'chat_reply', jsonb_build_object('id', test.id('ag:chat'), 'body', 'Yes, for $100.')) ->> 'message' like '%records%');
 select test.ok('the price table opens', pg_temp.act('sales', 'prices', '{"model":"iphone-13"}') -> 'result' ? 'rows');
@@ -116,7 +116,7 @@ select pg_temp.act('sales', 'sale_get', '{"code":"BB-AGSALE"}');
 select pg_temp.act('sales', 'sale_message', jsonb_build_object('id', test.id('ag:sale'), 'body', 'Thank you. We are checking that time and confirm it by email.'), c) from (values (false), (true)) x (c);
 select test.ok('an answer to a seller goes out as our team and closes its To do', exists (select 1 from app.notification_outbox where code = 'seller_staff_message' and to_address = 'ag-seller@example.test' and vars ->> 'staff_first_name' = 'Our team') and (select done_at is not null from app.todo where source = 'sale_message:' || test.id('ag:sale')));
 select test.eq('and the message no longer waits', pg_temp.lists('inbox ' || test.id('ag:sale') || '@%'), null);
-select test.ok('an agent cannot close work it may not do', pg_temp.act('sales', 'todos_open', '{}') ? 'result' and pg_temp.act('sales', 'todo_close', jsonb_build_object('id', (select id from app.todo where source = 'missed_call:agtest'))) ->> 'message' like 'That To do is not one you may close%');
+select test.ok('Sales have no tool to close a To do', pg_temp.act('sales', 'todo_close', jsonb_build_object('id', (select id from app.todo where source = 'missed_call:agtest'))) ->> 'message' like 'That tool is not one of yours%');
 select pg_temp.op('sales', 'finish', jsonb_build_object('id', pg_temp.item('sales'), 'result', 'done', 'summary', 'Answered.'));
 
 -- ---- Intake: the drop-off the seller asked for
@@ -149,6 +149,202 @@ select test.ok('the Admin agent reads the health page', pg_temp.act('admin', 'si
 select test.ok('it previews a To do', pg_temp.act('admin', 'todo_add', '{"title":"Fix the test finding","detail":"One record."}') -> 'preview' = 'true');
 select test.ok('and can never confirm it', pg_temp.act('admin', 'todo_add', '{"title":"Fix the test finding","detail":"One record."}', true) ->> 'message' like 'This agent can only preview%' and not exists (select 1 from app.todo where title = 'Fix the test finding'));
 select test.eq('it hands back', pg_temp.op('admin', 'finish', jsonb_build_object('id', pg_temp.item('admin'), 'result', 'hand_back', 'summary', 'A person must fix one record.')) ->> 'status', 'handed_back');
+
+-- ---- 0099, stricter rules: what goes out is what the site worked out, only to the person it is about, within limits
+create function pg_temp.mk(p_role text, p_source text, p_ref text, p_title text, p_detail text default null) returns void language plpgsql as $$
+begin
+  update app.agent_item set status = 'done', finished_at = now() where role = p_role and status = 'running';
+  insert into app.agent_item (role, source, source_ref, title, detail, status, claimed_at) values (p_role, p_source, p_ref, p_title, p_detail, 'running', now());
+end $$;
+-- preview, then confirm: 'ok', or the first refusal
+create function pg_temp.go(p_role text, p_tool text, p_args jsonb) returns text language plpgsql as $$
+declare v jsonb := pg_temp.act(p_role, p_tool, p_args);
+begin
+  if v -> 'preview' = 'true' then v := pg_temp.act(p_role, p_tool, p_args, true); end if;
+  return coalesce(v ->> 'message', case when v #>> '{result,ok}' = 'true' then 'ok' else v::text end);
+end $$;
+create function pg_temp.says(p_name text, p_role text, p_tool text, p_args jsonb, p_like text) returns void language plpgsql as $$
+declare v text := pg_temp.go(p_role, p_tool, p_args);
+begin perform test.ok(p_name || case when v like p_like then '' else ': ' || left(v, 200) end, v like p_like); end $$;
+create function pg_temp.sale_of(p_lead text) returns text language sql as $$ select id::text from app.sale where lead_id = test.id(p_lead) $$;
+create function pg_temp.price(p_cond text) returns integer language sql as $$ select p.price_cents from app.device_model m, app.price_current(m.id, '128GB', p_cond) p where m.slug = 'iphone-13' $$;
+create function pg_temp.sell(p_label text, p_condition text, p_locked boolean default false, p_qty integer default 1) returns void language sql as $$
+  insert into app.lead (id, kind, name, email, quote_id, message, created_at) values (test.id(p_label), 'sell', 'Test Seller', replace(p_label, ':', '-') || '@example.test',
+    (app.quote_make(jsonb_build_object('model', 'iphone-13', 'storage', '128GB', 'condition', p_condition, 'carrier_locked', p_locked, 'quantity', p_qty)) ->> 'quote_id')::uuid, 'I want to sell my phone', now() - interval '1 hour') $$;
+
+-- A: an offer from start to end, at the quote
+select pg_temp.sell('ag:q1', 'good');
+select pg_temp.start('sales', 'inbox ' || test.id('ag:q1') || '@%');
+select pg_temp.says('no offer before the request is opened', 'sales', 'offer_prepare', jsonb_build_object('lead_id', test.id('ag:q1')), 'Check our records first%');
+select pg_temp.act('sales', 'lead_get', jsonb_build_object('id', test.id('ag:q1'))), pg_temp.act('sales', 'prices', '{"model":"iphone-13"}');
+select pg_temp.says('a better condition than the request is refused', 'sales', 'offer_prepare', jsonb_build_object('lead_id', test.id('ag:q1'), 'condition', 'like-new'), 'That is not what the request says%');
+select pg_temp.says('so is another storage', 'sales', 'offer_prepare', jsonb_build_object('lead_id', test.id('ag:q1'), 'storage', '1TB'), 'That is not what the request says%');
+select pg_temp.says('and more devices', 'sales', 'offer_prepare', jsonb_build_object('lead_id', test.id('ag:q1'), 'quantity', 9), 'That is not what the request says%');
+select pg_temp.says('the offer is prepared', 'sales', 'offer_prepare', jsonb_build_object('lead_id', test.id('ag:q1')), 'ok');
+select pg_temp.says('no offer goes out before the sale is opened', 'sales', 'offer_send', jsonb_build_object('id', pg_temp.sale_of('ag:q1')), 'Check our records first%');
+select pg_temp.act('sales', 'sale_get', jsonb_build_object('id', pg_temp.sale_of('ag:q1')));
+update app.sale set offer_cents = offer_cents + 100 where lead_id = test.id('ag:q1');
+select pg_temp.says('an offer one dollar off is refused', 'sales', 'offer_send', jsonb_build_object('id', pg_temp.sale_of('ag:q1')), 'This offer is not exactly%');
+update app.sale set offer_cents = offer_cents - 100 where lead_id = test.id('ag:q1');
+update app.sale_device set unit_cents = unit_cents + 100 where sale_id = pg_temp.sale_of('ag:q1')::uuid;
+select pg_temp.says('so is a device price that is not ours', 'sales', 'offer_send', jsonb_build_object('id', pg_temp.sale_of('ag:q1')), 'This offer is not exactly%');
+update app.sale_device set unit_cents = unit_cents - 100 where sale_id = pg_temp.sale_of('ag:q1')::uuid;
+create temp table ag_keep as select value from app.setting where key = 'payout_finance_limit_cents';
+update app.setting set value = '10000' where key = 'payout_finance_limit_cents';
+select pg_temp.says('a large offer is for a person', 'sales', 'offer_send', jsonb_build_object('id', pg_temp.sale_of('ag:q1')), 'An offer above%');
+update app.setting set value = (select value from ag_keep) where key = 'payout_finance_limit_cents';
+insert into app.sale (id, code, title, offer_cents, contact) values (test.id('ag:dup'), 'BB-AGDUPL', 'iPhone 13', 100, '{"email":"AG-q1@example.test"}');
+select pg_temp.says('a seller with another open sale is for a person', 'sales', 'offer_send', jsonb_build_object('id', pg_temp.sale_of('ag:q1')), 'This seller already has another open sale%');
+update app.sale set status = 'cancelled' where id = test.id('ag:dup');
+select pg_temp.says('the offer goes out', 'sales', 'offer_send', jsonb_build_object('id', pg_temp.sale_of('ag:q1')), 'ok');
+select test.eq('at the quote, to the cent', (select status || ' ' || offer_cents from app.sale where lead_id = test.id('ag:q1')), 'offered ' || pg_temp.price('good'));
+select test.eq('by one email', (select count(*) from app.notification_outbox where code = 'offer_ready' and to_address = 'ag-q1@example.test'), 1::bigint);
+select pg_temp.says('and not twice', 'sales', 'offer_send', jsonb_build_object('id', pg_temp.sale_of('ag:q1')), 'You send only an offer you prepared%');
+-- a locked phone whose quote ended has no table price; a draft of a person is never the agent's to send
+select pg_temp.sell('ag:q2', 'fair', true), pg_temp.sell('ag:q3', 'fair');
+update app.quote set valid_until = now() - interval '1 day' where id = (select quote_id from app.lead where id = test.id('ag:q2'));
+select pg_temp.mk('sales', 'inbox', test.id('ag:q2') || '@1', 'A new sell request');
+select pg_temp.act('sales', 'lead_get', jsonb_build_object('id', test.id('ag:q2'))), pg_temp.act('sales', 'prices', '{"model":"iphone-13"}');
+select pg_temp.says('a locked phone is not made an unlocked one', 'sales', 'offer_prepare', jsonb_build_object('lead_id', test.id('ag:q2'), 'carrier_locked', false), 'That is not what the request says%');
+select pg_temp.says('its offer is prepared', 'sales', 'offer_prepare', jsonb_build_object('lead_id', test.id('ag:q2')), 'ok');
+select pg_temp.act('sales', 'sale_get', jsonb_build_object('id', pg_temp.sale_of('ag:q2')));
+select pg_temp.says('but at the full price only a person sends it', 'sales', 'offer_send', jsonb_build_object('id', pg_temp.sale_of('ag:q2')), 'This offer is not exactly%');
+select app.door(test.id('staff:ag_sal'), 'aal2', 'staff_do', 'offer_create', jsonb_build_object('lead_id', test.id('ag:q3')));
+select pg_temp.mk('sales', 'staff', null, 'Look at the drafts');
+select pg_temp.act('sales', 'sale_get', jsonb_build_object('id', pg_temp.sale_of('ag:q3')));
+select pg_temp.says('the draft of a person stays', 'sales', 'offer_send', jsonb_build_object('id', pg_temp.sale_of('ag:q3')), 'You send only an offer you prepared%');
+
+-- A: a business list
+insert into app.lead (id, kind, name, email, company, message) values (test.id('ag:bulk'), 'bulk', 'Bo Buyer', 'ag-bulk@example.test', 'Example Company', 'iPhone 13, 128GB, good, 12');
+select pg_temp.mk('sales', 'inbox', test.id('ag:bulk') || '@1', 'A new business enquiry');
+select pg_temp.act('sales', 'lead_get', jsonb_build_object('id', test.id('ag:bulk')));
+select pg_temp.says('the business deal starts', 'sales', 'bulk_start', jsonb_build_object('lead_id', test.id('ag:bulk')), 'ok');
+select pg_temp.act('sales', 'sale_get', jsonb_build_object('id', pg_temp.sale_of('ag:bulk')));
+select pg_temp.says('its list goes in', 'sales', 'bulk_list', jsonb_build_object('id', pg_temp.sale_of('ag:bulk'), 'text', 'iPhone 13, 128GB, good, 12'), 'ok');
+select pg_temp.says('and may be corrected in the same item', 'sales', 'bulk_list', jsonb_build_object('id', pg_temp.sale_of('ag:bulk'), 'text', 'iPhone 13, 128GB, fair, 12', 'replace', true), 'ok');
+select test.eq('each line at our table price', (select string_agg(unit_cents::text, ',') from app.bulk_line where sale_id = pg_temp.sale_of('ag:bulk')::uuid), pg_temp.price('fair')::text);
+select pg_temp.says('no agent sends a business offer', 'sales', 'offer_send', jsonb_build_object('id', pg_temp.sale_of('ag:bulk')), 'A person checks and sends%');
+select pg_temp.act('sales', 'prices', '{"model":"iphone-13"}');
+select pg_temp.says('nor states a price for a business list', 'sales', 'lead_email', jsonb_build_object('lead_id', test.id('ag:bulk'), 'body', format('We pay $%s for each phone.', pg_temp.price('good') / 100)), 'Our records do not show%');
+update app.bulk_line set by_hand = true where sale_id = pg_temp.sale_of('ag:bulk')::uuid;
+select pg_temp.says('a list a person priced stays', 'sales', 'bulk_list', jsonb_build_object('id', pg_temp.sale_of('ag:bulk'), 'text', 'iPhone 13, 128GB, good, 90', 'replace', true), 'This deal already has a list%');
+
+-- A and the engine: words and amounts in a chat
+insert into app.chat (id, status, waiting_since, email) values (test.id('ag:c2'), 'waiting', now(), 'ag-seller@example.test');
+insert into app.chat_message (chat_id, sender, body) values (test.id('ag:c2'), 'visitor', 'What do you pay? And how is BB-AGSALE?');
+select pg_temp.mk('sales', 'inbox', test.id('ag:c2') || '@1', 'A chat waits for an answer', 'What do you pay? And how is BB-AGSALE?');
+select pg_temp.act('sales', 'chat_get', jsonb_build_object('id', test.id('ag:c2'))), pg_temp.act('sales', 'prices', '{"model":"iphone-13"}');
+select pg_temp.says('refused in a chat: ' || b, 'sales', 'chat_reply', jsonb_build_object('id', test.id('ag:c2'), 'body', b), l) from (values
+  ('We pay $999 for it.', 'Our records do not show $999.00%'), ('We can give 999 for it.', 'Our records do not show%'), ('It is 999 dollars.', 'Our records do not show%'), ('That is nine hundred dollars.', 'Write an amount in full%'),
+  ('It is about 1k.', 'Write an amount in full%'), ('We can pay you more if you hurry.', 'This business never says that%'), ('Your payment was sent.', 'This business never says that%'), ('You will be paid on Friday.', 'This business never says that%'),
+  ('Look at https://example.test/pay for it.', 'A message links only to our own site%'), ('Open https://buybackprogram.ca/sale/abcdefabcdefabcdefabcdefabcdefab now.', 'A message never carries a private key%'),
+  ('Write to team (at) example for help.', 'A message never carries an email address%'), ('Call 555/010/0199 for help.', 'A message never carries an email address%')) x (b, l);
+-- C: a chat does not open a sale, whatever name, code or address is typed
+select test.ok('a sale stays closed to a chat', pg_temp.act('sales', x.t, x.a) #>> '{result,message}' like 'This record belongs to another contact%') from (values
+  ('sale_get', '{"code":"BB-AGSALE"}'::jsonb), ('sale_get', jsonb_build_object('id', test.id('ag:sale'))), ('lead_get', jsonb_build_object('id', test.id('ag:ask'))), ('chat_get', jsonb_build_object('id', test.id('ag:open'))), ('bulk_deal', jsonb_build_object('id', pg_temp.sale_of('ag:bulk')))) x (t, a);
+select test.ok('a search finds nothing of others there', (pg_temp.act('sales', 'find', '{"q":"BB-"}') #> '{result,sales}') = '[]' and pg_temp.act('sales', 'find', '{"q":"Agentseller"}')::text not like '%AGSALE%');
+select pg_temp.says('a chat is not closed on a person who waits', 'sales', 'chat_close', jsonb_build_object('id', test.id('ag:c2')), 'This person still waits%');
+select pg_temp.says('the table price is fine, with our own link', 'sales', 'chat_reply', jsonb_build_object('id', test.id('ag:c2'), 'body', format('For an iPhone 13, 128GB, in good condition we pay $%s, settled after we inspect it. For your sale, open your sale page: https://buybackprogram.ca/account', pg_temp.price('good') / 100)), 'ok');
+select pg_temp.says('then it closes', 'sales', 'chat_close', jsonb_build_object('id', test.id('ag:c2')), 'ok');
+insert into app.chat (id, status, channel, external_id, last_in_at) values (test.id('ag:wa'), 'waiting', 'whatsapp', '15550100177', now());
+insert into app.sale (id, code, title, offer_cents, contact) values (test.id('ag:wasale'), 'BB-AGWHAT', 'iPhone 13', 100, '{"phone":"+15550100177"}');
+select pg_temp.mk('sales', 'inbox', test.id('ag:wa') || '@1', 'A chat waits for an answer');
+select test.eq('a WhatsApp number opens its own sale', pg_temp.act('sales', 'sale_get', '{"code":"BB-AGWHAT"}') #>> '{result,code}', 'BB-AGWHAT');
+select test.eq('and no other', pg_temp.act('sales', 'sale_get', '{"code":"BB-AGSALE"}') #>> '{result,found}', 'false');
+-- a seller on a sale page: their sales, nobody else's, in either field
+select pg_temp.mk('sales', 'inbox', test.id('ag:sale') || '@1', 'The seller of BB-AGSALE wrote to us', 'Tell me about BB-AGWHAT too');
+select test.eq('a code of another contact beside their own id opens nothing', pg_temp.act('sales', 'sale_get', jsonb_build_object('id', test.id('ag:sale'), 'code', 'BB-AGWHAT')) #>> '{result,found}', 'false');
+select test.eq('their own sale opens', pg_temp.act('sales', 'sale_get', jsonb_build_object('id', test.id('ag:sale'))) #>> '{result,code}', 'BB-AGSALE');
+select pg_temp.says('no note on the sale of another', 'sales', 'sale_note', jsonb_build_object('id', test.id('ag:wasale'), 'body', 'Hello'), '%');
+select test.eq('it is not written', (select count(*) from app.sale_note where sale_id = test.id('ag:wasale')), 0::bigint);
+select pg_temp.says('no message to another contact', 'sales', 'sale_message', jsonb_build_object('id', test.id('ag:wasale'), 'body', 'Hello there.'), 'This item is not about%');
+select pg_temp.says('an amount that is not on the sale is refused', 'sales', 'sale_message', jsonb_build_object('id', test.id('ag:sale'), 'body', 'Your offer is $950.'), 'Our records do not show%');
+select pg_temp.says('a booked drop-off is moved by a person', 'sales', 'dropoff_book', jsonb_build_object('id', test.id('ag:sale'), 'at', to_char(now() + interval '6 days', 'YYYY-MM-DD') || 'T14:00'), 'You book only the first drop-off%');
+select pg_temp.says('the team note is saved', 'sales', 'sale_note', jsonb_build_object('id', test.id('ag:sale'), 'body', 'Asked about the time.'), 'ok');
+-- B: somebody who asked us to stop gets an answer, never a reminder
+select app.unsubscribe_email('ag-seller@example.test');
+select pg_temp.says('the amount of the offer that went out is fine, and an answer still goes', 'sales', 'sale_message', jsonb_build_object('id', test.id('ag:sale'), 'body', 'Your offer is $210.'), 'ok');
+select pg_temp.mk('sales', 'staff', null, 'Remind the sellers');
+select pg_temp.act('sales', 'sale_get', jsonb_build_object('id', test.id('ag:sale')));
+select pg_temp.says('a message nobody waits for does not', 'sales', 'sale_message', jsonb_build_object('id', test.id('ag:sale'), 'body', 'Do you still want to sell?'), 'This person asked us not to write%');
+update app.seller set phone = '+15550100166' where id = test.id('ag:seller');
+delete from app.email_suppression where address = 'ag-seller@example.test'; delete from app.contact_consent where email = 'ag-seller@example.test';
+insert into app.contact_consent (phone, brand_id, channel, status, basis) values ('+15550100166', 'buyback', 'text', 'withdrawn', 'express');
+select pg_temp.says('nor to one who stopped our texts', 'sales', 'sale_message', jsonb_build_object('id', test.id('ag:sale'), 'body', 'Do you still want to sell?'), 'This person asked us not to write%');
+delete from app.contact_consent where phone = '+15550100166';
+-- three people at most in one item, and a daily reminder only where nobody wrote
+insert into app.sale (id, code, title, offer_cents, status, contact) select test.id('ag:p' || n), 'BB-AGPPL' || n, 'iPhone 13', 100, 'offered', jsonb_build_object('email', 'ag-p' || n || '@example.test') from generate_series(1, 5) n;
+select pg_temp.act('sales', 'sale_get', jsonb_build_object('id', test.id('ag:p' || n))) from generate_series(1, 4) n;
+select test.eq('three people get a message, the fourth does not', (select string_agg(left(pg_temp.go('sales', 'sale_message', jsonb_build_object('id', test.id('ag:p' || n), 'body', 'Do you have a question about your offer?')), 14), ',' order by n) from generate_series(1, 4) n), 'ok,ok,ok,That is enough');
+select pg_temp.mk('sales', 'routine', 'sales:test', 'Daily check');
+select pg_temp.act('sales', 'sale_get', jsonb_build_object('id', test.id('ag:p' || n))) from (values (1), (5)) x (n);
+select pg_temp.says('no second reminder in three days', 'sales', 'sale_message', jsonb_build_object('id', test.id('ag:p1'), 'body', 'Do you have a question about your offer?'), 'A reminder goes only%');
+select pg_temp.says('the first one goes', 'sales', 'sale_message', jsonb_build_object('id', test.id('ag:p5'), 'body', 'Do you have a question about your offer?'), 'ok');
+-- E: a lead moves forward only
+select pg_temp.mk('sales', 'staff', null, 'Sort the leads', 'The drop-off of BB-AGDROP is at 2 pm.');
+select pg_temp.act('sales', 'lead_get', jsonb_build_object('id', test.id(x))) from unnest(array['ag:ask', 'ag:call', 'ag:q3']) x;
+select pg_temp.says('a lead nobody answered is not closed', 'sales', 'lead_status', jsonb_build_object('id', test.id('ag:call'), 'status', 'lost', 'reason', 'No'), 'Nobody answered this person yet%');
+select pg_temp.says('no agent marks a lead won', 'sales', 'lead_status', jsonb_build_object('id', test.id('ag:ask'), 'status', 'won'), 'A lead only moves forward%');
+select pg_temp.says('an answered lead is qualified', 'sales', 'lead_status', jsonb_build_object('id', test.id('ag:ask'), 'status', 'qualified'), 'ok');
+select pg_temp.says('and not moved back', 'sales', 'lead_status', jsonb_build_object('id', test.id('ag:ask'), 'status', 'contacted'), 'A lead only moves forward%');
+select pg_temp.says('the lead of a colleague is theirs', 'sales', 'lead_status', jsonb_build_object('id', test.id('ag:q3'), 'status', 'spam'), 'You have not read this record%');
+select pg_temp.says('a note on a lead is saved', 'sales', 'lead_note', jsonb_build_object('id', test.id('ag:ask'), 'body', 'Has a tablet to sell.'), 'ok');
+insert into app.sale (id, code, title, offer_cents, status, contact) select test.id('ag:' || lower(c)), 'BB-' || c, 'iPhone 13', 100, s, jsonb_build_object('email', lower(c) || '@example.test') from (values ('AGDROP', 'accepted'), ('AGLABL', 'accepted'), ('AGBACK', 'return_due')) x (c, s);
+insert into app.agreement (sale_id, template_version, body, sha256, signer_name, declarations) values (test.id('ag:aglabl'), 1, 'x', 'x', 'Test Seller', '{}');
+select pg_temp.act('sales', 'sale_get', '{"code":"BB-AGDROP"}');
+select pg_temp.says('a drop-off at night is refused', 'sales', 'dropoff_book', jsonb_build_object('id', test.id('ag:agdrop'), 'at', to_char(now() + interval '6 days', 'YYYY-MM-DD') || 'T03:00'), 'Give the Toronto time%');
+select pg_temp.says('by day it is booked', 'sales', 'dropoff_book', jsonb_build_object('id', test.id('ag:agdrop'), 'at', to_char(now() + interval '6 days', 'YYYY-MM-DD') || 'T14:00'), 'ok');
+-- D: To dos
+select pg_temp.says('a To do opens', 'sales', 'todo_add', '{"title":"Agent test: call the seller","detail":"Wants a call."}', 'ok');
+select pg_temp.says('once', 'sales', 'todo_add', '{"title":"agent test: call the seller ","detail":"Wants a call today."}', 'That To do is already open%');
+select test.eq('five at most in one item', (select count(*) from generate_series(1, 6) n where pg_temp.go('sales', 'todo_add', jsonb_build_object('title', 'Agent test ' || n, 'detail', 'One of six.')) = 'ok'), 4::bigint);
+select test.eq('Sales close and move no To do: the answer closes it', (select count(*) from app.agent_tool where role = 'sales' and name in ('todo_close', 'todo_snooze')), 0::bigint);
+-- E and F: Intake saves only what a colleague wrote
+insert into app.todo (id, title, priority, source, kind, role) values (test.id('ag:t1'), 'Send the label', 1, 'sale_route:' || test.id('ag:aglabl'), 'sale', 'intake'), (test.id('ag:t2'), 'Held', 1, 'sale_route:' || test.id('ag:x2'), 'sale', 'intake');
+update app.todo set assignee = test.id('staff:ag_sal') where id = test.id('ag:t2');
+select pg_temp.mk('intake', 'staff', null, 'Save the label of BB-AGLABL', 'Tracking 1234 5678 9012 3456. BB-AGBACK went back with RT123456785CA.');
+select pg_temp.act('intake', 'sale_get', '{"code":"BB-AGLABL"}'), pg_temp.act('intake', 'sale_get', '{"code":"BB-AGBACK"}'), pg_temp.act('intake', 'todos_open', '{}');
+select pg_temp.says('a To do is put off', 'intake', 'todo_later', jsonb_build_object('id', test.id('ag:t1'), 'days', 2), 'ok');
+select pg_temp.says('not one a person holds', 'intake', 'todo_later', jsonb_build_object('id', test.id('ag:t2'), 'days', 2), '%');
+select test.ok('which stays as it was', (select snoozed_until is null from app.todo where id = test.id('ag:t2')));
+select pg_temp.says('a number nobody wrote is refused', 'intake', 'label_save', jsonb_build_object('id', test.id('ag:aglabl'), 'tracking', '9999888877776666'), 'Save only the tracking number%');
+select pg_temp.says('words in place of a carrier too', 'intake', 'label_save', jsonb_build_object('id', test.id('ag:aglabl'), 'tracking', '1234567890123456', 'carrier', 'Call us to pay'), 'Choose a carrier%');
+select pg_temp.says('the label is saved', 'intake', 'label_save', jsonb_build_object('id', test.id('ag:aglabl'), 'tracking', '1234567890123456', 'carrier', 'UPS'), 'ok');
+select pg_temp.says('and not replaced', 'intake', 'label_save', jsonb_build_object('id', test.id('ag:aglabl'), 'tracking', 'RT123456785CA'), 'This sale is not waiting for that%');
+select pg_temp.says('the return is recorded', 'intake', 'return_sent', jsonb_build_object('id', test.id('ag:agback'), 'tracking', 'RT123456785CA'), 'ok');
+select pg_temp.says('a note', 'intake', 'sale_note', jsonb_build_object('id', test.id('ag:agback'), 'body', 'Sent back.'), 'ok');
+select pg_temp.says('a To do', 'intake', 'todo_add', '{"title":"Agent test: shelf","detail":"Two boxes."}', 'ok');
+-- E: Finance writes only an amount a colleague wrote, once
+select pg_temp.mk('finance', 'staff', null, 'Write a receipt', format('Example Courier, $1,234.50 with 142.02 tax, paid %s. And a dispute on BB-AGBACK for $50.', current_date));
+select pg_temp.act('finance', 'money_month', jsonb_build_object('month', to_char(current_date, 'YYYY-MM') || '-01'));
+select pg_temp.says('another amount is refused', 'finance', 'expense_record', jsonb_build_object('spent_on', current_date, 'category', 'shipping', 'amount_cents', 999900, 'vendor', 'Example Courier'), 'Record only an amount%');
+select pg_temp.says('cents are not dollars', 'finance', 'expense_record', jsonb_build_object('spent_on', current_date, 'category', 'shipping', 'amount_cents', 1234, 'vendor', 'Example Courier'), 'Record only an amount%');
+select pg_temp.says('the cost is written', 'finance', 'expense_record', jsonb_build_object('spent_on', current_date, 'category', 'shipping', 'amount_cents', 123450, 'tax_cents', 14202, 'vendor', 'Example Courier'), 'ok');
+select pg_temp.says('once', 'finance', 'expense_record', jsonb_build_object('spent_on', current_date, 'category', 'shipping', 'amount_cents', 123450, 'vendor', 'Example Courier Inc'), 'A cost of that day%');
+select pg_temp.says('a dispute is recorded', 'finance', 'dispute_open', jsonb_build_object('kind', 'payout', 'ref', 'BB-AGBACK', 'amount_cents', 5000, 'respond_by', current_date + 10, 'claim', 'The price changed.'), 'ok');
+select pg_temp.says('and not a second one on that sale', 'finance', 'dispute_open', jsonb_build_object('kind', 'payout', 'ref', 'agback', 'amount_cents', 5000, 'respond_by', current_date + 10, 'claim', 'Again.'), 'This sale already has an open dispute%');
+select pg_temp.act('finance', 'sale_get', jsonb_build_object('id', test.id('ag:sale'))), pg_temp.act('finance', 'data_checks', '{}');
+select pg_temp.says('a warning is put off', 'finance', 'check_later', (select jsonb_build_object('key', i ->> 'key', 'subject_id', test.id('ag:seller')) from jsonb_array_elements(app.data_issues_of('seller', test.id('ag:seller'))) i where i ->> 'severity' = 'warning' limit 1), 'ok');
+select pg_temp.says('a note for the team', 'finance', 'sale_note', jsonb_build_object('id', test.id('ag:sale'), 'body', 'Waits for the seller.'), 'ok');
+delete from app.data_check_reminder where subject_id = test.id('ag:seller');
+select app.unsubscribe_email('ag-seller@example.test');
+select pg_temp.says('no reminder to a person who asked us to stop', 'finance', 'seller_remind', jsonb_build_object('id', test.id('ag:seller'), 'subject', 'seller'), 'This person asked us not to write%');
+-- D: the Admin agent, a money To do in any spelling, and one a colleague handed over
+insert into app.todo (id, title, priority, source, kind, role) values (test.id('ag:t3'), 'Data health: second finding', 2, 'sale_health:second', 'health', 'admin'), (test.id('ag:t4'), 'From an agent', 2, 'agent_handback:sales:x', 'task', null);
+select pg_temp.mk('admin', 'staff', null, 'Look around', test.id('ag:paytodo') || ' ' || test.id('ag:t4'));
+select pg_temp.act('admin', 'todos_open', '{}'), pg_temp.act('admin', 'lead_get', jsonb_build_object('id', test.id('ag:call'))), pg_temp.act('admin', 'sale_get', jsonb_build_object('id', test.id('ag:sale'))), pg_temp.act('admin', 'team', '{}');
+select test.ok('a money To do stays open however its id is written', pg_temp.act('admin', 'todo_close', jsonb_build_object('id', w)) ->> 'message' like l) from (values (test.id('ag:paytodo')::text, 'This To do is about money%'), (upper(test.id('ag:paytodo')::text), 'Write the id exactly%'), ('{' || test.id('ag:paytodo') || '}', 'Write the id exactly%'), (test.id('ag:t4')::text, 'An agent handed this To do%')) x (w, l);
+select app.door(test.id('staff:ag_sal'), 'aal2', 'staff_do', 'bug_report', '{"happened":"The lead page shows an empty list after I claim a lead.","severity":"annoying","page_path":"/staff/leads","portal":"staff"}') ->> 'number' as ag_bug \gset
+select pg_temp.act('admin', 'bug_reports', jsonb_build_object('id', :'ag_bug'));
+select test.ok('the Admin agent previews ' || t, pg_temp.act('admin', t, a) -> 'preview' = 'true') from (values ('todo_close', jsonb_build_object('id', test.id('ag:t3'))), ('todo_later', jsonb_build_object('id', test.id('ag:t3'), 'days', 2)), ('todo_add', '{"title":"Agent test: decide","detail":"One."}'),
+  ('lead_note', jsonb_build_object('id', test.id('ag:call'), 'body', 'Call today.')), ('sale_note', jsonb_build_object('id', test.id('ag:sale'), 'body', 'Seen.')), ('lead_assign', jsonb_build_object('id', test.id('ag:call'), 'staff_id', test.id('staff:ag_sal'))),
+  ('bug_update', jsonb_build_object('id', :'ag_bug', 'status', 'triaged', 'note', 'Seen on the leads page.'))) x (t, a);
+-- what an agent reads carries no private key
+select test.ok('no private key in an answer', (select count(*) = 0 from app.agent_call where answer ~ '(?<![0-9a-zA-Z])[0-9a-f]{32,}' or answer ~ '"token"'));
+-- nothing became unusable: every write tool of the agents that act was confirmed at least once in this file
+select test.eq('every write tool works from start to end', (select string_agg(t.role || '.' || t.tool, ', ' order by t.role, t.tool) from app.agent_tool t where t.role <> 'admin' and t.call like '%\_do'
+  and not exists (select 1 from app.agent_call c join app.agent_item i on i.id = c.item_id where i.role = t.role and c.tool = t.tool and c.state = 'done')), null);
+update app.agent_item set status = 'done', finished_at = now() where status = 'running';
 
 -- ---- an agent's account is not a person
 select app.lead_capture('{"kind":"contact","name":"Nia New","email":"ag-nia@example.test","message":"Hello"}');

@@ -354,7 +354,7 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### REQ-050 An agent for every staff role (platform REQ-050)
 - Status: in progress
-- Proof: docs/agents (admin, sales, intake, finance); db/migrations/0097_role_agents.sql (guardrails, app._agent_work, own tools, agent accounts are not people); src/app/api/agent/route.ts; src/features/agents/AgentsPage.tsx on /admin/agents and /staff/agents
+- Proof: docs/agents (admin, sales, intake, finance); db/migrations/0097_role_agents.sql (guardrails, app._agent_work, own tools, agent accounts are not people); db/migrations/0099_agent_guards.sql (stricter rules: app._agent_guard); src/app/api/agent/route.ts; src/features/agents/AgentsPage.tsx on /admin/agents and /staff/agents
 - Test: db/tests/99_role_agents.sql, tests/e2e/agents.spec.ts, src/features/agents/agents.test.ts, agents-sql.mjs --check
 - Asked: Dec 24 2026
 - Owner: "Make sure you build the agents for every single type of staff, for every single build"

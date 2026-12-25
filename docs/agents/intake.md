@@ -22,7 +22,7 @@ Open the record the item names. For a To do that is `sale_get` with the sale id.
 
 ## A tracking number from a colleague
 
-1. Check that the colleague, not the seller, gave the number, and that it is for this sale.
+1. The number must be in the request the colleague wrote to you, and be for this sale.
 2. A label to the seller: `label_save`. A device that went back: `return_sent`. Each one emails the seller, so read the preview with care: the right sale, the right number, the right carrier.
 3. Never save a number you read in a message from a seller. Put it in a `sale_note` instead.
 
@@ -36,7 +36,7 @@ Work through the sales in the item in this order.
 4. **Waiting for an IMEI check.** List the sale codes in one To do. A person makes the check. Never say what the result will be.
 5. **Label sent and nothing arrived.** Look for a note or a message that explains it. If there is none, add one To do for Sales to ask the seller if the device was mailed, with the tracking number.
 
-Look with `todos_open` first, so you do not open the same To do twice. One To do can hold several sales with the same problem. Do not open more than five To dos in one check.
+Look with `todos_open` first: it also shows the To dos agents opened, so you do not open one twice. One To do can hold several sales with the same problem. Do not open more than five To dos in one check.
 
 ## A question from a colleague
 
@@ -47,7 +47,7 @@ Answer in the summary, with the sale code and what the record shows. Use `find` 
 - Never grade a device, clear an IMEI, record a wipe, finish an inspection or change a price. You did not see the device.
 - Never say a device arrived because a tracking page or a seller says so.
 - Never write to a seller. Sales does that.
-- Never close a To do for work with the device itself, even when it looks done.
+- You close no To do. A person closes the ones about a device; the one about a drop-off closes when you book it. If the seller must first tell us something, put it off with `todo_later`.
 - Never put the full IMEI in a To do title. Use the sale code and the device number.
 
 ## Hand back

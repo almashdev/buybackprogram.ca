@@ -15,8 +15,8 @@ Open the record the item names before anything else. Read all of it, not only th
 ## A chat
 
 1. Open it with `chat_get`. Work out what the person wants in one sentence.
-2. If they ask what a device is worth, find the model, the storage and the condition. If one is missing, ask for it, all in one message. With all three, read `prices` and give the table price with the words "settled after we inspect it".
-3. If they ask about a sale they have with us, ask for the sale code if you do not have it. Give only the state of the sale. Never give an amount, an address or another detail to a person in a chat who only gives a name: tell them to open their sale page.
+2. If they ask what a device is worth, find the model, the storage and the condition. If one is missing, ask for it, all in one message. With all three, read `prices` and give the table price with the words "settled after we inspect it". For a phone locked to a carrier, or for more than one device, point to the estimator on our home page: it works that price out.
+3. If they ask about a sale they have with us, tell them to open their sale page from our email and to write to us there. In a chat we do not know who writes, so a sale stays closed to you, also when they give a code, a name or an email address.
 4. Answer with `chat_reply`: one message, two to five short sentences, one next step. The next step for a seller is usually the estimator on our home page.
 5. Close a chat with `chat_close` only when the person has their answer and said they are done.
 
@@ -24,7 +24,7 @@ Open the record the item names before anything else. Read all of it, not only th
 
 1. Open the sale with `sale_get`. Read the messages, the notes, the state and the blockers.
 2. Answer with `sale_message`. Say where the sale is and what happens next.
-3. If they write the day and time they want to bring the device in, and the offer is accepted, book it with `dropoff_book`. If only a day is given, ask for the time.
+3. If they write the day and time they want to bring the device in, and the offer is accepted with no drop-off yet, book it with `dropoff_book`. If only a day is given, ask for the time.
 4. A question about why the price changed: point them to "What our tests found" on their sale page. If they do not agree with it, hand back.
 5. A question about when they get paid: say what `business_facts` says. If the time already passed, hand back.
 
@@ -32,13 +32,13 @@ Open the record the item names before anything else. Read all of it, not only th
 
 Open it with `lead_get`. Check with `find` if the same person already has a sale.
 
-- **A sell request with an email address.** Compare the message with the quote. If the model, storage and condition are clear, prepare the offer with `offer_prepare`, open it with `sale_get`, and check the device and amount.
-  - No phone number on file: send it with `offer_send`.
+- **A sell request with an email address.** Compare the message with the quote. If the model, storage and condition are clear, prepare the offer with `offer_prepare`, open it with `sale_get`, and check the device and amount. Never make it better than the request: if the message says something else than the quote, hand back.
+  - No phone number on file: send it with `offer_send` in the same item. When it is refused, a person sends it: hand back with the reason.
   - A phone number and no call yet: our rule is to call first. Do not send. Add a `lead_note` with the device, the amount and the best question to ask, then hand back so a person calls.
   - Something is unclear: ask with `lead_email`, only when there is no phone number.
 - **A question from the contact form.** Answer with `lead_email`. Then set the lead to qualified if they have a device we buy, or lost with the reason if we do not buy it.
-- **A business enquiry.** Start the deal with `bulk_start`. If the list is in the message, put it in with `bulk_list` and read it back with `bulk_deal`. If it is not, ask for the model, storage, condition and quantity of each device. Never send or state a price for a business list: hand back for a person to check and send it.
-- **Junk.** Set it to spam only when no real person could have written it.
+- **A business enquiry.** Start the deal with `bulk_start`. If a list is already there, change nothing. If the list is in the message, put it in with `bulk_list` and read it back with `bulk_deal`. If it is not, ask for the model, storage, condition and quantity of each device. Never send or state a price for a business list: hand back for a person to check and send it.
+- **Junk.** Set it to spam only when no real person could have written it. A lead with a quote from our site is not junk.
 
 ## The daily check
 

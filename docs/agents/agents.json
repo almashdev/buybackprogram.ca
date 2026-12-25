@@ -1,6 +1,6 @@
 {
  "business": "BuyBack Program",
- "banned": "(guaranteed? (the |your |a )?(price|payout|offer|amount)|(highest|best) (price|offer)s? (in|on|any)|(same[- ]day|instant|immediate) (payout|payment)|no inspection|legal advice|as an ai|language model|(send|give|tell) (me|us) your (password|passcode|pin|code)|not our problem)",
+ "banned": "(guaranteed? (the |your |a )?(price|payout|offer|amount)|(highest|best) (price|offer)s? (in|on|any)|(same[- ]day|instant|immediate) (payout|payment)|no inspection|legal advice|as an ai|language model|(send|give|tell) (me|us) your (password|passcode|pin|code)|not our problem|(pay|give|offer) you more|\\d ?(%|percent) (more|extra|higher|bonus)|(pay you|be paid|get paid|your (money|payout|payment)( will)?( arrive| come)?s?) (today|tonight|tomorrow|(on|by) (mon|tues|wednes|thurs|fri|satur|sun)day)|(payout|payment|money|e-?transfer) (was|has been|is being|will be) sent)",
  "roles": [
   {
    "role": "admin",
@@ -117,7 +117,7 @@
      "tool": "todos_open",
      "call": "own_read",
      "name": "todos_open",
-     "about": "The open To dos you may work on, oldest first, at most 20, with the id, the title, the detail and the record.",
+     "about": "The open To dos of your role and the ones agents opened, at most 40, with the id, the title, the detail and the record. yours says which one you may put off.",
      "params": {},
      "required": [],
      "tag": "todo"
@@ -373,7 +373,7 @@
      "tool": "todo_add",
      "call": "staff_do",
      "name": "todo_add",
-     "about": "Open a To do for the team, for work only a person can do. One To do for each thing.",
+     "about": "Open a To do for the team, for work only a person can do. One To do for each thing, at most five in one item. Refused when one with the same title is open.",
      "params": {
       "title": {
        "type": "string",
@@ -466,7 +466,7 @@
      "tool": "find",
      "call": "own_read",
      "name": "find",
-     "about": "Find sales, and leads when your role works leads, by a name, a sale code such as BB-1234, a device or an id. Gives at most 10 of each with the id, the state and the date. Search before you say that something does not exist.",
+     "about": "Find sales, and leads when your role works leads, by a name, a sale code such as BB-1234, a device or an id. Gives at most 10 of each with the id, the state and the date. For an inbox item it gives only the records of the person who waits. Search before you say that something does not exist.",
      "params": {
       "q": {
        "type": "string",
@@ -597,19 +597,10 @@
      "tag": "records"
     },
     {
-     "tool": "todos_open",
-     "call": "own_read",
-     "name": "todos_open",
-     "about": "The open To dos you may work on, oldest first, at most 20, with the id, the title, the detail and the record.",
-     "params": {},
-     "required": [],
-     "tag": "todo"
-    },
-    {
      "tool": "chat_reply",
      "call": "staff_do",
      "name": "chat_reply",
-     "about": "Answer in a chat on our site or app. The person reads it at once, signed as our team. Answer what they asked in plain words.",
+     "about": "Answer in a chat on our site or app. The person reads it at once, signed as our team. Answer what they asked in plain words. An amount must be a current price you read with prices in this item.",
      "params": {
       "id": {
        "type": "string",
@@ -639,7 +630,7 @@
      "tool": "chat_close",
      "call": "staff_do",
      "name": "chat_close",
-     "about": "Close a chat that is finished, when the person said goodbye or got the full answer. If they left an email address, it sends them a copy.",
+     "about": "Close a chat that is finished, when the person said goodbye or got the full answer. If they left an email address, it sends them a copy. Refused while the person waits for an answer.",
      "params": {
       "id": {
        "type": "string",
@@ -660,7 +651,7 @@
      "tool": "lead_email",
      "call": "own_do",
      "name": "lead_email",
-     "about": "Email a person who wrote through a form and did not leave a phone number, or who was already called. It is saved on the lead. A reply comes back to our inbox.",
+     "about": "Email a person who wrote through a form and did not leave a phone number, or who was already called. It is saved on the lead. A reply comes back to our inbox. An amount must be the quote on the lead or a current price you read.",
      "params": {
       "lead_id": {
        "type": "string",
@@ -720,7 +711,7 @@
      "tool": "lead_status",
      "call": "staff_do",
      "name": "lead_set_status",
-     "about": "Move a lead: contacted, qualified (we know the device and it is one we buy), lost (say why) or spam (only for junk).",
+     "about": "Move a lead forward: contacted, qualified (we know the device and it is one we buy), lost (say why) or spam (only for junk). Contacted and lost need an answer first. A lead with an offer is closed by a person.",
      "params": {
       "id": {
        "type": "string",
@@ -757,7 +748,7 @@
      "tool": "offer_prepare",
      "call": "staff_do",
      "name": "offer_create",
-     "about": "Make the offer for a sell request, at the price of the quote or of today's table. Nothing goes to the seller yet. It answers with the sale id. Leave out what the lead already says.",
+     "about": "Make the offer for a sell request, at the price of the quote or of today's table. Nothing goes to the seller yet. It answers with the sale id. Leave out what the request already says: you cannot make the condition better, change the model or the storage, or add devices.",
      "params": {
       "lead_id": {
        "type": "string",
@@ -821,7 +812,7 @@
      "tool": "offer_send",
      "call": "staff_do",
      "name": "offer_send",
-     "about": "Email the offer of a sale you prepared, with the link where the seller accepts and signs. Open the sale first and check the device, the condition and the amount against the lead. Refused while a phone number is on file and nobody called yet.",
+     "about": "Email the offer you prepared in this item, with the link where the seller accepts and signs. Open the sale first and check it against the lead. The site works every amount out again and refuses if one differs. A person sends every other offer: a business list, an old draft, a phone number nobody called, a large amount, or a seller with another open sale.",
      "params": {
       "id": {
        "type": "string",
@@ -842,7 +833,7 @@
      "tool": "sale_message",
      "call": "staff_do",
      "name": "sale_message_send",
-     "about": "Write to the seller of a sale. It goes by email and shows on their sale page, signed as our team. Say only what the sale shows.",
+     "about": "Write to the seller of a sale. It goes by email and shows on their sale page, signed as our team. Say only what the sale shows. An amount must be the offer that already went out, or a current price you read. A reminder goes only for an open offer, when nobody wrote for three days.",
      "params": {
       "id": {
        "type": "string",
@@ -898,7 +889,7 @@
      "tool": "dropoff_book",
      "call": "staff_do",
      "name": "dropoff_set",
-     "about": "Book the time the seller brings the device in. It emails the seller the time and the address. Only with a day and time the seller wrote, after the offer is accepted.",
+     "about": "Book the time the seller brings the device in. It emails the seller the time and the address. Only with a day and time the seller wrote, for an accepted sale with no drop-off yet, between 08:00 and 20:59.",
      "params": {
       "id": {
        "type": "string",
@@ -925,15 +916,11 @@
      "tool": "bulk_start",
      "call": "staff_do",
      "name": "bulk_deal_create",
-     "about": "Turn a business enquiry into a bulk deal, so its device list has a place. Nothing goes to the company.",
+     "about": "Turn a business enquiry into a bulk deal, so its device list has a place. Nothing goes to the company. Refused when the enquiry has no company name: hand back.",
      "params": {
       "lead_id": {
        "type": "string",
        "description": "The lead id of the business enquiry."
-      },
-      "company": {
-       "type": "string",
-       "description": "The company name, when the lead has none."
       }
      },
      "required": [
@@ -943,15 +930,14 @@
       "lead"
      ],
      "sample": {
-      "lead_id": "11111111-1111-4111-8111-111111111111",
-      "company": "Example Company"
+      "lead_id": "11111111-1111-4111-8111-111111111111"
      }
     },
     {
      "tool": "bulk_list",
      "call": "staff_do",
      "name": "bulk_lines_import",
-     "about": "Put the company's device list on a bulk deal. We price each line from the table and mark the ones with a problem. Nothing goes to the company.",
+     "about": "Put the company's device list on a bulk deal. We price each line from the table and mark the ones with a problem. Nothing goes to the company. Only for a deal with no list yet, or to correct the list you put in during this item. A person checks the list and sends the offer.",
      "params": {
       "id": {
        "type": "string",
@@ -982,7 +968,7 @@
      "tool": "todo_add",
      "call": "staff_do",
      "name": "todo_add",
-     "about": "Open a To do for the team, for work only a person can do. One To do for each thing.",
+     "about": "Open a To do for the team, for work only a person can do. One To do for each thing, at most five in one item. Refused when one with the same title is open.",
      "params": {
       "title": {
        "type": "string",
@@ -1012,56 +998,6 @@
       "detail": "No arrival after ten days.",
       "due": "2030-01-15",
       "priority": 2
-     }
-    },
-    {
-     "tool": "todo_close",
-     "call": "staff_do",
-     "name": "todo_close",
-     "about": "Close a To do from todos_open that is finished. Never close one because it is old.",
-     "params": {
-      "id": {
-       "type": "string",
-       "description": "The To do id."
-      }
-     },
-     "required": [
-      "id"
-     ],
-     "needs": [
-      "todo"
-     ],
-     "sample": {
-      "id": "11111111-1111-4111-8111-111111111111"
-     }
-    },
-    {
-     "tool": "todo_later",
-     "call": "staff_do",
-     "name": "todo_snooze",
-     "about": "Put a To do from todos_open off for some days, when we wait for somebody else.",
-     "params": {
-      "id": {
-       "type": "string",
-       "description": "The To do id."
-      },
-      "days": {
-       "type": "integer",
-       "description": "1 to 7 days.",
-       "minimum": 1,
-       "maximum": 7
-      }
-     },
-     "required": [
-      "id",
-      "days"
-     ],
-     "needs": [
-      "todo"
-     ],
-     "sample": {
-      "id": "11111111-1111-4111-8111-111111111111",
-      "days": 2
      }
     }
    ]
@@ -1200,7 +1136,7 @@
      "tool": "todos_open",
      "call": "own_read",
      "name": "todos_open",
-     "about": "The open To dos you may work on, oldest first, at most 20, with the id, the title, the detail and the record.",
+     "about": "The open To dos of your role and the ones agents opened, at most 40, with the id, the title, the detail and the record. yours says which one you may put off.",
      "params": {},
      "required": [],
      "tag": "todo"
@@ -1245,7 +1181,7 @@
      "tool": "dropoff_book",
      "call": "staff_do",
      "name": "dropoff_set",
-     "about": "Book the time the seller brings the device in. It emails the seller the time and the address. Only with a day and time the seller wrote, after the offer is accepted.",
+     "about": "Book the time the seller brings the device in. It emails the seller the time and the address. Only with a day and time the seller wrote, for an accepted sale with no drop-off yet, between 08:00 and 20:59.",
      "params": {
       "id": {
        "type": "string",
@@ -1272,7 +1208,7 @@
      "tool": "label_save",
      "call": "staff_do",
      "name": "label_set",
-     "about": "Save the prepaid label a person bought: it emails the seller the tracking number. Only with a tracking number a person on our team gave you.",
+     "about": "Save the prepaid label a person bought: it emails the seller the tracking number. Only with a tracking number a colleague wrote in this request.",
      "params": {
       "id": {
        "type": "string",
@@ -1284,7 +1220,15 @@
       },
       "carrier": {
        "type": "string",
-       "description": "The carrier, for example Canada Post."
+       "description": "The carrier.",
+       "enum": [
+        "Canada Post",
+        "Purolator",
+        "UPS",
+        "FedEx",
+        "DHL",
+        "Canpar"
+       ]
       }
      },
      "required": [
@@ -1304,7 +1248,7 @@
      "tool": "return_sent",
      "call": "staff_do",
      "name": "return_ship",
-     "about": "Record that a device went back to its seller and email the tracking number. Only after a person on our team shipped it and gave you the number.",
+     "about": "Record that a device went back to its seller and email the tracking number. Only with the number a colleague wrote in this request, after they shipped it.",
      "params": {
       "id": {
        "type": "string",
@@ -1331,7 +1275,7 @@
      "tool": "todo_add",
      "call": "staff_do",
      "name": "todo_add",
-     "about": "Open a To do for the team, for work only a person can do. One To do for each thing.",
+     "about": "Open a To do for the team, for work only a person can do. One To do for each thing, at most five in one item. Refused when one with the same title is open.",
      "params": {
       "title": {
        "type": "string",
@@ -1361,27 +1305,6 @@
       "detail": "No arrival after ten days.",
       "due": "2030-01-15",
       "priority": 2
-     }
-    },
-    {
-     "tool": "todo_close",
-     "call": "staff_do",
-     "name": "todo_close",
-     "about": "Close a To do from todos_open that is finished. Never close one because it is old.",
-     "params": {
-      "id": {
-       "type": "string",
-       "description": "The To do id."
-      }
-     },
-     "required": [
-      "id"
-     ],
-     "needs": [
-      "todo"
-     ],
-     "sample": {
-      "id": "11111111-1111-4111-8111-111111111111"
      }
     },
     {
@@ -1609,7 +1532,7 @@
      "tool": "seller_remind",
      "call": "staff_do",
      "name": "data_check_remind",
-     "about": "Email the seller the list of details to add or correct, as data_checks shows it. At most one a day for a seller.",
+     "about": "Email the seller the list of details to add or correct, as data_checks shows it. At most one a day for a seller. Refused for a person who asked us not to write.",
      "params": {
       "id": {
        "type": "string",
@@ -1697,7 +1620,7 @@
      "tool": "expense_record",
      "call": "staff_do",
      "name": "expense_add",
-     "about": "Write a business cost that was already paid into our books, from a receipt a person on our team gave you. It moves no money.",
+     "about": "Write a business cost that was already paid into our books, from a receipt a colleague described in this request, with the amount they wrote. It moves no money. Refused when the same day and amount is already there.",
      "params": {
       "spent_on": {
        "type": "string",
@@ -1758,7 +1681,7 @@
      "tool": "dispute_open",
      "call": "staff_do",
      "name": "dispute_open",
-     "about": "Record a dispute somebody started against us. It opens a To do for a person to answer it by the due day.",
+     "about": "Record a dispute somebody started against us, with the amount a colleague wrote in this request. It opens a To do for a person to answer it by the due day.",
      "params": {
       "kind": {
        "type": "string",
@@ -1823,7 +1746,7 @@
      "tool": "todo_add",
      "call": "staff_do",
      "name": "todo_add",
-     "about": "Open a To do for the team, for work only a person can do. One To do for each thing.",
+     "about": "Open a To do for the team, for work only a person can do. One To do for each thing, at most five in one item. Refused when one with the same title is open.",
      "params": {
       "title": {
        "type": "string",

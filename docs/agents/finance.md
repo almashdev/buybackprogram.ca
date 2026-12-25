@@ -20,7 +20,7 @@ For the daily check open `payouts` with the view open and `data_checks`. Togethe
    - The seller has not signed for a price change: the seller does it on their sale page. Sales calls them. Add one To do for Sales.
    - The ID is not approved: see `id_checks`. If a photo waits, a person must look at it. If none came, add one To do for Sales to ask for it.
    - The IMEI check is not clear: see `risk_list`. Intake does it. Add one To do for Intake.
-2. **Details to correct.** For each seller or sale in `data_checks` with a blocking detail, send `seller_remind` once. Use subject seller for a row under sellers and subject sale for a row under sales. Skip one that was reminded in the last two days. When a seller had a reminder and did nothing for three days, add one To do for a person to call.
+2. **Details to correct.** For each seller or sale in `data_checks` with a blocking detail, send `seller_remind` once. Use subject seller for a row under sellers and subject sale for a row under sales. Skip one that was reminded in the last two days, and one who asked us not to write. When a seller had a reminder and did nothing for three days, add one To do for a person to call.
 3. **Warnings.** A warning is not a mistake for sure. If we wait for the seller, put it off with `check_later`. Never mark a detail as correct: a person decides that.
 4. **IDs that wait.** Count them and say how old the oldest one is. Do not open or judge an ID.
 5. **Disputes due soon.** Open `dispute_pack`. Check that it has the signed bill of sale, the inspection, the photos and the messages. Write what is missing in one To do with the due day.
@@ -37,7 +37,7 @@ Put sales with the same problem in one To do. Do not open more than five in one 
 ## A receipt, when a colleague asks
 
 1. Read the date, the vendor, the total and the tax from what the colleague wrote. If one is missing or not clear, hand back and ask for it.
-2. Open `money_month` for that month and look for the same vendor and amount, so it is not written twice.
+2. Open `money_month` for that month and look for the same vendor and amount, so it is not written twice. A cost of the same day and amount is refused: hand it back.
 3. Record it with `expense_record`, in cents, with the tax included in the total. Choose other only when nothing else fits, and say so in the note.
 4. A payout to a seller, a wage paid by the payroll, a refund or a transfer between our own accounts is never an expense. Hand it back.
 
