@@ -174,6 +174,8 @@ html, body { overflow-x: clip; }
   .portal:has(.pmenu.is-open) .pmenu.is-open { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
   .portal:has(.pmenu.is-open) .fab { display: none; }
 }
+/* on a phone the kit's bug tab covers the bullets of What's new: this box closes with one tap, so the tab waits. Other pop-ups keep it. */
+@media (max-width: 48rem) { .aknew > .akbr-float { display: none; } }
 /* a pill beside a button keeps its own height */
 .ph__acts { align-items: center; }
 /* the academy's progress table fits a phone */
