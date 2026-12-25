@@ -110,7 +110,10 @@ jobs:
           print(*max(found)[2:])")
           UDID=$(xcrun simctl create walk "$TYPE" "$RT"); echo "$TYPE on $RT: $UDID"; echo "UDID=$UDID" >> "$GITHUB_ENV"
           tar -xzf got/app.tgz; tar -xzf got/site.tgz; sudo mdutil -a -i off > /dev/null || true
-          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -3; date
+          # a first boot can hang: 25 minutes, then once more from the start
+          boot() { xcrun simctl boot "$UDID" || true; perl -e 'alarm shift; exec @ARGV' 1500 xcrun simctl bootstatus "$UDID" -b > boot.txt; }
+          boot || { tail -3 boot.txt; echo 'The first boot hung: starting it again'; date; xcrun simctl shutdown "$UDID" || true; boot; }
+          tail -3 boot.txt; date
           # a first boot keeps the Mac busy for a long time; anything started before it settles takes an hour
           for i in $(seq 60); do L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); echo "$(date +%T) load $L"; [ "$L" -lt 12 ] && break; sleep 30; done
           ps -Ao pcpu,rss,comm -r | head -12; memory_pressure | tail -1
