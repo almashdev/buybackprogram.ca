@@ -70,6 +70,7 @@
   "staff_final_offer_signed": {"roles": ["finance", "admin"], "channels": ["email", "push", "inbox"], "surfaces": ["alert", "widget"], "opens": "/staff/sales/:id"},
   "staff_identity_review": {"roles": ["finance", "admin"], "channels": ["email", "push", "inbox"], "surfaces": ["alert", "widget"], "opens": "/staff/identity"},
   "staff_inactive_warning": {"roles": ["sales", "intake", "finance", "admin"], "channels": ["email"], "surfaces": [], "opens": null, "why": "email only: it goes to somebody who does not open the portal"},
+  "staff_intake_records": {"roles": ["intake", "admin"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/staff/sales/:id"},
   "staff_job_failed": {"roles": ["admin"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/admin/health"},
   "staff_lead_email": {"roles": ["sales", "admin"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/staff/leads/:id"},
   "staff_ledger_statement": {"roles": ["finance", "admin"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/staff/accounting"},

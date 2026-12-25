@@ -180,3 +180,7 @@ html, body { overflow-x: clip; }
 @media (max-width: 39.99rem) { .pmain .lr-table th, .pmain .lr-table td { padding: .3rem .15rem; font-size: .75rem; } }
 /* on a wide screen Done and Tomorrow sit side by side */
 @media (min-width: 53.76rem) { .ptable .pacts { flex-wrap: nowrap; } }
+/* Good to go or Not yet (kit ready) */
+.gtg { --gtg-wait: #92400E; --gtg-good: var(--p-ok); margin-bottom: 1rem; background: #fff; } .gtg__title { font-weight: 700; }
+.gtg__act { display: inline-flex; align-items: center; border: 1px solid var(--p-navy); border-radius: 6px; padding: .4rem .95rem; font-weight: 600; font-size: .875rem; text-decoration: none; background: #fff; }
+.gtg__hint, .gtg__who { color: var(--p-mid); }

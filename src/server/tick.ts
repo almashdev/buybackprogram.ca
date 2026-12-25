@@ -44,6 +44,7 @@ export const JOBS: Job[] = [
   { name: 'outbox', run: () => runMail() },
   { name: 'leads', run: () => rpc('leads_tick') },
   { name: 'sales', run: () => rpc('sales_tick') },
+  { name: 'intake_followups', every: 30, run: () => rpc('intake_followups') },
   { name: 'texts', run: () => runTexts() },
   { name: 'push', run: () => runPush() },
   { name: 'glance', run: () => runGlance() },

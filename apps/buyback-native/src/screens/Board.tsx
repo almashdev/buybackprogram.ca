@@ -74,6 +74,7 @@ export function Board(_: ScreenProps) {
                 <Text style={{ color: c.text, fontWeight: '700', fontSize: 16 }}>{r.code}{r.title ? `: ${r.title}` : ''}</Text>
                 <Badge kind={s.warn ? 'warn' : 'accent'}>{statusWords(r.status)}</Badge>
                 <P quiet>{r.quantity} device{r.quantity === 1 ? '' : 's'}{r.next ? `. Next: ${r.next}` : ''}</P>
+                {r.ready ? <P quiet>{r.ready.good ? 'Good to go.' : `Not yet: ${r.ready.missing.join(', ')}.`}</P> : null}
               </Card>
             </Reveal>
           ))}

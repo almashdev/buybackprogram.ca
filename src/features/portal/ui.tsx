@@ -8,8 +8,8 @@ export { cad };
 export function Head({ title, purpose, children }: { title: string; purpose?: string; children?: React.ReactNode }) {
   return <header className="ph"><div><h1>{title}</h1>{purpose ? <p className="pm">{purpose}</p> : null}</div>{children ? <div className="ph__acts">{children}</div> : null}</header>;
 }
-export function Card({ title, children, warn }: { title: string; children: React.ReactNode; warn?: boolean }) {
-  return <section className={`pc${warn ? ' pc--warn' : ''}`}><h2>{title}</h2>{children}</section>;
+export function Card({ title, children, warn, id }: { title: string; children: React.ReactNode; warn?: boolean; id?: string }) {
+  return <section id={id} className={`pc${warn ? ' pc--warn' : ''}`}><h2>{title}</h2>{children}</section>;
 }
 export function Tiles({ items }: { items: Array<{ k: string; v: React.ReactNode; href?: string; warn?: boolean }> }) {
   return <div className="pt">{items.map((i) => i.href ? <Link key={i.k} href={i.href} className={`pt__i${i.warn ? ' is-warn' : ''}`}><span>{i.k}</span><b>{i.v}</b></Link> : <div key={i.k} className={`pt__i${i.warn ? ' is-warn' : ''}`}><span>{i.k}</span><b>{i.v}</b></div>)}</div>;

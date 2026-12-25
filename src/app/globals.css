@@ -3,6 +3,7 @@
 @import '@almash/kit/src/search/search.css';
 @import '@almash/kit/site-menu/site-menu.css';
 @import '@almash/kit/uploads/uploads.css';
+@import '@almash/kit/ready/ready.css';
 
 @custom-variant dark (&:is(.dark *));
 

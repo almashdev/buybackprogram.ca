@@ -11,13 +11,13 @@ import { TestCard, type DeviceTests } from './TestCard';
 import { NextCard } from './NextCard';
 import { ReadyList } from './ReadyList';
 import { PhotoGrid } from './PhotoGrid';
-import { ENDED, needsId, nextStep, readySteps, stop } from './next-step';
+import { ENDED, idSide, idWords, needsId, nextStep, readySteps, stop } from './next-step';
 
 export interface SaleData {
   id: string; code: string; token: string; status: string; kind: string; title: string; quantity: number; offer_cents: number; bonus_cents: number; final_cents: number | null; route: string | null;
   offered_at: string | null; expires_at: string | null; expired: boolean; accepted_at: string | null; carrier: string | null; tracking: string | null; dropoff_at: string | null; dropoff_address: string | null;
   received_at: string | null; inspected_at: string | null; final_offer_reason: string | null; final_offer_at: string | null; return_reason: string | null; return_tracking: string | null; returned_at: string | null; paid_at: string | null;
-  first_name: string; email: string | null; has_account: boolean; signed: { at: string; name: string; sha256: string } | null; identity: 'none' | 'pending' | 'approved' | 'rejected'; identity_reason: string | null; id_required: boolean;
+  first_name: string; email: string | null; has_account: boolean; signed: { at: string; name: string; sha256: string } | null; identity: 'none' | 'pending' | 'approved' | 'rejected'; identity_reason: string | null; identity_side?: 'front' | 'back' | null; id_required: boolean;
   payout: { status: string; amount_cents: number; method: string | null; sent_at: string | null; reference: string | null } | null; payout_method: string | null; methods: Method[]; payout_time: string; return_days: number; bill_text: string | null;
   devices: Array<{ n: number; model_name: string; storage: string | null; quoted: string; graded: string | null; unit_cents: number; final_unit_cents: number | null; note: string | null; lock_state: string; missing?: boolean; wiped?: boolean; type?: string | null }>;
   answer_by?: string | null; return_due_by?: string | null; label_doc?: { id: string; pdf: boolean } | null; ready_steps?: string[]; certificate?: { code: string; issued_at: string; devices: number } | null;
@@ -104,10 +104,10 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
 
       {s.tests?.length && !ended ? <TestCard tests={s.tests} target={target} readOnly={readOnly} /> : null}
 
-      {needId && !readOnly ? <section className={`${box} border-amber`} id="your-id"><h2 className={h2}>{s.identity === 'rejected' ? 'We need a clearer photo of your ID' : 'Add a photo of your ID'}</h2>
-        {s.identity === 'rejected' && s.identity_reason ? <p className="text-destructive text-sm mb-2">{s.identity_reason}</p> : null}
-        <p className="text-grey-text text-sm mb-4">The law on second-hand goods asks us to confirm who we buy from. Take a photo of the front of your driver's licence, passport or provincial photo card. The name must match the name you signed with. The photo is deleted after it is reviewed. Nothing is paid before this step.</p>
-        <SellerFiles saleId={s.id} token={target.token} kind="id_front" /></section> : null}
+      {needId && !readOnly ? <section className={`${box} border-amber`} id="your-id"><h2 className={h2}>{s.identity === 'rejected' ? 'One thing to fix on your ID' : 'Add a photo of your ID'}</h2>
+        {s.identity === 'rejected' && s.identity_reason ? <p className="text-destructive font-semibold mb-2">{s.identity_reason}</p> : null}
+        <p className="text-grey-text text-sm mb-4">{idWords(s)}</p>
+        <SellerFiles saleId={s.id} token={target.token} kind={idSide(s)} /></section> : null}
       {s.signed && s.identity === 'pending' && !ended ? <p className="rounded-lg bg-secondary px-4 py-3 text-sm text-navy">Your ID is with us for review. This usually takes less than one business day.</p> : null}
 
       {ready && !readOnly ? <section className={box}><h2 className={h2}>Photos before you send it (optional)</h2>

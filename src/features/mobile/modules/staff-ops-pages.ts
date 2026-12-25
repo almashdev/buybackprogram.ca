@@ -24,15 +24,15 @@ export function alertsPage(d: { unread: number; rows: AlertRow[] }): Page {
 }
 
 // ---- Identity
-export interface IdCheck { id: string; created_at: string; status: string; reason: string | null; reviewed_at: string | null; seller_name: string | null; signer_name: string | null; address: Record<string, string | null>; sale_id: string | null; sale_code: string | null; docs: string[] }
+export interface IdCheck { id: string; created_at: string; status: string; reason: string | null; reviewed_at: string | null; seller_name: string | null; signer_name: string | null; address: Record<string, string | null>; sale_id: string | null; sale_code: string | null; docs: string[]; asked?: string | null; fixes?: Array<{ code: string; label: string; fix: string }> | null }
 export function identityPage(rows: IdCheck[]): Page {
   const pending = rows.filter((r) => r.status === 'pending'), done = rows.filter((r) => r.status !== 'pending');
   const blocks: Block[] = pending.length ? pending.map((c): Block => ({ t: 'list', title: `${c.signer_name ?? c.seller_name ?? 'Seller'}, sale ${c.sale_code ?? ''}`, empty: '', warn: true, items: [{
     key: c.id, title: `Signed as: ${c.signer_name ?? 'not signed'}`,
-    lines: [`Address given: ${[c.address.line1, c.address.city, c.address.province, c.address.postal].filter(Boolean).join(', ') || 'none'}`, `Uploaded ${stop(when(c.created_at))}`, ...(c.docs.length ? [] : ['The image is no longer stored.'])],
+    lines: [...(c.asked ? [`Sent again. You asked: ${c.asked}`] : []), `Address given: ${[c.address.line1, c.address.city, c.address.province, c.address.postal].filter(Boolean).join(', ') || 'none'}`, `Uploaded ${stop(when(c.created_at))}`, ...(c.docs.length ? [] : ['The image is no longer stored.'])],
     to: c.sale_id ? `/staff/sales/${c.sale_id}` : undefined, images: c.docs.map((id) => ({ id, alt: 'The uploaded ID' })),
     acts: [{ name: 'identity_review', label: 'Approve: the name matches', kind: 'primary', done: 'Approved.', values: { id: c.id, approve: true } },
-      { name: 'identity_review', label: 'Reject and ask again', kind: 'danger', done: 'Done.', values: { id: c.id, approve: false }, fields: [f('reason', 'What the seller must fix (they read this)', 'text', { hint: 'The photo is blurred. Retake it.' })] }] }] }))
+      { name: 'identity_review', label: 'Ask for a new picture', kind: 'danger', done: 'The seller has been told.', values: { id: c.id, approve: false }, fields: [f('fix', 'What is the one thing to fix?', 'pick', { options: [{ value: '', label: 'Choose one' }, ...(c.fixes ?? []).map((x) => ({ value: x.code, label: x.label }))], value: '' }), f('reason', 'In your own words (optional, the seller reads this too)')] }] }] }))
     : [{ t: 'list', title: 'Waiting for review', empty: 'No ID is waiting.', items: [] }];
   blocks.push({ t: 'list', title: 'Reviewed in the last 14 days', empty: 'None.', items: done.map((c) => ({ key: c.id, title: `${when(c.reviewed_at)}: ${c.seller_name ?? 'Seller'}`, lines: c.reason ? [c.reason] : [], badges: [badge(c.status, c.status === 'approved' ? 'ok' : 'bad')] })) });
   return { title: 'ID checks', purpose: 'Compare the ID with the name on the bill of sale. Approve when the name matches and the ID is a real, current government photo ID. A payout stays blocked until then.', blocks };

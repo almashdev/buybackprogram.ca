@@ -18,7 +18,7 @@ export interface StaffResult extends Result { value?: { text?: string; number?: 
 export interface GradeLine { key: string; label: string; found?: string; reason?: string; here?: string }
 export interface TestGrade { overall: string | null; zones?: Record<string, string>; blocked?: GradeLine[]; drivers?: GradeLine[]; failed?: GradeLine[]; skipped?: GradeLine[]; differences?: GradeLine[]; counts?: { pass: number; fail: number; skipped: number } }
 export interface SelfTest { status: string; model_name: string | null; os: string | null; items: Item[]; results: Record<string, Result>; grade: unknown }
-export interface SaleRow { id: string; code: string; status: string; title: string | null; quantity: number; received_at: string | null; next: string | null }
+export interface SaleRow { id: string; code: string; status: string; title: string | null; quantity: number; received_at: string | null; next: string | null; ready?: { good: boolean; missing: string[] } | null }
 export interface Board { coming: SaleRow[]; bench: SaleRow[]; checks: SaleRow[]; returns: SaleRow[] }
 export interface SaleDevice { id: string; n: number; model_name: string | null; storage: string | null; quoted_condition: string | null; imei: string | null; serial: string | null }
 export interface Sale { id: string; code: string; status: string; title: string | null; quantity: number; devices: SaleDevice[] }

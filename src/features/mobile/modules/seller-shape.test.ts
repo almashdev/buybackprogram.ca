@@ -67,8 +67,10 @@ test('the ID card is not shown when ID is not required, or already approved', ()
   assert.equal(shapeSale(sale({ status: 'accepted', signed, identity: 'approved' }), ctx).id_card, null);
   assert.equal(shapeSale(sale({ status: 'accepted', signed, identity: 'pending' }), ctx).id_wait?.startsWith('Your ID is with us'), true);
   const rej = shapeSale(sale({ status: 'accepted', signed, identity: 'rejected', identity_reason: 'Blurry.' }), ctx);
-  assert.equal(rej.id_card?.heading, 'We need a clearer photo of your ID');
-  assert.equal(rej.id_card?.reason, 'Blurry.');
+  assert.equal(rej.id_card?.heading, 'One thing to fix on your ID');
+  assert.equal(rej.id_card?.reason, 'Blurry.'); assert.equal(rej.id_card?.side, 'id_front');
+  assert.ok(rej.now.you.some((x) => x.text === 'Fix one thing on your ID. Blurry.'));
+  assert.equal(shapeSale(sale({ status: 'accepted', signed, identity: 'rejected', identity_side: 'back' }), ctx).id_card?.side, 'id_back');
 });
 test('the tip card appears only while the payout is being prepared and tips are allowed', () => {
   const signed = { at: '2026-01-03T15:00:00Z', name: 'Sam Tester', sha256: 'f'.repeat(64) };

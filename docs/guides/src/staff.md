@@ -89,12 +89,14 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 2. Open the sale. For a phone or tablet press **Test this device** and work through the device test (see "The device test"). A laptop, or a device on a bulk list, is graded with the short form: grade, IMEI or serial, lock state, how it was erased, then **Save the grade**.
 3. Add photos of the device from the sale page: pick as many as you like at once from the camera roll, or take one. They send by themselves while you go on, also on the next page. A small line at the foot of the page says how many are still on their way. The device test takes its own photos as you go.
 4. Record the IMEI check with **Record the IMEI check** when the device test did not already record it.
-5. Press **Finish the inspection**. With photos still on their way you can press it at once: it saves by itself when they arrive. If the grade matches the quote, the payout becomes due. If not, the seller gets a final offer to accept.
+5. Look at the top of the sale: **Good to go**, or **Not yet** with what is missing and the button that does it. The lists on **Intake** show the same under Ready. Then press **Finish the inspection**. With photos still on their way you can press it at once: it saves by itself when they arrive. If the grade matches the quote, the payout becomes due. If not, the seller gets a final offer to accept.
 6. A device the seller wants back goes under To send back. Ship it, then press **Record the return and email the seller**.
 
 7. Choose how each device was erased when you grade it. The device test fills this in when the erased check passes. On a paid sale, open Devices and choose **Record how it was erased**. When the last device is saved, the seller gets the data-wipe certificate by email.
 
 > Watch out: "Destroyed" can be chosen only after the payout, and never while the device is listed or reserved in the shop. Take it off the shop first.
+
+> Important: a device test, inspection photos, an IMEI check or an erased record that is missing 4 hours after the device came in is chased. You get one alert and email a day for 2 days, then the Admins do. It stops by itself once the record is there.
 
 > Note: Intake never sees the seller's contact or payout details on the sale page. That is on purpose.
 
@@ -103,7 +105,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. Open **ID checks**. Each row shows the name signed on the bill of sale beside the ID photo.
 2. If the name and the photo match, press **Approve: the name matches**.
-3. If the photo is unclear or the name is different, press **Reject and ask again**. The seller gets an email asking for a clearer photo.
+3. If not, choose the one thing to fix (blurry, a corner cut off, the back is needed, expired, another name and so on), add your own words if you like, and press **Ask for a new picture**. The seller reads that exact fix in the email, the text and on their sale page.
+4. The new picture comes back here by itself with what you asked for beside it. While none comes, the seller is reminded after 1 day and after 3 days.
+5. Once you approve, a payout that waited only for the ID shows as ready to pay in **Payouts** and you get an alert.
 
 > Watch out: ID images open only for Finance and Admin. Never download or forward them.
 

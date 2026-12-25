@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
-import { saleCols, type SaleRow } from '@/features/portal/sales';
+import { intakeCols, saleCols, type SaleRow } from '@/features/portal/sales';
 import { Card, Head, Table, Tiles } from '@/features/portal/ui';
 import { ask, requireStaff } from '@/server/staff';
 
@@ -19,10 +19,10 @@ export default async function Intake() {
         </ActForm>
       </Card>
       <Tiles items={[{ k: 'On their way', v: q.coming.length }, { k: 'On the bench', v: q.bench.length, warn: q.bench.length > 0 }, { k: 'IMEI checks to record', v: q.checks.length, warn: q.checks.length > 0 }, { k: 'To send back', v: q.returns.length, warn: q.returns.length > 0 }]} />
-      <Card title="On the bench: inspect these" warn={q.bench.length > 0}><Table caption="Bench" rows={q.bench} cols={saleCols} empty="The bench is clear." /></Card>
-      <Card title="IMEI checks to record"><Table caption="IMEI checks" rows={q.checks} cols={saleCols} empty="No checks waiting." /></Card>
+      <Card title="On the bench: inspect these" warn={q.bench.length > 0}><Table caption="Bench" rows={q.bench} cols={intakeCols} empty="The bench is clear." /></Card>
+      <Card title="IMEI checks to record"><Table caption="IMEI checks" rows={q.checks} cols={intakeCols} empty="No checks waiting." /></Card>
       <Card title="To send back"><Table caption="Returns" rows={q.returns} cols={saleCols} empty="Nothing to send back." /></Card>
-      <Card title="Signed and on their way"><Table caption="Coming" rows={q.coming} cols={saleCols} empty="Nothing on its way." /></Card>
+      <Card title="Signed and on their way"><Table caption="Coming" rows={q.coming} cols={intakeCols} empty="Nothing on its way." /></Card>
     </>
   );
 }

@@ -10,7 +10,7 @@
           "caption": "Open ID checks. Each row shows the name signed on the bill of sale beside the ID photo."
         },
         {
-          "caption": "Press Approve: the name matches, or Reject and ask again when the photo is unclear or the name differs."
+          "caption": "Press Approve: the name matches. If not, choose the one thing to fix and press Ask for a new picture: the seller reads exactly that, and the new picture comes back here by itself."
         }
       ]
     },
@@ -22,7 +22,7 @@
           "visual": {
             "kind": "flow",
             "heading": "An ID check",
-            "alt": "Three steps: open ID checks, compare the signed name and the ID photo, Approve or Reject and ask again",
+            "alt": "Three steps: open ID checks, compare the signed name and the ID photo, Approve or Ask for a new picture",
             "steps": [
               {
                 "icon": "card",
@@ -34,7 +34,7 @@
               },
               {
                 "icon": "check",
-                "label": "Approve or Reject and ask again"
+                "label": "Approve or Ask for a new picture"
               }
             ]
           }
@@ -47,7 +47,7 @@
             "alt": "Do ask again for a blurry photo; do not pay before the ID is approved",
             "pairs": [
               {
-                "do": "Reject and ask again when it is unclear",
+                "do": "Choose the one thing to fix when it is unclear",
                 "dont": "Approve a photo you cannot read"
               },
               {
@@ -97,11 +97,11 @@
       "prompt": "The photo is blurry. What do you press?",
       "options": [
         "Approve: the name matches",
-        "Reject and ask again",
+        "Ask for a new picture",
         "Nothing"
       ],
       "answer": 1,
-      "explain": "The seller gets an email asking for a clearer photo."
+      "explain": "The seller gets the one thing to fix by email and on their sale page."
     },
     {
       "prompt": "Who else can open an ID image?",

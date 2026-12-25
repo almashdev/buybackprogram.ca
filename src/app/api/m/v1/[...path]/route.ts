@@ -107,7 +107,7 @@ async function handle(req: Request, path: string[]): Promise<Response> {
       case 'GET /staff/intake': {
         // the board shows what is coming and what is on the bench; prices and the seller's name stay on the site
         const q = await asStaff<Record<string, Array<Record<string, unknown>>>>('staff_read', 'intake_queue');
-        const row = (r: Record<string, unknown>) => ({ id: r.id, code: r.code, status: r.status, title: r.title, quantity: r.quantity, received_at: r.received_at, next: r.next });
+        const row = (r: Record<string, unknown>) => ({ id: r.id, code: r.code, status: r.status, title: r.title, quantity: r.quantity, received_at: r.received_at, next: r.next, ready: r.ready ?? null });
         return done({ coming: (q.coming ?? []).map(row), bench: (q.bench ?? []).map(row), checks: (q.checks ?? []).map(row), returns: (q.returns ?? []).map(row) });
       }
       case 'POST /staff/intake/receive': {
