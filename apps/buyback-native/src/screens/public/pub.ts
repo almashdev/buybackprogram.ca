@@ -30,8 +30,9 @@ const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\
 /** The model lists of a page (a heading and the links under it) cut down to what was typed; the rest of the page steps aside while a person types. Same match as the site's box (src/features/models/groups.ts). */
 export function findModels(blocks: Block[], typed: string): Block[] {
   const words = plain(typed).split(' ').filter(Boolean); if (!words.length) return blocks;
-  const hit = (label: string) => { const n = plain(label.split(':')[0]!); return words.every((w) => ` ${n}`.includes(` ${w}`) || n.replace(/ /g, '').includes(w)); };
-  return blocks.flatMap((b, i): Block[] => { const next = blocks[i + 1]; if (b.t !== 'h2' || next?.t !== 'links') return []; const items = next.items.filter((x) => hit(x.label)); return items.length ? [b, { t: 'links', items }] : []; });
+  const nameOf = (label: string) => label.split(':')[0]!;
+  const hit = (label: string) => { const n = plain(nameOf(label)); return words.every((w) => ` ${n}`.includes(` ${w}`) || n.replace(/ /g, '').includes(w)); };
+  return blocks.flatMap((b, i): Block[] => { const next = blocks[i + 1]; if (b.t !== 'h2' || next?.t !== 'links') return []; const items = next.items.filter((x) => hit(x.label)).sort((a, b) => nameOf(a.label).length - nameOf(b.label).length); return items.length ? [b, { t: 'links', items }] : []; });
 }
 /** The anchor name of a block, for in-page links. */
 export function blockAnchor(b: Block): string | null {
@@ -60,5 +61,12 @@ export function formProblems(fields: FormField[], v: Record<string, string>): st
   if (fields.some((f) => f.name === 'email') && fields.some((f) => f.name === 'phone') && !has('email') && !has('phone')) out.splice(Math.min(1, out.length), 0, 'An email address or a phone number is missing.');
   return out;
 }
+/** The models that match what was typed in the picker, the shortest name first: "iphone 13" offers the iPhone 13 before its Pro and Max. Nothing typed: the list as it came. */
+export function pickModels<T extends { name: string }>(models: T[], typed: string): T[] {
+  const t = typed.trim().toLowerCase(); if (!t) return models;
+  return models.filter((m) => m.name.toLowerCase().includes(t)).sort((a, b) => a.name.length - b.name.length);
+}
+/** The lines after a form is sent. A confirmation by email is named only when an email address was given. */
+export const doneLines = (done: string, mailed: boolean): string[] => (mailed ? done : done.replace(/A confirmation is on its way to your email\. ?/, '')).split('\n').filter(Boolean);
 /** "Jan 5" style day and month for a quote's end date. */
 export const dayMonth = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' });

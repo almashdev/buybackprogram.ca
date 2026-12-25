@@ -12,7 +12,7 @@ export function CheckPage({ item, at, total, answered, err, children, prev, list
     <Screen>
       <View style={{ gap: space.s }}>
         <Text style={{ color: c.text2, fontSize: type.small }}>{`${item.section}. Check ${at + 1} of ${total}`}</Text>
-        <View accessibilityRole="progressbar" accessibilityLabel={`${answered} of ${total} checks done`} accessibilityValue={{ min: 0, max: total, now: answered }} style={{ height: 6, borderRadius: 3, backgroundColor: c.line, overflow: 'hidden' }}><View style={{ height: 6, width: `${Math.round((answered / total) * 100)}%`, backgroundColor: '#F59E0B' }} /></View>
+        <View accessibilityRole="progressbar" accessibilityLabel={`${answered} of ${total} checks done`} accessibilityValue={{ min: 0, max: total, now: answered }} style={{ height: 6, borderRadius: 3, backgroundColor: c.line, overflow: 'hidden' }}><View style={{ height: 6, width: `${Math.round((answered / total) * 100)}%`, backgroundColor: c.accent }} /></View>
       </View>
       <H1>{item.label}</H1>
       {item.help ? <P quiet>{item.help}</P> : null}

@@ -99,9 +99,9 @@ export function ActionForm({ a, onDone, values, quiet }: { a: ActionDef; onDone?
           keyboardType={f.kind === 'cents' ? 'decimal-pad' : f.kind === 'int' ? 'number-pad' : 'default'} autoCapitalize={f.kind === 'text' && /email|model|storage|imei|serial|tracking/i.test(f.k + f.label) ? 'none' : 'sentences'}
           placeholder={f.hint ?? (f.kind === 'date' ? '2026-12-31' : f.kind === 'datetime' ? '2026-12-31 14:30' : undefined)} />;
       })}
-      <Button title={a.label} kind={a.variant === 'primary' ? 'primary' : 'quiet'} busy={busy} onPress={press} />
+      <Button title={a.label} kind={a.variant === 'primary' ? 'primary' : a.variant === 'danger' ? 'danger' : 'quiet'} busy={busy} onPress={press} />
       {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
-      <Sheet open={ask} onClose={() => setAsk(false)} title={a.label}><P>{a.confirm}</P><Button title={a.label} kind={a.variant === 'danger' ? 'accent' : 'primary'} onPress={run} /></Sheet>
+      <Sheet open={ask} onClose={() => setAsk(false)} title={a.label}><P>{a.confirm}</P><Button title={a.label} kind={a.variant === 'danger' ? 'danger' : 'primary'} onPress={run} /></Sheet>
     </View>
   );
   if (quiet || a.fields.length === 0) return body;

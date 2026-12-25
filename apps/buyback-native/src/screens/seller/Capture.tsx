@@ -28,7 +28,7 @@ export const sendShot = (uri: string, item: string, token: string) => send('/api
 
 /** Take a photo with the phone's camera, or choose one from the library, and send it: the ID photo and the optional photos of the device. */
 export function PhotoButton({ title, kind, token, many, onSaved }: { title: string; kind: 'id_front' | 'device_photo'; token: string; many?: boolean; onSaved: () => void }) {
-  const { c } = useTheme(); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const { c, reduce } = useTheme(); const enter = reduce ? 'none' : 'slide'; const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [perm, ask] = useCameraPermissions(); const cam = useRef<CameraView>(null); const [count, setCount] = useState(0); const i = useSafeAreaInsets();
   const snap = async () => {
     if (busy) return;
@@ -53,7 +53,7 @@ export function PhotoButton({ title, kind, token, many, onSaved }: { title: stri
       <Button kind="quiet" title={title} onPress={() => { setMsg(null); setCount(0); setOpen(true); }} />
       <Button kind="quiet" title="Choose from your photos" busy={busy && !open} onPress={pick} />
       {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
-      <Modal visible={open} animationType="slide" supportedOrientations={['portrait', 'landscape']} onRequestClose={() => setOpen(false)}>
+      <Modal visible={open} animationType={enter} supportedOrientations={['portrait', 'landscape']} onRequestClose={() => setOpen(false)}>
         <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: space.l + i.top, paddingBottom: space.l + i.bottom, paddingLeft: space.l + i.left, paddingRight: space.l + i.right, gap: space.m, justifyContent: 'center' }}>
           {perm?.granted ? <CameraView ref={cam} style={{ flex: 1, borderRadius: 16 }} facing="back" /> : <View style={{ flex: 1, justifyContent: 'center', gap: space.m }}><P>The camera takes the photo. It is used only for this photo.</P><Button title="Allow the camera" onPress={() => { ask(); }} /></View>}
           {msg && !msg.ok ? <Note kind="bad">{msg.text}</Note> : null}

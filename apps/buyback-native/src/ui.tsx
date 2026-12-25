@@ -6,7 +6,8 @@ import { ActivityIndicator, Animated, FlatList, Image, KeyboardAvoidingView, Mod
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card as KitCard, H2, P, Pressy } from '@almash/kit/native-app/ui';
-import { HIT, radius, space, type, useTheme } from '@almash/kit/native-app/theme';
+import { HIT, radius, space, ThemeProvider, type, useTheme } from '@almash/kit/native-app/theme';
+import { ON_ACCENT, PANEL, SEGMENT_DARK } from './theme';
 import { defaultPull, onRelease, pullPhase, resist, trayIndex, type PullAction, type PullPhase } from '@almash/kit/native-app/pull-actions';
 import { Icon, type IconName } from './icons';
 
@@ -14,17 +15,21 @@ export { Badge, Field, H1, H2, Note, P, Pressy, Reveal, Skeleton, success } from
 export { ThemeProvider, useTheme } from '@almash/kit/native-app/theme';
 export { Icon, type IconName } from './icons';
 
-/** The kit's button, drawn here because the kit's own (0.50) writes amber on amber in dark mode and cuts a label after two lines, which larger text needs. */
-export function Button({ title, onPress, kind = 'primary', busy = false, disabled = false }: { title: string; onPress: () => void | Promise<unknown>; kind?: 'primary' | 'accent' | 'quiet'; busy?: boolean; disabled?: boolean }) {
-  const { c, dark } = useTheme(); const bg = kind === 'primary' ? c.ink : kind === 'accent' ? c.accent : 'transparent', fg = kind === 'primary' || (kind === 'accent' && dark) ? c.onInk : c.ink;
+/** The kit's button, drawn here because the kit's own (0.50) writes amber on amber in dark mode and cuts a label after two lines, which larger text needs. `danger` (reject, remove, cancel) is red and outlined, so it never looks like the way forward beside it. */
+export function Button({ title, onPress, kind = 'primary', busy = false, disabled = false }: { title: string; onPress: () => void | Promise<unknown>; kind?: 'primary' | 'accent' | 'quiet' | 'danger'; busy?: boolean; disabled?: boolean }) {
+  const { c } = useTheme(); const bg = kind === 'primary' ? c.ink : kind === 'accent' ? c.accent : 'transparent', fg = kind === 'primary' ? c.onInk : kind === 'accent' ? ON_ACCENT : kind === 'danger' ? c.bad : c.ink;
   return (
     <Pressy onPress={onPress} disabled={disabled || busy} label={title}>
-      <View style={{ minHeight: HIT, paddingHorizontal: space.l, paddingVertical: space.m, borderRadius: radius.outer, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: bg, borderColor: kind === 'quiet' ? c.line : bg, opacity: disabled ? 0.5 : 1 }}>
+      <View style={{ minHeight: HIT, paddingHorizontal: space.l, paddingVertical: space.m, borderRadius: radius.outer, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: bg, borderColor: kind === 'quiet' ? c.line : kind === 'danger' ? c.bad : bg, opacity: disabled ? 0.5 : 1 }}>
         {busy ? <ActivityIndicator color={fg} /> : <Text style={{ fontSize: type.body, fontWeight: '600', textAlign: 'center', color: fg }}>{title}</Text>}
       </View>
     </Pressy>
   );
 }
+
+/** A navy panel. What stands in it (buttons, fields, quiet text) takes the panel's colours, so it reads in light and in dark. */
+export function Panel({ children, center }: { children: ReactNode; center?: boolean }) { return <ThemeProvider theme={PANEL}><PanelBox center={center}>{children}</PanelBox></ThemeProvider>; }
+function PanelBox({ children, center }: { children: ReactNode; center?: boolean }) { const { c } = useTheme(); return <View style={{ backgroundColor: c.bg, borderRadius: radius.outer, padding: space.xl, gap: space.m, overflow: 'hidden', alignItems: center ? 'center' : undefined }}>{children}</View>; }
 
 /** The space a screen keeps free at its end for the home bar. A tab has the tab bar there, so it needs none; the navigator sets it. */
 export const EndPad = createContext(0);
@@ -102,10 +107,11 @@ export function OverSheets({ node, children }: { node: ReactNode; children: Reac
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const { c, reduce } = useTheme(); const { height, width } = useWindowDimensions(); const inset = useSafeAreaInsets();
   const wide = width >= 768; const over = useContext(Over), held = over?.held;
+  const enter = reduce ? 'fade' : 'slide'; // Reduce Motion: the sheet fades in
   usePullHold(open);
   useEffect(() => { if (!open || !held) return; held(1); return () => held(-1); }, [open, held]);
   return (
-    <Modal visible={open} transparent animationType={reduce ? 'fade' : 'slide'} onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']} statusBarTranslucent>
+    <Modal visible={open} transparent animationType={enter} onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center', paddingLeft: wide ? inset.left : 0, paddingRight: wide ? inset.right : 0 }}>
         <Pressable accessibilityLabel="Close" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.45)' }]} />
         <View accessibilityViewIsModal style={{ width: '100%', maxWidth: 560 + (wide ? 0 : inset.left + inset.right), paddingLeft: wide ? 0 : inset.left, paddingRight: wide ? 0 : inset.right, maxHeight: height * 0.85 - (wide ? 0 : inset.top / 2), backgroundColor: c.card, borderTopLeftRadius: radius.outer, borderTopRightRadius: radius.outer, borderBottomLeftRadius: wide ? radius.outer : 0, borderBottomRightRadius: wide ? radius.outer : 0 }}>
@@ -161,8 +167,8 @@ export function Segments({ items, value, onPick }: { items: Array<{ id: string; 
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: c.surface, borderRadius: 12, padding: 3 }}>
       {items.map((i) => { const on = i.id === value; return (
         <View key={i.id} style={{ flex: 1 }}><Pressy role="tab" label={i.label} onPress={() => onPick(i.id)}>
-          <View accessibilityState={{ selected: on }} style={{ minHeight: HIT, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs, backgroundColor: on ? (dark ? '#24395A' : c.card) : 'transparent' }}>
-            <Text style={{ color: on ? c.text : c.text2, fontSize: 14, fontWeight: on ? '700' : '500', textAlign: 'center' }}>{i.label}</Text></View></Pressy></View>); })}
+          <View accessibilityState={{ selected: on }} style={{ minHeight: HIT, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs, backgroundColor: on ? (dark ? SEGMENT_DARK : c.card) : 'transparent' }}>
+            <Text style={{ color: on ? c.text : c.text2, fontSize: type.small, fontWeight: on ? '700' : '500', textAlign: 'center' }}>{i.label}</Text></View></Pressy></View>); })}
     </View>
   );
 }
@@ -238,9 +244,10 @@ export function Trouble({ text, code, retry }: { text: string; code?: string; re
   return <View style={{ gap: space.m }}><Empty title={code === 'offline' ? 'You are offline' : no ? 'Not available' : 'This did not load'} body={text} />{retry && !no ? <Button title="Try again" onPress={retry} /> : null}</View>;
 }
 
-/** A picture with a quiet place while it loads, and words when it cannot. */
+/** A picture with a quiet place while it loads (`uri` null), and words when it cannot or when there is none yet (`uri` empty). */
 export function Photo({ uri, alt, ratio = 4 / 3, failed }: { uri: string | null; alt: string; ratio?: number; failed?: boolean }) {
   const { c } = useTheme(); const [bad, setBad] = useState(false);
+  if (uri === '') return <View style={{ aspectRatio: 2, backgroundColor: c.surface, borderRadius: radius.inner, alignItems: 'center', justifyContent: 'center', padding: space.m }}><Text accessibilityLabel={`${alt}: no photo yet`} style={{ color: c.text2, fontSize: type.body }}>No photo yet</Text></View>;
   if (failed || bad) return <P quiet>{`${alt}: the picture could not be loaded.`}</P>;
   return <View style={{ aspectRatio: ratio, backgroundColor: c.surface, borderRadius: radius.inner, overflow: 'hidden' }}>{uri ? <Image source={{ uri }} accessibilityLabel={alt} onError={() => setBad(true)} style={{ flex: 1 }} resizeMode="cover" /> : null}</View>;
 }
@@ -270,5 +277,9 @@ export function Pick({ label, value, options, onChange }: { label: string; value
 export function Toast({ text, clear }: { text: string | null; clear: () => void }) {
   const f = useRef(clear); f.current = clear;
   useEffect(() => { if (!text) return; const t = setTimeout(() => f.current(), 4000); return () => clearTimeout(t); }, [text]);
-  return text ? <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: space.l, right: space.l, bottom: space.l, alignItems: 'center' }}><View style={{ backgroundColor: '#0F1B2D', borderColor: 'rgba(255,255,255,0.2)', borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.inner, paddingVertical: space.m, paddingHorizontal: space.l, maxWidth: 480 }}><Text style={{ color: '#fff', fontSize: type.body }}>{text}</Text></View></View> : null;
+  return text ? <ThemeProvider theme={PANEL}><ToastBox text={text} /></ThemeProvider> : null;
+}
+function ToastBox({ text }: { text: string }) {
+  const { c } = useTheme();
+  return <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: space.l, right: space.l, bottom: space.l, alignItems: 'center' }}><View style={{ backgroundColor: c.bg, borderColor: c.line, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.inner, paddingVertical: space.m, paddingHorizontal: space.l, maxWidth: 480 }}><Text style={{ color: c.text, fontSize: type.body }}>{text}</Text></View></View>;
 }

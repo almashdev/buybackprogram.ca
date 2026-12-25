@@ -49,7 +49,7 @@ function ActSheet({ act, onClose, onDone, post }: { act: Act | null; onClose: ()
     <Sheet open onClose={onClose} title={act.label}>
       {(act.fields ?? []).map((f) => <Control key={f.key} f={f} v={typed[f.key]} set={(x) => setTyped((t) => ({ ...t, [f.key]: x }))} />)}
       {err ? <Note kind="bad">{err}</Note> : null}
-      <Button title={act.label} kind={act.kind === 'quiet' ? 'quiet' : act.kind === 'primary' ? 'accent' : 'primary'} busy={busy} onPress={send} />
+      <Button title={act.label} kind={act.kind === 'primary' ? 'accent' : act.kind ?? 'primary'} busy={busy} onPress={send} />
     </Sheet>
   );
 }
@@ -73,7 +73,7 @@ function ItemCard({ it, i, run }: { it: Item; i: number; run: (a: Act) => void }
         {(it.images ?? []).map((m) => <View key={m.id} style={{ gap: space.s }}><Pic img={m} />{m.shop && it.photoFor ? <PhotoRemove id={m.id} /> : null}</View>)}
         {it.photoFor ? <PhotoAdd itemId={it.photoFor} /> : null}
         {it.to ? <Button kind="quiet" title="Open" onPress={() => open(it.to!)} /> : null}
-        {(it.acts ?? []).map((a) => <Button key={a.name + a.label} title={a.label} kind={a.kind === 'primary' ? 'accent' : a.kind === 'quiet' ? 'quiet' : 'primary'} onPress={() => run(a)} />)}
+        {(it.acts ?? []).map((a) => <Button key={a.name + a.label} title={a.label} kind={a.kind === 'primary' ? 'accent' : a.kind ?? (it.acts!.some((x) => x.kind === 'primary') ? 'quiet' : 'primary')} onPress={() => run(a)} />)}
       </Card>
     </Reveal>
   );

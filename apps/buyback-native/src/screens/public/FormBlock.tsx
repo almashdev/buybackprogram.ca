@@ -4,7 +4,7 @@ import { api } from '../../session';
 import { useNav } from '../../nav';
 import { Button, Field, H2, Note, P, Pick, Sheet, success } from '../../ui';
 import { space } from '../../theme';
-import { formProblems, type FormField } from './pub';
+import { doneLines, formProblems, type FormField } from './pub';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 type Form = { id: string; title?: string; fields: FormField[]; submit: string; done: string };
@@ -26,7 +26,7 @@ export function FormBlock({ form, path, extra, omit = [], intro, initial = {}, o
     if (r.ok) { success(); setDone({ token: r.data.token }); setSeen(false); onSent?.(); } else setProblems([r.error]);
   }
   if (done) {
-    const [a, ...rest] = form.done.split('\n');
+    const [a, ...rest] = doneLines(form.done, !!v.email?.trim());
     const view = done.token && kind !== 'contact' && kind !== 'buy' ? <Button title="See your request" onPress={() => { setSeen(true); open(`/my-request/${done.token}`); }} /> : null;
     // the answer opens over the page, so it is seen wherever the form stood
     return (

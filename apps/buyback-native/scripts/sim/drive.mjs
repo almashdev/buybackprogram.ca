@@ -1,22 +1,30 @@
 // Walks the real app on one booted Simulator and keeps a picture of every screen (native-sim.yml, `screens`).
 //   UDID=... DEVICE=duo|iphone|ipad DUOCTL=<path to duoctl> node drive.mjs plan.json shots/
+// The run fails when a page reported an error, a picture is missing, the app stopped or a page never opened (REQ-120).
 // entry.tsx in the app asks this script what to do next and tells it the window, the safe area, the calls and the errors.
 import fs from 'node:fs';
 import http from 'node:http';
-import { execFileSync, execFile } from 'node:child_process';
+import { execFileSync, execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 const [planFile, out] = process.argv.slice(2), { UDID, DEVICE, DUOCTL, DATABASE_URL } = process.env, plan = JSON.parse(fs.readFileSync(planFile)), run = promisify(execFile);
-fs.mkdirSync(out, { recursive: true }); const log = fs.createWriteStream(`${out}/log.txt`, { flags: 'a' }), say = (s) => { console.log(`${new Date().toISOString().slice(11, 19)} ${s}`); log.write(s + '\n'); };
+fs.mkdirSync(out, { recursive: true }); const log = fs.createWriteStream(`${out}/log.txt`, { flags: 'a' }), faults = [], say = (s) => { if (/^(FAULT|ERRORS)/.test(s)) { faults.push(s); console.log(`::error::${DEVICE}: ${s.split('\n').slice(0, 2).join(' ')}`); } console.log(`${new Date().toISOString().slice(11, 19)} ${s}`); log.write(s + '\n'); };
 let next = null, id = 0, now = null, calls = [], errors = []; const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 http.createServer((q, r) => { let b = ''; q.on('data', (d) => { b += d; }); q.on('end', () => { now = { ...JSON.parse(b), at: Date.now() }; calls.push(...now.calls); errors.push(...now.errors); r.end(JSON.stringify(next)); }); }).listen(3499);
 const until = async (f, ms, what) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return true; await wait(100); } say(`TIMEOUT ${what}`); return false; };
 const quiet = async (ms = 12_000) => { let n = 0, seen = 0; await until(() => { if (now && now.at !== seen) { seen = now.at; n = now.busy ? 0 : n + 1; } return n >= 3; }, ms, 'still loading'); await wait(350); };
-const tell = async (c) => { next = { id: ++id, ...c }; await until(() => now?.done === id, 20_000, JSON.stringify(c.path ?? 'sign in')); await quiet(); };
+const tell = async (c) => { next = { id: ++id, ...c }; if (!(await until(() => now?.done === id, 20_000, JSON.stringify(c.path ?? 'sign in')))) say(`FAULT the app did not answer: ${c.path ?? 'sign in'}`); await quiet(); };
+const BUNDLE = 'ca.buybackprogram.app', sim = (...a) => run('xcrun', ['simctl', ...a], { timeout: 60_000 });
+/** The app still runs; one that stopped is a fault, and is started again so the walk goes on. */
+const alive = async (name) => { const l = await sim('spawn', UDID, 'launchctl', 'list').catch(() => null); if (!l || l.stdout.includes(BUNDLE)) return; say(`FAULT the app had stopped at ${name}`); await sim('launch', UDID, BUNDLE).catch(() => {}); await wait(10_000); };
 const duo = async (...a) => { for (let n = 0; ; n++) { try { return (await run(DUOCTL, ['-d', UDID, ...a.map(String)], { timeout: 90_000 })).stdout; } catch (e) { if (n === 2) { say(`FAULT duoctl ${a.join(' ')}: ${(e.stderr || e.message).slice(0, 300)}`); return ''; } await wait(1500); } } };
 let display = null, bad = 0, n = 0;
 const look = async () => { if (DEVICE === 'duo') { const s = JSON.parse((await duo('state')) || '{}'); display = s.displayId ?? display; say(`   duo: hinge ${s.hingeAngle}, ${s.activeScreen} ${s.orientation} ${s.sizePoints}`); } say(`   window ${JSON.stringify(now?.window)}`); };
 const shot = async (name) => { n++; const f = `${out}/${name.replace(/[0-9a-f]{8}-[0-9a-f-]{27}|[0-9a-f]{32,}/g, (m) => m.slice(0, 4)).replace(/[^a-z0-9/]+/gi, '_')}.png`; fs.mkdirSync(f.replace(/\/[^/]*$/, ''), { recursive: true });
-  await run('xcrun', ['simctl', 'io', UDID, 'screenshot', ...(display ? [`--display=${display}`] : []), f], { timeout: 30_000 }).catch((e) => say(`FAULT picture ${name}: ${e.message.slice(0, 200)}`)); if (errors.length) { bad++; say(`ERRORS ${name}\n   ${[...new Set(errors.splice(0))].slice(0, 4).join('\n   ')}`); } };
+  await run('xcrun', ['simctl', 'io', UDID, 'screenshot', ...(display ? [`--display=${display}`] : []), f], { timeout: 30_000 }).catch((e) => say(`FAULT picture ${name}: ${e.message.slice(0, 200)}`)); if (errors.length) { bad++; say(`ERRORS ${name}\n   ${[...new Set(errors.splice(0))].slice(0, 4).join('\n   ')}`); } await alive(name); };
+/** A video of one role going through its main screens. On the iPhone Duo simctl films the inner screen, so it is made while the phone is open. */
+async function film(role, r) { fs.mkdirSync(`${out}/video`, { recursive: true }); const f = `${out}/video/${role}.mp4`; rate(); await tell({ store: r.store }); const p = spawn('xcrun', ['simctl', 'io', UDID, 'recordVideo', '--codec', 'h264', '--force', f], { stdio: 'ignore' }), gone = new Promise((ok) => { p.once('exit', ok); }); await wait(2000);
+  for (const x of r.core.slice(0, 10)) { await tell({ path: x }); await wait(700); } p.kill('SIGINT'); await Promise.race([gone, wait(20_000)]); if (!fs.existsSync(f)) say(`FAULT no video of ${role}`); }
+const films = async () => { say('== video'); for (const [role, r] of Object.entries(plan)) await film(role, r); };
 const rate = () => { if (DATABASE_URL) try { execFileSync('psql', [DATABASE_URL, '-qc', 'delete from app.rate_limit_hits']); } catch { /* the next one tries again */ } };
 const slug = (p) => (p === '/' ? 'home' : p.slice(1).replaceAll('/', '_').slice(0, 60));
 async function walk(pose, core) { say(`== ${pose}`); await look(); for (const [role, r] of Object.entries(plan)) { rate(); await tell({ store: r.store }); await shot(`${pose}/${role}-0-start`); let k = 0; for (const p of core ? r.core : r.paths) { if (k++ % 8 === 0) { rate(); if (k > 1) await tell({ store: r.store }); } await tell({ path: p }); await shot(`${pose}/${role}-${slug(p)}`); } } }
@@ -24,6 +32,7 @@ const ui = async (what, v) => { await run('xcrun', ['simctl', 'ui', UDID, what, 
 
 if (!(await until(() => now, 25 * 60_000, 'the app never asked for work'))) process.exit(1);
 await quiet(60_000);
+await sim('status_bar', UDID, 'override', '--time', '9:41', '--batteryState', 'charged', '--batteryLevel', '100').catch((e) => say(`status bar left as it is: ${e.message.slice(0, 120)}`));
 if (DEVICE === 'duo') {
   // Folding and touches, on the screen people use most: the same page, scroll place and sheet must still be there.
   await duo('close'); await wait(1500); const sale = plan.sales.paths.find((p) => /^\/staff\/sales\/./.test(p)), at = () => now.window, reads = (re) => calls.splice(0).filter((c) => re.test(c)).length;
@@ -38,9 +47,9 @@ if (DEVICE === 'duo') {
   for (const [a, name] of [[['open'], 'open'], [['rotate', 'portrait'], 'open-tall'], [['rotate', 'landscape'], 'open-wide'], [['half'], 'half'], [['close'], 'closed-again']]) { await duo(...a); await wait(1200); await quiet(); await look(); await shot(`fold/sheet-${name}`); }
   await tell({ store: plan.sales.store }); await tell({ path: sale }); await duo('swipe', W / 2, 520, W / 2, 220, '--duration', 0.4); await wait(900);
   for (const [a, name] of [[['close'], '1-closed'], [['open', '--duration', 1.5], '2-open'], [['rotate', 'portrait'], '3-tall'], [['rotate', 'landscape'], '4-wide'], [['half'], '5-half'], [['close', '--duration', 1.5], '6-closed']]) { await duo(...a); await wait(1200); await quiet(); await look(); await shot(`fold/sale-${name}`); }
-  await walk('closed'); await duo('open'); await duo('rotate', 'landscape'); await wait(1500); await walk('open-wide');
+  await walk('closed'); await duo('open'); await duo('rotate', 'landscape'); await wait(1500); await walk('open-wide'); await films();
   await duo('rotate', 'portrait'); await wait(1500); await walk('open-tall', true); await duo('rotate', 'landscape'); await duo('half'); await wait(1500); await walk('half', true);
   await duo('open'); await ui('appearance', 'dark'); await walk('open-wide-dark', true); await duo('close'); await wait(1500); await walk('closed-dark', true);
   await ui('appearance', 'light'); await ui('content_size', 'accessibility-medium'); await walk('closed-large-text', true); await duo('open'); await wait(1500); await walk('open-wide-large-text', true);
-} else { await walk('light'); await ui('appearance', 'dark'); await walk('dark', true); await ui('appearance', 'light'); await ui('content_size', 'accessibility-medium'); await walk('large-text', true); }
-say(`== done: ${n} pictures, ${bad} with errors`); process.exit(0);
+} else { await walk('light'); await films(); await ui('appearance', 'dark'); await walk('dark', true); await ui('appearance', 'light'); await ui('content_size', 'accessibility-medium'); await walk('large-text', true); }
+say(`== done: ${n} pictures, ${bad} with errors, ${faults.length} faults`); process.exit(faults.length ? 1 : 0);

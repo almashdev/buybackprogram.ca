@@ -29,10 +29,10 @@ export function identityPage(rows: IdCheck[]): Page {
   const pending = rows.filter((r) => r.status === 'pending'), done = rows.filter((r) => r.status !== 'pending');
   const blocks: Block[] = pending.length ? pending.map((c): Block => ({ t: 'list', title: `${c.signer_name ?? c.seller_name ?? 'Seller'}, sale ${c.sale_code ?? ''}`, empty: '', warn: true, items: [{
     key: c.id, title: `Signed as: ${c.signer_name ?? 'not signed'}`,
-    lines: [`Address given: ${[c.address.line1, c.address.city, c.address.province, c.address.postal].filter(Boolean).join(', ')}`, `Uploaded ${stop(when(c.created_at))}`, ...(c.docs.length ? [] : ['The image is no longer stored.'])],
+    lines: [`Address given: ${[c.address.line1, c.address.city, c.address.province, c.address.postal].filter(Boolean).join(', ') || 'none'}`, `Uploaded ${stop(when(c.created_at))}`, ...(c.docs.length ? [] : ['The image is no longer stored.'])],
     to: c.sale_id ? `/staff/sales/${c.sale_id}` : undefined, images: c.docs.map((id) => ({ id, alt: 'The uploaded ID' })),
     acts: [{ name: 'identity_review', label: 'Approve: the name matches', kind: 'primary', done: 'Approved.', values: { id: c.id, approve: true } },
-      { name: 'identity_review', label: 'Reject and ask again', done: 'Done.', values: { id: c.id, approve: false }, fields: [f('reason', 'What the seller must fix (they read this)', 'text', { hint: 'The photo is blurred. Please retake it in good light.' })] }] }] }))
+      { name: 'identity_review', label: 'Reject and ask again', kind: 'danger', done: 'Done.', values: { id: c.id, approve: false }, fields: [f('reason', 'What the seller must fix (they read this)', 'text', { hint: 'The photo is blurred. Retake it.' })] }] }] }))
     : [{ t: 'list', title: 'Waiting for review', empty: 'No ID is waiting.', items: [] }];
   blocks.push({ t: 'list', title: 'Reviewed in the last 14 days', empty: 'None.', items: done.map((c) => ({ key: c.id, title: `${when(c.reviewed_at)}: ${c.seller_name ?? 'Seller'}`, lines: c.reason ? [c.reason] : [], badges: [badge(c.status, c.status === 'approved' ? 'ok' : 'bad')] })) });
   return { title: 'ID checks', purpose: 'Compare the ID with the name on the bill of sale. Approve when the name matches and the ID is a real, current government photo ID. A payout stays blocked until then.', blocks };

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitEyebrow, anchorOf, blockAnchor, isPhoneLink, presetModel, presetSpec, formProblems, isRedirect, findModels, shortLink, type Block } from './pub.ts';
+import { splitEyebrow, anchorOf, blockAnchor, isPhoneLink, presetModel, presetSpec, formProblems, isRedirect, findModels, pickModels, doneLines, shortLink, type Block } from './pub.ts';
 
 test('eyebrow, anchors and links', () => {
   assert.deepEqual(splitEyebrow('Instant quote\nWhat is it worth?'), { eyebrow: 'Instant quote', heading: 'What is it worth?' });
@@ -35,4 +35,14 @@ test('typing a model keeps the headings that still have a match and hides the re
 test('a short link keeps the spelling of a product and an address', () => {
   assert.equal(shortLink('What is my iPhone 13 worth?'), 'iPhone 13'); assert.equal(shortLink('iPhone 13: sell or trade in'), 'iPhone 13: sell or trade in');
   assert.equal(shortLink('sales@example.test'), 'sales@example.test'); assert.equal(shortLink('get a quote'), 'Get a quote');
+});
+test('the model typed in full is offered before its Pro and Max', () => {
+  const m = [{ name: 'iPhone 13 Pro Max' }, { name: 'iPhone 13' }, { name: 'iPhone 14' }, { name: 'iPhone 13 Pro' }];
+  assert.deepEqual(pickModels(m, ' iphone 13').map((x) => x.name), ['iPhone 13', 'iPhone 13 Pro', 'iPhone 13 Pro Max']); assert.equal(pickModels(m, ' '), m);
+  const l = (label: string) => ({ label, to: '/x' });
+  assert.deepEqual(findModels([{ t: 'h2', text: 'iPhones' }, { t: 'links', items: [l('iPhone 13 Pro Max: up to $600'), l('iPhone 13: up to $450')] }], 'iphone 13')[1], { t: 'links', items: [l('iPhone 13: up to $450'), l('iPhone 13 Pro Max: up to $600')] });
+});
+test('a confirmation by email is promised only to a person who gave one', () => {
+  const done = 'Thank you. We have it.\nA confirmation is on its way to your email. A person replies soon.';
+  assert.deepEqual(doneLines(done, true), done.split('\n')); assert.deepEqual(doneLines(done, false), ['Thank you. We have it.', 'A person replies soon.']);
 });
