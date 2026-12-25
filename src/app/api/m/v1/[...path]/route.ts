@@ -6,6 +6,7 @@ import { allowed, clientKey } from '@/server/forms';
 import { catalogue, siteFacts } from '@/server/site';
 import { cleanValue } from '@/features/device-test/shot';
 import { HANDLERS } from '@/features/mobile/modules';
+import { alertSeen } from '@/server/alert-seen';
 import { verifyElevation } from '@/features/mobile/modules/elevate';
 import { sellerFromRequest } from '@/features/mobile/modules/seller-auth';
 import { MobileError, matchPattern, type Ctx } from '@/features/mobile/registry';
@@ -49,6 +50,8 @@ async function handleModule(req: Request, path: string[]): Promise<Response> {
   if (req.method === 'POST') { if (Number(req.headers.get('content-length') ?? 0) > (h.auth === 'staff' ? 200000 : 20000)) return fail('That is too long.', 'bad_request', 413); try { body = await req.json(); } catch { body = {}; } }
   const ctx: Ctx = { params, query: new URL(req.url).searchParams, body, staff, seller, headers: req.headers, elevated,
     asStaff: (call, name, p = {}) => door({ id: staff!.staff_id, aal: 'aal2' }, call, name, p) as never };
+  // the page a staff member opened in the app reads the alerts that point at it, as on the website
+  if (staff && req.method === 'GET') await alertSeen(staff.staff_id, [], `/${joined}${ctx.query.size ? `?${ctx.query}` : ''}`);
   try { return done(await h.run(ctx)); } catch (e) { return e instanceof MobileError ? fail(e.message, e.code, e.status) : refuse(e); }
 }
 

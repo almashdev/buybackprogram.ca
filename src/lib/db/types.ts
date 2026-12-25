@@ -18,6 +18,9 @@ export interface AppFunctions {
   ai_served_add: { args: ['p']; returns: 'void' };
   ai_spend: { args: ['p_now']; returns: 'jsonb' };
   ai_usage_add: { args: ['p_feature', 'p_in', 'p_out', 'p_micro_cents']; returns: 'void' };
+  alert_points_at: { args: ['p_url', 'p_path']; returns: 'boolean' };
+  alert_seen: { args: ['p_staff', 'p_ids', 'p_path']; returns: 'integer' };
+  alert_seen_all: { args: ['p_key']; returns: 'integer' };
   api_auth: { args: ['p_token_hash', 'p_app']; returns: 'jsonb' };
   api_preview_new: { args: ['p_key', 'p_tool', 'p_args']; returns: 'uuid' };
   api_preview_use: { args: ['p_key', 'p_id', 'p_tool', 'p_args']; returns: 'boolean' };
