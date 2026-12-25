@@ -34,7 +34,7 @@ export async function TypeHub({ type }: { type: (typeof TYPE_IDS)[number] }) {
   ].filter((x): x is VizSection => !!x);
   return (
     <Page title={d.h1} lead={d.lead} trail={trail}>
-      <section aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className={`${h2} mb-4`}>Get your quote</h2><Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type, model: '' }} /></section>
+      <section aria-labelledby="quote" className="mb-12 max-w-[45rem]"><h2 id="quote" className={`${h2} mb-4`}>Get your quote</h2><Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type, model: '' }} /></section>
       <ModelFinder groups={[{ ...group, title: `${d.plural} we buy` }]} />
       <VizBoard sections={sections} />
       {d.priced.length ? <PriceWatchBox devices={d.priced} conditions={cat.conditions} /> : null}

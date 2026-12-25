@@ -24,7 +24,7 @@ export default async function EventPage({ params }: P) {
     location: { '@type': 'Place', name: e.place_name, address: { '@type': 'PostalAddress', streetAddress: e.address, addressLocality: e.town, addressCountry: 'CA' } }, organizer: { '@type': 'Organization', name: 'BuyBack Program', url: ORIGIN }, url: `${ORIGIN}/events/${e.slug}` };
   return (
     <Page title={e.title} lead={e.summary} trail={trail}>
-      <div className="max-w-[760px]">
+      <div className="max-w-[47.5rem]">
         {e.over ? <p className="text-grey-text mb-4">This event has ended. See <Link className="underline text-navy" href="/events">what is coming up</Link>, or get a quote online any day.</p> : null}
         <p className="text-navy font-semibold">{longDate(e.starts_at)}, {time(e.starts_at)} to {time(e.ends_at)}</p>
         <p className="text-grey-text mb-4">{e.place_name}, {e.address}, {e.town}</p>

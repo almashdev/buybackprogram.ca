@@ -44,7 +44,7 @@ async function staffCookie(req: NextRequest): Promise<string | null> {
   return next ? setCookieHeader('buyback', await seal(next, secret)) : clearCookieHeader('buyback');
 }
 
-// REQ-115 (0109): what a Sales person's own domain answers: their page at /, its photo, and nothing else of this site. Every other
+// REQ-115 (0110): what a Sales person's own domain answers: their page at /, its photo, and nothing else of this site. Every other
 // address goes to the same address here with the page named, so the visit still counts. Null: this host is nobody's page.
 const PAGE_PHOTO = /^\/p\/[^/]+\/photo\/[^/]+$/;
 async function ownDomain(req: NextRequest, host: string): Promise<{ answer: Response } | { page: string } | null> {
@@ -103,7 +103,7 @@ export async function proxy(req: NextRequest) {
   const res = NextResponse.next({ request: { headers: h } });
   for (const [k, v] of out) res.headers.set(k, v);
   if (cookie) res.headers.append('set-cookie', cookie);
-  // a visit to a staff page, or from one on its own domain (?via=): the next form this visitor sends is that person's (0109)
+  // a visit to a staff page, or from one on its own domain (?via=): the next form this visitor sends is that person's (0110)
   const from = /^\/p\/([^/]+)$/.exec(url.pathname)?.[1] ?? url.searchParams.get('via') ?? '';
   const visit = req.method === 'GET' && HANDLE_RE.test(from) ? await pageRoute(null, from).catch(() => null) : null;
   if (visit?.via) res.headers.append('set-cookie', pageRefCookie(visit.via, visit.ref_days));

@@ -98,7 +98,7 @@ async function cancellation(): Promise<PageDoc> {
     { t: 'h2', text: 'More' }, { t: 'p', text: 'This page sums up the terms of use. If the two ever differ, the terms apply.' }, { t: 'links', items: [{ label: 'Terms of use', to: '/terms' }, { label: 'Contact us', to: '/contact' }] }]);
 }
 
-/** A Sales person's page (0109): who they are, the devices they buy with today's prices, and a form that reaches them. */
+/** A Sales person's page (0110): who they are, the devices they buy with today's prices, and a form that reaches them. */
 async function person(handle: string): Promise<PageDoc | null> {
   const [p, cat, route] = await Promise.all([staffPage(handle), catalogue(), pageRoute(null, handle)]); if (!p) return null;
   const items = pageCards(cat, p.items), photo = photoPath(p);

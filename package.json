@@ -28,8 +28,16 @@
     "smoke": "node scripts/smoke.mjs",
     "check": "bash scripts/check-all.sh"
   },
+  "browserslist": [
+    "chrome >= 80",
+    "edge >= 80",
+    "firefox >= 78",
+    "safari >= 13.1",
+    "ios_saf >= 13.4",
+    "samsung >= 13"
+  ],
   "dependencies": {
-    "@almash/kit": "github:almashdev/almash#kit-v0.60.3",
+    "@almash/kit": "github:almashdev/almash#kit-v0.70.0",
     "lucide-react": "^0.564.0",
     "next": "16.4.6",
     "postgres": "^3.4.9",

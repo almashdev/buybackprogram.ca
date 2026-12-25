@@ -50,7 +50,7 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
   const photos = (kind: string) => s.photos.filter((p) => p.kind === kind);
   const described = bulk ? `${s.devices.length} devices: ${grouped(s.devices)}` : s.devices.length > 1 ? `For your ${s.devices.length} devices, each at its own price` : s.devices.map((d) => [d.model_name, d.storage, d.quoted].filter(Boolean).join(', ')).join('; ') || s.title;
   return (
-    <div className="max-w-[760px] space-y-6">
+    <div className="max-w-[47.5rem] space-y-6">
       {!ended ? <div>
         <ol className="grid grid-cols-6 gap-1 text-xs text-center" aria-label="Progress">{STEPS.map(([k, l], i) => <li key={k} aria-current={i === step ? 'step' : undefined} className={`pt-2 border-t-4 ${i <= step ? 'border-amber text-navy font-semibold' : 'border-border text-grey-text'}`}><span className="sr-only sm:not-sr-only">{l}</span></li>)}</ol>
         <p className="sm:hidden text-sm text-navy font-semibold" aria-hidden="true">Step {step + 1} of {STEPS.length}: {STEPS[step]![1]}</p></div> : null}

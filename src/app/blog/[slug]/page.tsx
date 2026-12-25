@@ -20,7 +20,7 @@ export default async function BlogPost({ params }: P) {
   const trail = [['Home', '/'], ['Blog', '/blog'], [p.title]] as const;
   return (
     <Page title={p.title} lead={p.excerpt} trail={trail}>
-      <article className="prose max-w-[760px]" dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.content_html ?? '') }} />
+      <article className="prose max-w-[47.5rem]" dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.content_html ?? '') }} />
       <JsonLd trail={trail} path={`/blog/${p.slug}`} nodes={[article(SITE, { headline: p.title, path: `/blog/${p.slug}`, description: p.excerpt, published: p.published_at, author: 'BuyBack Program' })]} />
     </Page>
   );

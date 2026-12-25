@@ -9,7 +9,7 @@ import { cleanItems, leadItems, LIST_UNREAD, WATCH_CONSENT } from '@/lib/quote-l
 import { clientIp } from '@/lib/request-safety';
 import { rpc } from './db';
 
-export async function clientKey(): Promise<{ ip: string | null; key: string | null; ua: string | null; /** the staff page this visitor came through (0109) */ page: string | null }> {
+export async function clientKey(): Promise<{ ip: string | null; key: string | null; ua: string | null; /** the staff page this visitor came through (0110) */ page: string | null }> {
   const h = await headers();
   const ip = clientIp((n) => h.get(n), env.appEnv === 'production');
   return { ip, key: await addressKey(ip, env.visitorSalt), ua: h.get('user-agent'), page: readPageRef(h.get('cookie')) };

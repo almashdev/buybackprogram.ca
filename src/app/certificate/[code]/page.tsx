@@ -14,7 +14,7 @@ export default async function Certificate({ params }: { params: Promise<{ code: 
   const c = await checkCertificate(decodeURIComponent(code)), w = certificateWords(c);
   return (
     <Page offers={false} title={w.title} trail={trail}>
-      <div className="max-w-[720px] space-y-6" data-testid={c ? 'certificate-genuine' : 'certificate-unknown'}>
+      <div className="max-w-[45rem] space-y-6" data-testid={c ? 'certificate-genuine' : 'certificate-unknown'}>
         <p className={`rounded-xl border-2 bg-card px-5 py-4 text-navy break-words ${c ? 'border-success' : 'border-destructive'}`}>{w.text}</p>
         {w.rows.length ? <ul className="divide-y divide-border rounded-xl border border-border bg-card">{w.rows.map((r, i) => <li key={i} className="px-5 py-3 text-sm"><span className="block font-semibold text-navy break-words">{r[0]}</span><span className="block text-grey-text">{r[1]}, {r[2]}</span></li>)}</ul> : null}
         <p className="text-sm text-grey-text">{w.note}</p>

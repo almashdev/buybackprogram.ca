@@ -17,7 +17,7 @@ export default async function Faq() {
   const trail = [['Home', '/'], ['FAQ']] as const;
   return (
     <Page title="Questions and answers" lead="Quotes, offers, inspection, payment and what we buy, in plain words." trail={trail}>
-      <div className="max-w-[760px] divide-y divide-border bg-card rounded-2xl border border-border px-6">
+      <div className="max-w-[47.5rem] divide-y divide-border bg-card rounded-2xl border border-border px-6">
         {qa.map((f) => (<section key={f.question} className="py-5"><h2 className="font-semibold text-navy text-lg">{f.question}</h2><p className="text-grey-text mt-2">{f.answer}</p></section>))}
       </div>
       <p className="mt-8 text-grey-text">Still unsure? <Link className="underline text-navy" href="/contact">Ask us</Link>, see <Link className="underline text-navy" href="/devices">the devices we buy</Link> or <Link className="underline text-navy" href="/#estimator">get a quote now</Link>.</p>

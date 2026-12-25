@@ -17,7 +17,7 @@ const config: NextConfig = {
   // the Search Console and Bing verification slot (kit 0.1.7)
   async rewrites() {
     return {
-      // a Sales person's page on their own domain (0109): src/proxy.ts names the page in this header, and removes one a visitor sends.
+      // a Sales person's page on their own domain (0110): src/proxy.ts names the page in this header, and removes one a visitor sends.
       // Not a rewrite in the proxy: with the inner server on 127.0.0.1 Next.js takes that for another site and asks itself again.
       beforeFiles: [{ source: '/', has: [{ type: 'header', key: 'x-own-page', value: '(?<handle>[a-z0-9-]{3,30})' }], destination: '/own-page/:handle' }],
       afterFiles: [

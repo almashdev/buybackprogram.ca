@@ -1,4 +1,4 @@
--- 0106: the desk search shows each role only what it may open, To dos name their record, and many prices change at once.
+-- 0107: the desk search shows each role only what it may open, To dos name their record, and many prices change at once.
 select test.suite('staff desk');
 create function pg_temp.door(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
 create function pg_temp.kinds(p_who text, p_q text) returns text language sql as $$ select string_agg(distinct x ->> 'kind', ',' order by x ->> 'kind') from jsonb_array_elements(pg_temp.door(p_who, 'staff_read', 'desk_search', jsonb_build_object('q', p_q))) x $$;

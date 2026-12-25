@@ -24,7 +24,7 @@ export function Wordmark({ small }: { small?: boolean }) {
 export function Navigation() {
   return (
     <header className="fixed top-0 left-0 right-0 z-40 bg-navy/[0.97] backdrop-blur-[12px] border-b border-amber/15">
-      <div className="max-w-[1200px] mx-auto px-3 sm:px-4 h-[68px] flex items-center justify-between xl:gap-6">
+      <div className="max-w-[75rem] mx-auto px-3 sm:px-4 h-[68px] flex items-center justify-between xl:gap-6">
         <Link href="/"><Wordmark /></Link>
         <div className="flex items-center gap-1 min-[360px]:gap-4">
           <div className="hidden xl:flex items-center gap-7">
@@ -50,7 +50,7 @@ export async function Footer() {
   const links = [['Devices we buy', '/devices'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Your account', '/account'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Cancel a sale', '/cancellation'], ['Notes', '/notes']] as const;
   return (
     <footer className="bg-navy py-10 px-6">
-      <div className="max-w-[1100px] mx-auto flex flex-col gap-6">
+      <div className="max-w-[68.75rem] mx-auto flex flex-col gap-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <Link href="/"><Wordmark small /></Link>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">{links.map(([l, h]) => <li key={h}><Link href={h} className="text-white/60 hover:text-amber transition-colors text-sm">{l}</Link></li>)}</ul>
@@ -86,9 +86,9 @@ export function Page({ title, lead, trail, offers = 'en', children }: { title: s
       <Navigation />
       <main>
         <header className="bg-navy pt-[108px] pb-12 px-6 relative overflow-hidden"><div className="absolute inset-0 grid-texture" aria-hidden="true" />
-          <div className="relative max-w-[1100px] mx-auto"><Crumbs trail={trail} /><h1 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold">{title}</h1>{lead ? <p className="text-white/70 text-lg mt-3 max-w-2xl">{lead}</p> : null}</div>
+          <div className="relative max-w-[68.75rem] mx-auto"><Crumbs trail={trail} /><h1 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold">{title}</h1>{lead ? <p className="text-white/70 text-lg mt-3 max-w-2xl">{lead}</p> : null}</div>
         </header>
-        <div className="max-w-[1148px] mx-auto px-6 py-12">{children}</div>
+        <div className="max-w-[71.75rem] mx-auto px-6 py-12">{children}</div>
       </main>
       {offers ? <OfferBar lang={offers} /> : null}
       <Footer />

@@ -11,7 +11,7 @@ export default async function Profile() {
   const h = await rpc<Home>('seller_home', { p_seller: me.id });
   return (
     <Page offers={false} title="Payout details and password" trail={[['Home', '/'], ['Your account', '/account'], ['Profile']]}>
-      <div className="max-w-[520px] space-y-10">
+      <div className="max-w-[32.5rem] space-y-10">
         <section><h2 className="font-[var(--font-clash)] text-navy text-lg font-semibold mb-3">How you are paid</h2>
           <SellerForm use="saveProfile" button="Save payout details" money>
             <div><label className={label} htmlFor="pm">Payout method</label><select id="pm" name="payout_method" className={input} defaultValue={h.payout_method ?? h.methods[0]?.id}>{h.methods.map((m) => <option key={m.id} value={m.id}>{m.label.charAt(0).toUpperCase() + m.label.slice(1)}</option>)}</select></div>

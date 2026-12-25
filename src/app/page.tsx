@@ -33,12 +33,12 @@ export default async function Home() {
       <main>
         <section id="home" className="bg-navy relative overflow-hidden pt-[68px]">
           <div className="absolute inset-0 grid-texture" aria-hidden="true" /><div className="absolute inset-0 amber-glow-tr" aria-hidden="true" />
-          <div className="relative max-w-[1100px] mx-auto px-6 py-20 grid lg:grid-cols-2 gap-12 items-center">
+          <div className="relative max-w-[68.75rem] mx-auto px-6 py-20 grid lg:grid-cols-2 gap-12 items-center">
             <div className="flex flex-col gap-7">
               <p className="inline-flex items-center gap-2 border border-amber rounded-full px-4 py-1.5 w-fit text-amber text-sm"><span className="w-2 h-2 bg-amber rounded-full animate-pulse-dot" aria-hidden="true" />{s.site_area} and by mail across Canada</p>
               <HeroMark />
               <h1 className="font-[var(--font-clash)] text-white text-[clamp(2.5rem,5vw,3.8rem)] leading-[1.1] tracking-[-0.02em]">Sell your phone.<br /><span className="text-amber">Get paid fast.</span></h1>
-              <p className="text-white/70 text-lg max-w-[460px] leading-relaxed">Fast, fair offers on used iPhones, Android phones, iPads and MacBooks. Mail it in or drop it off. No listings, no waiting.</p>
+              <p className="text-white/70 text-lg max-w-[28.75rem] leading-relaxed">Fast, fair offers on used iPhones, Android phones, iPads and MacBooks. Mail it in or drop it off. No listings, no waiting.</p>
               <div className="flex flex-wrap gap-4">
                 <Link data-bm="primary" href="#estimator" className="inline-flex items-center gap-2 bg-amber text-navy font-semibold px-6 py-3 rounded-lg hover:bg-amber-light transition-colors"><Smartphone className="w-5 h-5" aria-hidden="true" />Get a quote</Link>
                 <Link href="#business-sales" className="inline-flex items-center gap-2 border border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-white/10 transition-colors"><Building2 className="w-5 h-5" aria-hidden="true" />Selling for a business?</Link>
@@ -56,18 +56,18 @@ export default async function Home() {
           </div>
         </section>
 
-        <section id="estimator" className="bg-secondary py-20 px-4 sm:px-8"><div className="max-w-[720px] mx-auto">
+        <section id="estimator" className="bg-secondary py-20 px-4 sm:px-8"><div className="max-w-[45rem] mx-auto">
           <div className="text-center mb-10"><span className={eyebrow}>Instant quote</span><h2 className={`${h2} mb-4`}>What is your device worth?</h2><p className="text-grey-text max-w-lg mx-auto">Enter your device details and see a real quote in seconds. No commitment.</p></div>
           <Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} />
           <ul className="flex flex-wrap justify-center gap-3 mt-8">{[...cat.types.map((t) => [t.plural, `/sell-${t.id}`]), ['Damaged devices', '/devices#conditions'], ['Bulk and business', '/business']].map(([l, h]) => <li key={l}><Link href={h!} className="inline-flex px-4 py-2 rounded-full border border-amber bg-amber/5 text-navy text-sm">{l}</Link></li>)}</ul>
         </div></section>
 
-        <section id="how-it-works" className="bg-card py-20 px-6"><div className="max-w-[1100px] mx-auto">
+        <section id="how-it-works" className="bg-card py-20 px-6"><div className="max-w-[68.75rem] mx-auto">
           <div className="mb-10"><span className={eyebrow}>How it works</span><h2 className={h2}>Simple. Fast. Done.</h2></div>
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">{howItWorks(s).map((st, i) => <li key={st.title} className="border border-border rounded-xl p-6"><span className="text-amber-ink text-xs font-semibold uppercase tracking-wider">Step {String(i + 1).padStart(2, '0')}</span><h3 className="font-[var(--font-clash)] text-navy font-semibold mt-3 mb-2">{st.title}</h3><p className="text-grey-text text-sm leading-relaxed">{st.text}</p></li>)}</ol>
         </div></section>
 
-        <section id="get-offer" className="bg-secondary py-20 px-4 sm:px-8"><div className="max-w-[1100px] mx-auto grid lg:grid-cols-[1fr_340px] gap-10">
+        <section id="get-offer" className="bg-secondary py-20 px-4 sm:px-8"><div className="max-w-[68.75rem] mx-auto grid lg:grid-cols-[1fr_340px] gap-10">
           <div><span className={eyebrow}>Get an offer</span><h2 className={`${h2} mb-3`}>Send us your device details</h2><p className="text-grey-text mb-8">Prefer to skip the estimator? Tell us what you have and a person replies {s.reply_time_text}.</p>
             <div className="bg-card rounded-2xl border border-border p-6 sm:p-8"><LeadForm kind="sell" dropoff={s.dropoff_enabled} /></div></div>
           <aside className="bg-navy rounded-2xl p-7 text-white h-fit"><h3 className="font-[var(--font-clash)] text-lg font-semibold mb-4">What to expect</h3>
@@ -76,7 +76,7 @@ export default async function Home() {
         </div></section>
 
         <section id="business-sales" className="bg-navy py-20 px-4 sm:px-8 relative overflow-hidden"><div className="absolute inset-0 amber-glow-bl" aria-hidden="true" />
-          <div className="relative max-w-[1100px] mx-auto grid lg:grid-cols-2 gap-10">
+          <div className="relative max-w-[68.75rem] mx-auto grid lg:grid-cols-2 gap-10">
             <div className="text-white"><span className={eyebrowOnNavy}>Business sales</span><h2 className="font-[var(--font-clash)] text-3xl md:text-4xl font-semibold mb-4">Selling devices for a business?</h2>
               <p className="text-white/70 mb-6">One quote, one collection and one payment for your whole fleet of phones, tablets or laptops.</p>
               <ul className="space-y-3 text-white/85">{businessBenefits(s).map((b) => <li key={b} className="flex gap-3"><span className="text-amber" aria-hidden="true">+</span>{b}</li>)}</ul>
@@ -84,22 +84,22 @@ export default async function Home() {
             <div className="bg-card rounded-2xl p-6 sm:p-8"><LeadForm kind="bulk" /></div>
           </div></section>
 
-        <section id="why-us" className="bg-card py-20 px-6"><div className="max-w-[1100px] mx-auto">
+        <section id="why-us" className="bg-card py-20 px-6"><div className="max-w-[68.75rem] mx-auto">
           <div className="text-center mb-10"><span className={eyebrow}>Why BuyBack Program</span><h2 className={`${h2} mb-4`}>The fast way to sell your device</h2><p className="text-grey-text max-w-lg mx-auto">No listings. No strangers. No waiting weeks for a buyer.</p></div>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">{whyUs(s).map((w, i) => { const Icon = ICONS[i]!; return <li key={w.title} className="border border-border rounded-xl p-6"><Icon className="w-7 h-7 text-amber mb-4" aria-hidden="true" /><h3 className="font-[var(--font-clash)] text-navy font-semibold mb-2">{w.title}</h3><p className="text-grey-text text-sm leading-relaxed">{w.text}</p></li>; })}</ul>
         </div></section>
 
-        <section id="faq" className="bg-secondary py-20 px-6"><div className="max-w-[720px] mx-auto">
+        <section id="faq" className="bg-secondary py-20 px-6"><div className="max-w-[45rem] mx-auto">
           <div className="text-center mb-10"><span className={eyebrow}>FAQ</span><h2 className={h2}>Common questions</h2></div>
           <div className="divide-y divide-border bg-card rounded-2xl border border-border px-6">{qa.map((f) => <details key={f.question} className="py-5 group"><summary className="cursor-pointer list-none font-semibold text-navy flex justify-between gap-4">{f.question}<span className="text-amber group-open:rotate-45 transition-transform" aria-hidden="true">+</span></summary><p className="text-grey-text text-sm leading-relaxed mt-3 pr-8">{f.answer}</p></details>)}</div>
         </div></section>
 
-        <section className="bg-navy py-20 px-6 relative overflow-hidden"><div className="absolute inset-0 amber-glow-center" aria-hidden="true" /><div className="relative max-w-[800px] mx-auto text-center">
+        <section className="bg-navy py-20 px-6 relative overflow-hidden"><div className="absolute inset-0 amber-glow-center" aria-hidden="true" /><div className="relative max-w-[50rem] mx-auto text-center">
           <h2 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] font-semibold mb-4">Turn your old device into <span className="text-amber">money</span></h2>
           <p className="text-white/70 mb-8 max-w-md mx-auto">Fast offers. Fast payment. No listings, no hassle.</p>
           <Link data-bm="primary" href="#estimator" className="inline-block bg-amber text-navy font-semibold px-8 py-4 rounded-lg hover:bg-amber-light transition-colors text-lg">Get a quote</Link></div></section>
 
-        <section id="contact" className="bg-card py-20 px-4 sm:px-8"><div className="max-w-[1100px] mx-auto grid lg:grid-cols-[340px_1fr] gap-10">
+        <section id="contact" className="bg-card py-20 px-4 sm:px-8"><div className="max-w-[68.75rem] mx-auto grid lg:grid-cols-[340px_1fr] gap-10">
           <div><span className={eyebrow}>Contact</span><h2 className={`${h2} mb-4`}>Talk to us</h2>
             <ul className="space-y-3 text-grey-text">{s.site_email ? <li>Email: <a className="underline text-navy" href={`mailto:${s.site_email}`}>{s.site_email}</a></li> : null}{s.site_phone ? <li>Phone: <a className="underline text-navy" href={`tel:${s.site_phone}`}>{phoneDisplay(s.site_phone)}</a></li> : null}<li>{s.site_area}</li></ul>
             <ContactButtons phone={s.site_phone} whatsapp={s.site_whatsapp} dark /></div>

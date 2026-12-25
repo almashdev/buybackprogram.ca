@@ -1,4 +1,4 @@
--- 0108: who owns an account, and three smaller rules.
+-- 0109: who owns an account, and three smaller rules.
 -- 1. An account whose address nobody had proved keeps no password and no open session from before the proof. Google, the emailed
 --    sign-in link and the Almash login (REQ-114) all go through app.seller_prove.
 -- 2. app.seller_almash: the seller of an address the Almash hub has proved. It follows merged addresses, as Google does.
@@ -75,4 +75,4 @@ select pg_temp.patch_fn('app.seller_birthday_set(uuid,text)'::regprocedure, $o$ 
 
 revoke all on function app.seller_prove(uuid), app.seller_almash(text), app.price_watch_confirm(text) from public, anon, authenticated, service_role;
 grant execute on function app.seller_almash(text), app.price_watch_confirm(text) to service_role;
-update app.schema_marker set version = 108, applied_at = now();
+update app.schema_marker set version = 109, applied_at = now();

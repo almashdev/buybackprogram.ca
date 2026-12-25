@@ -20,7 +20,7 @@ export type Block =
   | { t: 'form'; id: string; title?: string; fields: FormField[]; submit: string; done: string }
   | { t: 'note'; kind: 'ok' | 'warn' | 'bad'; text: string };
 export type FormField = { name: string; label: string; kind?: 'text' | 'email' | 'phone' | 'number' | 'long' | 'pick'; required?: boolean; options?: Array<{ value: string; label: string }>; hint?: string };
-export type PageDoc = { path: string; title: string; description?: string; trail?: Cta[]; blocks: Block[]; /** a Sales person's page: a form sent within these days is theirs (0109) */ ref?: { handle: string; days: number } };
+export type PageDoc = { path: string; title: string; description?: string; trail?: Cta[]; blocks: Block[]; /** a Sales person's page: a form sent within these days is theirs (0110) */ ref?: { handle: string; days: number } };
 
 /** Every `to` and cta in a doc, for tests that check each link opens a native screen. */
 export function docLinks(d: PageDoc): string[] {

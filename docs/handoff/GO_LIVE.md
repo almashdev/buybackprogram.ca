@@ -1,6 +1,6 @@
 # BuyBack go-live
 
-The steps that put buybackprogram.ca live, in order. Do not skip ahead: each step needs the one before it. Checked against the code on 2026-12-25 (schema 0108).
+The steps that put buybackprogram.ca live, in order. Do not skip ahead: each step needs the one before it. Checked against the code on 2026-12-25 (schema 0109).
 
 **State today:** the site, the database and the phone app are built. Nothing is deployed, because nobody owns the domain yet. The Almash server is running.
 
@@ -15,7 +15,7 @@ The steps that put buybackprogram.ca live, in order. Do not skip ahead: each ste
 | 5 | Owner | GitHub, this repository, Settings, Environments, `production`, secret **`APP_SECRETS`**: one `NAME='value'` line for each key | GitHub shows the secret with today's date |
 | 6 | Claude | Workflows `ses-env` (Amazon SES) and `ai-env` (the paid AI service), when another brand has not run them already | Both runs are green |
 | 7 | Claude | Merge the release to `main`. In this repository: Actions, **ci**, Run workflow on `main`, action `deploy` | The deploy job is green. It migrates, starts the new version, checks it, and goes back by itself if a check fails |
-| 8 | Claude | Workflow `server-dns`, app `buyback`: `check`, then `apply`, then `location` (the live map needs it) | `https://buybackprogram.ca/api/health` answers `ok`, with `schema` and `db_schema` both 0108 or newer and equal |
+| 8 | Claude | Workflow `server-dns`, app `buyback`: `check`, then `apply`, then `location` (the live map needs it) | `https://buybackprogram.ca/api/health` answers `ok`, with `schema` and `db_schema` both 0109 or newer and equal |
 | 9 | Claude | Workflow `ses-dns` for buybackprogram.ca | The run lists the DKIM, MX, SPF and DMARC records. Amazon SES shows the domain as verified |
 | 10 | Owner, then Claude | Cloudflare, buybackprogram.ca, Email, Email Routing, **Enable**. Then Claude runs workflow `email-routing`. Press the link in the email Cloudflare sends to the mailbox | An email to hello@buybackprogram.ca arrives in the mailbox |
 | 11 | Owner | Open hub.almash.ca, approve your BuyBack Admin membership, then open buybackprogram.ca/staff | You land on Today as an Admin |

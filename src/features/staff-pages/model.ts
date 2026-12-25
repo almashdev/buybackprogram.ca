@@ -2,7 +2,7 @@ import type { PageItem, PersonalPageMine } from '@almash/kit/personal-page/model
 import type { PlanData, PlanWords } from '@almash/kit/plans/model';
 import type { Catalogue } from '@/server/site';
 
-// Staff pages and plans (REQ-115, 0109): what the site, the portal and the phone app share. Pure code.
+// Staff pages and plans (REQ-115, 0110): what the site, the portal and the phone app share. Pure code.
 
 /** What the door answers for a person's own page (staff_read:my_page and every page write). */
 export interface MyPage { mine: PersonalPageMine; plan: PlanData; name: string; replaced?: string | null }

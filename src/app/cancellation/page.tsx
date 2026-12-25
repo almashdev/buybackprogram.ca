@@ -18,7 +18,7 @@ export default async function Cancellation() {
   const h = 'font-[var(--font-clash)] text-navy text-2xl font-semibold mt-10 mb-3';
   return (
     <Page title="Cancel a sale or decline an offer" lead="You are never charged by BuyBack Program, and you can say no at every step." trail={trail}>
-      <div className="max-w-[760px]">
+      <div className="max-w-[47.5rem]">
         <h2 className={h}>A quote</h2>
         <p className={p}>A quote from the estimator is not an offer and commits you to nothing. It is held for {s.quote_valid_days} days, then it ends by itself.</p>
         <h2 className={h}>An offer</h2>

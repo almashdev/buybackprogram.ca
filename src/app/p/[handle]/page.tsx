@@ -13,7 +13,7 @@ import { catalogue } from '@/server/site';
 import { photoPath, staffPage } from '@/server/staff-pages';
 
 export const dynamic = 'force-dynamic';
-// A Sales person's public page (REQ-115, 0109) on this site's address. A draft, a page taken down and a suspended person are a 404.
+// A Sales person's public page (REQ-115, 0110) on this site's address. A draft, a page taken down and a suspended person are a 404.
 const read = cache((handle: string) => staffPage(handle));
 type P = { params: Promise<{ handle: string }> };
 

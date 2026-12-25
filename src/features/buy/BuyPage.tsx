@@ -54,9 +54,9 @@ export async function buyMetadata(parts: string[]): Promise<Metadata> {
 function BuyShell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="bg-navy px-6 py-4"><div className="max-w-[1100px] mx-auto flex items-center justify-between"><Link href="/buy"><Wordmark /></Link><Link className="text-white/80 hover:text-amber text-sm p-2 -m-2" href="/shop">Shop</Link></div></header>
+      <header className="bg-navy px-6 py-4"><div className="max-w-[68.75rem] mx-auto flex items-center justify-between"><Link href="/buy"><Wordmark /></Link><Link className="text-white/80 hover:text-amber text-sm p-2 -m-2" href="/shop">Shop</Link></div></header>
       <main>{children}</main>
-      <footer className="bg-navy px-6 py-8"><ul className="max-w-[1100px] mx-auto flex flex-wrap gap-x-6 gap-y-2 text-sm"><li><Link className="text-white/60 hover:text-amber" href="/shop">Shop</Link></li><li><Link className="text-white/60 hover:text-amber" href="/privacy">Privacy policy</Link></li><li><Link className="text-white/60 hover:text-amber" href="/terms">Terms of use</Link></li><li><Link className="text-white/60 hover:text-amber" href="/contact">Contact</Link></li></ul></footer>
+      <footer className="bg-navy px-6 py-8"><ul className="max-w-[68.75rem] mx-auto flex flex-wrap gap-x-6 gap-y-2 text-sm"><li><Link className="text-white/60 hover:text-amber" href="/shop">Shop</Link></li><li><Link className="text-white/60 hover:text-amber" href="/privacy">Privacy policy</Link></li><li><Link className="text-white/60 hover:text-amber" href="/terms">Terms of use</Link></li><li><Link className="text-white/60 hover:text-amber" href="/contact">Contact</Link></li></ul></footer>
     </>
   );
 }
@@ -78,13 +78,13 @@ export async function BuyPage({ parts }: { parts: string[] }) {
   const trail: Array<readonly [string, string?]> = [['Home', '/'], ['Used devices', '/buy'], tail.length ? [name, `/buy/${a.model}`] : [name], ...tail.map((t, k) => (k === tail.length - 1 ? [t] as const : [t, `/buy/${a.model}/${a.grade}`] as const))];
   return (
     <BuyShell>
-      <section className="bg-navy px-6 pb-12 pt-6"><div className="max-w-[1100px] mx-auto"><h1 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold">{w.title}</h1>
+      <section className="bg-navy px-6 pb-12 pt-6"><div className="max-w-[68.75rem] mx-auto"><h1 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold">{w.title}</h1>
         <p className="text-white/70 text-lg mt-3 max-w-2xl">{stock.length ? `${stock.length} in stock, from ${dollars(Math.min(...stock.map((i) => i.price_cents)))}. Each device is graded and tested before it is listed.` : `We add devices as they pass inspection, each one graded and tested.`}{place && !ok ? ` Delivery to ${place.country} is coming soon.` : ''}</p></div></section>
-      <div className="max-w-[1148px] mx-auto px-6 py-12">
+      <div className="max-w-[71.75rem] mx-auto px-6 py-12">
         {stock.length ? <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-12">{full.slice(0, 12).map((i) => <li key={i.number}><ShopCard item={i} /></li>)}</ul>
           : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">None in stock right now. <Link className="underline" href="/shop">See the shop</Link> for what is.</p>}
         <VizBoard sections={board.sections} />
-        {board.sources.length ? <p className="text-grey-text text-xs mb-12 max-w-[760px]">Sources: {board.sources.map((x) => x.name).join('; ')}.</p> : null}
+        {board.sources.length ? <p className="text-grey-text text-xs mb-12 max-w-[47.5rem]">Sources: {board.sources.map((x) => x.name).join('; ')}.</p> : null}
         {a.grade || a.place ? <nav aria-label="More" className="border-t border-border pt-8"><h2 className={h2}>More {name}</h2><ul className="flex flex-wrap gap-3">
           {a.grade || a.place ? <li><Link className={chip} href={`/buy/${a.model}`}>All {name}</Link></li> : null}
           {near.map((q) => <li key={q.slug}><Link className={chip} href={`/buy/${a.model}${a.grade ? `/${a.grade}` : ''}/in/${q.slug}`}>{name} in {q.name}</Link></li>)}
@@ -103,8 +103,8 @@ export async function BuyHub() {
   const list = combos(models, items).filter((c) => !c.grade);
   return (
     <BuyShell>
-      <section className="bg-navy px-6 pb-12 pt-6"><div className="max-w-[1100px] mx-auto"><h1 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold">Used phones, tablets and laptops in stock</h1><p className="text-white/70 text-lg mt-3 max-w-2xl">Every device is graded and tested before it is listed.</p></div></section>
-      <div className="max-w-[1148px] mx-auto px-6 py-12">{list.length ? <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 mb-12">{list.map((c) => { const name = models.get(c.model)!, of = stockFor(name, items, null, [...models.values()]); return <li key={c.model}><Link className="flex items-center justify-between gap-3 h-full rounded-lg border border-border bg-card px-4 py-3 hover:border-amber" href={`/buy/${c.model}`}><span className="min-w-0"><span className="block font-semibold text-navy">{name}</span><span className="block text-sm text-grey-text">{of.length} in stock</span></span><span className="shrink-0 text-navy font-semibold">from {dollars(Math.min(...of.map((i) => i.price_cents)))}</span></Link></li>; })}</ul>
+      <section className="bg-navy px-6 pb-12 pt-6"><div className="max-w-[68.75rem] mx-auto"><h1 className="font-[var(--font-clash)] text-white text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold">Used phones, tablets and laptops in stock</h1><p className="text-white/70 text-lg mt-3 max-w-2xl">Every device is graded and tested before it is listed.</p></div></section>
+      <div className="max-w-[71.75rem] mx-auto px-6 py-12">{list.length ? <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 mb-12">{list.map((c) => { const name = models.get(c.model)!, of = stockFor(name, items, null, [...models.values()]); return <li key={c.model}><Link className="flex items-center justify-between gap-3 h-full rounded-lg border border-border bg-card px-4 py-3 hover:border-amber" href={`/buy/${c.model}`}><span className="min-w-0"><span className="block font-semibold text-navy">{name}</span><span className="block text-sm text-grey-text">{of.length} in stock</span></span><span className="shrink-0 text-navy font-semibold">from {dollars(Math.min(...of.map((i) => i.price_cents)))}</span></Link></li>; })}</ul>
         : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">Nothing is in stock right now. We add devices as they pass inspection. <Link className="underline" href="/shop">See the shop</Link>.</p>}
         <VizBoard sections={hubBoard(cat.conditions)} /></div>
       <Ld trail={[['Home', '/'], ['Used devices']]} path="/buy" />

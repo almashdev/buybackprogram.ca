@@ -12,7 +12,7 @@ export default async function Alerts() {
     <>
       <Head title="Alerts" purpose="New leads, unclaimed leads, hot visitors and site checks. Each also went to your email.">{d.unread ? <ActForm call="staff_do" name="alerts_read" label="Mark all read" /> : null}</Head>
       <AlertList items={d.rows} empty="No alerts yet." />
-      <div className="mt-6 max-w-[560px]"><AppAlertsCard /></div>
+      <div className="mt-6 max-w-[35rem]"><AppAlertsCard /></div>
     </>
   );
 }

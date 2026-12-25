@@ -20,7 +20,7 @@ export default async function FaqFr() {
   return (
     <div lang="fr-CA">
       <Page offers="fr" title="Questions et réponses" lead="Offres, inspection, paiement et ce que nous achetons, en mots simples." trail={trail}>
-        <div className="max-w-[760px] divide-y divide-border bg-card rounded-2xl border border-border px-6">
+        <div className="max-w-[47.5rem] divide-y divide-border bg-card rounded-2xl border border-border px-6">
           {FR_FAQ.map((f) => (<section key={f.question} className="py-5"><h2 className="font-semibold text-navy text-lg">{f.question}</h2><p className="text-grey-text mt-2">{f.answer}</p></section>))}
         </div>
         <p className="mt-8 text-grey-text">{FR.noteEnglish} <Link className="underline text-navy" href="/fr">Voir les appareils que nous achetons</Link> <Link className="underline text-navy ml-4" href="/faq" hrefLang="en-CA">English</Link></p>

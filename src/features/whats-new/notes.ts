@@ -55,6 +55,11 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'The list under it still shows what each visitor looked at, and takes the lead in one tap.',
       'Visitors now counts a person until two minutes after they close the site. Your own visits to the site are not counted.'
     ] },
+  { release: 'p2026-12-25-locked', date: '2026-12-25', summary: 'A carrier-locked phone has one price everywhere.',
+    items: [
+      'An offer for a carrier-locked phone with no valid quote now takes the locked price, the same as on our site. A quote that still holds is paid as shown.',
+      'The agents follow stricter rules. The Sales agent sends an offer only when our quote or price table gives that exact amount.'
+    ] },
   { release: 'p2026-12-24-agents', date: '2026-12-24', summary: 'Each staff role has its own assistant, once an Admin switches it on.',
     items: [
       'Agents (in the Help group) says if the agent of your role is on. Ask it for help there and read what it did.',

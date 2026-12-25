@@ -9,7 +9,7 @@ import { catalogue } from '@/server/site';
 import { requireSales } from '@/server/staff';
 import { myPage, photoFile } from '@/server/staff-pages';
 
-// A person's own public page and its plan (REQ-115, 0109): Sales and Admin.
+// A person's own public page and its plan (REQ-115, 0110): Sales and Admin.
 export default async function MyPageScreen() {
   const staff = await requireSales('/staff/my-page');
   const [me, cat] = await Promise.all([myPage(staff.id), catalogue()]);

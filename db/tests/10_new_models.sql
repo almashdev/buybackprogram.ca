@@ -1,4 +1,4 @@
--- 0104: the newer models are in the table with their sizes and no price, "ask us" and out of search until priced, and quick to price.
+-- 0105: the newer models are in the table with their sizes and no price, "ask us" and out of search until priced, and quick to price.
 select test.suite('new models');
 select test.eq('a new model is on the site with no price and its sizes', (select jsonb_build_object('s', m -> 'storages', 'z', m -> 'sizes', 't', m -> 'top_cents') from jsonb_array_elements(app.catalogue() -> 'types' -> 0 -> 'models') m where m ->> 'slug' = 'iphone-18-pro'),
   '{"s": [], "z": ["256GB", "512GB", "1TB", "2TB"], "t": null}'::jsonb);

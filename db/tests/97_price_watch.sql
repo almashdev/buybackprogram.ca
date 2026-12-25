@@ -1,4 +1,4 @@
--- 0103: price alerts. One request a device and address, a rise only, the quiet days, the stop, the end by time and by sale.
+-- 0104: price alerts. One request a device and address, a rise only, the quiet days, the stop, the end by time and by sale.
 select test.suite('price watch');
 create temp table keep97 as select key, value from app.setting where key in ('quiet_from_hour', 'quiet_until_hour');
 update app.setting set value = '0' where key in ('quiet_from_hour', 'quiet_until_hour'); -- no night while the test runs

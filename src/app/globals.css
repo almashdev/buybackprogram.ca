@@ -5,6 +5,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* very large screens (over about 2300 px): what is sized in rem grows with the screen (kit ui/tokens.css) */
+@media (min-width: 2200px) { :root { font-size: max(100%, min(0.7vw, 24px)); } }
 :root {
   /* BuyBackProgram Design System */
   --background: #FAFAFA;

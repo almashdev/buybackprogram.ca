@@ -113,6 +113,18 @@
           }
         }
       ]
+    },
+    {
+      "title": "Reminder: carrier-locked phones",
+      "scenes": [
+        {
+          "caption": "A carrier-locked phone gets the lower locked price, on the estimator and on an offer.",
+          "points": [
+            "Also after its quote ended",
+            "A quote that still holds is paid as shown"
+          ]
+        }
+      ]
     }
   ],
   "questions": [

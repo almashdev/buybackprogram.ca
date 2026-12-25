@@ -1,4 +1,4 @@
--- 0105: how a device was erased, the data-wipe certificate, and the seller's get-ready ticks.
+-- 0106: how a device was erased, the data-wipe certificate, and the seller's get-ready ticks.
 select test.suite('wipe certificate');
 select test.mk_staff('wc_intake', 'intake'); select test.mk_staff('wc_fin', 'finance'); select test.mk_staff('wc_sales', 'sales');
 create function pg_temp.d(p_who text, p_name text, p jsonb default '{}', p_call text default 'staff_do') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
@@ -78,7 +78,7 @@ insert into app.resale_item (sale_device_id, title, condition, price_cents, stat
 select test.throws('a device for sale in the shop cannot be destroyed', $$select pg_temp.d('wc_intake', 'intake_wipe', jsonb_build_object('device_id', test.id('wc-b1'), 'wipe_method', 'destroyed'))$$, 'for sale in the shop');
 delete from app.resale_item where sale_device_id = test.id('wc-b1');
 
--- a carrier-locked device found in a lower grade gets the locked price of that grade (0108)
+-- a carrier-locked device found in a lower grade gets the locked price of that grade (0109)
 insert into app.sale (id, code, title, quantity, offer_cents, kind, status, seller_id, expires_at, offered_at, received_at, contact)
   values (test.id('wc-l'), 'BB-WCL001', 'iPhone 13', 1, 100000, 'online', 'received', test.id('wc-seller'), now(), now(), now(), '{"name": "Wren Example", "email": "wcseller@example.test"}');
 insert into app.sale_device (id, sale_id, n, model_id, model_name, storage, quoted_condition, unit_cents, carrier_locked, imei_check, missing)

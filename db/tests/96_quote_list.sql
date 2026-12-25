@@ -1,4 +1,4 @@
--- 0102: several devices in one quote. Prices come from the table whatever the browser sends; "ask us" adds nothing to the total; the
+-- 0103: several devices in one quote. Prices come from the table whatever the browser sends; "ask us" adds nothing to the total; the
 -- threshold decides between an online sale and the business desk; one lead and one sale hold every device at its own price.
 select test.suite('quote list');
 create temp table keep96 as select key, value from app.setting where key in ('device_test_required', 'bulk_threshold', 'id_check_required');

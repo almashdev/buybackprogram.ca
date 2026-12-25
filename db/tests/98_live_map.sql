@@ -1,4 +1,4 @@
--- 0107: the Live map (REQ-112). Who may read it, what a visit keeps, and the leads and sales on it.
+-- 0108: the Live map (REQ-112). Who may read it, what a visit keeps, and the leads and sales on it.
 select test.suite('live map');
 select test.mk_staff('lm_sales', 'sales'); select test.mk_staff('lm_intake', 'intake'); select test.mk_staff('lm_gone', 'sales');
 update app.staff set suspended_at = now() where id = test.id('staff:lm_gone');

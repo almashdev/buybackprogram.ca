@@ -48,7 +48,7 @@ export default async function ComparePage(p: P) {
     { question: 'What if my device is in worse condition than I said?', answer: `You get a revised offer. Accept it, or decline and we send the device back at no cost within ${d.return_days} days.` }];
   return (
     <Page title={`${m.name}: sell it to us or ${w.title}?`} lead={`What we pay today and what each way asks of you. Prices checked ${d.updated_on ? longDate(d.updated_on) : 'today'}.`} trail={trail}>
-      <div className="max-w-[900px] space-y-10">
+      <div className="max-w-[56.25rem] space-y-10">
         <section aria-labelledby="cmp"><h2 id="cmp" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Side by side</h2>
           <div className="overflow-x-auto"><table className="w-full text-sm border border-border rounded-lg"><caption className="sr-only">Selling to us compared with {w.short}</caption>
             <thead className="bg-secondary"><tr><td className="p-3" /><th scope="col" className="text-left p-3 text-navy">Selling to BuyBack Program</th><th scope="col" className="text-left p-3 text-navy">{w.short.charAt(0).toUpperCase() + w.short.slice(1)}</th></tr></thead>

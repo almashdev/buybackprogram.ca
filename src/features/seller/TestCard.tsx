@@ -54,7 +54,7 @@ export function TestCard({ tests, target, readOnly }: { tests: DeviceTests[]; ta
           </> : null}
           {!t.staff && t.self?.status === 'open' && link && qr ? <div className="flex flex-wrap gap-5 items-start">
             <svg role="img" aria-label="QR code that opens the phone test" viewBox={`0 0 ${qr.size} ${qr.size}`} width="180" height="180" className="bg-white rounded-lg border border-border shrink-0" shapeRendering="crispEdges" data-testid="test-qr"><path d={qr.d} fill="#000" /></svg>
-            <div className="text-sm text-navy space-y-2 max-w-[340px]"><p><b>Scan this code with the phone you are selling.</b> The test opens on that phone and takes about eight minutes.</p>
+            <div className="text-sm text-navy space-y-2 max-w-[21.25rem]"><p><b>Scan this code with the phone you are selling.</b> The test opens on that phone and takes about eight minutes.</p>
               <p>Reading this on that phone? <a className="underline" href={`/test/${t.self.token}`} data-testid="test-link">Open the test here</a>.</p>
               <p className="text-grey-text">{t.self.results.length ? `${t.self.results.length} tests answered so far. ` : ''}The results show on this page when you send them.</p></div></div> : null}
           {!t.staff && t.can_start && !readOnly && t.self?.status !== 'open' ? <div className={t.self ? 'mt-4' : ''}>

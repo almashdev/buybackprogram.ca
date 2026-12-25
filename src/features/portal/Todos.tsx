@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import { isoDay } from '@almash/kit/time';
 import { shortDay } from '@/lib/dates';
 import { ActForm } from './Act';
 import { Badge, Table } from './ui';
 
 export interface Todo { id: string; title: string; about?: string | null; detail: string | null; due: string | null; priority: number; done_at: string | null; url: string | null; assignee_name: string | null }
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const today = () => isoDay();
 /** The to-do list, on Today and on its own page: what, who it is about, when, and done or tomorrow in one press. */
 export function Todos({ rows, empty, caption }: { rows: Todo[]; empty: string; caption: string }) {
   const now = today();

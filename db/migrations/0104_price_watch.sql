@@ -1,4 +1,4 @@
--- 0103: "Tell me when this price goes up." A person asks for one device (model, storage, condition) and gets one email when the
+-- 0104: "Tell me when this price goes up." A person asks for one device (model, storage, condition) and gets one email when the
 -- price table goes up by at least the setting; then quiet for the setting. Each request is its own consent record (when, the words
 -- shown, the connection key), apart from marketing consent, with a one-click stop. It ends after the setting, or when that person
 -- sells that device. A signed-in seller also sees it in the account and gets it as an update and a phone alert.
@@ -148,4 +148,4 @@ select pg_temp.patch_fn('app.purge_small()'::regprocedure, $o$  delete from app.
 
 revoke all on function app.price_watch_add(jsonb), app.price_watch_rows(text[]), app.price_watch_open(text), app.price_watch_stop(text, uuid), app.seller_emails(uuid), app.seller_price_watches(uuid), app.seller_price_watch_stop(uuid, uuid), app.price_watch_tick() from public, anon, authenticated, service_role;
 grant execute on function app.price_watch_add(jsonb), app.price_watch_open(text), app.price_watch_stop(text, uuid), app.seller_price_watches(uuid), app.seller_price_watch_stop(uuid, uuid), app.price_watch_tick() to service_role;
-update app.schema_marker set version = 103, applied_at = now();
+update app.schema_marker set version = 104, applied_at = now();

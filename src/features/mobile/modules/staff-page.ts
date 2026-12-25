@@ -10,7 +10,7 @@ import { bad, ok } from './files-upload';
 import { decodeBase64, safeName } from './files-shape';
 import { pageDraft, planCards } from './staff-page-shape';
 
-// A person's own public page in the app (REQ-115, 0109): the same reads and the same writes as /staff/my-page on the site.
+// A person's own public page in the app (REQ-115, 0110): the same reads and the same writes as /staff/my-page on the site.
 const read = async (staffId: string) => {
   const [me, cat] = await Promise.all([myPage(staffId), catalogue()]), key = me.mine.page?.photo_key;
   return { name: me.name, handle: suggestHandle(me.name), origin: ORIGIN, cname: cnameTarget(ORIGIN), items_title: ITEMS_TITLE, choices: pageChoices(cat).map(({ id, title, note }) => ({ id, title, note })), mine: me.mine, photo: photoFile(key), plan: planCards(me.plan) };

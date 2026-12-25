@@ -12,7 +12,7 @@ export default async function Updates() {
   if (n.unread) await rpc('seller_notices_read', { p_seller: me.id });
   return (
     <Page offers={false} title="Your updates" trail={[['Home', '/'], ['Your account', '/account'], ['Updates']]}>
-      <div className="max-w-[760px] space-y-4">
+      <div className="max-w-[47.5rem] space-y-4">
         <p className="text-grey-text">Everything we have sent you about your sales, newest first. We email every update, and text you as well when something needs your answer soon.</p>
         {n.rows.length ? <ul className="space-y-3">{n.rows.map((r) => <li key={r.id} className={`rounded-xl border bg-card p-5 ${r.urgent && !r.read ? 'border-amber' : 'border-border'}`}>
           <span className="flex flex-wrap justify-between gap-2"><span className="font-semibold text-navy">{r.read ? null : <span className="sr-only">New: </span>}{r.title}</span><span className="text-sm text-grey-text">{longDate(r.at)}</span></span>

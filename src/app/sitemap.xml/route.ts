@@ -21,7 +21,7 @@ export const GET = () => guarded(async () => {
   const fr = s.lang_fr_on ? gated.filter((g) => /^\/worth\/[a-z0-9-]+$/.test(g.path)).map((g) => ({ path: g.path.replace('/worth/', '/fr/valeur/'), lastmod: g.lastmod })) : [];
   const fixed = FIXED_PAGES.filter((p) => p.path !== '/shop' && (!p.path.startsWith('/fr') || s.lang_fr_on));
   const xml = urlset(ORIGIN, [...fixed.map((p) => ({ path: p.path })), ...fr, ...events.map((e) => ({ path: `/events/${e.slug}`, lastmod: e.updated_at.slice(0, 10) })), ...noteUrls,
-    // staff pages (0110); one with its own domain is found there
+    // staff pages (0108); one with its own domain is found there
     ...people.filter((p) => !p.domain).map((p) => ({ path: `/p/${p.handle}`, lastmod: p.updated_at.slice(0, 10) })), ...gated.slice(0, 49_000).map((g) => ({ path: g.path, lastmod: g.lastmod }))]);
   return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 }, '/sitemap.xml');

@@ -22,7 +22,7 @@ test('a phone is quoted, tested, repriced with evidence, signed for, paid and ce
     open.push(c);
     if (cookie) { const i = cookie.indexOf('='); await c.addCookies([{ name: cookie.slice(0, i), value: cookie.slice(i + 1), domain: new URL(baseURL!).hostname, path: '/', secure: true, httpOnly: true, sameSite: 'Lax' as const }]); }
     const p = await c.newPage(); p.setDefaultTimeout(20_000); await noNotice(p); p.on('dialog', (d) => void d.accept());
-    if (cookie) await p.addLocatorHandler(p.getByTestId('whats-new'), async (news) => { await news.locator('.aknew__ok').click(); }); // read once, as staff do
+    if (cookie) await p.addLocatorHandler(p.getByTestId('whats-new'), async (news) => { await news.getByTestId('whats-new-body').evaluate((e) => { e.scrollTop = e.scrollHeight; }); await news.locator('.aknew__ok').click(); }); // read once, as staff do
     return p;
   };
   let seen = 0;

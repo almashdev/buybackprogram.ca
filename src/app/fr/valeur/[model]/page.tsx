@@ -34,7 +34,7 @@ export default async function Valeur({ params }: P) {
   return (
     <div lang="fr-CA">
       <Page offers="fr" title={`Combien vaut mon ${m.name}?`} lead={d.top_price_cents ? `Notre offre actuelle: de ${frMoney(d.low_price_cents)} à ${frMoney(d.top_price_cents)} selon le stockage et l'état.` : FR.noPrice} trail={trail}>
-        {intro ? <p className="text-grey-text text-lg mb-6 max-w-[760px]">{intro}</p> : null}
+        {intro ? <p className="text-grey-text text-lg mb-6 max-w-[47.5rem]">{intro}</p> : null}
         {d.prices.length ? <div className="overflow-x-auto mb-6" tabIndex={0} role="region" aria-label={`Prix pour un ${m.name}`}><table className="w-full text-[.8125rem] sm:text-sm border border-border"><caption className="text-left font-semibold text-navy mb-2">Prix pour un {m.name}, fixés le {frDate(d.updated_on)}</caption>
           <thead><tr><th scope="col" className="text-left p-1.5 sm:p-2">Stockage</th>{conds.map((c) => <th key={c} scope="col" className="text-right p-1.5 sm:p-2">{FR_COND[c] ?? c}</th>)}</tr></thead>
           <tbody>{storages.map((st) => <tr key={st} className="border-t border-border"><th scope="row" className="text-left p-1.5 sm:p-2">{st}</th>{conds.map((c) => { const p = d.prices.find((x) => x.storage === st && x.condition === c); return <td key={c} className="text-right p-1.5 sm:p-2 whitespace-nowrap">{p ? frMoney(p.price_cents) : 'Écrivez-nous'}</td>; })}</tr>)}</tbody></table></div> : null}

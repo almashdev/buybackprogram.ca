@@ -13,7 +13,7 @@ export default async function Slip({ params }: { params: Promise<{ token: string
   const s = /^[0-9a-f]{32,80}$/.test(token) ? await rpc<SaleData | null>('sale_public', { p_token: token }) : null;
   if (!s || !s.signed) notFound();
   return (
-    <main className="max-w-[640px] mx-auto p-6 sm:p-8 text-navy">
+    <main className="max-w-[40rem] mx-auto p-6 sm:p-8 text-navy">
       <h1 className="font-[var(--font-clash)] text-2xl font-bold mb-1">Packing slip</h1>
       <p className="text-grey-text mb-6">Put this page in the box with your device, or show it at drop-off.</p>
       <Barcode code={s.code} />

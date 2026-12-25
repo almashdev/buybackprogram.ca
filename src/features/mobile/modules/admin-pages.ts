@@ -410,7 +410,7 @@ export function academyPage(d: AcademyAdmin): AdminPage {
   ] };
 }
 
-// ------------------------------------------------------------------ Staff pages (0109)
+// ------------------------------------------------------------------ Staff pages (0110)
 export function staffPagesPage(d: StaffPagesData): AdminPage {
   const s = d.settings.page, free = d.settings.plans.find((x) => x.key === 'free')?.limits.items ?? 10;
   return { title: 'Staff pages', purpose: "Each person in Sales can publish one page with today's prices and a form. A suspended person's page is hidden at once.", blocks: [

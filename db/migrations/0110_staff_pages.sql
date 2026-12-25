@@ -1,4 +1,4 @@
--- 0109: a public page for each Sales person at /p/<handle>, and its plans Free and Pro (REQ-115).
+-- 0110: a public page for each Sales person at /p/<handle>, and its plans Free and Pro (REQ-115).
 -- From the kit's sql/plans.sql.tmpl and sql/personal-page.sql.tmpl (0.60.3), with this brand's rules at the end.
 -- What changes: Sales and Admins may publish one page each: who they are, up to ten device types or models we buy with their live
 -- price, and a form. A form sent through a page, or from this site after a visit to one, gives the lead to that person at once, as if
@@ -478,7 +478,7 @@ begin
 end $$;
 select pg_temp.patch_fn('app.lead_capture(jsonb)'::regprocedure, $o$p ->> 'dedupe_key', ''); v_list jsonb;$o$, $n$p ->> 'dedupe_key', ''); v_list jsonb; v_page jsonb := app.page_ref(p ->> 'page');$n$);
 select pg_temp.patch_fn('app.lead_capture(jsonb)'::regprocedure, $o$  returning id, token into v_id, v_token;$o$, $n$  returning id, token into v_id, v_token;
-  -- the visitor came through a Sales person's page (0109): the lead is theirs, claimed now
+  -- the visitor came through a Sales person's page (0110): the lead is theirs, claimed now
   if v_page is not null then
     update app.lead set owner_id = (v_page ->> 'subject')::uuid, claimed_at = now() where id = v_id;
     insert into app.lead_note (lead_id, body, kind) values (v_id, 'Came through the page /p/' || (v_page ->> 'handle') || ', so it went to the person of that page.', 'status');
@@ -606,4 +606,4 @@ begin
 end $$;
 grant execute on function app.plan_sweep(), app.page_public(jsonb), app.page_host_allowed(text), app.page_route(text, text), app.page_live_paths(), app.page_lead(jsonb), app.page_domains_due(), app.page_domain_result(jsonb) to service_role;
 
-update app.schema_marker set version = 109, applied_at = now();
+update app.schema_marker set version = 110, applied_at = now();

@@ -8,7 +8,7 @@ const State = ({ r }: { r: StaffPageRow }) => r.taken_down ? <><Badge tone="bad"
   : <Badge>{!r.handle ? 'no page yet' : r.may ? 'not published' : 'hidden: not in Sales now'}</Badge>;
 const Plan = ({ r }: { r: StaffPageRow }) => <>{r.plan === 'pro' ? 'Pro' : 'Free'}{r.granted ? <span className="pm" style={{ display: 'block' }}>Included{r.last_day ? `, last day ${longDate(r.last_day)}` : ''}{r.note ? `. ${r.note}` : ''}</span> : null}</>;
 
-// Admin: every page of Sales and its plan (REQ-115, 0109). Take a page down, include Pro at no charge, and the rules of the pages.
+// Admin: every page of Sales and its plan (REQ-115, 0110). Take a page down, include Pro at no charge, and the rules of the pages.
 export default async function StaffPages() {
   await requireAdmin('/admin/staff-pages');
   const d = await ask<StaffPagesData>('admin_read', 'staff_pages'), s = d.settings, free = s.plans.find((p) => p.key === 'free')?.limits.items ?? 10;

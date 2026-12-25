@@ -13,7 +13,7 @@ export default async function LinkPage({ params, searchParams }: { params: Promi
   const title = purpose === 'sign_in' ? 'Sign in' : purpose === 'reset' ? 'Choose a new password' : 'Set up your account';
   return (
     <Page offers={false} title={title} trail={[['Home', '/'], [title]]}>
-      <div className="max-w-[460px]">
+      <div className="max-w-[28.75rem]">
         {!good ? <><p className="text-grey-text mb-4">This link has been used or has run out. Links work once, for a short time.</p><Link data-bm="primary" className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg" href="/account/sign-in">Get a new link</Link></>
           : <SellerForm use="openLink" button={purpose === 'sign_in' ? 'Sign me in' : 'Save and sign in'} hidden={{ _token: token, _purpose: purpose }}>
             {purpose !== 'sign_in' ? <div><label className={label} htmlFor="np">Choose a password (10 characters or more)</label><input id="np" name="password" type="password" className={input} autoComplete="new-password" minLength={10} required /></div> : <p className="text-grey-text">Press the button to open your account.</p>}

@@ -8,7 +8,7 @@ import { pageRoute } from '../page-host';
 import { getStaff } from '../staff';
 import { pageAct, savePage, sendPageMessage, type Done } from '../staff-pages';
 
-// The forms of staff pages (0109): a visitor's message, and the person's own page. Rules: src/server/staff-pages.ts.
+// The forms of staff pages (0110): a visitor's message, and the person's own page. Rules: src/server/staff-pages.ts.
 export interface WriteState { sent: boolean; error: string | null; at: number; values: { name?: string; email?: string; phone?: string; message?: string } }
 const text = (f: FormData, k: string, max: number) => { const v = f.get(k); return typeof v === 'string' ? v.slice(0, max) : ''; };
 

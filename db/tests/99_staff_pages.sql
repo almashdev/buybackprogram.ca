@@ -1,4 +1,4 @@
--- 0109 (REQ-115): who has a page, what it may show, whose lead it brings, take down, Pro by an Admin, and the settings.
+-- 0110 (REQ-115): who has a page, what it may show, whose lead it brings, take down, Pro by an Admin, and the settings.
 select test.suite('staff pages');
 create function pg_temp.door(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
 select test.mk_staff('sky', 'sales'); select test.mk_staff('oli', 'sales'); select test.mk_staff('admin', 'admin'); select test.mk_staff('intake', 'intake'); select test.mk_staff('finance', 'finance');
@@ -51,7 +51,7 @@ select test.ok('another salesperson does not see it', pg_temp.door('oli', 'staff
 select app.page_lead('{"handle":"sky-sales","name":"Ann Asker","email":"ann.page@example.test","message":"What do you pay for two iPads?","rate_key":"k109"}');
 select test.eq('the same words twice are one lead', (select count(*) from app.lead where email = 'ann.page@example.test'), 1::bigint);
 select app.page_lead(jsonb_build_object('handle', 'sky-sales', 'name', 'Bo', 'phone', '416 555 010' || i, 'rate_key', 'k109')) from generate_series(1, 3) i;
-select test.throws('five messages an hour from one address', $$select app.page_lead('{"handle":"sky-sales","name":"Bo","phone":"416 555 0109","rate_key":"k109"}')$$, 'a lot of messages');
+select test.throws('five messages an hour from one address', $$select app.page_lead('{"handle":"sky-sales","name":"Bo","phone":"416 555 0110","rate_key":"k109"}')$$, 'a lot of messages');
 create temp table sl as select (app.lead_capture('{"kind":"sell","name":"Cy","email":"cy.page@example.test","device":{"model_name":"iPhone 13"},"page":"sky-sales"}') ->> 'id')::uuid id;
 select test.eq('a sell request after a visit is theirs too', (select owner_id from app.lead where id = (select id from sl)), test.id('staff:sky'));
 select app.lead_capture('{"kind":"contact","email":"di.page@example.test","page":"nobody-here"}');

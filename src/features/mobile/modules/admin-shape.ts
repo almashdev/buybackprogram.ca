@@ -61,7 +61,7 @@ export const ACTIONS: Record<string, ActionDef> = {
   gsc_disconnect: def('admin_do', 'gsc_disconnect'),
   market_pin: def('staff_do', 'price_market_pin', { model: 's', storage: 's', condition: 's', pinned: 'b' }),
   market_sample_add: def('staff_do', 'price_market_sample', { model: 's', storage: 's', condition: 's', price_cents: '$', source: 's' }),
-  // 0109: the public pages of Sales, and Pro included at no charge
+  // 0110: the public pages of Sales, and Pro included at no charge
   page_takedown: def('admin_do', 'page_takedown', { id: 's', on: 'b', reason: 's' }),
   plan_grant: def('admin_do', 'plan_grant', { id: 's', until: 's', note: 's' }),
   plan_grant_end: def('admin_do', 'plan_grant_end', { id: 's' }),

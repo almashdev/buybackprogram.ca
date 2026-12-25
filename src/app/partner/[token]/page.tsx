@@ -17,7 +17,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ token:
   const link = `${env.appUrl}/?ref=${p.slug}`;
   return (
     <Page offers={false} title={`${p.name}: your partner page`} trail={[['Home', '/'], ['Partner page']]}>
-      <div className="max-w-[760px] space-y-6">
+      <div className="max-w-[47.5rem] space-y-6">
         {!p.active ? <p className="rounded-lg bg-secondary px-4 py-3 text-navy">This partnership is paused. Your link still works, but new sales do not earn a commission.</p> : null}
         <section className="rounded-xl border border-border bg-card p-6"><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-2">Your link</h2>
           <p className="font-mono text-navy break-all bg-secondary rounded-lg px-3 py-2">{link}</p>

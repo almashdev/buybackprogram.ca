@@ -80,7 +80,7 @@ Also from the shared working rules (CLAUDE.md): output is final; answer, next st
 
 Built and passing the full checks. Not live: buybackprogram.ca has to be bought first (`docs/handoff/GO_LIVE.md`).
 
-- Website, portals and phone app on one code base; database migrations up to 0108.
+- Website, portals and phone app on one code base; database migrations up to 0109.
 - Search pages on the shared visual board with real local data, sitemaps and share images.
 - Lead dashboard, live chat in plain code, grouped alerts, spend guard on AI calls, growth tools (offers, first-call wins, email look).
 - Market prices read eBay, own buys and a manual sample.

@@ -90,19 +90,19 @@ export async function OfferPage(a: OfferArgs) {
   return (
     <Page title={w.title} trail={trail} lead={d.top_price_cents ? `Current offer: ${w.one ? dollars(w.one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined}>
       <div className="mb-6"><ShareButton title={w.title} path={path} /></div>
-      {m.intro && !a.place && !a.storage ? <p className="text-lg text-grey-text mb-8 max-w-[720px]">{m.intro}</p> : null}
+      {m.intro && !a.place && !a.storage ? <p className="text-lg text-grey-text mb-8 max-w-[45rem]">{m.intro}</p> : null}
       {d.prices.length ? null : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">{noPriceText(m.name)}</p>}
       <VizBoard sections={sections} />
 
-      <aside aria-labelledby="quote" className="mb-12 max-w-[720px]"><h2 id="quote" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Get your {m.name} quote</h2>
+      <aside aria-labelledby="quote" className="mb-12 max-w-[45rem]"><h2 id="quote" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-4">Get your {m.name} quote</h2>
         <Estimator cat={cat} dropoff={s.dropoff_enabled} phoneBox={s.phone_box_on} preset={{ type: m.type, model: m.slug, storage: w.one?.storage, condition: w.one?.condition }} /></aside>
-      {d.prices.length ? <aside aria-labelledby="price-alert" className="mb-12 max-w-[720px] rounded-2xl border border-border bg-card p-6 sm:p-8"><h2 id="price-alert" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">Tell me when this price goes up</h2>
+      {d.prices.length ? <aside aria-labelledby="price-alert" className="mb-12 max-w-[45rem] rounded-2xl border border-border bg-card p-6 sm:p-8"><h2 id="price-alert" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">Tell me when this price goes up</h2>
         <p className="text-sm text-grey-text mb-5">Not ready to sell your {m.name}? We email you when we pay more for it.</p>
         <PriceWatch devices={[{ model: m.slug, name: m.name, storages }]} conditions={conds} start={w.one ? { model: m.slug, storage: w.one.storage, condition: w.one.condition } : undefined} /></aside> : null}
 
       <VizFaq items={qa} title={`${m.name} questions`} />
 
-      {rv.rows.length ? <section aria-labelledby="reviews" className="mb-12 max-w-[760px]"><h2 id="reviews" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-1">What sellers say</h2>
+      {rv.rows.length ? <section aria-labelledby="reviews" className="mb-12 max-w-[47.5rem]"><h2 id="reviews" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-1">What sellers say</h2>
         <p className="text-sm text-grey-text mb-4">Written by people we paid, published as written. {rv.average !== null ? `${rv.average} out of 5 from ${rv.count} reviews.` : ''}</p>
         <ul className="space-y-4">{rv.rows.map((r) => <li key={r.name + r.date} className="rounded-xl border border-border bg-card p-4"><p className="text-amber" aria-label={`${r.rating} out of 5 stars`}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</p>
           <p className="text-navy mt-1">{r.body}</p><p className="text-xs text-grey-text mt-2">{r.name}{r.province ? `, ${r.province}` : ''}{r.model ? `, sold a ${r.model}` : ''}</p></li>)}</ul></section> : null}

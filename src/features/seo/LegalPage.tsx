@@ -19,8 +19,8 @@ export async function LegalPage({ code }: { code: 'privacy' | 'terms' }) {
   const trail = [['Home', '/'], [t.title]] as const;
   return (
     <Page title={t.title} lead={`Version ${t.version}, ${longDate(t.updated_at)}.`} trail={trail}>
-      <p className="max-w-[760px] text-navy mb-8">{RUN_BY}</p>
-      <div className="legal max-w-[760px]" dangerouslySetInnerHTML={{ __html: render(t.body_md).html }} />
+      <p className="max-w-[47.5rem] text-navy mb-8">{RUN_BY}</p>
+      <div className="legal max-w-[47.5rem]" dangerouslySetInnerHTML={{ __html: render(t.body_md).html }} />
       <JsonLd trail={trail} path={`/${code}`} />
     </Page>
   );

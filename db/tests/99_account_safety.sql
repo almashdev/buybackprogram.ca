@@ -1,4 +1,4 @@
--- 0108: nobody keeps a way into an account whose address somebody else proved; the Almash login; confirmed price alerts; the locked grade.
+-- 0109: nobody keeps a way into an account whose address somebody else proved; the Almash login; confirmed price alerts; the locked grade.
 select test.suite('account safety');
 create function pg_temp.taken(p_email text) returns uuid language plpgsql as $$
 declare v uuid;

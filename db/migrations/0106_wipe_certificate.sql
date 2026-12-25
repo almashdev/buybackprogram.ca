@@ -1,4 +1,4 @@
--- 0105 The seller's side after the quote.
+-- 0106 The seller's side after the quote.
 -- 1. How a device was erased is recorded (factory reset checked, drive erased, destroyed), when, and by which role. Until now
 --    "wiped" was a tick box with no method. Intake and Admin record it in the grade form, by the device test, or later.
 -- 2. The data-wipe certificate: one per sale, made when the sale is paid and every device we bought is erased with its method
@@ -153,4 +153,4 @@ revoke all on function app.sale_ready_tick(uuid, jsonb) from public, anon, authe
 select pg_temp.patch_fn('app.seller_act(text,uuid,uuid,text,jsonb)'::regprocedure, $o$    when 'tip' then$o$, $n$    when 'ready' then return app.sale_ready_tick(v, p);
     when 'tip' then$n$);
 
-update app.schema_marker set version = 105, applied_at = now();
+update app.schema_marker set version = 106, applied_at = now();

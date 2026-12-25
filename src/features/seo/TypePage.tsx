@@ -36,7 +36,7 @@ export async function TypePage({ type, place }: { type: string; place: string })
   return (
     <Page title={`Sell your ${d.type.plural} in ${d.place.name}`} lead={`Get today's price in a minute, mail it free from ${d.place.name} and get paid ${s.payout_time_text}.`} trail={trail}>
       <VizBoard sections={sections} />
-      <div className="bg-secondary rounded-2xl border border-border p-6 sm:p-8 h-fit max-w-[720px]"><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Get your exact price</h2>
+      <div className="bg-secondary rounded-2xl border border-border p-6 sm:p-8 h-fit max-w-[45rem]"><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Get your exact price</h2>
         <p className="text-grey-text mb-4">Choose the model, storage and condition and the estimator shows today&apos;s price from our table.</p><Link data-bm="primary" href="/#estimator" className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg">Get my quote</Link>
         <p className="text-sm text-grey-text mt-4">Selling ten or more for a business? <Link className="underline" href={`/business/${d.place.slug}`}>Business sales in {d.place.name}</Link>.</p></div>
       <JsonLd trail={trail} path={path} nodes={[service(SITE, { name: `${d.type.name} buyback in ${d.place.name}`, path, serviceType: `Used ${d.type.name} buyback`, areaServed: [d.place.name] })]} />

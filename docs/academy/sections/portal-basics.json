@@ -127,6 +127,18 @@
           }
         }
       ]
+    },
+    {
+      "title": "Reminder: agents",
+      "scenes": [
+        {
+          "caption": "Agents in the menu says if the agent of your role is on. An Admin switches it on.",
+          "points": [
+            "Needs a person means you finish the work",
+            "After it answers a lead, claim the lead if you want it"
+          ]
+        }
+      ]
     }
   ],
   "questions": [

@@ -17,7 +17,7 @@ export default async function About() {
   const h = 'font-[var(--font-clash)] text-navy text-2xl font-semibold mt-10 mb-3';
   return (
     <Page title="About BuyBack Program" lead="We buy used phones, tablets and laptops for a fair price, so they get a second life instead of a drawer." trail={trail}>
-      <div className="max-w-[760px]">
+      <div className="max-w-[47.5rem]">
         <h2 className={h}>What we do</h2>
         <p className={p}>BuyBack Program buys iPhones, Samsung Galaxy and Google Pixel phones, iPads and MacBooks, in any condition. You see a real quote in seconds from our price table, which we review every week against current resale values. Then you ship your device with a prepaid label{s.dropoff_enabled ? ' or drop it off' : ''}, we inspect it and you get paid by {s.payout_methods_text}, {s.payout_time_text}.</p>
         <h2 className={h}>Where we work</h2>

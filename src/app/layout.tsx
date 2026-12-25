@@ -3,7 +3,7 @@ import localFont from 'next/font/local';
 import { Beacon } from '@/features/track/Beacon';
 import { Lens } from '@/features/track/Lens';
 import { PublicExtras } from '@/features/chat/PublicExtras';
-import { StaleBuildListener } from '@/lib/client-error/Recover';
+import { StaleGuard } from '@almash/kit/client-error/StaleGuard';
 import { SiteOnly } from '@/features/staff-pages/SiteOnly';
 import { ORIGIN } from '@/lib/site-seo';
 import './globals.css';
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Lens />
           <PublicExtras />
         </SiteOnly>
-        <StaleBuildListener />
+        <StaleGuard />
         <AppShellMount />
         <MotionRuntime hooks={MOTION_HOOKS} />
       </body>

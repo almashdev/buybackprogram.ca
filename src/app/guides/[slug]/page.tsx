@@ -23,7 +23,7 @@ export default async function Guide({ params }: P) {
   return (
     <Page title={g.title} lead={`${g.summary} About ${g.minutes} minutes.`} trail={trail}>
       <div className="grid lg:grid-cols-[1fr_300px] gap-10">
-        <article className="max-w-[720px]"><Md md={g.body_md} /><p className="text-xs text-grey-text mt-8">Checked on {longDate(g.updated_on)}. Menu names can change with a software update.</p></article>
+        <article className="max-w-[45rem]"><Md md={g.body_md} /><p className="text-xs text-grey-text mt-8">Checked on {longDate(g.updated_on)}. Menu names can change with a software update.</p></article>
         <aside className="space-y-6">
           {g.models.length ? <section aria-labelledby="g-models"><h2 id="g-models" className="font-semibold text-navy mb-2">Models this applies to</h2><ul className="space-y-1">{g.models.map((m) => <li key={m.slug}><Link className="underline text-navy text-sm" href={`/worth/${m.slug}`}>What is my {m.name} worth?</Link></li>)}</ul></section> : null}
           {g.others.length ? <section aria-labelledby="g-more"><h2 id="g-more" className="font-semibold text-navy mb-2">More guides</h2><ul className="space-y-1">{g.others.map((o) => <li key={o.slug}><Link className="underline text-navy text-sm" href={`/guides/${o.slug}`}>{o.title}</Link></li>)}</ul></section> : null}

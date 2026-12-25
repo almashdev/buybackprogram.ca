@@ -31,7 +31,7 @@ export const deck: Deck = {
     { kind: 'figures', title: 'What we buy', figures: [
       { label: 'Device types priced', value: '6', source: 'docs/handoff/EXISTING.md, estimator catalogue' },
       { label: 'Models with a starting price', value: '72', source: 'db/migrations/0008_price_table.sql' },
-      { label: 'Newer models added, waiting for a first price', value: '70', source: 'db/migrations/0104_new_models.sql' },
+      { label: 'Newer models added, waiting for a first price', value: '70', source: 'db/migrations/0105_new_models.sql' },
       { label: 'Condition grades', value: '4', source: 'docs/handoff/OPEN_QUESTIONS.md, question 5' }
     ] },
     { kind: 'points', title: 'Revenue model', points: [

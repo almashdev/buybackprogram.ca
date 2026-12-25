@@ -1,5 +1,5 @@
 /* Staff and Admin portal: one set of tokens and components for every role, in the brand's navy and amber. */
-.portal { --p-navy: #0F1B2D; --p-amber: #F59E0B; --p-line: #E5E7EB; --p-mid: #4B5563; --p-wash: #F3F4F6; --p-bad: #B91C1C; --p-ok: #047857; min-height: 100dvh; background: var(--p-wash); color: var(--p-navy); display: grid; grid-template-columns: 220px 1fr; }
+.portal { --p-navy: #0F1B2D; --p-amber: #F59E0B; --p-line: #E5E7EB; --p-mid: #4B5563; --p-wash: #F3F4F6; --p-bad: #B91C1C; --p-ok: #047857; min-height: 100vh; min-height: 100dvh; background: var(--p-wash); color: var(--p-navy); display: grid; grid-template-columns: 220px 1fr; }
 .portal a { color: inherit; }
 .pnav { background: var(--p-navy); color: #fff; padding: 1.25rem 1rem; display: flex; flex-direction: column; gap: .25rem; }
 .pnav a { padding: .55rem .75rem; border-radius: 6px; color: rgba(255,255,255,.8); text-decoration: none; font-size: .9rem; display: flex; justify-content: space-between; }
@@ -113,7 +113,7 @@ html, body { overflow-x: clip; }
 .pnav__g > summary:hover { background: rgba(255,255,255,.08); }
 .pnav__g > a { padding-left: 1.5rem; }
 .pnav__g[open] > summary .pnav__n { display: none; }
-@media (min-width: 861px) { .pnav { position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; } }
+@media (min-width: 861px) { .pnav { position: sticky; top: 0; max-height: 100vh; max-height: 100dvh; overflow-y: auto; } }
 @media (max-width: 860px) {
   .pmenu.is-open > form, .pmenu.is-open > details { display: block; }
   .pmenu.is-open a, .pmenu.is-open summary { min-height: 44px; align-items: center; }

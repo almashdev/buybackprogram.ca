@@ -17,7 +17,7 @@
 .bb-pages .akpp-edit fieldset { max-height: 24rem; overflow-y: auto; padding-right: .5rem; }
 @media (min-width: 640px) { .bb-pages .akpp-edit fieldset { grid-template-columns: 1fr 1fr; column-gap: 1.5rem; } .bb-pages .akpp-edit legend, .bb-pages .akpp-edit fieldset > p { grid-column: 1 / -1; } }
 .bb-pages .akpp-state form { margin: 0; }
-/* the kit's line "Paid by card, and renewed from the same card" is not true here: nothing is sold (0109) */
+/* the kit's line "Paid by card, and renewed from the same card" is not true here: nothing is sold (0110) */
 .bb-pages .akpl-small { display: none; }
 .bb-photo { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
 .bb-photo img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }

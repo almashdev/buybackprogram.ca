@@ -31,7 +31,7 @@ export default async function MyRequest({ params }: { params: Promise<{ token: s
   if (r.sale_token) redirect(`/sale/${r.sale_token}`); // the offer exists: its page has everything
   return (
     <Page offers={false} title={r.first_name ? `${r.first_name}, here is your request` : 'Your request'} trail={trail}>
-      <div className="max-w-[640px] space-y-6">
+      <div className="max-w-[40rem] space-y-6">
         <NextCard n={nextForRequest(r, s.reply_time_text)} />
         <dl className="grid grid-cols-[6rem_1fr] sm:grid-cols-[10rem_1fr] gap-y-3 text-sm"><dt className="text-grey-text">Sent on</dt><dd className="text-navy">{longDate(r.created_at)}</dd>
           {r.company ? <><dt className="text-grey-text">Company</dt><dd className="text-navy">{r.company}</dd></> : null}

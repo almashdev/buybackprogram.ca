@@ -13,7 +13,7 @@ import { store } from './files';
 import { clientKey, human, NOT_HUMAN } from './forms';
 import { catalogue } from './site';
 
-// Staff pages (REQ-115, 0109) for the site, the staff portal and the phone app. The rules are in the database (app.page_*, app.plan_*);
+// Staff pages (REQ-115, 0110) for the site, the staff portal and the phone app. The rules are in the database (app.page_*, app.plan_*);
 // the staff id is always the signed-in person's, so no call names another person's page.
 export interface Done { ok: boolean; message: string }
 

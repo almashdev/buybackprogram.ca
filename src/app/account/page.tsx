@@ -25,7 +25,7 @@ export default async function Account() {
   const waiting = h.sales.filter((s) => ['offered', 'final_offer_sent'].includes(s.status));
   return (
     <Page offers={false} title={`${me.first_name === 'there' ? 'Your' : `${me.first_name}, your`} account`} trail={[['Home', '/'], ['Your account']]}>
-      <div className="max-w-[760px] space-y-6">
+      <div className="max-w-[47.5rem] space-y-6">
         {/* REQ-029: what to fix on the account or a sale under way, the same list staff see (kit data-checks) */}
         {issues.length ? <DataCheckPopup issues={issues} who="your account">{issues.some((i) => i.key.startsWith('seller_')) ? <Link className="underline" href="/account/profile">Open Payout details and password</Link> : null}</DataCheckPopup> : null}
         {me.terms_due ? <form action={acceptTerms} className="rounded-lg border border-amber bg-amber/10 px-4 py-3 text-sm text-navy flex flex-wrap items-center gap-3"><span>Our terms of use have changed. One tap accepts them. <Link className="underline" href="/terms">Read the full terms</Link></span><button data-bm="primary" className="bg-amber text-navy font-semibold px-4 py-2 rounded-lg btn--sm" data-testid="terms-accept">Accept new terms</button></form> : null}

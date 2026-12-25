@@ -1,5 +1,16 @@
 [
   {
+    "id": "r6",
+    "title": "December 2026: market prices, role agents and one locked price",
+    "date": "2026-12-25",
+    "summary": "The price table is now compared with the used iPhone market, each staff role has an assistant that an Admin can switch on, and a carrier-locked phone has one price everywhere.",
+    "points": [
+      "Market prices: the market median, the offer and listing price and the table price for each iPhone.",
+      "Role agents for Sales, Intake, Finance and Admin, switched off until an Admin switches them on. No agent sends a payout.",
+      "One price for a carrier-locked phone, on the estimator and on offers."
+    ]
+  },
+  {
     "id": "r5",
     "title": "Release 5 (part 1): evidence, disputes, tips and staff access",
     "date": "2026-11-20",

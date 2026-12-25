@@ -18,7 +18,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   const google = m.google && googleReady(), almash = m.almash && almashReady(), notice = customerSignInNotice(sp.almash);
   return (
     <Page offers={false} title="Sign in to your account" lead="See your sales, answer an offer and follow your payout." trail={[['Home', '/'], ['Sign in']]}>
-      <div className="max-w-[460px] space-y-10">
+      <div className="max-w-[28.75rem] space-y-10">
         {notice ? <p role="status" className="rounded-lg border border-amber bg-amber/10 p-4 text-navy text-sm">{notice}</p> : null}
         {almash ? <AlmashSignInButton next={next} className="inline-flex w-full justify-center items-center border border-navy text-navy font-semibold px-5 py-3 rounded-lg" /> : null}
         {google ? <div><a href={`/account/sign-in/google${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="inline-flex w-full justify-center items-center gap-2 border border-navy text-navy font-semibold px-5 py-3 rounded-lg">Continue with Google</a>

@@ -14,6 +14,6 @@ export default async function Review({ params }: { params: Promise<{ token: stri
   const s = await rpc<SaleData | null>('sale_public', { p_token: token });
   if (!s || !['paid_out', 'closed'].includes(s.status)) notFound();
   return <Page offers={false} title={`${s.first_name === 'there' ? 'Hello' : s.first_name}, how did we do?`} trail={[['Home', '/'], ['Your review']]}>
-    <div className="max-w-[640px]"><p className="text-grey-text mb-6">You sold us your {s.title}. Your review helps other people decide where to sell. We publish every honest review, high or low.</p><ReviewForm token={token} /></div>
+    <div className="max-w-[40rem]"><p className="text-grey-text mb-6">You sold us your {s.title}. Your review helps other people decide where to sell. We publish every honest review, high or low.</p><ReviewForm token={token} /></div>
   </Page>;
 }

@@ -1,4 +1,5 @@
 import 'server-only';
+import { isoDay } from '@almash/kit/time';
 import { randomUUID } from 'node:crypto';
 import { checkUpload, RULES } from '@almash/kit/security';
 import { render } from '@almash/kit/guides';
@@ -88,7 +89,7 @@ export async function runVision(): Promise<{ read: number }> {
 /** Daily: campaigns to the ad accounts and today's spend back, then the rules (pause, cap, drafts). */
 export async function runAds(): Promise<unknown> {
   const rows = await rpc<AdRow[]>('ads_sync_rows');
-  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+  const day = isoDay();
   if (rows.length) { try { await rpc('ads_synced', { p: await syncAds(rows, day) }); } catch (e) { if (!(e instanceof NotSetUp)) throw e; } }
   return rpc('ads_tick');
 }
