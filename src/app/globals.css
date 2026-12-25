@@ -292,16 +292,20 @@ main > .bl { display: block; line-height: 1.6; padding: 2.5rem 1.5rem 5rem; colo
 main a.underline, footer a, nav[aria-label="Breadcrumb"] a, main p > a, .bl a { padding-block: .3rem; }
 footer button { min-height: 1.5rem; }
 
-/* The floating help button (public chat, staff assistant). Below 1024px it is a small round icon, and the page ends with
+/* The floating help button (public chat, staff assistant). Below 1024px it is a small round icon. The page ends with
    room for it, so no text or button stays under it. It is away while the phone menu is open. */
 .fab { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: 0 1.25rem; border: 1px solid rgb(255 255 255 / .35); border-radius: 999px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 24px rgb(15 27 45 / .3); background: var(--navy); color: #fff; }
 .fab--amber { background: var(--amber); color: var(--navy); }
+/* room at the end of every page for the button, so it covers no text */
+body:has(.fab) footer { padding-bottom: 5.5rem; }
+body:has(.fab) .pmain { padding-bottom: 6rem; }
 @media (max-width: 1023px) {
   .fab { width: 3rem; height: 3rem; padding: 0; }
   .fab__w { display: none; }
-  body:has(.fab) footer { padding-bottom: 5.5rem; }
-  body:has(.fab) .pmain { padding-bottom: 6rem; }
   /* away while a form field is typed in, so it never covers the words */
   body:has(main :is(input:not([type=checkbox], [type=radio]), textarea):focus) .fab:not([aria-expanded=true]) { display: none; }
 }
 body:has(.phone-menu[open]) [data-ak-float] { display: none !important; }
+
+/* the small button that opens a prize game (GameGate): nothing opens by itself */
+.game-badge .btn { display: inline-block; background: #F59E0B; color: #0F1B2D; font-weight: 700; font-size: .9rem; padding: .7rem 1.1rem; border-radius: 999px; border: 0; cursor: pointer; min-height: 44px; max-width: min(14rem, 60vw); box-shadow: 0 6px 20px #0003; }

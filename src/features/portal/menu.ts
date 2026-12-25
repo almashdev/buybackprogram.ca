@@ -29,3 +29,13 @@ export function currentOf(path: string): string | null {
 }
 /** Pages whose name holds the words typed, for the desk search. */
 export const pagesLike = (role: string, q: string): Item[] => { const w = q.trim().toLowerCase(); return w.length < 2 ? [] : [...TOP, ...menuFor(role).flatMap((g) => g.items)].filter((i) => i.label.toLowerCase().includes(w)); };
+const WHO: Record<string, string> = { sales: 'Sales', intake: 'Intake', finance: 'Finance' };
+/** Who handles a portal link that this role may not open; null when the role may open it. */
+export function handledBy(role: string, url: string): string | null {
+  if (role === 'admin') return null;
+  const at = currentOf(url.split(/[?#]/)[0] ?? '');
+  const item = [...TOP, ...GROUPS.flatMap((g) => g.items)].find((i) => i.href === at);
+  if (item && may(role, item)) return null;
+  if (item) return WHO[item.roles?.[0] ?? ''] ?? 'An Admin';
+  return url.startsWith('/admin') ? 'An Admin' : null;
+}

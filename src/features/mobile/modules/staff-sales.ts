@@ -42,7 +42,7 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
     const q = l.quote as Row | null; const d = (l.device ?? {}) as Record<string, string | undefined>;
     let fields = def('offer_create').fields;
     const lines = (l.list as QuoteList | null | undefined)?.lines ?? [];
-    fields = lines.length ? offerListFields(lines, fields) : q ? fields.filter((x) => !['model', 'storage', 'condition'].includes(x.k)) : fields.map((x) => x.k === 'model' ? { ...x, kind: 'pick' as const, options: models.map((m) => ({ value: m.slug, label: m.name })), init: d.model ?? '' } : x.k === 'storage' ? { ...x, init: d.storage ?? '' } : x.k === 'condition' ? { ...x, init: d.condition ?? 'good' } : x);
+    fields = lines.length ? offerListFields(lines, fields) : q ? fields.filter((x) => !['model', 'storage', 'condition', 'carrier_locked'].includes(x.k)) : fields.map((x) => x.k === 'model' ? { ...x, kind: 'pick' as const, options: models.map((m) => ({ value: m.slug, label: m.name })), init: d.model ?? '' } : x.k === 'storage' ? { ...x, init: d.storage ?? '' } : x.k === 'condition' ? { ...x, init: d.condition ?? 'good' } : x);
     out.push(def('offer_create', { lead_id: id }, { fields }));
   }
   if (role === 'admin' && l.phone && Array.isArray(l.phone_people)) {

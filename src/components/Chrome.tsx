@@ -14,9 +14,10 @@ import { MotionPauseToggle } from '@almash/kit/motion';
 
 export function Wordmark({ small }: { small?: boolean }) {
   return (
-    <span className="flex items-center gap-2">
-      <span className={`${small ? 'w-8 h-8 text-lg' : 'w-9 h-9 text-xl'} bg-amber rounded-lg flex items-center justify-center font-[var(--font-clash)] text-navy font-bold`} aria-hidden="true">B</span>
-      <span className={`inline-flex font-[var(--font-clash)] ${small ? 'text-base' : 'text-lg'} tracking-tight max-[359px]:text-base`}><span className="text-white">BuyBack</span> <span className="text-amber">Program</span></span>
+    // sizes capped in px as well, so the top bar stays inside a phone at 200% text: the two words go to two lines
+    <span className="flex min-w-0 items-center gap-[min(.5rem,8px)]">
+      <span className={`${small ? 'w-[min(2rem,40px)] h-[min(2rem,40px)]' : 'w-[min(2.25rem,40px)] h-[min(2.25rem,40px)]'} shrink-0 text-[length:min(1.25rem,22px)] bg-amber rounded-lg flex items-center justify-center font-[var(--font-clash)] text-navy font-bold`} aria-hidden="true">B</span>
+      <span className={`flex min-w-0 flex-wrap leading-tight font-[var(--font-clash)] ${small ? 'text-[length:min(1rem,20px)]' : 'text-[length:min(1.125rem,19px)]'} tracking-tight max-[359px]:text-[length:min(1rem,17px)]`}><span className="text-white">BuyBack</span> <span className="text-amber">Program</span></span>
     </span>
   );
 }
@@ -24,9 +25,9 @@ export function Wordmark({ small }: { small?: boolean }) {
 export function Navigation() {
   return (
     <header className="fixed top-0 left-0 right-0 z-40 bg-navy/[0.97] backdrop-blur-[12px] border-b border-amber/15">
-      <div className="max-w-[75rem] mx-auto px-3 sm:px-4 h-[68px] flex items-center justify-between xl:gap-6">
-        <Link href="/"><Wordmark /></Link>
-        <div className="flex items-center gap-1 min-[360px]:gap-4">
+      <div className="max-w-[75rem] mx-auto px-[min(.75rem,12px)] sm:px-4 h-[68px] flex items-center justify-between gap-1 xl:gap-6">
+        <Link href="/" className="min-w-0"><Wordmark /></Link>
+        <div className="flex shrink-0 items-center gap-1 min-[360px]:gap-[min(1rem,16px)]">
           <div className="hidden xl:flex items-center gap-7">
             <div style={{ '--sm-fg': 'rgb(255 255 255 / .7)', '--sm-hover': 'var(--amber)', '--sm-panel-bg': '#0F1B2D', '--sm-panel-fg': '#fff', '--sm-border': 'rgb(255 255 255 / .14)', '--sm-gap': '1rem', '--sm-size': '.875rem' } as CSSProperties}><SiteMenu items={MENU} /></div>
           </div>

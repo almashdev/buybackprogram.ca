@@ -166,7 +166,7 @@ export function shapeSale(s: SaleIn, o: { dropoff: boolean; tip: TipIn | null; a
   const devices = s.devices ?? [];
   const accept: SaleVM['accept'] = canSign ? {
     amount: dollars(s.offer_cents),
-    detail: `${stop(bulk ? `${devices.length} devices: ${grouped(devices)}` : devices.length > 1 ? `For your ${devices.length} devices, each at its own price` : devices.map((d) => [d.model_name, d.storage, d.quoted].filter(Boolean).join(', ')).join('; ') || s.title)}${s.bonus_cents ? ` Includes ${dollars(s.bonus_cents)} for the accessories.` : ''}${s.expires_at && s.status === 'offered' ? ` Held until ${longDate(s.expires_at)}.` : ''}`,
+    detail: [stop(bulk ? `${devices.length} devices: ${grouped(devices)}` : devices.length > 1 ? `For your ${devices.length} devices, each at its own price` : devices.map((d) => [d.model_name, d.storage, d.quoted].filter(Boolean).join(', ')).join('; ') || s.title), s.bonus_cents ? `Includes ${dollars(s.bonus_cents)} for the accessories.` : '', s.expires_at && s.status === 'offered' ? `Held until ${longDate(s.expires_at)}.` : ''].filter(Boolean).join(' '),
     rows: listOf(s, false),
     note: `The offer is based on the condition you described. We confirm it when we inspect ${devices.length > 1 ? 'each device' : 'the device'}. If the condition differs you get a revised offer, which you can accept, or decline and have ${devices.length > 1 ? 'the devices' : 'the device'} sent back free.`,
     heading: s.status === 'accepted' ? 'Sign the bill of sale' : 'Accept and sign', bulk, company: s.company ?? null, methods: s.methods.map((m) => ({ ...m, label: cap(m.label) })), route: s.route, dropoff: o.dropoff, email: s.email,

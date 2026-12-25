@@ -34,7 +34,7 @@ export default async function StaffToday() {
         ...(!sales ? [{ k: 'To-dos open', v: t.todos_open, href: '/staff/todos' }] : [])]} />
       {sales ? <Card title="Newest leads"><Table caption="Newest leads" rows={t.newest} cols={leadCols} empty="No new leads. New requests appear here by themselves." /></Card> : null}
       <Card title="To do">
-        <Todos caption="Open to-dos" rows={todos.filter((x) => !x.done_at).slice(0, 10)} empty="Nothing to do right now." />
+        <Todos role={me.role} caption="Open to-dos" rows={todos.filter((x) => !x.done_at).slice(0, 10)} empty="Nothing to do right now." />
         {t.todos_open > 10 ? <p className="pm" style={{ marginTop: '.75rem' }}><Link href="/staff/todos">See all {t.todos_open}</Link></p> : null}
       </Card>
     </>

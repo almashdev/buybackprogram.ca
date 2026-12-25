@@ -76,7 +76,9 @@ html, body { overflow-x: clip; }
    a Done button drawn as a column). A table keeps its words whole; on a phone each row is a card (below). */
 .ptable, .ptable td, .ptable th { overflow-wrap: normal; word-break: normal; hyphens: none; }
 .ptable .pb { white-space: nowrap; }
-.pt__i b { overflow-wrap: normal; white-space: nowrap; }
+.pt__i b { overflow-wrap: break-word; }
+/* a second figure in a tile ("5" and its amount) goes under the first, whole */
+.pt__i b small { display: block; font-size: .9rem; white-space: nowrap; }
 
 /* Guides and settings (kit learn): a dark navy accent so links and ghost buttons read on white (axe contrast). */
 .lr, .pmain .lr-card { --accent: #0b1f3a; --accent-fg: #fff; }
@@ -115,23 +117,31 @@ html, body { overflow-x: clip; }
 .pnav__g[open] > summary .pnav__n { display: none; }
 @media (min-width: 861px) { .pnav { position: sticky; top: 0; max-height: 100vh; max-height: 100dvh; overflow-y: auto; } }
 @media (max-width: 860px) {
-  .pmenu.is-open > form, .pmenu.is-open > details { display: block; }
+  /* as strong as the rule that hides them, or a phone menu shows no search and no groups */
+  .pmenu.is-open > form.pnav__find, .pmenu.is-open > details.pnav__g { display: block; }
   .pmenu.is-open a, .pmenu.is-open summary { min-height: 44px; align-items: center; }
 }
 
 /* A table on a phone: each row is a card, its first column the title, every other column "name: value", an empty one left out. */
 .ptable__sub { display: block; margin-top: .15rem; }
 .pacts { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
-@media (max-width: 39.99rem) {
+/* a long message or address wraps inside its column instead of pushing the other columns off the screen */
+.ptable__long { min-width: 14rem; overflow-wrap: anywhere; }
+/* cards up to the width where the menu folds (860px), so a tablet does not scroll a table sideways */
+@media (max-width: 53.75rem) {
+  .ptable__long { min-width: 0; }
   .ptable, .ptable tbody, .ptable tr { display: block; }
   .ptable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .ptable tr { padding: .75rem 0; border-bottom: 1px solid var(--p-line); } .ptable tr:last-child { border-bottom: 0; }
-  .ptable td { display: block; position: relative; padding: .15rem 0 .15rem 7rem; border: 0; overflow-wrap: anywhere; }
-  .ptable td::before { content: attr(data-l); position: absolute; left: 0; width: 6.5rem; overflow-wrap: anywhere; color: var(--p-mid); font-size: .8rem; }
+  .ptable td { display: flow-root; padding: .15rem 0 .15rem 7rem; border: 0; overflow-wrap: anywhere; }
+  .ptable td::before { content: attr(data-l); float: left; margin-left: -7rem; width: 6.5rem; overflow-wrap: anywhere; color: var(--p-mid); font-size: .8rem; line-height: 1.3rem; }
   .ptable td:first-child { padding-left: 0; font-weight: 600; font-size: .95rem; } .ptable td:first-child .pm { font-weight: 400; } .ptable td:first-child::before { content: none; }
   .ptable td:not([data-l]):not(:first-child) { padding: .4rem 0 0; } .ptable td:not([data-l])::before { content: none; }
   .ptable td:empty { display: none; }
   .ptable .num { text-align: left; }
+  /* a cell with a form: its label above, the form the whole card wide */
+  .ptable td[data-l]:has(form) { padding-left: 0; } .ptable td[data-l]:has(form)::before { float: none; display: block; margin: 0 0 .25rem; width: auto; }
+  .ptable .pb { white-space: normal; overflow-wrap: break-word; }
 }
 .plist li { padding: .5rem 0; border-bottom: 1px solid var(--p-line); } .plist li:last-child { border-bottom: 0; } .plist .pm { display: block; }
 .plist a { font-weight: 600; text-decoration: underline; } .psearch { margin-bottom: 1rem; } .psearch .pi { flex: 1 1 14rem; min-height: 2.75rem; font-size: 1rem; }
@@ -139,3 +149,34 @@ html, body { overflow-x: clip; }
 /* the Live map and its small card (kit live-map) in the portal's navy */
 .portal .lm { --lm-accent: var(--p-navy); --lm-line: var(--p-line); --lm-radius: 10px; margin-bottom: 1rem; }
 .portal .lm-go { color: var(--lm-accent-ink); }
+
+/* a status pill never breaks in two */
+.pg, .pmain .lr-badge { white-space: nowrap; }
+/* settings, "Emails to you": the name and its choice sit together */
+.pmain li.lr-row { justify-content: flex-start; flex-wrap: wrap; column-gap: 1rem; }
+.pmain li.lr-row:not(.iv-person) > span:first-child { flex: 0 1 20rem; }
+/* investor documents: the file box draws its own button, so nothing is cut */
+.pmain .iv-field > span { line-height: 1.5; overflow-wrap: anywhere; }
+.pmain .iv-field input[type=file] { border: 0; padding: 0; background: transparent; min-height: 2.75rem; line-height: 2.75rem; }
+.pmain .iv-kind { margin-top: 1rem; }
+/* What's new and Report a bug keep icon and words on one line */
+.ptools .pb { white-space: nowrap; }
+@media (max-width: 860px) {
+  /* a short page: the top bar keeps its own height */
+  .portal { grid-template-rows: auto 1fr; }
+  /* logo left, Menu right */
+  .pmenu:not(.is-open) > .pmenu__toggle { order: 1; }
+  /* What's new and Report a bug live in the Menu (their pop-ups stay outside it, so a closed menu does not hide them) */
+  .ptools { margin: 0; }
+  .ptools > [data-testid="whats-new-link"], .ptools > [data-testid="bug-report-open"] { display: none; }
+  .portal:has(.pmenu.is-open) .ptools { position: fixed; z-index: 49; left: 0; right: 0; bottom: 0; justify-content: flex-start; background: var(--p-navy); border-top: 1px solid rgba(255,255,255,.2); padding: .6rem max(1rem, env(safe-area-inset-right, 0px)) calc(.6rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); }
+  .portal:has(.pmenu.is-open) .ptools > [data-testid="whats-new-link"], .portal:has(.pmenu.is-open) .ptools > [data-testid="bug-report-open"] { display: inline-flex; min-height: 44px; align-items: center; background: var(--p-navy); color: #fff; border-color: rgba(255,255,255,.4); }
+  .portal:has(.pmenu.is-open) .pmenu.is-open { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+  .portal:has(.pmenu.is-open) .fab { display: none; }
+}
+/* a pill beside a button keeps its own height */
+.ph__acts { align-items: center; }
+/* the academy's progress table fits a phone */
+@media (max-width: 39.99rem) { .pmain .lr-table th, .pmain .lr-table td { padding: .3rem .15rem; font-size: .75rem; } }
+/* on a wide screen Done and Tomorrow sit side by side */
+@media (min-width: 53.76rem) { .ptable .pacts { flex-wrap: nowrap; } }
