@@ -3,7 +3,7 @@ import { Share, Text, View } from 'react-native';
 import { api } from '../../../session';
 import { useNav } from '../../../nav';
 import { choosePhoto, takePhoto } from '../../../pickers';
-import { Badge, Button, Card, Details, Field, Icon, Note, P, Pressy, Screen, SearchBox, Sheet, success, useTheme } from '../../../ui';
+import { Badge, Button, Card, Details, Field, H1, Icon, Note, P, Pressy, Screen, SearchBox, Sheet, success, useTheme } from '../../../ui';
 import { HIT, space, type } from '../../../theme';
 import { DataPhoto } from './files';
 import { Load, Section, useLoad } from './kit';
@@ -121,6 +121,7 @@ export function StaffMyPage() {
   return (
     <Load s={s}>{(d) => (
       <Screen onRefresh={s.reload}>
+        <H1>My page</H1>
         <P quiet>Your own page on the site, with today&apos;s prices and a form. A person who writes or asks for a quote after a visit becomes your lead at once.</P>
         {d.mine.on ? null : <Note kind="warn">Staff pages are off right now. An Admin can turn them on.</Note>}
         <State d={d} reload={s.reload} /><Editor d={d} reload={s.reload} /><PhotoCard d={d} reload={s.reload} /><Domain d={d} reload={s.reload} /><Plans d={d} />

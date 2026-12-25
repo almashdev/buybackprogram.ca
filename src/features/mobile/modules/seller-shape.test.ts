@@ -120,7 +120,10 @@ test('home: waiting count, unread note, id note and bonus codes', () => {
   const c = shapeHome({ ...h, data_checks: [{ key: 'seller_payout', severity: 'blocking', message: 'No payout method is chosen.', fix: 'Choose how to be paid.' }] }, { first_name: 'Sam', terms_due: false, unread: 0, codes: [], watches: [] });
   assert.deepEqual(c.checks, [{ key: 'seller_payout', blocking: true, text: 'Must fix: No payout method is chosen. Choose how to be paid.' }]);
   const bill = { severity: 'blocking', message: 'The bill of sale is not signed.', fix: 'The seller signs it from the sale page in their account. Nothing is paid before that.' };
-  assert.deepEqual(shapeHome({ ...h, data_checks: [{ key: 'a', ...bill }, { key: 'b', ...bill }] }, { first_name: 'Sam', terms_due: false, unread: 0, codes: [], watches: [] }).checks.map((x) => x.text), ['Must fix: The bill of sale is not signed. Sign it on the page of the sale. Nothing is paid before that.']);
+  assert.deepEqual(shapeHome({ ...h, data_checks: [{ key: 'sale_agreement', ...bill }, { key: 'sale_agreement', ...bill }] }, { first_name: 'Sam', terms_due: false, unread: 0, codes: [], watches: [] }).checks.map((x) => x.text), ['Must fix: The bill of sale is not signed. Sign it on the page of the sale. Nothing is paid before that.']);
+  // no check that a seller reads talks about "the seller": every key of app.data_check with such words has its own (0088, 0121)
+  const staff = [{ key: 'sale_name_mismatch', severity: 'warning', message: 'The name signed on the bill of sale is not the name on the account.', fix: 'Check the ID against the name signed. The seller signs again if it is wrong.' }, { key: 'seller_payout_name', severity: 'warning', message: 'The bank account is in another name.', fix: 'Payouts go only to the seller. Use an account in the seller\'s own name.' }];
+  for (const x of shapeHome({ ...h, data_checks: staff }, { first_name: 'Sam', terms_due: false, unread: 0, codes: [], watches: [] }).checks) assert.doesNotMatch(x.text, /the seller|check the id/i);
 });
 test('updates, rewards, profile', () => {
   const u = shapeUpdates({ unread: 1, rows: [{ id: '1', title: 'T', body: 'B', link: '/account/profile', urgent: true, at: '2026-01-02T15:00:00Z', read: false }, { id: '2', title: 'T2', body: 'B2', link: 'https://x.test', urgent: false, at: '2026-01-02T15:00:00Z', read: true }] });

@@ -15,6 +15,10 @@ select test.eq('nothing waits for the daily email yet', app.admin_digest_list(),
 select test.throws('the web role cannot reach the inner functions', $$select app.heal_is_money('tick', 'payouts', null)$$, 'permission denied');
 select test.throws('the web role reads no new table', $$select count(*) from app.site_error$$, 'permission denied');
 reset role;
+insert into app.rate_limit_hits (key, window_start, window_length, hits) values ('heal:over', now() - interval '2 hours', interval '1 hour', 3), ('heal:open', now() - interval '2 days', interval '7 days', 3);
+select test.ok('clearing old limits runs', app.heal_run_action('purge_expired', '{}', null, now()) ? 'rate_limit_hits');
+select test.eq('it removes a limit whose time is over and keeps one that still counts', (select string_agg(key, ',') from app.rate_limit_hits where key like 'heal:%'), 'heal:open');
+delete from app.rate_limit_hits where key like 'heal:%';
 select test.ok('money is never fixed automatically: a payout job is money', app.heal_is_money('tick', 'payouts', null) and app.heal_is_money('tick', 'ledger', null));
 select app.notify_staff('staff_offer_accepted', array['sales'], '{"sale_code": "BB-1"}', 'Offer accepted', '/staff/sales');
 select test.eq('an Admin''s ordinary staff email waits for the daily email', (select status from app.notification_outbox where to_address = 'heal-admin@example.test' and code = 'staff_offer_accepted'), 'suppressed');

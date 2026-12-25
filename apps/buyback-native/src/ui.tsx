@@ -182,13 +182,13 @@ const isRow = (x: ReactNode): x is ReactElement<{ last?: boolean }> => isValidEl
 
 /** Facts as the phone shows them: the name on the left and the value on the right, or below the name when it is long. */
 export function Details({ rows }: { rows: Array<[string, string | null | undefined | false]> }) {
-  const { c } = useTheme();
+  const { c } = useTheme(); const large = useWindowDimensions().fontScale > 1.2; // large text: the value goes under its label, so no word breaks
   const shown = rows.filter((r): r is [string, string] => typeof r[1] === 'string' && r[1] !== '');
   return (
     <View>
-      {shown.map(([k, v], i) => { const side = v.length <= 24 && k.length <= 24; return (
+      {shown.map(([k, v], i) => { const side = !large && v.length <= 24 && k.length <= 24; return (
         <View key={k} style={{ flexDirection: side ? 'row' : 'column', justifyContent: 'space-between', gap: side ? space.m : 2, paddingVertical: space.s, borderBottomWidth: i === shown.length - 1 ? 0 : StyleSheet.hairlineWidth, borderColor: c.line }}>
-          <Text style={{ color: c.text2, fontSize: type.small + 1, flexShrink: 1 }}>{k}</Text><Text selectable style={{ color: c.text, fontSize: type.small + 2, textAlign: side ? 'right' : 'left', flexShrink: 1 }}>{v}</Text>
+          <Text style={{ color: c.text2, fontSize: type.small + 1, flexShrink: side ? 0 : 1 }}>{k}</Text><Text selectable style={{ color: c.text, fontSize: type.small + 2, textAlign: side ? 'right' : 'left', flexShrink: 1 }}>{v}</Text>
         </View>); })}
     </View>
   );
@@ -244,12 +244,13 @@ export function Trouble({ text, code, retry }: { text: string; code?: string; re
   return <View style={{ gap: space.m }}><Empty title={code === 'offline' ? 'You are offline' : no ? 'Not available' : 'This did not load'} body={text} />{retry && !no ? <Button title="Try again" onPress={retry} /> : null}</View>;
 }
 
-/** A picture with a quiet place while it loads (`uri` null), and words when it cannot or when there is none yet (`uri` empty). */
-export function Photo({ uri, alt, ratio = 4 / 3, failed }: { uri: string | null; alt: string; ratio?: number; failed?: boolean }) {
+/** A picture with a quiet place while it loads (`uri` null), and words when it cannot or when there is none yet (`uri` empty). With `onFail`
+ *  the caller says it, once for a row of pictures. */
+export function Photo({ uri, alt, ratio = 4 / 3, failed, onFail }: { uri: string | null; alt: string; ratio?: number; failed?: boolean; onFail?: () => void }) {
   const { c } = useTheme(); const [bad, setBad] = useState(false);
   if (uri === '') return <View style={{ aspectRatio: 2, backgroundColor: c.surface, borderRadius: radius.inner, alignItems: 'center', justifyContent: 'center', padding: space.m }}><Text accessibilityLabel={`${alt}: no photo yet`} style={{ color: c.text2, fontSize: type.body }}>No photo yet</Text></View>;
-  if (failed || bad) return <P quiet>{`${alt}: the picture could not be loaded.`}</P>;
-  return <View style={{ aspectRatio: ratio, backgroundColor: c.surface, borderRadius: radius.inner, overflow: 'hidden' }}>{uri ? <Image source={{ uri }} accessibilityLabel={alt} onError={() => setBad(true)} style={{ flex: 1 }} resizeMode="cover" /> : null}</View>;
+  if (failed || bad) return onFail ? null : <P quiet>{`${alt}: the picture could not be loaded.`}</P>;
+  return <View style={{ aspectRatio: ratio, backgroundColor: c.surface, borderRadius: radius.inner, overflow: 'hidden' }}>{uri ? <Image source={{ uri }} accessibilityLabel={alt} onError={() => { setBad(true); onFail?.(); }} style={{ flex: 1 }} resizeMode="cover" /> : null}</View>;
 }
 
 /** One choice from a list. Up to four short choices are pills; more open in a sheet, with a search field when the list is long. */

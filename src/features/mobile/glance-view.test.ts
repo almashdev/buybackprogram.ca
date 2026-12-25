@@ -29,7 +29,7 @@ test('seller: one card for the sale through the device check until it is paid, r
   for (const status of ['inspected', 'final_offer_accepted']) assert.deepEqual(card({ status }), [[`sale:${ID}`, 'Your payout is next', 'iPhone 13']]);
   assert.deepEqual(card({ status: 'return_due' }), [[`sale:${ID}`, 'On its way back to you', 'iPhone 13']]);
   for (const status of ['requested', 'offered', 'accepted', 'label_sent']) assert.deepEqual(card({ status }), []);
-  assert.deepEqual(seller(), { at: new Date(NOW).toISOString(), board: null, live: [] });
+  assert.deepEqual(seller(), { at: new Date(NOW).toISOString(), board: null, more: [], live: [] });
   assert.deepEqual(view({ kind: 'nobody' }).live, []);
 });
 test('seller: what needs them, the most pressing first, the payout and the ID once', () => {
@@ -42,7 +42,7 @@ test('seller: what needs them, the most pressing first, the payout and the ID on
 });
 test('staff: the count, the next drop-off, then the first things that wait; every kind opens its page; no card', () => {
   const thing = { n: 1, item: 'iPhone 13', photo: PHOTO };
-  const f = (what: Waiting['what'][], waiting = what.length): GlanceFacts => ({ kind: 'staff', role: 'admin', waiting, first: what.map((w) => ({ what: w, id: ID, ...thing })), next: [{ id: ID2, at: '2026-06-10T19:00:00Z', ...thing }] });
+  const f = (what: Waiting['what'][], waiting = what.length): GlanceFacts => ({ kind: 'staff', role: 'admin', waiting, late: 0, groups: {}, first: what.map((w) => ({ what: w, id: ID, ...thing })), next: [{ id: ID2, at: '2026-06-10T19:00:00Z', ...thing }] });
   const v = view(f(['lead', 'check', 'approve'], 14));
   assert.deepEqual([v.board?.lead.value, v.board?.lead.label, v.live], ['14', 'waiting for you', []]);
   assert.deepEqual(v.board?.rows.map((r) => [r.title, r.note, r.time, r.path, r.pic]), [['iPhone 13', 'Drop-off', '3:00 p.m.', `/staff/sales/${ID2}`, `/shop-photo/${PHOTO}?w=256`], ['iPhone 13', 'New lead', '', `/staff/leads/${ID}`, `/shop-photo/${PHOTO}?w=256`], ['iPhone 13', 'Check the device', '', `/staff/sales/${ID}`, `/shop-photo/${PHOTO}?w=256`]]);
@@ -51,6 +51,25 @@ test('staff: the count, the next drop-off, then the first things that wait; ever
   assert.equal(view(f(['id'], 1)).board?.lead.label, 'waits for you');
   assert.deepEqual([view(f([])).board?.lead.label, view(f([])).board?.lead.tone], ['Nothing is waiting', 'good']);
 });
+test('staff: each role picks among its own boards, all of them always there, with what is late in the corner', () => {
+  const lead = { what: 'lead' as const, id: ID, n: 1, item: 'iPhone 13', photo: null }, drop = (id: string, at: string) => ({ id, at, n: 1, item: 'iPhone 13', photo: null });
+  const f = (role: string, o: object = {}) => view({ kind: 'staff', role, waiting: 0, late: 0, first: [], groups: {}, next: [], ...o });
+  const names = (role: string) => f(role).more?.map((m) => m.name);
+  assert.deepEqual(names('admin'), ['Leads and chats', 'Offers to send', 'Devices to handle', 'Payouts', 'ID checks', 'Drop-offs']);
+  assert.deepEqual([names('sales'), names('intake'), names('finance')], [['Leads and chats', 'Offers to send', 'Drop-offs'], ['Devices to handle', 'Drop-offs'], ['Payouts', 'ID checks', 'Drop-offs']]);
+  const v = f('sales', { waiting: 5, late: 2, first: [lead], groups: { reply: { n: 4, late: 2, first: [lead] } }, next: [drop(ID, '2026-06-10T19:00:00Z'), drop(ID2, '2026-06-12T19:00:00Z')] });
+  assert.deepEqual([v.board?.chip, v.more?.[0]?.board.chip, v.more?.[1]?.board.chip], [{ text: '2 late', tone: 'bad' }, { text: '2 late', tone: 'bad' }, undefined]);
+  assert.deepEqual([v.more?.[0]?.board.lead.value, v.more?.[0]?.board.path, v.more?.[0]?.board.rows.map((r) => r.note)], ['4', '/staff/leads', ['New lead']]);
+  assert.deepEqual([v.more?.[1]?.board.lead.value, v.more?.[1]?.board.lead.label], ['0', 'Nothing is waiting']);
+  assert.deepEqual([v.more?.[2]?.board.lead.value, v.more?.[2]?.board.lead.label, v.more?.[2]?.board.rows.map((r) => r.time)], ['3:00 p.m.', 'iPhone 13', ['Fri, Jun 12']]);
+  assert.equal(f('intake').more?.at(-1)?.board.lead.label, 'No drop-off booked');
+  assert.equal(f('intake').board?.chip, undefined);
+});
+test('seller: "Last day" when an offer ends within a day, no choices', () => {
+  const chip = (answer_by: string) => seller(sale({ status: 'offered', answer_by, needs: ['offer'] })).board?.chip?.text;
+  assert.deepEqual([chip('2026-06-11T12:00:00Z'), chip('2026-06-12T13:00:00Z'), chip('2026-06-10T12:00:00Z')], ['Last day', undefined, undefined]);
+  assert.deepEqual(seller(sale()).more, []);
+});
 test('every model fits in every place it can stand', () => {
   for (const item of MODELS) for (const o of [{ status: 'dropoff_booked', dropoff_at: '2026-06-16T19:00:00Z' }, { status: 'offered', answer_by: '2026-06-16T19:00:00Z', needs: ['offer'] }, { status: 'final_offer_sent', answer_by: '2026-06-16T19:00:00Z', needs: ['final_offer'] }] as Array<Partial<SellerSale>>) {
     const b = seller(sale({ item, ...o })).board!; assert.ok(b && b.lead.label.length <= 40, item);
@@ -58,7 +77,7 @@ test('every model fits in every place it can stand', () => {
 });
 test('a name, an amount, a code or odd data never reaches a Lock Screen', () => {
   for (const item of ['Avery Example', 'iPhone 13 for $420', 'BB-7K3M9Q', '12 Example Street', '+1 416 555 0123']) {
-    const s = JSON.stringify([seller(sale({ item, status: 'received' })), seller(sale({ item, status: 'dropoff_booked', dropoff_at: '2026-06-10T19:00:00Z' })), view({ kind: 'staff', role: 'admin', waiting: 1, first: [{ what: 'lead', id: ID, n: 1, item, photo: null }], next: [] })]);
+    const s = JSON.stringify([seller(sale({ item, status: 'received' })), seller(sale({ item, status: 'dropoff_booked', dropoff_at: '2026-06-10T19:00:00Z' })), view({ kind: 'staff', role: 'admin', waiting: 1, late: 0, first: [{ what: 'lead', id: ID, n: 1, item, photo: null }], groups: { reply: { n: 1, late: 0, first: [{ what: 'lead', id: ID, n: 1, item, photo: null }] } }, next: [{ id: ID, at: '2026-06-10T19:00:00Z', n: 1, item, photo: null }] })]);
     assert.ok(!s.includes(item), item); assert.ok(s.includes('Your device'));
   }
   // a model named like an address in the catalogue is not used, and the row stays

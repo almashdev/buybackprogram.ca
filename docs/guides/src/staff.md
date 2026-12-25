@@ -182,7 +182,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. **To do** lists your open to-dos. Each one names the person and the device it is about. Press its title to open the record. Press **Done** when it is finished or **Tomorrow** to move it.
 2. Add your own with **Add**.
-3. **Alerts** shows what changed. Press **Mark all read** when you have seen them.
+3. **Alerts** shows what changed. Press **Mark all read** when you have seen them. An alert also counts as read once you open it, or the page it is about, on the site or in the app. When a colleague opens a chat, its alerts go away for everybody and come back when the visitor writes again. A To do counts until it is done.
 4. Something broken? Press **Report a bug** at the top of any page and say what you did and what you saw. **My bug reports**, in the Help group, shows where each report stands.
 5. Sign in to the app with your own phone key (see "Your phone app sign-in"). In the BuyBack Program app, open **Alerts** and press **Turn alerts on** to get every alert that is not a digest on your phone. Choose the topics: new leads, sales, hot visitors, urgent alerts. Press **Send a test alert** to check it works.
 6. Sellers get their updates the same way: by email always, in their account, as an app alert, and by text only for urgent ones. A seller who asks "did you text me?" can read the same words under **All updates** in their account.
@@ -369,7 +369,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. If your phone stops getting alerts, the portal shows a note at the top. Open the BuyBack app, go to **Alerts** and press **Turn alerts on**. The app also turns them back on by itself when the phone still allows them.
 2. Access pauses after 5 days in a row without using the portal (you are warned by email on day 3). You then see only **You no longer have access**: press **Click here to restore it** and an Admin brings it back. You get **Your access is back** by email.
-3. Add the BuyBack Program widget to your phone's Home Screen or Lock Screen. It shows the next drop-offs and the count and first few things that wait for your role. It never shows a person's name or an amount, and signing out clears it.
+3. Add the BuyBack Program widget to your phone's Home Screen or Lock Screen. It shows the next drop-offs and the count and first few things that wait for your role. It never shows a person's name or an amount, and signing out clears it. A mark such as **2 late** means a lead, a chat or a return has passed its time. On an iPhone you choose what it shows: press and hold the widget, tap Edit Widget, then Show, and pick one of your lists, such as **Drop-offs**.
 4. Tap an alert on your phone to open the page it is about. Press and hold the app icon for your main pages.
 5. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.
 

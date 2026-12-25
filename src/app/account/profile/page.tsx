@@ -1,5 +1,6 @@
 import { Page } from '@/components/Chrome';
-import { SellerForm, input, label, type Method } from '@/features/seller/forms';
+import { SellerForm, type Method } from '@/features/seller/forms';
+import { input, label } from '@/features/seller/styles';
 import { rpc } from '@/server/db';
 import { requireSeller } from '@/server/seller';
 import { AppAlertsCard } from '@/features/push/AppAlertsCard';

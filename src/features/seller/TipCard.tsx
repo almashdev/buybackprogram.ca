@@ -1,7 +1,8 @@
 import { rpc } from '@/server/db';
 import { getSeller } from '@/server/seller';
 import { dollars } from '@/server/site';
-import { SellerForm, input, label, type Target } from './forms';
+import { SellerForm, type Target } from './forms';
+import { input, label } from './styles';
 
 interface TipState { allowed: boolean; payout_cents: number | null; tipped_cents: number | null; max_cents: number; options: Array<{ pct: number; cents: number }> }
 

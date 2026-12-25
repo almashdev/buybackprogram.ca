@@ -3,11 +3,10 @@ import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { StreetInput, usePostalFill } from '@/features/forms/AddressFill';
+import { input, label } from './styles';
 import { acceptNow, birthdaySave, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, requestLink, saveBank, saveProfile, sellerAct, signIn, openLink, stopWatch, type SellerState } from './actions';
 
 const START: SellerState = { ok: false, message: '' };
-export const input = 'w-full px-4 py-3 rounded-lg border border-border bg-card text-navy focus:outline-none focus:ring-2 focus:ring-amber';
-export const label = 'block text-sm font-medium text-navy mb-1.5';
 const primary = 'bg-amber text-navy font-semibold px-6 py-3 rounded-lg hover:bg-amber-light transition-colors disabled:opacity-60';
 const ghost = 'border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg disabled:opacity-60';
 const ACTIONS = { act: sellerAct, acceptNow, signIn, requestLink, openLink, saveProfile, saveBank, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, birthdaySave, stopWatch } as const;
