@@ -38,7 +38,7 @@ test('no action runs a payout or a refund', () => {
   for (const a of Object.values(ACTIONS)) assert.doesNotMatch(a.name, /payout|refund|release|deposit/);
 });
 
-const today: P.Today = { leads: { pool: 2, open: 3, unanswered: 1 }, leads_today: 1, leads_7d: 5, quotes_today: 2, quotes_7d: 20, todos_open: 1, visitors_live: 0, checks_failing: 0, by_source: [{ source: 'search', leads: 3, won: 1 }],
+const today: P.Today = { leads: { pool: 2, open: 3, unanswered: 1 }, leads_today: 1, leads_7d: 50, quotes_today: 2, quotes_7d: 20, quote_people_7d: 8, quote_requests_7d: 2, todos_open: 1, visitors_live: 0, checks_failing: 0, by_source: [{ source: 'search', leads: 3, won: 1 }],
   newest: [{ id: 'l1', created_at: '2026-12-01T15:00:00Z', kind: 'sell', status: 'new', name: 'Test Person', device: { model_name: 'iPhone 14', storage: '128GB' }, company: null, value_cents: 30000, intent_score: 40, intent_level: 'warm', owner_name: null, next_step: null, first_reply_at: null, first_reply_due_at: '2026-12-01T16:00:00Z' }] };
 test('overview page: words, links and overdue badge', () => {
   const pg = P.overviewPage(today, [{ id: 's', name: 'Staff One', role: 'sales', active: true, last_sign_in_at: '2026-12-01T10:00:00Z' }], Date.parse('2026-12-02T00:00:00Z'));

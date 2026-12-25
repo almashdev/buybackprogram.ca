@@ -2,7 +2,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { checkUpload, RULES } from '@almash/kit/security';
+import { checkUpload, idPhotoProblem, RULES, type SharpLike } from '@almash/kit/security';
 import { MemoryStore, s3Store, safeKey, type Store } from '@almash/kit/storage';
 import { refusalMessage } from '@almash/kit/db';
 import { storeOnce, uploadKey, uploadObjectKey } from '@almash/kit/uploads/server';
@@ -58,6 +58,10 @@ export async function saveUpload(file: File, kind: UploadKind, saleId: string, o
   const bytes = new Uint8Array(await file.arrayBuffer());
   const c = checkUpload(bytes, rule);
   if (!c.ok) return { ok: false, status: 422, message: c.message };
+  if (kind === 'id_front' || kind === 'id_back') {   // a photo nobody can read is asked for again at once, with the reason; the next one goes to Finance
+    const why = await idPhotoProblem((await import('sharp')).default as unknown as SharpLike, bytes, saleId, kind);
+    if (why) return { ok: false, status: 422, message: why };
+  }
   return storeFile({ headers: opts.headers, owner: opts.staffId ? ownerOf.staff(opts.staffId) : ownerOf.sale(saleId), place: kind, about: saleId, prefix: PREFIX[kind], ext: c.ext, bytes, contentType: c.contentType },
     (key) => rpc<{ id: string }>('document_add', { p: { kind, sale_id: saleId, device_id: opts.deviceId ?? null, key, content_type: c.contentType, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), staff_id: opts.staffId ?? null, item: opts.item ?? null } }));
 }

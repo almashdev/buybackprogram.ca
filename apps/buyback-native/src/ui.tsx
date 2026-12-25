@@ -245,12 +245,12 @@ export function Trouble({ text, code, retry }: { text: string; code?: string; re
 }
 
 /** A picture with a quiet place while it loads (`uri` null), and words when it cannot or when there is none yet (`uri` empty). With `onFail`
- *  the caller says it, once for a row of pictures. */
-export function Photo({ uri, alt, ratio = 4 / 3, failed, onFail }: { uri: string | null; alt: string; ratio?: number; failed?: boolean; onFail?: () => void }) {
-  const { c } = useTheme(); const [bad, setBad] = useState(false);
+ *  the caller says it, once for a row of pictures. `whole` never cuts an edge off: an ID, a label or a screenshot takes the shape of the picture itself. */
+export function Photo({ uri, alt, ratio = 4 / 3, whole, failed, onFail }: { uri: string | null; alt: string; ratio?: number; whole?: boolean; failed?: boolean; onFail?: () => void }) {
+  const { c } = useTheme(); const [bad, setBad] = useState(false); const [own, setOwn] = useState(0);
   if (uri === '') return <View style={{ aspectRatio: 2, backgroundColor: c.surface, borderRadius: radius.inner, alignItems: 'center', justifyContent: 'center', padding: space.m }}><Text accessibilityLabel={`${alt}: no photo yet`} style={{ color: c.text2, fontSize: type.body }}>No photo yet</Text></View>;
   if (failed || bad) return onFail ? null : <P quiet>{`${alt}: the picture could not be loaded.`}</P>;
-  return <View style={{ aspectRatio: ratio, backgroundColor: c.surface, borderRadius: radius.inner, overflow: 'hidden' }}>{uri ? <Image source={{ uri }} accessibilityLabel={alt} onError={() => { setBad(true); onFail?.(); }} style={{ flex: 1 }} resizeMode="cover" /> : null}</View>;
+  return <View style={{ aspectRatio: own || ratio, backgroundColor: c.surface, borderRadius: radius.inner, overflow: 'hidden' }}>{uri ? <Image source={{ uri }} accessibilityLabel={alt} onLoad={whole ? (e) => { const { width, height } = e.nativeEvent.source; if (width && height) setOwn(Math.max(width / height, 0.5)); } : undefined} onError={() => { setBad(true); onFail?.(); }} style={{ flex: 1 }} resizeMode={whole ? 'contain' : 'cover'} /> : null}</View>;
 }
 
 /** One choice from a list. Up to four short choices are pills; more open in a sheet, with a search field when the list is long. */
