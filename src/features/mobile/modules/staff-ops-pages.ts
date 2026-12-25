@@ -258,12 +258,23 @@ export function shopPage(d: ShopData): Page {
 // ---- Connect an assistant
 export interface ApiKey { id: string; label: string; tail: string; scope: 'read' | 'write'; who: string; mine: boolean; client: string | null; created_at: string; expires_at: string | null; last_used_at: string | null; calls: number; revoked_at: string | null }
 export function connectPage(d: { rows: ApiKey[]; enabled: boolean }, address: string): Page {
+  const rows = d.rows.filter((k) => k.mine && k.client);
   return { title: 'Connect an assistant', purpose: 'An assistant such as Claude can read your leads, sales and prices and, if you allow it, add notes, To dos and messages for you. It has exactly your access, and shows you every change before making it.', blocks: [
     { t: 'kv', title: 'How to connect', rows: [['Connector address', address], ['Access', d.enabled ? 'On' : 'Switched off by an Admin']] },
     { t: 'text', text: 'Add a custom connector in the assistant with this address, sign in here when it asks, and choose read only or read and change. Payouts and holds always stay in the portal.' },
-    { t: 'list', title: 'What you connected', empty: 'Nothing connected yet.', items: d.rows.map((k) => ({ key: k.id, title: k.label, lines: [`${k.client ? 'Connected assistant' : 'API key'} ending ${k.tail}`, k.last_used_at ? `Last used ${when(k.last_used_at)} (${k.calls} calls)` : 'Last used: never', k.revoked_at ? `Turned off ${when(k.revoked_at)}` : k.expires_at ? `Ends ${when(k.expires_at)}` : 'Ends when turned off'],
-      badges: [badge(k.scope === 'write' ? 'read and change' : 'read only', k.scope === 'write' ? 'warm' : 'ok')],
-      acts: k.revoked_at ? [] : [{ name: 'api_key_revoke', label: 'Turn off', kind: 'danger', confirm: 'Turn this off now? Anything using it stops at once.', done: 'Turned off.', values: { id: k.id } }] })) }] };
+    { t: 'list', title: 'What you connected', empty: 'Nothing connected yet.', items: rows.map((k) => keyItem(k, 'Turn this off now? Anything using it stops at once.')) }] };
+}
+const keyItem = (k: ApiKey, confirm: string): Item => ({ key: k.id, title: k.label, lines: [`${k.client ? 'Connected assistant' : 'Key'} ending ${k.tail}`, k.last_used_at ? `Last used ${when(k.last_used_at)} (${k.calls} calls)` : 'Last used: never', k.revoked_at ? `Turned off ${when(k.revoked_at)}` : k.expires_at ? `Ends ${when(k.expires_at)}` : 'Ends when turned off'],
+  badges: [badge(k.scope === 'write' ? 'read and change' : 'read only', k.scope === 'write' ? 'warm' : 'ok')],
+  acts: k.revoked_at ? [] : [{ name: 'api_key_revoke', label: 'Turn off', kind: 'danger', confirm, done: 'Turned off.', values: { id: k.id } }] });
+
+// ---- My account (0111): a phone key and the money codes are made on the website, after a fresh second step; here is what stands and how to stop it
+export interface AccountData { money: boolean; money_since: string | null; enabled: boolean }
+export function accountPage(a: AccountData, keys: ApiKey[]): Page {
+  return { title: 'My account', purpose: 'Your sign-in for this app and your codes for sending money.', blocks: [
+    { t: 'text', title: 'Phone app', text: a.enabled ? 'To sign in on another phone, make a key for it on the website: Help, My account.' : 'App sign-in is switched off by an Admin.' },
+    { t: 'list', title: 'Your phones and keys', empty: 'No key yet.', items: keys.filter((k) => k.mine && !k.client).map((k) => keyItem(k, 'Turn this off now? The phone with this key is signed out, also when it is this one.')) },
+    ...(a.money ? [{ t: 'text', title: 'Money codes', text: a.money_since ? `Set up ${stop(when(a.money_since))} Lost the authenticator? Another Admin clears the codes on Staff access, then you set up new ones on the website.` : 'Not set up yet. To send money from this app, set them up on the website: Help, My account, Money codes.' } as Block] : [])] };
 }
 
 // ---- Accounting

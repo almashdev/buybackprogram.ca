@@ -77,7 +77,7 @@ export type Api = ReturnType<typeof createApi>;
 export const money = (cents: number | null) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format((cents ?? 0) / 100);
 /** "label_sent" as words. */
 export const words = (s: string) => { const t = s.replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
-/** A staff phone key as the Admin makes it: "bbk_" and 64 hex characters. */
+/** A staff phone key as the website makes it: "bbk_" and 64 hex characters. */
 export const isKey = (s: string) => /^bbk_[0-9a-f]{64}$/.test(s.trim());
 /** A sale code like BB-7K3M9Q, from typed or scanned text (a scanned link ending in the code works too), or null. */
 export function saleCode(s: string): string | null { const m = /BB-[A-Z0-9]{4,12}/.exec(s.toUpperCase()); return m ? m[0] : null; }

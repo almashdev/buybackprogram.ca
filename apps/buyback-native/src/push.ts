@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
-import { getInitialNotification, getMessaging, getToken, onNotificationOpenedApp, onTokenRefresh, registerDeviceForRemoteMessages } from '@react-native-firebase/messaging';
+import { deleteToken, getInitialNotification, getMessaging, getToken, onNotificationOpenedApp, onTokenRefresh, registerDeviceForRemoteMessages } from '@react-native-firebase/messaging';
 import { api, platform } from './session';
 
 /** Whose alerts: a staff phone key (the default) or the signed-in seller. Same server tables, different routes. */
@@ -45,7 +45,13 @@ export async function refreshAlerts(who: Who = 'staff'): Promise<void> {
   stopRefresh?.();
   stopRefresh = onTokenRefresh(getMessaging(), (t) => { void register(who, t); });
 }
-export async function turnOffAlerts(who: Who = 'staff'): Promise<void> {
-  const t = Device.isDevice ? await fcmToken().catch(() => null) : null;
-  await api.post(who, `${route(who)}/remove`, { token: t });
+/** Takes this phone off the person's alerts, also when they sign out. When the site does not answer, the phone gives up its alert
+ *  address, so nothing more arrives on it. False when neither worked. */
+export async function turnOffAlerts(who: Who = 'staff'): Promise<boolean> {
+  stopRefresh?.(); stopRefresh = null;
+  if (!Device.isDevice) return true;
+  const t = await fcmToken().catch(() => null);
+  if (t && (await api.post(who, `${route(who)}/remove`, { token: t })).ok) return true;
+  return deleteToken(getMessaging()).then(() => true, () => false);
 }
+export const ALERTS_OFF = 'Alerts are off for this phone.', ALERTS_NOT_OFF = 'Alerts could not be turned off. Check the connection and try again.';

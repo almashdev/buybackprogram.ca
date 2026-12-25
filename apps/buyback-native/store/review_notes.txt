@@ -1,6 +1,6 @@
 BuyBack Program buys used phones, tablets and laptops from people in Canada. In the app a seller picks a model and sees a price from our own price table, sends a sell request, accepts the offer and signs the one-page bill of sale, sends us the device, and is paid by Interac e-Transfer after inspection. We pay the person; nothing is sold for digital use in the app, so in-app purchase does not apply. The quote, the pages about each model, the chat and the search work without an account.
 
-The same app is used by our own staff. Staff cannot sign up: an Admin gives them a phone key. The review does not need one.
+The same app is used by our own staff. Staff cannot sign up in the app: they make a phone key on our staff website. The review does not need one.
 
 Native features to try: the phone test that runs on the device being sold (touch, several fingers, colours, vibration); the camera for device and ID photos on a sale; alerts (Account, Payout details and password, Alerts on this phone, Turn alerts on, Send a test alert); Face ID or fingerprint unlock on the same page; phone, tablet, landscape and dark layouts.
 

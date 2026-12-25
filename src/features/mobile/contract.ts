@@ -5,10 +5,11 @@
 // Two kinds of person use the app, and neither signs in with a cookie (so a cross-site page cannot ride a browser session):
 //  - a seller needs no account: a quote is public (rate limited), and a device self-test is opened by its own link token
 //    (32 hex characters, one test of one phone, nothing else);
-//  - Intake staff use a phone key, the same kind of key the Admin makes under Access ("bbk_" and 64 hex characters).
+//  - Staff use a phone key, which each person makes on My account ("bbk_" and 64 hex characters).
 //    It acts as that one staff member inside their role; only a key that may write can receive a device or save a check.
 
 export const MOBILE_API_VERSION = 1;
+export const READ_ONLY_KEY = 'This phone key is read only. Make a new one on the website: Help, My account.';
 /** Why a phone key was turned away. Only a key that is no longer good signs the phone out: a busy minute or the switch in Settings must not. */
 export const keyRefusal = (a: { status: number; message: string } | null): [string, 'auth' | 'rate' | 'refused', number] =>
   a?.status === 429 ? ['Too many calls this minute. Wait a little and try again.', 'rate', 429] : a?.status === 403 ? [a.message, 'refused', 403] : ['Sign in again with your phone key.', 'auth', 401];

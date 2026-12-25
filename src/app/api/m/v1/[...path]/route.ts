@@ -9,11 +9,11 @@ import { HANDLERS } from '@/features/mobile/modules';
 import { verifyElevation } from '@/features/mobile/modules/elevate';
 import { sellerFromRequest } from '@/features/mobile/modules/seller-auth';
 import { MobileError, matchPattern, type Ctx } from '@/features/mobile/registry';
-import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, TEST_TOKEN, UUID, answerJson, bearerKey, keyRefusal, matchRoute, readAnswer, readCode, readPush, readQuote, type MobileAnswer } from '@/features/mobile/contract';
+import { MOBILE_API_VERSION, MOBILE_MIN_BUILD, READ_ONLY_KEY, TEST_TOKEN, UUID, answerJson, bearerKey, keyRefusal, matchRoute, readAnswer, readCode, readPush, readQuote, type MobileAnswer } from '@/features/mobile/contract';
 
 // The native app's API (contract: src/features/mobile/contract.ts). No cookie is read here. A seller needs no account: the
-// quote is public and a self-test is opened by its own link token. Intake staff send a phone key (the Admin makes it under
-// Access); it acts as that one staff member and the database checks their role on every call, exactly as on the site.
+// quote is public and a self-test is opened by its own link token. Staff send a phone key (each person makes
+// their own on My account); it acts as that one staff member and the database checks their role on every call, exactly as on the site.
 export const dynamic = 'force-dynamic';
 
 const done = <T,>(data: T, status = 200) => new Response(answerJson({ ok: true, data } satisfies MobileAnswer<T>), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
@@ -33,9 +33,9 @@ async function handleModule(req: Request, path: string[]): Promise<Response> {
   let staff: Ctx['staff'] = null, seller: Ctx['seller'] = null, elevated = false;
   if (h.auth === 'staff') {
     const k = bearerKey(req.headers.get('authorization'));
-    const a = k ? await apiWho(`Bearer ${k}`) : null;
+    const a = k ? await apiWho(`Bearer ${k}`, true) : null;
     if (!a || !a.ok) return fail(...keyRefusal(a));
-    if (h.write && a.who.scope !== 'write') return fail('This phone key is read only. Ask an Admin for a key that may change things.', 'refused', 403);
+    if (h.write && a.who.scope !== 'write') return fail(READ_ONLY_KEY, 'refused', 403);
     staff = { staff_id: a.who.staff_id, key_id: a.who.key_id, scope: a.who.scope };
     elevated = verifyElevation(req.headers.get('x-buyback-elevate'), staff.key_id, staff.staff_id);
     if (h.elevate && !elevated) return fail('Confirm with Face ID first.', 'auth', 403);
@@ -61,9 +61,9 @@ async function handle(req: Request, path: string[]): Promise<Response> {
   let staff: { staff_id: string; key_id: string; scope: 'read' | 'write' } | null = null;
   if (route.auth === 'staff') {
     const k = bearerKey(req.headers.get('authorization'));
-    const a = k ? await apiWho(`Bearer ${k}`) : null;
+    const a = k ? await apiWho(`Bearer ${k}`, true) : null;
     if (!a || !a.ok) return fail(...keyRefusal(a));
-    if (route.write && a.who.scope !== 'write') return fail('This phone key is read only. Ask an Admin for a key that may change things.', 'refused', 403);
+    if (route.write && a.who.scope !== 'write') return fail(READ_ONLY_KEY, 'refused', 403);
     staff = { staff_id: a.who.staff_id, key_id: a.who.key_id, scope: a.who.scope };
   }
   const who = await clientKey();
@@ -127,7 +127,7 @@ async function handle(req: Request, path: string[]): Promise<Response> {
       // phone alerts for the staff member the key belongs to (the same tables and topics as the site's alert settings)
       case 'POST /staff/push': {
         const r = readPush(body); if (!r.ok) return fail(r.message, 'bad_request', 400);
-        return done(await rpc('push_register', { p: { staff_id: staff!.staff_id, token: r.v.token, platform: r.v.platform, device: r.v.device } }));
+        return done(await rpc('push_register', { p: { staff_id: staff!.staff_id, key_id: staff!.key_id, token: r.v.token, platform: r.v.platform, device: r.v.device } }));
       }
       case 'POST /staff/push/remove': {
         const t = typeof (body as { token?: unknown })?.token === 'string' ? (body as { token: string }).token.slice(0, 4096) : null;

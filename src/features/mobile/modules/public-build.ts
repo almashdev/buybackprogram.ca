@@ -277,7 +277,7 @@ async function certificate(code: string): Promise<PageDoc> {
 }
 
 async function signIn(): Promise<PageDoc> {
-  return page('/sign-in', 'Staff sign-in', 'Staff sign in with a phone key from an Admin, with two-step sign-in on the site. Selling a device? No account needed.', [['Home', '/'], ['Staff sign-in']], [{ t: 'links', items: [{ label: 'Get a quote', to: '/' }] }]);
+  return page('/sign-in', 'Staff sign-in', 'Staff sign in with a phone key. Make yours on the website: Help, My account. Selling a device? No account needed.', [['Home', '/'], ['Staff sign-in']], [{ t: 'links', items: [{ label: 'Get a quote', to: '/' }] }]);
 }
 
 async function catchAll(path: string): Promise<PageAnswer | null> {

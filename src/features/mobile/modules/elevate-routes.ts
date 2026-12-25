@@ -10,11 +10,11 @@ import { MONEY_ACTIONS as STAFF_MONEY, shapeAction } from './staff-ops-shape';
 
 // Money out from the phone. A phone key is a bearer token, so it never moves money alone. The person first passes Face ID or a
 // fingerprint on the phone (the app's own gate), then types the current code of their authenticator here. This route checks the
-// code against the secret kept for that person (db 0079, one use per code, every try in the audit log) and returns a token for
+// code against the secret that person set up on the website (My account; db 0079 and 0111, one use per code, every try in the audit log) and returns a token for
 // five minutes, bound to this phone key and person. The money routes below need that token; the database then applies the same
 // rules as the website (role, the Finance limit, a second person above it).
 const OFF = 'Sending money from the app is not switched on. Use the website.';
-const NO_SECOND_STEP = 'Confirm your second step to continue. Ask an Admin to set up your authenticator code for the app first.';
+const NO_SECOND_STEP = 'Set up your money codes first. On the website, open Help, My account, Money codes.';
 const who = (c: Ctx) => c.staff!;
 
 export const elevateHandlers: Handler[] = [

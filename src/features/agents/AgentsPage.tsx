@@ -13,7 +13,7 @@ export interface AgentsSearch { ok?: string; m?: string }
 export async function AgentsPage({ me, base, sp }: { me: Staff; base: '/admin/agents' | '/staff/agents'; sp: AgentsSearch }) {
   const d = await rpc<AgentOverview>('agent_overview', { p_staff: me.id });
   return (<>
-    <Head title="Agents" purpose="An assistant for each staff role. Ask one for help, and see what it did." />
+    <Head title={base === '/admin/agents' ? 'Agent settings' : 'Agents'} purpose="An assistant for each staff role. Ask one for help, and see what it did." />
     <AgentsPanel d={d} act={deskAct.bind(null, base)} notice={sp.m ? { text: sp.m.slice(0, 300), bad: sp.ok !== '1' } : null} />
   </>);
 }

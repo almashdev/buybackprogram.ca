@@ -10,10 +10,11 @@ import { createHash } from 'node:crypto';
 // both act as one staff member inside their role, and a read-only one never changes anything.
 export interface Who { key_id: string; staff_id: string; role: string; scope: 'read' | 'write'; name: string }
 const sha = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex');
-export async function apiWho(auth: string | null): Promise<{ ok: true; who: Who } | { ok: false; status: number; message: string }> {
+/** `app`: the call came through the phone app's API, where a phone key has its own limit of calls a minute (0111). */
+export async function apiWho(auth: string | null, app = false): Promise<{ ok: true; who: Who } | { ok: false; status: number; message: string }> {
   const t = /^Bearer\s+(bbk_[0-9a-f]{64})$/i.exec(auth ?? '')?.[1];
   if (!t) return { ok: false, status: 401, message: 'Sign in: connect the assistant again, or send an API key.' };
-  const r = await rpc<{ ok: boolean; status?: number; message?: string } & Who>('api_auth', { p_token_hash: sha(t) });
+  const r = await rpc<{ ok: boolean; status?: number; message?: string } & Who>('api_auth', { p_token_hash: sha(t), p_app: app });
   return r.ok ? { ok: true, who: r } : { ok: false, status: r.status ?? 401, message: r.message ?? 'Not allowed.' };
 }
 export const resourceMetadataUrl = () => `${env.appUrl}/.well-known/oauth-protected-resource`;

@@ -1,12 +1,16 @@
 import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Table, when } from '@/features/portal/ui';
+import { ClearCodes } from '@/features/account/Forms';
+import { StepUpAsk } from '@/features/account/StepUpAsk';
 import { ask, requireAdmin } from '@/server/staff';
+import { stepUp } from '@/server/step-up';
 
-interface Row { id: string; name: string; role: string; last_seen_at: string | null; suspended_at: string | null; reason: string | null; restore_requested_at: string | null }
+interface Row { id: string; name: string; role: string; last_seen_at: string | null; suspended_at: string | null; reason: string | null; restore_requested_at: string | null; money_code: boolean }
 // Staff access (ported from CarmaCars release 48 CM): a staff account not used for the set number of days in a row is
 // suspended (warned halfway); the person sees only the restore page. Admin restores it here; Admins are never suspended.
 export default async function StaffAccess() {
-  await requireAdmin('/admin/staff-access');
+  const me = await requireAdmin('/admin/staff-access');
+  const ready = await stepUp(me);
   const d = await ask<{ days: number; rows: Row[] }>('admin_read', 'staff_access');
   const out = d.rows.filter((r) => r.suspended_at);
   return (
@@ -19,7 +23,9 @@ export default async function StaffAccess() {
       </Card>
       <Card title="Everyone">
         <Table caption="Staff and last use" rows={d.rows} cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Role', cell: (r) => r.role }, { head: 'Last used the portal', cell: (r) => when(r.last_seen_at) || 'not yet' },
-          { head: 'Access', cell: (r) => (r.suspended_at ? <Badge tone="bad">suspended</Badge> : <Badge tone="ok">active</Badge>) }]} />
+          { head: 'Access', cell: (r) => (r.suspended_at ? <Badge tone="bad">suspended</Badge> : <Badge tone="ok">active</Badge>) },
+          { head: 'Money codes', cell: (r) => (!r.money_code ? 'not set up' : r.id === me.id ? 'set up' : ready === 'ok' ? <ClearCodes id={r.id} /> : 'set up') }]} />
+        {ready !== 'ok' && d.rows.some((r) => r.money_code && r.id !== me.id) ? <StepUpAsk state={ready} next="/admin/staff-access" why="Somebody lost the phone with their money codes? To clear them, confirm it is you." /> : null}
       </Card>
     </>
   );

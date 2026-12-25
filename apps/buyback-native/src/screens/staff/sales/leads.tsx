@@ -36,7 +36,10 @@ export function StaffLead({ params }: ScreenProps) {
   const s = useLoad<LeadData>(`/staff/leads/${encodeURIComponent(params.id ?? '')}`, 30000); const { open } = useNav();
   return (
     <Load s={s}>{(d) => {
-      const l = d.lead, q = l.quote, src = d.source, person = d.person, act = (n: string) => d.actions.filter((a) => a.name === n);
+      const l = d.lead, q = l.quote, src = d.source, act = (n: string) => d.actions.filter((a) => a.name === n);
+      // a lead linked under Where they came from is not linked again under The whole person
+      const linked = [src?.merged_into, src?.duplicate_of?.id, ...(src?.repeats ?? []).map((x: R) => x.id)];
+      const person: R | null = d.person && { ...d.person, leads: d.person.leads.filter((x: R) => !linked.includes(x.id)) };
       const sale = person?.sales?.find((x: R) => x.lead);
       const full = l.phone && !String(l.phone).includes('•');
       const done = () => s.reload();

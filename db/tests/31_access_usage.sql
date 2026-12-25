@@ -75,6 +75,7 @@ select test.ok('the key signs in as its person', (select (app.api_auth(app.token
 update app.staff set active = false where id = test.id('staff:au_admin');
 select test.ok('a suspended person''s key stops at once', (select not (app.api_auth(app.token_hash(t)) ->> 'ok')::boolean from k));
 update app.staff set active = true where id = test.id('staff:au_admin');
+update k set t = pg_temp.d('au_admin', 'admin_do', 'api_key_create', '{"label":"Reports","scope":"read"}') ->> 'token' where true; -- 0111: the end of access ends the key for good
 update app.setting set value = '2' where key = 'api_calls_per_minute';
 select app.api_auth(app.token_hash(t)) from k; select app.api_auth(app.token_hash(t)) from k;
 select test.ok('the per-minute limit holds', (select (app.api_auth(app.token_hash(t)) ->> 'status') = '429' from k));

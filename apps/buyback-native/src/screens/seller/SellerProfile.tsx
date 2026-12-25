@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 import { api, biometricOn, clearSeller, saveSeller, setBiometric } from '../../session';
 import { useMe } from '../../auth';
-import { turnOffAlerts, turnOnAlerts, refreshAlerts } from '../../push';
+import { ALERTS_NOT_OFF, ALERTS_OFF, turnOffAlerts, turnOnAlerts, refreshAlerts } from '../../push';
 import { thisToken } from '../staff/ops/token';
 import { Button, Card, Field, H1, H2, Note, P, Reveal, Screen, useTheme } from '../../ui';
 import { space } from '../../theme';
@@ -137,7 +137,7 @@ function Alerts() {
             </View>
           ))}
           <Button kind="quiet" title="Send a test alert" busy={busy} onPress={async () => { setBusy(true); const r = await api.post('seller', '/seller/push/test', {}); setBusy(false); setMsg(r.ok ? 'A test alert is on its way.' : r.error); }} />
-          <Button kind="quiet" title="Turn alerts off" busy={busy} onPress={async () => { setBusy(true); await turnOffAlerts('seller'); setMsg('Alerts are off for this phone.'); await load(); setBusy(false); }} />
+          <Button kind="quiet" title="Turn alerts off" busy={busy} onPress={async () => { setBusy(true); setMsg((await turnOffAlerts('seller')) ? ALERTS_OFF : ALERTS_NOT_OFF); await load(); setBusy(false); }} />
         </>
       ) : (
         <>

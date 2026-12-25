@@ -381,7 +381,7 @@ for (const [who, c] of [['Admin', admin], ['Finance', finance]]) ok(`${who}: /st
 ok('Sales: /staff/risk is closed', [302, 307].includes((await get('/staff/risk', { cookie: sales.cookie })).status));
 // 14. access and usage (release 3 part 4): usage and API pages, the connector, OAuth metadata, inbound email, sign-in ways
 ok('Admin: /admin/usage and /admin/api answer 200; Sales cannot', (await get('/admin/usage', { cookie: admin.cookie })).status === 200 && (await get('/admin/api', { cookie: admin.cookie })).status === 200 && [302, 307].includes((await get('/admin/usage', { cookie: sales.cookie })).status));
-for (const [who, c] of [['Admin', admin], ['Sales', sales], ['Intake', intake], ['Finance', finance]]) ok(`${who}: /staff/connect answers 200`, (await get('/staff/connect', { cookie: c.cookie })).status === 200);
+for (const [who, c] of [['Admin', admin], ['Sales', sales], ['Intake', intake], ['Finance', finance]]) { ok(`${who}: /staff/connect answers 200`, (await get('/staff/connect', { cookie: c.cookie })).status === 200); ok(`${who}: /staff/account answers 200`, (await get('/staff/account', { cookie: c.cookie })).status === 200); }
 const mcpNo = await post('/api/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' });
 ok('the connector asks for sign-in with the resource metadata', mcpNo.status === 401 && (mcpNo.headers.get('www-authenticate') ?? '').includes('oauth-protected-resource'));
 const asMeta = await (await get('/.well-known/oauth-authorization-server')).json();

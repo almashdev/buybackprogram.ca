@@ -166,7 +166,8 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 1. Open **API and connector**. The connector address is at the top; anyone on the team adds it to their assistant and approves it on our sign-in page.
 2. To give a script or a report sheet a key, type a name, choose what it may do and press **Make the key**. Copy the key at once: it is shown only once.
 3. Every connection acts as one person with their role. Changes are previewed first and done only when the person confirms, and payouts and holds are never offered. Every Admin gets an email when something new connects.
-4. Press **Turn off** on a row to stop it at once. Switch all access off in **Settings**, sign-in and API access.
+4. Each staff member makes their own phone key on **My account**. Every key is in the list on this page. Suspending a person ends all their keys at once.
+5. Press **Turn off** on a row to stop it at once. Switch all access off in **Settings**, sign-in and API access.
 
 ## Messaging apps, call backs and addresses {#apps-admin}
 > blurb: Switches for the parts added in release 3, part 5.
@@ -231,6 +232,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 2. Academy reminders go by themselves on days 1, 2 and 4 without progress (Settings, academy_nudge_days). The Work chats step shows the WhatsApp invite links set in Settings (whatsapp_team_group_url, whatsapp_sales_group_url); until they are set, staff see that the link is on its way.
 3. When the shared line is out of text credits, texts pause and sellers get emails instead; you get one alert a day. Nothing late is ever sent: a text waiting over 2 hours is dropped.
 4. A price change needs its evidence before the inspection can finish. Only an Admin can go ahead without it, writing why in the field under **Finish the inspection**; the reason is kept in the audit log.
+5. **Money codes** says who set up codes for sending money from the app. When somebody lost that phone, press **Confirm it is you**, then **Clear** beside their name. They set up new codes on **My account**. You cannot clear your own: ask another Admin. Until then, send payouts from the website.
 
 ## Self-healing {#self-healing}
 > blurb: What the site fixed by itself, and what needs you.

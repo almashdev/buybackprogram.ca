@@ -8,7 +8,7 @@ import { STAFF_TOPICS, topicLabel } from '@/features/push/topics';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { UUID } from '../contract';
 import type { AgentOverview } from '@almash/kit/agents';
-import { accountingPage, agentsPage, alertsPage, dataChecksPage, type CheckRow, commissionsPage, connectPage, disputePage, disputesPage, identityPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
+import { accountingPage, agentsPage, alertsPage, dataChecksPage, type CheckRow, commissionsPage, connectPage, accountPage, type AccountData, disputePage, disputesPage, identityPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
   type AlertRow, type ApiKey, type Banks, type Code, type CommissionsData, type DisputeRow, type IdCheck, type MoneyData, type Pack, type PayoutsData, type Review, type RiskRow, type ShopData, type Tips } from './staff-ops-pages';
 import { isMonth, monthOf, shapeAction } from './staff-ops-shape';
 import type { Page } from './staff-ops-model';
@@ -59,6 +59,7 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
   agents: async (c) => agentsPage(await rpc<AgentOverview>('agent_overview', { p_staff: c.staff!.staff_id })),
   shop: async (c) => shopPage(await c.asStaff<ShopData>('staff_read', 'resale_list')),
   connect: async (c) => connectPage(await c.asStaff<{ rows: ApiKey[]; enabled: boolean }>('staff_read', 'api_keys_list'), `${env.appUrl}/api/mcp`),
+  account: async (c) => { const [a, k] = await Promise.all([c.asStaff<AccountData & Record<string, unknown>>('staff_read', 'staff_account'), c.asStaff<{ rows: ApiKey[] }>('staff_read', 'api_keys_list')]); return accountPage(a, k.rows); },
   accounting: async (c) => {
     const view = isView(q(c, 'view') ?? '') ? q(c, 'view')! : 'tb';
     const from = q(c, 'from'), to = q(c, 'to'), account = q(c, 'account');

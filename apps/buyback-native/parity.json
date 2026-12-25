@@ -101,6 +101,7 @@
   "/staff-restore": "none: a paused phone key is refused by the server (sign in again), so the page cannot be reached from the app",
   "/staff/academy": "StaffAcademy",
   "/staff/academy/[slug]": "StaffAcademySection",
+  "/staff/account": "StaffAccount",
   "/staff/accounting": "Accounting",
   "/staff/activity": "StaffActivity",
   "/staff/agents": "Agents",

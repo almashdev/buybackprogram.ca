@@ -15,4 +15,4 @@ function Switcher({ items }: { items: Array<{ label: string; path: string }> }) 
   );
 }
 export const Reports = () => <Switcher items={[{ label: 'KPIs', path: '/admin/kpis' }, { label: 'Growth', path: '/admin/growth' }, { label: 'Usage', path: '/admin/usage' }]} />;
-export const People = () => <Switcher items={[{ label: 'Staff access', path: '/admin/staff-access' }, { label: 'Phone keys', path: '/admin/api' }]} />;
+export const People = () => <Switcher items={[{ label: 'Staff access', path: '/admin/staff-access' }, { label: 'API and connector', path: '/admin/api' }]} />;

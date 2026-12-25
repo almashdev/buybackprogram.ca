@@ -63,13 +63,13 @@ export function sellerPage(id: string, d: SellerView): AdminPage {
 }
 
 // ------------------------------------------------------------------ Staff access
-export interface AccessRow { id: string; name: string; role: string; last_seen_at: string | null; suspended_at: string | null; reason: string | null; restore_requested_at: string | null }
+export interface AccessRow { id: string; name: string; role: string; last_seen_at: string | null; suspended_at: string | null; reason: string | null; restore_requested_at: string | null; money_code?: boolean }
 export function staffAccessPage(d: { days: number; rows: AccessRow[] }): AdminPage {
   const out = d.rows.filter((r) => r.suspended_at);
   return { title: 'Staff access', purpose: `A staff account not used for ${d.days} days in a row is suspended; the person is warned first and can ask for access back. The number of days is in Settings, Staff.`, blocks: [
     card(`Suspended (${out.length})`, [rows('Nobody is suspended.', out.map((r) => ({ title: r.name, ...(r.restore_requested_at ? { badge: { text: `asked back ${when(r.restore_requested_at)}`, tone: 'warn' as Tone } } : {}),
       lines: lines(ln('Role', r.role), ln('Since', when(r.suspended_at)), ln('Why', r.reason)), acts: [{ key: 'staff_restore', label: 'Restore access', hidden: { staff_id: r.id }, done: 'Restored. They have been emailed.' }] })))], out.some((r) => r.restore_requested_at)),
-    card('Everyone', [rows('Nothing here yet.', d.rows.map((r) => ({ title: r.name, badge: r.suspended_at ? { text: 'suspended', tone: 'bad' as Tone } : { text: 'active', tone: 'ok' as Tone }, lines: lines(ln('Role', r.role), ln('Last used the portal', when(r.last_seen_at) || 'not yet')) })))])
+    card('Everyone', [rows('Nothing here yet.', d.rows.map((r) => ({ title: r.name, badge: r.suspended_at ? { text: 'suspended', tone: 'bad' as Tone } : { text: 'active', tone: 'ok' as Tone }, lines: lines(ln('Role', r.role), ln('Last used the portal', when(r.last_seen_at) || 'not yet'), r.money_code ? 'Money codes: set up. Lost the phone? Clear them on the website, Staff access.' : null) })))])
   ] };
 }
 
@@ -276,14 +276,14 @@ export function usagePage(d: { rows: UsageRow[] }): AdminPage {
 
 // ------------------------------------------------------------------ API and connector, phone keys
 export interface ApiKey { id: string; label: string; tail: string; scope: 'read' | 'write'; who: string; mine: boolean; client: string | null; created_at: string; expires_at: string | null; last_used_at: string | null; calls: number; revoked_at: string | null }
-export function apiPage(d: { rows: ApiKey[]; enabled: boolean; per_minute: number }, appUrl: string): AdminPage {
+export function apiPage(d: { rows: ApiKey[]; enabled: boolean; per_minute: number; phone_per_minute: number }, appUrl: string): AdminPage {
   return { title: 'API and connector', purpose: "Connect an assistant such as Claude, or give a script a key. Each acts as one person with that person's role, and every change it makes is previewed first and kept in the audit log.", blocks: [
-    card('Connect an assistant', [{ t: 'kv', rows: [['Connector address', `${appUrl}/api/mcp`], ['Access', d.enabled ? 'On' : 'Off (Settings, sign-in and API access)'], ['Calls a minute, per key', String(d.per_minute)]] },
+    card('Connect an assistant', [{ t: 'kv', rows: [['Connector address', `${appUrl}/api/mcp`], ['Access', d.enabled ? 'On' : 'Off (Settings, sign-in and API access)'], ['Calls a minute, per key', String(d.per_minute)], ['Calls a minute, per phone', String(d.phone_per_minute)]] },
       p('In the assistant, add a custom connector with the address above. It opens our sign-in page; the person approves read only, or read and change. Every Admin gets an email when something connects.')]),
-    card('New API key', [p('The key is shown once, right after you make it. Send it as a bearer token to the connector address. It acts as you. The same key signs a phone in to the BuyBack app: a key that may read and change lets that phone make changes.'),
+    card('New API key', [p('The key is shown once, right after you make it. Send it as a bearer token to the connector address. It acts as you. For a phone, each person makes their own key on the website: Help, My account.'),
       form('key', { key: 'api_key_create', label: 'Make the key', show: 'token', done: 'Made. Copy the key now, it is not shown again:', fields: [text('label', 'Name', { max: 80, required: true, hint: 'Weekly report sheet' }), pick('scope', 'It may', [['read', 'Read only'], ['write', 'Read and change (each change previewed first)']], 'read')] })]),
     card('Keys and connected assistants', [rows('Nothing connected yet.', d.rows.map((k) => ({ title: k.label, badge: k.scope === 'write' ? { text: 'read and change', tone: 'warn' as Tone } : { text: 'read only', tone: 'ok' as Tone },
-      lines: lines(`${k.client ? 'Connected assistant' : 'API key'} ending ${k.tail}`, ln('Acts as', k.who), `Last used: ${k.last_used_at ? `${when(k.last_used_at)} (${k.calls} calls)` : 'never'}`, `Ends: ${k.revoked_at ? `Turned off ${when(k.revoked_at)}` : k.expires_at ? when(k.expires_at) : 'when turned off'}`),
+      lines: lines(`${k.client ? 'Connected assistant' : 'Phone or script key'} ending ${k.tail}`, ln('Acts as', k.who), `Last used: ${k.last_used_at ? `${when(k.last_used_at)} (${k.calls} calls)` : 'never'}`, `Ends: ${k.revoked_at ? `Turned off ${when(k.revoked_at)}` : k.expires_at ? when(k.expires_at) : 'when turned off'}`),
       ...(k.revoked_at ? {} : { acts: [{ key: 'api_key_revoke', label: 'Turn off', hidden: { id: k.id }, confirm: 'Turn this off now? Anything using it stops at once.', done: 'Turned off.', danger: true }] }) })))])
   ] };
 }
@@ -342,7 +342,7 @@ export function replyChannelsPage(list: ReplyChannelRow[], now: Date): AdminPage
 // ------------------------------------------------------------------ Agents (REQ-050, same words as the website page)
 export function agentsPage(d: AgentOverview): AdminPage {
   const on = d.roles.filter((r) => r.enabled), label = (role: string) => d.roles.find((r) => r.role === role)?.label ?? role;
-  return { title: 'Agents', purpose: 'An assistant for each staff role. Ask one for help, and see what it did.', blocks: [
+  return { title: 'Agent settings', purpose: 'An assistant for each staff role. Ask one for help, and see what it did.', blocks: [
     ...(on.length ? [form('ask', { key: 'agent_ask', label: 'Ask an agent', done: AGENT_DONE.ask, fields: [pick('role', 'Agent', on.map((r): [string, string] => [r.role, r.label])), text('title', 'What should it do', { required: true, max: 200 }), text('detail', 'Details (optional)', { kind: 'long', max: 4000 })] })]
       : [p('No agent is switched on. Switch one on below when it has passed its academy.')]),
     ...d.roles.map((r) => card(r.label, [p(`${agentState(r)}.`), p(`Last 7 days: ${r.done_7d} done, ${r.handed_back_7d} given to a person, ${r.failed_7d} failed.${r.waiting !== null ? ` Waiting now: ${r.waiting}.` : ''}${r.preview_only ? ' It prepares changes and never makes them.' : ''}`),

@@ -54,8 +54,7 @@ export function StaffUnanswered(_p: ScreenProps) {
     <Load s={s}>{(d) => { const rows = sortUnanswered<R & { kind: string; waiting_since: string }>(d.rows as any), late = rows.filter((r) => r.late).length; return (
       <Pulled data={rows} keyOf={(r) => `${r.kind}${r.id}`} reload={s.reload} searchLabel="Search" search={(r, q) => matches([r.name, r.preview], q)} empty={{ title: 'Everyone has an answer.' }}
         header={<><H1>Unanswered</H1><P quiet>{`Every lead with no first reply and every chat waiting for a person. A chat is late after ${d.late_after_chat_minutes} minutes; a lead is late after its reply target.`}</P><P>{`${rows.length} waiting${late ? `, ${late} late` : ''}`}</P></>}
-        render={(r) => <Card><Row title={`${r.name}: ${r.kind === 'chat' ? 'Chat' : 'Lead'}`} detail={r.preview ?? undefined} trailing={waitWords(r.minutes)} onPress={() => open(r.url)} />{r.late ? <Tone tone="hot">late</Tone> : null}
-          <Button kind="quiet" title={r.kind === 'chat' ? 'Reply' : 'Open'} onPress={() => open(r.url)} /></Card>} />
+        render={(r) => <Card onPress={() => open(r.url)}><Row title={`${r.name}: ${r.kind === 'chat' ? 'Chat' : 'Lead'}`} detail={r.preview ?? undefined} trailing={waitWords(r.minutes)} />{r.late ? <Tone tone="hot">late</Tone> : null}</Card>} />
     ); }}</Load>
   );
 }

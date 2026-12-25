@@ -24,6 +24,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
     ask<Source | null>('staff_read', 'lead_extras', { id }).catch(() => null)]);
   const sale = person?.sales.find((x) => x.lead) ?? null;
   if (!l) notFound();
+  // a lead linked under Where they came from is not linked again under The whole person
+  const linked = [src?.merged_into, src?.duplicate_of?.id, ...(src?.repeats ?? []).map((x) => x.id)], leads = (person?.leads ?? []).filter((x) => !linked.includes(x.id));
   const open = !['won', 'lost', 'spam'].includes(l.status);
   const full = l.phone && !l.phone.includes('•');
   return (
@@ -100,8 +102,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
             </ActForm>
           </Card> : null}
           <Card title="The whole person">
-            {person && (person.leads.length || person.sales.length) ? <ul>{person.sales.map((x) => <li key={x.id} className="pm"><Link href={`/staff/sales/${x.id}`}>{x.code}</Link>: {x.title}, {x.status.replace(/_/g, ' ')}, {cad(x.final_cents)}</li>)}
-              {person.leads.map((x) => <li key={x.id} className="pm"><Link href={`/staff/leads/${x.id}`}>{KIND[x.kind] ?? x.kind}</Link>: {x.device ?? ''} {x.status}, {when(x.created_at)}</li>)}</ul> : <p className="pm">Nothing else under this email address or phone number.</p>}
+            {person && (leads.length || person.sales.length) ? <ul>{person.sales.map((x) => <li key={x.id} className="pm"><Link href={`/staff/sales/${x.id}`}>{x.code}</Link>: {x.title}, {x.status.replace(/_/g, ' ')}, {cad(x.final_cents)}</li>)}
+              {leads.map((x) => <li key={x.id} className="pm"><Link href={`/staff/leads/${x.id}`}>{KIND[x.kind] ?? x.kind}</Link>: {x.device ?? ''} {x.status}, {when(x.created_at)}</li>)}</ul> : <p className="pm">Nothing else under this email address or phone number.</p>}
             {person?.consent ? <p className="pm" style={{ marginTop: '.4rem' }}>Marketing email: {person.consent}</p> : null}
           </Card>
           <Card title="Call helper">

@@ -1,5 +1,6 @@
 {
   "/staff/intake": "Board",
+  "/staff/account": "StaffAccount",
   "/staff/connect": "Connect",
   "/staff/alerts": "Alerts",
   "/staff/identity": "Identity",

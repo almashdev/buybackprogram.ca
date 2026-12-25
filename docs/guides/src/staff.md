@@ -23,7 +23,7 @@ You sign in through the Almash hub with your own account. The portal shows only 
 | **Devices** | Sales, Intake, the shop, the price table and market prices |
 | **Money** | Payouts, ID checks, risk, disputes, the books (Finance) and commissions (Sales) |
 | **Reports** | The dashboard, your scorecard, activity and data checks |
-| **Help** | Alerts, this guide, the academy, agents and your bug reports |
+| **Help** | Alerts, this guide, the academy, agents, your account and your bug reports |
 
 You see only the pages your role may open, so your groups can be shorter.
 
@@ -184,7 +184,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 2. Add your own with **Add**.
 3. **Alerts** shows what changed. Press **Mark all read** when you have seen them.
 4. Something broken? Press **Report a bug** at the top of any page and say what you did and what you saw. **My bug reports**, in the Help group, shows where each report stands.
-5. In the BuyBack Program app, open **Alerts** and press **Turn alerts on** to get every alert that is not a digest on your phone. Choose the topics: new leads, sales, hot visitors, urgent alerts. Press **Send a test alert** to check it works.
+5. Sign in to the app with your own phone key (see "Your phone app sign-in"). In the BuyBack Program app, open **Alerts** and press **Turn alerts on** to get every alert that is not a digest on your phone. Choose the topics: new leads, sales, hot visitors, urgent alerts. Press **Send a test alert** to check it works.
 6. Sellers get their updates the same way: by email always, in their account, as an app alert, and by text only for urgent ones. A seller who asks "did you text me?" can read the same words under **All updates** in their account.
 
 ## Data checks {#data-checks}
@@ -370,6 +370,18 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 1. If your phone stops getting alerts, the portal shows a note at the top. Open the BuyBack app, go to **Alerts** and press **Turn alerts on**. The app also turns them back on by itself when the phone still allows them.
 2. Access pauses after 5 days in a row without using the portal (you are warned by email on day 3). You then see only **You no longer have access**: press **Click here to restore it** and an Admin brings it back. You get **Your access is back** by email.
 3. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.
+
+## Your phone app sign-in {#my-account}
+> blurb: Everyone: a key for your phone, and money codes for Finance and Admin.
+
+1. In the browser of your phone, sign in to the portal and open **My account** in the Help group. Press **Confirm it is you** and type your sign-in code. It holds for 15 minutes.
+2. Type a name for the phone and press **Make my phone key**. Press **Copy the key**: it is shown only once.
+3. In the BuyBack Program app, open **More**, then **Staff sign-in**. Paste the key and press **Sign in**. The app shows the pages of your role.
+4. Lost a phone? Open **My account** and press **Turn off** beside its key. The app on that phone stops at once, and so do its alerts.
+5. Finance and Admin: to send money from the app, press **Set up my money codes** on the same page. Scan the picture with your authenticator app, type the 6-digit code it shows and press **Confirm the code**. You do this once.
+6. When you signed out of the app, that phone gets no more alerts for you.
+
+> Important: never send a phone key or a money code to anyone, also not to an Admin. Nobody from the team asks for one.
 
 ## Agents {#agents}
 > blurb: Everyone: ask the assistant of your role, and see what it did.
