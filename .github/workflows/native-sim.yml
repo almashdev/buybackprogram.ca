@@ -114,7 +114,7 @@ jobs:
           found = [(int((m.groups() or ['0'])[0]), r['version'], r['identifier'], t['identifier']) for r in json.load(sys.stdin)['runtimes'] if r['platform'] == 'iOS' and r['isAvailable'] and r['version'] < '27.2' for t in r['supportedDeviceTypes'] for m in [re.match(want, t['name'])] if m]
           print(*max(found)[2:])")
           UDID=$(xcrun simctl create walk "$TYPE" "$RT"); echo "$TYPE on $RT: $UDID"; echo "UDID=$UDID" >> "$GITHUB_ENV"
-          tar -xzf got/app.tgz; tar -xzf got/site.tgz; sudo mdutil -a -i off > /dev/null || true
+          tar -xzf got/app.tgz; tar -xzf got/site.tgz; cp -R public .next/standalone/public; cp -R .next/static .next/standalone/.next/static; sudo mdutil -a -i off > /dev/null || true
           # a first boot can hang: 25 minutes, then once more from the start
           boot() { xcrun simctl boot "$UDID" || true; perl -e 'alarm shift; exec @ARGV' 1500 xcrun simctl bootstatus "$UDID" -b > boot.txt; }
           boot || { tail -3 boot.txt; echo 'The first boot hung: starting it again'; date; xcrun simctl shutdown "$UDID" || true; boot; }
