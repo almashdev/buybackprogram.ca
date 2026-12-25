@@ -8,6 +8,13 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Finance: when an ID picture is not good, pick what is wrong. The seller reads the exact fix and the check carries on by itself once the new picture is in.',
       'A missing device test or photo is chased: first the person who did the intake, then the Admins.'
     ] },
+  { release: 'p2026-12-25-todos', date: '2026-12-25', summary: 'One To do for each person, and To dos that close by themselves.',
+    items: [
+      'Two reasons to contact the same person now make one To do. The other reason shows after "Also:". Do them all in one contact.',
+      'Work an agent handed back closes by itself once somebody answered the person.',
+      'A To do goes to the role that can do it. An Admin only gets what no other role may do.',
+      'Admins: a bug report opens again if the fault comes back after the fix.'
+    ] },
   { release: 'p2026-12-25-photos', date: '2026-12-25', summary: 'Add many photos at once and carry on.',
     items: [
       'Intake: pick as many inspection or device test photos as you like from the camera roll. They send by themselves while you go on, on the website and in the app.',

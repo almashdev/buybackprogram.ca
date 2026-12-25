@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { axe, db, newsRead, noNotice, shape, staffCookie } from './helpers';
 
-// 0124: Good to go or Not yet at the bench, and an ID that comes back with the one thing to fix and goes on by itself.
+// 0126: Good to go or Not yet at the bench, and an ID that comes back with the one thing to fix and goes on by itself.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const cookie = (v: string) => { const i = v.indexOf('='); return { name: v.slice(0, i), value: v.slice(i + 1), domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' as const }; };
 async function sale(status: string) {

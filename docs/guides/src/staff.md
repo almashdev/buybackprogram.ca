@@ -184,7 +184,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 ## Your to-dos, alerts and bug reports {#todos}
 > blurb: Keep your list short.
 
-1. **To do** lists your open to-dos. Each one names the person and the device it is about. Press its title to open the record. Press **Done** when it is finished or **Tomorrow** to move it.
+1. **To do** lists your open to-dos. Each one names the person and the device it is about. Press its title to open the record. Press **Done** when it is finished or **Tomorrow** to move it. **Also:** on a To do means that the same person has more than one thing waiting. Do them all in one contact, then press **Done**.
 2. Add your own with **Add**.
 3. **Alerts** shows what changed. Press **Mark all read** when you have seen them. An alert also counts as read once you open it, or the page it is about, on the site or in the app. When a colleague opens a chat, its alerts go away for everybody and come back when the visitor writes again. A To do counts until it is done.
 4. Something broken? Press **Report a bug** at the top of any page and say what you did and what you saw. **My bug reports**, in the Help group, shows where each report stands.
