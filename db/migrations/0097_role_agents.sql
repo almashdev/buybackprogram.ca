@@ -1,4 +1,4 @@
--- 0097 REQ-050: one agent for every staff role (admin, sales, intake, finance). Kit 0.53.0 sql/role-agents.sql.tmpl with this
+-- 0097 REQ-050: one agent for every staff role (admin, sales, intake, finance). Kit 0.56.0 sql/role-agents.sql.tmpl with this
 -- business's values, then what waits for each role, the few tools the door lacks, and the places where an agent's account must not
 -- count as a person. The rows come from docs/agents (npx agents-sql.mjs). Every agent starts OFF. Tests: db/tests, the role agents file.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
@@ -256,7 +256,7 @@ begin
       v_err := coalesce(v_err, 'Preview it first: send the same call without confirm, read the answer, then confirm it.');
     end if;
     -- closing a payout To do marks the money as sent, so only a person closes one
-    if t.name like 'todo\_%' and exists (select 1 from app.todo x where x.source ~ '^(payout|refund|deposit)' and x.id::text in (select z.value from jsonb_each_text(a) z)) then
+    if t.name like 'todo\_%' and exists (select 1 from app.todo x where concat_ws(' ', to_jsonb(x) ->> 'source', to_jsonb(x) ->> 'kind', to_jsonb(x) ->> 'subject') ~ '(^|[ :_])(payout|refund|deposit)' and x.id::text in (select z.value from jsonb_each_text(a) z)) then
       v_err := coalesce(v_err, 'This To do is about money: closing it would record the money as sent. A person does that. Hand back.');
     end if;
     if p_confirm and exists (select 1 from app.agent_call c where c.item_id = e.id and c.hash = v_hash and c.state = 'done') then v_err := coalesce(v_err, 'That is already done.'); end if;
@@ -271,7 +271,7 @@ begin
     end;
   end if;
   v_state := case when v_err is not null then 'refused' when not v_write then 'read' when p_confirm then 'done' else 'preview' end;
-  insert into app.agent_call (item_id, tool, tag, args, hash, target, state, answer) values (e.id, t.tool, case when v is not null and v not in ('null', '[]', '{}', '""') then t.tag end, a, v_hash, v_target, v_state, left(coalesce(v_err, v::text), 12000));
+  insert into app.agent_call (item_id, tool, tag, args, hash, target, state, answer) values (e.id, t.tool, case when v is not null and v not in ('null', '[]', '{}', '""') and v -> 'found' is distinct from 'false'::jsonb then t.tag end, a, v_hash, v_target, v_state, left(coalesce(v_err, v::text), 12000));
   if v_err is not null then return jsonb_build_object('refused', true, 'message', v_err); end if;
   return case v_state when 'preview' then jsonb_build_object('preview', true, 'message', 'Nothing changed yet. This is what it would answer. To do it, send the same call with confirm true.', 'would_answer', v)
                       else jsonb_build_object('result', v) end;
