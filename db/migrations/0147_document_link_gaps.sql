@@ -23,7 +23,7 @@ update app.notification_outbox set html = '', body_text = '', vars = vars - 'sig
   where code like 'document\_%' and (status in ('sent', 'suppressed') or (status = 'failed' and created_at <= now() - interval '1 day')) and (html <> '' or body_text <> '' or vars ? 'sign_url');
 
 -- 2. The same person under another name: a document sent to a lead, or to an address staff typed, follows the address the seller proved.
--- Only an address that is proved: a stranger who types somebody's address must not withdraw their documents.
+-- Only an address that is proved (or that staff joined to this account as the same person): a stranger who types somebody's address must not withdraw their documents.
 create function app.sign_doc_email_gone(p_email text) returns void language plpgsql security definer set search_path = app, pg_temp as $$
 declare v uuid := gen_random_uuid();
 begin
