@@ -109,7 +109,7 @@ export const staffSalesHandlers: Handler[] = [
     const scope = pickOf(c.query.get('scope'), LEAD_SCOPES, 'open');
     return { scope, ...(await read<{ rows: Row[]; counts: Row }>(c, 'leads_list', { scope })) };
   }),
-  // emails nobody selling a device writes (0147): no lead, unless Sales say it is a customer
+  // emails nobody selling a device writes (0148): no lead, unless Sales say it is a customer
   get('/staff/leads-aside', async (c) => ({ rows: (await read<Row[]>(c, 'emails_set_aside')).map((e) => ({ ...e, why_text: WHY[String(e.why)] ?? String(e.why), act: e.why === 'code' ? null : def('email_to_lead', { id: String(e.id) }) })) })),
   get('/staff/leads/:id', async (c) => {
     const id = uuid(c);

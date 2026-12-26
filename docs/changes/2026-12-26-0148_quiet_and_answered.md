@@ -1,4 +1,4 @@
-# 0147 Every person is answered, nobody is woken (REQ-135)
+# 0148 Every person is answered, nobody is woken (REQ-135)
 
 - Inbound email: `sortMail` (src/features/inbound/sort.ts) reads the From line, the mail headers and the words. Bounces, automatic replies, newsletters, receipts, bank notices, codes and sales pitches are kept as `set_aside` with the reason for 90 days, without a lead, an alert or an answer. Words of a mail with a code are never kept. Not clear: it stays a lead. Someone we know (a sale, a lead) is matched before this.
 - Leads > Emails set aside (website and app): `staff_read:emails_set_aside`, `staff_do:email_to_lead`.

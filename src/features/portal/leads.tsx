@@ -26,7 +26,7 @@ export const leadCols = [
   { head: 'Next step', cell: (l: Lead) => l.next_step ?? '' }
 ];
 
-/** An email nobody selling a device writes (0147): no lead was made of it, and Sales can still make one. */
+/** An email nobody selling a device writes (0148): no lead was made of it, and Sales can still make one. */
 export interface Aside { id: string; at: string; from: string; name: string | null; subject: string; text: string; why: string }
 export const asideCols = [
   { head: 'Received', cell: (e: Aside) => when(e.at) },

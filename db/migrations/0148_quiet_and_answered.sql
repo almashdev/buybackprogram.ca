@@ -1,4 +1,4 @@
--- 0147: who writes to us, who waits, and what goes out at night (almash REQ-135)
+-- 0148: who writes to us, who waits, and what goes out at night (almash REQ-135)
 --   1. Email that no seller writes (codes, receipts, bank notices, newsletters, sales pitches) no longer becomes a lead with an alert and an
 --      automatic answer. It is set aside with its reason, where Sales can turn it into a lead. Anything unclear is still a lead.
 --   2. A chat that waits for a person tells Sales again every hour of the day, and tells the visitor once that we still have the question,
@@ -235,4 +235,4 @@ select pg_temp.patch_fn('app.site_checks_run()'::regprocedure, $o$count(*) || ' 
 revoke all on function app._inbound_set_aside(jsonb, text, text), app.emails_set_aside(jsonb), app.email_to_lead(jsonb), app.chats_waiting_tick(timestamptz), app.not_at_night(timestamptz), app.push_tidy(),
   app.ai_resting(text), app.ai_tried(text, boolean), app.person_only(text), app.seller_person_only(jsonb) from public, anon, authenticated, service_role;
 grant execute on function app.ai_resting(text), app.ai_tried(text, boolean) to service_role;
-update app.schema_marker set version = 147, applied_at = now();
+update app.schema_marker set version = 148, applied_at = now();
