@@ -1,4 +1,4 @@
-# 0143: the search lists follow the switches again
+# 0146: the search lists follow the switches again
 
 REQ-112 and REQ-134 of the platform, from the independent review of 0136.
 

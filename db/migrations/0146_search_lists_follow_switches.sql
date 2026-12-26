@@ -1,4 +1,4 @@
--- 0143: the search lists follow the switches again (almash REQ-134, review of 0136). 0136 left out the device type's own switch, so
+-- 0146: the search lists follow the switches again (almash REQ-134, review of 0136). 0136 left out the device type's own switch, so
 -- the models of a type that is off stayed offered; and the town pages (/sell/<model>/<town>) went with the switch of the price pages.
 -- New key in app.seo_lists(): sell_models. Backward compatible: the old image does not read it.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
@@ -21,4 +21,4 @@ select pg_temp.patch_fn('app.seo_lists()'::regprocedure, $o$    'sell', case$o$,
 alter function app.seo_page(text,text,text,text,text) set search_path = app, pg_temp;
 alter function app.seo_compare_page(text,text) set search_path = app, pg_temp;
 
-update app.schema_marker set version = 143, applied_at = now();
+update app.schema_marker set version = 146, applied_at = now();
