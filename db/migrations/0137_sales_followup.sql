@@ -1,4 +1,4 @@
--- 0136 A form left unfinished is a lead, and the result of a call in one tap (almash REQ-112). See docs/changes/2026-12-26-0136_sales_followup.md.
+-- 0137 A form left unfinished is a lead, and the result of a call in one tap (almash REQ-112). See docs/changes/2026-12-26-0137_sales_followup.md.
 -- locks-ok: the locks last milliseconds: new columns without a rewrite, and one new row of legal text.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
@@ -268,4 +268,4 @@ select pg_temp.patch_fn('app.chat_reply(jsonb)'::regprocedure, $o$  update app.c
 select pg_temp.patch_fn('app.seller_delete(uuid)'::regprocedure, $o$  delete from app.seller_session where seller_id = p_seller;$o$, $n$  perform app.lead_erase(x, s.phone) from unnest(array_append(app.seller_emails(p_seller), s.email::text)) x;
   delete from app.seller_session where seller_id = p_seller;$n$);
 
-update app.schema_marker set version = 136, applied_at = now();
+update app.schema_marker set version = 137, applied_at = now();
