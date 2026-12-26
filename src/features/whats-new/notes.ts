@@ -2,6 +2,11 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-app-voice', date: '2026-12-26', summary: 'Say it instead of typing it, and sellers see their sales with no signal in the app.',
+    items: [
+      'In the app, press Speak instead of typing under a long box and read the words before you save. This needs the next version from the store.',
+      'A seller opens their sales again with no signal. A line says when they were loaded. Signing, prices, documents and payout details wait for a signal.'
+    ] },
   { release: 'p2026-12-26-sign-docs', date: '2026-12-26', summary: 'Send any PDF to be signed, and get it back with its certificate.',
     items: [
       'Everyone: open Documents to sign, add a PDF and up to 10 people. Type a name to find a seller, a business or a partner. The page finds the places to fill in and to sign.',

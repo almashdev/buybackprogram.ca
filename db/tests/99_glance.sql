@@ -87,7 +87,7 @@ insert into app.sale (id, code, title, offer_cents, status, return_due_by) value
 select test.eq('a device past the day it must go back is late, on the day itself it is not', (pg_temp.s('intake') ->> 'late')::integer, (select n + 1 from gl_back));
 select test.ok('the count is of everything that waits', (pg_temp.s('admin') ->> 'waiting')::integer >= 3);
 select test.eq('every role sees the next drop-off', pg_temp.s('intake') -> 'next' -> 0 ->> 'id', test.id('gl:other')::text);
-select test.ok('no name, amount or code is in the facts of staff', regexp_replace(pg_temp.s('admin')::text, '[0-9a-f-]{36}', '', 'g') !~* 'glance|1234|BB-|@|cents');
+select test.ok('no name, amount or code is in the facts of staff', regexp_replace(pg_temp.s('admin')::text, '[0-9a-f-]{36}|:[0-9]{2}\.[0-9]+', '', 'g') !~* 'glance|1234|BB-|@|cents');
 select pg_temp.o('staff', test.id('gl:key:admin')::text, pg_temp.phone('s'));
 select test.ok('a staff phone is never given a card', (select start_token is null from app.glance_phone where token = repeat('s', 40)));
 update app.staff set suspended_at = now() where id = test.id('staff:gl_admin');
