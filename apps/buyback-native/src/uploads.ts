@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { appSender, createAppUploads } from '@almash/kit/native-app/uploads';
+import { bugReportFinisher, sendBugForm } from '@almash/kit/native-app/BugReport';
 import { Refused, useUploads, type Finisher } from '@almash/kit/uploads';
 import { api, apiBase, apiBuild, onEnded, SITE, staffKey } from './session';
 
@@ -10,12 +11,15 @@ export const ME = 'this-phone';
 type Step = { as: 'staff'; path: string; body: unknown; waits: string[] };
 
 const headers = () => ({ 'x-buyback-build': String(apiBuild) });
-const staff = (path: string) => appSender({ url: apiBase + path, headers, getToken: async () => {
+const getToken = async () => {
   const k = await staffKey();
   // the keychain is closed while the phone is locked: the photo waits
   if (!k) throw new Error('no key yet');
   return k;
-} });
+};
+const staff = (path: string, field?: string) => appSender({ url: apiBase + path, headers, getToken, field });
+/** Sends a staff member's bug report, after its pictures. */
+export const sendBug = sendBugForm(`${apiBase}/staff/bug-report`, getToken, headers);
 
 /** Files on their way (or refused, until the person takes them away) of the groups that start so. */
 export const unsentOf = (waits: string[]): number => uploads.jobs.filter((j) => j.state !== 'done' && waits.some((w) => j.group.startsWith(w))).length;
@@ -29,14 +33,16 @@ const step: Finisher = async (args, _files, { key }) => {
   if (r.code === 'offline' || r.code === 'rate') throw new Error(r.error);
   throw new Refused(r.error);
 };
-export const uploads = createAppUploads({ senders: { seller: appSender({ url: `${SITE}/api/upload`, getToken: async () => null }), sale: staff('/staff/sale-file'), shop: staff('/staff/ops/shop-photo') }, finishers: { step } });
+export const uploads = createAppUploads({ senders: { seller: appSender({ url: `${SITE}/api/upload`, getToken: async () => null }), sale: staff('/staff/sale-file'), shop: staff('/staff/ops/shop-photo'), 'bug-shot': staff('/staff/bug-report', 'shot') }, finishers: { step, 'bug-report': bugReportFinisher(sendBug) } });
 // the last photo has arrived: a step that waited for it goes now
 uploads.onSaved(() => uploads.wake());
+// a bug report is always a staff member's
+const whose = (x: { args: unknown; kind?: string; sender?: string }) => (x.kind === 'bug-report' || x.sender === 'bug-shot' ? 'staff' : (x.args as Step).as);
 onEnded(async (who) => {
   // what waits on the phone is read first: a sign-in can end before any screen has opened the queue
   await uploads.setUser(ME);
-  for (const f of uploads.finishes.filter((x) => (x.args as Step).as === who)) uploads.discard(f.id);
-  for (const j of uploads.jobs.filter((x) => x.args.as === who)) uploads.remove(j.id);
+  for (const f of uploads.finishes.filter((x) => whose(x) === who)) uploads.discard(f.id);
+  for (const j of uploads.jobs.filter((x) => whose(x) === who)) uploads.remove(j.id);
 });
 
 const LATER = 'Saves by itself when your photos arrive. You can carry on.';

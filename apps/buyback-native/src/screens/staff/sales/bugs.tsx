@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { H1, P, Row, Screen, Card } from '../../../ui';
+import { Button, H1, P, Row, Screen, Card } from '../../../ui';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, useLoad, type ActionDef } from './kit';
@@ -18,6 +18,7 @@ export function StaffBugReports({ query }: ScreenProps) {
     <Load s={s}>{(d) => (
       <Pulled data={d.reports} keyOf={(b) => String(b.id)} reload={s.reload} searchLabel="Search bug reports" search={(b, q) => matches([b.number, b.happened, b.page_path, b.reporter?.name], q)} empty={{ title: 'No bug reports here.' }}
         header={<><H1>Bug reports</H1><P quiet>{d.role === 'admin' ? 'Every report, newest first. Open one to triage it.' : 'The reports you sent and where each one stands.'}</P>
+          <Button title="Report a bug" onPress={() => open('/app/report-bug')} />
           <Chips value={status} onPick={setStatus} items={[{ id: 'open', label: 'Open' }, ...(['new', 'triaged', 'fixed', 'wont_fix'] as const).map((k) => ({ id: k, label: words(k), n: d.counts[k] ?? 0 }))]} /></>}
         render={(b) => (
           <Card onPress={() => open(`/staff/bug-reports/${b.id}`)}>

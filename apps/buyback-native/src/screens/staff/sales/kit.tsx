@@ -3,7 +3,7 @@ import { AppState, Switch, Text, View } from 'react-native';
 import type { ApiCode } from '@almash/kit/native-app/api-core';
 import { api } from '../../../session';
 import { useIsFocused, useNav, useReturn } from '../../../nav';
-import { Badge, Button, Card, Chips, Details, Empty, Field, Note, P, Pick, PullActionsList, Reveal, Row, Screen, SearchBox, Sheet, Skeleton, Trouble, success, useTheme } from '../../../ui';
+import { Badge, Button, Card, Chips, Details, Empty, Field, Note, P, Pick, PullActionsList, Reveal, Row, Screen, ListSearch, Sheet, Skeleton, Trouble, success, useTheme } from '../../../ui';
 import { HIT, radius, space, type } from '../../../theme';
 
 // Shared pieces of the Sales desk screens: one loader with polling, the load states, action forms, tiles and filters.
@@ -120,7 +120,7 @@ export function Pulled<T>({ data, render, empty, header, reload, search, searchL
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <PullActionsList<T> data={rows} keyExtractor={keyOf} renderItem={({ item, index }) => <View style={{ paddingHorizontal: space.l, paddingBottom: space.m }}><Reveal i={index}>{render(item, index)}</Reveal></View>}
         actions={actions} onAction={(id) => onAction?.(id)} onRefresh={reload}
-        header={<View style={{ padding: space.l, gap: space.m }}>{header}{search && (data.length > 5 || q) ? <SearchBox label={searchLabel} value={q} onChange={setQ} /> : null}</View>}
+        header={<View style={{ padding: space.l, gap: space.m }}>{header}{search && (data.length > 5 || q) ? <ListSearch label={searchLabel} value={q} onChange={setQ} /> : null}</View>}
         ListEmptyComponent={<View style={{ paddingHorizontal: space.l }}><Empty title={q ? 'Nothing matches' : empty.title} body={q ? 'Try other words.' : empty.body} /></View>} />
     </View>
   );

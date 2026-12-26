@@ -1,4 +1,4 @@
--- 0131: a greeting on every holiday, with a small bonus code (REQ-132, kit 0.83.0).
+-- 0133: a greeting on every holiday, with a small bonus code (REQ-132, kit 0.85.0).
 -- We buy devices, so the gift is a bonus on what we pay: a percent of one offer, with a cap. It is a bonus code (0033) with two
 -- new rules: a percent, and once a person. Rewards here are tiers by devices sold, not points, so a greeting gives no points.
 -- Backward compatible: the site before this one neither reads the new column nor calls the new functions. Tests: db/tests/27_growth.sql.
@@ -22,18 +22,21 @@ select pg_temp.patch_fn('app.bonus_codes_list(jsonb)'::regprocedure, $o$'cents',
 create function app.bonus_worth(c app.bonus_code, p_devices bigint) returns integer
 language sql immutable security definer set search_path = app, pg_temp as $$
   select case when c.bps is null then c.cents else least(c.cents, greatest(p_devices, 0) * c.bps / 10000)::integer end $$;
--- the same person: the same email address or the same phone number. An offer that was cancelled, declined or expired gave its code back.
+-- the same person: the same email address or the same phone number. An offer that was cancelled, declined or expired,
+-- or a device that goes back to its seller, gave its code back.
 create function app.bonus_used(p_code text, p_contact jsonb, p_sale uuid) returns boolean
 language sql stable security definer set search_path = app, pg_temp as $$
-  select exists (select 1 from app.sale s where s.bonus_code = p_code and s.id <> p_sale and s.status not in ('cancelled', 'declined', 'expired')
+  select exists (select 1 from app.sale s where s.bonus_code = p_code and s.id <> p_sale and s.status not in ('cancelled', 'declined', 'expired', 'return_due', 'returned')
     and (lower(s.contact ->> 'email') = lower(p_contact ->> 'email') or s.contact ->> 'phone' = p_contact ->> 'phone')) $$;
 
--- As 0033: one code an offer, the typed one first. The code's row is locked before the check, so two offers at once never both get it.
+-- As 0033: one code an offer, the typed one first. A typed code counts on the day it was typed, so an offer we make later still has
+-- it; the request a prize game writes by itself was not typed. The code's row is locked before the check, so two offers at once never both get it.
 create or replace function app.sale_bonus_apply() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
-declare c app.bonus_code; v integer := 0; v_email text := lower(new.contact ->> 'email'); v_typed text := (select upper(l.bonus_code) from app.lead l where l.id = new.lead_id);
+declare c app.bonus_code; v integer := 0; v_email text := lower(new.contact ->> 'email'); v_typed text; v_asked timestamptz;
 begin
   if new.kind = 'bulk' or new.bonus_code is not null then return new; end if;
-  for c in select * from app.bonus_code where uses < max_uses and expires_at > now() and min_sale_cents <= new.offer_cents and (code = v_typed or (email is not null and email = v_email))
+  select upper(l.bonus_code), case when l.form = 'game' then now() else l.created_at end into v_typed, v_asked from app.lead l where l.id = new.lead_id;
+  for c in select * from app.bonus_code where uses < max_uses and expires_at > case when code = v_typed then v_asked else now() end and min_sale_cents <= new.offer_cents and (code = v_typed or (email is not null and email = v_email))
     order by (code = v_typed) desc, cents desc for update loop
     v := case when c.bps is not null and app.bonus_used(c.code, new.contact, new.id) then 0 else app.bonus_worth(c, new.offer_cents - new.bonus_cents) end;
     exit when v > 0;
@@ -45,12 +48,12 @@ begin
   return new;
 end $$;
 
--- An offer sent again after it ended keeps a percent code only while the code is good and the person did not use it elsewhere.
+-- An offer sent again after it ended keeps a percent code, which was typed in time, unless the person used it elsewhere.
 create function app.sale_bonus_recheck() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
 declare c app.bonus_code; v integer := coalesce((new.choices ->> 'bonus_code_cents')::integer, 0);
 begin
   select * into c from app.bonus_code where code = new.bonus_code for update;
-  if c.bps is null or (c.expires_at > now() and not app.bonus_used(c.code, new.contact, new.id)) then return new; end if;
+  if c.bps is null or not app.bonus_used(c.code, new.contact, new.id) then return new; end if;
   new.bonus_code := null; new.bonus_cents := new.bonus_cents - v; new.offer_cents := new.offer_cents - v;
   new.choices := new.choices - array['bonus_code', 'bonus_code_cents', 'bonus_label'];
   return new;
@@ -93,7 +96,7 @@ create function app.greeting_points(p_email text, p_points integer, p_key text, 
 language sql immutable security definer set search_path = app, pg_temp as $$ select 0 $$;
 
 -- ------------------------------------------------------------------ 3. from the kit: sql/holiday-greetings.sql.tmpl, unchanged
--- A greeting on every holiday, with a small code and points (kit 0.83.0, REQ-132). After platform.sql.tmpl and
+-- A greeting on every holiday, with a small code and points (kit 0.85.0, REQ-132). After platform.sql.tmpl and
 -- telephony.sql.tmpl (app.notification_outbox, app.contact_consent, app.email_suppression). No placeholders. Nothing is sent until the business turns
 -- it on (app.greeting_settings.enabled) and its minute tick calls runGreetings (@almash/kit/greetings).
 --   * 25 holidays with their words, their days to the end of 2036. Ramadan and Eid follow the calculated calendar; an Admin can
@@ -407,6 +410,10 @@ $o$, '');
 select pg_temp.patch_fn('app.growth_tick()'::regprocedure, $o$      if q.step = '1w' then update$o$, $n$      exit when (select count(*) from app.notification_outbox where category = 'marketing' and created_at > now() - interval '1 day') >= app.setting_num('marketing_per_day', 90);
       if q.step = '1w' then update$n$);
 
+-- A deleted account keeps no address in the list of who was greeted.
+select pg_temp.patch_fn('app.seller_delete(uuid)'::regprocedure, $o$  delete from app.seller_link where seller_id = p_seller;$o$, $n$  delete from app.seller_link where seller_id = p_seller;
+  delete from app.greeting_send where email in (select lower(btrim(e)) from unnest(app.seller_emails(p_seller)) e);$n$);
+
 -- ------------------------------------------------------------------ 5. Admin changes it, Sales reads it
 create function app.greetings_read(p jsonb) returns jsonb
 language sql stable security definer set search_path = app, pg_temp as $$
@@ -436,7 +443,7 @@ grant execute on function app.greeting_room(timestamptz) to service_role;
 -- here the website reads tables only through functions
 revoke select on app.greeting_holiday, app.greeting_date, app.greeting_settings, app.greeting_run, app.greeting_send from service_role;
 
--- On from the start. Nothing leaves before the mailing address is set.
-update app.greeting_settings set enabled = true, points = 0 where id;
+-- Off as shipped: a text STOP is kept at the hub only and does not reach this business yet. A later migration switches it on.
+update app.greeting_settings set points = 0 where id;
 
-update app.schema_marker set version = 131, applied_at = now();
+update app.schema_marker set version = 133, applied_at = now();

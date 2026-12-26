@@ -11,9 +11,10 @@ export const greetingVars = (row: GreetingRow, w: GreetingWords): Record<string,
   greeting_code: w.code?.code ?? '', extra: w.code ? extra(row.offer.bps ?? 0, row.offer.max_cents ?? 0) : '', code_last_day: w.code?.until ?? '' });
 
 /** Why nothing goes out, or who the next greeting reaches. */
-export const greetingNote = (g: Pick<Greetings, 'block' | 'people' | 'settings'>): string => g.block === 'address' ? 'Nothing is sent yet: add the mailing address in Settings, site.'
+export const greetingNote = (g: Pick<Greetings, 'block' | 'people' | 'settings'>): string => !g.settings.enabled ? 'Switched off: nothing is sent.'
+  : g.block === 'address' ? 'Nothing is sent yet: add the mailing address in Settings, site.'
   : g.block === 'marketing' ? 'Nothing is sent: marketing email is off in Settings, email.'
-  : g.settings.enabled ? `Today it would go to ${g.people} ${g.people === 1 ? 'person' : 'people'} who agreed to our emails.` : 'Switched off: nothing is sent.';
+  : `Today it would go to ${g.people} ${g.people === 1 ? 'person' : 'people'} who agreed to our emails.`;
 
 /** What the page says after Save: the address holds the key, never the words. The refusals are those of app.greeting_change. */
 export const GREETING_SAID: Record<string, string> = {

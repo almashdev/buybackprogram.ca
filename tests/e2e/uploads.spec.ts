@@ -83,3 +83,59 @@ test('a photo sent twice is stored once, and another account gets nothing of it'
   expect((await send(staff, key, await staffCookie('sales'))).status).toBe(403);
   expect(await count(b.id, 'intake_photo')).toBe(0);
 });
+
+/** What a report kept: how many pictures, and of whom. */
+const kept = async (word: string) => { const sql = db(); try { return (await sql`select jsonb_array_length(screenshots)::int n from app.bug_report where happened like ${`%${word}%`}`).map((r) => r.n as number); } finally { await sql.end(); } };
+
+test('a bug report with pictures: press Send, go on, and it arrives with its pictures', async ({ page }) => {
+  await noNotice(page); await page.context().addCookies([cookie(await staffCookie('sales'))]); await newsRead('sales');
+  let open = () => {}; const gate = new Promise<void>((r) => { open = r; });
+  // only the pictures are slow
+  await page.route('**/api/bug-report', async (r) => { if (r.request().headers()['idempotency-key']) await gate; await r.continue(); });
+  const word = `e2e-${crypto.randomUUID()}`;
+  await page.goto('/staff/leads');
+  // on a phone the button stands in the menu
+  if (page.viewportSize()!.width < 500) await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByTestId('bug-report-open').click();
+  await page.getByTestId('bug-report-happened').fill(`The list went blank after a press, ${word}`);
+  await page.getByTestId('bug-report-sev-annoying').check();
+  await page.getByTestId('bug-report-photos-input').setInputFiles(pics(3));
+  // ours, and the picture of the page the button takes by itself where the browser lets it
+  await expect.poll(() => page.getByTestId('bug-report-photos').getByRole('listitem').count()).toBeGreaterThanOrEqual(3);
+  await axe(page, 'a bug report with pictures');
+  await page.screenshot({ path: `test-results/bug-${page.viewportSize()!.width}.png` });
+  await page.getByTestId('bug-report-send').click();
+  await expect(page.getByTestId('bug-report-dialog')).toContainText('on its way');
+  await page.goto('/staff/todos');
+  await expect(page.getByTestId('upload-tray')).toBeVisible();
+  expect(await kept(word)).toEqual([]);
+  open();
+  await expect.poll(() => kept(word), { timeout: 20_000 }).toHaveLength(1);
+  expect((await kept(word))[0]).toBeGreaterThanOrEqual(3);
+});
+
+test('the app: a picture and its report with a phone key, and the live map only for the roles that have it', async ({ playwright, baseURL }) => {
+  const key = async (role: 'sales' | 'intake', scope: string) => {
+    await staffCookie(role); const sql = db();
+    try { return (await sql`select app.api_token_new(id, 'e2e phone', ${scope}, null, 1) ->> 'token' as t from app.staff where role = ${role} and email like ${`e2e-${role}-%`} order by created_at desc limit 1`)[0]!.t as string; } finally { await sql.end(); }
+  };
+  const sales = await key('sales', 'write'), intake = await key('intake', 'write'), reader = await key('sales', 'read');
+  const c = await playwright.request.newContext({ baseURL });
+  try {
+    const group = crypto.randomUUID(), word = `e2e-${crypto.randomUUID()}`, url = '/api/m/v1/staff/bug-report';
+    const shot = (k: string | null, idem: string) => c.post(url, { headers: { 'idempotency-key': idem, ...(k ? { authorization: `Bearer ${k}` } : {}) }, multipart: { group, kind: 'upload', shot: pics(1)[0]! } });
+    const report = (k: string, stored: unknown[]) => c.post(url, { headers: { authorization: `Bearer ${k}` }, multipart: { report: JSON.stringify({ happened: `The phone showed nothing, ${word}`, severity: 'annoying', portal: 'staff', page: '/staff/leads', group, logs: [], context: {}, stored }) } });
+    expect((await shot(null, crypto.randomUUID())).status()).toBe(401);
+    expect((await shot(reader, crypto.randomUUID())).status()).toBe(403);
+    const idem = crypto.randomUUID(), one = await (await shot(sales, idem)).json(), two = await (await shot(sales, idem)).json();
+    expect(one.data.shot.path).toMatch(/^bug-reports\//); expect(two.data.shot.path).toBe(one.data.shot.path);
+    // another person cannot take the picture into a report of their own
+    expect((await report(intake, [one.data.shot])).status()).toBe(200); expect(await kept(word)).toEqual([0]);
+    const mine = await (await report(sales, [one.data.shot])).json();
+    expect(mine.data.number).toBeTruthy(); expect((await kept(word)).sort()).toEqual([0, 1]);
+
+    const ask = async (k: string, q: string) => { const r = await c.get(`/api/m/v1/staff/live-map/ask?${q}`, { headers: { authorization: `Bearer ${k}` } }); return { status: r.status(), body: await r.json() }; };
+    const now = await ask(sales, 'now=1'); expect(now.status).toBe(200); expect(now.body.ok).toBe(true);
+    const none = await ask(intake, 'now=1'); expect([none.status, none.body.code]).toEqual([404, 'not_found']);
+  } finally { await c.dispose(); }
+});

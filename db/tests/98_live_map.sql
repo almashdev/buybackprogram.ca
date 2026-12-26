@@ -23,6 +23,14 @@ insert into app.sale (code, kind, title, quantity, offer_cents) values ('BB-LMAP
 select test.ok('a business sale does not name the company', pg_temp.pin('order:' || (select id from app.sale where code = 'BB-LMAP02')) ->> 'title' = 'Business sale, 12 devices');
 select test.ok('spam is not on the map', (select count(*) from app.live_map_pins(now() - interval '7 days') p join app.lead l on l.id::text = p.id and p.kind = 'lead' where l.status = 'spam') = 0);
 
+-- who is here now (0131): the small answer the map asks for every few seconds, behind the same check
+create function pg_temp.now_as(p_who text, p_aal text default 'aal2') returns jsonb language sql as $$ select app.live_map(jsonb_build_object('by', test.id('staff:' || p_who), 'aal', p_aal, 'part', 'now')) $$;
+select test.ok('Sales asks who is here now, and the visitor stands under the pin of their sale', exists (select 1 from jsonb_array_elements(pg_temp.now_as('lm_sales') -> 'now') x where x ->> 'id' = 'order:' || (select id from app.sale where code = 'BB-LMAP01') and x ->> 'path' = '/worth/iphone-13'));
+select test.ok('it is not the whole map, and names nobody', not (pg_temp.now_as('lm_sales') ? 'pins') and pg_temp.now_as('lm_sales')::text !~* 'robin|example\.test|5550100');
+select test.throws('Intake may not ask it', $$select pg_temp.now_as('lm_intake')$$, 'do not have access');
+select test.throws('nor a suspended person', $$select pg_temp.now_as('lm_gone')$$, 'do not have access');
+select test.throws('nor anyone before the second step to it', $$select pg_temp.now_as('lm_sales', 'aal1')$$, 'second step');
+
 -- an open page's sign of life keeps the person here without a reload on every staff screen
 create temp table lm_v as select version from app.live_topic where topic = 'visitors';
 select app.track_batch(jsonb_build_object('sid', test.id('lm-sid'), 'vid', 'd-lmvisitor01', 'events', '[]'::jsonb));

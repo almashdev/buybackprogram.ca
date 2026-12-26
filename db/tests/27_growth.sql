@@ -74,10 +74,13 @@ select app.growth_tick();
 select test.ok('the one-week comeback email carries today''s table price', (select vars ->> 'quote_price' = app.money((select dp.price_cents from app.device_price dp join app.device_model m on m.id = dp.model_id where m.slug = 'iphone-14' and dp.storage = '128GB' and dp.condition = 'good')) from app.notification_outbox where code = 'comeback_1w' and to_address = 'comeback@example.test'));
 select app.growth_tick();
 select test.eq('and is sent once', (select count(*) from app.notification_outbox where code = 'comeback_1w' and to_address = 'comeback@example.test'), 1::bigint);
--- holiday greetings (REQ-132, 0131): consent, address and switches first; one code an offer, once a person, with a cap and a last day
+-- holiday greetings (REQ-132, 0133): consent, address and switches first; one code an offer, once a person, with a cap and a last day
 create temp table hday as select '2027-07-01 15:00Z'::timestamptz t, '2027-07-01'::date d;
+select test.eq('off as shipped', (select enabled from app.greeting_settings), false);
 select test.eq('no mailing address: no greeting may go', app.greeting_room((select t from hday)), -1);
 update app.setting set value = '"100 Example Street, Toronto"' where key = 'company_address';
+select test.ok('off: no room and no run on a holiday, with all else in place', app.greeting_room((select t from hday)) = 0 and app.greeting_open((select t from hday)) = 'off' and not exists (select 1 from app.greeting_run));
+update app.greeting_settings set enabled = true where id;
 update app.setting set value = '0' where key = 'marketing_per_day';
 select test.eq('marketing email off: no greeting may go', app.greeting_room((select t from hday)), -1);
 update app.setting set value = '90' where key = 'marketing_per_day';
@@ -101,13 +104,15 @@ select app.greeting_room((select t from hday));
 select test.eq('switched off: a greeting still waiting to leave is stopped', (select count(*) from app.notification_outbox where template = 'holiday_greeting' and status = 'queued'), 0::bigint);
 update app.setting set value = '500' where key = 'email_daily_cap';
 -- the code: one sale each, by hand, so only the code decides
-create function pg_temp.greet_sale(p_email text, p_phone text, p_cents integer, p_code text default 'CANADADAYGIFT27') returns uuid language plpgsql as $$
-declare l uuid; s uuid;
+create function pg_temp.greet_lead(p_email text, p_phone text, p_code text default 'CANADADAYGIFT27') returns uuid language sql as $$
+  insert into app.lead (name, email, phone, kind, bonus_code) values ('Greet', p_email, p_phone, 'sell', p_code) returning id $$;
+create function pg_temp.greet_offer(l uuid, p_email text, p_phone text, p_cents integer) returns uuid language plpgsql as $$
+declare s uuid;
 begin
-  insert into app.lead (name, email, phone, kind, bonus_code) values ('Greet', p_email, p_phone, 'sell', p_code) returning id into l;
   insert into app.sale (code, lead_id, title, offer_cents, contact, status) values (app.sale_code(), l, 'Test', p_cents, jsonb_strip_nulls(jsonb_build_object('email', p_email, 'phone', p_phone)), 'requested') returning id into s;
   return s;
 end $$;
+create function pg_temp.greet_sale(p_email text, p_phone text, p_cents integer) returns uuid language sql as $$ select pg_temp.greet_offer(pg_temp.greet_lead(p_email, p_phone), p_email, p_phone, p_cents) $$;
 create temp table gl as select app.lead_capture('{"kind":"sell","name":"Long","email":"long@example.test","device":{"model_name":"iPhone 13"},"bonus_code":"valentinesdaygift2702"}') ->> 'id' id;
 select test.eq('a long code is kept with the request', (select bonus_code from app.lead where id::text = (select id from gl)), 'VALENTINESDAYGIFT2702');
 create temp table gs as select pg_temp.greet_sale('g1@example.test', '+15550100001', 40000) a, pg_temp.greet_sale('g2@example.test', null, 300000) b;
@@ -135,10 +140,37 @@ select set_config('session_replication_role', 'origin', false);
 select pg_temp.door('admin', 'staff_do', 'intake_finish', jsonb_build_object('id', (select b from gs), 'reason', 'Another model than described.', 'evidence_override', 'Checked by hand for this test'));
 select test.eq('a device worth less brings the bonus down with it', (select bonus_cents || '/' || final_cents from app.sale where id = (select b from gs)), '1000/21000');
 update app.setting set value = 'true' where key = 'device_test_required';
+-- a device that goes back to its seller gives the code back
+select set_config('session_replication_role', 'replica', false); -- only the state matters here, not the steps to it
+create temp table g6 as select st, pg_temp.greet_sale('g6-' || st || '@example.test', null, 40000) id from unnest(array['return_due', 'returned', 'paid_out']) st;
+update app.sale s set status = g6.st, bonus_code = 'CANADADAYGIFT27' from g6 where s.id = g6.id;
+select set_config('session_replication_role', 'origin', false);
+create temp table g6b as select st, pg_temp.greet_sale('g6-' || st || '@example.test', null, 40000) id from g6;
+select test.eq('a sale that ended in a return does not use up the code, a paid one does', (select string_agg(st || ' ' || coalesce(s.bonus_code, 'none'), ', ' order by st) from g6b x join app.sale s on s.id = x.id),
+  'paid_out none, return_due CANADADAYGIFT27, returned CANADADAYGIFT27');
+-- typed in time, offered after the last day: the seller keeps it, also when the ended offer is sent again
+create temp table g7 as select pg_temp.greet_lead('g7@example.test', null) l;
+update app.lead set created_at = now() - interval '2 days' where id = (select l from g7);
+insert into app.bonus_code (code, cents, source, expires_at, max_uses) values ('GAMEDONE22', 1000, 'game', now() - interval '1 day', 5);
+create temp table g8 as select pg_temp.greet_lead('g8@example.test', null, 'GAMEDONE22') l;
+update app.lead set created_at = now() - interval '2 days', form = 'game' where id = (select l from g8);
 update app.bonus_code set expires_at = now() - interval '1 minute' where code = 'CANADADAYGIFT27';
+create temp table g9 as select pg_temp.greet_offer((select l from g7), 'g7@example.test', null, 40000) id;
+select test.eq('a code typed before its last day is kept when we make the offer later', (select bonus_code || ' ' || bonus_cents from app.sale where id = (select id from g9)), 'CANADADAYGIFT27 2000');
+update app.sale set status = 'offered' where id = (select id from g9); update app.sale set status = 'expired' where id = (select id from g9); update app.sale set status = 'offered' where id = (select id from g9);
+select test.eq('and when that offer ended and is sent again', (select bonus_code || ' ' || offer_cents from app.sale where id = (select id from g9)), 'CANADADAYGIFT27 42000');
+create temp table g10 as select pg_temp.greet_offer((select l from g8), 'g8@example.test', null, 40000) id;
+select test.ok('a prize code the game wrote on its own request still ends on its last day', (select bonus_code is null from app.sale where id = (select id from g10)));
 create temp table g5 as select pg_temp.greet_sale('g5@example.test', null, 40000) id;
 select test.ok('after its last day the code adds nothing', (select bonus_code is null from app.sale where id = (select id from g5)));
 select test.throws('Sales reads the greetings but cannot change them', $$select pg_temp.door('sales', 'admin_do', 'greeting_save', '{"enabled":false}')$$, 'administrators');
 select pg_temp.door('admin', 'admin_do', 'greeting_save', '{"enabled":false,"discount_bps":300}');
 select test.ok('an Admin''s change is kept and audited with the old value', (pg_temp.door('sales', 'staff_read', 'greetings_read') #>> '{settings,discount_bps}') = '300' and exists (select 1 from app.audit_log where action = 'greeting_save' and detail #>> '{old,discount_bps}' = '500'));
 select test.throws('too much is refused in plain words', $$select pg_temp.door('admin', 'admin_do', 'greeting_save', '{"discount_bps":9000}')$$, 'too large');
+-- a deleted account leaves no address in the list of who was greeted, under none of its addresses
+insert into app.seller (email, name) values ('greet-gone@example.test', 'Greta Gone');
+insert into app.seller_alias (email, seller_id) select 'greet-gone-old@example.test', id from app.seller where email = 'greet-gone@example.test';
+insert into app.greeting_send (run_id, email, name, status) select (select id from app.greeting_run limit 1), e, 'Greta', st from (values ('greet-gone@example.test', 'queued'), ('greet-gone-old@example.test', 'waiting')) v(e, st);
+create temp table gc as select count(*) n from app.greeting_send where email not like 'greet-gone%';
+select app.seller_delete((select id from app.seller where email = 'greet-gone@example.test'));
+select test.ok('a deleted account leaves the list of who was greeted, and nobody else does', not exists (select 1 from app.greeting_send where email like 'greet-gone%') and (select count(*) from app.greeting_send) = (select n from gc) and (select n from gc) > 0);

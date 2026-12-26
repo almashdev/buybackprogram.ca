@@ -4,12 +4,12 @@ import { greetingVars } from '@/features/greetings/words';
 import { rpc } from './db';
 import { renderEmail } from './mail';
 
-/** The minute job of the holiday greetings (REQ-132, 0131). greeting_room says how many may still go today: below zero none may
+/** The minute job of the holiday greetings (REQ-132, 0133). greeting_room says how many may still go today: below zero none may
  *  (no mailing address, or marketing email is off), and then no run is opened either. */
 export async function runHolidayGreetings(): Promise<{ queued: number; failed: number } | null> {
   const room = await rpc<number>('greeting_room');
   if (room < 0) return null;
-  if (room === 0) { await rpc('greeting_open'); return null; } // no holiday, or today's share is used: what is over is closed
+  if (room === 0) { await rpc('greeting_open'); return null; } // switched off, no holiday, or today's share is used: what is over is closed
   // read now, not from the site's cached facts: an email never goes without the address
   const company_address = await rpc<string>('setting_text', { p_key: 'company_address', p_default: '' });
   if (!company_address.trim()) return null;
