@@ -84,6 +84,7 @@ insert into app.door_route (route, fn, roles, refusal) values
 -- ------------------------------------------------------------------ 2. a chat that waits
 alter table app.chat add column again_at timestamptz, add column told_at timestamptz;
 -- a chat that waited since before today gets no late "Sorry for the wait"
+-- locks-ok: only chats that wait now, a handful of rows
 update app.chat set told_at = now() where status = 'waiting' and waiting_since < now() - interval '1 day';
 insert into app.notification_type (code, audience, category, label, notice_title, notice_body, notice_link) values ('chat_still_waiting', 'seller', 'transactional', 'Chat: we still have your question', 'We still have your question', 'A person answers your chat by email.', '/account');
 -- each wait is its own alert: a second ask in the same chat used to raise none
@@ -233,6 +234,50 @@ language sql stable security definer set search_path = app, pg_temp as $$
 -- ------------------------------------------------------------------ 8. why the emails wait
 select pg_temp.patch_fn('app.site_checks_run()'::regprocedure, $o$count(*) || ' emails have waited more than 15 minutes.'$o$,
   $n$count(*) || ' emails have waited more than 15 minutes. ' || coalesce('Last error: ' || left(regexp_replace((array_agg(last_error order by send_after desc) filter (where last_error is not null))[1], '[^ ]+@[^ ]+', '(address)', 'g'), 200), 'No error is recorded: the sender may not be set up, or the daily limit is reached.')$n$);
+
+-- ------------------------------------------------------------------ 9. one email goes once
+-- The minute tick and a form that was just sent both send what waits. Two at once took the same rows: the person got the email twice, and
+-- the two runs could block each other (a deadlock failed the job). A run now takes its rows first; one that died gives them back after 5 minutes.
+alter table app.notification_outbox add column claimed_at timestamptz;
+alter table app.meta_outbox add column claimed_at timestamptz;
+create or replace function app.outbox_due(p_limit integer) returns jsonb
+language plpgsql volatile security definer set search_path = app, pg_temp as $$
+declare v uuid[];
+begin
+  with take as (select id from app.notification_outbox where status = 'queued' and rendered_at is not null and send_after <= now() and coalesce(claimed_at < now() - interval '5 minutes', true)
+      order by (code not in ('account_sign_in_link', 'account_password_reset', 'account_security_notice')), (category <> 'transactional'), send_after limit least(p_limit, 100) for update skip locked),
+    took as (update app.notification_outbox o set claimed_at = now() from take where o.id = take.id returning o.id)
+  select coalesce(array_agg(id), '{}') into v from took;
+  return (select jsonb_build_object(
+    'rows', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'to', to_address, 'subject', subject, 'html', html, 'text', body_text, 'category', category, 'attempts', attempts,
+        'unsubscribeUrl', unsubscribe_url, 'replyTo', reply_to, 'from', from_address, 'signin', code in ('account_sign_in_link', 'account_password_reset', 'account_security_notice')) order by (code not in ('account_sign_in_link', 'account_password_reset', 'account_security_notice')), (category <> 'transactional'), send_after), '[]'::jsonb)
+      from app.notification_outbox where id = any(v)),
+    'suppressed', (select coalesce(jsonb_agg(address), '[]'::jsonb) from app.email_suppression where reason in ('bounce', 'complaint') and address in (select to_address from app.notification_outbox where status = 'queued')),
+    'unsubscribed', (select coalesce(jsonb_agg(address), '[]'::jsonb) from app.email_suppression where reason = 'unsubscribe' and address in (select to_address from app.notification_outbox where status = 'queued')),
+    'sent_today', (select jsonb_build_object('ses', count(*) filter (where provider = 'ses'), 'resend', count(*) filter (where provider = 'resend'))
+      from app.notification_outbox where sent_at >= date_trunc('day', now() at time zone 'America/Toronto') at time zone 'America/Toronto'),
+    'daily_cap', app.setting_num('email_daily_cap', 500), 'signin_reserve', app.setting_num('email_signin_reserve', 25), 'customer_reserve', app.setting_num('email_customer_reserve', 100), 'ses_enabled', app.setting_bool('email_ses_enabled', true),
+    'resend_daily_cap', app.setting_num('email_resend_daily_cap', 100),
+    'quiet_from', app.setting_num('quiet_from_hour', 21), 'quiet_until', app.setting_num('quiet_until_hour', 8)));
+end $$;
+select pg_temp.patch_fn('app.outbox_result(jsonb)'::regprocedure, $o$    update app.notification_outbox set
+      status =$o$, $n$    -- not sent now (night, no sender): free for the next run
+    if r ->> 'status' = 'held' then update app.notification_outbox set claimed_at = null where id = (r ->> 'id')::uuid; continue; end if;
+    update app.notification_outbox set claimed_at = null,
+      status =$n$);
+-- a customer's email is written first too, not behind a pile of staff notices
+select pg_temp.patch_fn('app.outbox_unrendered(integer)'::regprocedure, $o$order by created_at limit$o$,
+  $n$order by (code not in ('account_sign_in_link', 'account_password_reset', 'account_security_notice')), (category <> 'transactional'), created_at limit$n$);
+create or replace function app.meta_due(p_limit integer) returns jsonb
+language plpgsql volatile security definer set search_path = app, pg_temp as $$
+declare v jsonb;
+begin
+  with take as (select id from app.meta_outbox where status = 'queued' and attempts < 5 and coalesce(claimed_at < now() - interval '5 minutes', true) order by created_at limit least(greatest(p_limit, 1), 50) for update skip locked),
+    took as (update app.meta_outbox o set claimed_at = now() from take where o.id = take.id returning o.*)
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'channel', channel, 'to', to_id, 'body', body) order by created_at), '[]') into v from took;
+  return v;
+end $$;
+select pg_temp.patch_fn('app.meta_result(jsonb)'::regprocedure, $o$set attempts = attempts + 1,$o$, $n$set claimed_at = null, attempts = attempts + 1,$n$);
 
 -- the web role calls these two; the rest runs behind the door, the tick and the functions above
 revoke all on function app._inbound_set_aside(jsonb, text, text), app.emails_set_aside(jsonb), app.email_to_lead(jsonb), app.chats_waiting_tick(timestamptz), app.not_at_night(timestamptz), app.push_tidy(),

@@ -85,7 +85,7 @@ async function mailRound(): Promise<{ rendered: number; sent: number; held: numb
     for (const o of res) if (o.status === 'sent') sesUsed++;
     out.push(...res);
   }
-  const results = out.filter((o) => o.status !== 'held').map((o) => o.status === 'sent' ? { id: o.id, status: 'sent', provider: o.provider, message_id: o.messageId }
+  const results = out.map((o) => o.status === 'held' ? { id: o.id, status: 'held' } : o.status === 'sent' ? { id: o.id, status: 'sent', provider: o.provider, message_id: o.messageId }
     : o.status === 'retry' ? { id: o.id, status: 'retry', error: o.error, retry_in_ms: Math.max(60_000, o.retryAt - Date.now()) }
     : o.status === 'failed' ? { id: o.id, status: 'failed', error: o.error } : { id: o.id, status: 'suppressed' });
   if (results.length) await rpc('outbox_result', { p: results });

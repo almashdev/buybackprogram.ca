@@ -122,3 +122,15 @@ select test.eq('someone we know is heard whatever the words say', pg_temp.mail('
 select test.eq('an automatic reply of theirs is not', pg_temp.mail('an-8', 'sam@people.example', '{"why":"automatic"}') ->> 'why', 'automatic');
 select test.eq('two emails with no message id are two', (pg_temp.mail('', 'x1@people.example') ->> 'matched') || (pg_temp.mail('', 'x2@people.example') ->> 'matched'), 'new_leadnew_lead');
 select test.eq('the staff page of the sale shows the switch', app.door(test.id('staff:an_ada'), 'aal2', 'staff_read', 'sale_get', jsonb_build_object('id', test.id('an:sale'))) ->> 'person_only', 'true');
+-- 9. two runs at once never take the same email
+select app.notify('payout_failed', 'once@people.example', '{"amount":"$100","device_name":"iPhone 13","sale_code":"BB-AN0148"}', 'an:once');
+update app.notification_outbox set rendered_at = now(), subject = 's', html = 'h', body_text = 't', send_after = now() - interval '900 days' where to_address = 'once@people.example';
+create function pg_temp.takes() returns bigint language sql as $$ select count(*) from jsonb_array_elements(app.outbox_due(100) -> 'rows') r where r ->> 'to' = 'once@people.example' $$;
+select test.eq('the first run takes it', pg_temp.takes(), 1::bigint);
+select test.eq('the second does not', pg_temp.takes(), 0::bigint);
+select app.outbox_result(jsonb_build_array(jsonb_build_object('id', (select id from app.notification_outbox where to_address = 'once@people.example'), 'status', 'held')));
+select test.eq('one that was held is free again', pg_temp.takes(), 1::bigint);
+update app.notification_outbox set claimed_at = now() - interval '6 minutes' where to_address = 'once@people.example';
+select test.eq('and one whose run died', pg_temp.takes(), 1::bigint);
+-- nothing of these made-up people is left to send (the browser checks run on this database after the suite)
+update app.notification_outbox set status = 'suppressed' where status = 'queued' and to_address like '%@people.example';

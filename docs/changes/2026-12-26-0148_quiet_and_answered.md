@@ -12,3 +12,4 @@
 - Tests: `db/tests/99_zz_answered.sql`, `src/features/inbound/sort.test.ts`, `src/lib/job-outcome.test.ts`, `infra/cloudflare/email-forwarder/worker.test.mjs`. The suite has no night (`db/tests/00_no_night.sql`).
 - Rollback: the previous site version runs on this schema (new columns have defaults, no argument changed).
 - A message to a seller whose address sends mail back is refused with what to do instead; it was saved as sent.
+- One email goes once: `outbox_due` and `meta_due` take their rows (`claimed_at`, 5 minutes), so the minute tick and a form sent in the same second no longer send the same email twice or block each other. Found by the smoke check. A new site must report `held` rows back; the previous one waits 5 minutes for them.

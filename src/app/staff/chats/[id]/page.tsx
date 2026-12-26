@@ -19,7 +19,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
       <div className="pgrid"><div>
         <Card title="Conversation"><ul>{c.messages.map((m) => <li key={m.id} className="pm" style={{ padding: '.45rem 0', borderBottom: '1px solid var(--p-line)' }}>
           <b>{m.sender === 'visitor' ? 'Visitor' : m.sender === 'staff' ? m.staff ?? 'Staff' : `Assistant (${SRC[m.source ?? ''] ?? m.source ?? 'automatic'})`}</b> {when(m.at)}<br />{m.body}</li>)}</ul>
-          {c.status !== 'closed' ? <div style={{ marginTop: '.75rem' }}><ActForm call="staff_do" name="chat_reply" hidden={{ id }} label="Reply" variant="primary" done="Sent.">
+          {c.status !== 'closed' ? <div style={{ marginTop: '.75rem' }}><ActForm call="staff_do" name="chat_reply" hidden={{ id }} label="Reply" variant="primary" done="It is in the chat. A visitor who left also gets it by email, if we have their address.">
             <label className="sr-only" htmlFor="cr-body">Reply</label><textarea id="cr-body" name="body" rows={3} className="pi" maxLength={2000} /></ActForm></div> : null}
         </Card></div>
         <div><Card title="Visitor"><Kv rows={[['Email', c.email], ['Lead', c.lead_id ? <Link href={`/staff/leads/${c.lead_id}`}>Open the lead</Link> : 'none yet: the lead is made when they type an email address'],

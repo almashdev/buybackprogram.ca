@@ -81,7 +81,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   photo_edit_reject: A('Reject', { id: 'uuid', approve: 'str' }, [], 'Rejected.', { as: 'photo_edit_decide' }),
   work_chat_confirm: A('Confirm', { grp: 'code' }, [f('joined', 'I joined the group', 'bool'), f('tag_set', 'I set my member tag', 'bool')], 'Saved.'),
   release_seen_mark: A('Got it', { release: 'code' }, [], 'Saved.'),
-  chat_reply: A('Reply', { id: 'uuid' }, [f('body', 'Reply', 'long', { max: 2000, required: true })], 'Sent.', { variant: 'primary' }),
+  chat_reply: A('Reply', { id: 'uuid' }, [f('body', 'Reply', 'long', { max: 2000, required: true })], 'It is in the chat. A visitor who left also gets it by email, if we have their address.', { variant: 'primary' }),
   chat_close: A('Close the chat', { id: 'uuid' }, [], 'Closed. The visitor gets the transcript when they gave an email.'),
   staff_mode_set: A('Save', {}, [f('mode', 'Working today', 'pick', { options: [{ value: 'office', label: 'At the office' }, { value: 'remote', label: 'Remote' }, { value: 'off', label: 'Off today' }], init: 'office' })], 'Saved.'),
   bug_report_add: A('Send report', { path: 'str' }, [f('body', 'What went wrong, and on which page?', 'long', { max: 4000, required: true })], 'Thanks. An admin will see it under Site health.'),
