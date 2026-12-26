@@ -92,7 +92,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   useEffect(() => { if (!open || !held) return; held(1); return () => held(-1); }, [open, held]);
   return (
     <Modal visible={open} transparent animationType={enter} onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']} statusBarTranslucent>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center', paddingLeft: wide ? inset.left : 0, paddingRight: wide ? inset.right : 0 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center', paddingTop: inset.top, paddingLeft: wide ? inset.left : 0, paddingRight: wide ? inset.right : 0 }}>
         <Pressable accessibilityLabel="Close" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.45)' }]} />
         <View accessibilityViewIsModal style={{ width: '100%', flexShrink: 1, maxWidth: 560 + (wide ? 0 : inset.left + inset.right), paddingLeft: wide ? 0 : inset.left, paddingRight: wide ? 0 : inset.right, maxHeight: height * 0.85 - (wide ? 0 : inset.top / 2), backgroundColor: c.card, borderTopLeftRadius: radius.outer, borderTopRightRadius: radius.outer, borderBottomLeftRadius: wide ? radius.outer : 0, borderBottomRightRadius: wide ? radius.outer : 0 }}>
           {wide ? null : <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: c.line, marginTop: space.s }} />}

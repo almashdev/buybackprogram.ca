@@ -23,6 +23,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `bulk_offer_ready` | seller | transactional | Sales send the bulk offer for a company device list. | yes |
 | `bulk_statement_ready` | seller | transactional | Finance send the payout for a bulk deal. | yes |
 | `chat_reply` | seller | transactional | Staff answer a chat after the visitor left the page and left an email address. | yes |
+| `chat_still_waiting` | seller | transactional | A chat waits half an hour for a person and the visitor left an email address. | yes |
 | `chat_transcript` | seller | transactional | A chat closes and the visitor left an email address in it. | yes |
 | `comeback_1m` | seller | marketing | A month after a quote that did not become a sale, when the person may get marketing email. The last one. | yes |
 | `comeback_1w` | seller | marketing | A week after a quote that did not become a sale, when the person may get marketing email. | yes |

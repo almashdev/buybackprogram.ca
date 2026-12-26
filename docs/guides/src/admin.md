@@ -43,6 +43,8 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 | Payout-time promise shown in copy | The promise sellers read on every page |
 | Marketing quiet hours | When marketing email waits; sale emails always go |
 | Text the seller as well as emailing, for urgent notices only | Sends a short text for an offer about to end, a final offer, an ID or payout problem and a security change; every other update is email and in-app only |
+| Texts and phone alerts to sellers stop, and start again, at this hour | No text or phone alert to a seller in the night: 10 pm to 8 am. Set both to the same hour for no quiet time |
+| Minutes until Sales are told again about a chat | How often Sales get the alert again while a chat waits, between 8 am and 9 pm |
 | Most automatic texts one seller gets in a day | A cap on automatic texts per number, so nobody gets more than this in a day |
 | Days a seller's in-app updates are kept | Older updates are deleted in the nightly purge |
 
@@ -88,7 +90,7 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 
 1. Open **Site health**. Failing checks are at the top.
 2. Press **Check now** to run the checks again after a fix.
-3. Scheduled jobs shows the last run of each job. A job that keeps failing raises an alert.
+3. Scheduled jobs shows the last run of each job, what it did, and when it last did something. **did nothing** means it ran and found no work, or that a part it needs is not set up: the line says which. A job that keeps failing raises an alert.
 4. Browser errors and Bug reports list what staff and visitors met. Each bug report has its notes and page.
 
 ## Show a lead's phone to a salesperson {#phone}

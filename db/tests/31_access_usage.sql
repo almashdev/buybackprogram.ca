@@ -106,5 +106,5 @@ select test.ok('a reply from a lead becomes a note and alerts Sales', app.inboun
 select test.ok('as a note, with a Sales alert', exists (select 1 from app.lead_note where lead_id = test.id('au-lead3') and kind = 'email') and exists (select 1 from app.alert where code = 'staff_lead_email'));
 select test.ok('a stranger becomes a contact request', app.inbound_email_take('{"from":"stranger@example.test","subject":"Selling 12 laptops","text":"We have 12 laptops to sell.","message_id":"<m3@example.test>"}') ->> 'matched' = 'new_lead');
 select test.ok('as a lead', exists (select 1 from app.lead where email = 'stranger@example.test' and kind = 'contact'));
-select test.ok('automatic replies and our own addresses are ignored', app.inbound_email_take('{"from":"robot@example.test","text":"Out of office","auto":true}') ->> 'matched' = 'ignored'
+select test.ok('automatic replies are set aside and our own addresses are ignored', app.inbound_email_take('{"from":"robot@example.test","text":"Out of office","auto":true}') ->> 'matched' = 'set_aside'
   and app.inbound_email_take('{"from":"sales@buybackprogram.ca","text":"loop"}') ->> 'matched' = 'ignored');

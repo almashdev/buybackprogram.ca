@@ -1,6 +1,6 @@
 // The Simulator walk's way in (native-sim.yml, `screens`): the real app, driven by drive.mjs on the same Mac. The workflow makes this the
 // app's entry in its own copy only; no store build has it (package.json main stays index.ts).
-import { press, says, typeLowest } from './touch';
+import { press, says, stroll, tick, typeIn, typeLowest } from './touch';
 import { useEffect, useState } from 'react';
 import { DeviceEventEmitter, Keyboard, useWindowDimensions } from 'react-native';
 import { registerRootComponent, requireNativeModule } from 'expo';
@@ -13,7 +13,7 @@ import App from '../../App';
 import { glance } from '../../src/glance';
 
 const DRIVER = 'http://localhost:3499/poll', KEYS = ['buyback.key', 'buyback.seller', 'buyback.who', 'buyback.investor'];
-type Cmd = { id: number; store?: Record<string, string>; path?: string; press?: string; type?: string; closeKeys?: boolean; offline?: boolean; words?: string };
+type Cmd = { id: number; store?: Record<string, string>; path?: string; press?: string; type?: string; closeKeys?: boolean; offline?: boolean; words?: string; /** a film: one step at the pace of a person */ film?: { press?: string; field?: string; text?: string; tick?: boolean; read?: boolean } };
 const real = globalThis.fetch; let busy = 0, offline = false; const calls: string[] = [], errors: string[] = [];
 globalThis.fetch = (async (...a: Parameters<typeof fetch>) => { if (offline) throw new TypeError('Network request failed'); busy++; calls.push(String(a[0]).replace(/^https?:\/\/[^/]+/, '')); try { return await real(...a); } finally { busy--; } }) as typeof fetch;
 const said = console.error; console.error = (...a: unknown[]) => { errors.push(a.map((x) => (x instanceof Error ? `${x.message} ${(x.stack ?? '').split('\n').slice(1, 9).map((l) => l.trim()).join(' < ')}` : String(x))).join(' ').slice(0, 1200)); said(...a); };
@@ -43,7 +43,8 @@ function Reporter({ onStore }: { onStore: () => void }) {
             if (c.offline !== undefined) offline = c.offline;
             if (c.closeKeys) { Keyboard.dismiss(); await wait(700); }
             if (c.press) said = await press(c.press);
-            if (c.type) { const t = await typeLowest(c.type, high); said = { label: t.label, field: t.field, keys: Keyboard.metrics()?.screenY ?? null }; }
+            if (c.type) { const t = await typeLowest(c.type, high, () => Keyboard.isVisible()); said = { label: t.label, field: t.field, keys: Keyboard.metrics()?.screenY ?? null }; }
+            if (c.film) { const x = c.film; if (x.press) said = await press(x.press, high); if (x.field) { said = await typeIn(x.field, x.text ?? '', high); Keyboard.dismiss(); await wait(500); } if (x.tick) said = (await tick(high)) ? '' : 'no box to tick'; if (x.read) await stroll(high); }
             if (c.words) said = says(c.words);
             await wait(250); done = c.id;
           }

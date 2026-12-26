@@ -16,7 +16,7 @@ export default async function Documents({ searchParams }: { searchParams: Promis
       <Head title="Documents to sign" purpose="Send any PDF to be signed. A sale is signed on its own page, not here." />
       <Card title="New document"><SignDocUpload words={SIGN_WORDS} /></Card>
       <form method="get" action="/staff/documents" className="my-4 flex flex-wrap items-end gap-2">
-        <div className="grid gap-1"><label className="pl" htmlFor="sd-q">Search</label><input id="sd-q" type="search" name="q" defaultValue={q} maxLength={60} placeholder="Title, number, name or email" className="pi" /></div>
+        <div className="grid gap-1"><label className="pl" htmlFor="sd-q">Search</label><input id="sd-q" type="search" name="q" defaultValue={q} maxLength={60} placeholder="Title or name" className="pi" /></div>
         <button className="pb">Show</button>{q ? <Link href="/staff/documents" className="inline-flex min-h-11 items-center">Clear</Link> : null}
       </form>
       {q && !rows.length ? <p className="my-4">No document fits that search.</p> : <SignDocsList rows={rows} words={SIGN_WORDS} />}

@@ -2,6 +2,21 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-answered', date: '2026-12-26', summary: 'Fewer false leads, no chat forgotten, and no text to a seller at night.',
+    items: [
+      'Sales: receipts, newsletters and sales pitches no longer become leads. Find them on Leads under Emails set aside; one press makes one a lead.',
+      'Sales: a chat that waits for a person alerts you again every hour in the day, and the visitor is told that we still have the question.',
+      'Everyone: no text or phone alert goes to a seller between 10 pm and 8 am. It goes in the morning.',
+      'Sales: Only a person writes to this seller, on the sale page, stops the automatic messages to that person.',
+      'Admins: Site health says what each scheduled job did, and which ones did nothing.',
+      'Sellers who sign in find their name, address and way to be paid filled in on their next offer.'
+    ] },
+  { release: 'p2026-12-26-offers-app', date: '2026-12-26', summary: 'Make an offer from the app on every request, and type what you found once.',
+    items: [
+      'Sales: Make the offer in the app now works on a request that came with a price or a list of devices.',
+      'Intake: the reason of a lower final offer starts with what you wrote about the device. Change it before you press Finish the inspection.',
+      'In the app, a form shows what you just saved. This needs the next version from the store.'
+    ] },
   { release: 'p2026-12-26-find-choice', date: '2026-12-26', summary: 'Type to find a choice in every long drop-down list.',
     items: [
       'Open a list with more than a few choices and type part of the name. It works on the website and in the app, on a phone and on a computer.'

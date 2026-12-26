@@ -18,7 +18,7 @@ export default async function Guides() {
       <Card title="Guide rewrites"><p className="pm" style={{ marginBottom: '.5rem' }}>Ask for a rewrite of any section, or let the weekly upkeep pick the longest ones. Read the draft, then approve it to put it live. The next release copies approved text into the guide files.</p>
         <ActForm call="admin_do" name="guide_rewrite_queue" label="Ask for a rewrite" done="Queued. The draft shows below within the hour.">
           <label className="pl" htmlFor="gr-s">Section</label><select id="gr-s" name="section_id" className="pi">{g.sections.map((s) => <option key={s.id} value={s.id}>{s.portal}: {s.title}</option>)}</select>
-          <label className="pl" htmlFor="gr-n">What to change (optional)</label><input id="gr-n" name="note" className="pi" maxLength={300} placeholder="Shorter, and start with the button to press" /></ActForm>
+          <label className="pl" htmlFor="gr-n">What to change (optional)</label><input id="gr-n" name="note" className="pi" maxLength={300} placeholder="Shorter, button first" /></ActForm>
         <Table caption="Rewrites" rows={g.rewrites} empty="No rewrites yet." cols={[{ head: 'Section', cell: (r) => <>{r.portal}: {r.title}{r.note ? <><br /><span className="pm">{r.note}</span></> : null}</> },
           { head: 'Draft', cell: (r) => r.draft ? <details><summary className="pm">Read the start</summary><pre className="pm" style={{ whiteSpace: 'pre-wrap' }}>{r.draft}</pre></details> : r.status === 'written' ? 'No new text (the assistant is off or over its allowance)' : '' },
           { head: 'State', cell: (r) => <Badge tone={r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : 'muted'}>{r.status}</Badge> },

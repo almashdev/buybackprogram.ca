@@ -38,7 +38,7 @@ export function modelPriceForm<F extends { k: string }, T extends { fields: F[] 
 export const matches = (hay: Array<string | null | undefined>, q: string) => { const n = q.trim().toLowerCase(); return n === '' || hay.some((h) => (h ?? '').toLowerCase().includes(n)); };
 export const lateLead = (l: { status?: string; first_reply_at?: string | null; first_reply_due_at?: string | null }, now = Date.now()) => l.status === 'new' && !l.first_reply_at && !!l.first_reply_due_at && Date.parse(l.first_reply_due_at) < now;
 export const place = (v: { city: string | null; region: string | null; country: string | null }) => [v.city, v.region, v.country && v.country !== 'CA' ? v.country : null].filter(Boolean).join(', ') || 'Not known';
-export const words = (s: string) => s.replace(/_/g, ' ');
+export const words = (s: string) => s.replace(/\bwont_/g, "won't ").replace(/_/g, ' ');
 
 /** My page: the address as it is typed. Small letters, digits and single dashes, at most 30; a dash at the end stays while typing. */
 export const typedHandle = (v: string) => v.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 30);

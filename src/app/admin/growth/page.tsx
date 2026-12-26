@@ -63,7 +63,7 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
       <Card title="Social posts"><p className="pm" style={{ marginBottom: '.5rem' }}>Write a post, choose the time and it goes to the Facebook page and, with a picture, to Instagram. Up to {social.per_day} a day; switch posting off in Settings, growth. Plain words, no long dashes, our own prices only.</p>
         <ActForm call="admin_do" name="social_save" label="Schedule the post" done="Scheduled.">
           <label className="pl" htmlFor="sp-b">Post</label><textarea id="sp-b" name="body" className="pi" rows={3} maxLength={2000} required placeholder="Prices for the iPhone 14 went up this week. See yours in a minute." />
-          <label className="pl" htmlFor="sp-l">Link on our site (optional)</label><input id="sp-l" name="link" className="pi" placeholder="https://buybackprogram.ca/worth/iphone-14" />
+          <label className="pl" htmlFor="sp-l">Link on our site (optional)</label><input id="sp-l" name="link" className="pi" placeholder="https://" />
           <label className="pl" htmlFor="sp-i">Picture link (needed for Instagram)</label><input id="sp-i" name="image_url" className="pi" placeholder="https://" />
           <label className="pl" htmlFor="sp-c">Where</label><select id="sp-c" name="j:channels" className="pi" defaultValue='["facebook"]'><option value='["facebook"]'>Facebook</option><option value='["facebook","instagram"]'>Facebook and Instagram</option><option value='["instagram"]'>Instagram</option></select>
           <label className="pl" htmlFor="sp-t">When (Toronto time)</label><input id="sp-t" name="publish_at" type="datetime-local" className="pi" required />

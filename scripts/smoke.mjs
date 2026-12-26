@@ -516,7 +516,12 @@ ok('the restore page sends a person with access back to the portal', [302, 307].
 const homeHtml = await (await get('/')).text();
 ok('the home page carries the drawn hero mark, the pause control and the route progress bar', homeHtml.includes('data-testid="hero-mark"') && homeHtml.includes('data-testid="motion-pause"') && homeHtml.includes('data-testid="route-progress"'));
 const todayHtml = await (await get('/staff', { cookie: sales.cookie })).text();
-ok('Today shows the Work chats step to staff who have not joined', todayHtml.includes('Join the work chats'));
+// a group without its invite link cannot be joined: only an Admin, who can add the link, sees the step
+const chatStep = async (c) => (await (await get('/staff', { cookie: c.cookie })).text()).includes('Join the work chats');
+ok('Work chats: with no invite link only the Admin sees the step', !todayHtml.includes('Join the work chats') && await chatStep(admin));
+await sql`update app.setting set value = '"https://chat.example.test/team"' where key = 'whatsapp_team_group_url'`;
+ok('Today shows the Work chats step to staff who have not joined', await chatStep(sales));
+await sql`update app.setting set value = '""' where key = 'whatsapp_team_group_url'`;
 
 // 21. device tests (release 5 part 2): the self-test link, its API, the staff device test and who may open it
 const dtSeller = (await sql`insert into app.seller (email, name) values (${`smoke-dt-${run}@example.test`}, 'Smoke Tester') returning id`)[0].id;

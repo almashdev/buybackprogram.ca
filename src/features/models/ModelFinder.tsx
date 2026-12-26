@@ -5,8 +5,8 @@ import { filterGroups, type ModelGroup } from './groups';
 // A filter box that works as you type, jump links to each device type, and compact cards. All of it is in the server's HTML; the
 // box only hides what does not match. Plain links (no prefetch), as the page can hold more than a hundred.
 export interface FinderWords { label: string; placeholder: string; jump: string; none: string; askLabel: string; askHref: string; count: (n: number) => string }
-const EN: FinderWords = { label: 'Find your model', placeholder: 'For example: iPhone 15 or S24', jump: 'Device types', none: 'No model matches that.', askLabel: 'Ask us about your device', askHref: '/#get-offer', count: (n) => (n === 1 ? '1 model' : `${n} models`) };
-const FR: FinderWords = { label: 'Trouvez votre modèle', placeholder: 'Par exemple: iPhone 15 ou S24', jump: 'Types d’appareils', none: 'Aucun modèle ne correspond.', askLabel: 'Écrivez-nous (en anglais)', askHref: '/#get-offer', count: (n) => (n <= 1 ? `${n} modèle` : `${n} modèles`) };
+const EN: FinderWords = { label: 'Find your model', placeholder: 'iPhone 15 or S24', jump: 'Device types', none: 'No model matches that.', askLabel: 'Ask us about your device', askHref: '/#get-offer', count: (n) => (n === 1 ? '1 model' : `${n} models`) };
+const FR: FinderWords = { label: 'Trouvez votre modèle', placeholder: 'iPhone 15 ou S24', jump: 'Types d’appareils', none: 'Aucun modèle ne correspond.', askLabel: 'Écrivez-nous (en anglais)', askHref: '/#get-offer', count: (n) => (n <= 1 ? `${n} modèle` : `${n} modèles`) };
 const h2 = 'font-[var(--font-clash)] text-navy text-2xl font-semibold';
 
 export function ModelFinder({ groups, lang = 'en' }: { groups: ModelGroup[]; lang?: 'en' | 'fr' }) {

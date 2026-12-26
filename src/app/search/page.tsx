@@ -19,7 +19,7 @@ export default async function Search({ searchParams }: P) {
   return (
     <Page title="Search" lead="Type a model, like iPhone 13 or Galaxy S22, or a question." trail={trail}>
       <form action="/search" className="flex gap-2 max-w-[40rem] mb-8" role="search"><label htmlFor="q" className="sr-only">Search the site</label>
-        <input id="q" name="q" defaultValue={q} maxLength={80} className="flex-1 min-w-0 px-4 py-3 rounded-lg border border-border bg-card text-navy" placeholder="For example: iPad Air" />
+        <input id="q" name="q" defaultValue={q} maxLength={80} className="flex-1 min-w-0 px-4 py-3 rounded-lg border border-border bg-card text-navy" placeholder="iPad Air" />
         <button data-bm="primary" className="bg-amber text-navy font-semibold px-6 rounded-lg min-h-11">Search</button></form>
       {q ? r.length ? <ul className="space-y-3 max-w-[47.5rem]">{r.map((x) => <li key={x.path}><Link href={x.path} className="block rounded-xl border border-border bg-card p-4 hover:border-amber"><span className="text-xs uppercase tracking-wider text-grey-text">{x.kind}</span>
           <span className="block font-semibold text-navy">{x.title}</span><span className="block text-sm text-grey-text">{x.note}</span></Link></li>)}</ul>

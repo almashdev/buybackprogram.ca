@@ -4,6 +4,7 @@ import { jsonb } from '@almash/kit/db';
 import { pushSender } from '@/integrations/push';
 import { GLANCE_MIN_APP, glanceView, LOOK, readGlancePhone, type GlanceFacts } from '@/features/mobile/glance-view';
 import { publicRead, rpc } from './db';
+import { NOT_SET_UP } from '@/lib/job-outcome';
 
 // The widget and the Lock Screen and Dynamic Island card (REQ-120, 0112). The words are made here from the facts of the database.
 const models = () => publicRead('glance_items', () => rpc<string[]>('glance_items'));
@@ -23,7 +24,7 @@ export async function openGlance(kind: 'seller' | 'staff', session: string, body
 /** The card while the app is closed: each minute the phones that are due, or that a change to a sale just touched, are looked at, and a card is started, changed or ended through Firebase. */
 export async function runGlance() {
   const sender = pushSender();
-  if (!sender) return { waiting: true };
+  if (!sender) return { idle: NOT_SET_UP };
   return runLive({
     due: (limit) => rpc<LivePhone[]>('glance_look', { p_limit: limit }),
     view: async (who) => viewOf(await rpc<GlanceFacts>('glance_facts', { p_who: who })),

@@ -121,7 +121,7 @@ export function Estimator({ cat, dropoff, preset, phoneBox = false }: { cat: Cat
           <fieldset className="min-w-0 md:col-span-2"><legend className={label}>Condition</legend>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(7.5rem,100%),1fr))] md:grid-cols-4 gap-3">{cat.conditions.map((c) => <button type="button" key={c.id} aria-pressed={condition === c.id} onClick={() => setCondition(c.id)} className={chip(condition === c.id)}><span className="block font-semibold text-navy">{c.label}</span><span className="block text-xs mt-1">{c.summary}</span></button>)}</div>
             {cond ? <div className="mt-3 rounded-lg bg-secondary p-4 text-sm text-grey-text"><p className="font-semibold text-navy mb-1">{cond.label} means</p><ul className="list-disc pl-5 space-y-0.5">{cond.checklist.map((x) => <li key={x}>{x}</li>)}</ul></div> : null}
-            <details className="mt-3 text-sm text-grey-text"><summary className="cursor-pointer underline text-navy py-1">Not sure? Compare the conditions</summary>
+            <details className="mt-3 text-sm text-grey-text"><summary className="cursor-pointer underline text-navy py-2.5">Not sure? Compare the conditions</summary>
               <div className="grid sm:grid-cols-2 gap-4 mt-3">{cat.conditions.map((c) => <div key={c.id}><p className="font-semibold text-navy mb-1">{c.label}</p><ul className="list-disc pl-5 space-y-0.5">{c.checklist.map((x) => <li key={x}>{x}</li>)}</ul></div>)}</div></details>
           </fieldset>
           <div className="md:col-span-2"><label className={label} htmlFor="est-qty">How many like this?</label>

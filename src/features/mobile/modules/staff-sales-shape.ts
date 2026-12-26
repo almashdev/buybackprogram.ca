@@ -48,13 +48,15 @@ export const ACTIONS: Record<string, ActionSpec> = {
   prices_model_set: A('Save prices', { model: 'code' }, SIZES.flatMap((s) => GRADES.map((g) => f(priceKey(s, g), `${s}, ${g.replace('-', ' ')}, in dollars`, 'cents'))), 'Saved. They are on the site now.', { variant: 'primary' }),
   prices_reviewed: A('These prices are current', { type: 'code' }, [], 'Confirmed.', { variant: 'primary', confirm: 'Confirm every active price of this device type as current today?' }),
   prices_shift: { ...A('Change the prices', { type: 'code' }, [f('model', 'Which model', 'pick'), f('percent', 'Percent, for example -5 or 3 (30 at most)', 'text', { max: 5, required: true })], 'Changed. Check a few in the list.', { confirm: 'Change every price you chose by this percent? They go live at once, and people who watch a price that goes up get an email.' }), admin: true },
-  sale_walk_in: A('Start the sale', {}, [f('name', "Seller's full name", 'text', { max: 120 }), f('email', 'Email address', 'text', { max: 200 }), f('phone', 'Mobile number (optional, with +1)', 'text', { max: 30 }), f('model', 'Model address (for example iphone-13)', 'text', { max: 80 }),
-    f('storage', 'Storage (for example 128GB)', 'text', { max: 8 }), f('condition', 'Condition', 'pick', { options: COND, init: 'like-new' }), f('carrier_locked', 'Carrier locked', 'bool')], 'Started. Open it from Offers out.'),
+  sale_walk_in: A('Start the sale', {}, [f('name', "Seller's full name", 'text', { max: 120 }), f('email', 'Email address', 'text', { max: 200 }), f('phone', 'Mobile number (optional, with +1)', 'text', { max: 30 }), f('model', 'Model', 'pick', { required: true }),
+    f('storage', 'Storage', 'pick', { options: SIZES.map((x) => ({ value: x, label: x })), init: '128GB' }), f('condition', 'Condition', 'pick', { options: COND, init: 'like-new' }), f('carrier_locked', 'Carrier locked', 'bool')], 'Started. Open it from Offers out.'),
   offer_send: A('Send the offer', { id: 'uuid' }, [], 'Sent.', { variant: 'primary' }),
   offer_accept_staff: A('Accepted by phone', { id: 'uuid' }, [], 'Accepted. The seller signs from the emailed link.', { confirm: 'Mark this offer as accepted for the seller? They get the link to sign the bill of sale.' }),
   offer_withdraw: A('Cancel this sale', { id: 'uuid' }, [f('reason', 'Reason (the seller reads this)', 'text', { max: 300 })], 'Saved.', { variant: 'danger', confirm: 'Cancel this sale? The seller is told.' }),
   sale_message_send: A('Email the seller', { id: 'uuid' }, [f('body', 'Message (sent in the BuyBack email design, saved here)', 'long', { max: 4000, required: true })], 'Sent.'),
   sale_text_send: A('Text the seller', { id: 'uuid' }, [f('body', 'Text (signed with your first name; do not name the business)', 'text', { max: 400, required: true })], 'Queued.'),
+  seller_person_only: A('Only a person writes to this seller', { id: 'uuid', on: 'str' }, [], 'Saved.'),
+  email_to_lead: A('This is a customer', { id: 'uuid' }, [], 'It is a lead now. They got our usual reply.'),
   sale_note_add: A('Add note', { id: 'uuid' }, [f('body', 'Note', 'long', { max: 2000, required: true })], 'Saved.'),
   intake_receive: A('Receive it now (the device is here)', { id: 'uuid' }, [], 'Received.', { variant: 'primary' }),
   label_set: A('Save and email the label details', { id: 'uuid' }, [f('carrier', 'Carrier', 'text', { max: 60, init: 'Canada Post' }), f('tracking', 'Tracking number of the prepaid label', 'text', { max: 40 })], 'Sent to the seller.'),
@@ -79,11 +81,11 @@ export const ACTIONS: Record<string, ActionSpec> = {
   photo_edit_reject: A('Reject', { id: 'uuid', approve: 'str' }, [], 'Rejected.', { as: 'photo_edit_decide' }),
   work_chat_confirm: A('Confirm', { grp: 'code' }, [f('joined', 'I joined the group', 'bool'), f('tag_set', 'I set my member tag', 'bool')], 'Saved.'),
   release_seen_mark: A('Got it', { release: 'code' }, [], 'Saved.'),
-  chat_reply: A('Reply', { id: 'uuid' }, [f('body', 'Reply', 'long', { max: 2000, required: true })], 'Sent.', { variant: 'primary' }),
+  chat_reply: A('Reply', { id: 'uuid' }, [f('body', 'Reply', 'long', { max: 2000, required: true })], 'It is in the chat. A visitor who left also gets it by email, if we have their address.', { variant: 'primary' }),
   chat_close: A('Close the chat', { id: 'uuid' }, [], 'Closed. The visitor gets the transcript when they gave an email.'),
   staff_mode_set: A('Save', {}, [f('mode', 'Working today', 'pick', { options: [{ value: 'office', label: 'At the office' }, { value: 'remote', label: 'Remote' }, { value: 'off', label: 'Off today' }], init: 'office' })], 'Saved.'),
   bug_report_add: A('Send report', { path: 'str' }, [f('body', 'What went wrong, and on which page?', 'long', { max: 4000, required: true })], 'Thanks. An admin will see it under Site health.'),
-  bug_report_update: { ...A('Save', { id: 'uuid' }, [f('status', 'Status', 'pick', { options: [{ value: 'new', label: 'new' }, { value: 'triaged', label: 'triaged' }, { value: 'fixed', label: 'fixed' }, { value: 'wont_fix', label: 'wont fix' }], init: 'new' }), f('fixed_in', 'Fixed in', 'text', { max: 40 }), f('note', 'Note', 'long', { max: 8000 })], 'Saved.'), admin: true },
+  bug_report_update: { ...A('Save', { id: 'uuid' }, [f('status', 'Status', 'pick', { options: [{ value: 'new', label: 'new' }, { value: 'triaged', label: 'triaged' }, { value: 'fixed', label: 'fixed' }, { value: 'wont_fix', label: "won't fix" }], init: 'new' }), f('fixed_in', 'Fixed in', 'text', { max: 40 }), f('note', 'Note', 'long', { max: 8000 })], 'Saved.'), admin: true },
   // Admin and second-person actions the website's Finance, Sales and Admin pages offer (REQ-094). The database checks the role on each. They move no money out.
   payout_correct: { ...A('Record a correction', { sale_id: 'uuid' }, [f('amount_cents', 'Amount in dollars (minus for money to recover)', 'cents'), f('note', 'Reason', 'text', { max: 300 })], 'Recorded. A second person approves it.'), admin: true },
   finance_assumption_set: { ...A('Save', { key: 'code' }, [f('value', 'Value', 'text', { max: 40 })], 'Saved.'), admin: true },
@@ -124,6 +126,7 @@ export function readAct(b: unknown): ActResult {
   }
   const lines = spec.list ? Object.keys(vals).filter((k) => /^(price|skip)_[1-9][0-9]{0,2}$/.test(k)).map((k) => f(k, `Line ${k.split('_')[1]}`, k.startsWith('price') ? 'cents' : 'bool')) : [];
   for (const fl of [...spec.fields, ...lines]) {
+    if (spec.list && !(fl.k in vals)) continue; // the form of a request with a quote or a list asks no model: the database takes it from the request
     const raw = vals[fl.k];
     if (fl.kind === 'bool') { if (raw === true || raw === 'true' || raw === 'on') p[fl.k] = true; continue; }
     const v = str(raw, fl.max ?? 300);

@@ -177,6 +177,18 @@
   ]
  },
  {
+  "code": "chat_still_waiting",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A chat waits half an hour for a person and the visitor left an email address.",
+  "timing": "Once for each wait, after the minutes set in Settings",
+  "subject": "We still have your question",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "question"
+  ]
+ },
+ {
   "code": "chat_transcript",
   "audience": "seller",
   "category": "transactional",

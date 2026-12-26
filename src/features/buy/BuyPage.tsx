@@ -47,9 +47,9 @@ export async function buyMetadata(parts: string[]): Promise<Metadata> {
 function BuyShell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="bg-navy px-6 py-4"><div className="max-w-[68.75rem] mx-auto flex items-center justify-between"><Link href="/buy"><Wordmark /></Link><Link className="text-white/80 hover:text-amber text-sm p-2 -m-2" href="/shop">Shop</Link></div></header>
+      <header className="bg-navy px-6 py-4"><div className="max-w-[68.75rem] mx-auto flex items-center justify-between"><Link href="/buy"><Wordmark /></Link><Link className="text-white/80 hover:text-amber text-sm px-2 py-3 -mx-2 -my-3" href="/shop">Shop</Link></div></header>
       <main>{children}</main>
-      <footer className="bg-navy px-6 py-8"><ul className="max-w-[68.75rem] mx-auto flex flex-wrap gap-x-6 gap-y-2 text-sm"><li><Link className="text-white/60 hover:text-amber" href="/shop">Shop</Link></li><li><Link className="text-white/60 hover:text-amber" href="/privacy">Privacy policy</Link></li><li><Link className="text-white/60 hover:text-amber" href="/terms">Terms of use</Link></li><li><Link className="text-white/60 hover:text-amber" href="/contact">Contact</Link></li></ul></footer>
+      <footer className="bg-navy px-6 py-8"><ul className="max-w-[68.75rem] mx-auto flex flex-wrap gap-x-6 md:gap-y-2 text-sm max-md:[&_a]:inline-flex max-md:[&_a]:items-center max-md:[&_a]:min-h-10"><li><Link className="text-white/60 hover:text-amber" href="/shop">Shop</Link></li><li><Link className="text-white/60 hover:text-amber" href="/privacy">Privacy policy</Link></li><li><Link className="text-white/60 hover:text-amber" href="/terms">Terms of use</Link></li><li><Link className="text-white/60 hover:text-amber" href="/contact">Contact</Link></li></ul></footer>
     </>
   );
 }
