@@ -21,7 +21,8 @@ insert into app.sale_device (sale_id, n, model_name, storage, quoted_condition, 
 create temp table o as select pg_temp.o('seller', repeat('a', 64), pg_temp.phone('g') || jsonb_build_object('who', 'seller:' || test.id('gl:blake'), 'seller_id', test.id('gl:blake'))) v;
 select test.eq('a seller sees their own open sales, whoever the body names', (select string_agg(x ->> 'item', ',' order by x ->> 'item') from o, jsonb_array_elements(v -> 'facts' -> 'sales') x), 'iPhone 12,iPhone 13');
 select test.eq('and the phone is theirs', (select who from app.glance_phone where token = repeat('g', 40)), 'seller:' || test.id('gl:avery'));
-select test.ok('no name, amount, code, phone number, email or token is in the facts', (select regexp_replace((v -> 'facts')::text, '[0-9a-f-]{36}', '', 'g') !~* 'avery|1234|BB-|555|@|token|cents' from o));
+-- the fraction of a second of a time can hold 1234 or 555: it is taken out first
+select test.ok('no name, amount, code, phone number, email or token is in the facts', (select regexp_replace((v -> 'facts')::text, '[0-9a-f-]{36}|:[0-9]{2}\.[0-9]+', '', 'g') !~* 'avery|1234|BB-|555|@|token|cents' from o));
 select test.eq('an offer waits for an answer', pg_temp.sale('offer') -> 'needs', '["offer"]');
 select test.eq('a booked sale waits for the signature, the payout choice and the ID', pg_temp.sale('drop') -> 'needs', '["sign", "payout", "id"]');
 insert into app.agreement (sale_id, template_version, body, sha256, signer_name, declarations) values (test.id('gl:drop'), 1, 'x', 'x', 'Avery Glance', '{}');

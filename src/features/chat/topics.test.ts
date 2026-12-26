@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { escalationFor } from '@almash/kit/chat';
-import { HOLD, siteAnswer } from './topics.ts';
+import { chatFaqs, HOLD, siteAnswer } from './topics.ts';
 import type { SiteFacts } from '@/server/site';
 
 const holdFor = (text: string) => { const why = escalationFor(text); return why ? HOLD[why] : undefined; };
@@ -25,4 +25,9 @@ test('the chat answers the common questions of the /faq page by code (REQ-012)',
 });
 test('a person still takes the visitor\'s own case, a complaint and anything else', () => {
   for (const q of ['Where is my money?', 'I still have not received my payment', 'I was charged twice', 'I want to speak to a manager, when do I get paid', 'My phone was stolen last night', 'how much do you pay for an iPhone 13', 'can you fix my fridge']) assert.equal(siteAnswer(q, s), null, q);
+});
+test('the same topics answer a form or an email by code, before the AI (REQ-142)', () => {
+  const hit = chatFaqs(s).filter((f) => f.test.test('How do I get paid?'));
+  assert.equal(hit.length, 1);
+  assert.match(hit[0]!.reply(), /^We pay by Interac e-Transfer/);
 });

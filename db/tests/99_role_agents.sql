@@ -48,7 +48,7 @@ insert into app.lead (id, kind, name, email, phone, message, created_at) values
   (test.id('ag:call'), 'contact', 'Cal Caller', 'ag-cal@example.test', '+15550100191', 'Please call me.', now() - interval '1 hour'),
   (test.id('ag:sell'), 'sell', 'Sel Seller', 'ag-sel@example.test', '+15550100192', 'iPhone 13, good', now() - interval '1 hour'),
   (test.id('ag:fresh'), 'contact', 'Fran Fresh', 'ag-fran@example.test', null, 'Just now', now()),
-  (test.id('ag:old'), 'contact', 'Otto Old', 'ag-otto@example.test', null, 'Long ago', now() - interval '20 days');
+  (test.id('ag:old'), 'contact', 'Otto Old', 'ag-otto@example.test', null, 'Long ago', now() - interval '70 days');
 insert into app.sale (id, code, title, offer_cents, status, seller_id, route, accepted_at, contact) values
   (test.id('ag:sale'), 'BB-AGSALE', 'iPhone 13, 128GB', 21000, 'accepted', test.id('ag:seller'), 'dropoff', now() - interval '1 day', '{"name":"Ada Agentseller","email":"ag-seller@example.test"}');
 insert into app.sale_device (sale_id, n, model_id, model_name, storage, quoted_condition, unit_cents) select test.id('ag:sale'), 1, m.id, m.name, '128GB', 'good', 21000 from app.device_model m where m.slug = 'iphone-13';
@@ -63,7 +63,7 @@ select test.eq('a seller''s message waits for Sales only', pg_temp.lists('inbox 
 select test.eq('a question from the site waits for Sales only', pg_temp.lists('inbox ' || test.id('ag:ask') || '@%'), 'sales');
 select test.eq('a sell request waits for Sales only', pg_temp.lists('inbox ' || test.id('ag:sell') || '@%'), 'sales');
 select test.eq('a question with a phone number is a call: no agent', pg_temp.lists('inbox ' || test.id('ag:call') || '@%'), null);
-select test.eq('under ten minutes and over fourteen days: no agent', coalesce(pg_temp.lists('inbox ' || test.id('ag:fresh') || '@%'), pg_temp.lists('inbox ' || test.id('ag:old') || '@%')), null);
+select test.eq('under ten minutes and over sixty days: no agent', coalesce(pg_temp.lists('inbox ' || test.id('ag:fresh') || '@%'), pg_temp.lists('inbox ' || test.id('ag:old') || '@%')), null);
 select test.eq('a drop-off the seller wrote about waits for Intake only', (select string_agg(r.role, ',') from app.agent_role r, app._agent_work(r.role) w, app.todo t where w.source = 'todo' and w.ref = t.id::text and t.source = 'sale_route:' || test.id('ag:sale')), 'intake');
 select test.eq('a data finding waits for the Admin agent only', (select string_agg(r.role, ',') from app.agent_role r, app._agent_work(r.role) w, app.todo t where w.source = 'todo' and w.ref = t.id::text and t.source = 'sale_health:test'), 'admin');
 select test.eq('a dispute and a call are for people', (select count(*) from app.agent_role r, app._agent_work(r.role) w, app.todo t where w.source = 'todo' and w.ref = t.id::text and (t.source like 'dispute:%' or t.source like 'missed\_call:%')), 0::bigint);
