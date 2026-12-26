@@ -2,11 +2,11 @@
 //   /<verb>/<model>[/<storage>/<condition>][/for/<use case>][/in/<place>]      verb: offer | trade-in | cash-for
 //   /in/<place>                                                                 a place hub
 // Nothing here is stored: the page is built from the price table, the use-case table and the place set when it is asked
-// for, so the addressable count is arithmetic. Indexing (the long-tail gate, as CarmaCars REQ-667): only the `offer`
-// verb, with a current price, in a place of the core (Canada, its provinces and every Canadian city or neighbourhood
-// that has a position and a population), or the use-case page of a model, is indexable. Every other combination is
-// served at once with `noindex, follow`.
-import { placeIndex, type Place } from './world.ts';
+// for, so the addressable count is arithmetic. Indexing (only strong pages, almash REQ-112): the use-case page of a model with
+// a current price, and the hub of a place of the core (Canada, its provinces and every Canadian city or neighbourhood that has a
+// position and a population). The offer is the same wherever a device is mailed from, so a model's page in one town repeats the page
+// of the next: it is served at once with `noindex, follow`, and stays in search when people found it there (server/earned.ts).
+import { placeIndex } from './world.ts';
 
 export const VERBS = { offer: 'Sell my', 'trade-in': 'Trade in my', 'cash-for': 'Get cash for my' } as const;
 export type Verb = keyof typeof VERBS;
@@ -44,30 +44,22 @@ export function parse(verb: string, parts: string[]): Addr | null {
 }
 export const pathOf = (a: Addr): string => `/${a.verb}/${a.model}${a.storage ? `/${a.storage}/${a.condition}` : ''}${a.use ? `/for/${a.use}` : ''}${a.place ? `/in/${a.place}` : ''}`;
 
-/** "Sell my X in <Ontario place>" has one page: the grid's (/offer/<model>/in/<place>), which is in every core place of Canada, in
- *  the grid sitemap and in the page count. The older /sell/<model>/<place> of the same place answers a permanent redirect to it.
+/** "Sell my X in <Ontario place>" has one page: the grid's (/offer/<model>/in/<place>), for every core place of Canada. The older /sell/<model>/<place> of the same place answers a permanent redirect to it.
  *  Null where the grid has no page for the place (small townships): there the /sell page is the only one and stays, behind its own gate. */
 export function sellTwin(path: string, idx = placeIndex()): string | null {
   const m = /^\/sell\/([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(path); const slug = `canada-ontario-${m?.[2]}`;
   return m && idx.coreSlugs.has(slug) ? `/offer/${m[1]}/in/${slug}` : null;
 }
 
-/** The pages that may be indexed: offer pages with a price, in a place of the core or for a use case. */
-export const indexable = (a: Addr, priced: boolean, place: Place | null, idx = placeIndex()): boolean => a.verb === 'offer' && priced && (a.place ? !a.use && !!place && idx.coreSlugs.has(place.slug) : !!a.use);
+/** The pages that may be indexed: the offer page of a use case, with a price. */
+export const indexable = (a: Addr, priced: boolean): boolean => a.verb === 'offer' && priced && !a.place && !!a.use;
 
 // ---- counts and sitemap addresses -------------------------------------------------------------------------------
-export const CORE_FILE = 50_000;
-/** `bases` are the priced /worth paths: /worth/<model> and /worth/<model>/<storage>/<condition>. */
-export const offerBases = (bases: readonly string[]): string[] => bases.map((b) => b.replace(/^\/worth\//, '/offer/'));
-export const coreCount = (bases: readonly string[]): number => bases.length * placeIndex().core.length;
-export const coreFiles = (bases: readonly string[]): number => Math.ceil(coreCount(bases) / CORE_FILE);
-/** The i-th indexed address of the core: every offer base in every core place. */
-export const coreUrl = (bases: readonly string[], i: number): string => `${offerBases(bases)[i % bases.length]}/in/${placeIndex().core[Math.floor(i / bases.length)]!.slug}`;
 /** Use-case pages of each model (indexable without a place). */
 export const casePaths = (models: readonly string[]): string[] => models.flatMap((m) => USE_CASES.map((u) => `/offer/${m}/for/${u.slug}`));
 /** How many addresses the grammar can serve: verbs x bases x (1 + use cases) x (1 + places), less the base pages themselves. */
-export function addressable(bases: readonly string[]): { bases: number; places: number; total: number; core: number } {
+export function addressable(bases: readonly string[]): { bases: number; places: number; total: number } {
   const places = placeIndex().all.length; const v = Object.keys(VERBS).length; const u = USE_CASES.length;
   const total = v * bases.length * ((1 + u) * (1 + places) - 1) + places;
-  return { bases: bases.length, places, total, core: coreCount(bases) };
+  return { bases: bases.length, places, total };
 }

@@ -1,7 +1,8 @@
 // REQ-082: the buyers' pages, a separate tree: /buy, /buy/<model>[/<condition>][/in/<place>]. Nothing here links to or names
 // the selling side; the sell pages never link here. A page is indexable only when the model (and the grade, if the address has
-// one) is in stock in the shop right now, and the place, if any, is in the core. Everything else is served with noindex, follow.
-import { placeIndex, type Place } from './world.ts';
+// one) is in stock in the shop right now and the address names no place: the page of one town repeats the next (almash REQ-112).
+// Everything else is served with noindex, follow.
+import { placeIndex } from './world.ts';
 
 export const GRADES = ['like-new', 'good', 'fair', 'broken'] as const;
 export type Grade = (typeof GRADES)[number];
@@ -28,11 +29,9 @@ export const stockFor = (modelName: string, items: readonly StockItem[], grade: 
   return items.filter((i) => startsWithName(i.title, modelName) && !longer.some((n) => startsWithName(i.title, n)) && (!grade || i.condition === grade));
 };
 
-/** An address may be indexed when it has stock, and a place, if present, is in the core and has at least one local data card. */
-export const indexable = (a: BuyAddr, inStock: boolean, place: Place | null, hasLocal: boolean, idx = placeIndex()): boolean => inStock && (!a.place || (!!place && hasLocal && idx.coreSlugs.has(place.slug)));
+export const indexable = (a: BuyAddr, inStock: boolean): boolean => inStock && !a.place;
 
-// ---- sitemap addresses: stocked model and grade, in every core place -------------------------------------------
-export const CORE_FILE = 50_000;
+// ---- sitemap addresses: each stocked model and grade -------------------------------------------
 export interface Combo { model: string; grade: Grade | null }
 /** Every stocked base address: each stocked model, and each stocked model with a grade. `models` maps slug to name. */
 export function combos(models: ReadonlyMap<string, string>, items: readonly StockItem[]): Combo[] {
@@ -45,10 +44,5 @@ export function combos(models: ReadonlyMap<string, string>, items: readonly Stoc
   return out;
 }
 export const comboPath = (c: Combo): string => pathOf({ ...c, place: null });
-/** The places a buyers' page may be indexed in: core places the kit holds a cited dataset for (a place page with no local card would repeat the base page). */
-export const localPlaces = (has: (slug: string) => boolean, idx = placeIndex()): Place[] => idx.core.filter((p) => has(p.slug));
-export const coreCount = (cs: readonly Combo[], places: readonly Place[]): number => cs.length * places.length;
-export const coreFiles = (cs: readonly Combo[], places: readonly Place[]): number => Math.ceil(coreCount(cs, places) / CORE_FILE);
-export const coreUrl = (cs: readonly Combo[], places: readonly Place[], i: number): string => pathOf({ ...cs[i % cs.length]!, place: places[Math.floor(i / cs.length)]!.slug });
 /** The addresses the grammar can serve: models x (1 + grades) x (1 + places). */
 export const addressable = (modelCount: number): number => modelCount * (1 + GRADES.length) * (1 + placeIndex().all.length);

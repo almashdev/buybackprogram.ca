@@ -8,6 +8,7 @@ import { an, noPriceText } from '@/features/home/content';
 import { Estimator } from '@/features/home/Estimator';
 import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars, longDate, siteFacts } from '@/server/site';
+import { earned } from '@/server/earned';
 import { localFacts, seoPage, typePlace, TYPES } from './data';
 import { typeCrumb } from './type-hub';
 import { indexable, parse, pathOf, ucBySlug, USE_CASES, VERBS, type Addr } from '@/lib/seo/grid';
@@ -30,7 +31,7 @@ async function load(a: Addr) {
   if (d.status !== 'ok' || !d.model) notFound();
   const one = a.storage ? d.prices.find((p) => p.storage.toLowerCase() === a.storage && p.condition === a.condition) ?? null : null;
   if (a.storage && !one) notFound();
-  return { d, place, one, use: a.use ? ucBySlug(a.use) : null, index: indexable(a, !!d.top_price_cents && d.index, place) };
+  return { d, place, one, use: a.use ? ucBySlug(a.use) : null, index: indexable(a, !!d.top_price_cents && d.index) };
 }
 function words(a: Addr, name: string, one: { storage: string; label: string } | null, place: Place | null, use: ReturnType<typeof ucBySlug>) {
   const spec = one ? ` ${one.storage} ${one.label}` : '';
@@ -47,7 +48,7 @@ export async function gridMetadata(verb: string, parts: string[]): Promise<Metad
   const price = d.top_price_cents ? `Our current offer is ${dollars(one ? one.price_cents : d.low_price_cents)}${one ? '' : ` to ${dollars(d.top_price_cents)}`}.` : 'Ask us for an offer.';
   const where = place ? (served(place) ? ` Mail it in from ${place.name} with a prepaid label.` : ` Buying from ${place.country} is coming soon.`) : '';
   const description = cut(`${w.core}${use ? ` for ${use.audience}` : ''}${place ? ` in ${placeLabel(place)}` : ''}. ${price}${where}`, 160);
-  return pageMeta(SITE, { title: w.title, description: description.length < 70 ? `${description} Price table set by us, checked daily.` : description, path: pathOf(a), noindex: !index }) as Metadata;
+  return pageMeta(SITE, { title: w.title, description: description.length < 70 ? `${description} Price table set by us, checked daily.` : description, path: pathOf(a), noindex: !index && !(await earned.has(pathOf(a))) }) as Metadata;
 }
 
 export async function GridPage({ verb, parts }: { verb: string; parts: string[] }) {
@@ -69,7 +70,7 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
   const typeOk = (TYPES as readonly string[]).includes(m.type);
   const ref = (p: Place) => ({ slug: p.slug, name: p.name, lat: p.lat, lng: p.lng, kind: p.kind, parent: null });
   const board = sellBoard({ name, prices: d.prices, one: one ? { storage: one.storage, condition: one.condition } : null, updatedOn: d.updated_on ? longDate(d.updated_on) : null, history: d.history, conditions: cat.conditions,
-    site: s, place: local && ok ? { name: place!.name, days_min: local.days_min, days_max: local.days_max, carrier_confirmed: local.carrier_confirmed } : null }, place ? ref(place) : null, near.map(ref));
+    site: s, place: local && ok ? { name: place!.name, days_min: local.days_min, days_max: local.days_max, carrier_confirmed: local.carrier_confirmed } : null }, place ? ref(place) : null, near.map(ref), place ? null : a.use);
   const more: VizLink[] = [
     { href: worth, label: `${name} price page` },
     ...(place ? [{ href: `/in/${place.slug}`, label: `Sell a device in ${place.name}` }] : []),

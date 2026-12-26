@@ -41,7 +41,6 @@ export const deck: Deck = {
     ] },
     { kind: 'figures', title: 'Market and search reach', figures: [
       { label: 'Page addresses the site can answer', value: 'about 168 million', source: 'src/lib/seo/grid.ts, addressable(), over the starting price table' },
-      { label: 'Of them offer pages for a place in Canada, ready for search while the price is current', value: 'about 3.2 million', source: 'src/lib/seo/grid.ts, coreCount(), over the starting price table' },
       { label: 'Canadian places covered', value: '2,133', source: 'src/lib/seo/world.ts, the shared place set' }
     ], note: 'Counted Dec 25. A page enters search only with a current price, so the set grows as more models are priced.' },
     { kind: 'figures', title: 'Traction', figures: [

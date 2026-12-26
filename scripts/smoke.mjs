@@ -113,15 +113,15 @@ ok('a device type page answers 200 with its canonical, the table price and a lin
 ok('the offer bar is on a content page, not on home or the shop', [typeHtml, wh].every((h) => h.includes('data-offers')) && !(await (await get('/')).text()).includes('data-offers') && !(await (await get('/shop')).text()).includes('data-offers'));
 // the grid pages (almash REQ-071): built when asked, noindex outside the core, a real 404 for an unknown address, sitemap index by file
 const gridOk = await (await get('/offer/iphone-13/in/canada-ontario-toronto')).text();
-ok('a grid page in a Canadian place renders with its h1 and canonical', /<h1[^>]*>[^<]*iPhone 13[^<]*Toronto/.test(gridOk) && /rel="canonical" href="[^"]*\/offer\/iphone-13\/in\/canada-ontario-toronto"/.test(gridOk));
+ok('a grid page in a Canadian place renders with its h1 and is noindex: it repeats the page of the next town (REQ-112)', /<h1[^>]*>[^<]*iPhone 13[^<]*Toronto/.test(gridOk) && /noindex/.test(gridOk));
 const gridFar = await (await get('/offer/iphone-13/in/france-ile-de-france')).text();
 ok('a grid page for a place we do not buy from says coming soon and is noindex', /coming soon/i.test(gridFar) && /noindex/.test(gridFar));
 ok('a trade-in grid page is noindex', /noindex/.test(await (await get('/trade-in/iphone-13/in/canada-ontario-toronto')).text()));
 for (const p of ['/offer/iphone-13/in/atlantis', '/offer/iphone-13', '/offer/no-such-model/in/canada', '/offer/iphone-13/for/pirates', '/in/atlantis']) ok(`${p} is a real 404`, (await get(p)).status === 404);
 ok('a place hub renders', (await get('/in/canada-ontario-toronto')).status === 200);
 const gridIdx = await (await get('/sitemap-grid.xml')).text();
-ok('the grid sitemap is an index of files', gridIdx.includes('<sitemapindex') && gridIdx.includes('/sitemaps/hubs.xml') && gridIdx.includes('/sitemaps/core-1.xml'));
-ok('a grid sitemap file lists offer pages', (await (await get('/sitemaps/core-1.xml')).text()).includes('/offer/'));
+ok('the grid sitemap is an index of files', gridIdx.includes('<sitemapindex') && gridIdx.includes('/sitemaps/hubs.xml') && gridIdx.includes('/sitemaps/uses.xml'));
+ok('a grid sitemap file lists offer pages of a use case, and none in a place', await (async () => { const x = await (await get('/sitemaps/uses.xml')).text(); return x.includes('/offer/') && !x.includes('/in/') && (await get('/sitemaps/core-1.xml')).status === 404; })());
 ok('robots lists the grid sitemap', /Sitemap: .*\/sitemap-grid\.xml/.test(robots));
 ok('llms.txt is served', (await (await get('/llms.txt')).text()).startsWith('# BuyBack Program'));
 ok('the share image is a PNG (REQ-090)', (await get('/og?title=Test')).headers.get('content-type') === 'image/png');

@@ -13,6 +13,7 @@ import { seoPage, type SeoPage } from './data';
 import { sellTwin } from '@/lib/seo/grid';
 import { typeCrumb } from './type-hub';
 import { priceGaps } from './price-gaps';
+import { earned } from '@/server/earned';
 import { publicReviews } from '@/server/reviews';
 import { ShareButton } from '@/features/app-shell/ShareButton';
 
@@ -43,7 +44,7 @@ export async function offerMetadata(a: OfferArgs): Promise<Metadata> {
   const w = words(a, d);
   // the model's value page has a French twin (/fr/valeur/<model>); hreflang both ways
   const fr = a.family === 'worth' && !a.storage && s.lang_fr_on ? { 'fr-CA': `/fr/valeur/${d.model!.slug}` } : undefined;
-  return pageMeta(SITE, { title: w.title.length > 60 ? w.title.slice(0, 57) + '...' : w.title, description: w.description.slice(0, 160), path: pathOf(a), noindex: !d.index, languages: fr }) as Metadata;
+  return pageMeta(SITE, { title: w.title.length > 60 ? w.title.slice(0, 57) + '...' : w.title, description: w.description.slice(0, 160), path: pathOf(a), noindex: !d.index && !(await earned.has(pathOf(a))), languages: fr }) as Metadata;
 }
 
 function faqFor(a: OfferArgs, d: SeoPage, s: SiteFacts) {

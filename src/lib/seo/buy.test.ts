@@ -2,9 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { parse, pathOf, stockFor, indexable, combos, localPlaces, coreCount, coreUrl, coreFiles, addressable, comboPath, type StockItem } from './buy.ts';
+import { parse, pathOf, stockFor, indexable, combos, addressable, comboPath, type StockItem } from './buy.ts';
 import { buyBoard, stockBars } from './buy-blocks.ts';
-import { placeIndex } from './world.ts';
 
 const items: StockItem[] = [
   { number: 'S1001', title: 'iPhone 13 128GB Blue', condition: 'good', storage: '128GB', price_cents: 45000 },
@@ -25,21 +24,14 @@ test('stock matches a whole model name: the iPhone 13 does not take the iPhone 1
   assert.deepEqual(stockFor('iPhone 13', items, 'fair', names), []);
   assert.deepEqual(stockFor('Galaxy S24', items, null, names), []);
 });
-test('an address is indexable only with stock, and a place only in the core', () => {
-  const idx = placeIndex(); const core = idx.core.find((p) => p.kind === 'city')!; const outside = idx.all.find((p) => !idx.coreSlugs.has(p.slug))!;
-  assert.equal(indexable({ model: 'm', grade: null, place: null }, true, null, false), true);
-  assert.equal(indexable({ model: 'm', grade: null, place: null }, false, null, false), false);
-  assert.equal(indexable({ model: 'm', grade: null, place: core.slug }, true, core, true), true);
-  assert.equal(indexable({ model: 'm', grade: null, place: core.slug }, true, core, false), false);
-  assert.equal(indexable({ model: 'm', grade: null, place: outside.slug }, true, outside, true), false);
+test('an address is indexable only with stock and without a place', () => {
+  assert.equal(indexable({ model: 'm', grade: null, place: null }, true), true);
+  assert.equal(indexable({ model: 'm', grade: null, place: null }, false), false);
+  assert.equal(indexable({ model: 'm', grade: null, place: 'canada-ontario-toronto' }, true), false);
 });
-test('sitemap addresses: only stocked models and grades, in every core place, decoded by number', () => {
+test('sitemap addresses: only stocked models and grades', () => {
   const cs = combos(models, items);
   assert.deepEqual(cs.map(comboPath), ['/buy/iphone-13', '/buy/iphone-13/good', '/buy/iphone-13-pro', '/buy/iphone-13-pro/like-new', '/buy/pixel-8', '/buy/pixel-8/fair']);
-  const pl = localPlaces((s) => s.length % 2 === 0); assert.ok(pl.length > 10);
-  assert.equal(coreCount(cs, pl), cs.length * pl.length); assert.equal(coreCount(cs, localPlaces(() => false)), 0);
-  assert.equal(coreFiles(cs, pl), Math.ceil(coreCount(cs, pl) / 50_000));
-  const seen = new Set(Array.from({ length: coreCount(cs, pl) }, (_, i) => coreUrl(cs, pl, i))); assert.equal(seen.size, coreCount(cs, pl));
   assert.ok(addressable(1512) > 1512 * 5 * 1000 && addressable(1512) < 5_000_000_000);
 });
 test('the stock card lists real prices and is hidden with no stock', () => {

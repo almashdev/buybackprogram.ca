@@ -14,7 +14,7 @@ import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars } from '@/server/site';
 import { shopList } from '@/server/shop';
 import { ShopCard } from '@/features/shop/ShopCard';
-import { buyPlaces } from '@/server/buy';
+import { earned } from '@/server/earned';
 import { buyBoard, checklist, grades, howItGoes } from '@/lib/seo/buy-blocks';
 import { combos, indexable, parse, pathOf, stockFor, type Grade } from '@/lib/seo/buy';
 import { placeBySlug, placeIndex, placeLabel, served, type Place } from '@/lib/seo/world';
@@ -32,8 +32,7 @@ async function load(parts: string[]) {
   const name = models.get(a.model); if (!name) notFound();
   const place = a.place ? placeBySlug(a.place) : null; if (a.place && !place) { redirectIfRetired(`/buy/${parts.join('/')}`, retiredSlug); notFound(); }
   const stock = stockFor(name, items, a.grade, [...models.values()]);
-  const hasLocal = !!place && buyPlaces().some((p) => p.slug === place.slug);
-  return { a, cat, items, models, name, place, stock, index: indexable(a, stock.length > 0, place, hasLocal) };
+  return { a, cat, items, models, name, place, stock, index: indexable(a, stock.length > 0) };
 }
 const label = (cat: { conditions: Array<{ id: string; label: string }> }, g: Grade | null) => (g ? cat.conditions.find((c) => c.id === g)?.label ?? g : null);
 function words(name: string, grade: string | null, place: Place | null) {
@@ -48,7 +47,7 @@ export async function buyMetadata(parts: string[]): Promise<Metadata> {
   const from = stock.length ? ` From ${dollars(Math.min(...stock.map((i) => i.price_cents)))}, graded and tested.` : ' Not in stock right now.';
   const where = place ? (served(place) ? ` Delivered to ${placeLabel(place)}.` : ` Delivery to ${place.country} is coming soon.`) : '';
   const description = cut(`${w.core}${place ? ` in ${placeLabel(place)}` : ''}.${from}${where}`, 160);
-  return pageMeta(SITE, { title: w.title, description: description.length < 70 ? `${description} Every device is checked by hand.` : description, path: pathOf(a), noindex: !index }) as Metadata;
+  return pageMeta(SITE, { title: w.title, description: description.length < 70 ? `${description} Every device is checked by hand.` : description, path: pathOf(a), noindex: !index && !(await earned.has(pathOf(a))) }) as Metadata;
 }
 
 function BuyShell({ children }: { children: React.ReactNode }) {

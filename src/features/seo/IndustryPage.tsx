@@ -7,6 +7,7 @@ import { JsonLd, Page } from '@/components/Chrome';
 import { LeadForm } from '@/features/forms/LeadForm';
 import { businessBenefits } from '@/features/home/content';
 import { SITE } from '@/lib/site-seo';
+import { earned } from '@/server/earned';
 import { dollars, siteFacts } from '@/server/site';
 import { VizBoard, VizFaq, type VizSection } from '@almash/kit/seo-viz';
 import { linksSection } from './viz';
@@ -20,7 +21,8 @@ const titleFor = (plural: string, ind: string, where: string) => [`Sell ${plural
 export async function industryMetadata(type: string, industry: string, place: string | null): Promise<Metadata> {
   const d = await load(type, industry, place);
   const where = d.place ? ` in ${d.place.name}` : '';
-  return pageMeta(SITE, { title: titleFor(d.type.plural, d.industry.plural, where), path: `/business/sell-${d.type.id}/${d.industry.slug}${d.place ? `/${d.place.slug}` : ''}`, noindex: !d.index,
+  const path = `/business/sell-${d.type.id}/${d.industry.slug}${d.place ? `/${d.place.slug}` : ''}`;
+  return pageMeta(SITE, { title: titleFor(d.type.plural, d.industry.plural, where), path, noindex: !d.index && !(await earned.has(path)),
     description: `One quote, one collection and one payment for your ${d.industry.name}'s used ${d.type.plural}${where}. Every device erased and listed on your statement.`.slice(0, 160) }) as Metadata;
 }
 export async function IndustryPage({ type, industry, place }: { type: string; industry: string; place: string | null }) {
