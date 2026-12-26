@@ -1,4 +1,4 @@
--- 0147: email nobody selling writes, a chat that waits, nights, what a job did, a write that keeps failing, only a person writes.
+-- 0148: email nobody selling writes, a chat that waits, nights, what a job did, a write that keeps failing, only a person writes.
 select test.suite('answered');
 select test.mk_staff('an_ada', 'sales');
 create function pg_temp.set(p_key text, p_value text) returns void language sql as $$ update app.setting set value = p_value::jsonb where key = p_key $$;
@@ -111,4 +111,11 @@ delete from app.text_outbox where to_phone = '+15550170003';
 select test.eq('a reminder does not go', app.notify('offer_reminder', 'sam@people.example', jsonb_build_object('sale_id', test.id('an:sale')), 'an:rem') is null, true);
 select test.eq('the notice of a step does, by email', app.notify('payout_failed', 'sam@people.example', '{"amount":"$100","device_name":"iPhone 13"}', 'an:step') is not null, true);
 select test.eq('with no text', (select count(*) from app.text_outbox where to_phone = '+15550170003'), 0::bigint);
+select set_config('app.staff_id', test.id('staff:an_ada')::text, false);
+select test.eq('what a colleague sends by hand goes', app.notify('offer_reminder', 'sam@people.example', jsonb_build_object('sale_id', test.id('an:sale')), 'an:hand') is not null, true);
+select set_config('app.staff_id', '', false);
+update app.sale set status = 'paid_out', paid_at = now() where id = test.id('an:sale');
+select test.eq('someone who sold to us is heard whatever the words say', pg_temp.mail('an-7', 'sam@people.example', '{"why":"bank"}') ->> 'matched', 'new_lead');
+select test.eq('an automatic reply of theirs is not', pg_temp.mail('an-8', 'sam@people.example', '{"why":"automatic"}') ->> 'why', 'automatic');
+select test.eq('two emails with no message id are two', (pg_temp.mail('', 'x1@people.example') ->> 'matched') || (pg_temp.mail('', 'x2@people.example') ->> 'matched'), 'new_leadnew_lead');
 select test.eq('the staff page of the sale shows the switch', app.door(test.id('staff:an_ada'), 'aal2', 'staff_read', 'sale_get', jsonb_build_object('id', test.id('an:sale'))) ->> 'person_only', 'true');

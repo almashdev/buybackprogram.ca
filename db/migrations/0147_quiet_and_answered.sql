@@ -32,12 +32,19 @@ create index inbound_email_set_aside on app.inbound_email (created_at desc) wher
 select pg_temp.patch_fn('app.inbound_email_take(jsonb)'::regprocedure, $o$ or coalesce((p ->> 'auto')::boolean, false) then return$o$, $n$ then return$n$);
 -- a machine never writes to a sale or a lead; for the rest the person we know comes first, whatever the words say
 select pg_temp.patch_fn('app.inbound_email_take(jsonb)'::regprocedure, $o$  v_seller := app.seller_for_email(v_from);
-$o$, $n$  if v_why in ('automatic', 'code') then return app._inbound_set_aside(p, v_from, v_why); end if;
+$o$, $n$  if v_why = 'automatic' then return app._inbound_set_aside(p, v_from, v_why); end if;
   v_seller := app.seller_for_email(v_from);
+$n$);
+-- mail without a message id: each is its own (a second one was taken for a repeat)
+select pg_temp.patch_fn('app.inbound_email_take(jsonb)'::regprocedure, $o$begin
+$o$, $n$begin
+  if p ->> 'message_id' = '' then p := p - 'message_id'; end if;
 $n$);
 select pg_temp.patch_fn('app.inbound_email_take(jsonb)'::regprocedure, $o$v_seller uuid; s app.sale;$o$,
   $n$v_why text := case when coalesce((p ->> 'auto')::boolean, false) then 'automatic' else nullif(p ->> 'why', '') end; v_seller uuid; s app.sale;$n$);
-select pg_temp.patch_fn('app.inbound_email_take(jsonb)'::regprocedure, $o$  v_lead := app.lead_capture(jsonb_build_object('kind', 'contact'$o$, $n$  if v_why is null and exists (select 1 from app.lead where lower(email) = v_from and status = 'spam') then v_why := 'spam'; end if;
+select pg_temp.patch_fn('app.inbound_email_take(jsonb)'::regprocedure, $o$  v_lead := app.lead_capture(jsonb_build_object('kind', 'contact'$o$, $n$  -- a person who sold or wrote to us before is never set aside for the words they use
+  if v_seller is not null or exists (select 1 from app.lead where lower(email) = v_from and status <> 'spam') then v_why := null;
+  elsif v_why is null and exists (select 1 from app.lead where lower(email) = v_from and status = 'spam') then v_why := 'spam'; end if;
   if v_why is not null then return app._inbound_set_aside(p, v_from, v_why); end if;
   v_lead := app.lead_capture(jsonb_build_object('kind', 'contact'$n$);
 -- The words of a sign-in code are never kept.
@@ -46,7 +53,7 @@ language plpgsql security definer set search_path = app, pg_temp as $$
 begin
   if p_why not in ('automatic', 'code', 'receipt', 'bank', 'job', 'pitch', 'spam') then raise exception 'Unknown reason %', p_why; end if;
   insert into app.inbound_email (message_id, from_address, from_name, to_address, subject, body, matched, why)
-  values (p ->> 'message_id', p_from, nullif(left(trim(p ->> 'name'), 120), ''), p ->> 'to', case when p_why = 'code' then 'A sign-in code' else left(trim(coalesce(p ->> 'subject', '')), 200) end,
+  values (nullif(p ->> 'message_id', ''), p_from, nullif(left(trim(p ->> 'name'), 120), ''), p ->> 'to', case when p_why = 'code' then 'A sign-in code' else left(trim(coalesce(p ->> 'subject', '')), 200) end,
     case when p_why = 'code' then '(not kept)' else left(trim(coalesce(p ->> 'text', '')), 3800) end, 'set_aside', p_why);
   delete from app.inbound_email where matched = 'set_aside' and created_at < now() - interval '90 days';
   return jsonb_build_object('matched', 'set_aside', 'why', p_why);
@@ -76,6 +83,8 @@ insert into app.door_route (route, fn, roles, refusal) values
 
 -- ------------------------------------------------------------------ 2. a chat that waits
 alter table app.chat add column again_at timestamptz, add column told_at timestamptz;
+-- a chat that waited since before today gets no late "Sorry for the wait"
+update app.chat set told_at = now() where status = 'waiting' and waiting_since < now() - interval '1 day';
 insert into app.notification_type (code, audience, category, label, notice_title, notice_body, notice_link) values ('chat_still_waiting', 'seller', 'transactional', 'Chat: we still have your question', 'We still have your question', 'A person answers your chat by email.', '/account');
 -- each wait is its own alert: a second ask in the same chat used to raise none
 select pg_temp.patch_fn('app.chat_handoff(text, text)'::regprocedure, $o$'chat-waiting:' || c.id)$o$, $n$'chat-waiting:' || c.id || ':' || extract(epoch from now())::bigint)$n$);
@@ -185,14 +194,10 @@ alter table app.seller add column person_only boolean not null default false;
 create function app.person_only(p_email text) returns boolean
 language sql stable security definer set search_path = app, pg_temp as $$
   select exists (select 1 from app.seller where email = lower(trim(p_email)) and person_only and deleted_at is null) $$;
--- the notices of a step they took (offer, label, payout, signed copy, sign-in) still go by email; reminders, asks and marketing stop
-select pg_temp.patch_fn('app.notify(text, text, jsonb, text)'::regprocedure, $o$  -- 1. email, always$o$, $n$  if v_type.audience = 'seller' and app.person_only(v_to) and (v_type.category <> 'transactional' or p_code ~ '(reminder|review|comeback|rewards|game|greeting|price_watch_up|data_check|continue)') then return null; end if;
+-- the notices of a step they took (offer, label, payout, signed copy, sign-in) still go by email; reminders, asks and marketing stop. What a person of the team sends by hand goes.
+select pg_temp.patch_fn('app.notify(text, text, jsonb, text)'::regprocedure, $o$  -- 1. email, always$o$, $n$  if v_type.audience = 'seller' and app.person_only(v_to) and (v_type.category <> 'transactional' or (app.staff_now() is null and p_code ~ '(reminder|review|comeback|rewards|game|greeting|price_watch_up|data_check|continue)')) then return null; end if;
   -- 1. email, always$n$);
 select pg_temp.patch_fn('app.notify(text, text, jsonb, text)'::regprocedure, $o$  if v_type.urgent and v_type.text_body is not null$o$, $n$  if v_type.urgent and not coalesce(v_seller.person_only, false) and v_type.text_body is not null$n$);
-select pg_temp.patch_fn('app.push_on_notice()'::regprocedure, $o$begin
-$o$, $n$begin
-  if exists (select 1 from app.seller where id = new.seller_id and person_only) then return new; end if;
-$n$);
 select pg_temp.patch_fn('app._agent_guard(uuid, text, jsonb)'::regprocedure, $o$  -- a message nobody waits for does not go$o$, $n$  if app.person_only(case when p_name = 'lead_email' then l.email when p_name in ('offer_send', 'sale_message_send') then app.sale_email(s) when p_name = 'chat_reply' then (select c.email from app.chat c where c.id::text = v_id) end) then
     raise exception 'Only a person writes to this seller. Do not write: hand back with what they need.' using errcode = 'P0001';
   end if;
