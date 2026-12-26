@@ -9,14 +9,18 @@ import { ask, requireSales } from '@/server/staff';
 import { emailLead } from '@/features/portal/lead-email-action';
 import { LeadEmailBox } from '@almash/kit/ui/lead-email-box';
 import '@almash/kit/ui/lead-email.css';
+import { CallResult } from '@almash/kit/leads/call';
+import { nextLine } from '@almash/kit/leads';
+import '@almash/kit/leads/leads.css';
+import { callResult } from '@/features/portal/call-action';
 
 type Full = Lead & { message: string | null; ai_intent?: { readiness: string; deadline: boolean; devices: number; summary: string | null; source: string } | null; models_seen?: Array<{ slug: string; name: string; views: number }>; quote: { unit_price_cents: number; quantity: number; valid_until: string; expired: boolean; carrier_locked: boolean } | null; list?: QuoteList | null; notes: Array<{ id: string; body: string; kind: string; at: string; author: string | null }> };
 interface Person { leads: Array<{ id: string; kind: string; status: string; created_at: string; device: string | null }>; sales: Array<{ id: string; code: string; title: string; status: string; final_cents: number; created_at: string; lead?: boolean }>; consent: string | null; models: Array<{ slug: string; name: string }> }
 interface Script { kind: 'situation' | 'faq'; code: string; title: string; body: { steps?: string[]; a?: string } }
 // Where the lead came from and the same person's other open leads (ported from CarmaCars release 48)
-interface Source { watching?: Array<{ id: string; device: string; price_cents: number | null }>; source_channel: string | null; search_terms: string | null; landing_path: string | null; referrer: string | null; merged_into: string | null;
+interface Source { hot?: string | null; follow_up_at?: string | null; watching?: Array<{ id: string; device: string; price_cents: number | null }>; source_channel: string | null; search_terms: string | null; landing_path: string | null; referrer: string | null; merged_into: string | null;
   duplicate_of: { id: string; name: string | null; created_at: string; status: string } | null; repeats: Array<{ id: string; name: string | null; created_at: string; status: string }> }
-export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function LeadPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ call?: string }> }) {
   const me = await requireSales();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
@@ -29,6 +33,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const open = !['won', 'lost', 'spam'].includes(l.status);
   const hidden = (l.phone_people ?? []).filter((p) => !(l.phone_unlocks ?? []).some((u) => u.staff_id === p.id));
   const full = l.phone && !l.phone.includes('•');
+  const next = nextLine({ status: l.status, follow_up_at: src?.follow_up_at });
   return (
     <>
       <Head title={`${KIND[l.kind] ?? 'Lead'}: ${whoOf(l)}`} purpose={what(l) || undefined}>
@@ -36,6 +41,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         {open && l.mine ? <ActForm call="staff_do" name="lead_release" hidden={{ id }} label="Release to the pool" /> : null}
         {open ? <ActForm call="staff_do" name="lead_hold" hidden={{ id }} label="Hold: I am on a call" done="Held for you." /> : null}
       </Head>
+      {(await searchParams).call === 'no' ? <p className="pm" role="alert" style={{ marginBottom: '1rem' }}><b>The call result was not saved. The lead may have changed: look at its status, then try again.</b></p> : null}
+      {open && l.kind === 'unfinished' ? <p className="pm" style={{ marginBottom: '1rem' }} data-testid="unfinished">They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</p> : null}
       <div className="pgrid">
         <div>
           <Card title="Request">
@@ -46,8 +53,9 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               ['Device', what(l)], ['Quote', l.quote ? `${cad(l.quote.unit_price_cents)}${l.quote.quantity > 1 ? ` each, ${l.quote.quantity} devices` : ''}, held until ${when(l.quote.valid_until)}${l.quote.carrier_locked ? ', carrier locked' : ''}` : null],
               ['Route', l.device.route === 'dropoff' ? 'Drop-off' : l.device.route === 'mail' ? 'Mail-in' : null], ['Message', l.message], ['Watching the price of', (src?.watching ?? []).map((w) => `${w.device}${w.price_cents ? ` (${cad(w.price_cents)} now)` : ''}`).join('; ') || null], ['Intent', `${l.intent_level} (${l.intent_score})${l.ai_intent ? `. Read from their words: ${l.ai_intent.summary || l.ai_intent.readiness}` : ''}`], ['Looked at', (l.models_seen ?? []).map((m) => `${m.name} (${m.views})`).join(', ') || null],
               ['Came from', [l.utm.source ? `${l.utm.source} / ${l.utm.medium ?? ''}` : null, l.referrer, l.heard_from ? `said: ${l.heard_from}` : null].filter(Boolean).join(' · ') || 'Direct'], ['Page', l.path],
-              ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Visitor history', l.visitor ? <Link href={`/staff/visitors?vid=${l.visitor}`}>See what they looked at</Link> : null], ['Closed because', l.outcome_reason]]} />
+              ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Why now', src?.hot], ['Visitor history', l.visitor ? <Link href={`/staff/visitors?vid=${l.visitor}`}>See what they looked at</Link> : null], ['Closed because', l.outcome_reason]]} />
           </Card>
+          {open && full ? <Card title="After the call">{next ? <p className="pm" style={{ marginBottom: '.5rem' }}>{next}.</p> : null}<CallResult id={id} act={callResult} /></Card> : null}
           {l.list ? <Card title={`Devices (${l.list.devices})`}><Table caption="Devices in this request" rows={l.list.lines} cols={[
             { head: 'Line', num: true, cell: (x) => x.n }, { head: 'Device', cell: (x) => <><b>{x.model_name}</b><br /><span className="pm">{lineDetail(x)}</span></> }, { head: 'Count', num: true, cell: (x) => x.quantity },
             { head: 'Each', num: true, cell: (x) => x.unit_price_cents ? <>{cad(x.unit_price_cents)}{x.expired ? <> <Badge tone="warm">past its last day</Badge></> : null}</> : <Badge tone="warm">ask us</Badge> }, { head: 'Line total', num: true, cell: (x) => x.unit_price_cents ? cad(x.unit_price_cents * x.quantity) : '' }]} />

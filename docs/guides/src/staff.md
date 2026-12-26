@@ -38,9 +38,12 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 2. Open the lead and press **Claim this lead**. It is yours now and the full number shows.
 3. If you are about to phone, press **Hold: I am on a call** so a colleague does not call at the same time.
 4. Press **Call**. The call opens in the Almash hub and goes out from the shared number.
-5. After the call, write what happened under **Log a contact or a note** and press **Save**.
-6. If you cannot work it, press **Release to the pool** so someone else picks it up.
-7. Press **Lead dashboard** at the top of Leads to see how sellers reached us (form, call, chat, game) and what was paid: today, 7, 30 or 90 days, or all time.
+5. After a call, press what came of it: talked, no answer, left a message, call later or not interested. Write the note first if you have one. The lead moves on by itself, and a To do opens when it is time to call again.
+6. Anything else you did or heard goes under **Log a contact or a note**. Press **Save**.
+7. If you cannot work it, press **Release to the pool** so someone else picks it up.
+8. Press **Lead dashboard** at the top of Leads to see how sellers reached us (form, call, chat, game) and what was paid: today, 7, 30 or 90 days, or all time.
+
+> Good to know: **Unfinished form** means that the person typed their contact in a form and left without sending it. The lead comes ten minutes later. Nothing is sent to them by itself. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.
 
 > Tip: a seller who left a phone number gets a call first. The lead page says so until the first reply is logged.
 

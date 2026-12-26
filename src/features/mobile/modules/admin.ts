@@ -115,7 +115,7 @@ const RUNNERS: Record<string, (c: Ctx, v: Record<string, unknown>) => Promise<Ou
   learn_question: (c, v) => learnDo(c, form({ op: 'question', ...v })),
   learn_question_add: (c, v) => learnDo(c, form({ op: 'question_add', ...v })),
   learn_question_delete: (c, v) => learnDo(c, form({ op: 'question_delete', ...v })),
-  agent_ask: agentDo('ask', ['role', 'title', 'detail']), agent_cancel: agentDo('cancel', ['id']), agent_retry: agentDo('retry', ['id']),
+  agent_ask: agentDo('ask', ['role', 'title', 'detail']), agent_cancel: agentDo('cancel', ['id']), agent_retry: agentDo('retry', ['id']), agent_undo: agentDo('undo', ['id']),
   agent_switch: agentDo('switch', ['role', 'on']), agent_note: agentDo('note', ['role', 'note'])
 };
 

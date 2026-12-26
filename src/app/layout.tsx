@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { Beacon } from '@/features/track/Beacon';
 import { Lens } from '@/features/track/Lens';
+import { UnsentForms } from '@/features/forms/UnsentForms';
 import { PublicExtras } from '@/features/chat/PublicExtras';
 import { LinkTray } from '@/features/uploads/LinkTray';
 import { StaleGuard } from '@almash/kit/client-error/StaleGuard';
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* ported from CarmaCars release 48: the amber bar and the page's skeleton the moment a link is tapped */}
         <RouteProgress />
         <ButtonMotion />
+        <UnsentForms />
         {children}
         <SiteOnly>
           <Beacon />
