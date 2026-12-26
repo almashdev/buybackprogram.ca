@@ -377,7 +377,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 3. Add the BuyBack Program widget to your phone's Home Screen or Lock Screen. It shows the next drop-offs and the count and first few things that wait for your role. It never shows a person's name or an amount, and signing out clears it. A mark such as **2 late** means a lead, a chat or a return has passed its time. On an iPhone you choose what it shows: press and hold the widget, tap Edit Widget, then Show, and pick one of your lists, such as **Drop-offs**.
 4. Tap an alert on your phone to open the page it is about. Press and hold the app icon for your main pages.
 5. At the top of every page of the app are its name and its buttons: **Find anything**, **To do**, **Alerts** and the menu with the rest. On a page you opened, the way back is at the left. On a list, type in the search field at the top. If you have more than one portal, the button at the top left changes it.
-6. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.
+6. In the app, press **Speak instead of typing** under a long box and read the words before you save. Staff pages need a signal: they are never kept on the phone.
+7. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.
 
 ## Your phone app sign-in {#my-account}
 > blurb: Everyone: a key for your phone, and money codes for Finance and Admin.

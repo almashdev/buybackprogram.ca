@@ -1,3 +1,4 @@
+import { Done } from '@almash/kit/native-app/Done';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { api } from '../../session';
@@ -32,7 +33,7 @@ export function FormBlock({ form, path, extra, omit = [], intro, initial = {}, o
     // the answer opens over the page, so it is seen wherever the form stood
     return (
       <View style={{ gap: space.m }}>
-        <Note kind="ok">{a}</Note>{view}
+        <Done tap={false}>{a ?? 'Sent'}</Done>{view}
         <Sheet open={!seen} onClose={() => setSeen(true)} title={a ?? 'Sent'}>{rest.map((t) => <P key={t}>{t}</P>)}{view ?? <Button title="Close" onPress={() => setSeen(true)} />}</Sheet>
       </View>
     );
