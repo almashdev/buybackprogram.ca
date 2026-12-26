@@ -1,5 +1,5 @@
--- 0135 (almash REQ-132): a text STOP to the shared line also stops marketing email of BuyBack. Kit 0.95.0.
--- Change record: docs/changes/2026-12-26-0135_text_stop.md. Test: db/tests/99_zz_text_stop.sql.
+-- 0136 (almash REQ-132): a text STOP to the shared line also stops marketing email of BuyBack. Kit 0.95.0.
+-- Change record: docs/changes/2026-12-26-0136_text_stop.md. Test: db/tests/99_zz_text_stop.sql.
 
 -- every number we hold for an address: the seller (also under an address merged into theirs), enquiries, sales and consent
 create function app.text_stop_phones(p_email text) returns setof text
@@ -137,4 +137,4 @@ select pg_temp.patch_fn('app._agent_opted_out(text,text)'::regprocedure, $o$  se
 select pg_temp.patch_fn('app.notification_outbox_guard()'::regprocedure, $o$app.email_may_send(new.to_address, new.category)$o$,
   $n$app.email_may_send(new.to_address, case when new.code in ('rewards_bonus', 'sell_continue_request') then 'marketing' else new.category end)$n$);
 
-update app.schema_marker set version = 135, applied_at = now();
+update app.schema_marker set version = 136, applied_at = now();
