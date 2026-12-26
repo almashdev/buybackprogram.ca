@@ -1,0 +1,17 @@
+name: widget-shots
+# The Home and Lock Screen widgets, the Lock Screen card, the Dynamic Island and the icon menu of the app on the iPhone Simulator, with
+# a made-up seller and staff member (REQ-120). The shared workflow in almashdev/almash does the work. By hand only; the pictures are the
+# artifact shots-widgets. No secret is used.
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  widgets:
+    uses: almashdev/almash/.github/workflows/native-shots.yml@main
+    with:
+      app_dir: apps/buyback-native
+      scheme: buyback
+      runner: macos-26 # the widgets need this one: the Intel Macs lose the Home Screen
+      screens: '[]'
+      saved_site: scripts/sim-site.mjs
+      site: apps/buyback-native/scripts/sim-site.mjs

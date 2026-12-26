@@ -6,10 +6,12 @@ name: native-sim
 # a picture is missing (REQ-120). The hub address in the walk is a dead one: it only makes the Almash button show. No job here has a secret.
 # iPhone Duo needs Xcode 27.1: the runner label xcode-27 (Macs are short; run the failed jobs again when one was not given). For quick pictures
 # start one walk with only=iphone and one with only=ipad: the iPad builds and runs on macos-26, the iPhone on macos-26-intel, whose lines are shorter.
+# With `final` it does what a picture alone cannot show (keyboard, a photo sent, no signal), on the iPhone and the opened Duo.
 on:
   workflow_dispatch:
     inputs:
       screens: { description: Walk every screen on the Simulators and keep the pictures, type: boolean, default: false }
+      final: { description: 'Not every screen: typing with the keyboard up, one photo sent, lists, no signal, and the videos', type: boolean, default: false }
       only: { description: 'Walk one device only: duo, iphone or ipad', type: string, default: '' }
       reuse: { description: 'Walk again with the app an earlier run built (its run number in the address)', type: string, default: '' }
   pull_request:
@@ -22,7 +24,7 @@ jobs:
   ios:
     if: ${{ !inputs.reuse }}
     # only the Duo needs a build from the scarce xcode-27 Macs: ask for iphone or ipad alone and it starts at once
-    runs-on: ${{ inputs.screens && (inputs.only == '' || inputs.only == 'duo') && 'xcode-27' || inputs.screens && inputs.only == 'iphone' && 'macos-26-intel' || 'macos-26' }}
+    runs-on: ${{ inputs.screens && (inputs.only == '' || inputs.only == 'duo') && 'xcode-27' || inputs.screens && inputs.only == 'iphone' && !inputs.final && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 75
     defaults: { run: { working-directory: apps/buyback-native } }
     steps:
@@ -100,7 +102,7 @@ jobs:
     needs: [ios, site]
     strategy: { fail-fast: false, matrix: { device: '${{ fromJSON(inputs.only && format(''["{0}"]'', inputs.only) || ''["duo","iphone","ipad"]'') }}' } }
     # the iPhone and the iPad run on the standard image (iOS 26): the regular iPhone's first boot on the xcode-27 Macs lost the machine twice
-    runs-on: ${{ matrix.device == 'duo' && 'xcode-27' || inputs.only == 'iphone' && 'macos-26-intel' || 'macos-26' }}
+    runs-on: ${{ matrix.device == 'duo' && 'xcode-27' || inputs.only == 'iphone' && !inputs.final && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
@@ -146,7 +148,7 @@ jobs:
           git init -q duoctl && cd duoctl && git fetch -q --depth 1 https://github.com/skarol/duoctl c6ff3e961a9858fb061907448e702d7d1617dc4a && git checkout -q FETCH_HEAD
           echo "DUOCTL=$PWD/skills/duoctl/scripts/duoctl" >> "$GITHUB_ENV"
       - name: Open every screen
-        env: { DEVICE: '${{ matrix.device }}', DATABASE_URL: 'postgresql://postgres@127.0.0.1:5433/bb_sim' }
+        env: { DEVICE: '${{ matrix.device }}', PART: "${{ inputs.final && 'final' || '' }}", DATABASE_URL: 'postgresql://postgres@127.0.0.1:5433/bb_sim' }
         run: |
           node apps/buyback-native/scripts/sim/drive.mjs plan.json shots & D=$!
           date; time xcrun simctl launch "$UDID" ca.buybackprogram.app; date
