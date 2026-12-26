@@ -32,12 +32,11 @@ test('every model and grade is in the sitemaps, alone and in every place, once e
   assert.ok(all.every((u) => pathOf(parse(u.slice(5).split('/'))!) === u));
   assert.ok(buyParts(Array.from({ length: 1512 }, (_, i) => `m${i}`), idx).reduce((n, p) => n + p.count, 0) < 5_000_000_000);
 });
-// Longer than 60 only where no wording fits and the title holds the whole name of the place: two places never share one (kit 0.98.1).
-test('every page has a title of its own, 20 to 60 characters', () => {
+test('every page has a title of its own, 60 characters or the whole name of the place', () => {
   const idx = placeIndex(), long = [...idx.all].sort((a, b) => b.names.at(-1)!.length - a.names.at(-1)!.length).slice(0, 40);
   for (const place of [null, ...long, ...idx.all.slice(0, 40)]) { const seen = new Set<string>();
     for (const n of ['iPhone 13', 'iPhone 13 Pro Max', 'Samsung Galaxy S25 Ultra', 'MacBook Pro 14" (M5 Pro or Max)', 'MacBook Pro 14" (M5)']) for (const g of [null, 'Like New', 'Good', 'Fair', 'Broken or cracked']) {
-      const t = buyWords(n, g, place).title; assert.ok(t.length >= 20 && (t.length <= 60 || !!place?.names.some((x) => t.includes(x))) && !seen.has(t), `${t.length} ${t}`); seen.add(t); } }
+      const t = buyWords(n, g, place).title; assert.ok(t.length >= 20 && (t.length <= 60 || place!.names.some((x) => t.endsWith(` in ${x}`))) && !seen.has(t), `${t.length} ${t}`); seen.add(t); } }
 });
 test('the stock card lists real prices and is hidden with no stock', () => {
   const f = { name: 'iPhone 13', stock: stockFor('iPhone 13', items), gradeLabel: (id: string) => id, conditions: [{ id: 'good', label: 'Good', summary: 'Light wear.', checklist: ['No cracks'] }], others: [] };

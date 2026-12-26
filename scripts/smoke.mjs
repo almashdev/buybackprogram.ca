@@ -114,6 +114,7 @@ ok('the offer bar is on a content page, not on home or the shop', [typeHtml, wh]
 const gridOk = await (await get('/offer/iphone-13/in/canada-ontario-toronto')).text();
 ok('a grid page in a Canadian place renders with its h1 and canonical', /<h1[^>]*>[^<]*iPhone 13[^<]*Toronto/.test(gridOk) && /rel="canonical" href="[^"]*\/offer\/iphone-13\/in\/canada-ontario-toronto"/.test(gridOk));
 const gridFar = await (await get('/offer/iphone-13/in/france-ile-de-france')).text();
+{ const m = await get('/trade-in/iphone15/for/students/in/france-new-aquitaine-blaye'), to = m.headers.get('location') ?? ''; ok('an older word, another name of a model and a retired place settle in one permanent redirect', m.status === 308 && to.endsWith('/offer/iphone-15/for/students/in/france-new-aquitaine'), `${m.status} ${to}`); }
 ok('a grid page for a place we do not buy from says coming soon and is offered to search', /coming soon/i.test(gridFar) && !/noindex/.test(gridFar));
 for (const v of ['trade-in', 'cash-for']) { const m = await get(`/${v}/iphone-13/in/canada-ontario-toronto`); ok(`a ${v} address moves for good to the offer page`, m.status === 308 && (m.headers.get('location') ?? '').endsWith('/offer/iphone-13/in/canada-ontario-toronto'), `${m.status} ${m.headers.get('location')}`); }
 for (const p of ['/offer/iphone-13/in/atlantis', '/offer/iphone-13', '/offer/no-such-model/in/canada', '/offer/iphone-13/for/pirates', '/in/atlantis']) ok(`${p} is a real 404`, (await get(p)).status === 404);

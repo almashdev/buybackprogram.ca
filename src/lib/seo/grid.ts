@@ -74,12 +74,12 @@ export const ontario = (p: { slug: string; name: string }): string[] => { const 
 
 // ---- the sitemaps ---------------------------------------------------------------------------------------------------
 /** app.seo_lists(): the models with the storages and conditions that have a page, and what the Ontario page families cross. */
-export interface Lists { models: Array<{ slug: string; specs: string[] }>; places: string[]; sell: string[]; business: string[]; types: string[]; industries: string[] }
+export interface Lists { models: Array<{ slug: string; specs: string[] }>; /** the models of the pages that cross a model with a small town, which have a switch of their own */ sell_models: string[]; places: string[]; sell: string[]; business: string[]; types: string[]; industries: string[] }
 /** Every page the price table can answer: a model, and a model with a storage and a condition. */
 export const basesOf = (l: Pick<Lists, 'models'>): string[] => l.models.flatMap((m) => [m.slug, ...m.specs.map((s) => `${m.slug}/${s}`)]);
 /** Every grid page, the strongest first. The models and the pages of a device type are in /sitemap.xml. */
 export function gridParts(l: Lists, idx = placeIndex()): PagePart[] {
-  const n = (count: number) => ({ count }), all = idx.all, bases = basesOf(l), specs = bases.filter((b) => b.includes('/')), models = l.models.map((m) => m.slug), uses = USE_CASES.length;
+  const n = (count: number) => ({ count }), all = idx.all, bases = basesOf(l), specs = bases.filter((b) => b.includes('/')), uses = USE_CASES.length;
   const towns = l.sell.filter((p) => !sellTwin(`/sell/x/${p}`, idx));
   const parts: PagePart[] = [
     { name: 'places', count: all.length, url: (i) => `/in/${all[i]!.slug}` },
@@ -87,7 +87,7 @@ export function gridParts(l: Lists, idx = placeIndex()): PagePart[] {
     crossed('uses', n(bases.length), n(uses), (b, u) => `/offer/${bases[b]}/for/${USE_CASES[u]!.slug}`),
     crossed('types', n(l.places.length), n(l.types.length), (p, t) => `/sell-${l.types[t]}/${l.places[p]}`),
     { name: 'business', count: l.business.length, url: (i) => `/business/${l.business[i]}` },
-    crossed('towns', n(towns.length), n(models.length), (p, m) => `/sell/${models[m]}/${towns[p]}`),
+    crossed('towns', n(towns.length), n(l.sell_models.length), (p, m) => `/sell/${l.sell_models[m]}/${towns[p]}`),
     crossed('industries', n(l.places.length), n(l.industries.length), (p, i) => `/business/${l.industries[i]}/${l.places[p]}`),
     crossed('core', n(all.length), n(bases.length), (p, b) => `/offer/${bases[b]}/in/${all[p]!.slug}`),
     crossed('plans', n(all.length), n(bases.length * uses), (p, i) => `/offer/${bases[Math.floor(i / uses)]}/for/${USE_CASES[i % uses]!.slug}/in/${all[p]!.slug}`)
