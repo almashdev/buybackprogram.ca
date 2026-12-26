@@ -1,4 +1,4 @@
--- 0136 (almash REQ-112): each person's sort of a list, and the late work on Today: every number is the length of the list it opens.
+-- 0138 (almash REQ-112): each person's sort of a list, and the late work on Today: every number is the length of the list it opens.
 select test.suite('list sorts and late work');
 create function pg_temp.door(p_who text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', 'staff_read', p_name, p) $$;
 select test.mk_staff('admin', 'admin'); select test.mk_staff('sales', 'sales'); select test.mk_staff('intake', 'intake'); select test.mk_staff('finance', 'finance');

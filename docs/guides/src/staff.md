@@ -90,7 +90,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 8. "Watching" on a row shows how many people wait for a higher price. They get an email when it goes up enough.
 9. To see what used iPhones sell for, open **Market prices**. Each row shows the market median, the samples behind it by source, the offer and listing price it gives and the price in the table. Press **Pin** on a table price to stop the daily job changing it, or **Unpin** to let the market move it again. To add a price you saw on Marketplace, fill **Add a Marketplace sample** and press **Add the sample**.
 
-> Watch out: a model with no current price shows "Ask us" to sellers and drops out of search. Keep the table reviewed.
+> Watch out: a model with no current price shows "Ask us" to sellers. Its page stays in search with no price on it. Keep the table reviewed.
 
 ## Receive and inspect a device {#intake}
 > blurb: For Intake: receive by code, grade, check the IMEI, finish.

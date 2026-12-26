@@ -2,7 +2,7 @@ import 'server-only';
 import { catalogue, dollars } from '@/server/site';
 import { shopList } from '@/server/shop';
 import { buyCombos } from '@/server/buy';
-import { parse as parseBuy, pathOf as buyPath, stockFor, type Grade } from '@/lib/seo/buy';
+import { buyWords, parse as parseBuy, pathOf as buyPath, stockFor, type Grade } from '@/lib/seo/buy';
 import { buyBoard, checklist, grades, howItGoes } from '@/lib/seo/buy-blocks';
 import { placeBySlug, placeIndex, served, type Place } from '@/lib/seo/world';
 import type { Block, PageDoc } from '../doc';
@@ -19,8 +19,7 @@ export async function buy(parts: string[]): Promise<PageAnswer | null> {
   const stock = stockFor(name, items, a.grade, [...models.values()]);
   const gl = (id: string) => cat.conditions.find((c) => c.id === id)?.label ?? id;
   const g = a.grade ? gl(a.grade) : null; const ok = place ? served(place) : true;
-  const core = `Buy a used ${name}${g ? `, ${g.toLowerCase()}` : ''}`;
-  const title = [`${core}${place ? ` in ${place.name}` : ''}`, `Used ${name}${place ? ` in ${place.name}` : ''}`, core].find((t) => t.length <= 60 && t.length >= 20) ?? core.slice(0, 60);
+  const { heading: title } = buyWords(name, g, place);
   const idx = placeIndex(); const near = place ? idx.nearby(place, 8) : [];
   const ref = (p: Place) => ({ slug: p.slug, name: p.name, lat: p.lat, lng: p.lng, kind: p.kind, parent: null });
   const { combos } = await import('@/lib/seo/buy');

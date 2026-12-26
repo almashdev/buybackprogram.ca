@@ -16,9 +16,9 @@ test('each type page has its own title and description of the right length, with
 test('prices come from the table: the top one leads, a model with no price is listed and never given a number', () => {
   const h = typeHub(cat, s, 'iphone')!; assert.deepEqual(h.priced.map((x) => x.name), ['Model 2', 'Model 3', 'Model 1']); assert.equal(h.models.length, 4);
   assert.match(h.faq[0]!.answer, /\$1,234, for the Model 2\./); assert.match(h.faq[1]!.answer, /4 models\. 3 of them have an online price/); assert.doesNotMatch(JSON.stringify(h.faq), /Model 4/);
-  const none = typeHub({ ...cat, types: [{ id: 'iphone', name: 'iPhone', plural: 'iPhones', models: [m(9, null)] }] }, s, 'iphone')!; assert.doesNotMatch(JSON.stringify(none), /\$\d/); assert.equal(none.index, false);
+  const none = typeHub({ ...cat, types: [{ id: 'iphone', name: 'iPhone', plural: 'iPhones', models: [m(9, null)] }] }, s, 'iphone')!; assert.doesNotMatch(JSON.stringify(none), /\$\d/);
 });
-test('a type is in the sitemap from three priced models', () => assert.deepEqual(typePaths(cat), TYPE_IDS.slice(0, 5).map((id) => `/sell-${id}`)));
+test('every device type we list is in the sitemap', () => assert.deepEqual(typePaths(cat), cat.types.map((t) => t.id).map((id) => `/sell-${id}`)));
 test('cities are the biggest in Canada and the trail points at the type page', () => {
   const c = hubCities('iphone', 3); assert.equal(c.length, 3); assert.match(c[0]!.href, /^\/in\/canada-ontario-toronto#t-iphone$/);
   assert.deepEqual(typeCrumb({ type: 'ipad' }), ['iPad', '/sell-ipad']); assert.deepEqual(typeCrumb({ type: 'watch' }), ['Devices we buy', '/devices']);

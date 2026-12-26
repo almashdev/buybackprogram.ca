@@ -12,8 +12,8 @@ const config: NextConfig = {
   images: { unoptimized: true },
   transpilePackages: ['@almash/kit'],
   serverExternalPackages: ['postgres'],
-  // the world place files are read at run time by the grid pages and sitemaps (almash REQ-071)
-  outputFileTracingIncludes: Object.fromEntries(['/offer/[...slug]', '/trade-in/[...slug]', '/cash-for/[...slug]', '/in', '/in/[...slug]', '/sitemap-grid.xml', '/sitemaps/[file]'].map((r) => [r, ['./node_modules/@almash/kit/data/world-places/*']])),
+  // the world place files and the kit's facts about places are read at run time by the grid pages and sitemaps (almash REQ-071)
+  outputFileTracingIncludes: Object.fromEntries(['/offer/[...slug]', '/trade-in/[...slug]', '/cash-for/[...slug]', '/buy/[...slug]', '/in', '/in/[...slug]', '/sitemap.xml', '/sitemaps/[file]', '/buy-sitemaps/[file]'].map((r) => [r, ['./node_modules/@almash/kit/data/world-places/*', './node_modules/@almash/kit/data/place-data/*']])),
   // the Search Console and Bing verification slot (kit 0.1.7)
   async rewrites() {
     return {

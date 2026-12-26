@@ -23,7 +23,7 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | What | Where |
 |---|---|
 | Public pages | `src/app/page.tsx`, `src/app/{devices,business,worth,sell,blog,careers,privacy,terms}` |
-| Programmatic pages | `src/features/seo/` (one database read: `app.seo_page`), gate in `db/migrations/0011_seo_pages.sql` |
+| Programmatic pages | `src/features/seo/` (one database read: `app.seo_page`), every page offered to search since `every_page_offered` (almash REQ-134) |
 | Estimator, quote list, price alerts and forms | `src/features/home/Estimator.tsx`, `src/features/quote/`, `src/lib/quote-list.ts`, `src/features/forms/LeadForm.tsx`, `/api/quote/list`, `/api/price-watch`, `/api/lead` |
 | First-party analytics | `src/features/track/Beacon.tsx`, `/api/t` |
 | Staff portal | `src/app/staff`, `src/app/admin`, `src/features/portal/` |
@@ -36,7 +36,7 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | Growth (R3) | `0033_growth.sql`: reviews, bonus codes, prize game (`src/features/games`, `/api/game`), partners (`/partner/<token>`), campaigns; `/staff/reviews`, `/admin/growth` |
 | Chat and AI (R3) | `0034_chat_ai.sql`, `src/server/chat.ts`, `/api/chat`, `src/features/chat`, model adapter `src/integrations/llm` (fake by default), `/staff/chats` |
 | Search pages (R3) | `0036_seo_r3.sql`: `app.howto` guides (`/guides`), comparisons (`/compare`), site search (`/search`) |
-| Device type pages and offer bar (REQ-012) | `/sell-iphone` and five more: `src/features/seo/type-hub.ts` (words, gate of 3 priced models), `TypeHub.tsx`. Every offer: `src/features/offers/offers.ts`, shown by `src/components/OfferBar.tsx` through `Page` (`offers={false}` turns it off). One page per "sell my X in city": `sellTwin` in `src/lib/seo/grid.ts` sends `/sell/<model>/<place>` to `/offer/<model>/in/<place>` |
+| Device type pages and offer bar (REQ-012) | `/sell-iphone` and five more: `src/features/seo/type-hub.ts` (words), `TypeHub.tsx`. Every offer: `src/features/offers/offers.ts`, shown by `src/components/OfferBar.tsx` through `Page` (`offers={false}` turns it off). One page per "sell my X in city": `sellTwin` in `src/lib/seo/grid.ts` sends `/sell/<model>/<place>` to `/offer/<model>/in/<place>` |
 | Risk and retention (R4) | `0038_risk_retention.sql`, device check adapter `src/integrations/imei`, `/staff/risk`, nightly `retention_run` |
 | Loader and motion (R5) | `src/components/loader/` (BrandLoader is the one loader; RouteProgress; skeletons), `src/portable/motion/` (tokens, runtime, pause control, LineDraw), `src/features/home/HeroMark.tsx` |
 | R48 port (R5, 0054) | texts fall back and drop (`app.texts_due`), `app.push_lost` and `PushKeeper`, staff inactivity (`app.session_state`, `/staff-restore`, `/admin/staff-access`), Work chats (`src/features/onboarding`), deduction evidence (`app.deduction_evidence`), disputes (`/staff/disputes`), tips (`app.tip`, ledger 2220), lead source and merge (`app.lead_extras`, `app.lead_merge`) |
@@ -82,7 +82,7 @@ Tables, buckets, scheduled jobs and Vercel features the old app used: none (no d
 | R3 | Built in six parts (0031 to 0044), checked locally; rows still open are marked in the plan | `docs/releases/r3.md` |
 | R4 | Parts 1 to 6 built (0038, 0039, 0045 to 0053, part 6 is the books at /staff/accounting), checked locally; only the Fable security audit is open | `docs/releases/r4.md` |
 | R5 | Part 1: evidence, disputes, tips and staff access (0054, 0055). Part 2: device tests (0056, 0058) and the security audit (0057). Checked locally; go-live steps in `docs/handoff/GO_LIVE.md` | `docs/releases/r5.md` |
-| Dec 24 and 25 | Schema 0137. Built, not deployed: the domain is not registered yet | `docs/releases/2026-12-25.md` |
+| Dec 24 and 25 | Schema 0139. Built, not deployed: the domain is not registered yet | `docs/releases/2026-12-25.md` |
 
 New in R3 parts 4 to 6 and R4 parts 2 and 3: staff and Admin calls are rows in `app.door_route` (no door rewrite); outside services each have an adapter with a fake in `src/integrations/` (google, meta, maps, llm, media, ads, crm; media, ads and crm wait in production until their key is set, fakes only in CI and local runs); jobs are listed in `src/server/tick.ts`.
 

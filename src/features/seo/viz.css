@@ -13,3 +13,5 @@
 .vz-chips + .vz-more { margin-top: .75rem; }
 /* phones: a tile's icon sits above its value, so a long number or two words keep the tile's full width (2,794,356 broke in two) */
 @media (max-width: 39.99rem) { .vz-stat { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ico" "v" "l" "m"; } .vz-stat__v b { font-size: 1.125rem; overflow-wrap: break-word; } }
+/* a band of a few figures spreads over its width, so a long number (2,794,356) keeps one line */
+@media (min-width: 40rem) { .vz-stats--glance { grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); } }

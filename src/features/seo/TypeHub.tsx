@@ -17,7 +17,7 @@ import { linksSection, modelChart } from './viz';
 async function load(id: string) { const [cat, s] = await Promise.all([catalogue(), siteFacts()]); const d = typeHub(cat, s, id); if (!d) notFound(); return { cat, s, d }; }
 export async function typeHubMetadata(id: string): Promise<Metadata> {
   const { d } = await load(id);
-  return pageMeta(SITE, { title: d.title, description: d.description, path: `/sell-${id}`, noindex: !d.index }) as Metadata;
+  return pageMeta(SITE, { title: d.title, description: d.description, path: `/sell-${id}` }) as Metadata;
 }
 const h2 = 'font-[var(--font-clash)] text-navy text-2xl font-semibold';
 

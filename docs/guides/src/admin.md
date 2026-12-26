@@ -77,11 +77,11 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 ## Search pages {#search}
 > blurb: Shipping days, redirects and what is in the sitemap.
 
-1. Open **Search**. The top shows how many pages are in the sitemap and how many models have a current price.
+1. Open **Search**. The top shows how many pages are in the sitemaps and how many models have a current price.
 2. Under Shipping days by province, set the days and tick confirmed once the carrier days are real, then press **Save**.
 3. To move an address, fill Redirects and press **Add redirect**.
 
-> Good to know: a sell page for a place is indexed only after sellers from that place have been paid. Until then it still helps a visitor but stays out of search.
+> Good to know: every page is offered to Google, also for a place where nobody has sold yet. The top shows how many pages that is.
 
 ## Site health {#health}
 > blurb: When something fails.
