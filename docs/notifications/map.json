@@ -1,6 +1,11 @@
 {
  "app": "apps/buyback-native",
  "events": {
+  "document_to_sign": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the link is private, so it goes by email only and opens in the browser"},
+  "document_reminder": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the link is private, so it goes by email only and opens in the browser"},
+  "document_signed": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the link is private, so it goes by email only and opens in the browser"},
+  "document_withdrawn": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the link is private, so it goes by email only and opens in the browser"},
+  "staff_document_signed": {"roles": ["sales", "intake", "finance", "admin"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/staff/documents/:id"},
   "account_deleted": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the account is gone"},
   "account_password_reset": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the link in the email is the proof of the address"},
   "account_security_notice": {"roles": ["seller"], "channels": ["email", "text", "push", "inbox"], "surfaces": ["alert"], "opens": "/account/profile"},

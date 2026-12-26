@@ -23,6 +23,13 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'In the app, press Speak instead of typing under a long box and read the words before you save. This needs the next version from the store.',
       'A seller opens their sales again with no signal. A line says when they were loaded. Signing, prices, documents and payout details wait for a signal.'
     ] },
+  { release: 'p2026-12-26-sign-docs', date: '2026-12-26', summary: 'Send any PDF to be signed, and get it back with its certificate.',
+    items: [
+      'Everyone: open Documents to sign, add a PDF and up to 10 people. Type a name to find a seller, a business or a partner. The page finds the places to fill in and to sign.',
+      'Each person gets an email with a private link and signs on a phone or a computer. Send a reminder from its page, once a day at most. When all have signed, everyone gets the signed PDF with its certificate.',
+      'Write what your desk does next: it becomes a To do once the last person has signed.',
+      'A bill of sale is still signed on the page of the sale.'
+    ] },
   { release: 'p2026-12-25-greetings', date: '2026-12-25', summary: 'A greeting on every holiday, with a bonus code.',
     items: [
       'Ready, and switched off for now: on each holiday everyone who agreed to our emails gets one greeting with a bonus code for their next sale.',

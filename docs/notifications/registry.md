@@ -77,6 +77,11 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_digest_finance` | staff_finance | transactional | The morning digest for Finance, sent only when something is waiting. | yes |
 | `staff_digest_intake` | staff_intake | transactional | The morning digest for Intake, sent only when something is waiting. | yes |
 | `staff_digest_sales` | staff_sales | transactional | The morning digest for Sales, sent only when something is waiting. | yes |
+| `document_to_sign` | seller | transactional | Staff send a document to be signed: each signer gets a private link. | yes |
+| `document_reminder` | seller | transactional | Staff remind a signer. | yes |
+| `document_signed` | seller | transactional | Everyone has signed and the signed PDF is ready. | yes |
+| `document_withdrawn` | seller | transactional | Staff withdraw a document that somebody had signed: sent to the people who signed. | yes |
+| `staff_document_signed` | staff_sales | transactional | Everyone has signed and the signed PDF is ready: sent to the staff member who made it. | yes |
 | `staff_dispute_due` | staff_finance | transactional | A dispute answer is due soon. | yes |
 | `staff_final_offer_declined` | staff_intake | transactional | A seller declines the final offer. | yes |
 | `staff_final_offer_signed` | staff_finance | transactional | A seller signs for the price changes and accepts the final offer. | yes |

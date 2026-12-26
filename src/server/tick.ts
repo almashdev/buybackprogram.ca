@@ -9,6 +9,7 @@ import { purgeFiles } from './files';
 import { runMail } from './mail';
 import { runTexts } from './texts';
 import { runPush } from './push';
+import { signDocs } from './sign-docs';
 import { runGlance } from './glance';
 import { runHolidayGreetings } from './greetings';
 import { runImeiChecks } from './risk';
@@ -52,6 +53,10 @@ export const JOBS: Job[] = [
   { name: 'texts', run: () => runTexts() },
   { name: 'push', run: () => runPush() },
   { name: 'glance', run: () => runGlance() },
+  // documents to sign (0144): the signed copies and their emails, PDFs of withdrawn ones, and a daily look at the signatures
+  { name: 'sign_copies', run: () => signDocs.copies() },
+  { name: 'sign_files', every: 60, run: () => signDocs.clearFiles() },
+  { name: 'sign_check', dailyAt: '03:40', run: () => signDocs.check() },
   { name: 'lens', every: 60, run: () => rpc('lens_housekeeping') },
   { name: 'site_checks', every: 5, run: () => rpc('site_checks_run') },
   { name: 'indexnow', every: 10, run: indexNow },

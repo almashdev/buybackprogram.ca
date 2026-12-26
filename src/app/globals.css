@@ -317,3 +317,6 @@ body:has(.phone-menu[open]) [data-ak-float] { display: none !important; }
 
 /* Lens: figures and bars in navy, the pale accent cannot be read (kit 0.73.4) */
 .lens { --accent: var(--navy); }
+
+/* the kit's documents to sign in this brand's colours (REQ-112) */
+:root { --sd-accent: #0F1B2D; --sd-on: #ffffff; --sd-ink: #0F1B2D; --sd-muted: #4B5563; --sd-line: #E5E7EB; --sd-strong: #6B7280; --sd-card: #ffffff; --sd-input: #ffffff; --sd-soft: #F3F4F6; --sd-bad: #B91C1C; --sd-radius: 12px; --sd-radius-in: 8px; --sd-focus: #D97706; --sd-top: 80px; }

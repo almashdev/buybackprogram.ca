@@ -7,7 +7,7 @@ import { rpc } from '@/server/db';
 import { emailRuleSet } from '@/server/actions/heal';
 
 interface S { key: string; value: string | number | boolean; label: string; grp: string; is_public: boolean }
-const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', sales: 'Offers, routes and returns', payout: 'Payout methods and limits', identity: 'ID checks and seller accounts', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers', chat: 'Chat and the assistant', reviews: 'Reviews', games: 'Prize game', partners: 'Referral partners', shop: 'Shop', risk: 'Risk and data retention', usage: 'Usage guard', access: 'Sign-in and API access' };
+const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', sales: 'Offers, routes and returns', payout: 'Payout methods and limits', identity: 'ID checks and seller accounts', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers', chat: 'Chat and the assistant', reviews: 'Reviews', games: 'Prize game', partners: 'Referral partners', shop: 'Shop', risk: 'Risk and data retention', usage: 'Usage guard', access: 'Sign-in and API access', documents: 'Documents to sign' };
 export default async function Settings() {
   const me = await requireAdmin('/admin/settings');
   const [rows, legal, emailRules] = await Promise.all([ask<S[]>('admin_read', 'settings_list'), ask<Array<{ code: string; version: number; title: string; status: string }>>('admin_read', 'legal_list'),

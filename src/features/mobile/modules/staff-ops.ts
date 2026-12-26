@@ -2,14 +2,16 @@ import 'server-only';
 import { rpc } from '@/server/db';
 import { store } from '@/server/files';
 import { shopPhotoResponse } from '@/server/shop';
+import { signDocs } from '@/server/sign-docs';
 import { once, ownerOf } from '@/server/uploads';
 import { env } from '@/lib/env';
 import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/ledger/ledger';
 import { STAFF_TOPICS, topicLabel } from '@/features/push/topics';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { UUID } from '../contract';
+import type { DocRow, DocView } from '@almash/kit/sign-docs';
 import type { AgentOverview } from '@almash/kit/agents';
-import { accountingPage, agentsPage, alertsPage, dataChecksPage, type CheckRow, commissionsPage, connectPage, accountPage, type AccountData, disputePage, disputesPage, identityPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
+import { accountingPage, agentsPage, alertsPage, dataChecksPage, type CheckRow, commissionsPage, connectPage, accountPage, type AccountData, disputePage, disputesPage, documentPage, documentsPage, identityPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
   type AlertRow, type ApiKey, type Banks, type Code, type CommissionsData, type DisputeRow, type IdCheck, type MoneyData, type Pack, type PayoutsData, type Review, type RiskRow, type ShopData, type Tips } from './staff-ops-pages';
 import { isMonth, monthOf, shapeAction } from './staff-ops-shape';
 import type { Page } from './staff-ops-model';
@@ -51,6 +53,12 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
     if (!p) throw noPage();
     return disputePage(p);
   },
+  documents: async (c) => documentsPage(await c.asStaff<DocRow[]>('staff_read', 'sign_docs', {})),
+  document: async (c) => {
+    const id = q(c, 'id');
+    if (!id || !UUID.test(id)) throw noPage();
+    return documentPage(await c.asStaff<DocView>('staff_read', 'sign_doc', { id }));
+  },
   risk: async (c) => riskPage(await c.asStaff<{ rows: RiskRow[]; flagged: number; waiting: number }>('staff_read', 'risk_list')),
   reviews: async (c) => {
     const [me, r, codes] = await Promise.all([whoami(c), c.asStaff<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), c.asStaff<Code[]>('staff_read', 'bonus_codes_list')]);
@@ -87,6 +95,13 @@ export const staffOpsHandlers: Handler[] = [
     const s = shapeAction(typeof b.name === 'string' ? b.name : '', b.values);
     if (!s.ok) throw new MobileError(s.message, 'bad_request', 400);
     if (b.name === 'agent_ask' || b.name === 'agent_cancel') return rpc('agent_desk_do', { p_staff: c.staff!.staff_id, p_action: b.name.slice(6), p: s.params });
+    // a document to sign (0144): the email goes out with the change, and staff read at once when it cannot
+    if (b.name === 'sign_remind' || b.name === 'sign_withdraw') {
+      const d = await signDocs.act({ id: c.staff!.staff_id, aal: 'aal2' }, String(s.params.id ?? ''), { ...s.params, what: b.name.slice(5) });
+      if (!d.ok) throw new MobileError(d.message, 'refused', d.status);
+      if (d.lost?.length) throw new MobileError(`Saved, but the email to ${d.lost.join(' and ')} did not go out. Check the address.`, 'refused', 422);
+      return { ok: true };
+    }
     const run = () => c.asStaff('staff_do', b.name as string, s.params), key = c.headers.get('idempotency-key');
     // a listing that waited for its photos carries a key (REQ-112): the same one sent twice is done once
     return key ? once(key, ownerOf.staff(c.staff!.staff_id), 'step', async () => { await run(); return { ok: true }; }) : run();

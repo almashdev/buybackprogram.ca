@@ -10,7 +10,7 @@ import { goneResponse, modelSlugOf, retiredModelPage } from '@/server/gone';
 
 // Before every page and route: the nonce CSP and security headers, the cross-site write guard (webhooks and the
 // internal API are signed and check their own signature), and the bot shield (crawlers get no portal pages).
-const shield = createShield({ portalSegments: ['admin', 'staff', 'sso', 'sign-in', 'my-request', 'sale', 'test', 'account', 'files', 'unsubscribe', 'oauth'], queryViewPattern: /^\/(sell|worth|business|sell-[a-z]+(?:-[a-z]+)?)\// }).shield;
+const shield = createShield({ portalSegments: ['admin', 'staff', 'sso', 'sign-in', 'my-request', 'sale', 'sign', 'test', 'account', 'files', 'unsubscribe', 'oauth'], queryViewPattern: /^\/(sell|worth|business|sell-[a-z]+(?:-[a-z]+)?)\// }).shield;
 const dev = process.env.NODE_ENV !== 'production';
 // the same rules as server/page-store.mjs (PROGRAMMATIC, SESSION_COOKIE); its unit test keeps them equal
 const PROGRAMMATIC = /^\/(sell|worth|business|sell-[a-z]+(?:-[a-z]+)?)\/[a-z0-9][a-z0-9/-]{0,200}$/;
@@ -69,7 +69,9 @@ export async function proxy(req: NextRequest) {
   if (own && 'answer' in own) return own.answer;
   const out = new Headers();
   const https = url.protocol === 'https:' || req.headers.get('x-forwarded-proto') === 'https';
-  const { nonce } = applySecurity(out, { turnstile: true, upgrade: https });
+  // the PDF pages: pdf.js reads some scanned pictures (JPEG 2000) with WebAssembly. Without it such a page shows blank.
+  const wasm = /^\/(sign|staff\/documents|vendor\/pdfjs)\//.test(url.pathname);
+  const { nonce } = applySecurity(out, { turnstile: true, wasm, upgrade: https });
   if (dev) out.set('Content-Security-Policy', (out.get('Content-Security-Policy') ?? '').replace("script-src ", "script-src 'unsafe-eval' "));
   const plain: Record<string, string> = Object.fromEntries(out.entries());
   // the address the visitor used (Caddy and server/entry.mjs pass it on), not the inner port the app listens on
