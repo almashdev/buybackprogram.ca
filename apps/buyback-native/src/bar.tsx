@@ -48,7 +48,7 @@ export function Aside({ on, tab, children }: { on: boolean; tab?: string; childr
 
 const first = new WeakMap<Head, string>();
 /** A page's title. The first one names the page in the bar too; on a tab a short one is the large title, and is not said twice. */
-export function H1({ children }: { children: string }) { const h = useContext(HeadCtx), over = useContext(Over); return h ? <BarH1 h={h}>{children}</BarH1> : over && tabTitle(over, children).said ? null : <KitH1>{children}</KitH1>; }
+export function H1({ children }: { children: string }) { const h = useContext(HeadCtx), over = useContext(Over); return h ? <BarH1 h={h}>{children}</BarH1> : over?.toLowerCase() === children.trim().toLowerCase() ? null : <KitH1>{children}</KitH1>; }
 function BarH1({ h, children }: { h: Head; children: string }) {
   const id = useId(); const [, again] = useReducer((x: number) => x + 1, 0);
   if (!first.has(h)) first.set(h, id);
