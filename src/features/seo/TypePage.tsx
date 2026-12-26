@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { pageMeta, service } from '@almash/kit/seo';
+import { pageMeta, placeTitle, service } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { SITE } from '@/lib/site-seo';
+import { ontario } from '@/lib/seo/grid';
 import { dollars, siteFacts } from '@/server/site';
 import { VizBoard, type VizSection } from '@almash/kit/seo-viz';
 import { linksSection, modelChart, placeSection } from './viz';
@@ -16,7 +17,7 @@ async function load(type: string, place: string) { const d = await typePage(type
 export async function typeMetadata(type: string, place: string): Promise<Metadata> {
   const d = await load(type, place);
   const top = d.models[0] ? `, up to ${dollars(d.models[0].top_cents)}` : '';
-  return pageMeta(SITE, { title: `Sell ${d.type.plural} in ${d.place.name}`.slice(0, 60), path: `/sell-${d.type.id}/${d.place.slug}`, noindex: !d.index,
+  return pageMeta(SITE, { title: placeTitle([`Sell Your ${d.type.plural}`, `Sell ${d.type.plural}`], ontario(d.place), ': Today\'s Prices'), path: `/sell-${d.type.id}/${d.place.slug}`, noindex: !d.index,
     description: `Today's prices for used ${d.type.plural} in ${d.place.name}${top}. Free prepaid label, inspection on arrival and a fast payout.`.slice(0, 160) }) as Metadata;
 }
 export async function TypePage({ type, place }: { type: string; place: string }) {

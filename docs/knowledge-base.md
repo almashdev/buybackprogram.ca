@@ -23,7 +23,7 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | What | Where |
 |---|---|
 | Public pages | `src/app/page.tsx`, `src/app/{devices,business,worth,sell,blog,careers,privacy,terms}` |
-| Programmatic pages | `src/features/seo/` (one database read: `app.seo_page`), gate in `db/migrations/0011_seo_pages.sql` |
+| Programmatic pages | `src/features/seo/` (one database read: `app.seo_page`), every page offered to search since `every_page_offered` (almash REQ-134) |
 | Estimator, quote list, price alerts and forms | `src/features/home/Estimator.tsx`, `src/features/quote/`, `src/lib/quote-list.ts`, `src/features/forms/LeadForm.tsx`, `/api/quote/list`, `/api/price-watch`, `/api/lead` |
 | First-party analytics | `src/features/track/Beacon.tsx`, `/api/t` |
 | Staff portal | `src/app/staff`, `src/app/admin`, `src/features/portal/` |
@@ -36,7 +36,7 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | Growth (R3) | `0033_growth.sql`: reviews, bonus codes, prize game (`src/features/games`, `/api/game`), partners (`/partner/<token>`), campaigns; `/staff/reviews`, `/admin/growth` |
 | Chat and AI (R3) | `0034_chat_ai.sql`, `src/server/chat.ts`, `/api/chat`, `src/features/chat`, model adapter `src/integrations/llm` (fake by default), `/staff/chats` |
 | Search pages (R3) | `0036_seo_r3.sql`: `app.howto` guides (`/guides`), comparisons (`/compare`), site search (`/search`) |
-| Device type pages and offer bar (REQ-012) | `/sell-iphone` and five more: `src/features/seo/type-hub.ts` (words, gate of 3 priced models), `TypeHub.tsx`. Every offer: `src/features/offers/offers.ts`, shown by `src/components/OfferBar.tsx` through `Page` (`offers={false}` turns it off). One page per "sell my X in city": `sellTwin` in `src/lib/seo/grid.ts` sends `/sell/<model>/<place>` to `/offer/<model>/in/<place>` |
+| Device type pages and offer bar (REQ-012) | `/sell-iphone` and five more: `src/features/seo/type-hub.ts` (words), `TypeHub.tsx`. Every offer: `src/features/offers/offers.ts`, shown by `src/components/OfferBar.tsx` through `Page` (`offers={false}` turns it off). One page per "sell my X in city": `sellTwin` in `src/lib/seo/grid.ts` sends `/sell/<model>/<place>` to `/offer/<model>/in/<place>` |
 | Risk and retention (R4) | `0038_risk_retention.sql`, device check adapter `src/integrations/imei`, `/staff/risk`, nightly `retention_run` |
 | Loader and motion (R5) | `src/components/loader/` (BrandLoader is the one loader; RouteProgress; skeletons), `src/portable/motion/` (tokens, runtime, pause control, LineDraw), `src/features/home/HeroMark.tsx` |
 | R48 port (R5, 0054) | texts fall back and drop (`app.texts_due`), `app.push_lost` and `PushKeeper`, staff inactivity (`app.session_state`, `/staff-restore`, `/admin/staff-access`), Work chats (`src/features/onboarding`), deduction evidence (`app.deduction_evidence`), disputes (`/staff/disputes`), tips (`app.tip`, ledger 2220), lead source and merge (`app.lead_extras`, `app.lead_merge`) |

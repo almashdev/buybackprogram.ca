@@ -1,6 +1,7 @@
 // REQ-082: the buyers' pages, a separate tree: /buy, /buy/<model>[/<condition>][/in/<place>]. Nothing here links to or names
-// the selling side; the sell pages never link here. A page is indexable only when the model (and the grade, if the address has
-// one) is in stock in the shop right now, and the place, if any, is in the core. Everything else is served with noindex, follow.
+// the selling side; the sell pages never link here. Every page is offered to search (almash REQ-134) and
+// stands in one sitemap file (`buyParts`): a model with none in stock says so, a place we do not deliver to yet says coming soon.
+import { crossed, placeTitle, type PagePart } from '@almash/kit/seo';
 import { placeIndex, type Place } from './world.ts';
 
 export const GRADES = ['like-new', 'good', 'fair', 'broken'] as const;
@@ -8,7 +9,7 @@ export type Grade = (typeof GRADES)[number];
 export interface BuyAddr { model: string; grade: Grade | null; place: string | null }
 export interface StockItem { number: string; title: string; condition: string; storage: string | null; price_cents: number }
 
-const SLUG = /^[a-z0-9][a-z0-9-]{0,99}$/;
+const SLUG = /^[a-z0-9][a-z0-9-]{0,119}$/;
 /** Read an address (the parts after /buy). null for anything the grammar does not allow. Model and place existence are not checked here. */
 export function parse(parts: string[]): BuyAddr | null {
   const p = [...parts]; let place: string | null = null;
@@ -28,13 +29,8 @@ export const stockFor = (modelName: string, items: readonly StockItem[], grade: 
   return items.filter((i) => startsWithName(i.title, modelName) && !longer.some((n) => startsWithName(i.title, n)) && (!grade || i.condition === grade));
 };
 
-/** An address may be indexed when it has stock, and a place, if present, is in the core and has at least one local data card. */
-export const indexable = (a: BuyAddr, inStock: boolean, place: Place | null, hasLocal: boolean, idx = placeIndex()): boolean => inStock && (!a.place || (!!place && hasLocal && idx.coreSlugs.has(place.slug)));
-
-// ---- sitemap addresses: stocked model and grade, in every core place -------------------------------------------
-export const CORE_FILE = 50_000;
 export interface Combo { model: string; grade: Grade | null }
-/** Every stocked base address: each stocked model, and each stocked model with a grade. `models` maps slug to name. */
+/** Every address with stock today: each stocked model, and each stocked model with a grade. `models` maps slug to name. */
 export function combos(models: ReadonlyMap<string, string>, items: readonly StockItem[]): Combo[] {
   const out: Combo[] = [];
   for (const [slug, name] of [...models].sort((a, b) => a[0].localeCompare(b[0]))) {
@@ -44,11 +40,15 @@ export function combos(models: ReadonlyMap<string, string>, items: readonly Stoc
   }
   return out;
 }
-export const comboPath = (c: Combo): string => pathOf({ ...c, place: null });
-/** The places a buyers' page may be indexed in: core places the kit holds a cited dataset for (a place page with no local card would repeat the base page). */
-export const localPlaces = (has: (slug: string) => boolean, idx = placeIndex()): Place[] => idx.core.filter((p) => has(p.slug));
-export const coreCount = (cs: readonly Combo[], places: readonly Place[]): number => cs.length * places.length;
-export const coreFiles = (cs: readonly Combo[], places: readonly Place[]): number => Math.ceil(coreCount(cs, places) / CORE_FILE);
-export const coreUrl = (cs: readonly Combo[], places: readonly Place[], i: number): string => pathOf({ ...cs[i % cs.length]!, place: places[Math.floor(i / cs.length)]!.slug });
-/** The addresses the grammar can serve: models x (1 + grades) x (1 + places). */
-export const addressable = (modelCount: number): number => modelCount * (1 + GRADES.length) * (1 + placeIndex().all.length);
+/** The title of a buyers' page: one of its own for every page, 20 to 60 characters. `grade` is the label of the grade. */
+export function buyWords(name: string, grade: string | null, place: Place | null): { core: string; heading: string; title: string } {
+  const g = grade ? `, ${grade.toLowerCase()}` : '', short = name.replace(/^(Samsung|Google|Motorola) (?=\w)/, '').replace(/"/g, '').replace(' or ', '/').replace(/[()]/g, ''), brief = grade ? ` ${grade.toLowerCase().replace(/ or .*/, '')}` : '';
+  const core = `Buy a used ${name}${g}`;
+  return { core, heading: `${core}${place ? ` in ${place.name}` : ''}`, title: placeTitle([core, `Used ${name}${g}`, `Used ${short}${brief}`], place?.names ?? null, ': Graded and Tested') };
+}
+/** Every buyers' page, the strongest first. */
+export function buyParts(models: readonly string[], idx = placeIndex()): PagePart[] {
+  const grades = [null, ...GRADES], bases = models.flatMap((model) => grades.map((grade) => ({ model, grade })));
+  return [{ name: 'models', count: bases.length, url: (i: number) => pathOf({ ...bases[i]!, place: null }) },
+    crossed('places', { count: idx.all.length }, { count: bases.length }, (p, b) => pathOf({ ...bases[b]!, place: idx.all[p]!.slug }))].filter((x) => x.count > 0);
+}
