@@ -15,7 +15,7 @@ export default async function MyAccount() {
     <>
       <Head title="My account" purpose="Your sign-in for the phone app and your codes for sending money from it." />
       <Card title="Phone app">
-        <p className="pm" style={{ marginBottom: '.5rem' }}>A phone key signs one phone in to the staff part of the BuyBack Program app. It acts as you, with your role. Make one key for each phone, and open this page in the browser of that phone so you can copy the key.</p>
+        <p className="pm" style={{ marginBottom: '.5rem' }}>A phone key signs one phone in to the staff part of the app, as you. Open this page in that phone&apos;s browser so you can copy the key.</p>
         {!a.enabled ? <p className="pm">App sign-in is switched off by an Admin.</p> : ready === 'ok' ? <PhoneKeyForm /> : <StepUpAsk state={ready} next="/staff/account" why="To make a key, confirm it is you." />}
       </Card>
       <Card title="Your phones and keys"><p className="pm" style={{ marginBottom: '.5rem' }}>Lost a phone? Turn its key off: the app on it stops at once, and so do its alerts.</p><KeyTable rows={k.rows.filter((r) => r.mine && !r.client)} /></Card>

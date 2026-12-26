@@ -25,7 +25,7 @@ export default async function DeviceTest({ params }: { params: Promise<{ id: str
   const open = t.run?.status === 'open', g = t.grade;
   return (
     <>
-      <Head title={`Device test: ${t.device.model_name}${t.device.storage ? `, ${t.device.storage}` : ''}`} purpose="Answer every check. A failed check takes its photo. Nothing is skipped without a reason. Finishing the test grades and prices the device."><Link className="pb pb--ghost" href={`/staff/sales/${id}`}>Back to sale {t.sale.code}</Link></Head>
+      <Head title={`Device test: ${t.device.model_name}${t.device.storage ? `, ${t.device.storage}` : ''}`} purpose="Answer every check. A failed check takes a photo, a skipped one a reason."><Link className="pb pb--ghost" href={`/staff/sales/${id}`}>Back to sale {t.sale.code}</Link></Head>
       <Card title="This device">
         <Kv rows={[['Described as', t.device.quoted], ['Offered', cad(t.device.unit_cents)], ['Accessories promised', [t.sale.box ? 'box' : null, t.sale.charger ? 'charger' : null].filter(Boolean).join(', ') || 'none'],
           ['Test', t.run ? `${open ? 'Open' : 'Finished'}, started ${when(t.run.started_at)}` : 'Not started'], ['Grade so far', g?.overall ? GRADE[g.overall] : null], ['Price for this grade', t.device.graded_at && !open ? (t.device.final_unit_cents === null ? 'no table price: enter the final offer on the sale' : cad(t.device.final_unit_cents)) : null],

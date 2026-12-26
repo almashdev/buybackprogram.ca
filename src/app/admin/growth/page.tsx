@@ -49,7 +49,7 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
     ask<SocialPlan>('admin_read', 'social_plan', /^\d{4}-\d{2}-\d{2}$/.test(sp.month ?? '') ? { month: sp.month } : {})]);
   return (
     <>
-      <Head title="Growth" purpose="The prize game, referral partners, campaigns and the assistant. Every amount here is paid on top of a sale, never instead of one." />
+      <Head title="Growth" purpose="Prize game, partners, campaigns and the assistant. Every amount is paid on top of a sale." />
       <Tabs items={TABS} current="/admin/growth" />
       <Card title="Prize game"><Kv rows={[['Games shown and played, 30 days', String(g.stats.plays_30d)], ['Codes claimed, 30 days', String(g.stats.claims_30d)], ['Codes used on a sale', String(g.stats.codes_used)], ['Bonus paid out', cad(g.stats.bonus_paid_cents)]]} />
         <p className="pm" style={{ margin: '.5rem 0' }}>The database draws each prize by its weight. Turn the game on or off, and set when it shows, in Settings, games. A weight of 0 takes a prize off the wheel.</p>
@@ -76,7 +76,7 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
       <Card title="Social plan"><p className="pm" style={{ marginBottom: '.5rem' }}>{SOCIAL_INTRO} An approved post goes to the Facebook page at its time by itself.</p>
         <SocialPlanView plan={plan} origin={env.appUrl} monthHref={(m) => `/admin/growth?month=${m}`} Form={SocialForm} /></Card>
 
-      <Card title="Referral partners"><p className="pm" style={{ marginBottom: '.5rem' }}>Off until you add one. A partner shares their link; a request that arrives through it within 30 days is tied to them, and each paid sale earns their commission per device. They see their own page by private link, with no seller details.</p>
+      <Card title="Referral partners"><p className="pm" style={{ marginBottom: '.5rem' }}>A request within 30 days of a partner&apos;s link is theirs, and each paid sale earns their commission per device. Their private page shows no seller details.</p>
         <ActForm call="admin_do" name="partner_save" label="Add or update a partner" done="Saved.">
           <label className="pl" htmlFor="pt-n">Name</label><input id="pt-n" name="name" className="pi" maxLength={80} />
           <label className="pl" htmlFor="pt-s">Link name (letters, digits, dashes)</label><input id="pt-s" name="slug" className="pi" maxLength={40} placeholder="for-example-repair-shop" />
@@ -102,7 +102,7 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
           { head: 'Status', cell: (x) => x.status === 'draft' ? <ActForm call="admin_do" name="campaign_send" hidden={{ id: x.id }} label="Send" inline confirm="Send this campaign now? It goes out over the next days at the daily pace." done="Queued." /> : <>{x.sent} of {x.queued} sent, {when(x.sent_at)}</> }]} /></Card>
 
       <Card title="Assistant (chat answers)"><Kv rows={[['Status', ai.enabled ? <Badge tone="ok">on</Badge> : <Badge>off</Badge>], ['Daily allowance per feature', cad(ai.cap_cents)]]} />
-        <Table caption="AI use today" rows={ai.today} empty="No use today." cols={[{ head: 'Feature', cell: (u) => u.feature }, { head: 'Calls', num: true, cell: (u) => u.calls }, { head: 'Cost', num: true, cell: (u) => `$${(u.cents / 100).toFixed(2)}` },
+        <Table caption="AI use today" list={{ tools: false }} rows={ai.today} empty="No use today." cols={[{ head: 'Feature', cell: (u) => u.feature }, { head: 'Calls', num: true, cell: (u) => u.calls }, { head: 'Cost', num: true, cell: (u) => `$${(u.cents / 100).toFixed(2)}` },
           { head: 'Refused', num: true, cell: (u) => u.refused }, { head: 'State', cell: (u) => u.paused ? <Badge tone="warm">paused</Badge> : <Badge tone="ok">running</Badge> }]} />
         <p className="pm" style={{ marginTop: '.5rem' }}>Prices in chat always come from the price table. The assistant only words answers from the FAQ; anything else goes to Sales.</p></Card>
     </>

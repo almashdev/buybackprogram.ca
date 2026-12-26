@@ -15,7 +15,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
   if (!c) notFound();
   return (
     <>
-      <Head title="Chat" purpose="Your reply shows in the visitor's chat window at once. Sign with your first name only; never name another business."><Badge tone={c.status === 'waiting' ? 'hot' : 'muted'}>{c.status}</Badge></Head>
+      <Head title="Chat" purpose="Your reply shows at once. Sign with your first name only; never name another business."><Badge tone={c.status === 'waiting' ? 'hot' : 'muted'}>{c.status}</Badge></Head>
       <div className="pgrid"><div>
         <Card title="Conversation"><ul>{c.messages.map((m) => <li key={m.id} className="pm" style={{ padding: '.45rem 0', borderBottom: '1px solid var(--p-line)' }}>
           <b>{m.sender === 'visitor' ? 'Visitor' : m.sender === 'staff' ? m.staff ?? 'Staff' : `Assistant (${SRC[m.source ?? ''] ?? m.source ?? 'automatic'})`}</b> {when(m.at)}<br />{m.body}</li>)}</ul>

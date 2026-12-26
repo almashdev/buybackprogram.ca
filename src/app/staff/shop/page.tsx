@@ -1,7 +1,7 @@
 import { stop } from '@/lib/dates';
 import { redirect } from 'next/navigation';
 import { ActForm, Live } from '@/features/portal/Act';
-import { Badge, Card, Head, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Records, cad, when } from '@/features/portal/ui';
 import { ShopPhotos } from '@/features/shop/ShopPhotos';
 import { StepForm } from '@/features/uploads/parts';
 import { shopPath } from '@/server/shop';
@@ -23,7 +23,7 @@ export default async function ShopStaff() {
   return (
     <>
       <Live topics={['shop']} />
-      <Head title="Shop" purpose="Devices for sale on the public shop. A device is listed once it has a photo; a request to buy arrives in Leads." />
+      <Head title="Shop" purpose="A device is listed once it has a photo. A request to buy arrives in Leads." />
       {d.ready.length ? <Card title="Bought devices ready to sell">
         <ActForm call="staff_do" name="resale_save" label="Add to the shop list" done="Added as a draft. Add photos, then list it.">
           <label className="pl" htmlFor="r-dev">Device</label>
@@ -41,8 +41,8 @@ export default async function ShopStaff() {
           <label className="pl" htmlFor="h-desc">About this device (optional)</label><textarea id="h-desc" name="description" className="pi" rows={3} maxLength={2000} />
         </ActForm>
       </Card>
-      {d.items.length ? d.items.map((i) => (
-        <Card key={i.id} title={`${i.number}: ${i.title}${i.storage ? `, ${i.storage}` : ''}`}>
+      {d.items.length ? <Records id="shop-devices">{d.items.map((i) => (
+        <section key={i.id} className="pc"><h2>{i.number}: {i.title}{i.storage ? `, ${i.storage}` : ''}</h2>
           <p className="pm"><Badge tone={TONE[i.status]}>{i.status}</Badge> {cad(i.price_cents)}, {i.condition_label}{i.colour ? `, ${i.colour}` : ''}{i.from_sale ? ', bought from a seller' : ''}. Changed {stop(when(i.updated_at))}
             {i.status === 'listed' || i.status === 'reserved' ? <> <a className="underline" href={shopPath(i.number)} target="_blank" rel="noopener">Open in the shop</a></> : null}</p>
           {i.status !== 'sold' ? <>
@@ -59,8 +59,8 @@ export default async function ShopStaff() {
             <div className="pf pf--inline" style={{ marginTop: '.75rem' }}>{NEXT[i.status].map(([to, label]) => <StepForm key={to} waits={to === 'listed' ? [`shop:${i.id}`] : []} title={`Shop device ${i.number}`} href="/staff/shop" call="staff_do" name="resale_status" hidden={{ id: i.id, to }} label={label} inline done="Done."
               variant={to === 'listed' ? 'primary' : 'ghost'} confirm={to === 'sold' ? `Mark ${i.number} as sold? It leaves the shop for good.` : undefined} />)}</div>
           </> : null}
-        </Card>
-      )) : <p className="pm pe">No devices in the shop list yet.</p>}
+        </section>
+      ))}</Records> : <p className="pm pe">No devices in the shop list yet.</p>}
     </>
   );
 }

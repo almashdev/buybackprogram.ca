@@ -81,7 +81,7 @@ select test.eq('no mailing address: no greeting may go', app.greeting_room((sele
 update app.setting set value = '"100 Example Street, Toronto"' where key = 'company_address';
 select test.ok('off: no room and no run on a holiday, with all else in place', app.greeting_room((select t from hday)) = 0 and app.greeting_open((select t from hday)) = 'off' and not exists (select 1 from app.greeting_run));
 update app.greeting_settings set enabled = true where id;
--- greetings wait for the STOP list of the shared line (0138)
+-- greetings wait for the STOP list of the shared line (0140)
 select app.text_stops_set('[]');
 update app.setting set value = '0' where key = 'marketing_per_day';
 select test.eq('marketing email off: no greeting may go', app.greeting_room((select t from hday)), -1);

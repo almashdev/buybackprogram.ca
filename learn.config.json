@@ -34,7 +34,8 @@
     "node_modules/@almash/kit/src/dictation",
     "node_modules/@almash/kit/src/lens",
     "node_modules/@almash/kit/src/bug-report",
-    "node_modules/@almash/kit/src/customer-login"
+    "node_modules/@almash/kit/src/customer-login",
+    "node_modules/@almash/kit/src/list"
   ],
   "ignoreLabels": [],
   "sql": {

@@ -190,3 +190,6 @@ html, body { overflow-x: clip; }
 .gtg { --gtg-wait: #92400E; --gtg-good: var(--p-ok); margin-bottom: 1rem; background: #fff; } .gtg__title { font-weight: 700; }
 .gtg__act { display: inline-flex; align-items: center; border: 1px solid var(--p-navy); border-radius: 6px; padding: .4rem .95rem; font-weight: 600; font-size: .875rem; text-decoration: none; background: #fff; }
 .gtg__hint, .gtg__who { color: var(--p-mid); }
+/* The tools above a list (kit list), and the small title of a row of tiles */
+.lt { --lt-bg: #fff; --lt-line: #9CA3AF; --lt-round: 6px; }
+.pt__t { font-size: .8rem; font-weight: 700; color: var(--p-mid); margin: 0 0 .4rem; }
