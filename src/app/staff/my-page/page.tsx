@@ -16,7 +16,7 @@ export default async function MyPageScreen() {
   const key = me.mine.page?.photo_key;
   return (
     <>
-      <Head title="My page" purpose="Your own page on the site: who you are, the devices you buy with today's prices, and a form. A person who writes or asks for a quote after a visit becomes your lead at once." />
+      <Head title="My page" purpose="Your own page on the site. A person who writes or gets a quote after a visit is your lead." />
       <Card title="What people see"><MyPageEditor me={me} origin={ORIGIN} choices={pageChoices(cat)} cname={cnameTarget(ORIGIN)} photo={key ? `/staff/my-page/photo?v=${photoFile(key)}` : null} /></Card>
       <div id="plan" style={{ scrollMarginTop: '5rem' }}><Card title="Your plan"><MyPlan plan={me.plan} /></Card></div>
     </>

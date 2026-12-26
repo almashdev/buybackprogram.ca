@@ -11,6 +11,8 @@ import { gateAllows } from '@almash/kit/learn';
 import { learn, LEARN } from '@/features/learn/server';
 import { ask, requireStaff } from '@/server/staff';
 import { settle } from '@/lib/settle';
+import { SortPrefs } from '@almash/kit/list/tools';
+import { sortsOf } from '@/server/list-sorts';
 import { Live } from './Act';
 import { PortalMenu } from './PortalMenu';
 import { NavGroups } from './NavGroups';
@@ -29,7 +31,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
   // Admin turns it on: until their path is passed, only the academy and the guide open), the menu counts, the stuck help
   // and, for Admin, the usage banner all at once instead of one after another
   const path = (await headers()).get('x-pathname') ?? '/staff';
-  const [gate, who, t, stuck, usage, lost] = await Promise.all([
+  const [gate, who, t, stuck, usage, lost, sorts] = await Promise.all([
     gateAllows(path, LEARN) ? null : learn.gate(me.id).catch(() => null),
     ask<{ name: string; role: string }>('staff_read', 'whoami'),
     settle(ask<{ alerts_unread: number; todos_open: number; leads: { pool: number }; sales: { bench: number; returns: number }; payouts: { due: number }; ids_pending: number }>('staff_read', 'today'),
@@ -39,6 +41,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
     me.role === 'admin' ? settle(ask<Array<{ level: string; text: string }>>('admin_read', 'usage_banner'), [], 'usage banner') : Promise.resolve([] as Array<{ level: string; text: string }>),
     // phone alerts that stopped (the push service dropped this person's phone): a banner until they are back on
     settle(ask<{ devices: number; lost: Array<{ device: string; at: string }> }>('staff_read', 'push_lost'), { devices: 0, lost: [] }, 'push lost'),
+    sortsOf(me.id)
   ]);
   if (gate?.blocked) redirect(LEARN.academy);
   return (
@@ -51,7 +54,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
           <SignOutForm sides={['staff']} action="/sso/logout"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></SignOutForm>
           <MotionPauseToggle className="pnav__pause" /></div>
       </PortalMenu>
-      <main className="pmain"><div className="ptools" data-guide="bug-open"><WhatsNew /><ReportBug portal={me.role === 'admin' ? 'admin' : 'staff'} /></div>{lost.lost.length && !lost.devices ? <div className="pc pc--warn" role="status" data-testid="alerts-stopped"><p className="pm">Phone alerts stopped on your {lost.lost[0]?.device ?? "phone"}. Open the BuyBack app and turn them on again on <Link href="/staff/alerts">Alerts</Link>.</p></div> : null}{usage.length ? <div className="pc pc--warn" role="status">{usage.map((u) => <p key={u.text} className="pm"><Link href="/admin/usage">{u.text}</Link></p>)}</div> : null}{children}</main>
+      <main className="pmain"><div className="ptools" data-guide="bug-open"><WhatsNew /><ReportBug portal={me.role === 'admin' ? 'admin' : 'staff'} /></div>{lost.lost.length && !lost.devices ? <div className="pc pc--warn" role="status" data-testid="alerts-stopped"><p className="pm">Phone alerts stopped on your {lost.lost[0]?.device ?? "phone"}. Open the BuyBack app and turn them on again on <Link href="/staff/alerts">Alerts</Link>.</p></div> : null}{usage.length ? <div className="pc pc--warn" role="status">{usage.map((u) => <p key={u.text} className="pm"><Link href="/admin/usage">{u.text}</Link></p>)}</div> : null}<SortPrefs saved={sorts}>{children}</SortPrefs></main>
       <PushKeeper />
       <Tray side="staff" user={me.id} />
       <VoiceEnhancer buttonClass="pb" />

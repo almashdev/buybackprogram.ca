@@ -14,7 +14,7 @@ export default async function Rewards() {
   const me = await requireSeller('/account/rewards');
   const r = await rpc<R | null>('seller_rewards', { p_seller: me.id });
   return (
-    <Page offers={false} title="Your rewards" lead="The more devices you sell us in two years, the higher your tier. Platinum and Diamond sellers get a bonus on their birthday and in the holiday season." trail={[['Home', '/'], ['Your account', '/account'], ['Rewards']]}>
+    <Page offers={false} title="Your rewards" lead="The more devices you sell us in two years, the higher your tier and your bonuses." trail={[['Home', '/'], ['Your account', '/account'], ['Rewards']]}>
       {r ? <div className="max-w-[45rem] space-y-8">
         <section className="rounded-2xl border border-border bg-card p-6"><p className="text-sm text-grey-text">Your tier</p><p className="font-[var(--font-clash)] text-navy text-3xl font-bold">{r.label}</p>
           <p className="text-grey-text mt-2">{r.devices} {r.devices === 1 ? 'device' : 'devices'} sold to us in the last two years. {r.perk}</p>

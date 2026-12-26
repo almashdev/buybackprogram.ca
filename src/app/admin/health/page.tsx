@@ -10,8 +10,9 @@ export default async function Health() {
   const h = await ask<H>('admin_read', 'health_view');
   return (
     <>
-      <Head title="Site health" purpose="Checks the database runs every five minutes, the scheduled jobs, browser errors and staff bug reports. A check that turns red emails every admin once." />
-      <Tiles items={[{ k: 'Emails waiting', v: h.outbox.queued, warn: h.outbox.queued > 20 }, { k: 'Sent, 24 hours', v: h.outbox.sent_24h }, { k: 'Failed', v: h.outbox.failed, warn: h.outbox.failed > 0 }, { k: 'Suppressed', v: h.outbox.suppressed }, { k: 'Database schema', v: String(h.schema).padStart(4, '0') }]} />
+      <Head title="Site health" purpose="Checked every five minutes. A check that turns red emails every Admin once." />
+      <Tiles items={[{ k: 'Emails waiting', v: h.outbox.queued, warn: h.outbox.queued > 20 }, { k: 'Sent, 24 hours', v: h.outbox.sent_24h }, { k: 'Failed', v: h.outbox.failed, warn: h.outbox.failed > 0 }, { k: 'Suppressed', v: h.outbox.suppressed }]} />
+      <p className="pm" style={{ marginBottom: '1rem' }}>Database schema {String(h.schema).padStart(4, '0')}</p>
       <Card title="Checks"><Table caption="Site checks" rows={h.checks} cols={[{ head: 'Check', cell: (c) => c.name }, { head: 'State', cell: (c) => c.ok ? <Badge tone="ok">passing</Badge> : <Badge tone="bad">failing</Badge> }, { head: 'Detail', cell: (c) => c.detail ?? '' }, { head: 'Since', cell: (c) => when(c.since) }, { head: 'Last run', cell: (c) => when(c.checked_at) }]} /></Card>
       <Card title="Data health" warn={h.data_health.some((x) => x.found > 0)}><p className="pm" style={{ marginBottom: '.5rem' }}>Records that do not add up, checked every night. Each finding opens one to-do for Admin and closes by itself when it is fixed.</p>
         <Table caption="Data health" rows={h.data_health} cols={[{ head: 'Check', cell: (x) => x.label }, { head: 'Found', num: true, cell: (x) => x.found ? <Badge tone="bad">{x.found}</Badge> : <Badge tone="ok">0</Badge> }, { head: 'Examples', cell: (x) => x.sample.join(', ') }, { head: 'Checked', cell: (x) => when(x.checked_at) }]} />

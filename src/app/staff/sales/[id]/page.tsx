@@ -48,6 +48,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
         <div>
           {s.kind === 'bulk' && (sales || intake) ? <BulkCard id={id} status={s.status} token={s.token} admin={admin} /> : null}
 
+          {/* density-allow: one record; each card shows only at its stage of the sale and to the role that uses it */}
           {intake && pre && s.signed ? <Card id="way" title="Get the device here">
             <p className="pm" style={{ marginBottom: '.75rem' }}>{s.ready_steps.length ? `The seller has ticked: ${s.ready_steps.map((k) => READY[k] ?? k).join(', ')}.` : 'The seller has not ticked any get-ready step yet.'}</p>
             <ActForm call="staff_do" name="label_set" hidden={{ id }} label="Save and email the label details" done="Sent to the seller.">

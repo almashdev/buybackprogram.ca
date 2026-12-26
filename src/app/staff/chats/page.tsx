@@ -13,7 +13,7 @@ export default async function Chats() {
       <Card title="Last 30 days"><Kv rows={[['Waiting now', d.waiting ? <Badge tone="hot">{d.waiting}</Badge> : '0'], ['Answered from the price table', String(d.answered_by.price_table)], ['Answered from the FAQ', String(d.answered_by.faq + d.answered_by.ai)], ['Answered by staff', String(d.answered_by.staff)]]} /></Card>
       <Card title="Chats"><Table caption="Chats" rows={d.rows} empty="No chats yet." cols={[
         { head: 'First message', cell: (r) => <Link href={`/staff/chats/${r.id}`}>{r.first_line ?? 'Chat'}</Link> },
-        { head: 'Status', cell: (r) => <><Badge tone={r.status === 'waiting' ? 'hot' : r.status === 'open' ? 'ok' : 'muted'}>{r.status}</Badge>{r.status === 'waiting' && r.waiting_since ? <> since {when(r.waiting_since)}</> : null}</> },
+        { head: 'Status', cell: (r) => <Badge tone={r.status === 'waiting' ? 'hot' : r.status === 'open' ? 'ok' : 'muted'}>{r.status}</Badge> }, { head: 'Waiting since', cell: (r) => r.status === 'waiting' ? when(r.waiting_since) : '' },
         { head: 'Email', cell: (r) => r.has_email ? 'given' : '' }, { head: 'Last', cell: (r) => when(r.last_at) }, { head: 'With', cell: (r) => r.owner_name ?? '' }, { head: 'Page', cell: (r) => r.path ?? '' },
       ]} /></Card>
     </>

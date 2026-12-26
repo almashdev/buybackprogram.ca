@@ -12,10 +12,10 @@ export default async function Api() {
   const [ready, d] = await Promise.all([stepUp(me), ask<{ rows: Key[]; enabled: boolean; per_minute: number; phone_per_minute: number }>('staff_read', 'api_keys_list')]);
   return (
     <>
-      <Head title="API and connector" purpose="Connect an assistant such as Claude, or give a script a key. Each acts as one person with that person's role, and every change it makes is previewed first and kept in the audit log." />
+      <Head title="API and connector" purpose="Each key acts as one person, with that person's role. Every change is in the audit log." />
       <Card title="Connect an assistant"><Kv rows={[['Connector address', `${env.appUrl}/api/mcp`], ['Access', d.enabled ? 'On' : 'Off (Settings, sign-in and API access)'], ['Calls a minute, per key', String(d.per_minute)], ['Calls a minute, per phone', String(d.phone_per_minute)]]} />
         <p className="pm" style={{ marginTop: '.5rem' }}>In the assistant, add a custom connector with the address above. It opens our sign-in page; the person approves read only, or read and change. Every Admin gets an email when something connects.</p></Card>
-      <Card title="New API key"><p className="pm" style={{ marginBottom: '.5rem' }}>The key is shown once, right after you make it. Send it as a bearer token to the connector address. It acts as you. For the phone app, each person makes their own key under Help, My account; every key is in the list below, and you can turn any of them off.</p>
+      <Card title="New API key"><p className="pm" style={{ marginBottom: '.5rem' }}>The key is shown once and acts as you. Send it as a bearer token to the connector address. For the phone app, each person makes their own key under Help, My account.</p>
         {ready === 'ok' ? <ScriptKeyForm /> : <StepUpAsk state={ready} next="/admin/api" why="To make a key, confirm it is you." />}</Card>
       <Card title="Keys and connected assistants"><KeyTable rows={d.rows} showWho /></Card>
     </>

@@ -13,10 +13,10 @@ export default async function Business({ searchParams }: { searchParams: Promise
   const d = await ask<{ rows: Row[] }>('staff_read', 'business_list', { view });
   return (
     <>
-      <Head title="Business" purpose="Business enquiries and bulk deals. Start a deal from the enquiry, paste the device list on the deal, send one offer for the lot." />
+      <Head title="Business" purpose="Start a deal from the enquiry, paste the device list, send one offer for the lot." />
       <Tabs current={`/staff/business?view=${view}`} items={[['/staff/business?view=open', 'Open'], ['/staff/business?view=all', 'All']]} />
       <Card title={view === 'all' ? 'Every business enquiry' : 'Open business enquiries and deals'}>
-        <Table caption="Business enquiries" rows={d.rows} empty="No business enquiries yet. They arrive from the business form on the home page and the business pages." cols={[
+        <Table caption="Business enquiries" rows={d.rows} empty="No business enquiries yet. They arrive from the business form on the site." cols={[
           { head: 'Company', cell: (r) => <Link href={`/staff/leads/${r.lead_id}`}>{r.company ?? r.name ?? 'Company'}</Link> },
           { head: 'Asked', cell: (r) => when(r.at) },
           { head: 'Devices', cell: (r) => r.devices ?? (r.count_band ? `${r.count_band} (said)` : '') },
