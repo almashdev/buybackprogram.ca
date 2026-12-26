@@ -114,8 +114,8 @@ select test.eq('with no text', (select count(*) from app.text_outbox where to_ph
 select set_config('app.staff_id', test.id('staff:an_ada')::text, false);
 select test.eq('what a colleague sends by hand goes', app.notify('offer_reminder', 'sam@people.example', jsonb_build_object('sale_id', test.id('an:sale')), 'an:hand') is not null, true);
 select set_config('app.staff_id', '', false);
-update app.sale set status = 'paid_out', paid_at = now() where id = test.id('an:sale');
-select test.eq('someone who sold to us is heard whatever the words say', pg_temp.mail('an-7', 'sam@people.example', '{"why":"bank"}') ->> 'matched', 'new_lead');
+update app.sale set status = 'declined' where id = test.id('an:sale');
+select test.eq('someone we know is heard whatever the words say', pg_temp.mail('an-7', 'sam@people.example', '{"why":"bank"}') ->> 'matched', 'new_lead');
 select test.eq('an automatic reply of theirs is not', pg_temp.mail('an-8', 'sam@people.example', '{"why":"automatic"}') ->> 'why', 'automatic');
 select test.eq('two emails with no message id are two', (pg_temp.mail('', 'x1@people.example') ->> 'matched') || (pg_temp.mail('', 'x2@people.example') ->> 'matched'), 'new_leadnew_lead');
 select test.eq('the staff page of the sale shows the switch', app.door(test.id('staff:an_ada'), 'aal2', 'staff_read', 'sale_get', jsonb_build_object('id', test.id('an:sale'))) ->> 'person_only', 'true');

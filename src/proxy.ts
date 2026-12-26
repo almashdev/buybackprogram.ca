@@ -70,7 +70,7 @@ export async function proxy(req: NextRequest) {
   const out = new Headers();
   const https = url.protocol === 'https:' || req.headers.get('x-forwarded-proto') === 'https';
   // the PDF pages: pdf.js reads some scanned pictures (JPEG 2000) with WebAssembly. Without it such a page shows blank.
-  const wasm = /^\/(sign|staff\/documents|vendor\/pdfjs)\//.test(url.pathname);
+  const wasm = /^\/((sign|vendor\/pdfjs)\/|staff\/documents(\/|$))/.test(url.pathname);
   const { nonce } = applySecurity(out, { turnstile: true, wasm, upgrade: https });
   if (dev) out.set('Content-Security-Policy', (out.get('Content-Security-Policy') ?? '').replace("script-src ", "script-src 'unsafe-eval' "));
   const plain: Record<string, string> = Object.fromEntries(out.entries());
