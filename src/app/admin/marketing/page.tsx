@@ -26,7 +26,7 @@ export default async function Marketing() {
   const d = await ask<V>('admin_read', 'marketing_view');
   return (
     <>
-      <Head title="Marketing" purpose="Events, short videos, marketing photos, advertising and directory listings. Videos and photos are made from our own prices and wait for your approval." />
+      <Head title="Marketing" purpose="Events, videos, photos, ads and directories. Videos and photos wait for your approval." />
 
       <Card title="Events"><p className="pm" style={{ marginBottom: '.5rem' }}>A trade-in day or a drive at a school or office. Published events show on <Link href="/events">/events</Link> until they end.</p>
         <ActForm call="admin_do" name="event_save" label="Save the event (as a draft)" done="Saved. Publish it below.">
@@ -65,7 +65,7 @@ export default async function Marketing() {
           { head: '', cell: (p) => p.status === 'done' ? <><a href={`/media/${p.id}?check=1`} target="_blank" rel="noopener">see it</a> <ActForm call="admin_do" name="marketing_photo_decide" hidden={{ id: p.id, approve: 'true' }} label="Approve" inline done="Approved." /><ActForm call="admin_do" name="marketing_photo_decide" hidden={{ id: p.id, approve: 'false' }} label="Reject" inline done="Rejected." /></> : null }]} /></Card>
 
       <Card title="Advertising"><Kv rows={[['Most all campaigns spend in a day', cad(d.ads_rules.cap)], ['Pause above this cost per lead (7 days)', cad(d.ads_rules.max_per_lead)], ['Draft a campaign when a model\'s top price rises by', `${d.ads_rules.rise_pct}%`]]} />
-        <p className="pm" style={{ margin: '.5rem 0' }}>Each ad links to our page with its campaign tag, so its leads are counted here. The daily job pauses a campaign that costs too much per lead and stops everything at the daily cap. Rules are in Settings, ads; nothing is spent until the ad account keys are set on the server.</p>
+        <p className="pm" style={{ margin: '.5rem 0' }}>A campaign that costs too much per lead is paused, and everything stops at the daily cap (Settings, ads). Spending starts once the ad account keys are on the server.</p>
         <ActForm call="admin_do" name="ad_save" label="Save the campaign (as a draft)" done="Saved. Start it below.">
           <label className="pl" htmlFor="ad-c">Channel</label><select id="ad-c" name="channel" className="pi"><option value="google">Google</option><option value="meta">Facebook and Instagram</option></select>
           <label className="pl" htmlFor="ad-k">Kind</label><select id="ad-k" name="kind" className="pi"><option value="model">One model</option><option value="brand">BuyBack Program</option><option value="business">Business sellers</option></select>

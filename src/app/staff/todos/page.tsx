@@ -8,7 +8,7 @@ export default async function TodosPage() {
   const rows = await ask<Todo[]>('staff_read', 'todos_list');
   return (
     <>
-      <Head title="To do" purpose="Tasks the system raised (overdue replies, missed calls, the weekly price review) and ones you add. Many close themselves when the work is done." />
+      <Head title="To do" purpose="Tasks from the site and your own. Many close by themselves when the work is done." />
       <Card title="Open and recently done">
         <Todos role={me.role} caption="To-dos" rows={rows} empty="Nothing to do." />
       </Card>

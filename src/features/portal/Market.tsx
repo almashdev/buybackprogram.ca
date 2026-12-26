@@ -11,7 +11,7 @@ export async function MarketPrices() {
   const models = prices.models.map((m) => [m.slug, m.name] as const);
   return (<>
     <Card title="Market prices">
-      <p className="pm">Offer is the market median times the offer factor, listing is the median times the listing factor (both are Admin settings). A row with too few samples is marked and the daily job leaves its table price alone. Pin a table price to stop the job changing it.</p>
+      <p className="pm">Offer and listing are the median times a factor (Admin settings). A row with few samples keeps its table price. Pin a price to stop the daily job changing it.</p>
       <Table caption="Market prices" rows={rows} empty="No market prices yet. The daily job fills this in, or add a sample below." cols={[
         { head: 'Model', cell: (r) => `${r.model}, ${r.storage}, ${r.condition}` },
         { head: 'Market median', num: true, cell: (r) => cad(r.median_cents) },

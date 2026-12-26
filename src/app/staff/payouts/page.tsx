@@ -10,7 +10,7 @@ interface P { id: string; sale_id: string; sale_code: string; title: string; kin
   bank_ready: boolean; awx: { queued: boolean; status: string | null; transfer_id: string | null; request_id: string | null; error: string | null; claimed: boolean } | null }
 interface Banks { on: boolean; banks: Array<{ id: string; seller_id: string; seller_name: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean; verified_name: string | null; created_at: string; phone: string | null }> }
 interface D { limit_cents: number; me: string; awx_on: boolean; rows: P[]; totals: { due_cents: number; due_count: number; to_approve: number; sent_today_cents: number; sent_30d_cents: number }; days: Array<{ day: string; ledger_cents: number; count: number; bank_cents: number | null; matched: boolean | null; note: string | null }> }
-const VIEWS = [['open', 'To pay'], ['approve', 'To approve'], ['sent', 'Sent'], ['days', 'Days and reconciliation'], ['banks', 'Bank accounts']] as const;
+const VIEWS = [['open', 'To pay'], ['late', 'Late'], ['approve', 'To approve'], ['sent', 'Sent'], ['days', 'Days and reconciliation'], ['banks', 'Bank accounts']] as const;
 // Airwallex states in plain words (direct deposit, migration 0077)
 const AWX = (a: NonNullable<P['awx']>): string => a.queued ? (a.transfer_id ? `Airwallex is sending it (${(a.status ?? 'made').toLowerCase()})` : a.error ? `Airwallex: ${a.error}` : 'On Airwallex: sends within minutes') : a.error ?? ''
 // The payout ledger. Finance prepares and sends; above the Finance limit an Admin who did not prepare it approves first.
@@ -22,7 +22,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
   const [d, b] = await Promise.all([ask<D>('staff_read', 'payouts_list', { view: view === 'days' || view === 'banks' ? 'sent' : view }), view === 'banks' ? ask<Banks>('staff_read', 'payout_banks') : null]);
   return (
     <>
-      <Head title="Payouts" purpose={`Every dollar paid to sellers. Finance sends up to ${cad(d.limit_cents)} alone; above that an Admin who did not prepare the payout approves it first.`}><form action="/staff/payouts/export" method="get"><button className="pb">Download the ledger (CSV)</button></form></Head>
+      <Head title="Payouts" purpose={`Finance sends up to ${cad(d.limit_cents)} alone. Above that, an Admin who did not prepare it approves first.`}><form action="/staff/payouts/export" method="get"><button className="pb">Download the ledger (CSV)</button></form></Head>
       <Tiles items={[{ k: 'To pay', v: <>{d.totals.due_count} <small>{cad(d.totals.due_cents)}</small></>, warn: d.totals.due_count > 0 }, { k: 'To approve', v: d.totals.to_approve, warn: d.totals.to_approve > 0, href: '/staff/payouts?view=approve' }, { k: 'Sent today', v: cad(d.totals.sent_today_cents) }, { k: 'Sent in 30 days', v: cad(d.totals.sent_30d_cents) }]} />
       <Tabs current={`/staff/payouts?view=${view}`} items={VIEWS.map(([v, l]) => [`/staff/payouts?view=${v}`, l] as [string, string])} />
       {view === 'banks' && b ? <>
@@ -41,7 +41,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
           { head: 'State', cell: (x) => x.matched === null ? <Badge tone="warm">not reconciled</Badge> : x.matched ? <Badge tone="ok">matches</Badge> : <Badge tone="bad">does not match</Badge> },
           { head: 'Reconcile', cell: (x) => <ActForm call="staff_do" name="payout_day_reconcile" hidden={{ day: x.day }} label="Save" inline done="Saved."><label className="sr-only" htmlFor={`b-${x.day}`}>Bank total in dollars</label><input id={`b-${x.day}`} name="$:bank_cents" className="pi" style={{ width: '7rem' }} placeholder="Bank total" /></ActForm> }]} /></Card></>
         : <Card title={VIEWS.find(([v]) => v === view)![1]}>
-          <Table caption="Payouts" rows={d.rows} empty={view === 'open' ? 'Nothing to pay right now.' : 'Nothing here.'} cols={[
+          <Table caption="Payouts" rows={d.rows} empty={view === 'open' ? 'Nothing to pay right now.' : view === 'late' ? 'Every payout is inside the promised time.' : 'Nothing here.'} cols={[
             { head: 'Sale', cell: (y) => <><Link href={`/staff/sales/${y.sale_id}`}>{y.sale_code}</Link>{y.kind === 'correction' ? <> <Badge>correction</Badge></> : null}{y.late ? <> <Badge tone="bad">late</Badge></> : null}</> },
             { head: 'Seller', cell: (y) => y.seller_name ?? '' }, { head: 'Amount', num: true, cell: (y) => cad(y.amount_cents) }, { head: 'Pay to', cell: (y) => [y.method, y.detail].filter(Boolean).join(': ') },
             { head: 'State', cell: (y) => y.awx && y.status !== 'sent' ? <>{AWX(y.awx)}</> : y.status === 'sent' ? `Sent ${when(y.sent_at)}, ref ${y.reference}` : y.blockers.length ? <span className="pf__err">{y.blockers.join('. ')}</span> : y.status === 'failed' ? `Failed: ${y.fail_reason}` : y.status === 'ready' && y.needs_approval ? `Prepared by ${y.prepared_name}, waiting for an Admin` : y.status === 'approved' ? `Approved by ${y.approved_name}` : y.status },
@@ -52,7 +52,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
               : y.awx?.queued ? (me.role === 'admin' && (!y.awx.transfer_id || y.awx.status?.startsWith('APPROVAL_')) ? <ActForm call="admin_do" name="payout_awx_release" hidden={{ id: y.id }} label="Take it off Airwallex" inline done="Taken off.">{y.awx.claimed ? <label className="pm"><input type="checkbox" name="b:checked" /> {y.awx.transfer_id ? <>Transfer {y.awx.transfer_id} is cancelled in Airwallex</> : <>No transfer with request {y.awx.request_id} in Airwallex</>}</label> : null}</ActForm> : null)
               : <>{d.awx_on && y.bank_ready && y.amount_cents > 0 ? <ActForm call="staff_do" name="payout_awx_queue" hidden={{ id: y.id }} label="Send through Airwallex" variant="primary" inline confirm="Send this payout to the seller's verified bank account through Airwallex?" done="On Airwallex. It is recorded as sent when Airwallex pays it." /> : null}
                 <ActForm call="staff_do" name="payout_send" hidden={{ id: y.id }} label="Mark as sent" variant={d.awx_on && y.bank_ready ? 'ghost' : 'primary'} inline done="Sent. The seller has been told."><label className="sr-only" htmlFor={`ref-${y.id}`}>Bank reference</label><input id={`ref-${y.id}`} name="reference" className="pi" placeholder="Bank reference" style={{ width: '10rem' }} /></ActForm></> }]} />
-          <p className="pm" style={{ marginTop: '.5rem' }}>Send the money from the bank first, then record it here with the bank's reference. The seller is emailed at that moment. A seller paid by direct deposit with a verified account can be paid with <b>Send through Airwallex</b> instead: it is recorded and the seller emailed when Airwallex pays it.</p></Card>}
+          <p className="pm" style={{ marginTop: '.5rem' }}>Send the money from the bank first, then record it here with the bank's reference: the seller is emailed. With <b>Send through Airwallex</b> both happen by themselves once it pays.</p></Card>}
     </>
   );
 }

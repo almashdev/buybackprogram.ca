@@ -14,9 +14,9 @@ export default async function Reviews() {
   const [r, codes] = await Promise.all([ask<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), ask<Code[]>('staff_read', 'bonus_codes_list')]);
   return (
     <>
-      <Head title="Reviews and bonus codes" purpose="Every review comes from a seller we paid. Publish it as written; hide only abuse, private details or a review of the wrong business, with a reason." />
+      <Head title="Reviews and bonus codes" purpose="Publish as written. Hide only abuse, private details or the wrong business, with a reason." />
       <Card title="Reviews"><Kv rows={[['Waiting for you', String(r.stats.pending)], ['Published', String(r.stats.published)], ['Hidden', String(r.stats.hidden)], ['Average published', r.stats.average !== null ? `${r.stats.average} of 5` : 'none yet'], ['Sellers asked', String(r.stats.asked)]]} />
-        <Table caption="Reviews" rows={r.rows} empty="No reviews yet. Sellers are asked a few days after their payout." cols={[
+        <Table caption="Reviews" list={{ filters: ['Stars', 'Status'] }} rows={r.rows} empty="No reviews yet. Sellers are asked a few days after their payout." cols={[
           { head: 'Stars', cell: (x) => <Badge tone={x.rating >= 4 ? 'ok' : x.rating <= 2 ? 'bad' : 'warm'}>{x.rating} of 5</Badge> },
           { head: 'Review', cell: (x) => <>{x.body}<br /><span className="pm">{x.display_name}{x.model ? `, ${x.model}` : ''}, {x.sale_id ? <Link href={`/staff/sales/${x.sale_id}`}>{x.sale_code}</Link> : 'no sale matched'}, {when(x.created_at)}, from {FROM[x.source ?? 'site']}{x.review_url ? <> (<a href={x.review_url} rel="noopener nofollow" target="_blank">open</a>)</> : null}</span></> },
           { head: 'Status', cell: (x) => <>{x.status}{x.hidden_reason ? `: ${x.hidden_reason}` : ''}</> },
@@ -24,7 +24,7 @@ export default async function Reviews() {
             {x.status !== 'hidden' ? <details><summary className="pm" style={{ cursor: 'pointer' }}>Hide</summary><ActForm call="staff_do" name="review_decide" hidden={{ id: x.id, publish: 'false' }} label="Hide it" variant="danger" done="Hidden.">
               <label className="pl" htmlFor={`h-${x.id}`}>Reason (kept in the audit log)</label><input id={`h-${x.id}`} name="reason" className="pi" maxLength={300} /></ActForm></details> : null}</> },
         ]} /></Card>
-      {me.role === 'admin' ? <Card title="Add a review from elsewhere"><p className="pm" style={{ marginBottom: '.5rem' }}>Reviews on the business profile come in by themselves every morning. For a review left anywhere else, copy the stars, the name and the words exactly and paste the link, so anyone can check it. It is published as written and matched to a paid seller when the name and date fit.</p>
+      {me.role === 'admin' ? <Card title="Add a review from elsewhere"><p className="pm" style={{ marginBottom: '.5rem' }}>Reviews on the business profile come in by themselves every morning. For one left elsewhere, copy the stars, the name and the words exactly, and paste the link.</p>
         <ActForm call="admin_do" name="outside_review_add" label="Add the review" done="Added and published.">
           <label className="pl" htmlFor="or-r">Stars</label><select id="or-r" name="rating" className="pi" defaultValue="5">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}</select>
           <label className="pl" htmlFor="or-n">Reviewer&apos;s name as shown</label><input id="or-n" name="name" className="pi" maxLength={80} required />
@@ -32,7 +32,7 @@ export default async function Reviews() {
           <label className="pl" htmlFor="or-d">Date written</label><input id="or-d" name="written_on" type="date" className="pi" />
           <label className="pl" htmlFor="or-u">Link to the review</label><input id="or-u" name="review_url" type="url" className="pi" placeholder="https://" required />
         </ActForm></Card> : null}
-      <Card title="Bonus codes"><p className="pm" style={{ marginBottom: '.5rem' }}>A bonus code adds money to a seller&apos;s offer when it is made: the seller types it on the sell request, or it is matched by their email address. One use per sale unless you allow more. Prize codes from the game show here too.</p>
+      <Card title="Bonus codes"><p className="pm" style={{ marginBottom: '.5rem' }}>A code adds money to the offer. The seller types it on the sell request, or it is matched by their email address. Prize codes from the game show here too.</p>
         <ActForm call="staff_do" name="bonus_code_make" label="Make a code" done="Made. It is at the top of the list.">
           <label className="pl" htmlFor="bc-c">Bonus in dollars (1 to 200)</label><input id="bc-c" name="$:cents" className="pi" inputMode="decimal" style={{ width: '8rem' }} />
           <label className="pl" htmlFor="bc-m">Smallest sale it applies to, in dollars (optional)</label><input id="bc-m" name="$:min_sale_cents" className="pi" inputMode="decimal" style={{ width: '8rem' }} />

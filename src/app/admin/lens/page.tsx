@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export default async function LensPage() {
   await requireAdmin('/admin/lens');
   return (<>
-    <Head title="Lens" purpose="Where people click, where they get stuck and how far they read on the public pages. Watch a live visitor's page." />
+    <Head title="Lens" purpose="Where people click, get stuck and stop reading. Watch a live visitor's page." />
     <Card title="Lens"><LensPanel admin /></Card>
   </>);
 }

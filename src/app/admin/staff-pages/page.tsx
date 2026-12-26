@@ -14,7 +14,7 @@ export default async function StaffPages() {
   const d = await ask<StaffPagesData>('admin_read', 'staff_pages'), s = d.settings, free = s.plans.find((p) => p.key === 'free')?.limits.items ?? 10;
   return (
     <>
-      <Head title="Staff pages" purpose={`Each person in Sales can publish one page with today's prices and a form. A suspended person's page is hidden at once. ${d.rows.filter((r) => r.live).length} live now.`} />
+      <Head title="Staff pages" purpose={`One page for each person in Sales. A suspended person's page is hidden. ${d.rows.filter((r) => r.live).length} live now.`} />
       <Card title="People and their pages">
         <Table caption="Staff pages" rows={d.rows} empty="Nobody has the Sales role yet." cols={[
           { head: 'Person', cell: (r) => r.name },
