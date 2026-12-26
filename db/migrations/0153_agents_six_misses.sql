@@ -201,6 +201,10 @@ select pg_temp.patch_fn('app.agent_op(text,text,jsonb)'::regprocedure, $o$status
 
 revoke all on function app._agent_theirs(jsonb), app._agent_owes(jsonb, text), app._agent_wrote_again(app.agent_item, text), app._agent_reopen(app.agent_item), app._agent_money_error(uuid, text) from public, anon, authenticated, service_role;
 
+-- Here the money goes out: a price said of "your offer" is the offer on their sale, and nobody hears that we paid before a payout is sent
+select pg_temp.patch_fn('app._agent_money_error(uuid,text)'::regprocedure, $o$|project|sale|price)\M|$o$, $n$|project|sale|price|offer|quote|payout)\M|$n$);
+select pg_temp.patch_fn('app._agent_money_error(uuid,text)'::regprocedure, $o$|\myou(''ve| have)? (already |fully )?paid\M)';$o$, $n$|\myou(''ve| have)? (already |fully )?paid\M|\m(we|i)(''ve| have)?( just| already| now)? (sent|paid|transferred|e-?transferred|released|issued)( out)? (you|your|the) (\w+ )?(\$|payment|payout|e-?transfer|money|funds|cash|in full|for)|\m(your|the) (\w+ )?(payment|payout|e-?transfer|money|funds) (was|were|has been|have been|is|has|went)( already| now)? (sent|paid|issued|released|out|gone)\M|\myou(''ve| have| were)( already| now)?( been)? paid\M)';$n$);
+
 -- a message or lead nobody answered is found for 60 days, not 14: one from before the agents were switched on was never taken (a chat stays at 14)
 select pg_temp.patch_fn('app._agent_inbox()'::regprocedure, $o$and since > now() - interval '14 days'$o$, $n$and since > now() - case when kind = 'chat' then interval '14 days' else interval '60 days' end$n$);
 

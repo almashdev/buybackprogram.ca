@@ -10,4 +10,4 @@ import { siteAi } from '@/server/site-ai';
 export const dynamic = 'force-dynamic';
 export const POST = agentRoute((keyHash, op, args) => rpc('agent_op', { p_key_hash: keyHash, p_op: op, p_args: args }), {}, undefined,
   // before an agent starts: the site's own code, then its AI, answer a form, an email or a message when the facts hold the answer (REQ-142)
-  async ({ record }) => { const text = askedIn(record); return text ? siteAnswer(buybackChat(await siteFacts()), siteAi(), { text }) : null; });
+  async ({ record }) => { const text = askedIn(record); return text ? siteAnswer(buybackChat(await siteFacts()), await siteAi().catch(() => null), { text }) : null; });

@@ -21,9 +21,10 @@ export async function chatSend(b: { token?: unknown; body?: unknown; visitor?: u
   try {
     const r = await rpc<{ token: string; needs_ai: boolean; faq?: Faq[]; facts?: Record<string, unknown> }>('chat_send', { p: { token: typeof b.token === 'string' ? b.token : null, body,
       visitor: typeof b.visitor === 'string' ? b.visitor.slice(0, 64) : null, path: pageField(b.path) ?? null } });
-    // Instant reply (REQ-103): a payment or legal question reads a fixed answer at once, then a person takes over
+    // Instant reply (REQ-103): a payment or legal question reads a fixed answer at once, then a person takes over. Someone who asks for a
+    // person, or complains, gets a person: no word match and no AI in between (a cracked screen is a price question here)
     const why = r.needs_ai ? escalationFor(body) : null;
-    if (why && HOLD[why]) { await rpc('chat_bot_say', { p_token: r.token, p_body: HOLD[why], p_source: 'faq' }); await rpc('chat_handoff', { p_token: r.token, p_why: `instant reply: ${why}` }); }
+    if (why && why !== 'problem') { if (HOLD[why]) await rpc('chat_bot_say', { p_token: r.token, p_body: HOLD[why], p_source: 'faq' }); await rpc('chat_handoff', { p_token: r.token, p_why: `instant reply: ${why}` }); }
     else if (r.needs_ai) {
       const known = siteAnswer(body, await siteFacts());
       if (known) await rpc('chat_bot_say', { p_token: r.token, p_body: known, p_source: 'faq' });
@@ -37,7 +38,7 @@ export async function chatSend(b: { token?: unknown; body?: unknown; visitor?: u
 async function nextAnswer(token: string, question: string, faq: Faq[]): Promise<void> {
   const known = fakeAnswer(question, faq);
   if (known !== 'NO_ANSWER') { await rpc('chat_bot_say', { p_token: token, p_body: known, p_source: 'faq' }); return; }
-  const a = await siteFacts().then((s) => kitAnswer(buybackChat(s, faq), siteAi(), { text: question, waits: true })).catch(() => null);
+  const a = await Promise.all([siteFacts(), siteAi()]).then(([s, ai]) => kitAnswer(buybackChat(s, faq), ai, { text: question, waits: true })).catch(() => null);
   if (a) await rpc('chat_bot_say', { p_token: token, p_body: a.reply, p_source: 'ai' });
   else await rpc('chat_handoff', { p_token: token, p_why: 'not in the FAQ' });
 }

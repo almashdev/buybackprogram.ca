@@ -148,3 +148,11 @@ do $$ declare v uuid; v2 uuid; begin
   perform test.ok('a lead of 40 days ago without an answer is still found', exists (select 1 from app.agent_role r, app._agent_work(r.role) w where w.source = 'inbox' and w.ref like v || '@%'));
   perform test.ok('one of 70 days ago is left', not exists (select 1 from app.agent_role r, app._agent_work(r.role) w where w.source = 'inbox' and w.ref like v2 || '@%'));
 end $$;
+-- money goes out here: what we say about the offer and the payout is what the sale says
+create temp table six_b as select i.id from app.agent_item i order by i.id desc limit 1;
+update app.agent_call set state = 'old' where item_id = (select id from six_b);
+insert into app.agent_call (item_id, tool, args, hash, state, figures, owes, paid) select i.id, 'sale_get', '{}', 'six_b', 'read', '{m:300}', '{300}', '{0}' from app.agent_item i where i.id = (select id from six_b);
+select test.ok('never said while nothing is paid out: ' || x, app._agent_money_error((select id from six_b), x) is not null) from unnest(array['Your offer is $350.', 'We have sent your e-Transfer of $300.', 'You have been paid $300.', 'Your payout was sent.', 'We paid you $300.']) x;
+select test.ok('fine to say: ' || x, app._agent_money_error((select id from six_b), x) is null) from unnest(array['Your offer is $300.', 'You are paid by e-Transfer after we inspect the device.', 'Your payout has not been sent yet.', 'Once we accept the device, your payout is sent within one business day.', 'The label is free.', 'You are paid by Interac e-Transfer.']) x;
+update app.agent_call set paid = '{300}', owes = '{0}' where item_id = (select id from six_b) and state = 'read';
+select test.ok('after the payout it is true: ' || x, app._agent_money_error((select id from six_b), x) is null) from unnest(array['We have sent your e-Transfer of $300.', 'You have been paid $300.', 'Your payout was sent.']) x;

@@ -19,6 +19,8 @@ const TOPICS: Array<[Parameters<typeof faqAnswer>[1], RegExp]> = [
   ['insured', /\binsur(e|ed|ance)\b|\b(lost|damaged) (in|by) (the )?(mail|post|transit|shipping|courier)\b/i],
   ['box', /\b(what|should i|do i|need to)\b[^.?!]*\b(include|put in|in the (box|parcel|package)|send (with|the (box|charger))|charger|original box|accessories|pack)\b/i]
 ];
+/** The same topics for the kit's code step, which answers a form, an email or a message before an agent starts (REQ-142). */
+export const chatFaqs = (s: SiteFacts) => TOPICS.map(([topic, test]) => ({ topic: String(topic), test, reply: () => faqAnswer(s, topic) ?? '' }));
 /** The site's own answer to a short question about one topic, or null (the database's FAQ, then a person). */
 export function siteAnswer(text: string, s: SiteFacts): string | null {
   const why = escalationFor(text);
