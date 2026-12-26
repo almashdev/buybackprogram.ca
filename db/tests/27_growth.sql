@@ -76,7 +76,8 @@ select app.growth_tick();
 select test.eq('and is sent once', (select count(*) from app.notification_outbox where code = 'comeback_1w' and to_address = 'comeback@example.test'), 1::bigint);
 -- holiday greetings (REQ-132, 0133): consent, address and switches first; one code an offer, once a person, with a cap and a last day
 create temp table hday as select '2027-07-01 15:00Z'::timestamptz t, '2027-07-01'::date d;
-select test.eq('off as shipped', (select enabled from app.greeting_settings), false);
+select test.eq('greetings are on (0147)', (select enabled from app.greeting_settings), true);
+update app.greeting_settings set enabled = false where id;
 select test.eq('no mailing address: no greeting may go', app.greeting_room((select t from hday)), -1);
 update app.setting set value = '"100 Example Street, Toronto"' where key = 'company_address';
 select test.ok('off: no room and no run on a holiday, with all else in place', app.greeting_room((select t from hday)) = 0 and app.greeting_open((select t from hday)) = 'off' and not exists (select 1 from app.greeting_run));
