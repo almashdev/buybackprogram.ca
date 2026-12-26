@@ -23,8 +23,9 @@ concurrency:
 jobs:
   ios:
     if: ${{ !inputs.reuse }}
+    # a pull request builds on an Intel Mac: GitHub dropped three arm64 jobs on Dec 26 after hours in line ("not acquired by Runner")
     # only the Duo needs a build from the scarce xcode-27 Macs: ask for iphone or ipad alone and it starts at once
-    runs-on: ${{ inputs.screens && (inputs.only == '' || inputs.only == 'duo') && 'xcode-27' || inputs.screens && inputs.only == 'iphone' && !inputs.final && 'macos-26-intel' || 'macos-26' }}
+    runs-on: ${{ inputs.screens && (inputs.only == '' || inputs.only == 'duo') && 'xcode-27' || (!inputs.screens || inputs.only == 'iphone' && !inputs.final) && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 75
     defaults: { run: { working-directory: apps/buyback-native } }
     steps:
