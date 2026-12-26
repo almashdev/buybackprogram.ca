@@ -2,11 +2,12 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { redirectIfRetired } from '@almash/kit/src/seo/removed-pages-next.ts';
 import { retiredSlug } from '@/lib/seo/retired';
-import { faq as faqLd, pageMeta, service } from '@almash/kit/seo';
+import { faq as faqLd, pageMeta, placeTitle, service } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { LeadForm } from '@/features/forms/LeadForm';
 import { businessBenefits } from '@/features/home/content';
 import { SITE } from '@/lib/site-seo';
+import { ontario } from '@/lib/seo/grid';
 import { dollars, siteFacts } from '@/server/site';
 import { VizBoard, VizFaq, type VizSection } from '@almash/kit/seo-viz';
 import { linksSection } from './viz';
@@ -16,11 +17,13 @@ import { industryPage } from './data';
 // settings, prices from the table; a pair that makes no sense does not exist.
 const cap = (s: string) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
 async function load(type: string, industry: string, place: string | null) { const d = await industryPage(type, industry, place); if (d.status !== 'ok') { redirectIfRetired(`/business/sell-${type}/${industry}${place ? `/${place}` : ''}`, retiredSlug); notFound(); } return d; }
-const titleFor = (plural: string, ind: string, where: string) => [`Sell ${plural} from ${cap(ind)}${where}`, `${plural} from ${cap(ind)}${where}`, `Sell ${plural} from ${cap(ind)}`].find((t) => t.length <= 60) ?? `Sell ${plural}: ${cap(ind)}`.slice(0, 60);
+const titleFor = (plural: string, i: { name: string; plural: string }, place: { slug: string; name: string } | null) => { const p = cap(i.plural), few = p.replace(/^Delivery And /, '').replace(/ (Companies|Brokerages|Stores)$/, ''), kind = plural.replace(/^(Samsung|Google|Other) /, '');
+  return placeTitle([`Sell ${plural} from ${p}`, `${plural} from ${p}`, `${kind} from ${few}`, `${few}: ${kind}`], place ? ontario(place) : null, ': One Bulk Quote'); };
 export async function industryMetadata(type: string, industry: string, place: string | null): Promise<Metadata> {
   const d = await load(type, industry, place);
   const where = d.place ? ` in ${d.place.name}` : '';
-  return pageMeta(SITE, { title: titleFor(d.type.plural, d.industry.plural, where), path: `/business/sell-${d.type.id}/${d.industry.slug}${d.place ? `/${d.place.slug}` : ''}`, noindex: !d.index,
+  const path = `/business/sell-${d.type.id}/${d.industry.slug}${d.place ? `/${d.place.slug}` : ''}`;
+  return pageMeta(SITE, { title: titleFor(d.type.plural, d.industry, d.place), path, noindex: !d.index,
     description: `One quote, one collection and one payment for your ${d.industry.name}'s used ${d.type.plural}${where}. Every device erased and listed on your statement.`.slice(0, 160) }) as Metadata;
 }
 export async function IndustryPage({ type, industry, place }: { type: string; industry: string; place: string | null }) {

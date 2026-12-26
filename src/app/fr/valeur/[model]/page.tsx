@@ -11,7 +11,7 @@ import { siteFacts } from '@/server/site';
 
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ model: string }> };
-// The French "what is it worth" page: the same price table and quality gate as /worth/<model>, with hreflang both ways.
+// The French "what is it worth" page: the same price table as /worth/<model>, with hreflang both ways.
 async function load(slug: string) {
   const [d, s] = await Promise.all([seoPage('worth', slug, null), siteFacts()]);
   if (!s.lang_fr_on || d.status !== 'ok' || !d.model) notFound();

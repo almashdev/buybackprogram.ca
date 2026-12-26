@@ -24,35 +24,21 @@ select test.ok('once, not on every run', (select app.site_checks_run() is not nu
 select test.suite('seo');
 select test.eq('a worth page with current prices is indexable', app.seo_page('worth', 'iphone-15', null) ->> 'index', 'true');
 select test.ok('with at least 8 page facts', (app.seo_page('worth', 'iphone-15', null) ->> 'facts')::integer >= 8);
-select test.eq('a place page without a local signal is noindex', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'false');
-select test.eq('and still answers for people', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'status', 'ok');
-select test.eq('place pages are not in the sitemap yet', (select count(*) from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' like '/sell/%'), 0::bigint);
+select test.eq('a place page is offered to search with no sale there and carrier days not confirmed (0136)', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'true');
+select test.eq('and so is one storage and condition', app.seo_page('worth', 'iphone-15', null, '128gb', 'good') ->> 'index', 'true');
+select test.ok('every model and storage, every place and every family is in the lists of the sitemaps', (select jsonb_array_length(l -> 'models') = (select count(*) from app.device_model m join app.device_type t on t.id = m.type_id where m.active and t.active)
+  and exists (select 1 from jsonb_array_elements(l -> 'models') m where m ->> 'slug' = 'iphone-15' and m -> 'specs' ? '128gb/good') and l -> 'sell' ? 'toronto' and l -> 'places' ? 'toronto' and l -> 'business' ? 'toronto' and l -> 'types' ? 'iphone' and l -> 'industries' ? 'sell-ipad/dental-clinics' from (select app.seo_lists() l) x));
 select app.door(test.id('staff:admin'), 'aal2', 'admin_do', 'carrier_days_set', '{"province":"ON","days_min":1,"days_max":3,"confirmed":true}');
-select test.eq('confirmed carrier days alone are not enough: the place needs its facts', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'false');
-update app.place set population = null, lat = null, lng = null where slug = 'toronto';   -- migration 0072 loaded the census facts; take them away for the gate test
-select test.ok('the reason names the missing place facts', app.seo_page('sell', 'iphone-15', 'toronto') -> 'reasons' ? 'no place facts yet (population and coordinates from a named source)');
 select test.ok('the kit place set is loaded: 444 places, upper tier without pages', (select count(*) from app.place) = 444 and not exists (select 1 from app.place where tier = 'upper' and active));
--- the facts are back (test values here; migration 0072 holds the real ones from the 2021 census)
-update app.place set population = 1, lat = 43.65, lng = -79.38 where slug = 'toronto';
-select test.eq('confirmed carrier days and place facts alone are not a local signal: the page would only swap a name', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'false');
-select test.ok('the reason names the sellers paid from the place', app.seo_page('sell', 'iphone-15', 'toronto') -> 'reasons' ? 'too few sellers paid from this place in 12 months');
-select test.ok('and the place stays out of the sitemap', not exists (select 1 from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' = '/sell/iphone-15/toronto'));
--- test values only: three sellers from Toronto paid this year (removed again below)
-with s as (insert into app.seller (email, address) select 'seo-seller-' || i || '@example.test', '{"city":"Toronto","province":"ON"}' from generate_series(1, 3) i returning id)
-insert into app.sale (code, title, offer_cents, status, seller_id, paid_at) select app.sale_code(), 'SEO test device', 10000, 'paid_out', id, now() - interval '1 month' from s;
-select test.eq('three sellers paid from the place make the local signal', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'true');
-select test.eq('and the page shows that count', (app.seo_page('sell', 'iphone-15', 'toronto') #>> '{place,sellers_paid}')::integer, 3);
-select test.ok('then the top models appear by place in the sitemap', (select count(*) from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' = '/sell/iphone-15/toronto') = 1);
-delete from app.sale where title = 'SEO test device'; delete from app.seller where email like 'seo-seller-%@example.test';
 update app.device_price dp set active = false from app.device_model m where m.id = dp.model_id and m.slug = 'iphone-15';
-select test.eq('pausing the offer makes the page noindex', app.seo_page('worth', 'iphone-15', null) ->> 'index', 'false');
-select test.eq('and drops it from the sitemap', (select count(*) from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' like '%/iphone-15' or x ->> 'path' like '%/iphone-15/%'), 0::bigint);
+select test.eq('pausing the offer keeps the page in search: it says ask us', app.seo_page('worth', 'iphone-15', null) ->> 'index', 'true');
+select test.eq('and in the sitemap', (select count(*) from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' = '/worth/iphone-15'), 1::bigint);
 select test.ok('and no related list links to it', not exists (select 1 from jsonb_array_elements(app.seo_page('worth', 'iphone-15-plus', null) -> 'related') r where r ->> 'slug' = 'iphone-15'));
 select test.ok('a price change queues the page for IndexNow', exists (select 1 from app.indexnow_queue where path = '/worth/iphone-15' and sent_at is null));
-select test.ok('only gated pages are handed to IndexNow', not exists (select 1 from jsonb_array_elements_text(app.indexnow_take(1000) -> 'paths') p where p = '/worth/iphone-15'));
+select test.ok('a page with no price today is still handed to IndexNow', exists (select 1 from jsonb_array_elements_text(app.indexnow_take(1000) -> 'paths') p where p = '/worth/iphone-15'));
 select test.eq('a synonym answers a redirect to the model page', app.seo_page('sell', '13-pro-max', 'toronto') ->> 'to', '/sell/iphone-13-pro-max/toronto');
 select test.eq('an unknown place is not found', app.seo_page('sell', 'iphone-13', 'atlantis') ->> 'status', 'not_found');
-select test.eq('a single storage and condition page is noindex', app.seo_page('worth', 'iphone-13', null, '128GB', 'good') ->> 'index', 'false');
+
 update app.carrier_days set region_on = false where province = 'ON';
 select test.eq('a switched-off region is not found', app.seo_page('sell', 'iphone-13', 'toronto') ->> 'status', 'not_found');
 update app.carrier_days set region_on = true where province = 'ON';  -- back on: the smoke run uses this database

@@ -96,9 +96,12 @@ export function placeCards(place: PlaceRef | null, nearby: PlaceRef[], ids: read
 /** The kit blocks BuyBack uses (shared list A1, A2, A7, A9, A11, A26, A51). */
 export const PLACE_IDS = ['people', 'age', 'income', 'languages', 'commute', 'climate', 'nearby'] as const;
 
+/** A use-case page takes the cards its own reader needs, so the pages of one model do not repeat each other (almash REQ-112). */
+const BY_USE: Record<string, readonly string[]> = { upgrading: ['before-you-send'], 'trade-for-cash': ['payout', 'scams'], 'office-clearout': ['fleet'], students: ['condition-guide'], estates: ['before-you-send', 'condition-guide'] };
 /** All the cards of a sell page, in page order, and the sources to print under them. */
-export function sellBoard(f: BlockFacts, place: PlaceRef | null, nearby: PlaceRef[]): { sections: VizSection[]; sources: Source[] } {
-  const own = [offerBars(f), priceHistory(f), inspection(f), payout(f), transit(f), prepare(), fleet(f), scams()].filter((s): s is VizSection => !!s);
+export function sellBoard(f: BlockFacts, place: PlaceRef | null, nearby: PlaceRef[], use: string | null = null): { sections: VizSection[]; sources: Source[] } {
+  const mine = use ? BY_USE[use] : undefined; const common = ['offer-by-condition', 'price-history'];
+  const own = [offerBars(f), priceHistory(f), inspection(f), payout(f), transit(f), prepare(), fleet(f), scams()].filter((s): s is VizSection => !!s && (!mine || common.includes(s.id) || mine.includes(s.id)));
   const loc = placeCards(place, nearby, PLACE_IDS);
   const sources: Source[] = [{ name: SRC_TABLE, url: '/devices' }, ...loc.sources];
   return { sections: [...own, ...loc.sections], sources };

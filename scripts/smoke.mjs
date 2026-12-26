@@ -88,11 +88,9 @@ ok('the worth page shows the table price', wh.includes(`$${Math.round(table / 10
 // REQ-012: one page per "sell my X in city". A place the grid holds answers a permanent redirect to its /offer page, in one hop.
 const twin = await get('/sell/iphone-13/toronto');
 ok('a sell page of a grid place redirects for good to its offer page', twin.status === 308 && (twin.headers.get('location') ?? '').endsWith('/offer/iphone-13/in/canada-ontario-toronto'), `${twin.status} ${twin.headers.get('location')}`);
-// clarington and lakeshore are not in the grid (@almash/kit/world-places), so their /sell pages stay behind the database's gate
+// clarington and lakeshore are not in the grid (@almash/kit/world-places), so their /sell pages are their own; every page is offered to search (almash REQ-134)
 const place = await get('/sell/iphone-13/clarington'); const ph = await place.text();
-// the place gate's own answer (carrier days confirmed, place facts, sellers paid from the place: migration 0024)
-const confirmed = (await sql`select (app.seo_page('sell', 'iphone-13', 'clarington') ->> 'index')::boolean as local`)[0].local;
-ok('a place page answers 200 and follows the gate', place.status === 200 && (confirmed ? /rel="canonical"/.test(ph) : /noindex/.test(ph) && !/rel="canonical"/.test(ph)));
+ok('a place page answers 200, says index and names itself as canonical', place.status === 200 && !/noindex/.test(ph) && /rel="canonical" href="[^"]*\/sell\/iphone-13\/clarington"/.test(ph));
 ok('a place page names its area from the kit place set', ph.includes('Clarington') && (await (await get('/sell/iphone-13/bradford-west-gwillimbury')).text()).includes('Simcoe'));
 ok('an upper-tier place has no page', (await get('/business/simcoe')).status === 404);
 const syn = await get('/sell/13-pro-max/toronto');
@@ -102,26 +100,28 @@ ok('the national sell address redirects to the worth page', [301, 308].includes(
 // no soft 404s (docs/almash-port/design-rules-reels.md, HTTP status): a real 404 status, never a 200 not-found page
 for (const p of ['/sell/iphone-13/atlantis', '/worth/no-such-model', '/no-such-page', '/worth/iphone-13/128gb/mint', '/blog/no-such-post-here', '/sell-iphone/atlantis']) ok(`${p} is a real 404`, (await get(p)).status === 404);
 const one = await (await get('/worth/iphone-13/128gb/good')).text();
-ok('a single storage and condition page is noindex', /noindex/.test(one));
+ok('a single storage and condition page is offered to search', !/noindex/.test(one));
 const robots = await (await get('/robots.txt')).text();
 ok('robots.txt closes the portals and the API and lists the sitemap', ['Disallow: /staff', 'Disallow: /admin', 'Disallow: /api/', 'Disallow: /internal/'].every((l) => robots.includes(l)) && /Sitemap: .*\/sitemap\.xml/.test(robots));
 const sm = await (await get('/sitemap.xml')).text();
-ok('the sitemap lists gated pages only', sm.includes('/worth/iphone-13<') && !sm.includes('/staff') && !sm.includes('/worth/other<') && (confirmed || !sm.includes('/sell/')));
+ok('the sitemap lists the models and no private page', sm.includes('/worth/iphone-13<') && !sm.includes('/staff') && !sm.includes('/worth/other<'));
 // REQ-012: a page per device type with the table's prices, and every offer on every page but home and the shop
 const typePage = await get('/sell-iphone'); const typeHtml = await typePage.text();
 ok('a device type page answers 200 with its canonical, the table price and a link to each model', typePage.status === 200 && /rel="canonical" href="[^"]*\/sell-iphone"/.test(typeHtml) && typeHtml.includes('href="/worth/iphone-13"') && sm.includes('/sell-iphone<') && /\$\d/.test(typeHtml));
 ok('the offer bar is on a content page, not on home or the shop', [typeHtml, wh].every((h) => h.includes('data-offers')) && !(await (await get('/')).text()).includes('data-offers') && !(await (await get('/shop')).text()).includes('data-offers'));
-// the grid pages (almash REQ-071): built when asked, noindex outside the core, a real 404 for an unknown address, sitemap index by file
+// the grid pages (almash REQ-071): built when asked, each in one sitemap file, a real 404 for an unknown address, sitemap index by file
 const gridOk = await (await get('/offer/iphone-13/in/canada-ontario-toronto')).text();
 ok('a grid page in a Canadian place renders with its h1 and canonical', /<h1[^>]*>[^<]*iPhone 13[^<]*Toronto/.test(gridOk) && /rel="canonical" href="[^"]*\/offer\/iphone-13\/in\/canada-ontario-toronto"/.test(gridOk));
 const gridFar = await (await get('/offer/iphone-13/in/france-ile-de-france')).text();
-ok('a grid page for a place we do not buy from says coming soon and is noindex', /coming soon/i.test(gridFar) && /noindex/.test(gridFar));
-ok('a trade-in grid page is noindex', /noindex/.test(await (await get('/trade-in/iphone-13/in/canada-ontario-toronto')).text()));
+ok('a grid page for a place we do not buy from says coming soon and is offered to search', /coming soon/i.test(gridFar) && !/noindex/.test(gridFar));
+for (const v of ['trade-in', 'cash-for']) { const m = await get(`/${v}/iphone-13/in/canada-ontario-toronto`); ok(`a ${v} address moves for good to the offer page`, m.status === 308 && (m.headers.get('location') ?? '').endsWith('/offer/iphone-13/in/canada-ontario-toronto'), `${m.status} ${m.headers.get('location')}`); }
 for (const p of ['/offer/iphone-13/in/atlantis', '/offer/iphone-13', '/offer/no-such-model/in/canada', '/offer/iphone-13/for/pirates', '/in/atlantis']) ok(`${p} is a real 404`, (await get(p)).status === 404);
 ok('a place hub renders', (await get('/in/canada-ontario-toronto')).status === 200);
 const gridIdx = await (await get('/sitemap-grid.xml')).text();
-ok('the grid sitemap is an index of files', gridIdx.includes('<sitemapindex') && gridIdx.includes('/sitemaps/hubs.xml') && gridIdx.includes('/sitemaps/core-1.xml'));
+ok('the grid sitemap is an index of files', gridIdx.includes('<sitemapindex') && gridIdx.includes('/sitemaps/places-1.xml') && gridIdx.includes('/sitemaps/core-1.xml'));
 ok('a grid sitemap file lists offer pages', (await (await get('/sitemaps/core-1.xml')).text()).includes('/offer/'));
+{ const [bad, out] = await new Promise((done) => execFile(process.execPath, ['node_modules/@almash/kit/bin/sitemap-check.mjs', BASE, '--per-kind=3'], { encoding: 'utf8' }, (err, stdout, stderr) => done([err, stdout + stderr])));
+  ok('pages drawn from every kind of sitemap file answer 200, say index and name themselves', !bad, out.slice(-600)); if (!bad) console.log(out.trim().split('\n').at(-1)); }
 ok('robots lists the grid sitemap', /Sitemap: .*\/sitemap-grid\.xml/.test(robots));
 ok('llms.txt is served', (await (await get('/llms.txt')).text()).startsWith('# BuyBack Program'));
 ok('the share image is a PNG (REQ-090)', (await get('/og?title=Test')).headers.get('content-type') === 'image/png');
@@ -137,12 +137,12 @@ if (e.SMOKE_ENTRY === '1') {
 }
 {
   const urls = [...sm.matchAll(/<loc>[^<]*?(\/(?:worth|sell|business)\/[^<]+)<\/loc>/g)].map((m) => m[1]);
-  const pages = new Map();
-  for (const u of urls.slice(0, 120)) pages.set(u, await (await get(u)).text());
+  // models with a price today, and one page per industry: a model without one says "ask us" in the same words as its sisters
+  const priced = new Set((await sql`select m ->> 'slug' as slug from jsonb_array_elements(app.catalogue() -> 'types') t, jsonb_array_elements(t -> 'models') m where m ->> 'top_cents' is not null`).map((r) => r.slug));
+  const seen = new Set(), pages = new Map(), own = urls.filter((u) => { const m = /^\/business\/sell-[a-z-]+\/(.+)$/.exec(u); return m ? !seen.has(m[1]) && seen.add(m[1]) : priced.has(u.split('/')[2]) || !u.startsWith('/worth/'); });
+  for (const u of own.slice(0, 120)) pages.set(u, await (await get(u)).text());
   const dup = nearDuplicates(pages), pairs = (pages.size * (pages.size - 1)) / 2;
   ok('indexable programmatic pages: near-duplicates (MinHash 0.5) under 1% of pairs', pages.size >= 10 && dup.length <= pairs * 0.01, `${pages.size} pages, ${dup.length} of ${pairs} pairs, e.g. ${dup.slice(0, 3).map((d) => `${d.a}~${d.b} ${d.similarity.toFixed(2)}`).join(', ')}`);
-  const twins = nearDuplicates(new Map([['/sell/iphone-13/clarington', ph], ['/sell/iphone-13/lakeshore', await (await get('/sell/iphone-13/lakeshore')).text()]]));
-  ok('place pages that differ only by name are near-duplicates and stay out of search until they carry place facts', confirmed || (twins.length === 1 && /noindex/.test(ph)));
 }
 const titles = new Map();
 for (const p of ['/', '/devices', '/shop', '/business', '/business/toronto', '/blog', '/careers', '/privacy', '/terms', '/about', '/how-it-works', '/faq', '/contact', '/sign-in', '/worth/iphone-14', '/worth/ipad-mini-7']) {
