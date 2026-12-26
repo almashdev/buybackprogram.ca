@@ -1,4 +1,4 @@
--- 0135: every page is offered to search (almash REQ-134; the owner, Dec 26: "offering every single page, then use the same rules
+-- 0136: every page is offered to search (almash REQ-134; the owner, Dec 26: "offering every single page, then use the same rules
 -- for the other Almash builds"). A page that answers says index and stands in a sitemap file: a model with no price today says
 -- "ask us", a place we do not buy from yet says "coming soon". No quality gate is left. What stays out: a retired model, a family an
 -- Admin switched off, private pages, addresses that move. New: app.seo_lists(), the short lists the grid sitemaps are worked out
@@ -82,4 +82,4 @@ delete from app.setting where key = 'place_quality_gate';
 delete from app.setting where key = 'seo_min_facts';
 delete from app.setting where key = 'seo_place_min_sellers';
 
-update app.schema_marker set version = 135, applied_at = now();
+update app.schema_marker set version = 136, applied_at = now();

@@ -2,7 +2,9 @@ import * as SecureStore from 'expo-secure-store';
 import * as LocalAuthentication from 'expo-local-authentication';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import { startSaved } from '@almash/kit/native-app/saved-files';
 import { createApi, timedFetch, type Api, type Audience, type KeyStore } from './api';
+import { KEEP, STRIP } from './kept';
 import { elevation } from './elevate';
 
 // A seller keeps nothing on the phone. Staff keep one phone key, in the Keychain or Keystore only (never AsyncStorage),
@@ -18,7 +20,7 @@ const ended = new Set<(who: Side) => Promise<void>>();
 /** Told when a sign-in ends or another one takes its place, so nothing of that person waits on this phone (src/uploads.ts). */
 export const onEnded = (l: (who: Side) => Promise<void>): void => { ended.add(l); };
 /** The old sign-in goes first, then what waited for it, and only then the new one is there: nothing goes out in another name. */
-async function replace(who: Side, v: string | null): Promise<void> { await put(K[who === 'staff' ? 'key' : 'seller'], null); for (const l of ended) await l(who); if (v) await put(K[who === 'staff' ? 'key' : 'seller'], v); }
+async function replace(who: Side, v: string | null): Promise<void> { const was = await get(K[who === 'staff' ? 'key' : 'seller']); if (was) await saved.forget(was); await put(K[who === 'staff' ? 'key' : 'seller'], null); for (const l of ended) await l(who); if (v) await put(K[who === 'staff' ? 'key' : 'seller'], v); }
 export const saveKey = (key: string) => replace('staff', key.trim());
 export const hasSeller = async () => (await get(K.seller)) !== null;
 /** `same`: the same person with a new token, after a new password. */
@@ -45,7 +47,11 @@ export const site = base.replace(/\/api\/m\/v1\/?$/, '');
 export const apiBase = base, apiBuild = build, staffKey = () => get(K.key);
 const store: KeyStore = { get: staffKey };
 const sellerStore: KeyStore = { get: () => get(K.seller) };
-const raw = createApi(base, build, store, timedFetch(), sellerStore);
+/** What was opened before opens with no signal, for the person who opened it (src/kept.ts). */
+const saved = startSaved({ base, keep: KEEP, strip: STRIP, version: Constants.expoConfig?.version ?? '0' });
+const raw = createApi(base, build, store, saved.wrap(timedFetch()), sellerStore);
+/** The sign-in a voice clip goes with: staff first, as they write the most. */
+export const voiceToken = async () => (await get(K.key)) ?? (await get(K.seller));
 const listeners = new Set<(who: Audience, path: string) => void>();
 const changed = (who: Audience, path: string) => listeners.forEach((l) => l(who, path));
 /** Told after a write that the site accepted and after a seller sign-in: the widget and the card follow (src/glance.ts). */

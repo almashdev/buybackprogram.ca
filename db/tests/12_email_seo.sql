@@ -24,7 +24,7 @@ select test.ok('once, not on every run', (select app.site_checks_run() is not nu
 select test.suite('seo');
 select test.eq('a worth page with current prices is indexable', app.seo_page('worth', 'iphone-15', null) ->> 'index', 'true');
 select test.ok('with at least 8 page facts', (app.seo_page('worth', 'iphone-15', null) ->> 'facts')::integer >= 8);
-select test.eq('a place page is offered to search with no sale there and carrier days not confirmed (0135)', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'true');
+select test.eq('a place page is offered to search with no sale there and carrier days not confirmed (0136)', app.seo_page('sell', 'iphone-15', 'toronto') ->> 'index', 'true');
 select test.eq('and so is one storage and condition', app.seo_page('worth', 'iphone-15', null, '128gb', 'good') ->> 'index', 'true');
 select test.ok('every model and storage, every place and every family is in the lists of the sitemaps', (select jsonb_array_length(l -> 'models') = (select count(*) from app.device_model m join app.device_type t on t.id = m.type_id where m.active and t.active)
   and exists (select 1 from jsonb_array_elements(l -> 'models') m where m ->> 'slug' = 'iphone-15' and m -> 'specs' ? '128gb/good') and l -> 'sell' ? 'toronto' and l -> 'places' ? 'toronto' and l -> 'business' ? 'toronto' and l -> 'types' ? 'iphone' and l -> 'industries' ? 'sell-ipad/dental-clinics' from (select app.seo_lists() l) x));

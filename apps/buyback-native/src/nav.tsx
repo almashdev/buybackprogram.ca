@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Alert, BackHandler, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { DarkTheme, DefaultTheme, NavigationContainer, StackActions, createNavigationContainerRef, useIsFocused } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenGuard } from '@almash/kit/native-app/problem';
 import { Frame } from '@almash/kit/native-app/Layout';
 import { BarFrame } from '@almash/kit/native-app/bar';
+import { SavedLine, useSavedReload } from '@almash/kit/native-app/saved-files';
 import { Aside, Bar } from './bar';
 import { EndPad, Empty, H2, Icon, P, Pressy, Screen, useTheme } from './ui';
 import { HIT, space, type } from './theme';
@@ -32,6 +33,7 @@ export const useNav = () => useContext(N);
 /** Runs `fn` when the page comes back to the front (after a page above it closed, or the tab was chosen again), not on the first show. */
 export function useReturn(fn: () => void) {
   const on = useIsFocused(); const was = useRef(true); const f = useRef(fn); f.current = fn;
+  useSavedReload(on, () => f.current()); // and when the signal is back
   useEffect(() => { if (on && !was.current) f.current(); was.current = on; }, [on]);
 }
 export { useIsFocused };
@@ -51,7 +53,7 @@ function PageFrame({ children, end = 0, side, bar }: { children: ReactNode; end?
   return (
     <EndPad.Provider value={end}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.bg }}>
-        <View style={{ flex: 1, marginLeft: side ? 0 : i.left, marginRight: i.right }}><BarFrame {...bar}><View style={{ flex: 1, flexDirection: 'row' }}>{children}</View></BarFrame></View>
+        <View style={{ flex: 1, marginLeft: side ? 0 : i.left, marginRight: i.right }}><BarFrame {...bar}><SavedLine /><View style={{ flex: 1, flexDirection: 'row' }}>{children}</View></BarFrame></View>
       </KeyboardAvoidingView>
     </EndPad.Provider>
   );
@@ -105,6 +107,8 @@ export function NavProvider({ home }: { home: () => ReactNode }) {
   const waiting = useRef<string | null>(null);
   const open = useCallback((to: string) => {
     if (isIntent(to)) { Linking.openURL(to).catch(() => {}); return; }
+    // a page kept for no signal holds no private link (src/kept.ts)
+    if (/\/null(?=[/?#]|$)/.test(to)) { Alert.alert('This page needs a signal', 'It opens as soon as the phone reaches us again.'); return; }
     if (isExternal(to)) return; // no web pages: a web address never opens inside or outside the app
     if (!ref.isReady()) { waiting.current = to; return; }
     const tab = tabFor(at.current, to);

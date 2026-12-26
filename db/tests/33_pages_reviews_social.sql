@@ -7,7 +7,7 @@ create temp table pl as select slug from app.place where active and province = '
 
 -- BB4 and BB5
 select test.ok('a device type page in a place has the type''s models with prices', (select (app.seo_type_page('iphone', slug) -> 'models' -> 0 ->> 'top_cents')::integer > 0 from pl));
-select test.ok('and is offered to search with no sale there yet (0135)', (select (app.seo_type_page('iphone', slug) ->> 'index')::boolean from pl));
+select test.ok('and is offered to search with no sale there yet (0136)', (select (app.seo_type_page('iphone', slug) ->> 'index')::boolean from pl));
 select test.ok('an unknown type or place is not found', app.seo_type_page('pagers', 'toronto') ->> 'status' = 'not_found');
 select test.ok('an industry page shows the industry and the type''s prices', (app.seo_industry_page('ipad', 'dental-clinics', null) -> 'industry' ->> 'plural') = 'dental clinics' and jsonb_array_length(app.seo_industry_page('ipad', 'dental-clinics', null) -> 'models') >= 3);
 select test.ok('a pair that makes no sense is not found', app.seo_industry_page('macbook', 'construction', null) ->> 'status' = 'not_found');
