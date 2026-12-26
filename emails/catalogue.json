@@ -165,6 +165,18 @@
   ]
  },
  {
+  "code": "chat_reply",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Staff answer a chat after the visitor left the page and left an email address.",
+  "timing": "At once, one in ten minutes for each chat",
+  "subject": "A reply to your chat with BuyBack Program",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "message"
+  ]
+ },
+ {
   "code": "chat_transcript",
   "audience": "seller",
   "category": "transactional",

@@ -47,6 +47,7 @@ export const JOBS: Job[] = [
   { name: 'greetings', run: () => runHolidayGreetings() },
   { name: 'outbox', run: () => runMail() },
   { name: 'leads', run: () => rpc('leads_tick') },
+  { name: 'lead_follow', every: 5, run: () => rpc('lead_follow') },   // forms left unfinished (0139)
   { name: 'sales', run: () => rpc('sales_tick') },
   { name: 'intake_followups', every: 30, run: () => rpc('intake_followups') },
   { name: 'texts', run: () => runTexts() },

@@ -7,6 +7,8 @@ import { Button, Field, H2, Note, P, Pick, Sheet, success } from '../../ui';
 import { space } from '../../theme';
 import { pageRef } from './pageRef';
 import { doneLines, formProblems, type FormField } from './pub';
+import { useUnsentForm } from '@almash/kit/leads/app';
+import { unsent } from './unsent';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 type Form = { id: string; title?: string; fields: FormField[]; submit: string; done: string };
@@ -18,14 +20,15 @@ export function FormBlock({ form, path, extra, omit = [], intro, initial = {}, o
   const fields = form.fields.filter((f) => !omit.includes(f.name));
   const [v, setV] = useState<Record<string, string>>(() => ({ ...Object.fromEntries(fields.filter((f) => f.kind === 'pick').map((f) => [f.name, f.options?.[0]?.value ?? ''])), ...initial }));
   const [problems, setProblems] = useState<string[]>([]); const [busy, setBusy] = useState(false); const [done, setDone] = useState<{ token: string } | null>(null);
-  const [seen, setSeen] = useState(true); const kind = form.id.split(':')[0];
+  const [seen, setSeen] = useState(true); const kind = form.id.split(':')[0]!;
+  const keep = useUnsentForm(unsent, kind, path, v);
   async function send() {
     const missing = formProblems(fields, v);
     if (missing.length) return setProblems(missing);
     setBusy(true); setProblems([]);
     const r = await api.post<{ token: string }>('public', '/lead', { form: form.id, values: v, path, via: await pageRef(), ...extra });
     setBusy(false);
-    if (r.ok) { success(); setDone({ token: r.data.token }); setSeen(false); onSent?.(); } else setProblems([r.error]);
+    if (r.ok) { keep.sent(); success(); setDone({ token: r.data.token }); setSeen(false); onSent?.(); } else setProblems([r.error]);
   }
   if (done) {
     const [a, ...rest] = doneLines(form.done, !!v.email?.trim());
@@ -46,7 +49,7 @@ export function FormBlock({ form, path, extra, omit = [], intro, initial = {}, o
         <Pick key={f.name} label={f.label} value={v[f.name] ?? ''} options={f.options ?? []} onChange={(x) => setV({ ...v, [f.name]: x })} />
       ) : (
         <View key={f.name} style={{ gap: 4 }}>
-          <Field label={f.label} value={v[f.name] ?? ''} placeholder={f.hint} onChangeText={(t) => setV({ ...v, [f.name]: t })} keyboardType={f.kind ? KEYBOARD[f.kind] : undefined}
+          <Field label={f.label} value={v[f.name] ?? ''} placeholder={f.hint} onChangeText={(t) => setV({ ...v, [f.name]: t })} onBlur={f.name === 'name' || f.kind === 'email' || f.kind === 'phone' ? keep.left : undefined} keyboardType={f.kind ? KEYBOARD[f.kind] : undefined}
             autoCapitalize={f.kind === 'email' ? 'none' : undefined} autoCorrect={f.kind === 'email' ? false : undefined} multiline={f.kind === 'long'} maxLength={f.kind === 'long' ? 4000 : 160} />
           {f.kind === 'email' && isAppleRelay(v[f.name] ?? '') ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}
         </View>
