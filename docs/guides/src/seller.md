@@ -90,7 +90,7 @@ We check that the person who signed is the person who sold. Upload a clear photo
 ## Bonus codes, chat and reviews {#extras}
 > blurb: Extra money on your sale, quick answers and your say.
 
-1. Won a bonus in the game, or got a code from us? Type it on your sell request, or use the same email address: the bonus is added to your offer by itself. Your codes are listed in your account.
+1. Won a bonus in the game, or got a code from us? Type it on your sell request, or use the same email address: the bonus is added to your offer by itself. Your codes are listed in your account. A code from a holiday email is not: type it on your sell request before its last day. It works once for each person.
 2. Press **Chat with us** on any page. Ask what your device is worth and you get today's price from our price table. A person answers anything else, here or by email.
 3. A few days after you are paid we ask how it went. Your review is published as written, with your first name and initial.
 

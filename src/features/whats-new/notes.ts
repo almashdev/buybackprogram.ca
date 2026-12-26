@@ -7,6 +7,12 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'In the app, press Speak instead of typing under a long box and read the words before you save. This needs the next version from the store.',
       'A seller opens their sales again with no signal. A line says when they were loaded. Signing, prices, documents and payout details wait for a signal.'
     ] },
+  { release: 'p2026-12-25-greetings', date: '2026-12-25', summary: 'A greeting on every holiday, with a bonus code.',
+    items: [
+      'Ready, and switched off for now: on each holiday everyone who agreed to our emails gets one greeting with a bonus code for their next sale.',
+      'The code adds a percent of the devices\' price to one offer, once for each person, and never with another code. If the inspection lowers the price, the bonus goes down with it.',
+      'Sales: see the holidays under Reviews and bonus codes. Admins: change them under Growth, Holiday greetings.'
+    ] },
   { release: 'p2026-12-25-bar', date: '2026-12-25', summary: 'A clearer top of the app, a faster live map, pictures with a bug report.',
     items: [
       'App: each page shows its name and its buttons at the top. Search a list in the field at the top, and find the rest in the menu at the right.',
