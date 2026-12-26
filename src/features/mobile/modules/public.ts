@@ -14,6 +14,7 @@ import { MobileError, type Handler } from '../registry';
 import { buildPage } from './public-build';
 import { cleanPath, leadBody } from './public-doc';
 import { pageOf, submitAppLead } from './public-lead';
+import { unsentFromApp } from '@/server/unsent';
 
 // REQ-094: the public pages of the site for the native app. Every route is public and rate limited; the data is what the site page reads.
 const obj = (b: unknown): Record<string, unknown> => (b && typeof b === 'object' ? (b as Record<string, unknown>) : {});
@@ -51,6 +52,8 @@ export const publicHandlers: Handler[] = [
     after(() => runMail().catch(() => undefined));
     return { token: out.token };
   } },
+  // A contact typed into one of those forms and not sent yet, "it was sent", "forget it" (the site's POST /api/lead/typed). It answers nothing.
+  { method: 'POST', pattern: '/lead/typed', auth: 'public', perMinute: 30, write: true, run: async (c) => { await unsentFromApp(c.body); return {}; } },
   // The estimator's list: every device priced from the table and held (the site's POST /api/quote/list).
   { method: 'POST', pattern: '/quote/list', auth: 'public', perMinute: 30, run: async (c) => {
     const who = await clientKey();

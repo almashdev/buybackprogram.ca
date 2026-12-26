@@ -8,7 +8,7 @@ import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, STATE_WORDS, channelName, formatName, monthName, planSummary, postActions, type SocialPlan } from '@almash/kit/social/model';
 import { SAMPLE_CONDITIONS, sourceMix, type MarketRow } from '../../../lib/market-words.ts';
-import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
+import { agentState, changeRows, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
 import type { StaffPagesData } from '../../staff-pages/model.ts';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
@@ -32,7 +32,7 @@ const pick = (name: string, label: string, options: Array<[string, string]>, val
 export interface Lead { id: string; created_at: string; kind: string; status: string; name: string | null; device: Record<string, string | undefined>; company: string | null; value_cents: number | null; intent_score: number; intent_level: string; owner_name: string | null; next_step: string | null; first_reply_at: string | null; first_reply_due_at: string | null }
 export interface Today { leads: { pool: number; open: number; unanswered: number }; leads_today: number; leads_7d: number; quotes_today: number; quotes_7d: number; quote_people_7d: number; quote_requests_7d: number; todos_open: number; visitors_live: number; checks_failing: number; by_source: Array<{ source: string; leads: number; won: number }>; newest: Lead[] }
 export interface StaffRow { id: string; name: string; role: string; active: boolean; last_sign_in_at: string | null }
-const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call' };
+const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call', unfinished: 'Unfinished form' };
 const what = (l: Lead) => (l.kind === 'bulk' ? [l.company, l.device.device_count ? `${l.device.device_count} devices` : null].filter(Boolean).join(', ') : [l.device.model_name, l.device.storage, l.device.condition_label].filter(Boolean).join(', '));
 export function overviewPage(t: Today, staff: StaffRow[], now = Date.now()): AdminPage {
   return { title: 'Overview', purpose: 'The business at a glance: quotes, leads, where they come from, and whether the site is healthy.', blocks: [
@@ -355,7 +355,9 @@ export function agentsPage(d: AgentOverview): AdminPage {
       form(`note-${r.role}`, { key: 'agent_note', label: 'Save extra instructions', hidden: { role: r.role }, done: AGENT_DONE.note, fields: [text('note', `For the ${r.label} agent`, { kind: 'long', max: 2000, value: r.note ?? '' })] })])),
     card('What the agents did', [rows('Nothing yet.', d.items.map((i): Row => ({ title: i.title, badge: { text: STATUS_WORDS[i.status], tone: (i.status === 'done' ? 'ok' : i.status === 'handed_back' || i.status === 'failed' ? 'bad' : 'muted') as Tone },
       lines: lines(`${i.number}, ${label(i.role)}, ${SOURCE_WORDS[i.source]}${i.asked_by ? ` (${i.asked_by})` : ''}, ${when(i.finished_at ?? i.created_at)}`, i.outcome),
-      acts: [...(i.status === 'queued' || i.status === 'running' ? [{ key: 'agent_cancel', label: 'Cancel', hidden: { id: i.id }, done: AGENT_DONE.cancel }] : []), ...(i.status === 'failed' || i.status === 'handed_back' ? [{ key: 'agent_retry', label: 'Run again', hidden: { id: i.id }, done: AGENT_DONE.retry }] : [])] })))])
+      acts: [...(i.status === 'queued' || i.status === 'running' ? [{ key: 'agent_cancel', label: 'Cancel', hidden: { id: i.id }, done: AGENT_DONE.cancel }] : []), ...(i.status === 'failed' || i.status === 'handed_back' ? [{ key: 'agent_retry', label: 'Run again', hidden: { id: i.id }, done: AGENT_DONE.retry }] : [])] })))]),
+    card('What the agents changed', [rows('No changes yet.', changeRows(d).map((c): Row => ({ title: `${c.what}${c.label ? `: ${c.label}` : ''}`, lines: lines(c.meta, ...c.lines, c.end), to: c.path ?? undefined,
+      acts: c.undo ? [{ key: 'agent_undo', label: 'Undo', hidden: { id: c.id }, confirm: 'Put back what it was before?', done: AGENT_DONE.undo }] : [] })))])
   ] };
 }
 

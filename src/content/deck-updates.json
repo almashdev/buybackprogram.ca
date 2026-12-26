@@ -10,7 +10,7 @@
       "One price for a carrier-locked phone, on the estimator and on offers.",
       "The phone app opens a seller's sales with no signal, and long boxes can be spoken.",
       "Every page is offered to Google: 63 million pages in 1,269 sitemap files, for each model, storage, condition, use and place (0136).",
-      "Someone who texts STOP gets no marketing email either (0140)."
+      "Someone who texts STOP gets no marketing email either (0143)."
     ]
   },
   {
@@ -133,6 +133,18 @@
       "Careers: /careers shows only BuyBack's roles from the central feed and every Apply button opens the central application. No pay figures and no applicant data here.",
       "No reviews or testimonials were written. The four unsourced testimonials and the \"10,000+\" and \"500+\" stats of the old site are removed.",
       "Same site, new base. Same addresses and anchors, same look and copy, now reading settings. Old v0 leftovers, unused components and ignoreBuildErrors are gone."
+    ]
+  },
+  {
+    "id": "2026-12-26-follow-up",
+    "title": "December 26, 2026: sales follow-up and undo for agents",
+    "date": "2026-12-26",
+    "summary": "Fewer sellers are lost: unfinished forms become leads, and a seller who left the chat gets the answer by email.",
+    "points": [
+      "Unfinished forms: a visitor who types a contact in a form and leaves is a lead after ten minutes. A person reaches out once. Nothing is sent by itself. It starts when an Admin approves the new...",
+      "Calls: after a call, one tap says what came of it, and a To do opens when it is time to call again.",
+      "Chat: a seller who left the chat gets the answer by email, with a link back.",
+      "Agents: an Admin sees every change an agent made and can undo it. All agents stay off until an Admin switches them on."
     ]
   },
   {

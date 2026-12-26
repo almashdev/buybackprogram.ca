@@ -73,7 +73,7 @@ const routes: Record<string, Route> = {
     if (!/^\+[0-9]{8,15}$/.test(phone)) throw new ApiFailure(400, 'bad_request', 'phone must be E.164.');
     return { data: await rpc('customer_lookup', { p_phone: phone }) };
   } },
-  // the whole list of numbers on STOP from the shared line: their marketing email stops too (0140, almash REQ-132)
+  // the whole list of numbers on STOP from the shared line: their marketing email stops too (0143, almash REQ-132)
   'POST /comms/stops': textStopsRoute((numbers) => rpc('text_stops_set', { p_numbers: numbers })),
   'POST /comms/missed-call': { async handle(c) {
     const phone = String((c.body as { phone?: unknown } | null)?.phone ?? '');

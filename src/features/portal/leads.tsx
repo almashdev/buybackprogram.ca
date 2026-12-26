@@ -8,7 +8,7 @@ export interface Lead {
   owner_id: string | null; owner_name: string | null; mine: boolean; claimed_at: string | null; first_reply_due_at: string | null; first_reply_at: string | null; last_contact_at: string | null; next_step: string | null;
   hold_until: string | null; held_by_other: boolean; outcome_reason: string | null; visitor: string | null; path: string | null;
 }
-export const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call' };
+export const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call', unfinished: 'Unfinished form' };
 export const what = (l: Lead) => l.kind === 'bulk' ? [l.company, l.device.device_count ? `${l.device.device_count} devices` : null].filter(Boolean).join(', ') : [l.device.model_name, l.device.storage, l.device.condition_label].filter(Boolean).join(', ');
 /** The name, or what the person did leave: many requests carry only an address or a number. */
 export const whoOf = (l: Pick<Lead, 'name' | 'company' | 'email' | 'phone'>) => l.name || l.company || l.email || l.phone || 'No name given';
