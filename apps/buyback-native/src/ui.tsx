@@ -1,8 +1,8 @@
 // The app's one component set. Most pieces come from the kit (REQ-094). Those drawn here decide whether the app feels native: Screen (clear
 // of the notch, the bar and the keyboard), Sheet (scrolls, and rises with the keyboard), Row, Group and Details (lists as in the phone's
 // own Settings), Chips and Segments (choices), SearchBox, and the plain states (Trouble, Empty, Photo). Screens import only this file.
-import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode, type Ref } from 'react';
-import { ActivityIndicator, Animated, Image, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type FlatList, type FlatListProps } from 'react-native';
+import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
+import { ActivityIndicator, Animated, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type FlatList, type FlatListProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card as KitCard, H2, P, Pressy } from '@almash/kit/native-app/ui';
 import { HIT, radius, space, ThemeProvider, type, useTheme } from '@almash/kit/native-app/theme';
@@ -64,7 +64,7 @@ export function Screen({ children, scroll = true, pad = true, onRefresh }: { chi
   const pull = async () => { setBusy(true); await onRefresh?.(); setBusy(false); };
   const inner = { padding: pad ? space.l : 0, gap: space.m, paddingBottom: (pad ? space.xl : 0) + (under ? 0 : end) };
   if (!scroll) return <View style={[{ flex: 1, backgroundColor: c.bg }, inner]}>{children}</View>;
-  const same = { refreshControl: onRefresh ? <RefreshControl refreshing={busy} onRefresh={pull} tintColor={c.text2} /> : undefined, style: { flex: 1, backgroundColor: c.bg }, keyboardShouldPersistTaps: 'handled', keyboardDismissMode: 'interactive' } as const;
+  const same = { refreshControl: onRefresh ? <RefreshControl refreshing={busy} onRefresh={pull} tintColor={c.text2} /> : undefined, style: { flex: 1, backgroundColor: c.bg }, keyboardShouldPersistTaps: 'handled', keyboardDismissMode: 'interactive', automaticallyAdjustKeyboardInsets: true } as const;
   if (!head) return <ScrollView {...same} contentContainerStyle={inner} contentInsetAdjustmentBehavior="never">{children}</ScrollView>;
   // under the bar the page starts with its large title, and the bar follows it
   return <GlideScroll {...same} shift={still} contentInsetAdjustmentBehavior="automatic" bounces={!under || !!onRefresh} scrollEventThrottle={16} onScroll={(e) => { onY(e.nativeEvent.contentOffset.y); }}>
@@ -85,18 +85,21 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   const wide = width >= 768; const over = useContext(Over), held = over?.held;
   const enter = reduce ? 'fade' : 'slide'; // Reduce Motion: the sheet fades in
   usePullHold(open);
+  // the keyboard makes a tall sheet shorter: the field somebody types in comes back into view
+  const body = useRef<ComponentRef<typeof ScrollView>>(null), inner = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => { if (!open) return; const k = Keyboard.addListener('keyboardDidShow', () => { const f = TextInput.State.currentlyFocusedInput(); if (f && inner.current) f.measureLayout(inner.current, (_x, y) => body.current?.scrollTo({ y: Math.max(0, y - HIT * 2), animated: true }), () => {}); }); return () => k.remove(); }, [open]);
   useEffect(() => { if (!open || !held) return; held(1); return () => held(-1); }, [open, held]);
   return (
     <Modal visible={open} transparent animationType={enter} onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center', paddingLeft: wide ? inset.left : 0, paddingRight: wide ? inset.right : 0 }}>
         <Pressable accessibilityLabel="Close" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.45)' }]} />
-        <View accessibilityViewIsModal style={{ width: '100%', maxWidth: 560 + (wide ? 0 : inset.left + inset.right), paddingLeft: wide ? 0 : inset.left, paddingRight: wide ? 0 : inset.right, maxHeight: height * 0.85 - (wide ? 0 : inset.top / 2), backgroundColor: c.card, borderTopLeftRadius: radius.outer, borderTopRightRadius: radius.outer, borderBottomLeftRadius: wide ? radius.outer : 0, borderBottomRightRadius: wide ? radius.outer : 0 }}>
+        <View accessibilityViewIsModal style={{ width: '100%', flexShrink: 1, maxWidth: 560 + (wide ? 0 : inset.left + inset.right), paddingLeft: wide ? 0 : inset.left, paddingRight: wide ? 0 : inset.right, maxHeight: height * 0.85 - (wide ? 0 : inset.top / 2), backgroundColor: c.card, borderTopLeftRadius: radius.outer, borderTopRightRadius: radius.outer, borderBottomLeftRadius: wide ? radius.outer : 0, borderBottomRightRadius: wide ? radius.outer : 0 }}>
           {wide ? null : <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: c.line, marginTop: space.s }} />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingLeft: space.l, paddingRight: space.s, paddingTop: space.s }}>
             <View style={{ flex: 1 }}><H2>{title}</H2></View>
             <Pressy label="Close" onPress={onClose}><View style={{ width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={20} color={c.text2} /></View></Pressy>
           </View>
-          <ScrollView style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.l, paddingTop: space.s, gap: space.m, paddingBottom: space.l + (wide ? 0 : inset.bottom) }}><Over.Provider value={null}>{children}</Over.Provider></ScrollView>
+          <ScrollView ref={body} style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled"><View ref={inner} collapsable={false} style={{ padding: space.l, paddingTop: space.s, gap: space.m, paddingBottom: space.l + (wide ? 0 : inset.bottom) }}><Over.Provider value={null}>{children}</Over.Provider></View></ScrollView>
         </View>
       </KeyboardAvoidingView>
       {open && over ? <Over.Provider value={null}>{over.node}</Over.Provider> : null}
