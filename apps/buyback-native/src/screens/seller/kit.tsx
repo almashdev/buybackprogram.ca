@@ -1,3 +1,4 @@
+import { Done } from '@almash/kit/native-app/Done';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import type { Answer } from '../../api';
@@ -43,7 +44,7 @@ export function useDo() {
   }, []);
   return { busy, msg, run, clear: () => setMsg(null) };
 }
-export const Msg = ({ m }: { m: { ok: boolean; text: string } | null }) => (m && m.text ? <Note kind={m.ok ? 'ok' : 'bad'}>{m.text}</Note> : null);
+export const Msg = ({ m }: { m: { ok: boolean; text: string } | null }) => (m && m.text ? (m.ok ? <Done>{m.text}</Done> : <Note kind="bad">{m.text}</Note>) : null);
 
 /** A checkbox row. */
 export function Check({ on, set, children }: { on: boolean; set: (v: boolean) => void; children: ReactNode }) {
@@ -75,5 +76,5 @@ export function PriceLines({ rows }: { rows: Array<{ name: string; detail: strin
 export function useFileUrl(token: string): (id: string) => string | null {
   const [site, setSite] = useState<string | null>(null);
   useEffect(() => { api.meta().then((m) => { if (m.ok) setSite(m.data.site); }); }, []);
-  return (id) => (site ? `${site}/files/${id}?t=${encodeURIComponent(token)}` : null);
+  return (id) => (site && token ? `${site}/files/${id}?t=${encodeURIComponent(token)}` : null);
 }
