@@ -45,6 +45,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
       {open && l.kind === 'unfinished' ? <p className="pm" style={{ marginBottom: '1rem' }} data-testid="unfinished">They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</p> : null}
       <div className="pgrid">
         <div>
+          {/* density-allow: one record; most cards show only when the lead has that part (a device list, a source, repeats) */}
           <Card title="Request">
             <Kv rows={[['Received', when(l.created_at)], ['Status', <>{l.status} {l.held_by_other ? <Badge tone="warm">held for a colleague on a call</Badge> : null}</>], ['Held by', l.owner_name ?? 'Open pool'], ['Next step', l.next_step],
               ['Phone', l.phone ? <>{l.phone} {full ? <><CallButton id={l.id} /></> : <span className="pm">Claim the lead to see the number</span>}</> : null],

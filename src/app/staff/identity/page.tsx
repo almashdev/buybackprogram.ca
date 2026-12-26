@@ -2,7 +2,7 @@ import { stop } from '@/lib/dates';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Head, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Records, when } from '@/features/portal/ui';
 import { IdFile } from '@/features/portal/IdFile';
 import { ask, requireStaff } from '@/server/staff';
 
@@ -16,8 +16,8 @@ export default async function Identity() {
   const pending = rows.filter((r) => r.status === 'pending');
   return (
     <>
-      <Head title="ID checks" purpose="Compare the ID with the name on the bill of sale. Approve when the name matches and the ID is a real, current government photo ID. A payout stays blocked until then." />
-      {pending.length ? pending.map((c) => <Card key={c.id} title={`${c.signer_name ?? c.seller_name ?? 'Seller'}, sale ${c.sale_code ?? ''}`} warn>
+      <Head title="ID checks" purpose="A real, current photo ID in the name on the bill of sale. The payout waits for it." />
+      {pending.length ? <Records id="id-waiting">{pending.map((c) => <section key={c.id} className="pc pc--warn"><h2>{c.signer_name ?? c.seller_name ?? 'Seller'}, sale {c.sale_code ?? ''}</h2>
         <div className="pgrid">
           <div>{c.docs.length ? c.docs.map((d) => <IdFile key={d} id={d} />) : <p className="pm">The image is no longer stored.</p>}</div>
           <div>
@@ -27,8 +27,8 @@ export default async function Identity() {
               <label className="pl" htmlFor={`r-${c.id}`}>In your own words (optional, the seller reads this too)</label><input id={`r-${c.id}`} name="reason" className="pi" maxLength={200} />
               <details><summary className="pm" style={{ cursor: 'pointer' }}>What the seller reads</summary>{(c.fixes ?? []).map((x) => <p key={x.code} className="pm"><b>{x.label}:</b> {x.fix}</p>)}</details></ActForm>
           </div>
-        </div></Card>) : <Card title="Waiting for review"><p className="pm">No ID is waiting.</p></Card>}
-      <Card title="Reviewed in the last 14 days">{rows.filter((r) => r.status !== 'pending').length ? <ul>{rows.filter((r) => r.status !== 'pending').map((c) => <li key={c.id} className="pm">{when(c.reviewed_at)}: {c.seller_name ?? 'Seller'} <Badge tone={c.status === 'approved' ? 'ok' : 'bad'}>{c.status}</Badge> {c.reason ?? ''}</li>)}</ul> : <p className="pm">None.</p>}</Card>
+        </div></section>)}</Records> : <Card title="Waiting for review"><p className="pm">No ID is waiting.</p></Card>}
+      <Card title="Reviewed in the last 14 days">{rows.filter((r) => r.status !== 'pending').length ? <Records id="id-reviewed" as="ul">{rows.filter((r) => r.status !== 'pending').map((c) => <li key={c.id} className="pm">{when(c.reviewed_at)}: {c.seller_name ?? 'Seller'} <Badge tone={c.status === 'approved' ? 'ok' : 'bad'}>{c.status}</Badge> {c.reason ?? ''}</li>)}</Records> : <p className="pm">None.</p>}</Card>
     </>
   );
 }

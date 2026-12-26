@@ -16,7 +16,7 @@ export default async function Visitors({ searchParams }: { searchParams: Promise
   const [d, hist] = await Promise.all([ask<{ live: V[]; recent: V[]; today: number }>('staff_read', 'visitors_live'), vid && /^[A-Za-z0-9-]{8,64}$/.test(vid) ? ask<Array<{ at: string; kind: string; path: string; detail: Record<string, string> }>>('staff_read', 'visitor_history', { vid }) : null]);
   return (
     <>
-      <Head title="Live visitors" purpose={`Who is on the site now, where they came from and how interested they look. ${d.today} visits today. Counted by the site itself; no outside tracker.`} />
+      <Head title="Live visitors" purpose={`Who is on the site now, and how interested they look. ${d.today} visits today.`} />
       {hist ? <Card title="Visitor history"><Table caption="Visitor history" rows={hist} empty="No history for this visitor." cols={[{ head: 'When', cell: (h) => when(h.at) }, { head: 'What', cell: (h) => h.kind.replace(/_/g, ' ') }, { head: 'Page', cell: (h) => h.path }, { head: 'Detail', cell: (h) => Object.entries(h.detail).map(([k, v]) => `${k}: ${v}`).join(', ') }]} /></Card> : null}
       <Card title="On the site now"><Table caption="Live visitors" rows={d.live} cols={cols} empty="Nobody is on the site right now." /></Card>
       <Card title="Recent visits"><Table caption="Recent visits" rows={d.recent} cols={cols} empty="No visits yet." /></Card>

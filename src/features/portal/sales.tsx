@@ -9,12 +9,13 @@ export const STATUS: Record<string, string> = { requested: 'Draft offer', offere
   final_offer_accepted: 'Final offer accepted', paid_out: 'Paid out', closed: 'Closed', declined: 'Declined', expired: 'Expired', return_due: 'Return due', returned: 'Returned', cancelled: 'Cancelled' };
 const TONE: Record<string, 'ok' | 'warm' | 'bad' | 'muted'> = { paid_out: 'ok', closed: 'ok', inspected: 'ok', final_offer_accepted: 'ok', accepted: 'ok', offered: 'warm', final_offer_sent: 'warm', received: 'warm', return_due: 'bad', expired: 'muted', declined: 'muted', cancelled: 'muted' };
 export const StatusBadge = ({ s }: { s: string }) => <Badge tone={TONE[s] ?? 'muted'}>{STATUS[s] ?? s}</Badge>;
+// StatusBadge is called, not drawn: the filter above a list reads the words on the badge
 export const saleCols = [
   { head: 'Sale', cell: (s: SaleRow) => <Link href={`/staff/sales/${s.id}`}>{s.code}</Link> },
   { head: 'Device', cell: (s: SaleRow) => s.title },
   { head: 'Seller', cell: (s: SaleRow) => s.seller_name ?? '' },
   { head: 'Amount', num: true, cell: (s: SaleRow) => cad(s.final_cents ?? s.offer_cents) },
-  { head: 'Status', cell: (s: SaleRow) => <StatusBadge s={s.status} /> },
+  { head: 'Status', cell: (s: SaleRow) => StatusBadge({ s: s.status }) },
   { head: 'Next', cell: (s: SaleRow) => s.next ?? '' },
   { head: 'Updated', cell: (s: SaleRow) => when(s.updated_at) },
   { head: 'Sales owner', cell: (s: SaleRow) => s.owner_name ?? '' }

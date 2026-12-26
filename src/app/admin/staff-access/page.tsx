@@ -15,7 +15,7 @@ export default async function StaffAccess() {
   const out = d.rows.filter((r) => r.suspended_at);
   return (
     <>
-      <Head title="Staff access" purpose={`A staff account not used for ${d.days} days in a row is suspended; the person is warned first and can ask for access back. The number of days is in Settings (staff_inactive_days).`} />
+      <Head title="Staff access" purpose={`Suspended after ${d.days} days without use, with a warning first (Settings, staff_inactive_days).`} />
       <Card title={`Suspended (${out.length})`} warn={out.some((r) => r.restore_requested_at)}>
         <Table caption="Suspended staff" rows={out} empty="Nobody is suspended." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Role', cell: (r) => r.role }, { head: 'Since', cell: (r) => when(r.suspended_at) },
           { head: 'Why', cell: (r) => r.reason ?? '' }, { head: 'Asked back', cell: (r) => (r.restore_requested_at ? <Badge tone="hot">{when(r.restore_requested_at)}</Badge> : '') },
