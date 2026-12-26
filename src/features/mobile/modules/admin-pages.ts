@@ -239,7 +239,7 @@ export function seoPage(d: Seo, g: Gsc, drafts: SeoDrafts, grid: { indexed: numb
       rows('Nothing waiting.', drafts.waiting.map((x) => ({ title: x.kind === 'model_intro' ? `/worth/${x.target}` : x.target, acts: [
         { key: 'seo_draft_decide', label: 'Approve', hidden: { id: x.id, approve: true }, done: 'On the page.', fields: [text('body', 'Opening', { kind: 'long', max: 700, value: x.body })] },
         { key: 'seo_draft_decide', label: 'Reject', hidden: { id: x.id, approve: false }, done: 'Rejected.' }] })))]),
-    ...(grid ? [card('Grid pages', [p(`${n(grid.indexed)} grid pages are in the sitemaps. The address rules can serve ${n(grid.total)} pages: ${n(grid.bases)} model, storage and condition pages, in ${n(grid.places)} places, for each use case and each way of asking (sell, trade in, cash for). Pages for a place we do not buy from yet say coming soon and stay out of search.`)])] : []),
+    ...(grid ? [card('Grid pages', [p(`${n(grid.total)} pages in the sitemaps: ${n(grid.bases)} model, storage and condition pages in ${n(grid.places)} places, alone and for each use case. A place we do not buy from yet says coming soon.`)])] : []),
     ...gscBlocks,
     card('Shipping days by province', [p('Place pages show these days. Until a person confirms them against the carrier, place pages stay out of search (they still work for visitors and say "an estimate").'),
       rows('Nothing here yet.', d.carrier.map((c) => ({ title: c.province, badge: c.confirmed ? { text: 'confirmed', tone: 'ok' as Tone } : { text: 'not confirmed', tone: 'warn' as Tone }, acts: [{ key: 'carrier_days_set', label: 'Save', hidden: { province: c.province }, done: 'Saved.',

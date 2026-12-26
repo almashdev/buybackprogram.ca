@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { parse, pathOf, stockFor, indexable, combos, localPlaces, coreCount, coreUrl, coreFiles, addressable, comboPath, type StockItem } from './buy.ts';
+import { parse, pathOf, stockFor, combos, buyParts, buyWords, GRADES, type StockItem } from './buy.ts';
 import { buyBoard, stockBars } from './buy-blocks.ts';
 import { placeIndex } from './world.ts';
 
@@ -25,22 +25,18 @@ test('stock matches a whole model name: the iPhone 13 does not take the iPhone 1
   assert.deepEqual(stockFor('iPhone 13', items, 'fair', names), []);
   assert.deepEqual(stockFor('Galaxy S24', items, null, names), []);
 });
-test('an address is indexable only with stock, and a place only in the core', () => {
-  const idx = placeIndex(); const core = idx.core.find((p) => p.kind === 'city')!; const outside = idx.all.find((p) => !idx.coreSlugs.has(p.slug))!;
-  assert.equal(indexable({ model: 'm', grade: null, place: null }, true, null, false), true);
-  assert.equal(indexable({ model: 'm', grade: null, place: null }, false, null, false), false);
-  assert.equal(indexable({ model: 'm', grade: null, place: core.slug }, true, core, true), true);
-  assert.equal(indexable({ model: 'm', grade: null, place: core.slug }, true, core, false), false);
-  assert.equal(indexable({ model: 'm', grade: null, place: outside.slug }, true, outside, true), false);
+test('every model and grade is in the sitemaps, alone and in every place, once each', () => {
+  assert.deepEqual(combos(models, items).map((c) => pathOf({ ...c, place: null })), ['/buy/iphone-13', '/buy/iphone-13/good', '/buy/iphone-13-pro', '/buy/iphone-13-pro/like-new', '/buy/pixel-8', '/buy/pixel-8/fair']);
+  const idx = placeIndex(), parts = buyParts(['a', 'b'], idx), all = parts.flatMap((p) => Array.from({ length: p.count }, (_, i) => p.url(i)!));
+  assert.equal(all.length, 2 * (1 + GRADES.length) * (1 + idx.all.length)); assert.equal(new Set(all).size, all.length);
+  assert.ok(all.every((u) => pathOf(parse(u.slice(5).split('/'))!) === u));
+  assert.ok(buyParts(Array.from({ length: 1512 }, (_, i) => `m${i}`), idx).reduce((n, p) => n + p.count, 0) < 5_000_000_000);
 });
-test('sitemap addresses: only stocked models and grades, in every core place, decoded by number', () => {
-  const cs = combos(models, items);
-  assert.deepEqual(cs.map(comboPath), ['/buy/iphone-13', '/buy/iphone-13/good', '/buy/iphone-13-pro', '/buy/iphone-13-pro/like-new', '/buy/pixel-8', '/buy/pixel-8/fair']);
-  const pl = localPlaces((s) => s.length % 2 === 0); assert.ok(pl.length > 10);
-  assert.equal(coreCount(cs, pl), cs.length * pl.length); assert.equal(coreCount(cs, localPlaces(() => false)), 0);
-  assert.equal(coreFiles(cs, pl), Math.ceil(coreCount(cs, pl) / 50_000));
-  const seen = new Set(Array.from({ length: coreCount(cs, pl) }, (_, i) => coreUrl(cs, pl, i))); assert.equal(seen.size, coreCount(cs, pl));
-  assert.ok(addressable(1512) > 1512 * 5 * 1000 && addressable(1512) < 5_000_000_000);
+test('every page has a title of its own, 20 to 60 characters', () => {
+  const idx = placeIndex(), long = [...idx.all].sort((a, b) => b.names.at(-1)!.length - a.names.at(-1)!.length).slice(0, 40);
+  for (const place of [null, ...long, ...idx.all.slice(0, 40)]) { const seen = new Set<string>();
+    for (const n of ['iPhone 13', 'iPhone 13 Pro Max', 'Samsung Galaxy S25 Ultra', 'MacBook Pro 14" (M5 Pro or Max)', 'MacBook Pro 14" (M5)']) for (const g of [null, 'Like New', 'Good', 'Fair', 'Broken or cracked']) {
+      const t = buyWords(n, g, place).title; assert.ok(t.length >= 20 && t.length <= 60 && !seen.has(t), `${t.length} ${t}`); seen.add(t); } }
 });
 test('the stock card lists real prices and is hidden with no stock', () => {
   const f = { name: 'iPhone 13', stock: stockFor('iPhone 13', items), gradeLabel: (id: string) => id, conditions: [{ id: 'good', label: 'Good', summary: 'Light wear.', checklist: ['No cracks'] }], others: [] };
