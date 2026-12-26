@@ -31,6 +31,16 @@ select test.ok('every model and storage, every place and every family is in the 
 select app.door(test.id('staff:admin'), 'aal2', 'admin_do', 'carrier_days_set', '{"province":"ON","days_min":1,"days_max":3,"confirmed":true}');
 select test.ok('the kit place set is loaded: 444 places, upper tier without pages', (select count(*) from app.place) = 444 and not exists (select 1 from app.place where tier = 'upper' and active));
 update app.device_price dp set active = false from app.device_model m where m.id = dp.model_id and m.slug = 'iphone-15';
+-- a device type an Admin switched off: its models leave the lists, and a page that still answers says noindex; a page family has its own switch
+update app.device_type set active = false where id = (select type_id from app.device_model where slug = 'iphone-15');
+select test.ok('a device type that is off is in no sitemap', not app.seo_lists() -> 'sell_models' ? 'iphone-15' and app.seo_sitemap()::text not like '%/iphone-15"%'
+  and not exists (select 1 from jsonb_array_elements(app.seo_lists() -> 'models') m where m ->> 'slug' = 'iphone-15'));
+select test.eq('and its page asks to stay out of search', app.seo_page('worth', 'iphone-15', null) ->> 'index', 'false');
+select test.eq('the comparison too', app.seo_compare_page('trade-in', 'iphone-15') ->> 'index', 'false');
+update app.device_type set active = true where id = (select type_id from app.device_model where slug = 'iphone-15');
+update app.setting set value = 'false' where key = 'seo_index_worth';
+select test.ok('the price pages switched off leave the town pages in', app.seo_lists() -> 'sell_models' ? 'iphone-15' and app.seo_lists() -> 'models' = '[]'::jsonb);
+update app.setting set value = 'true' where key = 'seo_index_worth';
 select test.eq('pausing the offer keeps the page in search: it says ask us', app.seo_page('worth', 'iphone-15', null) ->> 'index', 'true');
 select test.eq('and in the sitemap', (select count(*) from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' = '/worth/iphone-15'), 1::bigint);
 select test.ok('and no related list links to it', not exists (select 1 from jsonb_array_elements(app.seo_page('worth', 'iphone-15-plus', null) -> 'related') r where r ->> 'slug' = 'iphone-15'));
