@@ -26,7 +26,7 @@
       "infoPlist": {
         "NSFaceIDUsageDescription": "BuyBack uses Face ID to keep your account on this phone private.",
         "NSCameraUsageDescription": "BuyBack uses the camera to scan the code on a packing slip and to photograph your ID and your device for a sale.",
-        "NSPhotoLibraryUsageDescription": "BuyBack lets you choose an existing photo of your ID or device from your library, to add to a sale or to the shop."
+        "NSPhotoLibraryUsageDescription": "BuyBack lets you choose an existing photo of your ID or device from your library, to add to a sale, to the shop or to a bug report."
       },
       "googleServicesFile": "./GoogleService-Info.plist"
     },
@@ -145,7 +145,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "BuyBack lets you choose an existing photo of your ID or device from your library, to add to a sale or to the shop.",
+          "photosPermission": "BuyBack lets you choose an existing photo of your ID or device from your library, to add to a sale, to the shop or to a bug report.",
           "microphonePermission": false
         }
       ],

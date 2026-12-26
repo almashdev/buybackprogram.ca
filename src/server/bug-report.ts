@@ -17,6 +17,7 @@ export const bugReportRoute = (staff: (req: Request) => Promise<Reporter | null>
   staff, origin: env.appUrl, portals: ['staff', 'admin'], schema: SCHEMA_MARKER, rpc,
   room: (who) => allowed('bug-shot', who.id, 60, '1 hour'),
   put: (path, bytes, mime) => store().put(path, bytes, mime),
+  drop: (path) => store().delete(path),
   create: async (who, report) => {
     try {
       const r = await door<{ number?: string } | null>({ id: who.id, aal: who.aal }, 'staff_do', 'bug_report', { ...report, portal: who.role === 'admin' ? 'admin' : 'staff' });
