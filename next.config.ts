@@ -12,6 +12,8 @@ const config: NextConfig = {
   images: { unoptimized: true },
   transpilePackages: ['@almash/kit'],
   serverExternalPackages: ['postgres'],
+  // a PDF to sign, up to 15 MB, passes the proxy whole (REQ-112)
+  experimental: { proxyClientMaxBodySize: '16mb' },
   // the world place files and the kit's facts about places are read at run time by the grid pages and sitemaps (almash REQ-071)
   outputFileTracingIncludes: Object.fromEntries(['/offer/[...slug]', '/trade-in/[...slug]', '/cash-for/[...slug]', '/buy/[...slug]', '/in', '/in/[...slug]', '/sitemap.xml', '/sitemaps/[file]', '/buy-sitemaps/[file]'].map((r) => [r, ['./node_modules/@almash/kit/data/world-places/*', './node_modules/@almash/kit/data/place-data/*']])),
   // the Search Console and Bing verification slot (kit 0.1.7)
@@ -34,7 +36,7 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: [{ key: 'x-almash-schema', value: SCHEMA_MARKER }, { key: 'x-almash-contract', value: 'v1' }] },
-      ...['/staff', '/staff-restore', '/admin', '/sso', '/app', '/my-request', '/sale', '/certificate', '/account', '/files', '/unsubscribe', '/api', '/internal'].flatMap((p) => [{ source: p, headers: noindex }, { source: `${p}/:path*`, headers: noindex }]),
+      ...['/staff', '/staff-restore', '/admin', '/sso', '/app', '/my-request', '/sale', '/certificate', '/sign', '/account', '/files', '/unsubscribe', '/api', '/internal'].flatMap((p) => [{ source: p, headers: noindex }, { source: `${p}/:path*`, headers: noindex }]),
       // the files of public/ (icon, brand kit): a day in the browser and at Cloudflare, then served stale while refreshed
       // (ported from CarmaCars release 48 speed; Next.js otherwise sends them with max-age=0)
       ...['/icon.svg', '/apple-icon.png', '/brand/:path*'].map((source) => ({ source, headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }] })),

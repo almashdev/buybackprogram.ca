@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ACTIONS, MONEY_ACTIONS } from './staff-ops-shape.ts';
 import { ADMIN_ACTIONS } from './staff-ops-admin.ts';
-import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, identityPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
+import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, documentPage, documentsPage, identityPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
 import type { Act, Block, Page } from './staff-ops-model.ts';
 
 const acts = (p: Page): Act[] => p.blocks.flatMap((b: Block) => (b.t === 'form' ? [b.act] : b.t === 'list' ? b.items.flatMap((i) => i.acts ?? []) : []));
@@ -75,4 +75,15 @@ test('My account: own phone keys only, and money codes only for who may send mon
   allowed(sales);
   assert.deepEqual(acts(sales).map((a) => a.values?.id), ['k1']);
   assert.ok(!JSON.stringify(sales).includes('Money codes')); assert.match(JSON.stringify(fin), /Help, My account, Money codes/);
+});
+
+test('documents to sign: the list opens each one, a live one offers a reminder and a withdrawal, a signed one neither', () => {
+  const signer = { id: 'g1', n: 0, name: 'Robin Example', email: 'robin@example.test', party: 'other' as const, party_id: null, signed_at: null, opened_at: null, link_until: null, ended: false, can_remind: true };
+  const d = { id: 'd1', number: 'DOC-1001', title: 'Pickup form', state: 'sent', by: 'Pat', sent_at: '2026-12-26T15:00:00Z', any_signed: false, withdrawn_why: null, signers: [signer] } as unknown as Parameters<typeof documentPage>[0];
+  const list = documentsPage([d]).blocks[0]!;
+  assert.ok(list.t === 'list' && list.items[0]!.to === '/staff/documents/d1');
+  const live = documentPage(d); allowed(live);
+  assert.deepEqual(acts(live).map((a) => a.name), ['sign_remind', 'sign_withdraw']);
+  assert.equal(acts(documentPage({ ...d, any_signed: true })).at(-1)!.fields![0]!.required, true);
+  assert.deepEqual(acts(documentPage({ ...d, state: 'signed' })), []);
 });
