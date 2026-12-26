@@ -1,5 +1,6 @@
 // Walks the real app on one booted Simulator and keeps a picture of every screen (native-sim.yml, `screens`).
-//   UDID=... DEVICE=duo|iphone|ipad DUOCTL=<path to duoctl> node drive.mjs plan.json shots/
+//   UDID=... DEVICE=duo|iphone|ipad DUOCTL=<path to duoctl> [PART=final] node drive.mjs plan.json shots/
+// PART=final leaves the walk through every screen out and does what a picture alone cannot show: typing with the keyboard up, one photo sent, lists, no signal.
 // The run fails when a page reported an error, a picture is missing, the app stopped or a page never opened (REQ-120).
 // entry.tsx in the app asks this script what to do next and tells it the window, the safe area, the calls and the errors.
 import fs from 'node:fs';
@@ -8,10 +9,12 @@ import { createHash } from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import postgres from 'postgres';
-const [planFile, out] = process.argv.slice(2), { UDID, DEVICE, DUOCTL, DATABASE_URL } = process.env, plan = JSON.parse(fs.readFileSync(planFile)), run = promisify(execFile);
+const [planFile, out] = process.argv.slice(2), { UDID, DEVICE, DUOCTL, DATABASE_URL, PART } = process.env, plan = JSON.parse(fs.readFileSync(planFile)), run = promisify(execFile);
 fs.mkdirSync(out, { recursive: true }); const log = fs.createWriteStream(`${out}/log.txt`, { flags: 'a' }), faults = [], say = (s) => { if (/^(FAULT|ERRORS)/.test(s)) { faults.push(s); console.log(`::error::${DEVICE}: ${s.split('\n').slice(0, 2).join(' ')}`); } console.log(`${new Date().toISOString().slice(11, 19)} ${s}`); log.write(s + '\n'); };
 let next = null, id = 0, now = null, calls = [], errors = []; const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
-http.createServer((q, r) => { let b = ''; q.on('data', (d) => { b += d; }); q.on('end', () => { now = { ...JSON.parse(b), at: Date.now() }; calls.push(...now.calls); errors.push(...now.errors); r.end(JSON.stringify(next)); }); }).listen(3499);
+/** A photo of the test database's own files, for the page that sends one. */
+const photo = () => { const dir = 'files', f = fs.readdirSync(dir, { recursive: true }).map(String).find((x) => x.endsWith('.type') && fs.readFileSync(`${dir}/${x}`, 'utf8') === 'image/jpeg'); return fs.readFileSync(`${dir}/${f.slice(0, -5)}`); };
+http.createServer((q, r) => { if (q.url === '/photo.jpg') { r.setHeader('content-type', 'image/jpeg'); r.end(photo()); return; } let b = ''; q.on('data', (d) => { b += d; }); q.on('end', () => { now = { ...JSON.parse(b), at: Date.now() }; calls.push(...now.calls); errors.push(...now.errors); r.end(JSON.stringify(next)); }); }).listen(3499);
 const until = async (f, ms, what) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return true; await wait(100); } say(`TIMEOUT ${what}`); return false; };
 const quiet = async (ms = 12_000) => { let n = 0, seen = 0; await until(() => { if (now && now.at !== seen) { seen = now.at; n = now.busy ? 0 : n + 1; } return n >= 3; }, ms, 'still loading'); await wait(350); };
 const tell = async (c) => { next = { id: ++id, ...c }; if (!(await until(() => now?.done === id, 20_000, JSON.stringify(c.path ?? 'sign in')))) say(`FAULT the app did not answer: ${c.path ?? 'sign in'}`); await quiet(); };
@@ -19,12 +22,15 @@ const BUNDLE = 'ca.buybackprogram.app', sim = (...a) => run('xcrun', ['simctl', 
 /** The app still runs; one that stopped is a fault, and is started again so the walk goes on. */
 const alive = async (name) => { const l = await sim('spawn', UDID, 'launchctl', 'list').catch(() => null); if (!l || l.stdout.includes(BUNDLE)) return; say(`FAULT the app had stopped at ${name}`); await sim('launch', UDID, BUNDLE).catch(() => {}); await wait(10_000); };
 const duo = async (...a) => { for (let n = 0; ; n++) { try { return (await run(DUOCTL, ['-d', UDID, ...a.map(String)], { timeout: 90_000 })).stdout; } catch (e) { if (n === 2) { say(`FAULT duoctl ${a.join(' ')}: ${(e.stderr || e.message).slice(0, 300)}`); return ''; } await wait(1500); } } };
-let display = null, bad = 0, n = 0, before = null;
+let display = null, bad = 0, n = 0, before = null, broken = [0, 0], away = false;
 const look = async () => { if (DEVICE === 'duo') { const s = JSON.parse((await duo('state')) || '{}'); display = s.displayId ?? display; say(`   duo: hinge ${s.hingeAngle}, ${s.activeScreen} ${s.orientation} ${s.sizePoints}`); } say(`   window ${JSON.stringify(now?.window)}`); };
 const shot = async (name, again = 0) => { n++; const f = `${out}/${name.replace(/[0-9a-f]{8}-[0-9a-f-]{27}|[0-9a-f]{32,}/g, (m) => m.slice(0, 4)).replace(/[^a-z0-9/]+/gi, '_')}.png`; fs.mkdirSync(f.replace(/\/[^/]*$/, ''), { recursive: true });
   await run('xcrun', ['simctl', 'io', UDID, 'screenshot', ...(display ? [`--display=${display}`] : []), f], { timeout: 30_000 }).catch((e) => say(`FAULT picture ${name}: ${e.message.slice(0, 200)}`));
   // the same picture again: a busy Mac has not drawn the new page yet
   const seen = fs.existsSync(f) ? createHash('sha1').update(fs.readFileSync(f)).digest('hex') : null; if (seen && seen === before && again < 3) { n--; await wait(2000); return shot(name, again + 1); } before = seen;
+  // the app draws its own words over a page that failed: the walk would call that a page shown
+  ['This page did not open', 'No connection'].forEach((w, i) => { const x = now?.broken?.[i] ?? 0; if (x > broken[i] && !(away && i)) say(`FAULT ${name} says "${w}"`); broken[i] = x; });
+  if (broken[0] && n < 4) { say('== stopped: the first pages do not open, so the rest would show the same'); process.exit(1); }
   if (errors.length) { bad++; say(`ERRORS ${name}\n   ${[...new Set(errors.splice(0))].slice(0, 4).join('\n   ')}`); } await alive(name); };
 /** A video of one role going through its main screens. On the iPhone Duo it is made while the phone is open. */
 async function film(role, r) { fs.mkdirSync(`${out}/video`, { recursive: true }); const f = `${out}/video/${role}.mp4`; let why = ''; rate(); await tell({ store: r.store }); const p = spawn('xcrun', ['simctl', 'io', UDID, 'recordVideo', ...(display ? [`--display=${display}`] : []), '--codec', 'h264', '--force', f], { stdio: ['ignore', 'ignore', 'pipe'] }), gone = new Promise((ok) => { p.once('exit', ok); }); p.stderr.on('data', (d) => { why += d; }); await wait(2000);
@@ -36,12 +42,39 @@ async function walk(pose, core) { say(`== ${pose}`); await look(); for (const [r
 /** The Lock Screen card outside the app (REQ-120): the seller's sale in progress starts it, then another app is in front and the Dynamic Island (on an iPad the
  *  status bar) shows it. A picture for a person to look at: nothing on a Simulator can add the widget to the Home Screen or read the island. */
 const outside = async (name) => { rate(); await tell({ store: plan.seller.store }); await tell({ path: '/account' }); await wait(3000); await sim('launch', UDID, 'com.apple.Preferences').catch((e) => say(`FAULT Settings did not open: ${e.message.slice(0, 120)}`)); await wait(4000); await shot(`outside/${name}`); await sim('launch', UDID, BUNDLE); await wait(2000); };
+/** What only a running app can show, in light and in dark: on the iPhone, and on the iPhone Duo while it is open. */
+async function final() {
+  const said = async (c) => { await tell(c); return now?.said; }, sale = async (q) => (await db.unsafe(q))[0]?.id;
+  const mine = await sale(`select s.id from app.sale s join app.seller x on x.id=s.seller_id where x.email='avery@example.test' and s.status in ('accepted','label_sent') order by s.status limit 1`), sent = async () => Number((await db.unsafe(`select count(*) n from app.document where sale_id='${mine}' and kind='device_photo'`))[0].n);
+  const chat = plan.sales.paths.find((p) => /^\/staff\/chats\/./.test(p));
+  const keys = async (name, text, docked = false) => { const s = await said({ type: text }); await shot(name); if (!s?.field) return say(`FAULT ${name}: nothing was typed`); const end = Math.round(s.field.y + s.field.height), k = s.keys === null ? null : Math.round(s.keys);
+    say(`KEYS ${name}: "${s.label}" ends at ${end}, the keyboard starts at ${k}`); if (k === null) say(`FAULT ${name}: the keyboard did not come`); else if (end > k) say(`FAULT ${name}: the keyboard covers the field`); else if (docked && k - end > 60) say(`FAULT ${name}: ${k - end} empty points between the field and the keyboard`); };
+  for (const look of ['light', 'dark']) {
+    await ui('appearance', look); say(`== ${look}`); rate(); await tell({ store: plan.anon.store }); await tell({ path: '/contact' }); await keys(`${look}/1-contact-form`, 'A question about two phones'); await tell({ closeKeys: true });
+    await tell({ path: '/app/chat' }); await keys(`${look}/2-live-chat`, 'What is my iPhone 13 worth?', true); const no = await said({ press: 'Send' }); if (no) say(`FAULT live chat: ${no}`); await wait(3000); await shot(`${look}/3-live-chat-answered`); await tell({ closeKeys: true }); await shot(`${look}/4-live-chat-keyboard-gone`);
+    rate(); await tell({ store: plan.seller.store }); await tell({ path: '/account/profile' }); await keys(`${look}/5-profile-form`, 'Avery'); await tell({ closeKeys: true });
+    const had = await sent(); await tell({ path: `/account/sales/${mine}` }); await shot(`${look}/6-sale-before-photo`); const shut = await said({ press: 'Choose photos' }); if (shut) say(`FAULT photo: ${shut}`);
+    let there = false; for (let t = 0; t < 45 && !there; t++) { await wait(1000); there = (await sent()) > had; } say(there ? `PHOTO ${look}: the site has it` : `FAULT ${look}: the photo did not reach the site in 45 seconds`); await quiet(); await shot(`${look}/7-sale-after-photo`);
+    // no signal: a page opened before opens again with its line, and says when it was read
+    await tell({ store: plan.seller.store }); await tell({ path: `/account/sales/${mine}` }); await wait(1500); await tell({ offline: true }); away = true; await tell({ path: `/account/sales/${mine}` }); await wait(1500); await shot(`${look}/8-no-signal`);
+    if (!(await said({ words: 'Weak or no signal' }))) say(`FAULT ${look}: a page opened before does not open with no signal`); await tell({ offline: false }); await tell({ store: plan.seller.store }); away = false;
+    rate(); await tell({ store: plan.sales.store }); for (const p of ['/staff/commissions', '/staff/bug-reports', '/staff/reviews', '/staff/business', chat]) { await tell({ path: p }); await wait(800); await shot(`${look}/9-list-${slug(p)}`); }
+    await keys(`${look}/a-staff-chat-reply`, 'Yes, we are open today.'); await tell({ closeKeys: true });
+    await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); const walk = await said({ press: 'Walk-in sale' }); if (walk) say(`FAULT walk-in: ${walk}`); await wait(1200); await shot(`${look}/b-sheet`); await keys(`${look}/c-sheet-form`, 'Counter'); await tell({ closeKeys: true });
+  }
+  await ui('appearance', 'light');
+  // only the iPhone Duo has a finger here (duoctl): a long pull at the top of a list reads it again
+  if (DEVICE === 'duo') { let got = 0; for (let t = 0; t < 2 && !got; t++) { await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); calls = []; await duo('swipe', now.window.w / 3, 300, now.window.w / 3, 560, '--duration', 1.2); await quiet(); got = calls.filter((c) => /\/staff\/sale-desk\?/.test(c)).length; } await shot('pull'); say(got ? `PULL: ${got} reads` : 'FAULT pulling a list down does not read it again'); }
+}
 const ui = async (what, v) => { await run('xcrun', ['simctl', 'ui', UDID, what, v]); await wait(1500); };
 
+// the phone's own keyboard, without its first-time lesson
+for (const k of ['DidShowContinuousPathIntroduction', 'DidShowGestureKeyboardIntroduction']) await sim('spawn', UDID, 'defaults', 'write', 'com.apple.keyboard.preferences', k, '-bool', 'true').catch(() => {});
 if (!(await until(() => now, 25 * 60_000, 'the app never asked for work'))) process.exit(1);
 await quiet(60_000);
 await sim('status_bar', UDID, 'override', '--time', '9:41', '--batteryState', 'charged', '--batteryLevel', '100').catch((e) => say(`status bar left as it is: ${e.message.slice(0, 120)}`));
-if (DEVICE === 'duo') {
+if (PART === 'final') { if (DEVICE === 'duo') { await duo('open'); await wait(1500); await duo('rotate', 'landscape'); await wait(1500); } await look(); await final(); await films(); }
+else if (DEVICE === 'duo') {
   // Folding and touches, on the screen people use most: the same page, scroll place and sheet must still be there.
   await duo('close'); await wait(1500); const sale = plan.sales.paths.find((p) => /^\/staff\/sales\/./.test(p)), at = () => now.window, reads = (re) => calls.splice(0).filter((c) => re.test(c)).length;
   await tell({ store: plan.sales.store }); await look(); const W = at().w - at().insets.right, H = at().h, tab = async (i, of) => { await duo('tap', (W * (i + 0.5)) / of, H - at().insets.bottom - 26); await quiet(); };
@@ -60,4 +93,5 @@ if (DEVICE === 'duo') {
   await duo('open'); await ui('appearance', 'dark'); await walk('open-wide-dark', true); await duo('close'); await wait(1500); await walk('closed-dark', true);
   await ui('appearance', 'light'); await ui('content_size', 'accessibility-medium'); await walk('closed-large-text', true); await duo('open'); await wait(1500); await walk('open-wide-large-text', true);
 } else { await walk('light'); await outside('light'); await films(); await ui('appearance', 'dark'); await walk('dark', true); await ui('appearance', 'light'); await ui('content_size', 'accessibility-medium'); await walk('large-text', true); }
-say(`== done: ${n} pictures, ${bad} with errors, ${faults.length} faults`); process.exit(faults.length ? 1 : 0);
+say(`== done: ${n} pictures, ${bad} with errors, ${faults.length} faults`);
+process.exit(faults.length ? 1 : 0);

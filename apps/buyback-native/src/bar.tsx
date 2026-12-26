@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useReducer, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useReducer, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Linking } from 'react-native';
 import { BarProvider, useBarAct, useBarSearch, useBarTitle, type BarConfig, type BarItem } from '@almash/kit/native-app/bar';
 import { tabTitle, type BarAt } from '@almash/kit/native-app/bar-map';
@@ -39,14 +39,16 @@ export function Bar({ open, back, canGoBack, children }: { open: (to: string) =>
 }
 
 /** A page that stands beside another one, or under a switch of its own, does not speak for the bar: it shows its own title and search. */
-export function Aside({ on, children }: { on: boolean; children: ReactNode }) {
+const Over = createContext<string | null>(null);
+/** `tab`: the name in large letters over the list that stands beside a page, which that list then does not say again. */
+export function Aside({ on, tab, children }: { on: boolean; tab?: string; children: ReactNode }) {
   const h = useContext(HeadCtx);
-  return <HeadCtx.Provider value={on ? null : h}>{children}</HeadCtx.Provider>;
+  return <Over.Provider value={(on && tab) || null}><HeadCtx.Provider value={on ? null : h}>{children}</HeadCtx.Provider></Over.Provider>;
 }
 
 const first = new WeakMap<Head, string>();
 /** A page's title. The first one names the page in the bar too; on a tab a short one is the large title, and is not said twice. */
-export function H1({ children }: { children: string }) { const h = useContext(HeadCtx); return h ? <BarH1 h={h}>{children}</BarH1> : <KitH1>{children}</KitH1>; }
+export function H1({ children }: { children: string }) { const h = useContext(HeadCtx), over = useContext(Over); return h ? <BarH1 h={h}>{children}</BarH1> : over?.toLowerCase() === children.trim().toLowerCase() ? null : <KitH1>{children}</KitH1>; }
 function BarH1({ h, children }: { h: Head; children: string }) {
   const id = useId(); const [, again] = useReducer((x: number) => x + 1, 0);
   if (!first.has(h)) first.set(h, id);

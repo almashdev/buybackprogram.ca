@@ -47,15 +47,19 @@ export function Route({ path, hash, n }: { path: string; hash?: string; n?: numb
 }
 
 type BarOf = Omit<Parameters<typeof BarFrame>[0], 'children'>;
-/** A screen: its bar at the top, then the page, clear of both side insets and above the keyboard. `side`: the tabs stand left of it and keep the left inset themselves. Each pane caps its own width (Frame). */
+const Dock = createContext<(on: boolean) => void>(() => {});
+/** For a page whose field stands fixed at the bottom (the live chat): on an iPhone the page ends above the keyboard. Every page that scrolls makes that room in
+ *  its own list, and would have it twice. */
+export function useDocked() { const set = useContext(Dock); useEffect(() => { set(true); return () => set(false); }, [set]); }
+/** A screen: its bar at the top, then the page, clear of both side insets. `side`: the tabs stand left of it and keep the left inset themselves. Each pane caps its own width (Frame). */
 function PageFrame({ children, end = 0, side, bar }: { children: ReactNode; end?: number; side?: boolean; bar: BarOf }) {
-  const { c } = useTheme(); const i = useSafeAreaInsets();
+  const { c } = useTheme(); const i = useSafeAreaInsets(); const [docked, setDocked] = useState(false);
   return (
-    <EndPad.Provider value={end}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.bg }}>
+    <Dock.Provider value={setDocked}><EndPad.Provider value={end}>
+      <KeyboardAvoidingView enabled={docked} behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.bg }}>
         <View style={{ flex: 1, marginLeft: side ? 0 : i.left, marginRight: i.right }}><BarFrame {...bar}><SavedLine /><View style={{ flex: 1, flexDirection: 'row' }}>{children}</View></BarFrame></View>
       </KeyboardAvoidingView>
-    </EndPad.Provider>
+    </EndPad.Provider></Dock.Provider>
   );
 }
 /** The first of two panes: a list. A link in it that is one of its own rows opens beside it; any other link opens as everywhere. */
@@ -77,7 +81,7 @@ export function TabFrame({ master, bar, children }: { master: boolean; bar: BarO
   const inPane = useMemo(() => ({ ...nav, back: close }), [nav, close]);
   return (
     <PageFrame side={side} bar={bar}>
-      <ListPane key="list" width={split ? p.list : 0} hidden={alone} pick={pick}><Aside on={split || alone}>{children}</Aside></ListPane>
+      <ListPane key="list" width={split ? p.list : 0} hidden={alone} pick={pick}><Aside on={split || alone} tab={bar.title}>{children}</Aside></ListPane>
       {at !== null || split ? <View key="page" style={{ flex: 1 }}>
         {alone ? <View style={{ paddingHorizontal: space.s }}><Pressy label="Go back" onPress={close}><View style={{ flexDirection: 'row', alignItems: 'center', minHeight: HIT, gap: space.xs }}><Icon name="back" color={c.ink} /><Text style={{ color: c.ink, fontSize: type.body }}>Back</Text></View></Pressy></View> : null}
         <N.Provider value={inPane}><Frame>{at !== null ? <Aside on><ScreenGuard key={at}><Route path={at} /></ScreenGuard></Aside> : <View style={{ flex: 1, justifyContent: 'center' }}><Empty title="Nothing open" body="Choose a row on the left. It opens here." /></View>}</Frame></N.Provider>
