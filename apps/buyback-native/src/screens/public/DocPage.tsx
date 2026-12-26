@@ -1,3 +1,4 @@
+import { useSavedReload } from '@almash/kit/native-app/saved-files';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, type FlatList } from 'react-native';
 import { api } from '../../session';
@@ -30,6 +31,7 @@ export function DocPage({ path, hash, n, find }: ScreenProps & { find?: { label:
     setSt({ s: 'err', msg: 'That page moved too many times.', offline: false, missing: false });
   }, [path]);
   useEffect(() => { setSt({ s: 'loading' }); load(); }, [load]);
+  useSavedReload(true, load);
   const blocks: Block[] = st.s === 'ok' ? st.doc.blocks : [];
   const jump = (id: string) => { const k = blocks.findIndex((b) => blockAnchor(b) === id); if (k >= 0) list.current?.scrollToIndex({ index: k, animated: true }); return k >= 0; };
   const onAnchor = (id: string) => { if (!jump(id) && id) open(`/#${id}`); };

@@ -1,4 +1,4 @@
--- 0135: each person's sort of each list, and the late work on Today (almash REQ-112). The first part is @almash/kit sql/list-sorts.sql.tmpl as it is.
+-- 0136: each person's sort of each list, and the late work on Today (almash REQ-112). The first part is @almash/kit sql/list-sorts.sql.tmpl as it is.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
 begin
@@ -58,4 +58,4 @@ select pg_temp.patch_fn('app.payouts_list(jsonb)'::regprocedure, $$when 'sent' t
 select pg_temp.patch_fn('app.today(jsonb)'::regprocedure, $$'coming', count(*) filter (where status in ('accepted', 'label_sent', 'dropoff_booked')),$$, $$'coming', count(*) filter (where status in ('accepted', 'label_sent', 'dropoff_booked')), 'late', count(*) filter (where app.sale_late(sale)),$$);
 select pg_temp.patch_fn('app.today(jsonb)'::regprocedure, $$'to_approve', count(*) filter (where status = 'ready' and needs_approval),$$, $$'to_approve', count(*) filter (where status = 'ready' and needs_approval), 'late', count(*) filter (where app.payout_late(payout)),$$);
 
-update app.schema_marker set version = 135, applied_at = now();
+update app.schema_marker set version = 136, applied_at = now();

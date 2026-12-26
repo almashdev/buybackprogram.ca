@@ -1,4 +1,4 @@
-# Change record: 0135 lists you can find things in, late work on Today, calm pages (almash REQ-112)
+# Change record: 0136 lists you can find things in, late work on Today, calm pages (almash REQ-112)
 
 - Lists: the portal's one Table and its card lists (Shop, ID checks, Data checks) have find, filter and sort from 8 rows on (kit `list`). The sort is kept per person in `app.list_sort` (`app.list_sorts`, `app.list_sort_save`, `POST /api/list-sort`). Reports, books and the printed dispute pack stay as they were. Sales keeps its own search over every sale, so its list has filters and the order only.
 - Late work: `app.sale_late` (a label out for more than 10 days, the same days the agents use, or a drop-off day that is over) and `app.payout_late` (the rule the late mark already used). Sales and Payouts have a Late view, and Today counts exactly its rows: Late to arrive for Sales, Intake and Admin, Payouts late for Finance and Admin.

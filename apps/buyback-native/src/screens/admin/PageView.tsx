@@ -1,3 +1,4 @@
+import { Done } from '@almash/kit/native-app/Done';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { dayWords } from '../staff/sales/logic';
 import { StyleSheet, Text, View } from 'react-native';
@@ -63,7 +64,7 @@ function FormView({ act, run, done, compact }: { act: Act; run: Runner; done: ()
       {(act.fields ?? []).map((f) => <FieldView key={f.name} f={f} v={v[f.name] ?? ''} set={(x) => setV((s) => ({ ...s, [f.name]: x }))} file={file} pickFile={pickFile} />)}
       {gaps.length ? <P quiet>{`Still needed: ${gaps.join(', ')}.`}</P> : null}
       <Button title={act.label} kind={act.danger ? 'danger' : compact ? 'quiet' : 'primary'} busy={busy} disabled={gaps.length > 0} onPress={() => (act.confirm ? setAsk(true) : send())} />
-      {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
+      {msg?.ok ? <Done tap={false}>{msg.text}</Done> : msg ? <Note kind="bad">{msg.text}</Note> : null}
       {act.show && msg?.ok ? <P quiet>Copy it now: it is not shown again.</P> : null}
       <Sheet open={ask} onClose={() => setAsk(false)} title="Are you sure?"><P>{act.confirm ?? ''}</P><Button title={act.label} kind={act.danger ? 'danger' : 'primary'} onPress={send} /></Sheet>
     </View>

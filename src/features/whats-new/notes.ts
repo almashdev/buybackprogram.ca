@@ -10,6 +10,11 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Finance: Payouts late on Today counts the sellers who wait longer than we promised.',
       'What\'s new no longer opens over an offer, a payout or an ID check. The Guide me card is one line when you leave its page.'
     ] },
+  { release: 'p2026-12-26-app-voice', date: '2026-12-26', summary: 'Say it instead of typing it, and sellers see their sales with no signal in the app.',
+    items: [
+      'In the app, press Speak instead of typing under a long box and read the words before you save. This needs the next version from the store.',
+      'A seller opens their sales again with no signal. A line says when they were loaded. Signing, prices, documents and payout details wait for a signal.'
+    ] },
   { release: 'p2026-12-25-greetings', date: '2026-12-25', summary: 'A greeting on every holiday, with a bonus code.',
     items: [
       'Ready, and switched off for now: on each holiday everyone who agreed to our emails gets one greeting with a bonus code for their next sale.',
