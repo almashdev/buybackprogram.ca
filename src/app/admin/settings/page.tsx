@@ -14,7 +14,7 @@ export default async function Settings() {
     rpc<EmailRuleRow[]>('admin_email_rules_read', { p_by: me.id })]);
   return (
     <>
-      <Head title="Settings" purpose="Every price rule, limit and promise the site shows. A change takes effect within five minutes and is recorded in the audit log." />
+      <Head title="Settings" purpose="A change takes effect within five minutes and is recorded in the audit log." />
       <AdminEmailRules rows={emailRules} set={emailRuleSet} />
       {[...Object.entries(GROUPS), ...[...new Set(rows.map((r) => r.grp))].filter((g) => !(g in GROUPS)).map((g): [string, string] => [g, g.charAt(0).toUpperCase() + g.slice(1)])].map(([g, title]) => (
         <Card key={g} title={title}>

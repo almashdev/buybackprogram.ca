@@ -14,9 +14,9 @@ export default async function SellerAs({ params }: { params: Promise<{ id: strin
   if (!d?.home) notFound();
   return (
     <>
-      <Head title={`Viewing as ${d.home.name ?? 'seller'}`} purpose="Read only. This is what the seller sees in their account. Nothing here can be changed, and this view is recorded in the audit log." />
+      <Head title={`Viewing as ${d.home.name ?? 'seller'}`} purpose="Read only: what the seller sees. This view is recorded in the audit log." />
       <Card title="Account"><Kv rows={[['Email', d.home.email], ['ID check', d.home.identity], ['Payout method', d.home.payout_method], ['Paid so far', cad(d.home.paid_cents)]]} /></Card>
-      <Card title="Join another account into this one"><p className="pm" style={{ marginBottom: '.5rem' }}>For one person with two accounts. Their sales, ID check, payouts and updates move here, and both addresses sign in to this account. Both addresses get an email saying so. This cannot be undone from the portal.</p>
+      <Card title="Join another account into this one"><p className="pm" style={{ marginBottom: '.5rem' }}>For one person with two accounts. Everything moves here, both addresses sign in to this account and both get an email. This cannot be undone from the portal.</p>
         <ActForm call="admin_do" name="seller_merge" hidden={{ keep_id: id }} label="Join the accounts" confirm="Move everything from that account into this one?" done="Joined.">
           <label className="pl" htmlFor="mg-e">Email address of the other account</label><input id="mg-e" name="merge_email" type="email" className="pi" required />
           <label className="pl" htmlFor="mg-r">Why they are the same person</label><input id="mg-r" name="reason" className="pi" maxLength={300} placeholder="The seller asked by phone and confirmed both addresses" required />

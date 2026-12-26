@@ -135,6 +135,18 @@
     ]
   },
   {
+    "id": "2026-12-26-follow-up",
+    "title": "December 26, 2026: sales follow-up and undo for agents",
+    "date": "2026-12-26",
+    "summary": "Fewer sellers are lost: unfinished forms become leads, and a seller who left the chat gets the answer by email.",
+    "points": [
+      "Unfinished forms: a visitor who types a contact in a form and leaves is a lead after ten minutes. A person reaches out once. Nothing is sent by itself. It starts when an Admin approves the new...",
+      "Calls: after a call, one tap says what came of it, and a To do opens when it is time to call again.",
+      "Chat: a seller who left the chat gets the answer by email, with a link back.",
+      "Agents: an Admin sees every change an agent made and can undo it. All agents stay off until an Admin switches them on."
+    ]
+  },
+  {
     "id": "2026-12-25",
     "title": "Several devices in one quote, the price table tools and the wider phone app",
     "date": "2026-12-25",

@@ -26,7 +26,7 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
   const acct: Record<string, string> = sp.account && /^\d{4}$/.test(sp.account) ? { account: sp.account } : {};
   return (
     <>
-      <Head title="Accounting" purpose="BuyBack keeps its own books. Every payout, fee, correction, shop sale, commission and expense is posted as a balanced entry within five minutes, once. Amounts in CAD." />
+      <Head title="Accounting" purpose="Every payout, sale, fee and expense posts itself within five minutes. Amounts in CAD." />
       <nav aria-label="Accounting views" style={{ display: 'flex', flexWrap: 'wrap', gap: '.4rem', marginBottom: '1rem' }}>{Object.entries(VIEWS).map(([k, label]) => (
         <Link key={k} href={`/staff/accounting?${qs(k)}`} aria-current={k === view ? 'page' : undefined} className={k === view ? 'pb pb--primary' : 'pb'}>{label}</Link>))}</nav>
       <Card title={VIEWS[view]}>
@@ -49,7 +49,7 @@ export default async function Accounting({ searchParams }: { searchParams: Promi
       {view === 'journal' ? (
         <>
           <Card title="Write a manual entry">
-            <p className="pm" style={{ marginBottom: '.5rem' }}>For what the books do not post themselves: a GST/HST remittance, an opening balance, a device written off, a correction. Debits must equal credits. Entries are never changed; reverse one instead. Expenses are added on <Link href="/staff/money">Money</Link>.</p>
+            <p className="pm" style={{ marginBottom: '.5rem' }}>For what is not posted by itself, such as a GST/HST remittance or a write-off. Debits equal credits. To correct an entry, reverse it. Expenses are added on <Link href="/staff/money">Money</Link>.</p>
             <ActForm call="staff_do" name="ledger_entry" label="Post the entry" done="Posted.">
               <label className="pl" htmlFor="le-d">Date</label><input id="le-d" type="date" name="posted_on" className="pi" />
               <label className="pl" htmlFor="le-m">What it is for</label><input id="le-m" name="memo" required minLength={2} maxLength={300} className="pi" />

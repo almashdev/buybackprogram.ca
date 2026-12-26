@@ -14,7 +14,7 @@ const trail = [['Home', '/'], ['Shop']] as const;
 export default async function Shop() {
   const items = await shopList();
   return (
-    <Page offers={false} title="Shop used devices" lead="Quality-checked phones, tablets and laptops at fair prices. Every device is inspected, wiped and IMEI checked before it is listed." trail={trail}>
+    <Page offers={false} title="Shop used devices" lead="Phones, tablets and laptops, each one inspected, wiped and IMEI checked." trail={trail}>
       {items.length
         ? <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">{items.map((i) => <li key={i.number}><ShopCard item={i} /></li>)}</ul>
         : <div className="text-center py-16 border border-dashed border-border rounded-2xl"><p className="text-lg text-navy mb-2">No devices for sale right now.</p><p className="text-grey-text">We add devices as they pass inspection. Selling one instead? <Link className="underline text-navy" href="/devices">See what we pay</Link>.</p></div>}

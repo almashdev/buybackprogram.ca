@@ -1,6 +1,7 @@
 'use client';
 import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { KeepForm, forgetKept } from '@almash/kit/forms/keep';
+import { CaptureForm, captureSent } from '@almash/kit/leads/capture';
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { QuoteRef } from '@/lib/quote-list';
@@ -56,7 +57,7 @@ export function LeadForm({ kind, quote, list, modelName, item, dropoff = true, o
     try {
       const r = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const j = (await r.json()) as { ok: boolean; token?: string; message?: string };
-      if (j.ok) { forgetKept(keep); setDone({ token: j.token ?? '', mailed: !!String(f.get('email') ?? '').trim() }); track('step', { step: `${kind}_sent` }); onSent?.(); }
+      if (j.ok) { captureSent(kind); forgetKept(keep); setDone({ token: j.token ?? '', mailed: !!String(f.get('email') ?? '').trim() }); track('step', { step: `${kind}_sent` }); onSent?.(); }
       else { setProblems([j.message ?? 'That did not go through. Try again.']); setTries((n) => n + 1); }
     } catch { setProblems(['We could not reach the server. Check your connection and try again. What you typed is still here.']); }
     setBusy(false);
@@ -70,7 +71,7 @@ export function LeadForm({ kind, quote, list, modelName, item, dropoff = true, o
   );
   return (
     <form ref={form} onSubmit={send} noValidate onFocus={() => { if (!started.current) { started.current = true; track('form_started', { type: kind }); } }} className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-      <KeepForm name={keep} />
+      <KeepForm name={keep} /><CaptureForm form={kind} />
       {quote ? <p className="sm:col-span-2 rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy text-sm"><b>{quote.price}</b> for your {quote.model_name}, {quote.storage}, {quote.condition_label}. This quote is carried into your request.</p> : null}
       {list ? <p className="sm:col-span-2 rounded-lg bg-amber/10 border border-amber px-4 py-3 text-navy text-sm">{list.summary}</p> : null}
       <div><label className={label} htmlFor={`${id}n`}>Your name</label><input className={input} id={`${id}n`} name="name" autoComplete="name" maxLength={120} /></div>

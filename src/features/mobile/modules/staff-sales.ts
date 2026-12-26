@@ -2,6 +2,7 @@ import 'server-only';
 import type { QuoteList } from '@/lib/quote-list';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { UUID } from '../contract';
+import { CALL_TAPS } from '@almash/kit/leads';
 import { pickRelease } from '@almash/kit/whatsnew';
 import { STAFF_NOTES } from '@/features/whats-new/notes';
 import { learn } from '@/features/learn/server';
@@ -52,6 +53,7 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
     const hidden = (l.phone_people as Array<{ id: string; name: string }>).filter((x) => !seen.some((u) => u.staff_id === x.id));
     if (hidden.length) out.push(def('lead_phone_unlock', { id }, { fields: def('lead_phone_unlock').fields.map((x) => x.k === 'to' ? { ...x, options: hidden.map((p) => ({ value: p.id, label: p.name })) } : x) }));
   }
+  if (open && full) for (const t of CALL_TAPS) out.push(def('lead_outcome', { id, result: t.result, again: t.again, lost_why: t.lost_why }, { label: `${t.label}: ${t.next.charAt(0).toLowerCase()}${t.next.slice(1)}` }));
   out.push(def('lead_note_add', { id }, { fields: def('lead_note_add').fields.map((x) => x.k === 'kind' ? { ...x, init: l.has_phone && !l.first_reply_at ? 'call' : 'note' } : x) }));
   if (open) out.push(def('lead_set_status', { id }, { fields: def('lead_set_status').fields.map((x) => x.k === 'status' ? { ...x, init: String(l.status) } : x) }));
   return out;

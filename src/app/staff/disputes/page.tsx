@@ -15,7 +15,7 @@ export default async function Disputes() {
   const rows = await ask<Row[]>('staff_read', 'disputes');
   return (
     <>
-      <Head title="Disputes" purpose="Payout disputes, card chargebacks on shop sales and small claims. Open one the day it arrives: the pack gathers the evidence and writes the cover letter." />
+      <Head title="Disputes" purpose="Open one the day it arrives: the pack gathers the evidence and writes the cover letter." />
       <Card title="Open a dispute">
         <ActForm call="staff_do" name="dispute_open" label="Open the dispute" variant="primary" done="Opened. The pack is ready below.">
           <label className="pl" htmlFor="dp-kind">Kind</label><select id="dp-kind" name="kind" className="pi">{Object.entries(KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>

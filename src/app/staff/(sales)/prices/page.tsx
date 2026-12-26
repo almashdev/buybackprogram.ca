@@ -16,7 +16,7 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
   const stale = d.rows.filter((r) => r.stale && r.active).length;
   return (
     <>
-      <Head title="Price table" purpose={`What we pay, by model, storage and condition. The estimator, quotes and the search pages read only this table. "Watching" counts the people who asked for an email when a price of that model goes up. A price not confirmed for ${d.max_age_days} days shows as "ask us".`}>
+      <Head title="Price table" purpose={`What we pay. A price not confirmed for ${d.max_age_days} days shows as "ask us" on the site.`}>
         <ActForm call="staff_do" name="prices_reviewed" hidden={{ type }} label="These prices are current" variant="primary" confirm="Confirm every active price of this device type as current today?" done="Confirmed." />
       </Head>
       <Tabs current={`/staff/prices?type=${type}`} items={d.types.map((t) => [`/staff/prices?type=${t.id}`, t.no_price ? `${t.name} (${t.no_price} with no price)` : t.name] as [string, string])} />
@@ -31,7 +31,7 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
       <Card title="Prices">
         {priced.length ? priced.map((m) => { const w = m.rows[0]!.watchers, old = m.rows.filter((r) => r.stale && r.active).length, off = m.rows.filter((r) => !r.active).length, top = Math.max(...m.rows.map((r) => r.price_cents)); return (
           <details key={m.slug} className="pnp" open={sp.model === m.slug}><summary><b>{m.name}</b> <span className="pm">up to {cad(top)}</span>{w ? <> <Badge tone="warm">{w} watching</Badge></> : null}{old ? <> <Badge tone="bad">{old} to review</Badge></> : null}{off ? <> <Badge>{off} paused</Badge></> : null}</summary>
-            <Table caption={`${m.name} prices`} rows={m.rows} cols={[
+            <Table caption={`${m.name} prices`} list={{ id: 'model-prices' }} rows={m.rows} cols={[
               { head: 'Size and condition', cell: (r) => <>{r.storage}, {label(r.condition)}</> }, { head: 'Price', num: true, cell: (r) => cad(r.price_cents) }, { head: 'Set on', cell: (r) => <>{shortDay(r.set_on)}{r.stale ? <> <Badge tone="bad">review</Badge></> : null}{!r.active ? <> <Badge>paused</Badge></> : null}</> },
               { head: 'Change', cell: (r) => <ActForm call="staff_do" name="price_set" hidden={{ model: r.model, storage: r.storage, condition: r.condition }} label="Set" inline done="Set.">
                 <label className="sr-only" htmlFor={`p-${r.id}`}>New price in dollars</label><input id={`p-${r.id}`} name="$:price_cents" className="pi" style={{ width: '6rem' }} inputMode="numeric" defaultValue={r.price_cents / 100} />

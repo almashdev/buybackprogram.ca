@@ -12,7 +12,7 @@ export default async function Intake() {
   const q = await ask<Q>('staff_read', 'intake_queue');
   return (
     <>
-      <Head title="Intake" purpose="Receive devices by scanning the code on the packing slip, inspect them against the checklist, and send back what cannot be bought." />
+      <Head title="Intake" purpose="Scan devices in, inspect them, and send back what cannot be bought." />
       <Card title="Receive a device">
         <ActForm call="staff_do" name="intake_receive" guide="intake-receive" label="Receive" variant="primary" inline done="Received. It is on the bench list below.">
           <label className="pl" htmlFor="code">Scan or type the sale code</label><input id="code" name="code" data-guide="intake-code" className="pi" placeholder="BB-7K3M9Q" autoFocus autoComplete="off" autoCapitalize="characters" maxLength={12} />

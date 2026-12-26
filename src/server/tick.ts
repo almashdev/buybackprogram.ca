@@ -3,7 +3,7 @@ import 'server-only';
 import { type Job } from '@almash/kit/platform';
 import { tickWithHeal } from '@almash/kit/heal';
 import { adminDigest, type DigestLine } from '@almash/kit/email';
-import { env } from '@/lib/env';
+import { env, SLUG } from '@/lib/env';
 import { rpc } from './db';
 import { purgeFiles } from './files';
 import { runMail } from './mail';
@@ -46,6 +46,7 @@ export const JOBS: Job[] = [
   { name: 'greetings', run: () => runHolidayGreetings() },
   { name: 'outbox', run: () => runMail() },
   { name: 'leads', run: () => rpc('leads_tick') },
+  { name: 'lead_follow', every: 5, run: () => rpc('lead_follow') },   // forms left unfinished (0139)
   { name: 'sales', run: () => rpc('sales_tick') },
   { name: 'intake_followups', every: 30, run: () => rpc('intake_followups') },
   { name: 'texts', run: () => runTexts() },
@@ -123,7 +124,7 @@ export async function runTick(now = new Date()) {
   const results = await tickWithHeal(JOBS, {
     report: (r) => rpc<string[]>('heal_tick_report', { p: r.map((x) => ({ name: x.name, ok: x.ok, error: x.error ?? null })) }),
     heal: () => rpc('job_heal')
-  }, now, TORONTO_OFFSET());
+  }, now, TORONTO_OFFSET(), SLUG);
   if (results.length) await rpc('job_report', { p: results.map((r) => ({ name: r.name, ok: r.ok, error: r.error ?? null, ms: r.ms })) }).catch(() => undefined);
   return results;
 }
