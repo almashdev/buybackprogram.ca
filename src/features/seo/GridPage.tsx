@@ -31,7 +31,7 @@ async function load(a: Addr) {
   if (d.status !== 'ok' || !d.model) notFound();
   const one = a.storage ? d.prices.find((p) => p.storage.toLowerCase() === a.storage && p.condition === a.condition) ?? null : null;
   if (a.storage && !one) notFound();
-  return { d, place, one, use: a.use ? ucBySlug(a.use) : null, index: indexable(a, !!d.top_price_cents && d.index) };
+  return { d, place, one, use: a.use ? ucBySlug(a.use) : null, index: indexable(a, !!d.top_price_cents && d.index, place) };
 }
 function words(a: Addr, name: string, one: { storage: string; label: string } | null, place: Place | null, use: ReturnType<typeof ucBySlug>) {
   const spec = one ? ` ${one.storage} ${one.label}` : '';

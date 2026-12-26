@@ -14,6 +14,7 @@ import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars } from '@/server/site';
 import { shopList } from '@/server/shop';
 import { ShopCard } from '@/features/shop/ShopCard';
+import { buyPlaces } from '@/server/buy';
 import { earned } from '@/server/earned';
 import { buyBoard, checklist, grades, howItGoes } from '@/lib/seo/buy-blocks';
 import { combos, indexable, parse, pathOf, stockFor, type Grade } from '@/lib/seo/buy';
@@ -32,7 +33,8 @@ async function load(parts: string[]) {
   const name = models.get(a.model); if (!name) notFound();
   const place = a.place ? placeBySlug(a.place) : null; if (a.place && !place) { redirectIfRetired(`/buy/${parts.join('/')}`, retiredSlug); notFound(); }
   const stock = stockFor(name, items, a.grade, [...models.values()]);
-  return { a, cat, items, models, name, place, stock, index: indexable(a, stock.length > 0) };
+  const hasLocal = !!place && buyPlaces().some((p) => p.slug === place.slug);
+  return { a, cat, items, models, name, place, stock, index: indexable(a, stock.length > 0, place, hasLocal) };
 }
 const label = (cat: { conditions: Array<{ id: string; label: string }> }, g: Grade | null) => (g ? cat.conditions.find((c) => c.id === g)?.label ?? g : null);
 function words(name: string, grade: string | null, place: Place | null) {

@@ -2,7 +2,7 @@ import 'server-only';
 import { earnedPages } from '@almash/kit/seo';
 import { industryPage, seoPage, typePage } from '@/features/seo/data';
 import { parse as parseBuy, pathOf as buyPath } from '@/lib/seo/buy';
-import { isVerb, parse, pathOf, sellTwin } from '@/lib/seo/grid';
+import { indexable, isVerb, parse, pathOf, sellTwin } from '@/lib/seo/grid';
 import { placeBySlug, placeIndex } from '@/lib/seo/world';
 import { rpc } from './db';
 import { catalogue } from './site';
@@ -18,8 +18,8 @@ async function stands(path: string): Promise<boolean> {
   if (root === 'in') return p.length === 1 && !!placeBySlug(p[0]!) && !placeIndex().coreSlugs.has(p[0]!);   // the others are in hubs.xml
   if (isVerb(root)) {
     const a = parse(root, p); if (!a || pathOf(a) !== path || (a.place && !placeBySlug(a.place))) return false;
-    if (a.verb === 'offer' && a.use && !a.place) return false;   // in uses.xml
     const d = await seoPage('worth', a.model, null, a.storage, a.condition);
+    if (indexable(a, !!d.top_price_cents && d.index, a.place ? placeBySlug(a.place) : null)) return false;   // in a core file, or in uses.xml
     return d.status === 'ok' && !!d.model && (!a.storage || d.prices.some((x) => x.storage.toLowerCase() === a.storage && x.condition === a.condition));
   }
   if (root === 'worth' && (p.length === 1 || p.length === 3)) return (await seoPage('worth', p[0]!, null, p[1] ?? null, p[2] ?? null)).status === 'ok';

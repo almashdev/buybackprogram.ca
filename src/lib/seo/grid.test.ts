@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parse, pathOf, indexable, sellTwin, addressable, casePaths, USE_CASES } from './grid.ts';
+import { parse, pathOf, indexable, sellTwin, coreUrl, coreCount, addressable, casePaths, USE_CASES } from './grid.ts';
 import { placeIndex, placeLabel, served } from './world.ts';
 
 test('an address parses into model, storage, condition, use case and place', () => {
@@ -31,13 +31,17 @@ test('the core is Canada, its regions and places with facts; other countries kee
   assert.equal(placeLabel(idx.bySlug.get('canada-ontario-toronto')!), 'Toronto, Ontario');
   assert.equal(idx.nearby(idx.bySlug.get('canada-ontario-toronto')!, 3)[0]!.slug, 'canada-ontario-the-annex');
 });
-test('only the use-case page of a model with a price is indexable; a model in a place repeats the next place (REQ-112)', () => {
-  const base = { model: 'm', storage: null, condition: null, use: null, place: null };
-  assert.equal(indexable({ ...base, verb: 'offer', use: 'students' }, true), true);
-  assert.equal(indexable({ ...base, verb: 'offer', use: 'students' }, false), false);
-  assert.equal(indexable({ ...base, verb: 'trade-in', use: 'students' }, true), false);
-  assert.equal(indexable({ ...base, verb: 'offer', place: 'canada-ontario-toronto' }, true), false);
-  assert.equal(indexable({ ...base, verb: 'offer', place: 'canada-ontario-toronto', use: 'students' }, true), false);
+test('only the offer verb with a price in a core place, or a model use-case page, is indexable', () => {
+  const idx = placeIndex(rows); const toronto = idx.bySlug.get('canada-ontario-toronto')!;
+  const base = { model: 'm', storage: null, condition: null, use: null };
+  const paris = idx.bySlug.get('france-ile-de-france')!; const annex = idx.bySlug.get('canada-ontario-the-annex')!;
+  assert.equal(indexable({ ...base, verb: 'offer', place: toronto.slug }, true, toronto, idx), true);
+  assert.equal(indexable({ ...base, verb: 'offer', place: toronto.slug }, false, toronto, idx), false);
+  assert.equal(indexable({ ...base, verb: 'trade-in', place: toronto.slug }, true, toronto, idx), false);
+  assert.equal(indexable({ ...base, verb: 'offer', place: paris.slug }, true, paris, idx), false);
+  assert.equal(indexable({ ...base, verb: 'offer', place: annex.slug }, true, annex, idx), false);
+  assert.equal(indexable({ ...base, verb: 'offer', place: toronto.slug, use: 'students' }, true, toronto, idx), false);
+  assert.equal(indexable({ ...base, verb: 'offer', place: null, use: 'students' }, true, null, idx), true);
 });
 test('one page for "sell my X in city": the /sell address of a grid place goes to the /offer page, a place the grid does not hold keeps its own', () => {
   const idx = placeIndex(rows);
@@ -46,7 +50,18 @@ test('one page for "sell my X in city": the /sell address of a grid place goes t
   assert.equal(sellTwin('/sell/iphone-13', idx), null); assert.equal(sellTwin('/sell-iphone/toronto', idx), null);
   assert.equal(sellTwin('/sell/iphone-13/toronto'), '/offer/iphone-13/in/canada-ontario-toronto', 'the committed place set holds it too');
 });
-test('counts are arithmetic', () => {
-  assert.ok(addressable(['/worth/a', '/worth/a/128gb/good', '/worth/b']).total > 100_000);
+test('counts are arithmetic and the sitemap address decodes', () => {
+  const bases = ['/worth/a', '/worth/a/128gb/good', '/worth/b'];
+  const c = coreCount(bases);
+  assert.equal(coreUrl(bases, 0).startsWith('/offer/a/in/'), true);
+  assert.equal(new Set(Array.from({ length: Math.min(c, 500) }, (_, i) => coreUrl(bases, i))).size, Math.min(c, 500));
+  assert.ok(addressable(bases).total > c);
   assert.equal(casePaths(['a']).length, USE_CASES.length);
+});
+test('REQ-029 cap: even 1,500 models with 6 storages and 4 conditions stay under 5 billion addresses', () => {
+  const bases = Array.from({ length: 1500 }, (_, i) => [`/worth/m${i}`, ...Array.from({ length: 24 }, (_, j) => `/worth/m${i}/${j}gb/good`)]).flat();
+  const a = addressable(bases); assert.ok(a.places > 6_000 && a.places < 6_500, String(a.places)); assert.ok(a.total > 3_000_000_000 && a.total < 5_000_000_000, String(a.total)); console.log("TOTAL", a.total);
+});
+test('use-case copy has no long dashes and every case has three tips', () => {
+  for (const u of USE_CASES) { assert.equal(u.tips.length, 3); assert.doesNotMatch(JSON.stringify(u), new RegExp(`[${String.fromCharCode(8211)}${String.fromCharCode(8212)}]`)); }
 });

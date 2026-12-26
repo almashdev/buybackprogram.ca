@@ -1,7 +1,7 @@
 import 'server-only';
 import { gatedPagesRead } from './pages';
 import { catalogue } from './site';
-import { addressable, USE_CASES } from '@/lib/seo/grid';
+import { addressable, coreCount, USE_CASES } from '@/lib/seo/grid';
 import { placeIndex } from '@/lib/seo/world';
 
 /** The priced base pages the grid builds on: /worth/<model> and /worth/<model>/<storage>/<condition>, from the same gate as the sitemap. */
@@ -19,5 +19,5 @@ export async function catalogueBases(): Promise<string[]> {
 /** The real numbers behind the grid: what may be indexed, and what the grammar can serve. */
 export async function gridCounts() {
   const [bases, all] = await Promise.all([gridBases(), catalogueBases()]);
-  return { indexed: modelsOf(bases).length * USE_CASES.length + placeIndex().core.length, ...addressable(all) };
+  return { indexed: coreCount(bases) + modelsOf(bases).length * USE_CASES.length + placeIndex().core.length, ...addressable(all) };
 }
