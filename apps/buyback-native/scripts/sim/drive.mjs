@@ -30,6 +30,7 @@ const shot = async (name, again = 0) => { n++; const f = `${out}/${name.replace(
   const seen = fs.existsSync(f) ? createHash('sha1').update(fs.readFileSync(f)).digest('hex') : null; if (seen && seen === before && again < 3) { n--; await wait(2000); return shot(name, again + 1); } before = seen;
   // the app draws its own words over a page that failed: the walk would call that a page shown
   ['This page did not open', 'No connection'].forEach((w, i) => { const x = now?.broken?.[i] ?? 0; if (x > broken[i] && !(away && i)) say(`FAULT ${name} says "${w}"`); broken[i] = x; });
+  if (broken[0] && n < 4) { say('== stopped: the first pages do not open, so the rest would show the same'); process.exit(1); }
   if (errors.length) { bad++; say(`ERRORS ${name}\n   ${[...new Set(errors.splice(0))].slice(0, 4).join('\n   ')}`); } await alive(name); };
 /** A video of one role going through its main screens. On the iPhone Duo it is made while the phone is open. */
 async function film(role, r) { fs.mkdirSync(`${out}/video`, { recursive: true }); const f = `${out}/video/${role}.mp4`; let why = ''; rate(); await tell({ store: r.store }); const p = spawn('xcrun', ['simctl', 'io', UDID, 'recordVideo', ...(display ? [`--display=${display}`] : []), '--codec', 'h264', '--force', f], { stdio: ['ignore', 'ignore', 'pipe'] }), gone = new Promise((ok) => { p.once('exit', ok); }); p.stderr.on('data', (d) => { why += d; }); await wait(2000);

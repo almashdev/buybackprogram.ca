@@ -81,7 +81,7 @@ export function TabFrame({ master, bar, children }: { master: boolean; bar: BarO
   const inPane = useMemo(() => ({ ...nav, back: close }), [nav, close]);
   return (
     <PageFrame side={side} bar={bar}>
-      <ListPane key="list" width={split ? p.list : 0} hidden={alone} pick={pick}><Aside on={split || alone}>{children}</Aside></ListPane>
+      <ListPane key="list" width={split ? p.list : 0} hidden={alone} pick={pick}><Aside on={split || alone} tab={bar.title}>{children}</Aside></ListPane>
       {at !== null || split ? <View key="page" style={{ flex: 1 }}>
         {alone ? <View style={{ paddingHorizontal: space.s }}><Pressy label="Go back" onPress={close}><View style={{ flexDirection: 'row', alignItems: 'center', minHeight: HIT, gap: space.xs }}><Icon name="back" color={c.ink} /><Text style={{ color: c.ink, fontSize: type.body }}>Back</Text></View></Pressy></View> : null}
         <N.Provider value={inPane}><Frame>{at !== null ? <Aside on><ScreenGuard key={at}><Route path={at} /></ScreenGuard></Aside> : <View style={{ flex: 1, justifyContent: 'center' }}><Empty title="Nothing open" body="Choose a row on the left. It opens here." /></View>}</Frame></N.Provider>
