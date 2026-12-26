@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { redirectIfRetired } from '@almash/kit/src/seo/removed-pages-next.ts';
 import { retiredSlug } from '@/lib/seo/retired';
 import { faq as faqLd, pageMeta, product } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
@@ -10,7 +9,7 @@ import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars, longDate, siteFacts } from '@/server/site';
 import { localFacts, seoPage, typePlace, TYPES } from './data';
 import { typeCrumb } from './type-hub';
-import { moved, parse, pathOf, ucBySlug, USE_CASES, words, type Addr } from '@/lib/seo/grid';
+import { parse, pathOf, ucBySlug, USE_CASES, words, type Addr } from '@/lib/seo/grid';
 import { VizBoard, VizFaq, type VizLink, type VizSection } from '@almash/kit/seo-viz';
 import { linksSection, placeSection, priceSection } from './viz';
 import { sellBoard } from '@/lib/seo/data-blocks';
@@ -23,11 +22,12 @@ const pop = (n: number) => n.toLocaleString('en-CA');
 const h2 = 'font-[var(--font-clash)] text-navy text-2xl font-semibold mb-3';
 
 async function load(a: Addr) {
-  const home = moved(a); if (home && (!a.place || placeBySlug(a.place))) permanentRedirect(home);
-  const place = a.place ? placeBySlug(a.place) : null;
-  if (a.place && !place) { redirectIfRetired(pathOf(a), retiredSlug); notFound(); }
+  const slug = a.place && !placeBySlug(a.place) ? retiredSlug(a.place) : a.place, place = slug ? placeBySlug(slug) : null;
+  if (a.place && !place) notFound();
   const d = await seoPage('worth', a.model, null, a.storage, a.condition);
-  if (d.status === 'redirect' && d.to) permanentRedirect(pathOf({ ...a, model: d.to.split('/')[2]! }));
+  // an older word, another name of the model and a retired place are settled together: one permanent redirect, never a chain
+  const own = { ...a, verb: 'offer' as const, place: slug, model: d.status === 'redirect' && d.to ? d.to.split('/')[2]! : a.model };
+  if ((d.status === 'ok' || d.status === 'redirect') && pathOf(own) !== pathOf(a)) permanentRedirect(pathOf(own));
   if (d.status !== 'ok' || !d.model) notFound();
   const one = a.storage ? d.prices.find((p) => p.storage.toLowerCase() === a.storage && p.condition === a.condition) ?? null : null;
   return { d, place, one, use: a.use ? ucBySlug(a.use) : null, index: d.index };

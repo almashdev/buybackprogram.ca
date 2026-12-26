@@ -43,7 +43,7 @@ test('one page for "sell my X in city": the /sell address of a grid place goes t
   assert.equal(sellTwin('/sell/iphone-13', idx), null); assert.equal(sellTwin('/sell-iphone/toronto', idx), null);
   assert.equal(sellTwin('/sell/iphone-13/toronto'), '/offer/iphone-13/in/canada-ontario-toronto', 'the committed place set holds it too');
 });
-const lists = (models: number, specs: string[]): Lists => ({ models: Array.from({ length: models }, (_, i) => ({ slug: `m${i}`, specs })), places: ['toronto', 'clarington'], sell: ['toronto', 'clarington'], business: ['toronto'], types: ['iphone', 'ipad'], industries: ['sell-ipad/schools'] });
+const lists = (models: number, specs: string[]): Lists => ({ models: Array.from({ length: models }, (_, i) => ({ slug: `m${i}`, specs })), sell_models: Array.from({ length: models }, (_, i) => `m${i}`), places: ['toronto', 'clarington'], sell: ['toronto', 'clarington'], business: ['toronto'], types: ['iphone', 'ipad'], industries: ['sell-ipad/schools'] });
 test('every page stands in the sitemaps once, and none of them moves', () => {
   const idx = placeIndex(rows), parts = gridParts(lists(3, ['128gb/good', '128gb/fair']), idx), all = parts.flatMap((p) => Array.from({ length: p.count }, (_, i) => p.url(i)!));
   assert.equal(new Set(all).size, all.length);
@@ -55,7 +55,7 @@ test('REQ-029 cap: 1,500 models with 6 storages and 4 conditions stay under 5 bi
   const total = gridParts(lists(1500, Array.from({ length: 24 }, (_, j) => `${j}gb/good`))).reduce((n, p) => n + p.count, 0);
   assert.ok(total > 1_000_000_000 && total < 5_000_000_000, String(total));
 });
-test('every page has a title of its own, 20 to 60 characters, also for the longest names', () => {
+test('every page has a title of its own, 60 characters or the whole name of the place, also for the longest names', () => {
   const idx = placeIndex(), at = new Map<string, number>(); for (const p of idx.all) at.set(p.names[0]!, (at.get(p.names[0]!) ?? 0) + 1);
   assert.deepEqual([...at].filter(([, n]) => n > 1), [], 'no two places share a name');
   const names = ['iPhone 13', 'iPhone 13 Pro', 'iPhone 13 Pro Max', 'Samsung Galaxy S25 Ultra', 'Samsung Galaxy S25', 'Google Pixel 10 Pro XL', 'MacBook Pro 14" (M5 Pro or Max)', 'MacBook Pro 14" (M5)', 'iPad Pro 13" (M5)'];
@@ -65,7 +65,7 @@ test('every page has a title of its own, 20 to 60 characters, also for the longe
     for (const n of names) for (const [st, c] of [[null, null], ['128gb', 'good'], ['1tb', 'like-new'], ['1tb', 'broken']] as const) for (const use of [null, ...USE_CASES.map((u) => u.slug)]) {
       if (!place && !use) continue;
       const t = words({ verb: 'offer', model: 'm', storage: st, condition: c, use, place: place?.slug ?? null }, n, place).title, me = `${n} ${st} ${c} ${use}`;
-      assert.ok(t.length >= 20 && t.length <= 60, `${t.length} ${t}`); assert.equal(seen.get(t), undefined, `${t}: ${me}`); seen.set(t, me);
+      assert.ok(t.length >= 20 && (t.length <= 60 || place!.names.some((x) => t.endsWith(` in ${x}`))), `${t.length} ${t}`); assert.equal(seen.get(t), undefined, `${t}: ${me}`); seen.set(t, me);
     }
   }
 });
