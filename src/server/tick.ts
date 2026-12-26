@@ -52,7 +52,7 @@ export const JOBS: Job[] = [
   { name: 'texts', run: () => runTexts() },
   { name: 'push', run: () => runPush() },
   { name: 'glance', run: () => runGlance() },
-  // documents to sign (0135): the signed copies and their emails, PDFs of withdrawn ones, and a daily look at the signatures
+  // documents to sign (0136): the signed copies and their emails, PDFs of withdrawn ones, and a daily look at the signatures
   { name: 'sign_copies', run: () => signDocs.copies() },
   { name: 'sign_files', every: 60, run: () => signDocs.clearFiles() },
   { name: 'sign_check', dailyAt: '03:40', run: () => signDocs.check() },

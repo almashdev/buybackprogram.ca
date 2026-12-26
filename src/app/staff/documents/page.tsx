@@ -13,7 +13,7 @@ export default async function Documents({ searchParams }: { searchParams: Promis
   const q = String((await searchParams).q ?? '').slice(0, 60), rows = await ask<DocRow[]>('staff_read', 'sign_docs', { q });
   return (
     <>
-      <Head title="Documents to sign" purpose="Send any PDF to be signed: a form, a letter, a contract with a company. A sale is signed on its own page, not here." />
+      <Head title="Documents to sign" purpose="Send any PDF to be signed. A sale is signed on its own page, not here." />
       <Card title="New document"><SignDocUpload words={SIGN_WORDS} /></Card>
       <form method="get" action="/staff/documents" className="my-4 flex flex-wrap items-end gap-2">
         <div className="grid gap-1"><label className="pl" htmlFor="sd-q">Search</label><input id="sd-q" type="search" name="q" defaultValue={q} maxLength={60} placeholder="Title, number, name or email" className="pi" /></div>
