@@ -110,8 +110,7 @@ select test.eq('and the To do is there', pg_temp.todo(test.id('aa:onlysale')::te
 insert into app.chat (id, status, contact_name, waiting_since, created_at, last_at) values (test.id('aa:kind'), 'waiting', 'Kim Kind', now() - interval '20 minutes', now() - interval '25 minutes', now() - interval '20 minutes');
 insert into app.chat_message (chat_id, sender, body, at) values (test.id('aa:kind'), 'visitor', 'Will you take a phone with a locked account?', now() - interval '25 minutes');
 select test.eq('handed to a person', pg_temp.end_it('sales', pg_temp.start('sales', test.id('aa:kind')::text)), 'handed_back true');
-select set_config('app.staff_id', (select staff_id::text from app.agent_role where role = 'sales'), true);
-select app.chat_reply(jsonb_build_object('id', test.id('aa:kind'), 'body', 'You are welcome.'));
+select set_config('app.staff_id', (select staff_id::text from app.agent_role where role = 'sales'), true), app.chat_reply(jsonb_build_object('id', test.id('aa:kind'), 'body', 'You are welcome.'));
 select test.eq('still waiting after "You are welcome"', (select status || ' ' || (waiting_since is not null)::text from app.chat where id = test.id('aa:kind')), 'waiting true');
 update app.chat set status = 'closed', closed_at = now() + interval '1 second' where id = test.id('aa:kind');
 select app._agent_handbacks_tick(now() + interval '2 seconds');
