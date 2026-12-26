@@ -10,7 +10,7 @@ select test.eq('todo fields', (select string_agg(k, ',' order by k) from jsonb_o
 select test.eq('activity fields', (select string_agg(k, ',' order by k) from jsonb_object_keys(app.internal_list('activity', 1, null, null) -> 0) k),
   'actor_label,actor_staff_id,at,id,object_id,object_kind,summary,url,verb'::text);
 select test.eq('staff fields', (select string_agg(k, ',' order by k) from jsonb_object_keys(app.internal_list('staff', 1, null, null) -> 0) k), 'functions,last_active_at,on_shift,open_todos,role,staff_id'::text);
-select test.eq('customer change fields', (select string_agg(k, ',' order by k) from jsonb_object_keys(app.internal_list('customers', 1, null, null) -> 0) k), 'deleted,email,email_verified,id,kind,name,phone,phone_verified,updated_at'::text);
+select test.eq('customer change fields', (select string_agg(k, ',' order by k) from jsonb_object_keys(app.internal_list('customers', 1, null, null) -> 0) k), 'deleted,email,email_verified,id,kind,last_order_at,name,phone,phone_verified,updated_at'::text);
 select test.eq('a page holds limit + 1 rows', jsonb_array_length(app.internal_list('leads', 1, null, null)), 2);
 select test.ok('the cursor moves to the next row', (select (app.internal_list('leads', 1, (f ->> 'created_at')::timestamptz, f ->> 'id') -> 0 ->> 'id') is distinct from f ->> 'id' from (select app.internal_list('leads', 1, null, null) -> 0 f) x));
 select test.ok('activity summaries carry no email address or phone number', not exists (select 1 from app.activity where summary ~ '@' or summary ~ '\d{3}[\s.-]?\d{3}[\s.-]?\d{4}'));

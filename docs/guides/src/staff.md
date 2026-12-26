@@ -68,7 +68,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 4. Tick the box and charger lines if they come with the device.
 5. Press **Make the offer**. A draft sale opens on **Sales**.
 6. On the sale page, check the details and send it. The seller gets an email with a private link to accept and sign.
-7. If the seller accepts on the phone, press **Accepted by phone**. They still sign the bill of sale from the emailed link.
+7. If the seller accepts on the phone, press **Accepted by phone**. They still sign the bill of sale from the emailed link. No email address on file, as after a phone call? Fill in **Save contact details** under **Messages with the seller** first.
 
 | Status you see | What it means |
 | --- | --- |
@@ -175,6 +175,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 3. Open the chat, type your reply and press **Reply**. It shows in the visitor's chat window at once. From then on the assistant stays quiet in that chat.
 4. A visitor who types an email address becomes a lead. Reply by email from the lead if they have left the page.
 5. Press **Close the chat** when you are done. A visitor who gave an email gets the transcript.
+6. A visitor who waits 30 minutes for a person is told once, in the chat and by email, that we still have the question. You get the alert again every hour between 8 am and 9 pm until somebody answers.
+7. A waiting chat without an email address closes by itself 3 days after the visitor was last there.
 
 ## Reviews and bonus codes {#reviews}
 > blurb: Publish what sellers write; make a code to say thank you.
@@ -191,9 +193,11 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 > blurb: Email and text from the sale page.
 
 1. On the sale page, find Messages with the seller.
-2. Write your message and press **Email the seller** or **Text the seller**.
+2. Write your message and press **Email the seller** or **Text the seller**. When one of them can't work, for example with no mobile number on file, the page says why instead of showing the button.
 3. Texts are signed with your first name and never name the business.
 4. Staff-only notes go under Notes and **Add note**.
+5. No text goes to a seller between 10 pm and 8 am. One you write in the night says that it goes in the morning.
+6. For a complaint or a hard case, press **Only a person writes to this seller**. Reminders, marketing, automatic texts and agents stop for that person. Emails about a step they took still go. Press it again to start the automatic messages.
 
 ## Your to-dos, alerts and bug reports {#todos}
 > blurb: Keep your list short.
@@ -225,7 +229,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 | **Mark as sent** refuses the payout | It is above the Finance limit and needs an Admin's **Approve** first. |
 | "This payout is being sent through Airwallex" | Wait for Airwallex. An Admin can take it off Airwallex if it is stuck. |
 | A device arrived with no code | Match it by the seller's name on **Sales**, then receive it from the sale page. |
-| The seller did not get an email | Check their address on the sale page and send again with **Email the seller**. |
+| The seller did not get an email | Check their address on the sale page. Before the offer goes out you can correct it with **Save contact details**. Then send again with **Email the seller**. |
 | "Take it off the shop first" when you record how a device was erased | A device in the shop cannot be marked destroyed. Take the listing down, then try again. |
 | A page shows an error | Reload the page once. If it stays, press **Report a bug** at the top of the page. |
 
@@ -243,6 +247,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 1. A seller who answers one of our emails lands on their open sale as a message, with a To do to answer, like a message from their account.
 2. Someone with an open lead lands on the lead as a note, and Sales gets an alert.
 3. Anyone else becomes a new contact request in the lead pool. Every email is also kept in the team inbox.
+4. Newsletters, receipts, bank notices, automatic replies and sales pitches make no lead and get no answer. Find them on **Leads** under **Emails set aside**, with the reason. When it is not clear what an email is, it stays a lead.
+5. One of them is a customer after all? Press **This is a customer**. The person gets our usual reply. An email set aside goes away after 90 days. The words of an email with a sign-in code are never kept.
 
 ## Live map {#live-map}
 > blurb: Who is on the site now, roughly where, and what they looked at.

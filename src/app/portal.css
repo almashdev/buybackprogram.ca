@@ -31,14 +31,17 @@
 .pscroll { overflow-x: auto; } .ptable { width: 100%; border-collapse: collapse; font-size: .875rem; }
 .ptable th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--p-mid); padding: .5rem .6rem; border-bottom: 2px solid var(--p-navy); white-space: nowrap; }
 .ptable td { padding: .6rem; border-bottom: 1px solid var(--p-line); vertical-align: top; } .ptable .num { text-align: right; font-variant-numeric: tabular-nums; }
-.pkv { display: grid; gap: .5rem; } .pkv > div { display: grid; grid-template-columns: 11rem 1fr; gap: .75rem; font-size: .9rem; } .pkv dt { color: var(--p-mid); }
+.pkv { display: grid; gap: .5rem; container-type: inline-size; } .pkv > div { display: grid; grid-template-columns: 11rem 1fr; gap: .75rem; font-size: .9rem; } .pkv dt { color: var(--p-mid); }
 .pf { display: flex; flex-direction: column; gap: .6rem; } .pf--inline { flex-direction: row; align-items: center; flex-wrap: wrap; }
 .pf__end { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; } .pf__ok { color: var(--p-ok); font-size: .85rem; } .pf__err { color: var(--p-bad); font-size: .85rem; }
 .pl { font-size: .8rem; font-weight: 600; } .pi { border: 1px solid #9CA3AF; border-radius: 6px; padding: .5rem .65rem; font-size: .9rem; background: #fff; max-width: 100%; }
 .pb { border-radius: 6px; padding: .5rem .95rem; font-weight: 600; font-size: .875rem; cursor: pointer; border: 1px solid var(--p-navy); background: #fff; color: var(--p-navy); text-decoration: none; display: inline-block; }
 .pb--primary { background: var(--p-amber); border-color: var(--p-amber); } .pb--danger { border-color: var(--p-bad); color: var(--p-bad); } .pb:disabled { opacity: .6; }
 .pgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
-@media (max-width: 860px) { .portal { grid-template-columns: minmax(0, 1fr); } .pnav { flex-direction: row; flex-wrap: wrap; align-items: center; } .pnav__sec, .pnav__who { display: none; } .pnav__brand { padding: 0 .5rem 0 0; } .pgrid { grid-template-columns: minmax(0, 1fr); } .pkv > div { grid-template-columns: 1fr; gap: 0; } }
+/* a narrow box (a side column) puts each value under its name; a tablet and a small laptop put the side column under the main one */
+@container (max-width: 26rem) { .pkv > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+@media (max-width: 68.75rem) { .pgrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .portal { grid-template-columns: minmax(0, 1fr); } .pnav { flex-direction: row; flex-wrap: wrap; align-items: center; } .pnav__sec, .pnav__who { display: none; } .pnav__brand { padding: 0 .5rem 0 0; } }
 
 /* r44 port: on a phone the portal menu is a Menu button; open, it covers the page with the button kept at the top, so a
    long menu scrolls and still closes (Esc closes it too). */
@@ -64,7 +67,7 @@ html, body { overflow-x: clip; }
   .pmenu.is-open a { overflow-wrap: anywhere; }
   dialog, [role="dialog"] { max-width: calc(100vw - 1rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); overflow-wrap: anywhere; }
 }
-.pnav__pause { background: none; border: 0; padding: 0; margin-top: .5rem; color: rgba(255,255,255,.7); font-size: .8rem; text-decoration: underline; cursor: pointer; text-align: left; }
+.pnav__pause { background: none; border: 0; padding: .35rem 0; min-height: 1.75rem; margin-top: .15rem; color: rgba(255,255,255,.7); font-size: .8rem; text-decoration: underline; cursor: pointer; text-align: left; }
 /* printing a page (the dispute pack): the page alone, no menu, no forms */
 @media print { .pnav, .ph__acts, .pmain form, .pnav__pause { display: none !important; } .portal { display: block; } .pc { break-inside: avoid; border-color: #9CA3AF; } }
 
@@ -147,7 +150,7 @@ html, body { overflow-x: clip; }
 }
 .plist li { padding: .5rem 0; border-bottom: 1px solid var(--p-line); } .plist li:last-child { border-bottom: 0; } .plist .pm { display: block; }
 .plist a { font-weight: 600; text-decoration: underline; } .psearch { margin-bottom: 1rem; } .psearch .pi { flex: 1 1 14rem; min-height: 2.75rem; font-size: 1rem; }
-.ptable td > a, .pm a { text-decoration: underline; }
+.ptable td > a:not(.pb), .pm a { text-decoration: underline; }
 /* the Live map and its small card (kit live-map) in the portal's navy */
 .portal .lm { --lm-accent: var(--p-navy); --lm-line: var(--p-line); --lm-radius: 10px; margin-bottom: 1rem; }
 .portal .lm-go { color: var(--lm-accent-ink); }
@@ -193,3 +196,9 @@ html, body { overflow-x: clip; }
 /* The tools above a list (kit list), and the small title of a row of tiles */
 .lt { --lt-bg: #fff; --lt-line: #9CA3AF; --lt-round: 6px; }
 .pt__t { font-size: .8rem; font-weight: 700; color: var(--p-mid); margin: 0 0 .4rem; }
+/* a phone: each filter and the sort of a list take the whole row, so the chosen words are not cut */
+@media (max-width: 29.99rem) { .portal .lt__pick { flex-basis: 100%; } }
+/* a phone: the "On the site now" card stacks, so its button stays inside it and clear of the help button */
+@media (max-width: 39.99rem) { .portal .lm-pulse { flex-direction: column; align-items: flex-start; } }
+/* a link in a table or a line of text is at least 24px tall to a finger; padding on an inline link moves nothing */
+.ptable td a:not(.pb), .pm a { padding-block: .2rem; }

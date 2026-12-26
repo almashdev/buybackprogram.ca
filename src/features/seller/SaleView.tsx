@@ -13,7 +13,10 @@ import { ReadyList } from './ReadyList';
 import { PhotoGrid } from './PhotoGrid';
 import { ENDED, idSide, idWords, needsId, nextStep, readySteps, stop } from './next-step';
 
+/** What a signed-in seller saved with an earlier sale (app.seller_sale); the private link never carries it. */
+export interface Saved { name: string | null; address: { line1?: string | null; city?: string | null; province?: string | null; postal?: string | null } | null; payout_method: string | null; payout_detail: string | null }
 export interface SaleData {
+  saved?: Saved | null;
   id: string; code: string; token: string; status: string; kind: string; title: string; quantity: number; offer_cents: number; bonus_cents: number; final_cents: number | null; route: string | null;
   offered_at: string | null; expires_at: string | null; expired: boolean; accepted_at: string | null; carrier: string | null; tracking: string | null; dropoff_at: string | null; dropoff_address: string | null;
   received_at: string | null; inspected_at: string | null; final_offer_reason: string | null; final_offer_at: string | null; return_reason: string | null; return_tracking: string | null; returned_at: string | null; paid_at: string | null;
@@ -70,7 +73,7 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
         {!bulk && s.devices.length > 1 ? <DeviceList ds={s.devices} /> : null}
         <p className="text-grey-text text-sm mb-5">The offer is based on the condition you described. We confirm it when we inspect {s.devices.length > 1 ? 'each device' : 'the device'}. If the condition differs you get a revised offer, which you can accept, or decline and have {s.devices.length > 1 ? 'the devices' : 'the device'} sent back free.</p>
         <h2 className={h2}>{s.status === 'accepted' ? 'Sign the bill of sale' : 'Accept and sign'}</h2>
-        <AcceptForm target={target} bulk={bulk} company={s.company ?? null} price={dollars(s.offer_cents)} methods={s.methods} route={s.route} dropoff={dropoffOffered} email={s.email} billText={s.bill_text ?? ''} />
+        <AcceptForm target={target} bulk={bulk} company={s.company ?? null} price={dollars(s.offer_cents)} methods={bulk || dropoffOffered ? s.methods : s.methods.filter((x) => x.id !== 'cash')} route={s.route} dropoff={dropoffOffered} email={s.email} billText={s.bill_text ?? ''} saved={s.saved} />
         {s.status === 'offered' ? <details className="mt-6 text-sm"><summary className="cursor-pointer text-grey-text underline">This offer is not for me</summary><div className="mt-3"><SellerForm use="act" action="decline" target={target} button="Decline the offer" quiet><label className={label} htmlFor="dec-reason">Tell us why (optional)</label><input id="dec-reason" name="reason" className={input} maxLength={300} /></SellerForm></div></details> : null}
       </section> : null}
 

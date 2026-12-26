@@ -62,11 +62,12 @@ function PageFrame({ children, end = 0, side, bar }: { children: ReactNode; end?
     </EndPad.Provider></Dock.Provider>
   );
 }
-/** The first of two panes: a list. A link in it that is one of its own rows opens beside it; any other link opens as everywhere. */
+/** Always a width, never `flex` in one window and not in the other: on iOS a part that changes between the two keeps its old width when the phone folds.
+ *  The first of two panes: a list. A link in it that is one of its own rows opens beside it; any other link opens as everywhere. */
 function ListPane({ width, hidden, pick, children }: { width: number; hidden?: boolean; pick: (to: string) => boolean; children: ReactNode }) {
   const { c } = useTheme(); const nav = useNav();
   const own = useMemo(() => ({ ...nav, open: (to: string) => { if (!pick(to)) nav.open(to); } }), [nav, pick]);
-  return <View style={[{ backgroundColor: c.bg, borderColor: c.line }, width ? { width, borderRightWidth: StyleSheet.hairlineWidth } : { flex: 1 }, hidden ? { display: 'none' } : null]}><N.Provider value={own}><Frame>{children}</Frame></N.Provider></View>;
+  return <View style={[{ backgroundColor: c.bg, borderColor: c.line }, { width: width || '100%', borderRightWidth: width ? StyleSheet.hairlineWidth : 0 }, hidden ? { display: 'none' } : null]}><N.Provider value={own}><Frame>{children}</Frame></N.Provider></View>;
 }
 
 /** The body of a tab. In a wide window a tab that is a list or a menu (`master`) shows the page of a row beside it. The page stays the same one when

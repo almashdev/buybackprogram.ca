@@ -1,5 +1,6 @@
 import { Done } from '@almash/kit/native-app/Done';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useSavedFields } from '@almash/kit/native-app/useSavedFields';
 import { AppState, Switch, Text, View } from 'react-native';
 import type { ApiCode } from '@almash/kit/native-app/api-core';
 import { api } from '../../../session';
@@ -80,6 +81,7 @@ export const intent = (level: string, score: number) => <Tone tone={level === 'h
 export function ActionForm({ a, onDone, values, quiet, later }: { a: ActionDef; /** a step that needs photos still on their way: what to say, or null to send it now */ later?: (body: unknown) => { ok: boolean; text: string } | null; onDone?: (r: Record<string, unknown>) => void; values?: Record<string, string>; quiet?: boolean }) {
   const init = () => Object.fromEntries(a.fields.map((f) => [f.k, f.kind === 'bool' ? !!f.init : String(f.init ?? '')]));
   const [v, setV] = useState<Record<string, string | boolean>>(init); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null); const [ask, setAsk] = useState(false);
+  useSavedFields(init(), setV);
   const { c } = useTheme();
   const missing = a.fields.filter((f) => f.required && f.kind !== 'bool' && String(v[f.k] ?? '').trim() === '').map((f) => f.label);
   const run = async () => {

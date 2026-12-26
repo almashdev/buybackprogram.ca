@@ -28,10 +28,10 @@ export default async function DeviceTest({ params }: { params: Promise<{ id: str
       <Head title={`Device test: ${t.device.model_name}${t.device.storage ? `, ${t.device.storage}` : ''}`} purpose="Answer every check. A failed check takes a photo, a skipped one a reason."><Link className="pb pb--ghost" href={`/staff/sales/${id}`}>Back to sale {t.sale.code}</Link></Head>
       <Card title="This device">
         <Kv rows={[['Described as', t.device.quoted], ['Offered', cad(t.device.unit_cents)], ['Accessories promised', [t.sale.box ? 'box' : null, t.sale.charger ? 'charger' : null].filter(Boolean).join(', ') || 'none'],
-          ['Test', t.run ? `${open ? 'Open' : 'Finished'}, started ${when(t.run.started_at)}` : 'Not started'], ['Grade so far', g?.overall ? GRADE[g.overall] : null], ['Price for this grade', t.device.graded_at && !open ? (t.device.final_unit_cents === null ? 'no table price: enter the final offer on the sale' : cad(t.device.final_unit_cents)) : null],
+          ['Test', t.run ? `${open ? 'Open' : 'Finished'}, started ${when(t.run.started_at)}` : 'Not started'], ['Grade so far', g?.overall ? GRADE[g.overall] : null], ['Price for this grade', t.run && t.device.graded_at && !open ? (t.device.final_unit_cents === null ? 'no table price: enter the final offer on the sale' : cad(t.device.final_unit_cents)) : null],
           ['Accessories cut', t.device.accessory_cut_cents ? cad(t.device.accessory_cut_cents) : null]]} />
         {t.os === null ? <p className="pf__err">The device test is for phones and tablets. Grade this device with the grade form on the sale.</p> : null}
-        {t.os !== null && !open && t.sale.status === 'received' ? <ActForm call="staff_do" name="intake_test_start" hidden={{ device_id: device }} label={t.run ? 'Test this device again' : 'Start the device test'} variant="primary" done="Started." /> : null}
+        {t.os !== null && !open && t.sale.status === 'received' ? <div style={{ marginTop: '.75rem' }}><ActForm call="staff_do" name="intake_test_start" hidden={{ device_id: device }} label={t.run ? 'Test this device again' : 'Start the device test'} variant="primary" done="Started." /></div> : null}
       </Card>
       {t.self ? <Card title="The seller's own test" warn={t.self.grade.counts.fail > 0}>
         <p className="pm">{t.self.status === 'done' ? `Finished ${when(t.self.finished_at)}` : 'Not finished'}: {t.self.grade.counts.pass} passed, {t.self.grade.counts.fail} failed, {t.self.grade.counts.skipped} skipped.</p>

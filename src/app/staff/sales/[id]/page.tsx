@@ -7,8 +7,10 @@ import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
 import { LabelFile, SalePhotos, StepForm } from '@/features/uploads/parts';
 import { BulkCard } from '@/features/bulk/BulkCard';
 import { SaleMedia } from '@/features/media/SaleMedia';
+import { contactOpen, noEmail, noText } from '@/lib/seller-reach';
 import { ask, requireStaff } from '@/server/staff';
 import { WIPE } from '@/lib/wipe';
+import { foundWords } from '@/lib/found-words';
 import { GoodToGo, type ReadyLine } from '@almash/kit/ready';
 import { SaleDataChecks } from '@/features/data-checks/StaffDataChecks';
 
@@ -16,7 +18,7 @@ interface Device { id: string; n: number; model_name: string; storage: string | 
   imei_check: 'pending' | 'clear' | 'flagged'; imei_check_note: string | null; missing: boolean; test_needed: boolean; test_done: boolean; accessory_cut_cents: number; self_test: { status: string; pass: number; fail: number; skipped: number } | null; graded_by: string | null; graded_at: string | null }
 type Full = SaleRow & { token: string | null; bonus_cents: number; offered_at: string | null; accepted_at: string | null; accepted_by: string | null; carrier: string | null; tracking: string | null; dropoff_at: string | null; inspected_at: string | null;
   final_offer_reason: string | null; return_reason: string | null; return_due_by: string | null; return_tracking: string | null; paid_at: string | null; cancelled_reason: string | null; email: string | null; phone: string | null; address: Record<string, string | null> | null; seller_id: string | null;
-  payout_method: string | null; payout_detail: string | null; data_checks: unknown; identity: string; signed: { at: string; name: string } | null; ready: { what: string; lines: ReadyLine[] } | null; devices: Device[]; grades: Array<{ id: string; label: string; checklist: string[] }>;
+  payout_method: string | null; payout_detail: string | null; person_only: boolean; data_checks: unknown; identity: string; signed: { at: string; name: string } | null; ready: { what: string; lines: ReadyLine[] } | null; devices: Device[]; grades: Array<{ id: string; label: string; checklist: string[] }>;
   documents: Array<{ id: string; kind: string; at: string; by_staff: boolean }>; payouts: Array<{ id: string; kind: string; amount_cents: number; status: string; method: string | null; sent_at: string | null; reference: string | null; needs_approval: boolean; fail_reason: string | null }>;
   history: Array<{ to: string; at: string; by: string }>; notes: Array<{ id: string; body: string; at: string; author: string | null }>; messages: Array<{ id: string; sender: string; body: string; at: string; staff: string | null }>; texts: Array<{ body: string; at: string; status: string; by: string }>;
   dropoff_address: string; ready_steps: string[]; certificate: { ready: boolean; waiting: number; code: string | null; issued_at: string | null } | null };
@@ -42,7 +44,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
         {sales && ['requested', 'expired', 'declined'].includes(s.status) ? <ActForm call="staff_do" name="offer_send" hidden={{ id }} label={s.status === 'requested' ? 'Send the offer' : 'Reopen and send again'} variant="primary" done="Sent." /> : null}
         {sales && ['requested', 'offered'].includes(s.status) ? <ActForm call="staff_do" name="offer_accept_staff" hidden={{ id }} label="Accepted by phone" confirm="Mark this offer as accepted for the seller? They get the link to sign the bill of sale." done="Accepted. The seller signs from the emailed link." /> : null}
       </Head>
-      <SaleDataChecks issues={s.data_checks} who={`${s.code}, ${s.seller_name ?? 'seller'}`} saleId={s.id} sellerId={s.seller_id} />
+      <SaleDataChecks issues={s.data_checks} may={!intake || admin} who={`${s.code}, ${s.seller_name ?? 'seller'}`} saleId={s.id} sellerId={s.seller_id} />
       {s.ready ? <GoodToGo what={s.ready.what} lines={intake ? s.ready.lines : s.ready.lines.map((l) => ({ ...l, href: null }))} /> : null}
       <div className="pgrid">
         <div>
@@ -68,8 +70,8 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           {s.devices.length ? <Card id="devices" title={s.status === 'received' ? 'Inspect and grade' : 'Devices'}>
             {s.devices.map((d) => <div key={d.id} style={{ padding: '.6rem 0', borderBottom: '1px solid var(--p-line)' }}>
               <p style={{ fontWeight: 600 }}>{s.devices.length > 1 ? `${d.n}. ` : ''}{d.model_name}{d.storage ? `, ${d.storage}` : ''} <span className="pm">described as {d.quoted_condition}, offered {cad(d.unit_cents)}</span>{d.missing ? <> <Badge tone="bad">not in the shipment</Badge></> : null}</p>
-              {d.graded_at && !d.missing ? <p className="pm">Graded {d.graded_condition} by {d.graded_by}, {stop(when(d.graded_at))} {d.imei ? `IMEI ${d.imei}. ` : ''}{d.serial ? `Serial ${d.serial}. ` : ''}Lock: {d.lock_state.replace('_', ' ')}. {d.wipe_method ? `${WIPE[d.wipe_method]}${d.wiped_by ? ` by ${d.wiped_by}` : ''}, ${stop(when(d.wiped_at))} ` : d.wiped ? 'Marked erased, but not how. ' : 'Not erased yet. '}{d.note ?? ''}
-                {' '}Price for this grade: {d.final_unit_cents === null ? 'no table price, enter the final offer below' : cad(d.final_unit_cents)}. <Badge tone={d.imei_check === 'clear' ? 'ok' : d.imei_check === 'flagged' ? 'bad' : 'warm'}>IMEI check {d.imei_check}</Badge> {d.imei_check_note ?? ''}</p> : null}
+              {d.graded_at && !d.missing ? <p className="pm">Graded {d.graded_condition} by {d.graded_by ?? 'the team'}, {stop(when(d.graded_at))} {d.imei ? `IMEI ${d.imei}. ` : ''}{d.serial ? `Serial ${d.serial}. ` : ''}Lock: {d.lock_state.replace('_', ' ')}. {d.wipe_method ? `${WIPE[d.wipe_method]}${d.wiped_by ? ` by ${d.wiped_by}` : ''}, ${stop(when(d.wiped_at))} ` : d.wiped ? 'Marked erased, but not how. ' : 'Not erased yet. '}{d.note ?? ''}
+                {' '}Price for this grade: {d.final_unit_cents === null ? (s.status === 'received' ? 'no table price, enter the final offer below' : 'no table price') : cad(d.final_unit_cents)}. <Badge tone={d.imei_check === 'clear' ? 'ok' : d.imei_check === 'flagged' ? 'bad' : 'warm'}>IMEI check {d.imei_check}</Badge> {d.imei_check_note ?? ''}</p> : null}
               {intake && s.kind === 'bulk' && ['received', 'inspected'].includes(s.status) ? <div style={{ marginTop: '.4rem' }}><ActForm call="staff_do" name="intake_missing" hidden={{ device_id: d.id, missing: d.missing ? 'false' : 'true' }} inline
                 label={d.missing ? 'It turned up: clear missing' : 'Not in the shipment'} done="Saved." /></div> : null}
               {d.self_test ? <p className="pm">Seller's own test{d.self_test.status === 'done' ? '' : ' (not finished)'}: {d.self_test.pass} passed, {d.self_test.fail} failed, {d.self_test.skipped} skipped.</p> : null}
@@ -100,9 +102,9 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
             </div>)}
             {intake && s.status === 'received' ? <div id="photos" style={{ marginTop: '1rem' }}>
               <SalePhotos saleId={id} label="Inspection photos" testId="inspection-photos" />
-              <p className="pm" style={{ margin: '.5rem 0' }}>{s.documents.filter((x) => x.kind === 'intake_photo').length} inspection photos saved. At least one is needed.</p>
+              <p className="pm" style={{ margin: '.5rem 0' }}>{s.documents.filter((x) => x.kind === 'intake_photo').length} inspection photo{s.documents.filter((x) => x.kind === 'intake_photo').length === 1 ? '' : 's'} saved.{s.documents.some((x) => x.kind === 'intake_photo') ? '' : ' At least one is needed.'}</p>
               <div id="finish"><StepForm waits={[`sale:${id}:`, `check:${id}:`]} title={`Inspection of ${s.code}`} href={`/staff/sales/${id}`} call="staff_do" name="intake_finish" hidden={{ id }} label="Finish the inspection" variant="primary" confirm="Finish the inspection? The seller is emailed the result." done="Done. The seller has been told.">
-                <label className="pl" htmlFor="f-reason">Reason, when the price is lower or the device cannot be bought (the seller reads this)</label><input id="f-reason" name="reason" className="pi" maxLength={500} />
+                <label className="pl" htmlFor="f-reason">Reason, when the price is lower or the device cannot be bought (the seller reads this)</label><input id="f-reason" key={foundWords(s.devices)} name="reason" className="pi" maxLength={500} defaultValue={foundWords(s.devices)} />
                 {admin && ev && ev.missing_count > 0 ? <><label className="pl" htmlFor="f-ovr">Admin only: go ahead without the missing evidence, and why (kept in the audit log)</label><input id="f-ovr" name="evidence_override" className="pi" maxLength={500} /></> : null}
                 <label className="pl" htmlFor="f-cents">Final offer in dollars (only when a grade has no table price{admin ? ', or to pay more' : ''})</label><input id="f-cents" name="$:final_cents" className="pi" inputMode="decimal" style={{ width: '8rem' }} />
               </StepForm></div></div> : null}
@@ -124,8 +126,14 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           <Card title="Messages with the seller">
             {s.messages.length ? <ul>{s.messages.map((m) => <li key={m.id} className="pm" style={{ padding: '.4rem 0', borderBottom: '1px solid var(--p-line)' }}><b>{m.sender === 'seller' ? 'Seller' : m.staff ?? 'Staff'}</b> {when(m.at)}<br />{m.body}</li>)}</ul> : <p className="pm">No messages yet.</p>}
             {s.texts.length ? <ul>{s.texts.map((t) => <li key={t.at} className="pm" style={{ padding: '.4rem 0' }}><b>Text by {t.by}</b> {when(t.at)} <Badge tone={t.status === 'sent' ? 'ok' : t.status === 'failed' ? 'bad' : 'warm'}>{t.status === 'fell_back' ? 'went by email instead' : t.status}</Badge><br />{t.body}</li>)}</ul> : null}
-            {sales ? <><ActForm call="staff_do" name="sale_message_send" hidden={{ id }} label="Email the seller" done="Sent."><label className="pl" htmlFor="m-body">Message (sent in the BuyBack email design, saved here)</label><textarea id="m-body" name="body" rows={3} className="pi" maxLength={4000} /></ActForm>
-              <div style={{ marginTop: '.75rem' }}><ActForm call="staff_do" name="sale_text_send" hidden={{ id }} label="Text the seller" done="Queued."><label className="pl" htmlFor="t-body">Text (signed with your first name; do not name the business)</label><input id="t-body" name="body" className="pi" maxLength={400} /></ActForm></div></> : null}
+            {sales ? <>{noEmail(s) ? <p className="pm">{noEmail(s)}</p> : <ActForm call="staff_do" name="sale_message_send" hidden={{ id }} label="Email the seller" done="Sent."><label className="pl" htmlFor="m-body">Message (sent in the BuyBack email design, saved here)</label><textarea id="m-body" name="body" rows={3} className="pi" maxLength={4000} /></ActForm>}
+              <div style={{ marginTop: '.75rem' }}>{noText(s) ? <p className="pm">{noText(s)}</p> : <ActForm call="staff_do" name="sale_text_send" hidden={{ id }} label="Text the seller" done="Queued."><label className="pl" htmlFor="t-body">Text (signed with your first name; do not name the business)</label><input id="t-body" name="body" className="pi" maxLength={400} /></ActForm>}</div>
+              {contactOpen(s) ? <div style={{ marginTop: '.75rem' }}><ActForm call="staff_do" name="sale_contact_set" hidden={{ id }} label="Save contact details" done="Saved.">
+                <label className="pl" htmlFor="c-em">Email address</label><input id="c-em" name="email" type="email" className="pi" placeholder={s.email ?? ''} maxLength={254} />
+                <label className="pl" htmlFor="c-ph">Mobile number</label><input id="c-ph" name="phone" type="tel" className="pi" placeholder={s.phone ?? ''} maxLength={30} />
+              </ActForm></div> : null}
+              {s.seller_id ? <div style={{ marginTop: '.75rem' }}>{s.person_only ? <p className="pm">Only a person writes to this seller: no reminders, marketing, automatic texts or agents. Emails about a step they took still go.</p> : null}
+                <ActForm call="staff_do" name="seller_person_only" hidden={{ id, on: s.person_only ? 'false' : 'true' }} label={s.person_only ? 'Let the automatic messages start again' : 'Only a person writes to this seller'} done="Saved." /></div> : null}</> : null}
           </Card>
         </div>
         <div>
@@ -153,7 +161,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           </Card>
           <Card title="History"><ul>{s.history.map((h) => <li key={h.at + h.to} className="pm">{when(h.at)}: {STATUS[h.to] ?? h.to} ({h.by})</li>)}</ul></Card>
           {sales && cancellable ? <Card title="Cancel"><ActForm call="staff_do" name="offer_withdraw" hidden={{ id }} label="Cancel this sale" variant="danger" confirm="Cancel this sale? The seller is told."><label className="pl" htmlFor="x-reason">Reason (the seller reads this)</label><input id="x-reason" name="reason" className="pi" maxLength={300} /></ActForm></Card> : null}
-          {admin ? <Card title="Correction after payout"><ActForm call="admin_do" name="payout_correct" hidden={{ sale_id: id }} label="Record a correction" done="Recorded. A second person approves it."><label className="pl" htmlFor="pc-a">Amount in dollars (minus for money to recover)</label><input id="pc-a" name="$:amount_cents" className="pi" style={{ width: '8rem' }} /><label className="pl" htmlFor="pc-n">Reason</label><input id="pc-n" name="note" className="pi" maxLength={300} /></ActForm></Card> : null}
+          {admin && paid ? <Card title="Correction after payout"><ActForm call="admin_do" name="payout_correct" hidden={{ sale_id: id }} label="Record a correction" done="Recorded. A second person approves it."><label className="pl" htmlFor="pc-a">Amount in dollars (minus for money to recover)</label><input id="pc-a" name="$:amount_cents" className="pi" style={{ width: '8rem' }} /><label className="pl" htmlFor="pc-n">Reason</label><input id="pc-n" name="note" className="pi" maxLength={300} /></ActForm></Card> : null}
         </div>
       </div>
     </>

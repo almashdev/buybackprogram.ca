@@ -12,6 +12,8 @@ import { agentState, changeRows, SOURCE_WORDS, STATUS_WORDS, type AgentOverview 
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
 import type { StaffPagesData } from '../../staff-pages/model.ts';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
+import { didWords } from '../../../lib/job-outcome.ts';
+import { ruleName } from '../../../lib/rule-name.ts';
 
 export const when = (iso: string | null | undefined): string => shortWhen(iso);
 export { cad };
@@ -91,7 +93,7 @@ export function settingsPage(rowsIn: Setting[], legal: LegalRow[], emailRules: E
   return { title: 'Settings', purpose: 'Every price rule, limit and promise the site shows. A change takes effect within five minutes and is recorded in the audit log.', blocks: [
     ...groups.map(([g, title]) => card(title, [rows('No settings in this group.', rowsIn.filter((r) => r.grp === g).map(one))])).filter((c) => c.t === 'card' && (c.blocks[0] as { rows: Row[] }).rows.length > 0),
     card('Emails to you', [p('Staff emails to an Admin come in one daily email at 07:00, except those you choose to get at once (at most 3 an hour; more wait for the daily email). Security codes, legal notices, pay and receipts always come at once. Everything still shows in the bell.'),
-      rows('No staff emails yet.', emailRules.map((e) => ({ title: upFirst(e.label ?? e.template.replace(/^staff_/, '').replace(/_/g, ' ')), ...(e.locked ? { lines: ['Always at once'] } : { acts: [{ key: 'email_rule_set', label: 'Save', hidden: { template: e.template }, done: 'Saved.',
+      rows('No staff emails yet.', emailRules.map((e) => ({ title: ruleName(e), ...(e.locked ? { lines: ['Always at once'] } : { acts: [{ key: 'email_rule_set', label: 'Save', hidden: { template: e.template }, done: 'Saved.',
         fields: [pick('mode', 'How it comes', [['', `Default (${{ now: 'At once', digest: 'Daily email', off: 'Off' }[e.default]})`], ['now', 'At once'], ['digest', 'Daily email'], ['off', 'Off']], e.mine ?? '')] }] }) })))]),
     card('Legal texts', [p('The site shows the newest approved version. A draft is shown until one is approved. Approve only after the lawyer has reviewed the wording.'),
       rows('No legal texts.', legal.map((l) => ({ title: `${l.title}, version ${l.version}`, badge: { text: l.status, tone: l.status === 'approved' ? 'ok' as Tone : 'warn' as Tone },
@@ -251,7 +253,7 @@ export function seoPage(d: Seo, g: Gsc, drafts: SeoDrafts, grid: { indexed: numb
 }
 
 // ------------------------------------------------------------------ Health
-export interface Health { checks: Array<{ code: string; name: string; ok: boolean; detail: string | null; since: string; checked_at: string }>; jobs: Array<{ name: string; last_at: string; ok: boolean; error: string | null; ms: number | null }>; errors: Array<{ at: string; path: string | null; message: string; count: number }>; bugs: Array<{ id: string; at: string; path: string | null; body: string; status: string; by: string | null }>; outbox: { queued: number; sent_24h: number; failed: number; suppressed: number }; schema: number; data_health: Array<{ code: string; label: string; found: number; sample: string[]; checked_at: string | null }> }
+export interface Health { checks: Array<{ code: string; name: string; ok: boolean; detail: string | null; since: string; checked_at: string }>; jobs: Array<{ name: string; last_at: string; ok: boolean; error: string | null; ms: number | null; done?: number | null; note?: string | null; idle?: boolean; last_work_at?: string | null }>; errors: Array<{ at: string; path: string | null; message: string; count: number }>; bugs: Array<{ id: string; at: string; path: string | null; body: string; status: string; by: string | null }>; outbox: { queued: number; sent_24h: number; failed: number; suppressed: number }; schema: number; data_health: Array<{ code: string; label: string; found: number; sample: string[]; checked_at: string | null }> }
 export function healthPage(h: Health): AdminPage {
   return { title: 'Site health', purpose: 'Checks the database runs every five minutes, the scheduled jobs, browser errors and staff bug reports. A check that turns red emails every admin once.', blocks: [
     { t: 'tiles', items: [{ k: 'Emails waiting', v: String(h.outbox.queued), warn: h.outbox.queued > 20 }, { k: 'Sent, 24 hours', v: String(h.outbox.sent_24h) }, { k: 'Failed', v: String(h.outbox.failed), warn: h.outbox.failed > 0 }, { k: 'Suppressed', v: String(h.outbox.suppressed) }, { k: 'Database schema', v: String(h.schema).padStart(4, '0') }] },
@@ -259,7 +261,7 @@ export function healthPage(h: Health): AdminPage {
     card('Data health', [p('Records that do not add up, checked every night. Each finding opens one to-do for Admin and closes by itself when it is fixed.'),
       rows('Nothing here yet.', h.data_health.map((x) => ({ title: x.label, badge: x.found ? { text: String(x.found), tone: 'bad' as Tone } : { text: '0', tone: 'ok' as Tone }, lines: lines(ln('Examples', x.sample.join(', ')), ln('Checked', when(x.checked_at))) }))),
       { t: 'btn', act: { key: 'data_health_run', label: 'Check now', done: 'Checked.' } }], h.data_health.some((x) => x.found > 0)),
-    card('Scheduled jobs', [rows("No job has run yet. The server's scheduler calls the minute tick.", h.jobs.map((j) => ({ title: j.name, badge: j.ok ? { text: 'ok', tone: 'ok' as Tone } : { text: j.error ?? 'failed', tone: 'bad' as Tone }, lines: lines(ln('Last run', when(j.last_at)), j.ms === null ? null : `Took: ${j.ms} ms`) })))]),
+    card('Scheduled jobs', [rows("No job has run yet. The server's scheduler calls the minute tick.", h.jobs.map((j) => ({ title: j.name, badge: j.ok ? { text: j.idle ? 'did nothing' : 'ok', tone: (j.idle ? 'warn' : 'ok') as Tone } : { text: j.error ?? 'failed', tone: 'bad' as Tone }, lines: lines(ln('Last run', when(j.last_at)), ln('What it did', didWords(j)), ln('Last did something', when(j.last_work_at ?? null)), j.ms === null ? null : `Took: ${j.ms} ms`) })))]),
     card('Browser errors', [rows('No browser errors recorded.', h.errors.map((e) => ({ title: e.message, lines: lines(ln('Last seen', when(e.at)), ln('Page', e.path), `Times: ${e.count}`) })))]),
     card('Bug reports', [rows('No bug reports.', h.bugs.map((b) => ({ title: b.body, lines: lines(ln('When', when(b.at)), ln('By', b.by), ln('Status', b.status)) })))])
   ] };

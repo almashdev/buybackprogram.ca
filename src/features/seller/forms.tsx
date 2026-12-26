@@ -3,6 +3,7 @@ import { AppleRelayNote } from '@almash/kit/forms/relay-note';
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
 import { StreetInput, usePostalFill } from '@/features/forms/AddressFill';
 import { input, label } from './styles';
+import type { Saved } from './SaleView';
 import { acceptNow, birthdaySave, changePassword, deleteAccount, phoneCodeStart, phoneCodeVerify, requestLink, saveBank, saveProfile, sellerAct, signIn, openLink, stopWatch, type SellerState } from './actions';
 
 const START: SellerState = { ok: false, message: '' };
@@ -39,13 +40,13 @@ export function SellerForm({ use, action, target, hidden = {}, button, children,
 const PROVINCES = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'NT', 'YT', 'NU'];
 export interface Method { id: string; label: string; detail_label: string | null }
 // Accept and sign on one page. It lists what is missing beside the button and keeps what was typed.
-export function AcceptForm({ target, bulk, company, price, methods, route, dropoff, email, billText }: { target: Target; bulk?: boolean; company?: string | null; price: string; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; billText: string }) {
+export function AcceptForm({ target, bulk, company, price, methods, route, dropoff, email, billText, saved }: { saved?: Saved | null; target: Target; bulk?: boolean; company?: string | null; price: string; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; billText: string }) {
   const [state, run, pending] = useActionState(sellerAct, START);
   const [missing, setMissing] = useState<string[]>([]);
-  const [method, setMethod] = useState(methods[0]?.id ?? '');
+  const [method, setMethod] = useState(methods.find((x) => x.id === saved?.payout_method)?.id ?? methods[0]?.id ?? '');
   const postalFill = usePostalFill();
   const [way, setWay] = useState(route === 'dropoff' && dropoff ? 'dropoff' : 'mail');
-  const m = methods.find((x) => x.id === method);
+  const m = methods.find((x) => x.id === method), addr = saved?.address;
   function check(e: React.FormEvent<HTMLFormElement>) {
     const f = new FormData(e.currentTarget); const v = (k: string) => String(f.get(k) ?? '').trim(); const out: string[] = [];
     if (v('name').split(/\s+/).length < 2) out.push('Your full legal name');
@@ -55,6 +56,7 @@ export function AcceptForm({ target, bulk, company, price, methods, route, dropo
     if (!/^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/.test(v('postal'))) out.push('Postal code');
     if (!email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v('email'))) out.push('Email address');
     if (m?.detail_label && !v('payout_detail')) out.push(m.detail_label);
+    if (method === 'cash' && !bulk && v('route') !== 'dropoff') out.push('Drop-off (cash is paid at drop-off only)');
     if (['d_owner', 'd_not_stolen', 'd_signed_out', 'd_truthful'].some((k) => f.get(k) !== 'on')) out.push('Each of the four declarations');
     setMissing(out);
     if (out.length) e.preventDefault(); else sendKept(e, run);
@@ -63,20 +65,20 @@ export function AcceptForm({ target, bulk, company, price, methods, route, dropo
     <form action={run} onSubmit={check} className="space-y-5" noValidate translate="no">
       <Hidden t={target} action="accept" />
       <div className="grid sm:grid-cols-2 gap-4">
-        <div className="sm:col-span-2"><label className={label} htmlFor="a-name">Full legal name (this is your signature)</label><input id="a-name" name="name" className={input} autoComplete="name" maxLength={120} /></div>
+        <div className="sm:col-span-2"><label className={label} htmlFor="a-name">Full legal name (this is your signature)</label><input id="a-name" name="name" className={input} autoComplete="name" maxLength={120} defaultValue={saved?.name ?? ''} /></div>
         {bulk ? <div className="sm:col-span-2"><label className={label} htmlFor="a-title">{`Your role at ${company ?? 'the company'} (for example Office manager or IT lead)`}</label><input id="a-title" name="signer_title" className={input} autoComplete="organization-title" maxLength={80} /></div> : null}
         {!email ? <div className="sm:col-span-2"><label className={label} htmlFor="a-email">Email address</label><input id="a-email" name="email" type="email" className={input} autoComplete="email" /><AppleRelayNote inputId="a-email" className="text-xs text-gray-600" /></div> : null}
-        <div className="sm:col-span-2"><label className={label} htmlFor="a-line1">{bulk ? 'Company street address' : 'Street address'}</label><StreetInput id="a-line1" className={input} maxLength={120} /></div>
-        <div><label className={label} htmlFor="a-city">City</label><input id="a-city" name="city" className={input} autoComplete="address-level2" maxLength={80} /></div>
-        <div className="grid grid-cols-2 gap-3"><div><label className={label} htmlFor="a-prov">Province</label><select id="a-prov" name="province" className={input} defaultValue="ON" autoComplete="address-level1">{PROVINCES.map((p) => <option key={p}>{p}</option>)}</select></div>
-          <div><label className={label} htmlFor="a-postal">Postal code</label><input id="a-postal" name="postal" className={input} autoComplete="postal-code" maxLength={7} onBlur={postalFill} /></div></div>
+        <div className="sm:col-span-2"><label className={label} htmlFor="a-line1">{bulk ? 'Company street address' : 'Street address'}</label><StreetInput id="a-line1" className={input} maxLength={120} defaultValue={addr?.line1 ?? ''} /></div>
+        <div><label className={label} htmlFor="a-city">City</label><input id="a-city" name="city" className={input} autoComplete="address-level2" maxLength={80} defaultValue={addr?.city ?? ''} /></div>
+        <div className="grid grid-cols-2 gap-3"><div><label className={label} htmlFor="a-prov">Province</label><select id="a-prov" name="province" className={input} defaultValue={PROVINCES.includes(addr?.province as never) ? addr!.province! : 'ON'} autoComplete="address-level1">{PROVINCES.map((p) => <option key={p}>{p}</option>)}</select></div>
+          <div><label className={label} htmlFor="a-postal">Postal code</label><input id="a-postal" name="postal" className={input} autoComplete="postal-code" maxLength={7} onBlur={postalFill} defaultValue={addr?.postal ?? ''} /></div></div>
       </div>
       {bulk ? <input type="hidden" name="route" value="" /> : dropoff ? <fieldset><legend className={label}>How you will get it to us</legend><div className="flex flex-wrap gap-4 text-sm text-navy">
         <label className="flex items-center gap-2"><input type="radio" name="route" value="mail" checked={way === 'mail'} onChange={() => setWay('mail')} /> Mail it in with our prepaid label</label>
         <label className="flex items-center gap-2"><input type="radio" name="route" value="dropoff" checked={way === 'dropoff'} onChange={() => setWay('dropoff')} /> Drop it off</label></div></fieldset> : <input type="hidden" name="route" value="mail" />}
       <div className="grid sm:grid-cols-2 gap-4">
         <div><label className={label} htmlFor="a-method">How you want to be paid</label><select id="a-method" name="payout_method" className={input} value={method} onChange={(e) => setMethod(e.target.value)}>{methods.map((x) => <option key={x.id} value={x.id}>{x.label.charAt(0).toUpperCase() + x.label.slice(1)}</option>)}</select></div>
-        {m?.detail_label ? <div><label className={label} htmlFor="a-detail">{m.detail_label}</label><input id="a-detail" name="payout_detail" className={input} defaultValue={m.id === 'etransfer' ? email ?? '' : ''} maxLength={160} /></div> : null}
+        {m?.detail_label ? <div><label className={label} htmlFor="a-detail">{m.detail_label}</label><input id="a-detail" name="payout_detail" className={input} key={m.id} defaultValue={m.id === saved?.payout_method && saved.payout_detail ? saved.payout_detail : m.id === 'etransfer' ? email ?? '' : ''} maxLength={160} /></div> : null}
       </div>
       <details className="rounded-lg border border-border p-4"><summary className="cursor-pointer font-semibold text-navy text-sm">{bulk ? 'Read the bulk sale agreement' : 'Read the bill of sale'}</summary><pre className="whitespace-pre-wrap text-xs text-grey-text mt-3 font-sans">{billText}</pre></details>
       <fieldset className="space-y-2 text-sm text-navy"><legend className={label}>I declare that</legend>

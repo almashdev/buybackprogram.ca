@@ -15,6 +15,7 @@ select test.ok('customers have a reserve of their own', (app.outbox_due(1) ->> '
 select app.notify('payout_sent', 'reserve-seller@example.test', '{"first_name":"Sam"}', null), app.notify('payout_sent', 'reserve-staff@example.test', '{"first_name":"Lee"}', null);
 update app.notification_outbox set rendered_at = now(), subject = 's', html = 'h', body_text = 't' where to_address in ('reserve-seller@example.test', 'reserve-staff@example.test');
 update app.notification_outbox set category = 'staff', send_after = now() - interval '9 days' where to_address = 'reserve-staff@example.test';
+update app.notification_outbox set claimed_at = null where claimed_at is not null; -- the runs above took them
 create temp table due_order as select r ->> 'to' as t, n from jsonb_array_elements(app.outbox_due(100) -> 'rows') with ordinality x(r, n);
 select test.ok('a sign-in email goes before the customer emails', (select n from due_order where t = 'signin@example.test') < (select n from due_order where t = 'reserve-seller@example.test'));
 select test.ok('a customer email goes before a staff notice that has waited longer', (select n from due_order where t = 'reserve-seller@example.test') < coalesce((select n from due_order where t = 'reserve-staff@example.test'), 101));

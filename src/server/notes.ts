@@ -26,13 +26,23 @@ export const notesStore: BlogStore = {
 export const publishedNotes = cache(() => notesStore.list({ status: 'published' }).catch(() => [] as Post[]));
 export const publishedNote = cache(async (slug: string) => { const p = /^[a-z0-9][a-z0-9-]{1,119}$/.test(slug) ? await notesStore.get(slug).catch(() => null) : null; return p?.status === 'published' ? p : null; });
 
-let running = false;
+let running = false, lastWrite: string | undefined; // the write runs behind the tick, so its result shows with the next run
 /** The notes job: new seed posts at once, then one model-written post when the cadence allows. The model is slow, so the write runs in the
  *  background and never overlaps itself; the tick returns after the seeds. */
-export async function runNotes(): Promise<{ seeded: number; writing: boolean }> {
+export async function runNotes(): Promise<{ seeded: number; writing: boolean; note?: string }> {
   const seeded = await syncSeedTexts(notesStore, NOTE_SEEDS);
   if (!llmReady() || running) return { seeded, writing: running };
-  running = true;
-  void blogTick({ cfg: NOTES, store: notesStore, seeds: {}, ask: aiAsk(process.env) }).finally(() => { running = false; });
-  return { seeded, writing: true };
+  if (await rpc<boolean>('ai_resting', { p_item: 'notes' })) return { seeded, writing: false, note: 'Writing failed three times, so it rests for 30 days' };
+  running = true; const note = lastWrite;
+  void (async () => {
+    try {
+      const { write } = await blogTick({ cfg: NOTES, store: notesStore, seeds: {}, ask: aiAsk(process.env) });
+      if (write.done === 'waiting') return;
+      const failed = write.done !== 'published';
+      lastWrite = failed ? `The last write failed: ${write.message ?? ('problems' in write ? write.problems.join(', ') : '')}`.slice(0, 200) : undefined;
+      await rpc('ai_tried', { p_item: 'notes', p_ok: !failed });
+    } catch (e) { lastWrite = `The last write failed: ${e instanceof Error ? e.name : 'error'}`; }
+    finally { running = false; }
+  })();
+  return { seeded, writing: true, note };
 }

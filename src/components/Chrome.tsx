@@ -50,11 +50,11 @@ export async function Footer() {
   const s = await siteFacts();
   const links = [['Devices we buy', '/devices'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Your account', '/account'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Cancel a sale', '/cancellation'], ['Notes', '/notes']] as const;
   return (
-    <footer className="bg-navy py-10 px-6">
+    <footer id="site-footer" className="bg-navy py-10 px-6">
       <div className="max-w-[68.75rem] mx-auto flex flex-col gap-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <Link href="/"><Wordmark small /></Link>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">{links.map(([l, h]) => <li key={h}><Link href={h} className="text-white/60 hover:text-amber transition-colors text-sm">{l}</Link></li>)}</ul>
+          <ul className="flex flex-wrap gap-x-5 md:gap-x-6 md:gap-y-2">{links.map(([l, h]) => <li key={h}><Link href={h} className="max-md:inline-flex max-md:items-center max-md:min-h-10 text-white/60 hover:text-amber transition-colors text-sm">{l}</Link></li>)}</ul>
         </div>
         <MotionPauseToggle className="w-fit text-white/60 hover:text-amber underline text-sm" />
         <p className="text-white/50 text-sm">{`© ${new Date().getFullYear()} BuyBack Program. Device buyback for ${s.site_area}, and by mail across Canada.`}{s.site_phone ? <> <a className="underline" href={`tel:${s.site_phone}`}>{phoneDisplay(s.site_phone)}</a></> : null}</p>

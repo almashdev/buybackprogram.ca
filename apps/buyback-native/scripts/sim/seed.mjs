@@ -38,6 +38,7 @@ const S = {
 const core = [/^\/$/, /^\/(devices|shop|search|faq|account|investor|admin|staff)$/, /^\/worth\/[^/]+$/, /^\/sell\/[^/]+$/, /^\/sale\/\w+$/, /^\/account\/(profile|sign-in|sales)/, /^\/staff\/(leads|sales|chats|payouts|intake|disputes|todos|guide)/, /^\/admin\/(settings|kpis|health|staff-access)$/];
 const stores = { anon: {}, seller: { 'buyback.seller': 'bbs_' + st }, investor: { 'buyback.investor': 'bbi_' + it }, ...Object.fromEntries(Object.entries(staff).map(([r, s]) => [r, { 'buyback.key': s.key }])) };
 const plan = Object.fromEntries(Object.entries(S).map(([r, ps]) => [r, { store: stores[r], paths: ps.filter(Boolean), core: ps.filter((p) => p && core.some((c) => c.test(p))) }]));
+plan.film = { photo: (at('label_sent') ?? at('accepted')).id, received: dev.sale_id }; // the sales its films work on
 // ---- the files: a phone from the front, the back and the side, and an ID that is plainly a sample
 const FILES = process.argv[3], svg = (w, h, body) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`)).jpeg({ quality: 82 }).toBuffer();
 const desk = '<defs><linearGradient id="d" x2="1" y2="1"><stop stop-color="#d9cbb6"/><stop offset="1" stop-color="#a8957a"/></linearGradient><linearGradient id="s" x2="1" y2="1"><stop stop-color="#4f7cc9"/><stop offset="1" stop-color="#1b2a52"/></linearGradient></defs><rect width="900" height="900" fill="url(#d)"/>';
@@ -53,4 +54,4 @@ if (FILES) {
   (await sql`select storage_key k, kind from app.document where purged_at is null order by created_at, id`).forEach((d, i) => keep(d.k, /label/.test(d.kind) ? 'application/pdf' : 'image/jpeg', /label/.test(d.kind) ? page : /^id_/.test(d.kind) ? card : phones[i % 3]));
   (await sql`select key k, sort from app.resale_photo order by item_id, sort`).forEach((p, i) => keep(p.k, 'image/jpeg', phones[i % 3]));
 }
-fs.writeFileSync(process.argv[2] ?? 'plan.json', JSON.stringify(plan)); console.log(Object.entries(plan).map(([r, p]) => `${r} ${p.paths.length} (${p.core.length})`).join(', ')); await sql.end();
+fs.writeFileSync(process.argv[2] ?? 'plan.json', JSON.stringify(plan)); console.log(Object.entries(plan).filter(([, p]) => p.paths).map(([r, p]) => `${r} ${p.paths.length} (${p.core.length})`).join(', ')); await sql.end();

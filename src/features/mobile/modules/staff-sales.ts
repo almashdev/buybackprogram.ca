@@ -1,3 +1,5 @@
+import { foundWords } from '@/lib/found-words';
+import { contactOpen, noEmail, noText } from '@/lib/seller-reach';
 import 'server-only';
 import type { QuoteList } from '@/lib/quote-list';
 import { MobileError, type Ctx, type Handler } from '../registry';
@@ -8,6 +10,7 @@ import { STAFF_NOTES } from '@/features/whats-new/notes';
 import { learn } from '@/features/learn/server';
 import { store } from '@/server/files';
 import { env } from '@/lib/env';
+import { WHY } from '@/features/inbound/sort';
 import { rpc } from '@/server/db';
 import { once, ownerOf } from '@/server/uploads';
 import { askLiveMap, liveMap } from '@/server/live-map';
@@ -59,6 +62,7 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
   return out;
 }
 
+const reachOf = (s: Row) => ({ status: String(s.status), email: (s.email as string | null) ?? null, phone: (s.phone as string | null) ?? null, seller_id: (s.seller_id as string | null) ?? null });
 function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
   const id = String(s.id), status = String(s.status), admin = role === 'admin', sales = admin || role === 'sales', intake = admin || role === 'intake';
   const out: ActionDef[] = [];
@@ -69,11 +73,15 @@ function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
   }
   if (intake && status === 'return_due') out.push(def('return_ship', { id }));
   if (intake && status === 'received') {
-    out.push(def('intake_finish', { id }, { fields: def('intake_finish').fields.filter((x) => x.k !== 'evidence_override' || (admin && evMissing > 0)) }));
+    out.push(def('intake_finish', { id }, { fields: def('intake_finish').fields.filter((x) => x.k !== 'evidence_override' || (admin && evMissing > 0)).map((x) => x.k === 'reason' ? { ...x, init: foundWords((s.devices as Parameters<typeof foundWords>[0]) ?? []) } : x) }));
   }
-  if (sales) out.push(def('sale_message_send', { id }), def('sale_text_send', { id }));
+  const reach = reachOf(s);
+  if (sales && contactOpen(reach)) out.push(def('sale_contact_set', { id }));
+  if (sales && !noEmail(reach)) out.push(def('sale_message_send', { id }));
+  if (sales && !noText(reach)) out.push(def('sale_text_send', { id }));
+  if (sales && s.seller_id) out.push(def('seller_person_only', { id, on: s.person_only ? 'false' : 'true' }, s.person_only ? { label: 'Let the automatic messages start again' } : {}));
   out.push(def('sale_note_add', { id }));
-  if (admin) out.push(def('payout_correct', { sale_id: id }));
+  if (admin && ['paid_out', 'closed'].includes(status)) out.push(def('payout_correct', { sale_id: id }));
   if (sales && ['requested', 'offered', 'accepted', 'label_sent', 'dropoff_booked'].includes(status)) out.push(def('offer_withdraw', { id }));
   return out;
 }
@@ -87,7 +95,7 @@ export const staffSalesHandlers: Handler[] = [
   get('/staff/today', async (c) => {
     const [who, today, todos, hi, chats, seen] = await Promise.all([me(c), settle<{ ok: boolean; v: Row | null }>(read(c, 'today').then((x) => ({ ok: true, v: x })), { ok: false, v: null }), settle(read<Row[]>(c, 'todos_list'), [] as Row[]), settle(read<Row | null>(c, 'greeting'), null),
       settle(read<{ tag: string; groups: Array<{ grp: string; title: string; url: string | null; joined_at: string | null }> } | null>(c, 'work_chats'), null), settle(read<{ seen: string[] } | null>(c, 'release_seen'), null)]);
-    const news = seen ? pickRelease(STAFF_NOTES, seen.seen) : null, groups = (chats?.groups ?? []).filter((g) => !g.joined_at);
+    const news = seen ? pickRelease(STAFF_NOTES, seen.seen) : null, groups = (chats?.groups ?? []).filter((g) => !g.joined_at && (g.url || who.role === 'admin')); // no link yet: nothing to join
     return { role: who.role, name: who.name ?? null, greeting: hi, counts_ok: today.ok, today: today.v, todos: todos.filter((x) => !x.done_at).slice(0, 10),
       news: news?.autoOpen ? { release: news.latest.release, summary: news.latest.summary, items: news.latest.items, act: def('release_seen_mark', { release: news.latest.release }) } : null,
       work_chats: groups.length ? { tag: chats!.tag, groups: groups.map((g) => ({ grp: g.grp, title: g.title, url: g.url, act: def('work_chat_confirm', { grp: g.grp }) })) } : null,
@@ -106,6 +114,8 @@ export const staffSalesHandlers: Handler[] = [
     const scope = pickOf(c.query.get('scope'), LEAD_SCOPES, 'open');
     return { scope, ...(await read<{ rows: Row[]; counts: Row }>(c, 'leads_list', { scope })) };
   }),
+  // emails nobody selling a device writes (0148): no lead, unless Sales say it is a customer
+  get('/staff/leads-aside', async (c) => ({ rows: (await read<Row[]>(c, 'emails_set_aside')).map((e) => ({ ...e, why_text: WHY[String(e.why)] ?? String(e.why), act: e.why === 'code' ? null : def('email_to_lead', { id: String(e.id) }) })) })),
   get('/staff/leads/:id', async (c) => {
     const id = uuid(c);
     const [l, scripts, person, src, who] = await Promise.all([read<Row | null>(c, 'lead_get', { id }), read<Row[]>(c, 'call_scripts'), read<Row | null>(c, 'lead_person', { id }), settle(read<Row | null>(c, 'lead_extras', { id }), null), me(c)]);
@@ -176,9 +186,9 @@ export const staffSalesHandlers: Handler[] = [
     // REQ-029: the sale's and its seller's data checks with the answers (warnings only) and the reminder, as the website's pop-up
     const checks = ((s.data_checks as Array<{ key: string; severity: string; message: string; fix: string }>) ?? []).map((i) => {
       const subjectId = i.key.startsWith('sale_') ? id : String(s.seller_id ?? '');
-      return { ...i, acts: i.severity === 'blocking' || !subjectId ? [] : [def('data_check_later', { key: i.key, subject_id: subjectId, answer: 'later' }), def('data_check_correct', { key: i.key, subject_id: subjectId, answer: 'correct' })] };
+      return { ...i, acts: i.severity === 'blocking' || !subjectId || who.role === 'intake' ? [] : [def('data_check_later', { key: i.key, subject_id: subjectId, answer: 'later' }), def('data_check_correct', { key: i.key, subject_id: subjectId, answer: 'correct' })] };
     });
-    const checks_remind = checks.length && s.seller_id ? def('data_check_remind', { id, subject: 'sale' }) : null;
+    const checks_remind = checks.length && s.seller_id && who.role !== 'intake' ? def('data_check_remind', { id, subject: 'sale' }) : null;
     const certificate_url = bill_url && (s.certificate as { ready?: boolean } | null)?.ready ? bill_url.replace(/bill-of-sale$/, 'certificate') : null;
     // The bulk desk, the photo readings and the touch-ups of the website's sale page; each is read on its own, so one failure leaves only its part out.
     const finance = admin || who.role === 'finance', sales = admin || who.role === 'sales', list = ['requested', 'expired', 'declined'].includes(status);
@@ -191,7 +201,7 @@ export const staffSalesHandlers: Handler[] = [
     const media = { reads, touch_ups: intake ? photos.map((p) => ({ id: p.id, ask: def('photo_edit_request', { doc_id: p.id }),
       edits: edits.filter((e) => e.doc_id === p.id).map((e) => ({ ...e, approve: e.status === 'done' ? def('photo_edit_approve', { id: String(e.id), approve: 'true' }) : null, reject: e.status === 'done' ? def('photo_edit_reject', { id: String(e.id), approve: 'false' }) : null })) })) : [] };
     const pre = ['accepted', 'label_sent', 'dropoff_booked'].includes(status) && !!s.signed;
-    return { bulk: bulkDesk, media, upload: { intake_photo: intake && status === 'received', label: intake && pre }, checks, checks_remind, sale: rest, bill_url, certificate_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
+    return { bulk: bulkDesk, media, upload: { intake_photo: intake && status === 'received', label: intake && pre }, checks, checks_remind, reach_notes: sales ? [noEmail(reachOf(s)), noText(reachOf(s))].filter(Boolean) : [], sale: rest, bill_url, certificate_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
   }),
 
   get('/staff/chats', async (c) => read(c, 'chats_list')),

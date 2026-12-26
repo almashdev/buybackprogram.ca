@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { rpc } from '@/server/db';
 import { runMail } from '@/server/mail';
 import { env } from '@/lib/env';
+import { HEADERS, sortMail } from '@/features/inbound/sort';
 
 // Email sent to any of our addresses, passed on by the email worker (infra/cloudflare/email-forwarder). Signed with
 // INBOUND_EMAIL_SECRET over "time.body"; older than 5 minutes, unsigned or with no secret set: refused (fails closed).
@@ -14,7 +15,12 @@ export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try { b = JSON.parse(raw); } catch { return new Response('bad body', { status: 400 }); }
   const s = (k: string, n: number) => (typeof b[k] === 'string' ? (b[k] as string).slice(0, n) : null);
-  const r = await rpc<{ matched: string }>('inbound_email_take', { p: { from: s('from', 200), name: s('name', 120), to: s('to', 200), subject: s('subject', 300), text: s('text', 20_000), message_id: s('message_id', 300), auto: b.auto === true } });
+  const raws = b.headers && typeof b.headers === 'object' ? b.headers as Record<string, unknown> : {};
+  const headers = Object.fromEntries(HEADERS.flatMap((k) => (typeof raws[k] === 'string' ? [[k, (raws[k] as string).slice(0, 200)]] : [])));
+  const from = s('from', 200) ?? '', subject = s('subject', 300) ?? '', text = s('text', 20_000) ?? '', bounce = s('bounce', 200) ?? '';
+  // an empty or mailer-daemon bounce address is how mail servers send their own reports
+  const why = sortMail({ from, subject, text, headers }) ?? (/^(mailer-daemon|postmaster)@/i.test(bounce) ? 'automatic' : null);
+  const r = await rpc<{ matched: string }>('inbound_email_take', { p: { from, name: s('name', 120), to: s('to', 200), subject, text, message_id: s('message_id', 300), auto: b.auto === true, why } });
   await runMail().catch(() => undefined);
   return Response.json({ ok: true, matched: r.matched });
 }

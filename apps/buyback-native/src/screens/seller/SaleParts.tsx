@@ -84,10 +84,13 @@ export function Thumbs({ ids, token, name }: { ids: string[]; token: string; nam
 /** Accept and sign, on one screen, listing what is missing beside the button (the site's AcceptForm). */
 export function AcceptCard({ a, act, busy, sellerEmail }: { a: NonNullable<SaleVM['accept']>; act: ActFn; busy: boolean; sellerEmail: string | null }) {
   const { c } = useTheme();
-  const [name, setName] = useState(''); const [title, setTitle] = useState(''); const [email, setEmail] = useState('');
-  const [line1, setLine1] = useState(''); const [city, setCity] = useState(''); const [prov, setProv] = useState('ON'); const [postal, setPostal] = useState('');
+  // what the signed-in seller saved with an earlier sale; an older site sends nothing
+  const kept = a.saved, home = kept?.address, first = a.methods.find((x) => x.id === kept?.payout_method) ?? a.methods[0];
+  const payTo = (id: string | undefined) => (id && id === kept?.payout_method && kept.payout_detail ? kept.payout_detail : id === 'etransfer' ? sellerEmail ?? '' : '');
+  const [name, setName] = useState(kept?.name ?? ''); const [title, setTitle] = useState(''); const [email, setEmail] = useState('');
+  const [line1, setLine1] = useState(home?.line1 ?? ''); const [city, setCity] = useState(home?.city ?? ''); const [prov, setProv] = useState(PROVINCES.some((p) => p.value === home?.province) ? home!.province! : 'ON'); const [postal, setPostal] = useState(home?.postal ?? '');
   const [way, setWay] = useState(a.route === 'dropoff' && a.dropoff ? 'dropoff' : 'mail');
-  const [method, setMethod] = useState(a.methods[0]?.id ?? ''); const [detail, setDetail] = useState(a.methods[0]?.id === 'etransfer' ? sellerEmail ?? '' : '');
+  const [method, setMethod] = useState(first?.id ?? ''); const [detail, setDetail] = useState(payTo(first?.id));
   const [d, setD] = useState([false, false, false, false]);
   const [missing, setMissing] = useState<string[]>([]); const [why, setWhy] = useState(''); const [declining, setDeclining] = useState(false);
   const m = a.methods.find((x) => x.id === method);
@@ -100,6 +103,7 @@ export function AcceptCard({ a, act, busy, sellerEmail }: { a: NonNullable<SaleV
     if (!/^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/.test(postal.trim())) out.push('Postal code');
     if (!a.email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email.trim())) out.push('Email address');
     if (m?.detail_label && !detail.trim()) out.push(m.detail_label);
+    if (method === 'cash' && !a.bulk && !(a.dropoff && way === 'dropoff')) out.push('Drop-off (cash is paid at drop-off only)');
     if (d.some((x) => !x)) out.push('Each of the four declarations');
     setMissing(out);
     if (out.length) return;
@@ -123,7 +127,7 @@ export function AcceptCard({ a, act, busy, sellerEmail }: { a: NonNullable<SaleV
         <Pick label="Province" value={prov} options={PROVINCES} onChange={setProv} />
         <Field label="Postal code" value={postal} onChangeText={setPostal} autoCapitalize="characters" autoComplete="postal-code" maxLength={7} />
         {!a.bulk && a.dropoff ? <Pick label="How you will get it to us" value={way} onChange={setWay} options={[{ value: 'mail', label: 'Mail it in with our prepaid label' }, { value: 'dropoff', label: 'Drop it off' }]} /> : null}
-        <Pick label="How you want to be paid" value={method} options={a.methods.map((x) => ({ value: x.id, label: x.label }))} onChange={(v) => { setMethod(v); setDetail(v === 'etransfer' ? sellerEmail ?? '' : ''); }} />
+        <Pick label="How you want to be paid" value={method} options={a.methods.map((x) => ({ value: x.id, label: x.label }))} onChange={(v) => { setMethod(v); setDetail(payTo(v)); }} />
         {m?.detail_label ? <Field label={m.detail_label} value={detail} onChangeText={setDetail} autoCapitalize="none" maxLength={160} /> : null}
         <Disclosure title={a.bill_title}><Text style={{ color: c.text2, fontSize: type.small, lineHeight: 19 }}>{a.bill_text}</Text></Disclosure>
         <Text style={{ color: c.text, fontWeight: '600' }}>I declare that</Text>

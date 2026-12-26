@@ -47,5 +47,5 @@ export async function runMarket(): Promise<Record<string, unknown>> {
     else if (kijijiNote === 'ok' && failed) kijijiNote = `ok, ${failed} models failed`;
   } catch (e) { kijijiNote = e instanceof KijijiClosed ? e.message : 'Kijiji failed'; }
   const t = await rpc<Record<string, unknown>>('market_tick');
-  return { ...t, ebay_added: ebay, ebay: ebayNote, kijiji_added: kijiji, kijiji: kijijiNote };
+  return { ...t, ebay_added: ebay, ebay: ebayNote, kijiji_added: kijiji, kijiji: kijijiNote, added: ebay + kijiji, note: ebayNote === 'ok' && kijijiNote === 'ok' ? undefined : `eBay: ${ebayNote}. Kijiji: ${kijijiNote}.` };
 }

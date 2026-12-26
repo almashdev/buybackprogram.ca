@@ -30,7 +30,7 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 > blurb: Your private link.
 
 1. Open the link in our email. It shows the offer and the bill of sale.
-2. Type your full legal name, your address and how you want to be paid.
+2. Type your full legal name, your address and how you want to be paid. Sold to us before? Sign in to your account and open the sale there: what you typed last time is filled in, so you only check it.
 3. Tick the four declarations and press **Accept and sign**.
 4. You can download the signed bill of sale as a PDF at any time from the same link.
 5. Not for you? Press **This offer is not for me**, or **Decline the offer**.

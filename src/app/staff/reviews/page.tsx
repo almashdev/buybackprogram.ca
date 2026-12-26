@@ -42,7 +42,7 @@ export default async function Reviews() {
           <label className="pl" htmlFor="bc-e">For one person only: their email address (optional)</label><input id="bc-e" name="email" type="email" className="pi" />
           <label className="pl" htmlFor="bc-d">Days it stays good</label><input id="bc-d" name="days" className="pi" inputMode="numeric" defaultValue="30" style={{ width: '6rem' }} />
           <label className="pl" htmlFor="bc-u">How many sales may use it</label><input id="bc-u" name="max_uses" className="pi" inputMode="numeric" defaultValue="1" style={{ width: '6rem' }} />
-          <label className="pl" htmlFor="bc-l">What it is for (shown on the offer)</label><input id="bc-l" name="label" className="pi" maxLength={80} placeholder="For example: Thank you for coming back" />
+          <label className="pl" htmlFor="bc-l">What it is for (shown on the offer)</label><input id="bc-l" name="label" className="pi" maxLength={80} placeholder="Thank you for coming back" />
         </ActForm>
         <Table caption="Bonus codes" rows={codes} empty="No codes yet." cols={[
           { head: 'Code', cell: (c) => <b>{c.code}</b> }, { head: 'Bonus', num: true, cell: (c) => c.bps ? extra(c.bps, c.cents) : cad(c.cents) }, { head: 'From', cell: (c) => `${c.source}${c.has_email ? ', one person' : ''}` },

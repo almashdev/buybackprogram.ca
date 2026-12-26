@@ -18,8 +18,8 @@ function WorkChats({ w, done }: { w: Chats; done: () => void }) {
       <P quiet>All work talk happens in the group chats. Join each group, then set your member tag in it so everyone knows who you are.</P>
       <P>{`Your member tag: ${w.tag}`}</P>
       {w.groups.map((g) => <Card key={g.grp}><P>{g.title}</P>
-        {g.url ? <Button kind="quiet" title="Open the invite in WhatsApp" onPress={() => { Linking.openURL(g.url!).catch(() => {}); }} /> : <P quiet>The invite link is on its way: an Admin is adding it.</P>}
-        <ActionForm a={g.act} quiet onDone={done} /></Card>)}
+        {g.url ? <Button kind="quiet" title="Open the invite in WhatsApp" onPress={() => { Linking.openURL(g.url!).catch(() => {}); }} /> : <P quiet>The invite link is not set yet. Add it in Settings, and the team sees this group.</P>}
+        {g.url ? <ActionForm a={g.act} quiet onDone={done} /> : null}</Card>)}
     </Section>
   );
 }

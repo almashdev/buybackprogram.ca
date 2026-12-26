@@ -19,6 +19,7 @@ import { NavGroups } from './NavGroups';
 import { TOP, menuFor } from './menu';
 import { Assistant } from '@/features/assistant/Assistant';
 import { Stuck } from '@/features/help/Stuck';
+import { KeepPlace } from '@almash/kit/ui/keep-place';
 import { MotionPauseToggle } from '@almash/kit/motion';
 import { WhatsNew } from '@/features/whats-new/WhatsNew';
 import { ReportBug, SignOutForm, Tray } from '@/features/uploads/Tray';
@@ -56,6 +57,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       </PortalMenu>
       <main className="pmain"><div className="ptools" data-guide="bug-open"><WhatsNew /><ReportBug portal={me.role === 'admin' ? 'admin' : 'staff'} /></div>{lost.lost.length && !lost.devices ? <div className="pc pc--warn" role="status" data-testid="alerts-stopped"><p className="pm">Phone alerts stopped on your {lost.lost[0]?.device ?? "phone"}. Open the BuyBack app and turn them on again on <Link href="/staff/alerts">Alerts</Link>.</p></div> : null}{usage.length ? <div className="pc pc--warn" role="status">{usage.map((u) => <p key={u.text} className="pm"><Link href="/admin/usage">{u.text}</Link></p>)}</div> : null}<SortPrefs saved={sorts}>{children}</SortPrefs></main>
       <PushKeeper />
+      <KeepPlace />
       <Tray side="staff" user={me.id} />
       <VoiceEnhancer buttonClass="pb" />
       <Assistant />

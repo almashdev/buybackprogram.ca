@@ -29,6 +29,14 @@ test.describe('public pages', () => {
     const list = page.locator('main a[href^="/worth/"]'); await expect.poll(async () => { await page.getByLabel('Find your model').fill('iphone13 mini'); return list.count(); }).toBe(1);
     await page.getByLabel('Find your model').fill('nokia'); await expect(page.getByText('No model matches that.')).toBeVisible();
   });
+  test('words typed before a slow phone has loaded the page filter the list too', async ({ page }) => {
+    await noNotice(page);
+    let go = () => {}; const held = new Promise<void>((r) => { go = r; });
+    await page.route('**/_next/static/**/*.js*', async (r) => { await held; await r.continue(); });
+    await page.goto('/devices', { waitUntil: 'commit' });
+    await page.locator('#find-model').fill('iphone13 mini'); go();
+    await expect(page.locator('main a[href^="/worth/"]')).toHaveCount(1);
+  });
   test('a missing page is a real 404', async ({ page }) => { expect((await page.goto('/no-such-page'))?.status()).toBe(404); });
 });
 

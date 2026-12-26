@@ -18,7 +18,7 @@ export default async function Model() {
   return (
     <>
       <Head title="Finance model" purpose="A forecast from the assumptions below. Real figures join it on the 2nd of the next month.">
-        <a className="pb" href={`/staff/model/export?sheet=forecast`}>Forecast CSV</a> <a className="pb" href={`/staff/model/export?sheet=actuals`}>Actuals CSV</a> <a className="pb" href={`/staff/model/export?sheet=assumptions`}>Assumptions CSV</a></Head>
+        <a className="pb" download href={`/staff/model/export?sheet=forecast`}>Forecast CSV</a> <a className="pb" download href={`/staff/model/export?sheet=actuals`}>Actuals CSV</a> <a className="pb" download href={`/staff/model/export?sheet=assumptions`}>Assumptions CSV</a></Head>
       <Card title="Assumptions"><Table caption="Assumptions" list={{ tools: false }} rows={d.assumptions} cols={[{ head: 'Assumption', cell: (a) => a.label }, { head: 'Value', num: true, cell: (a) => a.unit === 'cents' ? cad(a.value) : a.unit === 'pct' ? `${a.value}%` : a.value },
         ...(me.role === 'admin' ? [{ head: 'Change', cell: (a: Fm['assumptions'][number]) => <ActForm call="admin_do" name="finance_assumption_set" hidden={{ key: a.key }} label="Save" inline done="Saved.">
           <label className="sr-only" htmlFor={`fa-${a.key}`}>{a.label}</label><input id={`fa-${a.key}`} name={a.unit === 'cents' ? '$:value' : 'value'} className="pi" defaultValue={shown(a)} style={{ width: '7rem' }} /></ActForm> }] : [])]} /></Card>

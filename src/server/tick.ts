@@ -4,6 +4,7 @@ import { type Job } from '@almash/kit/platform';
 import { tickWithHeal } from '@almash/kit/heal';
 import { adminDigest, type DigestLine } from '@almash/kit/email';
 import { env, SLUG } from '@/lib/env';
+import { outcomeOf, type Outcome } from '@/lib/job-outcome';
 import { rpc } from './db';
 import { purgeFiles } from './files';
 import { runMail } from './mail';
@@ -45,7 +46,7 @@ const TORONTO_OFFSET = () => Math.round((new Date(new Date().toLocaleString('en-
 export const JOBS: Job[] = [
   // REQ-132 (0133): before the outbox, so a greeting held back from yesterday is stopped before anything is sent
   { name: 'greetings', run: () => runHolidayGreetings() },
-  { name: 'outbox', run: () => runMail() },
+  { name: 'outbox', run: async () => { const m = await runMail(); return m.stuck && !m.sent ? { ...m, idle: `${m.stuck} emails wait: the sender is not set up, is resting or is at its daily limit` } : m; } },
   { name: 'leads', run: () => rpc('leads_tick') },
   { name: 'lead_follow', every: 5, run: () => rpc('lead_follow') },   // forms left unfinished (0139)
   { name: 'sales', run: () => rpc('sales_tick') },
@@ -126,10 +127,11 @@ export async function sendAdminDigests(): Promise<number> {
 /** The minute tick: every due job, one after another; each run is recorded so a failing job raises the site alert.
  *  Self-healing (0067): each result is reported, a job a fix asked for runs again once, then the engine runs. */
 export async function runTick(now = new Date()) {
-  const results = await tickWithHeal(JOBS, {
+  const did = new Map<string, Outcome>();
+  const results = await tickWithHeal(JOBS.map((j) => ({ ...j, run: async (at: Date) => { did.delete(j.name); did.set(j.name, outcomeOf(await j.run(at))); } })), {
     report: (r) => rpc<string[]>('heal_tick_report', { p: r.map((x) => ({ name: x.name, ok: x.ok, error: x.error ?? null })) }),
     heal: () => rpc('job_heal')
   }, now, TORONTO_OFFSET(), SLUG);
-  if (results.length) await rpc('job_report', { p: results.map((r) => ({ name: r.name, ok: r.ok, error: r.error ?? null, ms: r.ms })) }).catch(() => undefined);
+  if (results.length) await rpc('job_report', { p: results.map((r) => ({ name: r.name, ok: r.ok, error: r.error ?? null, ms: r.ms, ...did.get(r.name) })) }).catch(() => undefined);
   return results;
 }

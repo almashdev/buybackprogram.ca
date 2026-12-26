@@ -22,11 +22,11 @@ export function AnswerForms({ issue, subjectId }: { issue: DataIssue; subjectId:
 export const RemindForm = ({ subject, id }: { subject: CheckSubject; id: string }) =>
   <ActForm call="staff_do" name="data_check_remind" hidden={{ id, subject }} label="Email the seller what to fix" done="Reminder sent." inline />;
 
-/** The pop-up on a sale's staff page: the sale's checks and its seller's. */
-export function SaleDataChecks({ issues, who, saleId, sellerId }: { issues: unknown; who: string; saleId: string; sellerId: string | null }) {
+/** The pop-up on a sale's staff page: the sale's checks and its seller's. `may`: Sales, Finance and Admin answer them; Intake only reads. */
+export function SaleDataChecks({ issues, may, who, saleId, sellerId }: { issues: unknown; may: boolean; who: string; saleId: string; sellerId: string | null }) {
   const list = readIssues(issues);
   if (!list.length) return null;
   const ids: Record<CheckSubject, string | null> = { sale: saleId, seller: sellerId };
-  const answers = Object.fromEntries(list.flatMap((i) => { const id = ids[subjectOf(i.key)]; return id ? [[i.key, <AnswerForms key={i.key} issue={i} subjectId={id} />]] : []; }));
-  return <DataCheckPopup issues={list} who={who} answers={answers}>{sellerId ? <RemindForm subject="sale" id={saleId} /> : null}</DataCheckPopup>;
+  const answers = Object.fromEntries(list.flatMap((i) => { const id = may ? ids[subjectOf(i.key)] : null; return id ? [[i.key, <AnswerForms key={i.key} issue={i} subjectId={id} />]] : []; }));
+  return <DataCheckPopup issues={list} who={who} answers={answers}>{may && sellerId ? <RemindForm subject="sale" id={saleId} /> : null}</DataCheckPopup>;
 }
