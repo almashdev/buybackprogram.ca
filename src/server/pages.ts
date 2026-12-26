@@ -2,9 +2,8 @@ import 'server-only';
 import { publicRead, rpc } from './db';
 import { catalogueRead } from './site';
 import { typePaths } from '@/features/seo/type-hub';
-import { sellTwin } from '@/lib/seo/grid';
 
-// The fixed public pages (always indexable) and the gated programmatic pages from the database. One list feeds the
+// The fixed public pages and the programmatic pages of /sitemap.xml from the database. One list feeds the
 // sitemap, llms.txt and the page-list tests.
 export const FIXED_PAGES: Array<{ path: string; name: string; note: string }> = [
   { path: '/', name: 'Home and instant quote', note: 'The estimator: pick a model, storage and condition and see the current quote.' },
@@ -28,11 +27,11 @@ export const FIXED_PAGES: Array<{ path: string; name: string; note: string }> = 
   { path: '/cancellation', name: 'Cancel a sale', note: 'How to decline an offer and get a device back at no cost.' }
 ];
 type Gated = Array<{ path: string; lastmod: string | null }>;
-/** The gated pages; a failed read with no last good copy throws (the sitemap answers 503 naming the read, REQ-148). The device type
- *  pages (/sell-iphone) join here with the date of the newest price page; a /sell page that redirects to its grid page is left out. */
+/** The pages of the price table, the comparisons, guides and businesses; a failed read with no last good copy throws (the sitemap answers 503 naming the read, REQ-148). The device type
+ *  pages (/sell-iphone) join here with the date of the newest price page. */
 export const gatedPagesRead = async (): Promise<Gated> => {
   const [rows, cat] = await Promise.all([publicRead('seo_sitemap', () => rpc<Gated>('seo_sitemap')), catalogueRead()]);
   const newest = rows.reduce<string | null>((d, r) => (r.lastmod && (!d || r.lastmod > d) ? r.lastmod : d), null);
-  return [...typePaths(cat).map((path) => ({ path, lastmod: newest })), ...rows.filter((r) => !sellTwin(r.path))];
+  return [...typePaths(cat).map((path) => ({ path, lastmod: newest })), ...rows];
 };
 export const gatedPages = (): Promise<Gated> => gatedPagesRead().catch(() => []);

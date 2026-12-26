@@ -1,10 +1,10 @@
--- 0105: the newer models are in the table with their sizes and no price, "ask us" and out of search until priced, and quick to price.
+-- 0105: the newer models are in the table with their sizes and no price, "ask us" until priced, and quick to price.
 select test.suite('new models');
 select test.eq('a new model is on the site with no price and its sizes', (select jsonb_build_object('s', m -> 'storages', 'z', m -> 'sizes', 't', m -> 'top_cents') from jsonb_array_elements(app.catalogue() -> 'types' -> 0 -> 'models') m where m ->> 'slug' = 'iphone-18-pro'),
   '{"s": [], "z": ["256GB", "512GB", "1TB", "2TB"], "t": null}'::jsonb);
 select test.eq('it asks us, never a made-up number', app.quote_make('{"model":"iphone-18-pro","storage":"256GB","condition":"good"}') ->> 'ask_us', 'true');
-select test.eq('and is not in the index', app.seo_page('worth', 'iphone-18-pro', null) ->> 'index', 'false');
-select test.ok('nor in the sitemap', not exists (select 1 from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' like '%iphone-18%'));
+select test.eq('and its page is offered to search all the same (0135)', app.seo_page('worth', 'iphone-18-pro', null) ->> 'index', 'true');
+select test.ok('and in the sitemap', exists (select 1 from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' like '%iphone-18%'));
 select test.eq('the short address finds it', app.seo_page('worth', '18-pro', null) ->> 'to', '/worth/iphone-18-pro');
 select test.eq('a priced model carries its best price', (select (m ->> 'top_cents')::integer from jsonb_array_elements(app.catalogue() -> 'types' -> 0 -> 'models') m where m ->> 'slug' = 'iphone-16-pro-max'),
   (select max(price_cents) from app.device_price dp join app.device_model m on m.id = dp.model_id where m.slug = 'iphone-16-pro-max' and dp.active));

@@ -17,7 +17,6 @@ create temp table fin as select app.gsc_sync_finish(jsonb_build_object('ok', tru
   'candidates', jsonb_build_array(jsonb_build_object('path', '/sell', 'reason', 'position', 'impressions', 200, 'queries', jsonb_build_array(jsonb_build_object('query', 'Sell iPhone Toronto', 'impressions', 120)))),
   'inspected', jsonb_build_array(jsonb_build_object('path', '/sell', 'state', 'Submitted and indexed', 'bucket', 'indexed')))) as r;
 select test.eq('the finish stores pages, queries, inspections and the queue', (select (r - 'ok')::text from fin), '{"rows": 1, "pages": 3, "queued": 1, "inspected": 1}');
-select test.eq('pages people found are remembered: a click, or 5 showings at place 20 or better (0135)', app.seo_earned_paths(), array['/sell', '/offer/iphone-13/in/canada-ontario-barrie']);
 select test.eq('totals are on the link', (select impressions from app.gsc_link), 200::bigint);
 select test.eq('no second sync the same day', app.gsc_sync_begin() ->> 'due', 'false');
 select test.eq('the queued search is cleaned', (select queries -> 0 ->> 'query' from app.gsc_rewrite_queue), 'sell iphone toronto');

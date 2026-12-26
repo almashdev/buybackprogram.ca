@@ -281,9 +281,9 @@ export interface AppFunctions {
   seo_compare_page: { args: ['p_channel', 'p_model']; returns: 'jsonb' };
   seo_draft_take: { args: ['p_limit']; returns: 'jsonb' };
   seo_draft_written: { args: ['p']; returns: 'void' };
-  seo_earned_paths: { args: []; returns: 'text[]' };
   seo_gone_models: { args: []; returns: 'jsonb' };
   seo_industry_page: { args: ['p_type', 'p_industry', 'p_place']; returns: 'jsonb' };
+  seo_lists: { args: []; returns: 'jsonb' };
   seo_page: { args: ['p_family', 'p_term', 'p_place', 'p_storage', 'p_condition']; returns: 'jsonb' };
   seo_sitemap: { args: []; returns: 'jsonb' };
   seo_type_page: { args: ['p_type', 'p_place']; returns: 'jsonb' };

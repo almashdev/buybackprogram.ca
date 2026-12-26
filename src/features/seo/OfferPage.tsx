@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { faq as faqLd, pageMeta, product } from '@almash/kit/seo';
+import { faq as faqLd, pageMeta, placeTitle, product } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { Estimator } from '@/features/home/Estimator';
 import { PriceWatch } from '@/features/quote/PriceWatch';
@@ -10,15 +10,14 @@ import { VizBoard, VizFaq, type VizLink, type VizSection } from '@almash/kit/seo
 import { linksSection, placeSection, priceSection } from './viz';
 import { an, noPriceText } from '@/features/home/content';
 import { seoPage, type SeoPage } from './data';
-import { sellTwin } from '@/lib/seo/grid';
+import { ontario, sellTwin, shortModel, specTitle } from '@/lib/seo/grid';
 import { typeCrumb } from './type-hub';
 import { priceGaps } from './price-gaps';
-import { earned } from '@/server/earned';
 import { publicReviews } from '@/server/reviews';
 import { ShareButton } from '@/features/app-shell/ShareButton';
 
 // The "what is it worth" and "sell a model in a place" pages. Every number comes from the price table or a setting;
-// a missing fact drops its sentence. A page below the quality gate is still useful to a person but is not indexed.
+// a missing fact drops its sentence. Every page is offered to search (almash REQ-134).
 export interface OfferArgs { family: 'worth' | 'sell'; model: string; place?: string; storage?: string; condition?: string }
 const pathOf = (a: OfferArgs) => a.family === 'worth' ? `/worth/${a.model}${a.storage ? `/${a.storage}/${a.condition}` : ''}` : `/sell/${a.model}/${a.place}`;
 async function load(a: OfferArgs): Promise<SeoPage> {
@@ -31,20 +30,22 @@ async function load(a: OfferArgs): Promise<SeoPage> {
 const words = (a: OfferArgs, d: SeoPage) => {
   const name = d.model!.name;
   const one = d.one_price_cents ? d.prices.find((p) => p.storage.toLowerCase() === a.storage && p.condition === a.condition) : null;
-  const title = a.place ? `Sell Your ${name} in ${d.place!.name}` : one ? `${name} ${one.storage} ${one.label}: What It Is Worth` : `What Is My ${name} Worth?`;
+  const spec = specTitle(a.storage ?? null, a.condition ?? null), short = shortModel(name);
+  const heading = a.place ? `Sell your ${name} in ${d.place!.name}` : spec ? `${name}${spec}: what it is worth` : `What is my ${name} worth?`;
+  const title = a.place ? placeTitle([`Sell Your ${name}`, `Sell ${name}`, `Sell ${short}`], ontario(d.place!), '') : placeTitle(spec ? [`${name}${spec}: What It Is Worth`, `${name}${spec}: Its Worth`, `${short}${spec}: Its Worth`] : [`What Is My ${name} Worth?`, `What Is My ${short} Worth?`], null, '');
   const description = d.top_price_cents
     ? a.place ? `Sell your ${name} from ${d.place!.name}, Ontario. Our current offer is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)} by storage and condition. Mail it in with a prepaid label.`
       : one ? `Our current offer for ${an(name)} ${name} with ${one.storage} in ${one.label.toLowerCase()} condition is ${dollars(one.price_cents)}. See the full price table and get a quote.`
       : `Our current offer for a used ${name} is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)} by storage and condition. See the full table and get a quote.`
-    : noPriceText(name);
-  return { title, description, one };
+    : `${spec ? `${name}${spec}. ` : ''}${noPriceText(name)}`;
+  return { title, heading, description, one };
 };
 export async function offerMetadata(a: OfferArgs): Promise<Metadata> {
   const [d, s] = await Promise.all([load(a), siteFacts()]);
   const w = words(a, d);
   // the model's value page has a French twin (/fr/valeur/<model>); hreflang both ways
   const fr = a.family === 'worth' && !a.storage && s.lang_fr_on ? { 'fr-CA': `/fr/valeur/${d.model!.slug}` } : undefined;
-  return pageMeta(SITE, { title: w.title.length > 60 ? w.title.slice(0, 57) + '...' : w.title, description: w.description.slice(0, 160), path: pathOf(a), noindex: !d.index && !(await earned.has(pathOf(a))), languages: fr }) as Metadata;
+  return pageMeta(SITE, { title: w.title, description: w.description.slice(0, 160), path: pathOf(a), noindex: !d.index, languages: fr }) as Metadata;
 }
 
 function faqFor(a: OfferArgs, d: SeoPage, s: SiteFacts) {
@@ -63,7 +64,7 @@ function faqFor(a: OfferArgs, d: SeoPage, s: SiteFacts) {
 export async function OfferPage(a: OfferArgs) {
   const [d, s, cat, rv] = await Promise.all([load(a), siteFacts(), catalogue(), publicReviews(a.model, 6)]);
   const m = d.model!; const w = words(a, d); const path = pathOf(a);
-  const trail = [['Home', '/'], typeCrumb(m), ...(a.place || a.storage ? [[m.name, `/worth/${m.slug}`] as const] : []), [a.place ? d.place!.name : w.one ? `${w.one.storage}, ${w.one.label}` : m.name]] as Array<readonly [string, string?]>;
+  const trail = [['Home', '/'], typeCrumb(m), ...(a.place || a.storage ? [[m.name, `/worth/${m.slug}`] as const] : []), [a.place ? d.place!.name : a.storage ? specTitle(a.storage, a.condition ?? null).trim() : m.name]] as Array<readonly [string, string?]>;
   const storages = [...new Set(d.prices.map((p) => p.storage))];
   const conds = cat.conditions.filter((c) => d.prices.some((p) => p.condition === c.id));
   const qa = faqFor(a, d, s);
@@ -89,7 +90,7 @@ export async function OfferPage(a: OfferArgs) {
     linksSection('more', `Related ${m.type_name} offers`, more),
   ].filter((x): x is VizSection => !!x);
   return (
-    <Page title={w.title} trail={trail} lead={d.top_price_cents ? `Current offer: ${w.one ? dollars(w.one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined}>
+    <Page title={w.heading} trail={trail} lead={d.top_price_cents ? `Current offer: ${w.one ? dollars(w.one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined}>
       <div className="mb-6"><ShareButton title={w.title} path={path} /></div>
       {m.intro && !a.place && !a.storage ? <p className="text-lg text-grey-text mb-8 max-w-[45rem]">{m.intro}</p> : null}
       {d.prices.length ? null : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">{noPriceText(m.name)}</p>}
