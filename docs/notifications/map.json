@@ -18,6 +18,7 @@
   "bulk_offer_ready": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert", "widget"], "opens": "/account/sales/:id"},
   "bulk_statement_ready": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/account/sales/:id"},
   "chat_reply": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/account"},
+  "chat_still_waiting": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/account"},
   "chat_transcript": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/account"},
   "comeback_1m": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing: email only"},
   "comeback_1w": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing: email only"},

@@ -9,6 +9,7 @@ import { STAFF_NOTES } from '@/features/whats-new/notes';
 import { learn } from '@/features/learn/server';
 import { store } from '@/server/files';
 import { env } from '@/lib/env';
+import { WHY } from '@/features/inbound/sort';
 import { rpc } from '@/server/db';
 import { once, ownerOf } from '@/server/uploads';
 import { askLiveMap, liveMap } from '@/server/live-map';
@@ -73,6 +74,7 @@ function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
     out.push(def('intake_finish', { id }, { fields: def('intake_finish').fields.filter((x) => x.k !== 'evidence_override' || (admin && evMissing > 0)).map((x) => x.k === 'reason' ? { ...x, init: foundWords((s.devices as Parameters<typeof foundWords>[0]) ?? []) } : x) }));
   }
   if (sales) out.push(def('sale_message_send', { id }), def('sale_text_send', { id }));
+  if (sales && s.seller_id) out.push(def('seller_person_only', { id, on: s.person_only ? 'false' : 'true' }, s.person_only ? { label: 'Let the automatic messages start again' } : {}));
   out.push(def('sale_note_add', { id }));
   if (admin) out.push(def('payout_correct', { sale_id: id }));
   if (sales && ['requested', 'offered', 'accepted', 'label_sent', 'dropoff_booked'].includes(status)) out.push(def('offer_withdraw', { id }));
@@ -107,6 +109,8 @@ export const staffSalesHandlers: Handler[] = [
     const scope = pickOf(c.query.get('scope'), LEAD_SCOPES, 'open');
     return { scope, ...(await read<{ rows: Row[]; counts: Row }>(c, 'leads_list', { scope })) };
   }),
+  // emails nobody selling a device writes (0147): no lead, unless Sales say it is a customer
+  get('/staff/leads-aside', async (c) => ({ rows: (await read<Row[]>(c, 'emails_set_aside')).map((e) => ({ ...e, why_text: WHY[String(e.why)] ?? String(e.why), act: e.why === 'code' ? null : def('email_to_lead', { id: String(e.id) }) })) })),
   get('/staff/leads/:id', async (c) => {
     const id = uuid(c);
     const [l, scripts, person, src, who] = await Promise.all([read<Row | null>(c, 'lead_get', { id }), read<Row[]>(c, 'call_scripts'), read<Row | null>(c, 'lead_person', { id }), settle(read<Row | null>(c, 'lead_extras', { id }), null), me(c)]);

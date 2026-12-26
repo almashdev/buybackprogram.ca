@@ -15,13 +15,13 @@ export function usePostalFill() {
     set(f, 'postal', r.postal ?? '', true); set(f, 'province', r.province ?? ''); set(f, 'city', r.city ?? '');
   };
 }
-export function StreetInput({ id, className, maxLength }: { id: string; className: string; maxLength: number }) {
+export function StreetInput({ id, className, maxLength, defaultValue }: { id: string; className: string; maxLength: number; defaultValue?: string }) {
   const [rows, setRows] = useState<Array<{ id: string; text: string }>>([]);
   const session = useRef<string>('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   return (
     <>
-      <input id={id} name="line1" className={className} autoComplete="address-line1" maxLength={maxLength} list={`${id}-list`} onChange={(e) => {
+      <input id={id} name="line1" defaultValue={defaultValue} className={className} autoComplete="address-line1" maxLength={maxLength} list={`${id}-list`} onChange={(e) => {
         const v = e.currentTarget.value, f = e.currentTarget.form as Form | null, hit = rows.find((r) => r.text === v);
         if (hit && f) { void fetch(`/api/address?place=${encodeURIComponent(hit.id)}&s=${session.current}`).then((r) => r.json()).then((j: { parts?: Record<string, string> }) => {
           if (j.parts) { set(f, 'line1', j.parts.line1 ?? '', true); set(f, 'city', j.parts.city ?? '', true); set(f, 'province', j.parts.province ?? ''); set(f, 'postal', j.parts.postal ?? '', true); }

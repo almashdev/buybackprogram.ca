@@ -175,6 +175,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 3. Open the chat, type your reply and press **Reply**. It shows in the visitor's chat window at once. From then on the assistant stays quiet in that chat.
 4. A visitor who types an email address becomes a lead. Reply by email from the lead if they have left the page.
 5. Press **Close the chat** when you are done. A visitor who gave an email gets the transcript.
+6. A visitor who waits 30 minutes for a person is told once, in the chat and by email, that we still have the question. You get the alert again every hour between 8 am and 9 pm until somebody answers.
+7. A waiting chat without an email address closes by itself 3 days after the visitor was last there.
 
 ## Reviews and bonus codes {#reviews}
 > blurb: Publish what sellers write; make a code to say thank you.
@@ -194,6 +196,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 2. Write your message and press **Email the seller** or **Text the seller**.
 3. Texts are signed with your first name and never name the business.
 4. Staff-only notes go under Notes and **Add note**.
+5. No text goes to a seller between 10 pm and 8 am. One you write in the night says that it goes in the morning.
+6. For a complaint or a hard case, press **Only a person writes to this seller**. Reminders, marketing, automatic texts and agents stop for that person. Emails about a step they took still go. Press it again to start the automatic messages.
 
 ## Your to-dos, alerts and bug reports {#todos}
 > blurb: Keep your list short.
@@ -243,6 +247,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 1. A seller who answers one of our emails lands on their open sale as a message, with a To do to answer, like a message from their account.
 2. Someone with an open lead lands on the lead as a note, and Sales gets an alert.
 3. Anyone else becomes a new contact request in the lead pool. Every email is also kept in the team inbox.
+4. Newsletters, receipts, bank notices, automatic replies and sales pitches make no lead and get no answer. Find them on **Leads** under **Emails set aside**, with the reason. When it is not clear what an email is, it stays a lead.
+5. One of them is a customer after all? Press **This is a customer**. The person gets our usual reply. An email set aside goes away after 90 days. The words of an email with a sign-in code are never kept.
 
 ## Live map {#live-map}
 > blurb: Who is on the site now, roughly where, and what they looked at.

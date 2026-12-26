@@ -55,6 +55,8 @@ export const ACTIONS: Record<string, ActionSpec> = {
   offer_withdraw: A('Cancel this sale', { id: 'uuid' }, [f('reason', 'Reason (the seller reads this)', 'text', { max: 300 })], 'Saved.', { variant: 'danger', confirm: 'Cancel this sale? The seller is told.' }),
   sale_message_send: A('Email the seller', { id: 'uuid' }, [f('body', 'Message (sent in the BuyBack email design, saved here)', 'long', { max: 4000, required: true })], 'Sent.'),
   sale_text_send: A('Text the seller', { id: 'uuid' }, [f('body', 'Text (signed with your first name; do not name the business)', 'text', { max: 400, required: true })], 'Queued.'),
+  seller_person_only: A('Only a person writes to this seller', { id: 'uuid', on: 'str' }, [], 'Saved.'),
+  email_to_lead: A('This is a customer', { id: 'uuid' }, [], 'It is a lead now. They got our usual reply.'),
   sale_note_add: A('Add note', { id: 'uuid' }, [f('body', 'Note', 'long', { max: 2000, required: true })], 'Saved.'),
   intake_receive: A('Receive it now (the device is here)', { id: 'uuid' }, [], 'Received.', { variant: 'primary' }),
   label_set: A('Save and email the label details', { id: 'uuid' }, [f('carrier', 'Carrier', 'text', { max: 60, init: 'Canada Post' }), f('tracking', 'Tracking number of the prepaid label', 'text', { max: 40 })], 'Sent to the seller.'),

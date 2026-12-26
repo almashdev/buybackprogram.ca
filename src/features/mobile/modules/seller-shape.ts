@@ -79,7 +79,9 @@ export interface DeviceRow { n: number; model_name: string; storage: string | nu
 interface TestRow { key: string; section: string; label: string; outcome: string; grade: string | null; reason: string | null; doc_ids: string[]; found: string | null }
 interface TestGrade { overall: string | null; counts: { pass: number; fail: number; skipped: number; not_possible: number }; differences?: Array<{ key: string; label: string; here: string }> }
 export interface DeviceTests { n: number; model_name: string; can_start: boolean; accessory_cut_cents: number; self: { status: string; token: string | null; finished_at: string | null; grade: TestGrade; results: TestRow[] } | null; staff: { finished_at: string | null; grade: TestGrade; results: TestRow[] } | null }
+interface Saved { name: string | null; address: { line1?: string | null; city?: string | null; province?: string | null; postal?: string | null } | null; payout_method: string | null; payout_detail: string | null }
 export interface SaleIn {
+  saved?: Saved | null;
   id: string; code: string; token: string; status: string; kind: string; title: string; quantity: number; offer_cents: number; bonus_cents: number; final_cents: number | null; route: string | null;
   offered_at: string | null; expires_at: string | null; expired: boolean; accepted_at: string | null; carrier: string | null; tracking: string | null; dropoff_at: string | null; dropoff_address: string | null;
   received_at: string | null; final_offer_reason: string | null; return_reason: string | null; return_tracking: string | null;
@@ -151,7 +153,7 @@ export interface SaleVM {
   id: string; code: string; token: string; status: string; heading: string; intro: string; steps: Array<{ label: string; on: boolean; now: boolean }> | null;
   /** "What happens now", first on the page. */ now: NowVM;
   /** The get-ready steps, ticked and kept with the sale. */ ready: null | { intro: string; steps: Array<{ key: string; title: string; done: boolean; lines: TodoVM[] }>; note: string; photo_text: string; photos: string[] };
-  accept: null | { amount: string; detail: string; rows: PriceLine[]; note: string; heading: string; bulk: boolean; company: string | null; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; bill_title: string; bill_text: string; declares: string[]; can_decline: boolean; button: string };
+  accept: null | { saved: Saved | null; amount: string; detail: string; rows: PriceLine[]; note: string; heading: string; bulk: boolean; company: string | null; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; bill_title: string; bill_text: string; declares: string[]; can_decline: boolean; button: string };
   final: null | { heading: string; intro: string; found: string; lines: string[]; rows: PriceLine[]; price: string; price_change_title: string; price_change_text: string | null; declare: string; return_note: string; can_act: boolean; inspection_photos: string[]; tests_note: string | null; sign_button: string };
   signed_line: string | null; tip: null | { thanks: string } | { intro: string; options: Array<{ label: string; cents: number }>; max: string; max_cents: number };
   price_signed: string | null; tests: TestVM[];
@@ -169,12 +171,12 @@ export function shapeSale(s: SaleIn, o: { dropoff: boolean; tip: TipIn | null; a
   const canSign = !ro && !s.signed && !s.expired && ['offered', 'accepted'].includes(s.status);
   const needId = needsId(s);
   const devices = s.devices ?? [];
-  const accept: SaleVM['accept'] = canSign ? {
+  const accept: SaleVM['accept'] = canSign ? { saved: s.saved ?? null,
     amount: dollars(s.offer_cents),
     detail: [stop(bulk ? `${devices.length} devices: ${grouped(devices)}` : devices.length > 1 ? `For your ${devices.length} devices, each at its own price` : devices.map((d) => [d.model_name, d.storage, d.quoted].filter(Boolean).join(', ')).join('; ') || s.title), s.bonus_cents ? `Includes ${dollars(s.bonus_cents)} for the accessories.` : '', s.expires_at && s.status === 'offered' ? `Held until ${longDate(s.expires_at)}.` : ''].filter(Boolean).join(' '),
     rows: listOf(s, false),
     note: `The offer is based on the condition you described. We confirm it when we inspect ${devices.length > 1 ? 'each device' : 'the device'}. If the condition differs you get a revised offer, which you can accept, or decline and have ${devices.length > 1 ? 'the devices' : 'the device'} sent back free.`,
-    heading: s.status === 'accepted' ? 'Sign the bill of sale' : 'Accept and sign', bulk, company: s.company ?? null, methods: s.methods.map((m) => ({ ...m, label: cap(m.label) })), route: s.route, dropoff: o.dropoff, email: s.email,
+    heading: s.status === 'accepted' ? 'Sign the bill of sale' : 'Accept and sign', bulk, company: s.company ?? null, methods: s.methods.filter((m) => m.id !== 'cash' || bulk || o.dropoff).map((m) => ({ ...m, label: cap(m.label) })), route: s.route, dropoff: o.dropoff, email: s.email,
     bill_title: BILL(bulk), bill_text: s.bill_text ?? '', can_decline: s.status === 'offered', button: `Accept ${dollars(s.offer_cents)} and sign`,
     declares: [
       bulk ? 'The company owns these devices, or has the right to sell them, and none is under a loan, lease or financing plan. I have the authority to sell them for the company.' : 'I own this device, or have the right to sell it, and nobody else has a claim on it (no loan, lease or payment plan).',
