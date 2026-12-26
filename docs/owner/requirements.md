@@ -383,8 +383,8 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 
 ### REQ-132 A greeting on every holiday, with a small bonus code (platform REQ-132)
 - Status: built, not live, switched off as shipped
-- Proof: db/migrations/0133_holiday_greetings.sql (the holidays from kit 0.85.0, who is greeted, the percent bonus code, the day's limit); src/server/greetings.ts (the minute job); emails/src/emails/holiday_greeting.mjs; src/app/admin/growth/page.tsx, tab Holiday greetings
-- Test: db/tests/27_growth.sql (off as shipped, the code's cap, once a person, given back after a return, kept when typed in time, never stacked, worth less when the device is, not after its last day, nothing without a mailing address or with marketing off, half the day's email limit)
+- Proof: db/migrations/0135_text_stop.sql (a text STOP also stops marketing email); db/migrations/0133_holiday_greetings.sql (the holidays from kit 0.85.0, who is greeted, the percent bonus code, the day's limit); src/server/greetings.ts (the minute job); emails/src/emails/holiday_greeting.mjs; src/app/admin/growth/page.tsx, tab Holiday greetings
+- Test: db/tests/99_zz_text_stop.sql; db/tests/27_growth.sql (off as shipped, the code's cap, once a person, given back after a return, kept when typed in time, never stacked, worth less when the device is, not after its last day, nothing without a mailing address or with marketing off, half the day's email limit)
 - Asked: Dec 25 2026
 - Owner: "Send an email blast on every holiday that says Merry Christmas or Happy New Year, stuff like that, and offers them a small discount, as well as points on their profile." Then: "Implement that across all businesses and for all holidays."
 - Rule: we buy devices, so the gift is a bonus on what we pay: a percent of one offer with a cap, once a person, never beside another bonus code. Rewards here are tiers by devices sold, not points, so a greeting never names points. Only people who agreed to our marketing email get it, never without our mailing address and the one-click unsubscribe link, and greetings take at most half of the day's email limit.
