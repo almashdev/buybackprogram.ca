@@ -134,17 +134,17 @@ select test.ok('and sent again it does not count twice', (select bonus_code is n
 update app.setting set value = 'false' where key = 'device_test_required';
 insert into app.sale_device (sale_id, n, model_name, quoted_condition, unit_cents, graded_condition, graded_at, final_unit_cents) values ((select b from gs), 1, 'Test', 'good', 300000, 'fair', now(), 20000);
 insert into app.document (kind, sale_id, storage_key, content_type, bytes, sha256) values ('intake_photo', (select b from gs), 'greet/1.jpg', 'image/jpeg', 1, 'x');
-select set_config('session_replication_role', 'replica', false); -- the steps before the bench are not what is tested here
+alter table app.sale disable trigger user; -- the steps before the bench are not what is tested here
 update app.sale set status = 'received', received_at = now() where id = (select b from gs);
-select set_config('session_replication_role', 'origin', false);
+alter table app.sale enable trigger user;
 select pg_temp.door('admin', 'staff_do', 'intake_finish', jsonb_build_object('id', (select b from gs), 'reason', 'Another model than described.', 'evidence_override', 'Checked by hand for this test'));
 select test.eq('a device worth less brings the bonus down with it', (select bonus_cents || '/' || final_cents from app.sale where id = (select b from gs)), '1000/21000');
 update app.setting set value = 'true' where key = 'device_test_required';
 -- a device that goes back to its seller gives the code back
-select set_config('session_replication_role', 'replica', false); -- only the state matters here, not the steps to it
+alter table app.sale disable trigger user; -- only the state matters here, not the steps to it
 create temp table g6 as select st, pg_temp.greet_sale('g6-' || st || '@example.test', null, 40000) id from unnest(array['return_due', 'returned', 'paid_out']) st;
 update app.sale s set status = g6.st, bonus_code = 'CANADADAYGIFT27' from g6 where s.id = g6.id;
-select set_config('session_replication_role', 'origin', false);
+alter table app.sale enable trigger user;
 create temp table g6b as select st, pg_temp.greet_sale('g6-' || st || '@example.test', null, 40000) id from g6;
 select test.eq('a sale that ended in a return does not use up the code, a paid one does', (select string_agg(st || ' ' || coalesce(s.bonus_code, 'none'), ', ' order by st) from g6b x join app.sale s on s.id = x.id),
   'paid_out none, return_due CANADADAYGIFT27, returned CANADADAYGIFT27');
