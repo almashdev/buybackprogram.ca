@@ -1,5 +1,6 @@
 // Sample values for every merge variable, used by the build (preview) and the tests. example.test data only.
 export const SAMPLES = {
+  document_number: 'DOC-1042', document_title: 'Pickup form for Example Dental Group', sign_by: 'January 9, 2027', sign_url: 'https://buybackprogram.ca/sign/sample-link', withdrawn_why: 'The pickup is cancelled.',
   plan_name: 'Pro', until: 'January 31', has_until: true,
   has_list: true, has_ask: true, list_total: '$915', device_rows: [{ label: 'iPhone 13, 128GB, Good x 2', amount: '$305 each', final: '$260 each' }, { label: 'iPad Air, 64GB, Like new', amount: '$305', final: 'as agreed' }, { label: 'Galaxy S22, 128GB, Fair', amount: 'Ask us', final: 'as agreed' }],
   old_price: '$305', new_price: '$320', link_path: 'iphone-13/128gb/good', stop_token: 'sample-token', has_more: true, price_rows: [{ label: 'iPhone 13, 128GB, Good', amount: '$320 (was $305)' }, { label: 'iPad Air, 64GB, Good', amount: '$210 (was $195)' }],

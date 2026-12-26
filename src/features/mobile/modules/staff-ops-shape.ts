@@ -28,7 +28,10 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   data_check_remind: { id: 'uuid', subject: ['seller', 'sale'] },
   // the Agents page (REQ-050): these two run app.agent_desk_do, not a door call
   agent_ask: { role: 'text', title: 'text', detail: 'long' },
-  agent_cancel: { id: 'uuid' }
+  agent_cancel: { id: 'uuid' },
+  // documents to sign (REQ-112): the server part of the kit runs these two, not a door call
+  sign_remind: { id: 'uuid', signer: 'uuid' },
+  sign_withdraw: { id: 'uuid', note: 'text' }
 };
 /** Money out. Never in ACTIONS: these run only on POST /staff/ops/money/do, which needs the five minute elevation token. */
 export const MONEY_ACTIONS: Record<string, Record<string, FieldType>> = {

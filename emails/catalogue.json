@@ -348,6 +348,68 @@
   ]
  },
  {
+  "code": "document_reminder",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Staff remind a signer.",
+  "timing": "Once a day at most",
+  "subject": "Reminder: please sign {{document_number}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "document_number",
+   "document_title",
+   "first_name",
+   "sign_by",
+   "sign_url"
+  ]
+ },
+ {
+  "code": "document_signed",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Everyone has signed and the signed PDF is ready.",
+  "timing": "At once",
+  "subject": "Signed: {{document_number}}, {{document_title}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "document_number",
+   "document_title",
+   "first_name",
+   "sign_url"
+  ]
+ },
+ {
+  "code": "document_to_sign",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Staff send a document to be signed: each signer gets a private link.",
+  "timing": "At once",
+  "subject": "Please sign {{document_number}}: {{document_title}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "document_number",
+   "document_title",
+   "first_name",
+   "sign_by",
+   "sign_url"
+  ]
+ },
+ {
+  "code": "document_withdrawn",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Staff withdraw a document that somebody had signed: sent to the people who signed.",
+  "timing": "At once",
+  "subject": "Withdrawn: {{document_number}}, {{document_title}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "document_number",
+   "document_title",
+   "first_name",
+   "withdrawn_why"
+  ]
+ },
+ {
   "code": "final_offer_ready",
   "audience": "seller",
   "category": "transactional",
@@ -1019,6 +1081,21 @@
    "dispute_id",
    "dispute_number",
    "respond_by"
+  ]
+ },
+ {
+  "code": "staff_document_signed",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "Everyone has signed and the signed PDF is ready: sent to the staff member who made it.",
+  "timing": "At once",
+  "subject": "Signed: {{document_number}}, {{document_title}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "document_number",
+   "document_title",
+   "first_name",
+   "sign_url"
   ]
  },
  {

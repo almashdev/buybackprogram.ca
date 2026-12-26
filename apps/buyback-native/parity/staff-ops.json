@@ -10,6 +10,8 @@
   "/staff/accounting": "Accounting",
   "/staff/disputes": "Disputes",
   "/staff/disputes/[id]": "Dispute",
+  "/staff/documents": "Documents",
+  "/staff/documents/[id]": "DocumentToSign",
   "/staff/risk": "Risk",
   "/staff/reviews": "Reviews",
   "/staff/shop": "StaffShop",

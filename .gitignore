@@ -11,3 +11,5 @@ test-results/
 .lighthouseci/
 # the Live map's files, copied from the kit before each build
 /public/live-map/
+# the PDF reader, copied from pdfjs-dist before each build
+/public/vendor/pdfjs/

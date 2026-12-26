@@ -9,6 +9,7 @@ import { execFile } from 'node:child_process';
 import postgres from 'postgres';
 import { signRequest } from '@almash/kit/src/internal/sign.ts';
 import { cookieName, newSession, seal } from '@almash/kit/src/sso/session.ts';
+import { samplePdf } from '@almash/kit/sign-docs/sample';
 import { nearDuplicates } from '../src/lib/seo/near-duplicate.ts';
 
 const BASE = (process.env.SMOKE_BASE ?? 'http://localhost:3000').replace(/\/$/, '');
@@ -483,6 +484,28 @@ const lpdf = await get('/staff/accounting/export?view=tax&format=pdf', { cookie:
 ok('the GST/HST return PDF is a PDF', lpdf.status === 200 && (await lpdf.text()).startsWith('%PDF'));
 ok('Sales cannot download the books', (await get('/staff/accounting/export?view=tb', { cookie: sales.cookie })).status === 404);
 ok('every paid payout is in the books', (await sql`select count(*)::int n from app.payout y where y.kind = 'payout' and y.status = 'sent' and not exists (select 1 from app.journal j where j.source_key = 'payout_sent:' || y.id)`)[0].n === 0);
+
+// 19b. documents to sign (REQ-112): a PDF goes up and out, is signed by its private link, and comes back with its certificate
+{ const pdf = await samplePdf(), own = { cookie: intake.cookie }, to = `wes-${run}@example.test`, form = () => { const f = new FormData(); f.set('file', new Blob([Buffer.from(pdf)], { type: 'application/pdf' }), 'pickup.pdf'); f.set('title', `Pickup form ${run}`); f.set('signers', JSON.stringify([{ name: 'Wes Writer', email: to, party_kind: 'other' }])); return f; };
+  const upload = (headers) => fetch(`${BASE}/api/staff/sign-doc`, { method: 'POST', headers: { 'user-agent': UA, origin: BASE, ...headers }, body: form() }), state = async () => (await sql`select status from app.sign_doc where id = ${id}`)[0].status;
+  const tickNow = () => fetch(BASE + '/api/tick', { method: 'POST', headers: { authorization: `Bearer ${e.TICK_SECRET}` } });
+  const up = await upload(own), id = (await up.json()).id, mine = `/api/staff/sign-doc/${id}`;
+  const saved = await (await post(mine, { what: 'save', fields: [{ id: 'a', kind: 'signature', who: 'signer', n: 0, page: 1, x: 0.1, y: 0.8, w: 0.3, h: 0.05 }] }, own)).json(), sent = await post(mine, { what: 'send', updated_at: saved.updated_at }, own), sj = await sent.json();
+  ok('documents: a PDF is uploaded, saved and sent', up.status === 200 && sent.status === 200 && sj.lost?.length === 0, JSON.stringify([saved, sj]).slice(0, 300));
+  ok('documents: nobody else uploads or reads it', (await upload({})).status === 401 && (await get(mine)).status === 401 && (await get(mine, { cookie: finance.cookie })).status === 404 && (await get(`/staff/documents/${id}`, { cookie: sales.cookie })).status === 404);
+  const link = /\/sign\/[0-9a-f]{64}/.exec(JSON.stringify((await sql`select vars from app.notification_outbox where to_address = ${to} and code = 'document_to_sign'`)[0]))?.[0] ?? '', file = (await sql`select sent_sha256 h from app.sign_doc where id = ${id}`)[0].h;
+  await tickNow();
+  const mailed = (await sql`select status, html, vars::text v from app.notification_outbox where to_address = ${to} and code = 'document_to_sign'`)[0];
+  ok('documents: the email went out, and the outbox keeps no link', mailed.status === 'sent' && mailed.html === '' && !mailed.v.includes('/sign/'), JSON.stringify(mailed).slice(0, 200));
+  const opened = await get(link), page = await opened.text();
+  ok('documents: the link opens the page, closed to search engines', opened.status === 200 && /<h1[^>]*>Pickup form/.test(page) && (opened.headers.get('x-robots-tag') ?? '').includes('noindex') && (await get(`/api${link}`)).headers.get('content-type') === 'application/pdf');
+  ok('documents: a wrong link shows nothing', /This link does not work/.test(await (await get(`/sign/${'0'.repeat(64)}`)).text()) && (await get(`/api/sign/${'0'.repeat(64)}`)).status === 404 && (await get('/sign/abc')).status === 404);
+  const answer = { method: 'typed', signed_name: 'Wes Writer', consent: true, file_sha256: file, values: {} };
+  ok('documents: a signature from another website, or without a yes, is refused', (await post(`/api${link}`, answer, { origin: 'https://evil.example.test' })).status === 403 && (await post(`/api${link}`, { ...answer, consent: false })).status >= 400 && await state() === 'sent');
+  const done = await post(`/api${link}`, answer); await tickNow();
+  const copy = await get(`${mine}?what=signed`, own), codes = (await sql`select string_agg(code, ',' order by code) c from app.notification_outbox where (code = 'staff_document_signed' and vars ->> 'document_title' = ${`Pickup form ${run}`}) or (to_address = ${to} and code = 'document_signed')`)[0].c;
+  ok('documents: signed, and the signed copy reaches both', done.status === 200 && await state() === 'signed' && copy.headers.get('content-type') === 'application/pdf' && (await copy.arrayBuffer()).byteLength > 3000 && codes === 'document_signed,staff_document_signed', `${done.status} ${codes}`);
+  for (const [who, c] of [['Intake', intake], ['Admin', admin]]) for (const p of ['/staff/documents', `/staff/documents/${id}`]) { const r = await get(p, { cookie: c.cookie }); ok(`${who}: ${p.replace(id, ':id')} shows it`, r.status === 200 && (await r.text()).includes(`Pickup form ${run}`)); } }
 
 // 20. the CarmaCars release 48 port (release 5): disputes, staff access, the restore page, the loader and motion
 for (const [who, c] of [['Admin', admin], ['Finance', finance]]) ok(`${who}: /staff/disputes answers 200`, (await get('/staff/disputes', { cookie: c.cookie })).status === 200);

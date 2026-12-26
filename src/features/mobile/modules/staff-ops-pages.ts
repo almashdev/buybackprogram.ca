@@ -2,6 +2,7 @@
 // same database reads. Pure: no server import, so each builder is unit tested with sample data.
 import { extra } from '../../greetings/words.ts';
 import { stop } from '../../../lib/dates.ts';
+import { STATE_WORD, stateLine, type DocRow, type DocView } from '@almash/kit/sign-docs';
 import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model';
@@ -153,6 +154,24 @@ export const REASON: Record<string, string> = { not_received: 'Says it was not r
   not_as_described: 'Not as described', credit_not_processed: 'Credit not processed', duplicate: 'Charged twice', other: 'Other' };
 const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
 export interface DisputeRow { id: string; number: string; kind: string; reason: string; amount_cents: number; status: string; respond_by: string; ref: string | null; opened_at: string }
+const TZ = 'America/Toronto';
+/** Documents to sign (kit sign-docs): a PDF is prepared and downloaded on the website; here staff follow it, remind and withdraw. */
+export function documentsPage(rows: DocRow[]): Page {
+  return { title: 'Documents to sign', purpose: 'Upload a PDF and mark its places on the website. Here you follow it until everyone has signed.', blocks: [
+    { t: 'list', title: 'Documents', empty: 'No documents yet.', items: rows.map((r) => ({ key: r.id, title: r.title, to: `/staff/documents/${r.id}`, lines: [`${r.number}, ${r.signers.map((x) => x.name).join(', ')}`, stateLine(r, TZ)],
+      badges: [badge(STATE_WORD[r.state], r.state === 'signed' ? 'ok' : r.state === 'expired' ? 'bad' : r.state === 'draft' || r.state === 'withdrawn' ? 'muted' : 'warm')] })) }] };
+}
+export function documentPage(d: DocView): Page {
+  const live = ['sent', 'opened', 'part', 'expired'].includes(d.state), b: Block[] = [
+    { t: 'kv', rows: kv([['Number', d.number], ['Where it stands', stateLine(d, TZ)], ['Made by', d.by], ['Why withdrawn', d.withdrawn_why]]) }];
+  if (d.state === 'draft') b.push({ t: 'text', text: 'Mark the places and send it on the website.' });
+  if (d.state === 'signed') b.push({ t: 'text', text: 'The signed PDF is on this page of the website.' });
+  b.push({ t: 'list', title: 'Who signs', empty: '', items: d.signers.map((x) => ({ key: x.id, title: x.name, lines: [x.email, x.signed_at ? `Signed ${when(x.signed_at)}` : x.ended ? 'The link has ended' : x.opened_at ? `Opened ${when(x.opened_at)}` : d.sent_at ? 'Not opened yet' : 'Not sent yet'],
+    acts: live && x.can_remind ? [{ name: 'sign_remind', label: 'Send a reminder', kind: 'quiet', done: 'Reminder sent.', values: { id: d.id, signer: x.id } }] : [] })) });
+  if (live) b.push({ t: 'form', title: 'Withdraw it', intro: 'Its links stop working. A document that everyone signed stays.', act: { name: 'sign_withdraw', label: 'Withdraw', kind: 'danger', done: 'Withdrawn. Its links do not work any more.', values: { id: d.id },
+    fields: [f('note', d.any_signed ? 'Why (those who signed read it)' : 'Why (optional)', 'text', d.any_signed ? { required: true } : {})] } });
+  return { title: d.title, blocks: b };
+}
 export function disputesPage(rows: DisputeRow[], now = Date.now()): Page {
   const t = (s: string) => (s === 'won' ? 'ok' : s === 'lost' ? 'bad' : s === 'open' ? 'warm' : 'muted') as 'ok' | 'bad' | 'warm' | 'muted';
   return { title: 'Disputes', purpose: 'Payout disputes, card chargebacks on shop sales and small claims. Open one the day it arrives: the pack gathers the evidence and writes the cover letter.', primary: 'Open a dispute', blocks: [
