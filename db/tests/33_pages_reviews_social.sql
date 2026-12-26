@@ -7,18 +7,13 @@ create temp table pl as select slug from app.place where active and province = '
 
 -- BB4 and BB5
 select test.ok('a device type page in a place has the type''s models with prices', (select (app.seo_type_page('iphone', slug) -> 'models' -> 0 ->> 'top_cents')::integer > 0 from pl));
-select test.ok('it waits for a local signal before it is indexed', (select not (app.seo_type_page('iphone', slug) ->> 'index')::boolean from pl));
-update app.carrier_days set confirmed = true where province = 'ON'; update app.setting set value = '0' where key = 'seo_place_min_sellers';
-select test.ok('and is indexed once the place has its local signal', (select (app.seo_type_page('iphone', slug) ->> 'index')::boolean or not app.place_has_facts(p) from pl join app.place p using (slug)));
+select test.ok('and is offered to search with no sale there yet (0136)', (select (app.seo_type_page('iphone', slug) ->> 'index')::boolean from pl));
 select test.ok('an unknown type or place is not found', app.seo_type_page('pagers', 'toronto') ->> 'status' = 'not_found');
 select test.ok('an industry page shows the industry and the type''s prices', (app.seo_industry_page('ipad', 'dental-clinics', null) -> 'industry' ->> 'plural') = 'dental clinics' and jsonb_array_length(app.seo_industry_page('ipad', 'dental-clinics', null) -> 'models') >= 3);
 select test.ok('a pair that makes no sense is not found', app.seo_industry_page('macbook', 'construction', null) ->> 'status' = 'not_found');
-select test.ok('the sitemap lists each industry''s main device type page', exists (select 1 from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' = '/business/sell-ipad/dental-clinics')
-  and not exists (select 1 from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' = '/business/sell-iphone/dental-clinics'));
+select test.ok('the sitemap lists every device type page of an industry', exists (select 1 from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' = '/business/sell-ipad/dental-clinics')
+  and (select count(*) from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' ~ '^/business/sell-[a-z-]+/dental-clinics$') = (select cardinality(device_types) from app.industry where slug = 'dental-clinics'));
 select test.ok('every industry answers two questions of its own', (select bool_and(jsonb_array_length(faq) = 2) from app.industry));
-select test.ok('type pages are listed for exactly the places with sell pages', (select count(*) from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' like '/sell-iphone/%')
-  = (select count(distinct split_part(x ->> 'path', '/', 4)) from jsonb_array_elements(app.seo_sitemap()) x where x ->> 'path' like '/sell/%/%'));
-update app.carrier_days set confirmed = false where province = 'ON'; update app.setting set value = '3' where key = 'seo_place_min_sellers';
 
 -- outside reviews
 insert into app.seller (id, email, name) values (test.id('pr-seller'), 'reviewer@example.test', 'Morgan Example');

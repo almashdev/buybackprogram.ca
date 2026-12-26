@@ -228,24 +228,24 @@ async function compare(channel: string, model: string): Promise<PageDoc | null> 
   if (!d || d.status !== 'ok') return null;
   const w = WAY[d.channel]; const m = d.model;
   const rows: Array<[string, string, string]> = d.channel === 'trade-in' ? [
-    ['What you get', `Money: ${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, by storage and condition`, 'Usually a credit toward a new device, spent where you traded'],
+    ['What you get', d.top_cents ? `Money: ${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, by storage and condition` : 'Money: ask us, a person replies with an offer', 'Usually a credit toward a new device, spent where you traded'],
     ['When you can sell', 'Any time, with or without buying something new', 'Usually only when you buy a new device'],
     ['Payment', `${d.payout_methods || 'Interac e-Transfer'}${d.payout_time ? `, ${d.payout_time}` : ''}`, 'Credit at the time of purchase'],
     ['If the condition differs', `A revised offer you can accept, or the device back at no cost within ${d.return_days} days`, 'Ask before you hand it over'],
     ['Your data', 'We erase every device we buy', 'Ask how the device is erased']] : [
-    ['Price', `${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, held ${d.quote_valid_days} days once you get your quote`, 'Whatever a buyer agrees to, after back and forth'],
+    ['Price', d.top_cents ? `${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, held ${d.quote_valid_days} days once you get your quote` : `Ask us: a person replies with an offer, held ${d.quote_valid_days} days`, 'Whatever a buyer agrees to, after back and forth'],
     ['Your time', 'A two-minute quote, then a prepaid label or a drop-off', 'Photos, a listing, questions, meeting strangers'],
     ['Payment risk', `We pay you by ${d.payout_methods || 'Interac e-Transfer'}${d.payout_time ? `, ${d.payout_time}` : ''}`, 'Fake payments and returns are your risk'],
     ['If something is wrong', `A revised offer, or the device back at no cost within ${d.return_days} days`, 'Disputes with the buyer are yours to settle'],
     ['Your data', 'We erase every device we buy', 'You must erase it yourself and trust the buyer']];
-  const qa = [{ question: `How much do you pay for ${an(m.name)} ${m.name}?`, answer: `Today we pay ${dollars(d.low_cents)} to ${dollars(d.top_cents)} for ${an(m.name)} ${m.name}, depending on storage and condition. This page lists every price.` },
+  const qa = [{ question: `How much do you pay for ${an(m.name)} ${m.name}?`, answer: d.top_cents ? `Today we pay ${dollars(d.low_cents)} to ${dollars(d.top_cents)} for ${an(m.name)} ${m.name}, depending on storage and condition. This page lists every price.` : `We have no online price for ${an(m.name)} ${m.name} today. Send us the details and a person replies with an offer.` },
     { question: 'How long is your price held?', answer: `Your quote holds the price for ${d.quote_valid_days} days. We confirm it when we inspect the device.` },
     { question: 'What if my device is in worse condition than I said?', answer: `You get a revised offer. Accept it, or decline and we send the device back at no cost within ${d.return_days} days.` }];
   const other = d.channel === 'trade-in' ? 'private-sale' : 'trade-in';
   return page(`/compare/sell-vs-${d.channel}/${m.slug}`, `${m.name}: sell it to us or ${w.title}?`, `What we pay today and what each way asks of you. Prices checked ${d.updated_on ? longDate(d.updated_on) : 'today'}.`, [['Home', '/'], ['Devices we buy', '/devices'], [`${m.name}: sell or ${w.title}`]], [
     { t: 'h2', text: 'Side by side' }, { t: 'table', head: ['', 'Selling to BuyBack Program', w.short.charAt(0).toUpperCase() + w.short.slice(1)], rows },
     { t: 'p', text: 'BuyBack Program is not affiliated with any store, carrier or marketplace. We only state our own prices and terms.' },
-    { t: 'h2', text: `What we pay for ${an(m.name)} ${m.name} today` }, { t: 'list', items: d.prices.map((x) => `${x.storage}, ${x.label}: ${dollars(x.price_cents)}`) }, { t: 'cta', label: `Get my ${m.name} quote`, to: `/worth/${m.slug}` },
+    ...(d.prices.length ? [{ t: 'h2', text: `What we pay for ${an(m.name)} ${m.name} today` } as Block, { t: 'list', items: d.prices.map((x) => `${x.storage}, ${x.label}: ${dollars(x.price_cents)}`) } as Block] : []), { t: 'cta', label: d.prices.length ? `Get my ${m.name} quote` : `Ask for a ${m.name} offer`, to: `/worth/${m.slug}` },
     { t: 'h2', text: 'Questions' }, { t: 'faq', items: faqItems(qa) },
     ...(d.related.length ? [{ t: 'h2', text: 'Compare other models' } as Block, { t: 'links', items: [...d.related.map((r) => ({ label: `${r.name}: sell or ${w.title}`, to: `/compare/sell-vs-${d.channel}/${r.slug}` })), { label: `${m.name}: sell or ${WAY[other].title}`, to: `/compare/sell-vs-${other}/${m.slug}` }] } as Block] : [])]);
 }

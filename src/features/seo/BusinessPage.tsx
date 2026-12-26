@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { pageMeta, service } from '@almash/kit/seo';
+import { pageMeta, placeTitle, service } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { LeadForm } from '@/features/forms/LeadForm';
 import { businessBenefits, payoutShort } from '@/features/home/content';
 import { SITE } from '@/lib/site-seo';
+import { ontario } from '@/lib/seo/grid';
 import { siteFacts } from '@/server/site';
 import { VizBoard, type VizSection } from '@almash/kit/seo-viz';
 import { linksSection } from './viz';
@@ -20,7 +21,7 @@ async function load(place?: string) {
 export async function businessMetadata(place?: string): Promise<Metadata> {
   const d = await load(place);
   const where = d?.place ? ` in ${d.place.name}` : '';
-  return pageMeta(SITE, { title: `Sell Business Phones and Laptops in Bulk${where}`.slice(0, 60), path: d?.place ? `/business/${d.place.slug}` : '/business', noindex: d ? !d.index : false,
+  return pageMeta(SITE, { title: placeTitle(['Sell Business Phones and Laptops in Bulk', 'Sell Business Phones in Bulk', 'Sell Phones in Bulk'], d?.place ? ontario(d.place) : null, ''), path: d?.place ? `/business/${d.place.slug}` : '/business', noindex: d?.place ? !d.index : false,
     description: `One quote, one collection and one payment for your company's used phones, tablets and laptops${where}. Every device is wiped and listed on your statement.` }) as Metadata;
 }
 export async function BusinessPage({ place }: { place?: string }) {
