@@ -58,7 +58,7 @@ export default async function Marketing() {
           <label className="pl" htmlFor="mp-m">Model</label><Models id="mp-m" list={d.models} />
           <label className="pl" htmlFor="mp-s">Scene</label><select id="mp-s" name="scene" className="pi">{d.scenes.map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}</select></ActForm>
         <ActForm call="admin_do" name="drive_import_start" label="Import the folder" inline done="Queued. The photos appear below for approval.">
-          <label className="pl" htmlFor="di-f">Shared Google Drive folder link</label><input id="di-f" name="folder" className="pi" placeholder="https://drive.google.com/drive/folders/..." /></ActForm>
+          <label className="pl" htmlFor="di-f">Shared Google Drive folder link</label><input id="di-f" name="folder" className="pi" placeholder="Paste the folder link" /></ActForm>
         {d.imports.length ? <p className="pm">Imports: {d.imports.map((i) => `${when(i.created_at)} ${i.status}${i.status === 'done' ? `, ${i.added} of ${i.found} added` : ''}${i.error ? ` (${i.error})` : ''}`).join('; ')}</p> : null}
         <Table caption="Marketing photos" rows={d.photos} empty="No photos yet." cols={[{ head: 'Photo', cell: (p) => p.status === 'approved' ? <a href={`/media/${p.id}`} target="_blank" rel="noopener">{p.label}</a> : p.label }, { head: 'From', cell: (p) => p.source },
           { head: 'State', cell: (p) => <><Badge tone={tone(p.status)}>{p.status}</Badge>{p.error ? <span className="pm"> {p.error}</span> : null}</> },

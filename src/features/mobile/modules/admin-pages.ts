@@ -12,6 +12,7 @@ import { agentState, changeRows, SOURCE_WORDS, STATUS_WORDS, type AgentOverview 
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
 import type { StaffPagesData } from '../../staff-pages/model.ts';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
+import { ruleName } from '../../../lib/rule-name.ts';
 
 export const when = (iso: string | null | undefined): string => shortWhen(iso);
 export { cad };
@@ -91,7 +92,7 @@ export function settingsPage(rowsIn: Setting[], legal: LegalRow[], emailRules: E
   return { title: 'Settings', purpose: 'Every price rule, limit and promise the site shows. A change takes effect within five minutes and is recorded in the audit log.', blocks: [
     ...groups.map(([g, title]) => card(title, [rows('No settings in this group.', rowsIn.filter((r) => r.grp === g).map(one))])).filter((c) => c.t === 'card' && (c.blocks[0] as { rows: Row[] }).rows.length > 0),
     card('Emails to you', [p('Staff emails to an Admin come in one daily email at 07:00, except those you choose to get at once (at most 3 an hour; more wait for the daily email). Security codes, legal notices, pay and receipts always come at once. Everything still shows in the bell.'),
-      rows('No staff emails yet.', emailRules.map((e) => ({ title: upFirst(e.label ?? e.template.replace(/^staff_/, '').replace(/_/g, ' ')), ...(e.locked ? { lines: ['Always at once'] } : { acts: [{ key: 'email_rule_set', label: 'Save', hidden: { template: e.template }, done: 'Saved.',
+      rows('No staff emails yet.', emailRules.map((e) => ({ title: ruleName(e), ...(e.locked ? { lines: ['Always at once'] } : { acts: [{ key: 'email_rule_set', label: 'Save', hidden: { template: e.template }, done: 'Saved.',
         fields: [pick('mode', 'How it comes', [['', `Default (${{ now: 'At once', digest: 'Daily email', off: 'Off' }[e.default]})`], ['now', 'At once'], ['digest', 'Daily email'], ['off', 'Off']], e.mine ?? '')] }] }) })))]),
     card('Legal texts', [p('The site shows the newest approved version. A draft is shown until one is approved. Approve only after the lawyer has reviewed the wording.'),
       rows('No legal texts.', legal.map((l) => ({ title: `${l.title}, version ${l.version}`, badge: { text: l.status, tone: l.status === 'approved' ? 'ok' as Tone : 'warn' as Tone },

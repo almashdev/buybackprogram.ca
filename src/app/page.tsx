@@ -33,19 +33,20 @@ export default async function Home() {
       <main>
         <section id="home" className="bg-navy relative overflow-hidden pt-[68px]">
           <div className="absolute inset-0 grid-texture" aria-hidden="true" /><div className="absolute inset-0 amber-glow-tr" aria-hidden="true" />
-          <div className="relative max-w-[68.75rem] mx-auto px-6 py-20 grid lg:grid-cols-2 gap-12 items-center">
-            <div className="flex flex-col gap-7">
+          <div className="relative max-w-[68.75rem] mx-auto px-6 py-6 lg:py-20 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2 gap-5 lg:gap-12 items-center">
+            {/* below lg the column is dissolved, so the picture can stand between the headline and the buttons (order) */}
+            <div className="flex flex-col gap-7 max-lg:contents">
               <p className="inline-flex items-center gap-2 border border-amber rounded-full px-4 py-1.5 w-fit text-amber text-sm"><span className="w-2 h-2 bg-amber rounded-full animate-pulse-dot" aria-hidden="true" />{s.site_area} and by mail across Canada</p>
               <HeroMark />
               <h1 className="font-[var(--font-clash)] text-white text-[clamp(2.5rem,5vw,3.8rem)] leading-[1.1] tracking-[-0.02em]">Sell your phone.<br /><span className="text-amber">Get paid fast.</span></h1>
-              <p className="text-white/70 text-lg max-w-[28.75rem] leading-relaxed">Fast, fair offers on used iPhones, Android phones, iPads and MacBooks. Mail it in or drop it off. No listings, no waiting.</p>
-              <div className="flex flex-wrap gap-4">
+              <p className="max-lg:order-2 text-white/70 text-lg max-w-[28.75rem] leading-relaxed">Fast, fair offers on used iPhones, Android phones, iPads and MacBooks. Mail it in or drop it off. No listings, no waiting.</p>
+              <div className="max-lg:order-1 flex flex-wrap gap-3 sm:gap-4">
                 <Link data-bm="primary" href="#estimator" className="inline-flex items-center gap-2 bg-amber text-navy font-semibold px-6 py-3 rounded-lg hover:bg-amber-light transition-colors"><Smartphone className="w-5 h-5" aria-hidden="true" />Get a quote</Link>
                 <Link href="#business-sales" className="inline-flex items-center gap-2 border border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-white/10 transition-colors"><Building2 className="w-5 h-5" aria-hidden="true" />Selling for a business?</Link>
               </div>
-              <dl className="pt-6 border-t border-white/10 flex flex-wrap gap-8">{stats.map(([v, k]) => <div key={k}><dd className="font-[var(--font-clash)] text-amber text-2xl font-semibold">{v}</dd><dt className="text-white/60 text-sm">{k}</dt></div>)}</dl>
+              <dl className="max-lg:order-3 pt-6 border-t border-white/10 flex flex-wrap gap-8">{stats.map(([v, k]) => <div key={k}><dd className="font-[var(--font-clash)] text-amber text-2xl font-semibold">{v}</dd><dt className="text-white/60 text-sm">{k}</dt></div>)}</dl>
             </div>
-            <div className="flex justify-center items-center relative min-h-[22rem]">
+            <div className="flex justify-start lg:justify-center items-center relative lg:min-h-[22rem]">
               <HeroDevices />
             {sample?.status === 'ok' && sample.top_price_cents && sample.model ? (
               <div className="bbh-sample hidden lg:flex justify-center"><Link href={`/worth/${sample.model.slug}`} className="rounded-[20px] px-4 py-5 flex flex-col items-center text-center gap-1.5 border-2 border-amber/50 bg-white/[0.08]">
@@ -91,7 +92,7 @@ export default async function Home() {
 
         <section id="faq" className="bg-secondary py-20 px-6"><div className="max-w-[45rem] mx-auto">
           <div className="text-center mb-10"><span className={eyebrow}>FAQ</span><h2 className={h2}>Common questions</h2></div>
-          <div className="divide-y divide-border bg-card rounded-2xl border border-border px-6">{qa.map((f) => <details key={f.question} className="py-5 group"><summary className="cursor-pointer list-none font-semibold text-navy flex justify-between gap-4">{f.question}<span className="text-amber group-open:rotate-45 transition-transform" aria-hidden="true">+</span></summary><p className="text-grey-text text-sm leading-relaxed mt-3 pr-8">{f.answer}</p></details>)}</div>
+          <div className="divide-y divide-border bg-card rounded-2xl border border-border px-6">{qa.map((f) => <details key={f.question} className="group"><summary className="cursor-pointer list-none font-semibold text-navy flex justify-between gap-4 py-5">{f.question}<span className="text-amber group-open:rotate-45 transition-transform" aria-hidden="true">+</span></summary><p className="text-grey-text text-sm leading-relaxed -mt-2 pb-5 pr-8">{f.answer}</p></details>)}</div>
         </div></section>
 
         <section className="bg-navy py-20 px-6 relative overflow-hidden"><div className="absolute inset-0 amber-glow-center" aria-hidden="true" /><div className="relative max-w-[50rem] mx-auto text-center">

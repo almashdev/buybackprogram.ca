@@ -4,6 +4,7 @@ import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head } from '@/features/portal/ui';
 import { ask, requireAdmin } from '@/server/staff';
 import { rpc } from '@/server/db';
+import { ruleName } from '@/lib/rule-name';
 import { emailRuleSet } from '@/server/actions/heal';
 
 interface S { key: string; value: string | number | boolean; label: string; grp: string; is_public: boolean }
@@ -15,7 +16,7 @@ export default async function Settings() {
   return (
     <>
       <Head title="Settings" purpose="A change takes effect within five minutes and is recorded in the audit log." />
-      <AdminEmailRules rows={emailRules} set={emailRuleSet} />
+      <AdminEmailRules rows={emailRules.map((r) => ({ ...r, label: ruleName(r) }))} set={emailRuleSet} />
       {[...Object.entries(GROUPS), ...[...new Set(rows.map((r) => r.grp))].filter((g) => !(g in GROUPS)).map((g): [string, string] => [g, g.charAt(0).toUpperCase() + g.slice(1)])].map(([g, title]) => (
         <Card key={g} title={title}>
           {rows.filter((r) => r.grp === g).map((r) => (

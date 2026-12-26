@@ -271,7 +271,19 @@ html[data-mo-draw="play"] .bb-mark__arc { stroke-dashoffset: 1; animation: mo-dr
   html:not([data-motion="reduced"]) .bbh__bar i { animation: bbh-bar 7.5s linear infinite; }
   @keyframes bbh-bar { 0% { transform: scaleX(0.05); } 100% { transform: scaleX(1); } }
 }
-@media (max-width: 1023px) { .bbh { max-width: 16rem; } }
+/* Below the two columns the picture is a short, wide card between the headline and the buttons, so a phone's first screen shows it. */
+@media (max-width: 1023px) {
+  .bbh { max-width: 28rem; aspect-ratio: auto; display: block; }
+  .bbh__ring, .bbh__notch { display: none; }
+  .bbh__phone { width: 100%; height: auto; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .5rem; row-gap: .4rem; padding: .6rem .7rem .7rem; border-radius: 1.1rem; border-width: 2px; box-shadow: 0 16px 40px -24px rgb(0 0 0 / 0.7); }
+  .bbh__device { height: 1.75rem; line-height: 1.75rem; font-size: 1.25rem; }
+  .bbh__steps { grid-column: 1 / -1; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; font-size: .75rem; line-height: 1.2; }
+  .bbh__steps li { gap: .35rem; padding: .35rem .4rem; border-radius: .6rem; }
+  .bbh__dot { width: .55rem; height: .55rem; }
+  .bbh__bar { grid-column: 1 / -1; margin: 0; }
+}
+/* the narrowest phones: the drawn mark makes way, so the first button stays in the first screen */
+@media (max-width: 359.98px) { #home .bb-mark { display: none; } }
 
 /* Search dialog: a readable grey for the footer and group labels on the white panel. */
 .aksr{--muted:#4b5563}
@@ -295,7 +307,9 @@ main > .bl { display: block; line-height: 1.6; padding: 2.5rem 1.5rem 5rem; colo
 
 /* Links are at least 24px tall to a finger. Padding on an inline link grows its hit area and moves nothing. */
 main a.underline, footer a, nav[aria-label="Breadcrumb"] a, main p > a, .bl a { padding-block: .3rem; }
-footer button { min-height: 1.5rem; }
+footer button { min-height: 2.5rem; }
+/* email, phone and French links get a 40px target; padding on an inline link moves nothing around it */
+main a.underline[href^="mailto:"], main a.underline[href^="tel:"], footer a[href^="tel:"], [lang="fr-CA"] main a.underline { padding-block: .7rem; }
 
 /* The floating help button (public chat, staff assistant). Below 1024px it is a small round icon. The page ends with
    room for it, so no text or button stays under it. It is away while the phone menu is open. */
@@ -320,3 +334,21 @@ body:has(.phone-menu[open]) [data-ak-float] { display: none !important; }
 
 /* the kit's documents to sign in this brand's colours (REQ-112) */
 :root { --sd-accent: #0F1B2D; --sd-on: #ffffff; --sd-ink: #0F1B2D; --sd-muted: #4B5563; --sd-line: #E5E7EB; --sd-strong: #6B7280; --sd-card: #ffffff; --sd-input: #ffffff; --sd-soft: #F3F4F6; --sd-bad: #B91C1C; --sd-radius: 12px; --sd-radius-in: 8px; --sd-focus: #D97706; --sd-top: 80px; }
+
+/* A short page is still a full screen: the footer reaches the bottom. */
+body:has(> main ~ footer) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+body:has(> main ~ footer) > main { flex: 1 0 auto; width: 100%; }
+
+/* The signed-in seller's bottom bar on a phone (features/seller/AccountBar.tsx), the app's tabs. --tabbar is its height:
+   the page ends with that room, and everything that floats at the bottom stands above it. */
+:root { --tabbar: 0px; }
+.abar { display: none; }
+@media (max-width: 767.98px) {
+  body:has(.abar) { --tabbar: calc(3.5rem + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--tabbar); }
+  .abar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: fixed; z-index: 39; left: 0; right: 0; bottom: 0; height: var(--tabbar);
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); background: var(--navy); border-top: 1px solid rgb(245 158 11 / .3); }
+  .abar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; color: rgb(255 255 255 / .75); font-size: .75rem; font-weight: 600; }
+  .abar a[aria-current="page"] { color: var(--amber); }
+  body:has(.abar) :is([data-ak-float], [data-ak-card], .ckbar, .ckbar-chip, .akup-tray) { margin-bottom: var(--tabbar); }
+}
+@media print { .abar { display: none; } }

@@ -19,7 +19,7 @@ export default async function Unanswered() {
           { head: 'Who', cell: (r) => r.name }, { head: 'What', cell: (r) => (r.kind === 'chat' ? 'Chat' : 'Lead') },
           { head: 'Said', cell: (r) => r.preview ?? '' },
           { head: 'Waiting', cell: (r) => (r.late ? <Badge tone="hot">{waitWords(r.minutes)}</Badge> : waitWords(r.minutes)) },
-          { head: '', cell: (r) => <Link className="btn btn--sm btn--primary" href={r.url}>{r.kind === 'chat' ? 'Reply' : 'Open'}</Link> }]} />
+          { head: '', cell: (r) => <Link className="pb pb--primary" href={r.url}>{r.kind === 'chat' ? 'Reply' : 'Open'}</Link> }]} />
       </Card>
     </>
   );
