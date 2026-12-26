@@ -9,7 +9,7 @@ const KINDS: Array<[Hit['kind'], string]> = [['sale', 'Sales'], ['lead', 'Leads'
 // One search for the desk. The database returns only what this role may open (app.desk_search).
 export default async function DeskSearch({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const me = await requireStaff('/staff/search');
-  const q = ((await searchParams).q ?? '').trim().slice(0, 60);
+  const q = String((await searchParams).q ?? '').trim().slice(0, 60);
   const hits = q.length > 1 ? await ask<Hit[]>('staff_read', 'desk_search', { q }) : [], pages = pagesLike(me.role, q);
   return (
     <>

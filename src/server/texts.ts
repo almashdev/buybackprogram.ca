@@ -20,7 +20,7 @@ export async function runTexts(): Promise<{ sent: number; failed: number }> {
         if (a.data?.refused) { out.push({ id: t.id, ok: false, error: a.data.refused, paused: true }); continue; }
       }
       out.push({ id: t.id, ok: true });
-    } catch (e) { out.push({ id: t.id, ok: false, error: e instanceof Error ? e.message : 'error', final: /hub (400|403|422)/.test(String(e)) }); }
+    } catch (e) { out.push({ id: t.id, ok: false, error: e instanceof Error ? e.message : 'error', final: /hub (400|403|409|422)/.test(String(e)) }); }
   }
   if (out.length) await rpc('texts_result', { p: out });
   return { sent: out.filter((o) => o.ok).length, failed: out.filter((o) => !o.ok).length };
