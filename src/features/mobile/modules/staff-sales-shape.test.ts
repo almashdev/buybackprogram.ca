@@ -33,6 +33,9 @@ test('an offer on a request with its own quote or list needs no model, one witho
   assert.ok(r.ok); if (r.ok) assert.deepEqual(r.p, { lead_id: ID, skip_2: true });
   assert.equal(readAct({ name: 'offer_create', hidden: { lead_id: ID }, values: { model: '', storage: '', condition: 'good' } }).ok, false);
 });
+test('a walk-in sale chooses the model and the storage from lists, nobody types a model address', () => {
+  assert.deepEqual(ACTIONS.sale_walk_in!.fields.filter((x) => x.k === 'model' || x.k === 'storage').map((x) => [x.kind, x.label]), [['pick', 'Model'], ['pick', 'Storage']]);
+});
 test('no action moves money out', () => {
   // decisions (approve a payout, verify a bank account, the Airwallex switch) are fine; sending or refunding is only behind Face ID and the code
   for (const n of Object.keys(ACTIONS)) assert.ok(!/^(payout_send|payout_fail|payout_awx_queue|partner_pay|campaign_send)$|refund/.test(n), n);
