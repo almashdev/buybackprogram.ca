@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Disclosure, H1, P, Row, Screen, SearchBox, Button, Card, Sheet } from '../../../ui';
+import { Disclosure, H1, P, Row, Screen, ListSearch, Button, Card, Sheet } from '../../../ui';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { Checklist } from '../../Checklist';
@@ -25,7 +25,7 @@ export function StaffSales({ query }: ScreenProps) {
       <>
         <Pulled data={d.rows} keyOf={(r) => r.id} reload={s.reload} searchLabel="Search by code, device or seller" empty={{ title: 'No sales at this stage.' }}
           actions={[...(d.walk_in ? [{ id: 'new', label: 'Walk-in' }] : []), { id: 'offers', label: 'Offers out' }]} onAction={(id) => { if (id === 'new') setWalk(true); else setView(id); }}
-          header={<><H1>Sales</H1><P quiet>From offer to payout. Each one shows what happens next.</P><SearchBox label="Search by code, device or seller" value={typed} onChange={setTyped} />
+          header={<><H1>Sales</H1><P quiet>From offer to payout. Each one shows what happens next.</P><ListSearch label="Search by code, device or seller" value={typed} onChange={setTyped} />
             <Chips value={view} onPick={setView} items={VIEWS.map(([v, l]) => ({ id: v, label: l, n: d.counts[v] ?? 0 }))} />
             
             {d.walk_in ? <Button kind="quiet" title="Walk-in sale" onPress={() => setWalk(true)} /> : null}</>}

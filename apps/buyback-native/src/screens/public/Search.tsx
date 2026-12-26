@@ -24,7 +24,6 @@ export function Search({ query }: ScreenProps) {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <PullActionsList<R> data={rows ?? []} keyExtractor={(r) => r.path} onRefresh={() => run(q)} actions={[{ id: 'devices', label: 'Devices' }, { id: 'guides', label: 'Guides' }]} onAction={(id) => open(id === 'devices' ? '/devices' : '/guides')}
-        contentContainerStyle={{ paddingBottom: space.xl }} keyboardShouldPersistTaps="handled"
         header={<View style={{ padding: space.l, gap: space.s }}><H1>Search</H1><SearchBox label="A model or a question" value={q} onChange={setQ} onSubmit={() => run(q)} autoFocus={!query.q} />{err ? <Note kind="bad">{err}</Note> : null}</View>}
         renderItem={({ item }) => <View style={{ paddingHorizontal: space.l }}><Row title={shortLink(item.title)} detail={`${item.kind}. ${item.note}`} onPress={() => open(item.path)} /></View>}
         ListEmptyComponent={rows === null && q.trim().length >= 2 ? <Skeleton lines={4} /> : asked ? <Empty title={`Nothing found for "${asked}"`} body="Try the model name as it appears in your settings, or see every device we buy." /> : <Empty title="What do you want to sell?" body="Type a model, like iPhone 13 or Galaxy S22, or a question." />} />

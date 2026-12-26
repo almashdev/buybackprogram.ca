@@ -1,5 +1,6 @@
 'use client';
 import { createUploads, formSender, Refused, type Outbox } from '@almash/kit/uploads';
+import { bugReportFinisher, bugShotSender } from '@almash/kit/bug-report/queue';
 
 // The photos that go out behind the person (kit uploads, REQ-112), one queue for each sign-in: staff, a seller's account and a
 // seller's private sale link never see each other's files. The routes ask again who this is and whose sale it is. Each photo belongs
@@ -14,8 +15,8 @@ const all = new Map<Side, Outbox>();
 export function box(side: Side): Outbox {
   const had = all.get(side);
   if (had) return had;
-  const made = createUploads({ name: `bb-${side}`, senders: { file: formSender('/api/upload'), shop: formSender('/api/shop-photo') },
-    finishers: { step: async (args, _files, { key }) => {
+  const made = createUploads({ name: `bb-${side}`, senders: { file: formSender('/api/upload'), shop: formSender('/api/shop-photo'), 'bug-shot': bugShotSender() },
+    finishers: { 'bug-report': bugReportFinisher(), step: async (args, _files, { key }) => {
       const s = args as Step;
       // the server checks that the photos are there; until they are, the step stays on the device
       if (unsentOf(made, s.waits)) throw new Error('waiting for the photos');

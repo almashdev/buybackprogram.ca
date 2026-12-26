@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Disclosure, H1, P, Row, Screen, Button, Card, Note } from '../../../ui';
+import { CallThem } from '../../../bar';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, intent, useLoad, type ActionDef } from './kit';
@@ -45,6 +46,7 @@ export function StaffLead({ params }: ScreenProps) {
       const done = () => s.reload();
       return (
         <Screen>
+          <CallThem phone={full ? String(l.phone) : null} />
           <H1>{`${KIND[l.kind] ?? 'Lead'}: ${l.name ?? 'No name'}`}</H1>
           {what(l) ? <P quiet>{what(l)}</P> : null}
           {['lead_claim', 'lead_release', 'lead_hold'].flatMap(act).map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}

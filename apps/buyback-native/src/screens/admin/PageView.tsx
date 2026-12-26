@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { dayWords } from '../staff/sales/logic';
 import { StyleSheet, Text, View } from 'react-native';
-import { Badge, Button, Card, Details, Empty, Field as Input, H1, Icon, Note, OverSheets, P, Pick, Pressy, PullActionsList, Reveal, Screen, SearchBox, Sheet, Skeleton, Trouble, success, useTheme } from '../../ui';
+import { Badge, Button, Card, Details, Empty, Field as Input, H1, Icon, Note, OverSheets, P, Pick, Pressy, PullActionsList, Reveal, Screen, ListSearch, Sheet, Skeleton, Trouble, success, useTheme } from '../../ui';
 import { space, type } from '../../theme';
 import { useNav, useReturn } from '../../nav';
 import { api } from '../../session';
@@ -159,15 +159,15 @@ export function PageView({ load, run: given, openDoc, footer, note }: { load: ()
   if (state.s !== 'ok') return (
     <Screen><Trouble text={state.text} code={state.code} retry={() => { setState({ s: 'loading' }); reload(); }} /></Screen>);
   const head = (
-    <View style={{ gap: space.s, paddingBottom: space.m }}>
+    <View style={{ gap: space.s }}>
       <H1>{state.page.title}</H1>{state.page.purpose ? <P quiet>{state.page.purpose}</P> : null}{note ? <P quiet>{note}</P> : null}
-      {hasRows(state.page.blocks) || q ? <SearchBox label="Search this page" value={q} onChange={setQ} /> : null}
+      {hasRows(state.page.blocks) || q ? <ListSearch label="Search this page" value={q} onChange={setQ} /> : null}
     </View>
   );
   return (
     <OverSheets node={money.sheet}>
       <PullActionsList data={shown} keyExtractor={(_b, i) => String(i)} header={head} actions={actions}
-        onAction={(id) => { if (id === 'new') setFresh(true); else reload(); }} onRefresh={reload} ListFooterComponent={footer ? <>{footer}</> : null} contentContainerStyle={{ padding: space.l, gap: space.m }}
+        onAction={(id) => { if (id === 'new') setFresh(true); else reload(); }} onRefresh={reload} ListFooterComponent={footer ? <>{footer}</> : null} pad
         ListEmptyComponent={q ? <Empty title="Nothing matches" body="Try other words." /> : <Empty title="Nothing here yet" />}
         renderItem={({ item, index }) => <Reveal i={index}>{grouped && item.t === 'card' ? <GroupCard b={item} open={!!q || at === item.title} toggle={() => setAt((x) => (x === item.title ? '' : item.title))} run={run} done={reload} /> : <BlockView b={item} run={run} done={reload} openDoc={openDoc} />}</Reveal>} />
       {form ? <Sheet open={fresh} onClose={() => setFresh(false)} title={form.act.label}><FormView act={form.act} run={run} done={() => { reload(); }} /></Sheet> : null}

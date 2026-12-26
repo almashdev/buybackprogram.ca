@@ -9,7 +9,7 @@ import { store } from '@/server/files';
 import { env } from '@/lib/env';
 import { rpc } from '@/server/db';
 import { once, ownerOf } from '@/server/uploads';
-import { liveMap } from '@/server/live-map';
+import { askLiveMap, liveMap } from '@/server/live-map';
 import { catalogue, type Catalogue } from '@/server/site';
 import { pagesLike } from '@/features/portal/menu';
 import { filesHandlers } from './files-pdf';
@@ -135,6 +135,13 @@ export const staffSalesHandlers: Handler[] = [
     const [d, who] = await Promise.all([read<{ minutes: number; visitors: Array<Row & { city: string | null; region: string | null; level: 'cold' | 'warm' | 'hot' }> }>(c, 'live_map', { list: true }), me(c)]);
     return { visitors: d.visitors, minutes: d.minutes, cities: byCity(d.visitors), claim: def('lead_claim'), map: await settle(liveMap.read({ id: c.staff!.staff_id, aal: 'aal2', role: who.role }), null) };
   }),
+  // What the map asks by itself every few seconds. A refusal is `not_found`: the phone then takes the visitors off its screen.
+  get('/staff/live-map/ask', async (c) => {
+    const r = await askLiveMap({ id: c.staff!.staff_id, aal: 'aal2', role: (await me(c)).role }, c.query);
+    if (r.status === 403) throw new MobileError('That was not found.', 'not_found', 404);
+    if (r.status !== 200) throw new MobileError('The map could not be read.', 'rate', 503);
+    return r.body;
+  }, 120),
 
   get('/staff/sale-desk', async (c) => {
     const view = pickOf(c.query.get('view'), SALE_VIEWS, 'offers'); const q = (c.query.get('q') ?? '').trim().slice(0, 60) || null;

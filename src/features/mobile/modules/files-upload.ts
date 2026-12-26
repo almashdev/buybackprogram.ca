@@ -19,18 +19,23 @@ const H = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
 export const ok = (data: unknown = {}) => Response.json({ ok: true, data }, { headers: H });
 export const bad = (error: string, code: 'auth' | 'refused' | 'bad_request' | 'rate' | 'update_app' | 'not_found', status: number) => Response.json({ ok: false, error, code }, { status, headers: H });
 
-/** Who is calling (a write key), then the body under `limit` bytes: JSON, or a form with a `file` as the app's upload queue sends it
- *  (JSON with base64 stays for installed older versions). A Response is the answer to send when it fails. */
-export async function readCall(req: Request, limit: number, bucket: string): Promise<{ staffId: string; body: Record<string, unknown>; headers: Headers } | Response> {
+/** Who is calling: a current app with a phone key that may write. A Response is the answer to send when it is not. */
+export async function callerOf(req: Request): Promise<{ staff_id: string; key_id: string } | Response> {
   const build = Number(req.headers.get('x-buyback-build') ?? '0');
   if (Number.isFinite(build) && build > 0 && build < MOBILE_MIN_BUILD) return bad('Update BuyBack to keep going.', 'update_app', 426);
   const k = bearerKey(req.headers.get('authorization'));
   const a = k ? await apiWho(`Bearer ${k}`, true) : null;
   if (!a || !a.ok) return bad(...keyRefusal(a));
-  if (a.who.scope !== 'write') return bad(READ_ONLY_KEY, 'refused', 403);
+  return a.who.scope === 'write' ? { staff_id: a.who.staff_id, key_id: a.who.key_id } : bad(READ_ONLY_KEY, 'refused', 403);
+}
+/** Who is calling (a write key), then the body under `limit` bytes: JSON, or a form with a `file` as the app's upload queue sends it
+ *  (JSON with base64 stays for installed older versions). A Response is the answer to send when it fails. */
+export async function readCall(req: Request, limit: number, bucket: string): Promise<{ staffId: string; body: Record<string, unknown>; headers: Headers } | Response> {
+  const a = await callerOf(req);
+  if (a instanceof Response) return a;
   // many photos picked at once arrive close together, each once; a refusal here is tried again by the phone
   const type = req.headers.get('content-type') ?? '', form = type.startsWith('multipart/form-data');
-  if (!(await allowed(`m:POST${bucket}:${form ? 'form:' : ''}${a.who.key_id}`, null, form ? 120 : 20, '1 minute'))) return bad('Too many tries. Wait a minute and try again.', 'rate', 429);
+  if (!(await allowed(`m:POST${bucket}:${form ? 'form:' : ''}${a.key_id}`, null, form ? 120 : 20, '1 minute'))) return bad('Too many tries. Wait a minute and try again.', 'rate', 429);
   if (Number(req.headers.get('content-length') ?? 0) > limit) return bad('That file is too large.', 'bad_request', 413);
   // read with a running cap: a chunked body with no length header is never buffered past the limit
   const parts: Uint8Array[] = [];
@@ -42,7 +47,7 @@ export async function readCall(req: Request, limit: number, bucket: string): Pro
   let body: unknown = null;
   try { body = form ? Object.fromEntries(await new Response(sent, { headers: { 'content-type': type } }).formData()) : JSON.parse(sent.toString('utf8')); } catch { /* answered below */ }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return bad('The file could not be read. Try again.', 'bad_request', 400);
-  return { staffId: a.who.staff_id, body: body as Record<string, unknown>, headers: req.headers };
+  return { staffId: a.staff_id, body: body as Record<string, unknown>, headers: req.headers };
 }
 /** The photo of a call: the file of a form, or the older base64 JSON. A Response when there is none or it is too large. */
 function photoOf(b: Record<string, unknown>, none: string): File | Response {

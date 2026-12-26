@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { BugReportButton } from '@almash/kit/bug-report/button';
 import { VoiceEnhancer } from '@almash/kit/dictation/enhancer';
 import '@almash/kit/bug-report/bug-report.css';
 import { StaffGuide } from '@/features/guide-me/Help';
@@ -20,7 +19,7 @@ import { Assistant } from '@/features/assistant/Assistant';
 import { Stuck } from '@/features/help/Stuck';
 import { MotionPauseToggle } from '@almash/kit/motion';
 import { WhatsNew } from '@/features/whats-new/WhatsNew';
-import { SignOutForm, Tray } from '@/features/uploads/Tray';
+import { ReportBug, SignOutForm, Tray } from '@/features/uploads/Tray';
 import { PushKeeper } from '@/features/push/PushKeeper';
 
 // The one portal shell. What stands in the menu, for which role, is in menu.ts.
@@ -52,7 +51,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
           <SignOutForm sides={['staff']} action="/sso/logout"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></SignOutForm>
           <MotionPauseToggle className="pnav__pause" /></div>
       </PortalMenu>
-      <main className="pmain"><div className="ptools" data-guide="bug-open"><WhatsNew /><BugReportButton portal={me.role === 'admin' ? 'admin' : 'staff'} mineHref="/staff/bug-reports" buttonClass="pb" primaryClass="pb pb--primary" /></div>{lost.lost.length && !lost.devices ? <div className="pc pc--warn" role="status" data-testid="alerts-stopped"><p className="pm">Phone alerts stopped on your {lost.lost[0]?.device ?? "phone"}. Open the BuyBack app and turn them on again on <Link href="/staff/alerts">Alerts</Link>.</p></div> : null}{usage.length ? <div className="pc pc--warn" role="status">{usage.map((u) => <p key={u.text} className="pm"><Link href="/admin/usage">{u.text}</Link></p>)}</div> : null}{children}</main>
+      <main className="pmain"><div className="ptools" data-guide="bug-open"><WhatsNew /><ReportBug portal={me.role === 'admin' ? 'admin' : 'staff'} /></div>{lost.lost.length && !lost.devices ? <div className="pc pc--warn" role="status" data-testid="alerts-stopped"><p className="pm">Phone alerts stopped on your {lost.lost[0]?.device ?? "phone"}. Open the BuyBack app and turn them on again on <Link href="/staff/alerts">Alerts</Link>.</p></div> : null}{usage.length ? <div className="pc pc--warn" role="status">{usage.map((u) => <p key={u.text} className="pm"><Link href="/admin/usage">{u.text}</Link></p>)}</div> : null}{children}</main>
       <PushKeeper />
       <Tray side="staff" user={me.id} />
       <VoiceEnhancer buttonClass="pb" />
