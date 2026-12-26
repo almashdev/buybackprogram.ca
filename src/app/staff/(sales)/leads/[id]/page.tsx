@@ -38,6 +38,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
       </Head>
       <div className="pgrid">
         <div>
+          {/* density-allow: one record; most cards show only when the lead has that part (a device list, a source, repeats) */}
           <Card title="Request">
             <Kv rows={[['Received', when(l.created_at)], ['Status', <>{l.status} {l.held_by_other ? <Badge tone="warm">held for a colleague on a call</Badge> : null}</>], ['Held by', l.owner_name ?? 'Open pool'], ['Next step', l.next_step],
               ['Phone', l.phone ? <>{l.phone} {full ? <><CallButton id={l.id} /></> : <span className="pm">Claim the lead to see the number</span>}</> : null],

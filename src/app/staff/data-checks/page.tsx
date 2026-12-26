@@ -1,7 +1,7 @@
 import { stop } from '@/lib/dates';
 import Link from 'next/link';
 import { readIssues } from '@almash/kit/data-checks';
-import { Badge, Card, Head, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Records, when } from '@/features/portal/ui';
 import { AnswerForms, RemindForm, type CheckSubject } from '@/features/data-checks/StaffDataChecks';
 import { ask, requireStaff } from '@/server/staff';
 
@@ -10,7 +10,7 @@ interface Row { id: string; name?: string; code?: string; title?: string; sale_i
 function Rows({ rows, subject, empty }: { rows: Row[]; subject: CheckSubject; empty: string }) {
   if (!rows.length) return <p className="pm">{empty}</p>;
   return (
-    <ul className="space-y-4" data-testid={`check-${subject}s`}>{rows.map((r) => {
+    <Records id={`check-${subject}s`} as="ul" className="space-y-4" testId={`check-${subject}s`}>{rows.map((r) => {
       const href = subject === 'sale' ? `/staff/sales/${r.id}` : r.sale_id ? `/staff/sales/${r.sale_id}` : null;
       const title = subject === 'sale' ? `${r.code}: ${r.title}` : r.name ?? 'Seller';
       return (
@@ -21,7 +21,7 @@ function Rows({ rows, subject, empty }: { rows: Row[]; subject: CheckSubject; em
               {i.severity !== 'blocking' ? <AnswerForms issue={i} subjectId={r.id} /> : null}</li>))}</ul>
           <RemindForm subject={subject} id={r.id} />
         </li>);
-    })}</ul>);
+    })}</Records>);
 }
 
 // Records with something missing or wrong (REQ-029): a seller with no payout details for a sale under way, a bill of sale
@@ -33,7 +33,7 @@ export default async function DataChecks() {
   const d = await ask<{ sellers: Row[]; sales: Row[] }>('staff_read', 'data_checks');
   return (
     <>
-      <Head title="Data checks" purpose="Details that are missing or do not match. Must fix ones stop the payout; the others are warnings to check with the seller." />
+      <Head title="Data checks" purpose="Must fix ones stop the payout. The others are warnings to check with the seller." />
       <Card title="Sales"><Rows rows={d.sales} subject="sale" empty="Every sale under way checks out." /></Card>
       <Card title="Sellers"><Rows rows={d.sellers} subject="seller" empty="Every seller with a recent sale checks out." /></Card>
     </>

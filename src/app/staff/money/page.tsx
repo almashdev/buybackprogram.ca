@@ -19,10 +19,10 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
   const label = new Date(`${month}T12:00:00`).toLocaleDateString('en-CA', { month: 'long', year: 'numeric' });
   return (
     <>
-      <Head title="Money" purpose="Money in and out by ledger account for a month, and the expenses behind it (each is posted to the books at once; the GST/HST on a bill is an input tax credit). Last month's statement is drafted on the 1st; an Admin finalises it, and a final month takes no more changes.">
+      <Head title="Money" purpose="One month in and out. Last month's statement is drafted on the 1st; an Admin finalises it.">
         <a className="pb" href={`/staff/money/export?month=${month}`}>Statement CSV</a> <a className="pb" href={`/staff/money/export?month=${month}&what=expenses`}>Expenses CSV</a> <a className="pb" href={`/staff/money/pdf?month=${month}`}>Statement PDF</a></Head>
       <Card title={`${label}: ${d.status === 'live' ? 'so far' : d.status}`}>
-        <Table caption="Company statement" rows={d.statement.lines} cols={[{ head: 'Account', cell: (l) => l.gl }, { head: 'Line', cell: (l) => l.label }, { head: 'Items', num: true, cell: (l) => l.count }, { head: 'In', num: true, cell: (l) => l.side === 'in' ? cad(l.cents) : '' }, { head: 'Out', num: true, cell: (l) => l.side === 'out' ? cad(l.cents) : '' }]} />
+        <Table caption="Company statement" list={{ tools: false }} rows={d.statement.lines} cols={[{ head: 'Account', cell: (l) => l.gl }, { head: 'Line', cell: (l) => l.label }, { head: 'Items', num: true, cell: (l) => l.count }, { head: 'In', num: true, cell: (l) => l.side === 'in' ? cad(l.cents) : '' }, { head: 'Out', num: true, cell: (l) => l.side === 'out' ? cad(l.cents) : '' }]} />
         <p className="pm" style={{ marginTop: '.5rem' }}>In {cad(d.statement.in_cents)}, out {cad(d.statement.out_cents)}. Device purchases are stock until resold, so this is cash for the month, not profit.</p>
         {me.role === 'admin' && d.status !== 'final' && month < monthOf(new Date()) ? <ActForm call="admin_do" name="statement_finalise" hidden={{ month }} label="Finalise this month" confirm="Finalise? The month then takes no more expenses." done="Final." /> : null}
         {d.months.length ? <p className="pm" style={{ marginTop: '.5rem' }}>Statements: {d.months.map((m) => <a key={m.month} href={`/staff/money?month=${m.month}`} style={{ marginRight: '.6rem' }}>{monthYear(m.month)} <Badge tone={m.status === 'final' ? 'ok' : 'warm'}>{m.status}</Badge></a>)}</p> : null}
@@ -40,7 +40,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
           { head: '', cell: (e) => d.status !== 'final' ? <ActForm call="staff_do" name="expense_remove" hidden={{ id: e.id }} label="Remove" inline confirm="Remove this expense?" done="Removed." /> : null }]} /></Card>
       <Card title="Tips from sellers">
         <p className="pm" style={{ marginBottom: '.5rem' }}>Taken from the seller's payout and owed to staff (Tips payable, 2220), paid with pay.</p>
-        <Table caption="Tips by person" rows={tips.people} empty="No tips yet." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Tips', num: true, cell: (r) => r.n }, { head: 'Total', num: true, cell: (r) => cad(r.cents) }]} />
+        <Table caption="Tips by person" list={{ tools: false }} rows={tips.people} empty="No tips yet." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Tips', num: true, cell: (r) => r.n }, { head: 'Total', num: true, cell: (r) => cad(r.cents) }]} />
         {tips.rows.length ? <Table caption="Latest tips" rows={tips.rows.slice(0, 20)} cols={[{ head: 'Sale', cell: (r) => r.code }, { head: 'Tip', num: true, cell: (r) => cad(r.cents) }, { head: 'Split', cell: (r) => (r.shares ?? []).map((x) => `${x.name} ${cad(x.cents)}`).join(', ') }, { head: 'When', cell: (r) => when(r.at) }]} /> : null}
       </Card>
     </>

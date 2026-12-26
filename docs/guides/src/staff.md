@@ -11,7 +11,7 @@ sort: 1
 You sign in through the Almash hub with your own account. The portal shows only the pages your role uses: Sales work leads and offers, Intake receives and inspects devices, Finance checks IDs and pays sellers. An Admin sees everything.
 
 1. Open the portal and sign in at the hub when it asks. You land on **Today**.
-2. **Today** lists the newest leads and your open to-dos. The menu below it is in groups. The group of the page you are on is open; press another group to open it. A number on a group or a page means work is waiting there.
+2. **Today** shows the numbers of your work, the newest leads (Sales) and your open to-dos. Press a number to open its list. The menu below it is in groups. The group of the page you are on is open; press another group to open it. A number on a group or a page means work is waiting there.
 3. Looking for something? Type in **Find anything** at the top of the menu: a sale code, a name, an email, the end of a phone number, a tracking number, an IMEI, a model or a page. It shows only what your role may open.
 4. On a phone, the menu sits behind the **Menu** button at the top. It closes when you pick a page or press Esc.
 5. Read this guide once, then pass your sections in the **Academy**.
@@ -28,6 +28,16 @@ You sign in through the Almash hub with your own account. The portal shows only 
 You see only the pages your role may open, so your groups can be shorter.
 
 > Good to know: the shared phone line rings everyone. Answer with your own name only, never a business name. Never give out a personal number.
+
+## Find, filter and sort a list {#lists}
+> blurb: Get to the right row, and see what is late.
+
+1. A list with 8 rows or more has a bar above it. Type a few words in **Find in this list**, or choose a filter such as **Status**.
+2. Choose the order in the last box. The site remembers your order for that list, on every device.
+3. **Show all** takes the words and the filters away. A long list opens with 50 rows, and the line below them shows the rest.
+4. The bar looks in the rows that are loaded. To look in everything, use **Find anything** at the top of the menu, or the search on **Sales**.
+5. On **Today**, **Late to arrive** (Sales and Intake) counts devices whose label went out more than 10 days ago, and drop-offs whose day is over. Press the number to open them, then contact the seller.
+6. On **Today**, **Payouts late** (Finance) counts the payouts past the time we promise. Press the number to open them. The State column says what still blocks each one.
 
 ## Work a new lead {#new-lead}
 > blurb: Claim it, call first, then make the offer.

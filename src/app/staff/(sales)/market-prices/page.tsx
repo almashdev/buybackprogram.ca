@@ -7,5 +7,5 @@ export const metadata = { title: 'Market prices', robots: { index: false, follow
 export const dynamic = 'force-dynamic';
 export default async function MarketPricesPage() {
   await requireSales();
-  return (<><Head title="Market prices" purpose="What used iPhones sell for on the market, the offer and listing price that gives, and the price we pay now." /><MarketPrices /></>);
+  return (<><Head title="Market prices" purpose="What used iPhones sell for, the offer that gives, and what we pay now." /><MarketPrices /></>);
 }

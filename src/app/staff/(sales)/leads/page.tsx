@@ -13,10 +13,10 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
   const d = await ask<{ rows: Lead[]; counts: { pool: number; mine: number; open: number } }>('staff_read', 'leads_list', { scope });
   return (
     <>
-      <Head title="Leads" purpose="Every enquiry from the site, newest first. Claim one from the open pool, call first when there is a number, then log the contact." />
+      <Head title="Leads" purpose="Claim one from the open pool, call first when there is a number, then log the contact." />
       <Tabs current={dash ? '/staff/leads?view=dashboard' : `/staff/leads?scope=${scope}`} items={[['/staff/leads?scope=open', 'All open', d.counts.open], ['/staff/leads?scope=pool', 'Open pool', d.counts.pool], ['/staff/leads?scope=mine', 'Mine', d.counts.mine], ['/staff/leads?scope=closed', 'Closed'], ['/staff/leads?view=dashboard', 'Lead dashboard']]} />
       {stats ? <LeadDashboard d={stats} base="/staff/leads?view=dashboard" words={{ request: 'Sales started', win: 'Phones bought', money: 'Paid to sellers', off: 'Bonuses' }} />
-        : <Table caption="Leads" rows={d.rows} cols={leadCols} empty="No leads in this view." />}
+        : <Table caption="Leads" list={{ filters: ['Status', 'Type', 'Held by'] }} rows={d.rows} cols={leadCols} empty="No leads in this view." />}
     </>
   );
 }

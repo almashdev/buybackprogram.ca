@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-lists', date: '2026-12-26', summary: 'Find, filter and sort every list, and see what is late on Today.',
+    items: [
+      'A list with 8 rows or more has a box to find a row, filters such as Status, and the order. The site remembers your order on every device.',
+      'A long list opens with 50 rows. Press Show more for the rest.',
+      'Sales and Intake: Late to arrive on Today counts labels sent more than 10 days ago and drop-offs whose day is over. Press it for the list.',
+      'Finance: Payouts late on Today counts the sellers who wait longer than we promised.',
+      'What\'s new no longer opens over an offer, a payout or an ID check. The Guide me card is one line when you leave its page.'
+    ] },
   { release: 'p2026-12-26-app-voice', date: '2026-12-26', summary: 'Say it instead of typing it, and sellers see their sales with no signal in the app.',
     items: [
       'In the app, press Speak instead of typing under a long box and read the words before you save. This needs the next version from the store.',

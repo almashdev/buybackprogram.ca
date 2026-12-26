@@ -14,7 +14,7 @@ export default async function Guides() {
   const [g, fr, crm] = await Promise.all([ask<G>('admin_read', 'guides_admin'), ask<Fr>('admin_read', 'fr_intros_list'), ask<Crm>('admin_read', 'crm_status')]);
   return (
     <>
-      <Head title="Guides and languages" purpose="Plainer guide sections drafted by the assistant, the guide screenshots after each release, the French model openings and the CRM sync." />
+      <Head title="Guides and languages" purpose="Guide drafts, guide screenshots, French model openings and the CRM sync." />
       <Card title="Guide rewrites"><p className="pm" style={{ marginBottom: '.5rem' }}>Ask for a rewrite of any section, or let the weekly upkeep pick the longest ones. Read the draft, then approve it to put it live. The next release copies approved text into the guide files.</p>
         <ActForm call="admin_do" name="guide_rewrite_queue" label="Ask for a rewrite" done="Queued. The draft shows below within the hour.">
           <label className="pl" htmlFor="gr-s">Section</label><select id="gr-s" name="section_id" className="pi">{g.sections.map((s) => <option key={s.id} value={s.id}>{s.portal}: {s.title}</option>)}</select>
