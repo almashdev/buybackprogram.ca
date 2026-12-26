@@ -1,4 +1,4 @@
--- 0134 A form left unfinished is a lead, and the result of a call in one tap (almash REQ-112). See docs/changes/2026-12-26-0134_sales_followup.md.
+-- 0136 A form left unfinished is a lead, and the result of a call in one tap (almash REQ-112). See docs/changes/2026-12-26-0136_sales_followup.md.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
 declare
@@ -21,7 +21,9 @@ create table app.lead_capture (
   name       text check (length(name) <= 80),
   email      text check (email ~ '^[^@[:space:]]+@[^@[:space:]]+$' and length(email) <= 254),
   phone      text check (phone ~ '^\+[1-9][0-9]{7,14}$'),
-  lead_id    uuid references app.lead (id) on delete set null,
+  visitor    text,                             -- the daily key of an address, for the limits only
+  lead_id    uuid references app.lead (id) on delete cascade,
+  made       boolean not null default false,   -- this row made that lead; another browser's contact only joined it
   created_at timestamptz not null default now(),
   typed_at   timestamptz not null default now(),
   sent_at    timestamptz,
@@ -30,6 +32,7 @@ create table app.lead_capture (
 create unique index lead_capture_open on app.lead_capture (browser, form) where sent_at is null;
 create index lead_capture_waiting on app.lead_capture (typed_at) where sent_at is null;
 create index lead_capture_lead on app.lead_capture (lead_id);
+create index lead_capture_new on app.lead_capture (created_at);
 alter table app.lead_capture enable row level security;
 revoke all on app.lead_capture from public, anon, authenticated;
 
@@ -51,6 +54,9 @@ end $$;
 -- did this person write to us since, in any way?
 create function app.lead_sent_since(p_email text, p_phone text, p_since timestamptz) returns boolean language sql stable security definer set search_path = app, pg_temp as $$
   select exists (select 1 from app.lead l where l.source <> 'unfinished_form' and l.kind not in ('game', 'call') and l.created_at >= p_since and (lower(l.email) = lower(p_email) or (p_phone is not null and right(regexp_replace(coalesce(l.phone, ''), '\D', '', 'g'), 10) = right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10)))) $$;
+-- somebody who told us to stop writing is never a lead of ours for an unsent form
+create function app.lead_quiet(p_email text, p_phone text) returns boolean language sql stable security definer set search_path = app, pg_temp as $$
+  select app._agent_opted_out(p_email, p_phone) $$;
 -- the open lead of this person gets a line; else a new lead, which staff see at once and which opens a To do after half an hour
 create function app.lead_open(p app.lead_capture) returns uuid language plpgsql security definer set search_path = app, pg_temp as $$
 declare v uuid; p_email text := p.email; p_phone text := p.phone;
@@ -83,51 +89,67 @@ end $$;
 -- what a person left in a form, as soon as they leave the field. One open row for each browser and form.
 create function app.lead_typed(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
 declare
-  v_browser uuid := (p ->> 'browser')::uuid; c app.lead_capture; o app.lead_capture; v_other boolean := false; v_over boolean := false;
+  v_browser uuid := (p ->> 'browser')::uuid; c app.lead_capture; o app.lead_capture; v_other boolean := false; v_over boolean := false; v_saved boolean := false;
   v_name text := left(nullif(p ->> 'name', ''), 80); v_email text := lower(nullif(p ->> 'email', '')); v_phone text := nullif(p ->> 'phone', '');
 begin
   if app.setting_num('unfinished_forms_on', 1) <> 1 then return jsonb_build_object('ok', false); end if;
   if v_email !~ '^[ -~]+$' then v_email := null; end if;   -- an address no mail server of ours can use
   if v_email is null and v_phone is null then return jsonb_build_object('ok', false); end if;
   -- another email, or another phone with no email that matches: another person, whose contact never mixes with the one before.
-  -- A lead that is over is not opened again: the row starts anew.
+  -- The first one's row stands with its lead. A lead that is over is not opened again either: a new row starts.
   select * into o from app.lead_capture where browser = v_browser and form = p ->> 'form' and sent_at is null for update;
   if o.id is not null then
     v_other := case when v_email is not null and o.email is not null then v_email <> o.email else coalesce(v_phone <> o.phone, false) end;
     v_over := exists (select 1 from app.lead l where l.id = o.lead_id and l.status not in ('new', 'contacted', 'qualified', 'quoted'));
+    if o.lead_id is not null and (v_other or v_over) then update app.lead_capture set sent_at = now() where id = o.id; o := null; v_other := false; end if;
   end if;
-  insert into app.lead_capture as t (browser, form, about, name, email, phone) values (v_browser, p ->> 'form', left(p ->> 'about', 200), v_name, v_email, v_phone)
+  -- a new row: at most ten a day from one address and 300 a day in all, so nobody fills the list of leads
+  if o.id is null and ((select count(*) from app.lead_capture x where x.created_at > now() - interval '1 day' and x.visitor = p ->> 'visitor') >= 10 or (select count(*) from app.lead_capture x where x.created_at > now() - interval '1 day') >= 300) then
+    return jsonb_build_object('ok', false);
+  end if;
+  insert into app.lead_capture as t (browser, form, about, name, email, phone, visitor) values (v_browser, p ->> 'form', left(p ->> 'about', 200), v_name, v_email, v_phone, p ->> 'visitor')
   on conflict (browser, form) where sent_at is null do update set about = coalesce(excluded.about, t.about),
     name = case when v_other then excluded.name else coalesce(excluded.name, t.name) end, email = case when v_other then excluded.email else coalesce(excluded.email, t.email) end,
-    phone = case when v_other then excluded.phone else coalesce(excluded.phone, t.phone) end, lead_id = case when v_other or v_over then null else t.lead_id end,
-    created_at = case when v_other or v_over then now() else t.created_at end, typed_at = now()
+    phone = case when v_other then excluded.phone else coalesce(excluded.phone, t.phone) end, created_at = case when v_other then now() else t.created_at end, typed_at = now()
   returning * into c;
-  -- already a lead: a corrected or added contact goes on it while nobody has used the old one, and only when this browser alone
-  -- made it. From another browser it is a note: anyone can type the number or address of somebody else.
-  if c.lead_id is not null and exists (select 1 from app.lead_capture x where x.lead_id = c.lead_id and x.browser <> v_browser) then
-    if (c.email, c.phone) is distinct from (o.email, o.phone) then perform app.lead_say(c.lead_id, 'From another device: ' || concat_ws(', ', c.name, c.email, c.phone) || '.'); end if;
-  elsif c.lead_id is not null then
-    update app.lead o set name = coalesce(c.name, o.name), email = coalesce(c.email, o.email), phone = coalesce(c.phone, o.phone) where o.id = c.lead_id and o.source = 'unfinished_form' and o.status = 'new' and not o.last_contact_at is not null;
+  -- already a lead: a corrected or added contact goes on it only when this browser alone made it and nobody has used the old one.
+  -- Else it is a note: anyone can type the number or address of somebody else.
+  if c.lead_id is not null then
+    if c.made and not exists (select 1 from app.lead_capture x where x.lead_id = c.lead_id and x.browser <> v_browser) then
+      update app.lead ld set name = coalesce(c.name, ld.name), email = coalesce(c.email, ld.email), phone = coalesce(c.phone, ld.phone) where ld.id = c.lead_id and ld.source = 'unfinished_form' and ld.status = 'new' and not (ld.last_contact_at is not null);
+      v_saved := found;
+    end if;
+    if not v_saved and (c.email, c.phone) is distinct from (o.email, o.phone) then perform app.lead_say(c.lead_id, 'Typed in the ' || app.lead_form_name(c.form) || ' since, and not checked: ' || concat_ws(', ', c.name, c.email, c.phone) || '.'); end if;
   end if;
   return jsonb_build_object('ok', true);
 end $$;
--- the form went through: nobody follows up on it any more. What another browser left on the same lead stands.
+-- the form went through: nobody follows up on it any more. A lead that another browser made, or left a contact on, stands.
 create function app.lead_form_done(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
 declare c app.lead_capture;
 begin
   update app.lead_capture set sent_at = now() where browser = (p ->> 'browser')::uuid and form = p ->> 'form' and sent_at is null returning * into c;
-  if c.lead_id is not null and not exists (select 1 from app.lead_capture y where y.lead_id = c.lead_id and y.browser <> c.browser and y.sent_at is null) then perform app.lead_form_sent(c.lead_id); end if;
+  if c.made and not exists (select 1 from app.lead_capture y where y.lead_id = c.lead_id and y.browser <> c.browser and y.sent_at is null) then perform app.lead_form_sent(c.lead_id); end if;
   return jsonb_build_object('ok', c.id is not null);
 end $$;
--- the visitor chose the least: what this browser typed and did not send is deleted, and the lead made of it alone that nobody contacted
+-- the visitor chose the least: what this browser typed and did not send is deleted, and the lead that it alone made and nobody contacted
 create function app.lead_forget(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
 declare v_leads uuid[]; v_lead uuid;
 begin
-  with gone as (delete from app.lead_capture where browser = (p ->> 'browser')::uuid and sent_at is null returning lead_id) select array_agg(distinct lead_id) into v_leads from gone where lead_id is not null;
-  for v_lead in delete from app.lead o where o.id = any(v_leads) and o.source = 'unfinished_form' and o.status = 'new' and not o.last_contact_at is not null and not exists (select 1 from app.lead_capture y where y.lead_id = o.id) returning o.id loop
+  with gone as (delete from app.lead_capture where browser = (p ->> 'browser')::uuid and (sent_at is null or made) returning lead_id, made) select array_agg(distinct lead_id) into v_leads from gone where made;
+  for v_lead in delete from app.lead o where o.id = any(v_leads) and o.source = 'unfinished_form' and o.status = 'new' and not o.last_contact_at is not null and not exists (select 1 from app.lead_capture y where y.lead_id = o.id and y.sent_at is null) returning o.id loop
     perform app.lead_todo(v_lead, null);
   end loop;
   return jsonb_build_object('ok', true);
+end $$;
+-- a person's data is erased: what they typed and never sent goes too, with the leads made of it
+create function app.lead_erase(p_email text, p_phone text) returns void language plpgsql security definer set search_path = app, pg_temp as $$
+declare v_lead uuid;
+begin
+  if length(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g')) < 10 then p_phone := null; end if;   -- half a number would match everybody without one
+  delete from app.lead_capture l where (lower(l.email) = lower(p_email) or (p_phone is not null and right(regexp_replace(coalesce(l.phone, ''), '\D', '', 'g'), 10) = right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10)));
+  for v_lead in delete from app.lead l where l.source = 'unfinished_form' and (lower(l.email) = lower(p_email) or (p_phone is not null and right(regexp_replace(coalesce(l.phone, ''), '\D', '', 'g'), 10) = right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10))) returning l.id loop
+    perform app.lead_todo(v_lead, null);
+  end loop;
 end $$;
 -- The job, every five minutes. It sends nothing: a person writes or calls.
 create function app.lead_follow(p_now timestamptz default now()) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
@@ -137,8 +159,9 @@ begin
   -- 1. typed, left alone for ten minutes and not sent: a lead, unless the person wrote another way (a late save after "sent" counts)
   for c in select * from app.lead_capture where sent_at is null and lead_id is null and typed_at < p_now - interval '10 minutes' order by typed_at limit 200 loop
     begin   -- one row the rules refuse never stops the others
-      if app.lead_sent_since(c.email, c.phone, c.created_at - interval '10 minutes') then update app.lead_capture set sent_at = p_now where id = c.id; continue; end if;
-      v := app.lead_open(c); update app.lead_capture set lead_id = v where id = c.id; n_new := n_new + 1;
+      if app.lead_quiet(c.email, c.phone) or app.lead_sent_since(c.email, c.phone, c.created_at - interval '10 minutes') then update app.lead_capture set sent_at = p_now where id = c.id; continue; end if;
+      v := app.lead_open(c);
+      update app.lead_capture t set lead_id = v, made = exists (select 1 from app.lead l where l.id = v and l.source = 'unfinished_form' and l.created_at = now()) and not exists (select 1 from app.lead_capture x where x.lead_id = v and x.made) where t.id = c.id; n_new := n_new + 1;
     exception when others then
       raise warning 'lead_follow: a typed form was left out (%)', sqlstate;
       update app.lead_capture set sent_at = p_now where id = c.id;
@@ -157,11 +180,21 @@ begin
 end $$;
 -- the To do is done when somebody made contact, or the lead is over
 create function app.lead_todo_over() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
-begin new.follow_up_at := null; perform app.lead_todo(new.id, null); return new; end $$;
+begin
+  if app._agent_undoing('app.lead', new.id::text) then return new; end if;   -- an Admin puts a change back: its day and its To do come back with it
+  new.follow_up_at := null; perform app.lead_todo(new.id, null); return new;
+end $$;
 create trigger lead_todo_over before update of status, last_contact_at on app.lead for each row when (new.status is distinct from old.status or new.last_contact_at is distinct from old.last_contact_at) execute function app.lead_todo_over();
+-- an undo of what an agent did is a line on the lead's history
+create or replace function app._agent_undone(p_staff uuid, p_table text, p_id text, p_text text) returns void language plpgsql security definer set search_path = app, pg_temp as $$
+begin
+  if p_table = 'app.lead' then
+    perform app.lead_say(p_id::uuid, p_text);
+  end if;
+end $$;
 
 do $$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'app'::regnamespace and p.proname in ('lead_form_name', 'lead_say', 'lead_todo', 'lead_sent_since', 'lead_open', 'lead_form_sent', 'lead_typed', 'lead_form_done', 'lead_forget', 'lead_follow', 'lead_todo_over') loop
+  for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'app'::regnamespace and p.proname in ('lead_form_name', 'lead_say', 'lead_todo', 'lead_sent_since', 'lead_open', 'lead_form_sent', 'lead_typed', 'lead_form_done', 'lead_forget', 'lead_follow', 'lead_todo_over', 'lead_quiet', 'lead_erase') loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
   end loop;
   grant execute on function app.lead_typed(jsonb), app.lead_form_done(jsonb), app.lead_forget(jsonb), app.lead_follow(timestamptz) to service_role;
@@ -203,7 +236,7 @@ begin
   select * into v from app.legal_text where code = 'privacy' order by version desc limit 1;
   if v.code is null or position($o$and any message or photos you add to a form.$o$ in v.body_md) = 0 then raise exception 'the privacy policy is not the text this migration changes'; end if;
   insert into app.legal_text (code, version, title, body_md) values (v.code, v.version + 1, v.title, replace(v.body_md, $o$and any message or photos you add to a form.$o$, $n$and any message or photos you add to a form.
-- **What you typed and did not send.** If you leave your email address or phone number in one of our forms and go without sending it, we keep that contact and the name of the form for up to 90 days, so a person can offer to help you finish. We keep nothing else you typed, and it adds you to no mailing list. We do not do this if you chose only what is needed in the cookie notice, or if your browser sends Global Privacy Control. Ask us and we delete it.$n$));
+- **What you typed and did not send.** If you leave your email address or phone number in one of our forms and go without sending it, we keep your name, that contact, the name of the form and its page for up to 90 days, so a person can offer to help you finish. We keep nothing else you typed, and it adds you to no mailing list. We do not do this if you chose only what is needed in the cookie notice, or if your browser sends Global Privacy Control. Ask us and we delete it.$n$));
 end $$;
 -- while the page shows an earlier version, nothing unsent is kept
 create function app.unsent_told() returns boolean language sql stable security definer set search_path = app, pg_temp as $$
@@ -224,10 +257,14 @@ begin
   return jsonb_build_object('status', c.status, 'has_email', c.email is not null, 'messages', (select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'sender', m.sender, 'body', m.body, 'at', m.at, 'name', case when m.sender = 'staff' then app.first_name((select name from app.staff where id = m.staff_id)) end) order by m.id), '[]'::jsonb)
     from app.chat_message m where m.chat_id = c.id));
 end $$;
--- one email in ten minutes for each chat; the answer waits in the chat as before
+-- each answer goes once; it waits in the chat as before
 select pg_temp.patch_fn('app.chat_reply(jsonb)'::regprocedure, $o$  update app.chat set status = 'open', owner_id$o$, $n$  if c.channel = 'site' and c.email is not null and greatest(c.visitor_at, (select max(m.at) from app.chat_message m where m.chat_id = c.id and m.sender = 'visitor')) < now() - interval '1 minute' then
-    perform app.notify('chat_reply', c.email, jsonb_build_object('message', left(trim(p ->> 'body'), 2000)), 'chat_reply:' || c.id || ':' || floor(extract(epoch from now()) / 600));
+    perform app.notify('chat_reply', c.email, jsonb_build_object('message', left(trim(p ->> 'body'), 2000)), 'chat_reply:' || (select max(m.id) from app.chat_message m where m.chat_id = c.id and m.sender = 'staff'));
   end if;
   update app.chat set status = 'open', owner_id$n$);
 
-update app.schema_marker set version = 134, applied_at = now();
+-- ---------------------------------------------------------------- an erased person's unfinished forms go too
+select pg_temp.patch_fn('app.seller_delete(uuid)'::regprocedure, $o$  delete from app.seller_session where seller_id = p_seller;$o$, $n$  perform app.lead_erase(x, s.phone) from unnest(array_append(app.seller_emails(p_seller), s.email::text)) x;
+  delete from app.seller_session where seller_id = p_seller;$n$);
+
+update app.schema_marker set version = 136, applied_at = now();

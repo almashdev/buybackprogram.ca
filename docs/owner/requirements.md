@@ -380,3 +380,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: "Make sure that every single app is working for iPhone Duo"
 - Rule: every screen works on the iPhone Duo closed, open, folded and turned on its side, and uses the wide screen: the list and the page side by side, nothing under the fold line.
 - Done when: the walk passes on the iPhone Duo, the iPhone and the iPad for the build that goes to the store, its pictures were looked at with no fault left open, and the store listing shows the app on the iPhone Duo if the store has a place for it.
+
+### REQ-132 A greeting on every holiday, with a small bonus code (platform REQ-132)
+- Status: built, not live, switched off as shipped
+- Proof: db/migrations/0133_holiday_greetings.sql (the holidays from kit 0.85.0, who is greeted, the percent bonus code, the day's limit); src/server/greetings.ts (the minute job); emails/src/emails/holiday_greeting.mjs; src/app/admin/growth/page.tsx, tab Holiday greetings
+- Test: db/tests/27_growth.sql (off as shipped, the code's cap, once a person, given back after a return, kept when typed in time, never stacked, worth less when the device is, not after its last day, nothing without a mailing address or with marketing off, half the day's email limit)
+- Asked: Dec 25 2026
+- Owner: "Send an email blast on every holiday that says Merry Christmas or Happy New Year, stuff like that, and offers them a small discount, as well as points on their profile." Then: "Implement that across all businesses and for all holidays."
+- Rule: we buy devices, so the gift is a bonus on what we pay: a percent of one offer with a cap, once a person, never beside another bonus code. Rewards here are tiers by devices sold, not points, so a greeting never names points. Only people who agreed to our marketing email get it, never without our mailing address and the one-click unsubscribe link, and greetings take at most half of the day's email limit.
+- Done when: merged, deployed, a text STOP reaches this business, a later migration switches greetings on, the mailing address is set in Settings, and the first holiday after that shows its people as sent under Admin > Growth > Holiday greetings.

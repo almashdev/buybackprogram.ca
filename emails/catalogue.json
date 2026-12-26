@@ -447,6 +447,26 @@
   ]
  },
  {
+  "code": "holiday_greeting",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "A holiday from the list in Growth, Holiday greetings. Once a person and holiday, to everyone who agreed to our emails.",
+  "timing": "On the day, 10 am to 6 pm Toronto time",
+  "subject": "{{greeting}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "code_last_day",
+   "extra",
+   "greeting",
+   "greeting_code",
+   "has_code",
+   "has_offer",
+   "hello",
+   "message",
+   "unsubscribe_url"
+  ]
+ },
+ {
   "code": "lead_staff_message",
   "audience": "seller",
   "category": "transactional",

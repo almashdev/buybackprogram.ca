@@ -31,6 +31,7 @@
   "game_code": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/account"},
   "game_code_reminder": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing: email only"},
   "lead_staff_message": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/account"},
+  "holiday_greeting": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing: email only"},
   "marketing_campaign": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing: email only"},
   "offer_expired": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert", "widget"], "opens": "/account/sales/:id"},
   "offer_ready": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert", "widget"], "opens": "/account/sales/:id"},

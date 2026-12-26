@@ -1,5 +1,7 @@
 // REQ-094, Admin slice: one builder per Admin page. Each takes what the website page reads from the database (same door
 // names, same shapes) and returns the page model the app draws, with the website's own words. Pure code, unit tested.
+import { greetingDay } from '@almash/kit/greetings/model';
+import { extra, greetingNote, type Greetings } from '../../greetings/words.ts';
 import { cad } from '../../../lib/cad.ts';
 import { shortWhen } from '../../../lib/dates.ts';
 import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model';
@@ -115,11 +117,11 @@ export interface Partner { id: string; name: string; slug: string; contact_email
 export interface Campaign { id: string; subject: string; audience: string; status: string; created_at: string; sent_at: string | null; queued: number; sent: number }
 export interface Post { id: string; body: string; link: string | null; channels: string[]; publish_at: string; status: string; error: string | null }
 export interface AiUsage { today: Array<{ feature: string; calls: number; cents: number; refused: number; paused: boolean }>; days: unknown[]; cap_cents: number; enabled: boolean }
-export interface GrowthData { g: { prizes: Prize[]; stats: { plays_30d: number; claims_30d: number; codes_used: number; bonus_paid_cents: number } }; partners: Partner[]; c: { rows: Campaign[]; reach: Record<string, number>; per_day: number }; ai: AiUsage; social: { rows: Post[]; per_day: number; on: boolean }; plan: SocialPlan }
+export interface GrowthData { g: { prizes: Prize[]; stats: { plays_30d: number; claims_30d: number; codes_used: number; bonus_paid_cents: number } }; partners: Partner[]; c: { rows: Campaign[]; reach: Record<string, number>; per_day: number }; ai: AiUsage; social: { rows: Post[]; per_day: number; on: boolean }; plan: SocialPlan; greetings: Greetings }
 export const AUD: Record<string, string> = { all: 'Everyone who agreed to email', sellers: 'Sellers with an account', leads_no_sale: 'People who asked but did not sell' };
 const SOCIAL_DONE: Record<string, string> = { save: 'Saved as a draft: approve it again.', regenerate: 'Written again. Read it, then approve it.', approve: 'Approved: it goes out at its time.', reject: 'Set aside.', posted: 'Marked as posted.' };
 export function growthPage(d: GrowthData, appUrl: string): AdminPage {
-  const { g, partners, c, ai, social, plan } = d;
+  const { g, partners, c, ai, social, plan, greetings } = d, gift = greetings.settings;
   const drafts = plan.rows.filter((x) => x.status === 'draft');
   return { title: 'Growth', purpose: 'The prize game, referral partners, campaigns and the assistant. Every amount here is paid on top of a sale, never instead of one.', blocks: [
     card('Prize game', [{ t: 'kv', rows: [['Games shown and played, 30 days', String(g.stats.plays_30d)], ['Codes claimed, 30 days', String(g.stats.claims_30d)], ['Codes used on a sale', String(g.stats.codes_used)], ['Bonus paid out', cad(g.stats.bonus_paid_cents)]] },
@@ -150,6 +152,9 @@ export function growthPage(d: GrowthData, appUrl: string): AdminPage {
       form('campaign', { key: 'campaign_save', label: 'Save as a draft', done: 'Saved. Send it from the list.', fields: [text('subject', 'Subject (5 to 70 characters)', { max: 70 }), text('heading', 'Heading', { max: 90 }), text('body', 'Text', { kind: 'long', max: 4000 }), text('button_label', 'Button words (optional)', { max: 40, hint: 'Get my quote' }), text('button_path', 'Button page on this site', { max: 120, value: '/#estimator' }), pick('audience', 'Who gets it', Object.entries(AUD))] }),
       rows('No campaigns yet.', c.rows.map((x) => ({ title: x.subject, lines: lines(ln('To', AUD[x.audience] ?? x.audience), x.status === 'draft' ? null : `${x.sent} of ${x.queued} sent, ${when(x.sent_at)}`),
         ...(x.status === 'draft' ? { acts: [{ key: 'campaign_send', label: 'Send', money: true, hidden: { id: x.id }, confirm: 'Send this campaign now? It goes out over the next days at the daily pace.', done: 'Queued.' }] } : {}) })))]),
+    card('Holiday greetings', [p(`${greetingNote(greetings)} Change the gift, the words and the days on the website, under Growth.`),
+      { t: 'kv', rows: [['Status', gift.enabled ? 'on' : 'off'], ['Bonus code', gift.discount_bps ? `${extra(gift.discount_bps, gift.max_discount_cents)}, good for ${gift.valid_days} days` : 'none']] },
+      rows('No holidays left.', greetings.rows.filter((x) => x.enabled && x.next_on).slice(0, 5).map((x) => ({ title: x.name, lines: lines(greetingDay(x.next_on!), x.greeting, x.last ? `Last: ${x.last.queued} of ${x.last.people} people` : null) })))]),
     card('Assistant (chat answers)', [{ t: 'kv', rows: [['Status', ai.enabled ? 'on' : 'off'], ['Daily allowance per feature', cad(ai.cap_cents)]] },
       rows('No use today.', ai.today.map((u) => ({ title: u.feature, badge: u.paused ? { text: 'paused', tone: 'warn' as Tone } : { text: 'running', tone: 'ok' as Tone }, lines: [`Calls: ${u.calls}`, `Cost: $${(u.cents / 100).toFixed(2)}`, `Refused: ${u.refused}`] }))),
       p('Prices in chat always come from the price table. The assistant only words answers from the FAQ; anything else goes to Sales.')])

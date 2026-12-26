@@ -10,7 +10,7 @@ BuyBack Program (buybackprogram.ca) buys used phones, tablets and laptops in Can
 
 - Next.js 16 (App Router), TypeScript, Node 22, `output: 'standalone'`, one container on the Almash server behind Caddy. Cloudflare is DNS and proxy only. No Vercel, no Cloudflare Workers (owner rule, 2026-11-13). See `docs/hosting/README.md`.
 - Postgres: own database `buyback`, roles `bb_*`. The web role is a member of `service_role` and reaches the database only through `app.*` functions. It has no table access. Staff calls go through `app.door`.
-- `@almash/kit` is a git dependency pinned to a tag in `package.json` (kit-v0.82.0 on Dec 25) and used as `@almash/kit/<module>`. Never copy its files here.
+- `@almash/kit` is a git dependency pinned to a tag in `package.json` (kit-v0.85.0 on Dec 26) and used as `@almash/kit/<module>`. Never copy its files here.
 - Email: Amazon SES for every email. Every email is built from `emails/` in the BuyBack theme.
 - Scheduled work: the server's scheduler calls `POST /api/tick` every minute with `TICK_SECRET`.
 
