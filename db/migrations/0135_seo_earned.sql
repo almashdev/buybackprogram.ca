@@ -1,4 +1,4 @@
--- 0133 Pages people found in search stay in search (almash REQ-112)
+-- 0135 Pages people found in search stay in search (almash REQ-112)
 -- Pages people found in search stay in search (REQ-112). Copy into the business's next migration after search_console
 -- (gsc.sql.tmpl). Replace app.gsc_page_totals with the table the daily Search Console read fills (app.gsc_page_totals).
 -- A business keeps weak pages out of search with a gate (seo/quality.ts). A page search already showed people is not kept
@@ -41,4 +41,4 @@ $$;
 revoke all on function app._seo_earned_keep(), app.seo_earned_paths() from public, anon, authenticated;
 grant execute on function app.seo_earned_paths() to service_role;
 
-update app.schema_marker set version = 133, applied_at = now();
+update app.schema_marker set version = 135, applied_at = now();
