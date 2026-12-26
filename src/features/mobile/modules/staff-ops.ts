@@ -64,7 +64,7 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
     const [me, r, codes] = await Promise.all([whoami(c), c.asStaff<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), c.asStaff<Code[]>('staff_read', 'bonus_codes_list')]);
     return reviewsPage(r, codes, { id: me.id, role: me.role });
   },
-  data_checks: async (c) => dataChecksPage(await c.asStaff<{ sellers: CheckRow[]; sales: CheckRow[] }>('staff_read', 'data_checks')),
+  data_checks: async (c) => { const [me, d] = await Promise.all([whoami(c), c.asStaff<{ sellers: CheckRow[]; sales: CheckRow[] }>('staff_read', 'data_checks')]); return dataChecksPage(d, me.role !== 'intake'); },
   agents: async (c) => agentsPage(await rpc<AgentOverview>('agent_overview', { p_staff: c.staff!.staff_id })),
   shop: async (c) => shopPage(await c.asStaff<ShopData>('staff_read', 'resale_list')),
   connect: async (c) => connectPage(await c.asStaff<{ rows: ApiKey[]; enabled: boolean }>('staff_read', 'api_keys_list'), `${env.appUrl}/api/mcp`),

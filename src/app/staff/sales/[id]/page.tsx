@@ -7,6 +7,7 @@ import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
 import { LabelFile, SalePhotos, StepForm } from '@/features/uploads/parts';
 import { BulkCard } from '@/features/bulk/BulkCard';
 import { SaleMedia } from '@/features/media/SaleMedia';
+import { contactOpen, noEmail, noText } from '@/lib/seller-reach';
 import { ask, requireStaff } from '@/server/staff';
 import { WIPE } from '@/lib/wipe';
 import { foundWords } from '@/lib/found-words';
@@ -43,7 +44,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
         {sales && ['requested', 'expired', 'declined'].includes(s.status) ? <ActForm call="staff_do" name="offer_send" hidden={{ id }} label={s.status === 'requested' ? 'Send the offer' : 'Reopen and send again'} variant="primary" done="Sent." /> : null}
         {sales && ['requested', 'offered'].includes(s.status) ? <ActForm call="staff_do" name="offer_accept_staff" hidden={{ id }} label="Accepted by phone" confirm="Mark this offer as accepted for the seller? They get the link to sign the bill of sale." done="Accepted. The seller signs from the emailed link." /> : null}
       </Head>
-      <SaleDataChecks issues={s.data_checks} who={`${s.code}, ${s.seller_name ?? 'seller'}`} saleId={s.id} sellerId={s.seller_id} />
+      <SaleDataChecks issues={s.data_checks} may={!intake || admin} who={`${s.code}, ${s.seller_name ?? 'seller'}`} saleId={s.id} sellerId={s.seller_id} />
       {s.ready ? <GoodToGo what={s.ready.what} lines={intake ? s.ready.lines : s.ready.lines.map((l) => ({ ...l, href: null }))} /> : null}
       <div className="pgrid">
         <div>
@@ -125,8 +126,12 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           <Card title="Messages with the seller">
             {s.messages.length ? <ul>{s.messages.map((m) => <li key={m.id} className="pm" style={{ padding: '.4rem 0', borderBottom: '1px solid var(--p-line)' }}><b>{m.sender === 'seller' ? 'Seller' : m.staff ?? 'Staff'}</b> {when(m.at)}<br />{m.body}</li>)}</ul> : <p className="pm">No messages yet.</p>}
             {s.texts.length ? <ul>{s.texts.map((t) => <li key={t.at} className="pm" style={{ padding: '.4rem 0' }}><b>Text by {t.by}</b> {when(t.at)} <Badge tone={t.status === 'sent' ? 'ok' : t.status === 'failed' ? 'bad' : 'warm'}>{t.status === 'fell_back' ? 'went by email instead' : t.status}</Badge><br />{t.body}</li>)}</ul> : null}
-            {sales ? <><ActForm call="staff_do" name="sale_message_send" hidden={{ id }} label="Email the seller" done="Sent."><label className="pl" htmlFor="m-body">Message (sent in the BuyBack email design, saved here)</label><textarea id="m-body" name="body" rows={3} className="pi" maxLength={4000} /></ActForm>
-              <div style={{ marginTop: '.75rem' }}><ActForm call="staff_do" name="sale_text_send" hidden={{ id }} label="Text the seller" done="Queued."><label className="pl" htmlFor="t-body">Text (signed with your first name; do not name the business)</label><input id="t-body" name="body" className="pi" maxLength={400} /></ActForm></div>
+            {sales ? <>{noEmail(s) ? <p className="pm">{noEmail(s)}</p> : <ActForm call="staff_do" name="sale_message_send" hidden={{ id }} label="Email the seller" done="Sent."><label className="pl" htmlFor="m-body">Message (sent in the BuyBack email design, saved here)</label><textarea id="m-body" name="body" rows={3} className="pi" maxLength={4000} /></ActForm>}
+              <div style={{ marginTop: '.75rem' }}>{noText(s) ? <p className="pm">{noText(s)}</p> : <ActForm call="staff_do" name="sale_text_send" hidden={{ id }} label="Text the seller" done="Queued."><label className="pl" htmlFor="t-body">Text (signed with your first name; do not name the business)</label><input id="t-body" name="body" className="pi" maxLength={400} /></ActForm>}</div>
+              {contactOpen(s) ? <div style={{ marginTop: '.75rem' }}><ActForm call="staff_do" name="sale_contact_set" hidden={{ id }} label="Save contact details" done="Saved.">
+                <label className="pl" htmlFor="c-em">Email address</label><input id="c-em" name="email" type="email" className="pi" placeholder={s.email ?? ''} maxLength={254} />
+                <label className="pl" htmlFor="c-ph">Mobile number</label><input id="c-ph" name="phone" type="tel" className="pi" placeholder={s.phone ?? ''} maxLength={30} />
+              </ActForm></div> : null}
               {s.seller_id ? <div style={{ marginTop: '.75rem' }}>{s.person_only ? <p className="pm">Only a person writes to this seller: no reminders, marketing, automatic texts or agents. Emails about a step they took still go.</p> : null}
                 <ActForm call="staff_do" name="seller_person_only" hidden={{ id, on: s.person_only ? 'false' : 'true' }} label={s.person_only ? 'Let the automatic messages start again' : 'Only a person writes to this seller'} done="Saved." /></div> : null}</> : null}
           </Card>
@@ -156,7 +161,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           </Card>
           <Card title="History"><ul>{s.history.map((h) => <li key={h.at + h.to} className="pm">{when(h.at)}: {STATUS[h.to] ?? h.to} ({h.by})</li>)}</ul></Card>
           {sales && cancellable ? <Card title="Cancel"><ActForm call="staff_do" name="offer_withdraw" hidden={{ id }} label="Cancel this sale" variant="danger" confirm="Cancel this sale? The seller is told."><label className="pl" htmlFor="x-reason">Reason (the seller reads this)</label><input id="x-reason" name="reason" className="pi" maxLength={300} /></ActForm></Card> : null}
-          {admin ? <Card title="Correction after payout"><ActForm call="admin_do" name="payout_correct" hidden={{ sale_id: id }} label="Record a correction" done="Recorded. A second person approves it."><label className="pl" htmlFor="pc-a">Amount in dollars (minus for money to recover)</label><input id="pc-a" name="$:amount_cents" className="pi" style={{ width: '8rem' }} /><label className="pl" htmlFor="pc-n">Reason</label><input id="pc-n" name="note" className="pi" maxLength={300} /></ActForm></Card> : null}
+          {admin && paid ? <Card title="Correction after payout"><ActForm call="admin_do" name="payout_correct" hidden={{ sale_id: id }} label="Record a correction" done="Recorded. A second person approves it."><label className="pl" htmlFor="pc-a">Amount in dollars (minus for money to recover)</label><input id="pc-a" name="$:amount_cents" className="pi" style={{ width: '8rem' }} /><label className="pl" htmlFor="pc-n">Reason</label><input id="pc-n" name="note" className="pi" maxLength={300} /></ActForm></Card> : null}
         </div>
       </div>
     </>

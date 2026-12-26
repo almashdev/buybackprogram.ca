@@ -15,10 +15,9 @@ select app.outbox_rendered(jsonb_build_object('id', id, 'subject', 's', 'html', 
 select test.ok('then what is rendered and due', exists (select 1 from jsonb_array_elements(app.outbox_due(100) -> 'rows') r where r ->> 'subject' = 's'));
 select app.outbox_result(jsonb_build_array(jsonb_build_object('id', id, 'status', 'sent', 'provider', 'ses', 'message_id', 'm1'))) from app.notification_outbox where dedupe_key = 'dk';
 select test.ok('a sent row leaves the queue', (select status = 'sent' and sent_at is not null from app.notification_outbox where dedupe_key = 'dk'));
-create temp table alerts_before as select count(*) n from app.notification_outbox where code = 'staff_site_alert';
 update app.notification_outbox set send_after = now() - interval '20 minutes' where status = 'queued';
 select test.ok('the stale-outbox check turns red', (select not (c ->> 'ok')::boolean from jsonb_array_elements(app.site_checks_run()) c where c ->> 'code' = 'outbox_stale'));
-select test.ok('and tells every admin by email', (select count(*) from app.notification_outbox where code = 'staff_site_alert') > (select n from alerts_before));
+select test.ok('and tells every admin on the site, not by email', (select count(*) from app.notification_outbox where code = 'staff_site_alert' and vars ->> 'check_code' = 'outbox_stale') = 0 and exists (select 1 from app.alert where code = 'staff_site_alert' and title like '%outbox%'));
 select test.ok('once, not on every run', (select app.site_checks_run() is not null) and (select count(*) from app.alert where code = 'staff_site_alert' and title like '%outbox%') = (select count(*) from app.staff where active and role = 'admin'));
 
 select test.suite('seo');

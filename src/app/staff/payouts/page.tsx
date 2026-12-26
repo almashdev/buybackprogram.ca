@@ -31,7 +31,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
           {me.role === 'admin' && <ActForm call="admin_do" name="payout_switch" hidden={{ on: b.on ? 'false' : 'true' }} label={b.on ? 'Turn Airwallex payouts off' : 'Turn Airwallex payouts on'} inline done="Saved." />}
         </Card>
         <Card title="Bank accounts"><Table caption="Seller bank accounts" rows={b.banks} empty="No seller has given a bank account yet." cols={[
-          { head: 'Seller', cell: (x) => <Link href={`/admin/sellers/${x.seller_id}`}>{x.seller_name}</Link> }, { head: 'Account', cell: (x) => `${x.holder}: institution ${x.institution_no}, transit ${x.transit_no}, ending ${x.last4}` },
+          { head: 'Seller', cell: (x) => (me.role === 'admin' ? <Link href={`/admin/sellers/${x.seller_id}`}>{x.seller_name}</Link> : x.seller_name) }, { head: 'Account', cell: (x) => `${x.holder}: institution ${x.institution_no}, transit ${x.transit_no}, ending ${x.last4}` },
           { head: 'Added', cell: (x) => when(x.created_at) },
           { head: 'State', cell: (x) => x.verified ? <Badge tone="ok">verified{x.verified_name ? ` by ${x.verified_name}` : ''}</Badge> : <Badge tone="warm">to verify</Badge> },
           { head: 'Do', cell: (x) => !x.verified && me.role === 'admin' ? <ActForm call="admin_do" name="payout_bank_verify" hidden={{ id: x.id }} label="Verified with the seller" inline confirm="Did you call the seller and read back the institution, transit and last four digits?" done="Verified." /> : null }]} />

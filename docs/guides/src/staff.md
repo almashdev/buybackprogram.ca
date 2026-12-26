@@ -68,7 +68,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 4. Tick the box and charger lines if they come with the device.
 5. Press **Make the offer**. A draft sale opens on **Sales**.
 6. On the sale page, check the details and send it. The seller gets an email with a private link to accept and sign.
-7. If the seller accepts on the phone, press **Accepted by phone**. They still sign the bill of sale from the emailed link.
+7. If the seller accepts on the phone, press **Accepted by phone**. They still sign the bill of sale from the emailed link. No email address on file, as after a phone call? Fill in **Save contact details** under **Messages with the seller** first.
 
 | Status you see | What it means |
 | --- | --- |
@@ -193,7 +193,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 > blurb: Email and text from the sale page.
 
 1. On the sale page, find Messages with the seller.
-2. Write your message and press **Email the seller** or **Text the seller**.
+2. Write your message and press **Email the seller** or **Text the seller**. When one of them can't work, for example with no mobile number on file, the page says why instead of showing the button.
 3. Texts are signed with your first name and never name the business.
 4. Staff-only notes go under Notes and **Add note**.
 5. No text goes to a seller between 10 pm and 8 am. One you write in the night says that it goes in the morning.
@@ -229,7 +229,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 | **Mark as sent** refuses the payout | It is above the Finance limit and needs an Admin's **Approve** first. |
 | "This payout is being sent through Airwallex" | Wait for Airwallex. An Admin can take it off Airwallex if it is stuck. |
 | A device arrived with no code | Match it by the seller's name on **Sales**, then receive it from the sale page. |
-| The seller did not get an email | Check their address on the sale page and send again with **Email the seller**. |
+| The seller did not get an email | Check their address on the sale page. Before the offer goes out you can correct it with **Save contact details**. Then send again with **Email the seller**. |
 | "Take it off the shop first" when you record how a device was erased | A device in the shop cannot be marked destroyed. Take the listing down, then try again. |
 | A page shows an error | Reload the page once. If it stays, press **Report a bug** at the top of the page. |
 

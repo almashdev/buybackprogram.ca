@@ -9,14 +9,14 @@ import { hubPost } from './hub';
 const g = globalThis as unknown as { __bbFakeTexts?: Array<{ to: string; body: string }> };
 export const fakeTexts = () => (g.__bbFakeTexts ??= []);
 export async function runTexts(): Promise<{ sent: number; failed: number }> {
-  const due = await rpc<Array<{ id: string; to: string; body: string; staff_id: string | null }>>('texts_due', { p_limit: 20 });
+  const due = await rpc<Array<{ id: string; to: string; body: string; staff_id: string | null; written_at: string }>>('texts_due', { p_limit: 20 });
   const out: Array<{ id: string; ok: boolean; error?: string; final?: boolean; paused?: boolean }> = [];
   for (const t of due) {
     try {
       if (env.raw('TEXT_PROVIDER') === 'fake') fakeTexts().push({ to: t.to, body: t.body });
       else {
         // the hub answers 200 with a reason when the line has no credits: that text did not go, so it falls back to email and the line is paused
-        const a = await hubPost<{ data?: { refused?: string } }>('/internal/v1/comms/text', { from_number_id: env.raw('HUB_NUMBER_ID') || 'shared', to: t.to, body: t.body, idempotency_key: `buyback-text-${t.id}`, staff_id: t.staff_id, category: 'transactional' });
+        const a = await hubPost<{ data?: { refused?: string } }>('/internal/v1/comms/text', { from_number_id: env.raw('HUB_NUMBER_ID') || 'shared', to: t.to, body: t.body, idempotency_key: `buyback-text-${t.id}`, staff_id: t.staff_id, written_at: t.written_at, ...(t.staff_id ? { written_by: 'person' } : {}), category: 'transactional' });
         if (a.data?.refused) { out.push({ id: t.id, ok: false, error: a.data.refused, paused: true }); continue; }
       }
       out.push({ id: t.id, ok: true });

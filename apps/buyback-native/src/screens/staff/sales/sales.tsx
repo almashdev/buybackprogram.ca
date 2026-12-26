@@ -56,7 +56,7 @@ function ReadyNow({ r, intake, go }: { r: { what: string; lines: ReadyLine[] }; 
     </Section>
   );
 }
-interface SaleData { bulk: Bulk | null; media: Media; upload: { intake_photo: boolean; label: boolean }; checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; sale: R; bill_url: string | null; certificate_url?: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
+interface SaleData { bulk: Bulk | null; media: Media; upload: { intake_photo: boolean; label: boolean }; checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; reach_notes?: string[]; sale: R; bill_url: string | null; certificate_url?: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
 /** /staff/sales/[id]: one sale for every role. Each role gets the actions that are its own; the database enforces the same split. */
 export function StaffSale({ params }: ScreenProps) {
   const id = params.id ?? ''; const s = useLoad<SaleData>(`/staff/sale-desk/${encodeURIComponent(id)}`, 30000); const { open, openPdf } = useNav(); useArrived(s.data?.sale.id ?? 'none', s.reload);
@@ -109,6 +109,8 @@ export function StaffSale({ params }: ScreenProps) {
             {x.messages.length ? x.messages.map((m: R) => <P key={m.id}>{`${m.sender === 'seller' ? 'Seller' : m.staff ?? 'Staff'} ${when(m.at)}: ${m.body}`}</P>) : <P quiet>No messages yet.</P>}
             {(x.texts ?? []).map((t: R, k: number) => <P key={`${k}${t.at}`}>{`Text by ${t.by} ${when(t.at)} (${t.status === 'fell_back' ? 'went by email instead' : t.status}): ${t.body}`}</P>)}
             {act('sale_message_send', 'sale_text_send').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}
+            {(d.reach_notes ?? []).map((n) => <P key={n} quiet>{n}</P>)}
+            {act('sale_contact_set').map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
             {x.person_only ? <P quiet>Only a person writes to this seller: no reminders, marketing, automatic texts or agents. Emails about a step they took still go.</P> : null}
             {act('seller_person_only').map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
           </Section>

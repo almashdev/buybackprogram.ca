@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-ended', date: '2026-12-26', summary: 'A cancelled sale leaves nothing open, and a phone request can get its email address.',
+    items: [
+      'Sales: a sale from a phone call has Save contact details. Add the email address there, then send the offer.',
+      'Everyone: when a sale is cancelled, its To dos close, its lead is marked lost and the seller reads your reason, also when the offer was not sent yet.',
+      'Sales: the sale page says why a text or an email cannot go, instead of a button that is refused.',
+      'Intake: data checks are for reading. Sales and Finance answer them with the seller.',
+      'Admins: an email that is stuck is one alert on Site health, not one for each try.'
+    ] },
   { release: 'p2026-12-26-answered', date: '2026-12-26', summary: 'Fewer false leads, no chat forgotten, and no text to a seller at night.',
     items: [
       'Sales: receipts, newsletters and sales pitches no longer become leads. Find them on Leads under Emails set aside; one press makes one a lead.',
