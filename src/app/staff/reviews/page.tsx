@@ -46,7 +46,7 @@ export default async function Reviews() {
         </ActForm>
         <Table caption="Bonus codes" rows={codes} empty="No codes yet." cols={[
           { head: 'Code', cell: (c) => <b>{c.code}</b> }, { head: 'Bonus', num: true, cell: (c) => c.bps ? extra(c.bps, c.cents) : cad(c.cents) }, { head: 'From', cell: (c) => `${c.source}${c.has_email ? ', one person' : ''}` },
-          { head: 'Min. sale', num: true, cell: (c) => c.min_sale_cents ? cad(c.min_sale_cents) : '' }, { head: 'Used', num: true, cell: (c) => `${c.uses} of ${c.max_uses}` }, { head: 'Good until', cell: (c) => when(c.expires_at) },
+          { head: 'Min. sale', num: true, cell: (c) => c.min_sale_cents ? cad(c.min_sale_cents) : '' }, { head: 'Used', num: true, cell: (c) => c.bps ? `${c.uses}, once a person` : `${c.uses} of ${c.max_uses}` }, { head: 'Good until', cell: (c) => when(c.expires_at) },
         ]} /></Card>
       <details className="pc"><summary style={{ cursor: 'pointer', fontWeight: 700 }}>Holiday greetings</summary>
         <p className="pm" style={{ margin: '.75rem 0' }}>{greetingNote(greetings)} We buy, so the percent here is added to what we pay for one offer.</p>

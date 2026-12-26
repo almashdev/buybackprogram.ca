@@ -229,7 +229,7 @@ export function reviewsPage(r: { rows: Review[]; stats: { published: number; pen
     { t: 'form', title: 'Make a code', act: { name: 'bonus_code_make', label: 'Make a code', done: 'Made. It is at the top of the list.', fields: [
       f('cents', 'Bonus in dollars (1 to 200)', 'money'), f('min_sale_cents', 'Smallest sale it applies to, in dollars (optional)', 'money'), f('email', 'For one person only: their email address (optional)'),
       f('days', 'Days it stays good', 'int', { value: '30' }), f('max_uses', 'How many sales may use it', 'int', { value: '1' }), f('label', 'What it is for (shown on the offer)', 'text', { hint: 'For example: Thank you for coming back' })] } },
-    { t: 'list', title: 'Bonus codes', empty: 'No codes yet.', items: codes.map((c) => ({ key: c.code, title: c.code, lines: [`Bonus: ${c.bps ? extra(c.bps, c.cents) : cad(c.cents)}`, `From: ${c.source}${c.has_email ? ', one person' : ''}`, ...(c.min_sale_cents ? [`Min. sale: ${cad(c.min_sale_cents)}`] : []), `Used: ${c.uses} of ${c.max_uses}`, `Good until ${when(c.expires_at)}`] })) }] };
+    { t: 'list', title: 'Bonus codes', empty: 'No codes yet.', items: codes.map((c) => ({ key: c.code, title: c.code, lines: [`Bonus: ${c.bps ? extra(c.bps, c.cents) : cad(c.cents)}`, `From: ${c.source}${c.has_email ? ', one person' : ''}`, ...(c.min_sale_cents ? [`Min. sale: ${cad(c.min_sale_cents)}`] : []), c.bps ? `Used: ${c.uses}, once a person` : `Used: ${c.uses} of ${c.max_uses}`, `Good until ${when(c.expires_at)}`] })) }] };
   page.blocks.push(...reviewAdmin(me));
   return page;
 }
