@@ -16,7 +16,7 @@ const DRIVER = 'http://localhost:3499/poll', KEYS = ['buyback.key', 'buyback.sel
 type Cmd = { id: number; store?: Record<string, string>; path?: string; press?: string; type?: string; closeKeys?: boolean; offline?: boolean; words?: string };
 const real = globalThis.fetch; let busy = 0, offline = false; const calls: string[] = [], errors: string[] = [];
 globalThis.fetch = (async (...a: Parameters<typeof fetch>) => { if (offline) throw new TypeError('Network request failed'); busy++; calls.push(String(a[0]).replace(/^https?:\/\/[^/]+/, '')); try { return await real(...a); } finally { busy--; } }) as typeof fetch;
-const said = console.error; console.error = (...a: unknown[]) => { errors.push(a.map(String).join(' ').slice(0, 400)); said(...a); };
+const said = console.error; console.error = (...a: unknown[]) => { errors.push(a.map((x) => (x instanceof Error ? `${x.message} ${(x.stack ?? '').split('\n').slice(1, 9).map((l) => l.trim()).join(' < ')}` : String(x))).join(' ').slice(0, 1200)); said(...a); };
 startErrorReports({ url: 'http://localhost:3400/api/client-error', version: 'sim' });
 // The phone's photo list is the system's own page, which nothing here can touch: it answers one photo from the walk's Mac. All that follows is the app's own.
 (requireNativeModule('ExponentImagePicker') as Record<string, unknown>).launchImageLibraryAsync = async () => {

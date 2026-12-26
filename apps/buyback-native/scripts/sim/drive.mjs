@@ -62,6 +62,8 @@ async function final() {
     await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); const walk = await said({ press: 'Walk-in sale' }); if (walk) say(`FAULT walk-in: ${walk}`); await wait(1200); await shot(`${look}/b-sheet`); await keys(`${look}/c-sheet-form`, 'Counter'); await tell({ closeKeys: true });
   }
   await ui('appearance', 'light');
+  // only the iPhone Duo has a finger here (duoctl): a long pull at the top of a list reads it again
+  if (DEVICE === 'duo') { let got = 0; for (let t = 0; t < 2 && !got; t++) { await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); calls = []; await duo('swipe', now.window.w / 3, 300, now.window.w / 3, 560, '--duration', 1.2); await quiet(); got = calls.filter((c) => /\/staff\/sale-desk\?/.test(c)).length; } await shot('pull'); say(got ? `PULL: ${got} reads` : 'FAULT pulling a list down does not read it again'); }
 }
 const ui = async (what, v) => { await run('xcrun', ['simctl', 'ui', UDID, what, v]); await wait(1500); };
 
