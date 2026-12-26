@@ -3,6 +3,7 @@ import { Disclosure, H1, P, Row, Screen, Button, Card, Note } from '../../../ui'
 import { CallThem } from '../../../bar';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
+import { nextLine } from '@almash/kit/leads';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, intent, useLoad, type ActionDef } from './kit';
 import { KIND, cad, lateLead, matches, when } from './logic';
 
@@ -43,20 +44,22 @@ export function StaffLead({ params }: ScreenProps) {
       const person: R | null = d.person && { ...d.person, leads: d.person.leads.filter((x: R) => !linked.includes(x.id)) };
       const sale = person?.sales?.find((x: R) => x.lead);
       const full = l.phone && !String(l.phone).includes('•');
-      const done = () => s.reload();
+      const done = () => s.reload(), again = nextLine({ status: l.status, follow_up_at: src?.follow_up_at });
       return (
         <Screen>
           <CallThem phone={full ? String(l.phone) : null} />
           <H1>{`${KIND[l.kind] ?? 'Lead'}: ${l.name ?? 'No name'}`}</H1>
           {what(l) ? <P quiet>{what(l)}</P> : null}
           {['lead_claim', 'lead_release', 'lead_hold'].flatMap(act).map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
+          {l.kind === 'unfinished' && !['won', 'lost', 'spam'].includes(l.status) ? <P>They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</P> : null}
+          {act('lead_outcome').length ? <Section title="After the call">{again ? <P>{`${again}.`}</P> : null}{act('lead_outcome').map((a) => <ActionForm key={a.label} a={a} quiet onDone={done} />)}</Section> : null}
           <Section title="Request">
             <Kv rows={[['Received', when(l.created_at)], ['Status', `${l.status}${l.held_by_other ? ' (held for a colleague on a call)' : ''}`], ['Held by', l.owner_name ?? 'Open pool'], ['Next step', l.next_step], ['Phone', l.phone ? `${l.phone}${full ? '' : '. Claim the lead to see the number'}` : null], ['Email', l.email], ['Device', what(l)],
               ['Quote', q ? `${cad(q.unit_price_cents)}${q.quantity > 1 ? ` each, ${q.quantity} devices` : ''}, held until ${when(q.valid_until)}${q.carrier_locked ? ', carrier locked' : ''}` : null], ['Route', l.device?.route === 'dropoff' ? 'Drop-off' : l.device?.route === 'mail' ? 'Mail-in' : null], ['Message', l.message],
               ['Intent', `${l.intent_level} (${l.intent_score})${l.ai_intent ? `. Read from their words: ${l.ai_intent.summary || l.ai_intent.readiness}` : ''}`], ['Looked at', (l.models_seen ?? []).map((m: R) => `${m.name} (${m.views})`).join(', ') || null],
               ['Came from', [l.utm?.source ? `${l.utm.source} / ${l.utm.medium ?? ''}` : null, l.referrer, l.heard_from ? `said: ${l.heard_from}` : null].filter(Boolean).join(' · ') || 'Direct'], ['Page', l.path],
               ['Watching the price of', (src?.watching ?? []).map((w: R) => `${w.device}${w.price_cents ? ` (${cad(w.price_cents)} now)` : ''}`).join('; ') || null],
-              ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Closed because', l.outcome_reason]]} />
+              ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Why now', src?.hot], ['Closed because', l.outcome_reason]]} />
             {l.phone && full ? <Button kind="quiet" title={`Call ${l.phone}`} onPress={() => open(`tel:${String(l.phone).replace(/[^+\d]/g, '')}`)} /> : null}
             {act('lead_phone_ask').map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
             {act('lead_phone_unlock').length ? <Disclosure title="Show the phone number to a colleague">{act('lead_phone_unlock').map((a, i) => <ActionForm key={i} a={a} onDone={done} quiet />)}</Disclosure> : null}

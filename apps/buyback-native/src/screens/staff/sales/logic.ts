@@ -1,7 +1,7 @@
 // Pure helpers for the Sales desk screens (no React Native import, so they run under node --test).
 export const STATUS: Record<string, string> = { requested: 'Draft offer', offered: 'Offer sent', accepted: 'Accepted', label_sent: 'Label sent', dropoff_booked: 'Drop-off booked', received: 'On the bench', inspected: 'Inspected', final_offer_sent: 'Final offer sent',
   final_offer_accepted: 'Final offer accepted', paid_out: 'Paid out', closed: 'Closed', declined: 'Declined', expired: 'Expired', return_due: 'Return due', returned: 'Returned', cancelled: 'Cancelled' };
-export const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call' };
+export const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call', unfinished: 'Unfinished form' };
 export const GRADE: Record<string, string> = { A: 'A, like new', B: 'B, good', C: 'C, fair', D: 'D, broken', P: 'For parts' };
 
 /** Whole dollars as the site shows them (the site's cad helper). */

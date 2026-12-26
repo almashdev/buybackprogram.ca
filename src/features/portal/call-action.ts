@@ -1,8 +1,18 @@
 'use server';
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { requestHubCall } from '@almash/kit/comms';
+import { callTap } from '@almash/kit/leads';
 import { env } from '@/lib/env';
 import { ask, requireSales } from '@/server/staff';
+
+/** What came of a call, in one tap (kit leads/call). */
+export async function callResult(fd: FormData): Promise<void> {
+  await requireSales();
+  const p = callTap(fd); if (!p) return;
+  const ok = await ask('staff_do', 'lead_outcome', p).then(() => true, () => false);
+  revalidatePath(`/staff/leads/${p.id}`); redirect(`/staff/leads/${p.id}${ok ? '' : '?call=no'}`);
+}
 
 // Call on the shared line (kit 0.1.4; ported from the reference platform's release 44 browser calls): the call is placed
 // in the hub portal's browser phone with the shared number, never the staff member's own. The number is read on the
