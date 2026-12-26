@@ -31,6 +31,9 @@ select test.eq('each kind of wait gets the fixed text, with no record opened', (
   'chat handed_back true, sale handed_back true, lead handed_back true, phone handed_back true');
 select test.eq('the visitor reads it in the chat, the seller on the sale page', (select count(*) from app.chat_message where chat_id = test.id('aa:chat') and sender = 'staff' and body = app._agent_hold_text())
   + (select count(*) from app.sale_message where sale_id = test.id('aa:sale') and sender = 'staff' and body = app._agent_hold_text()), 2::bigint);
+-- the fixed text is no answer: the chat still waits for a person, its own To do and the hourly word to Sales stay, and no agent takes it twice
+select test.eq('the chat still waits', (select status || ' ' || (waiting_since is not null)::text || ' ' || (told_at is not null)::text from app.chat where id = test.id('aa:chat')), 'waiting true true');
+select test.eq('no agent takes the same wait twice', (select count(*) from app._agent_inbox() where ref like test.id('aa:chat') || '@%'), 0::bigint);
 select test.eq('both leads get it by email and stay new, so a person still calls first', (select count(*) from app.lead l where l.id in (test.id('aa:lead'), test.id('aa:phone')) and l.status = 'new' and l.first_reply_at is null and l.owner_id is null
   and exists (select 1 from app.lead_note n where n.lead_id = l.id and n.body = 'Emailed: ' || app._agent_hold_text())), 2::bigint);
 select test.eq('each has one To do', pg_temp.all_todos(), '1111');
@@ -103,3 +106,11 @@ insert into app.sale_message (sale_id, sender, body, at) values (test.id('aa:onl
 select test.eq('only a person writes to this seller', pg_temp.end_it('sales', pg_temp.start('sales', test.id('aa:onlysale')::text)), 'handed_back false');
 select test.eq('no agent text on that sale', (select count(*) from app.sale_message where sale_id = test.id('aa:onlysale') and sender = 'staff'), 0::bigint);
 select test.eq('and the To do is there', pg_temp.todo(test.id('aa:onlysale')::text), 1::bigint);
+-- more ways to give something away, and what may still be said
+select test.ok('gives something away too: ' || b, app._agent_gives(lower(b), lower(b)) is not null) from unnest(array[
+  'You will be paid in 2 days.', 'You''ll get paid tomorrow.', 'We extended your offer by a week.', 'We can hold that price for you until Friday.', 'Your offer is good for two more days.', 'We will top up your offer.', 'I can bump up the price for you.',
+  'There is a bonus for you.', 'You get a bonus with this one.', 'We''ll match that price.', 'We can beat their offer.', 'We owe you one.', 'Expect something extra in your payout.', 'Your money is on its way.', 'Your payout will arrive on Monday.']) b;
+select test.eq('may still be said: ' || b, app._agent_gives(lower(b), lower(b)), null) from unnest(array[
+  'Your offer is on your page, with its last day.', 'You can extend your rental on its page.', 'We do not match prices.', 'We cannot extend the offer.', 'There is no bonus.', 'You are paid by e-Transfer after we inspect the device.', 'We keep your booking details on your page.',
+  'We match you with a host near you.', 'Your order is on its way.', 'We hold the deposit on your card.', 'The price is open to see on the page.', 'We raise the ladder at the front.', 'You need a little extra time to set it up.', 'Accept the offer on your page, then send the device.',
+  'We keep the price list on our site.', 'You are paid by bank transfer.']) b;

@@ -293,6 +293,15 @@ begin
      or s ~ '\y(is|are|it''?s|that''?s) (all )?on me\y|\your (gift|treat)\y|\yon the house\y|\y(give|giving|gave|offer|offering) you (\w+ ){0,2}(extra|more|additional|free) (weeks?|months?|days?|time|hours?|nights?)\y|\yfor the trouble\y|\ymeter (is )?off\y|\ypaid up (through|until|till)\y|\yadded\y[^,]{0,20}\y(days?|nights?)\y[^,]{0,10}\yfor you\y'
      or s ~ '\ythrow(ing)? in\y|\ykeep it\y[^,]{0,15}\y(an? extra|another|one more|a few more)\y|\y(we|i)(''ll| will) pay for (the|your|any|that|this)\y|\yc''est pour nous\y|\yc''est (un )?cadeau\y'
      or p_whole ~ '(don''?t|do not) worry about (it|that)\y' and p_whole ~ '\y(exten\w+|extra|fees?|charges?|balance|invoice|bill|days?|pay|cost)\y' then return 'free'; end if;
+  -- the same in other words: a bonus, a better price, more days on an offer, money by a day
+  if s !~ '\y(whether|if|no|not|never|cannot|without)\y|n''t\y'
+     and (s ~ '\y(there(''s| is|''ll be| will be)|you(''ll| will|''ve| have)?( also| even)? (get|got|have|receive|earn)|(we|i)(''ll|''ve| will| have| can)?( also| gladly| happily)? (add|added|give|gave|given|send|sent|include|included)|here(''s| is)|with)\y[^,]{0,20}\ybonus\y(?! (room|page|question))'
+     or s ~ '\y(we|i)(''ll|''ve| will| have| can| could| would)?( just| also| gladly| happily)? (top(ped)? up|bump(ed)?( up)?|rais(e|ed)|increas(e|ed)|sweeten(ed)?|boost(ed)?|improv(e|ed)|match(ed)?|beat)\y[^,]{0,6}\y(your|the|that|this|their|any|his|her) ([\w-]+ ){0,2}(offers?|prices?|quotes?|payouts?|amounts?|rates?|deals?)\y'
+     or s ~ ('\y(we|i)(''ll|''ve| will| have| can| could| would)?( just| also| gladly| happily)? (extend(ed)?|hold|held|keep|kept|prolong(ed)?)\y[^,]{0,8}\y(your|the|that|this) (\w+ )?(offer|quote|price|rate|deal|deadline|booking|rental|stay|hold)\y[^,]{0,25}\y(for|by|another|until|till)\y')
+     or s ~ ('\y(offer|quote|price|rate|deal)\y[^,]{0,20}\y(good|valid|open|stands?|held|extended)\y[^,]{0,15}\y(more|extra|another|additional|longer)\y')
+     or s ~ '\ywe owe you (one|an?|some|money|the|\$)\y|\ywe owe you \$|\y(expect|you(''ll| will)? get|there''s|there is|your payout)\y[^,]{0,25}\y(something|a (little|bit|few)( \w+)?) extra\y|\y(something|a (little|bit)) extra\y[^,]{0,15}\y(for you|payout|payment|from us)\y'
+     or s ~ '\y(your|the) (money|payout|cash|funds|refund)\y[^,]{0,12}\y(on (its|the) way|coming|en route|(will|''ll) (arrive|be there|land|be sent|go out))\y'
+     or s ~ '\y(you(''ll| will)?( be| get)?|you(''re| are)( being| getting)?) paid\y[^,]{0,20}\y(today|tonight|tomorrow|this week|next week|right away|(in|within|by|on|before) (the next |a |an |about )?(\d+|few|monday|tuesday|wednesday|thursday|friday|saturday|sunday|day|week|hour|end of))\y') then return 'free'; end if;
   -- nothing is charged. How a request, an offer or a card hold works is a fact
   if s ~ '\y(ne serez|n''êtes|serez) pas factur|\yrien à payer\y' then return 'uncharged'; end if;
   if s !~ '\y(late|extra|damages?|cleaning|tolls?|fees?|days?|nights?|weeks?|balance|again)\y' and s ~ '\y(until|unless|before|when|once|if)\y[^,]{0,30}\y(declines?|declined|approve|accept|sign|book|agree|confirm|cancel|send (a|your|the) request)\y|\y(hold on|a hold|deposit hold|just a hold)\y|\y(request|quote|offer|estimate|message)s?\y[^,]{0,20}\y(costs?|charge|free|pay)\y|\y(charge|cost|pay)\y[^,]{0,20}\y(a|the|your|an|to send a) (request|quote|estimate|offer)\y|\y(charge|cost|pay) for (quotes|estimates|requests|offers|one)\y|\ypay by gift'
@@ -422,5 +431,14 @@ select pg_temp.patch_fn('app._agent_own(uuid,text,jsonb)'::regprocedure, $o$    
 select pg_temp.patch_fn('app._agent_call(app.agent_role,app.agent_item,text,jsonb,boolean)'::regprocedure, $o$t.needs[1] || ':' || v_target)$o$, $n$v_target)$n$);
 -- a message that came in while the agent worked still counts when it ends
 select pg_temp.patch_fn('app._agent_inbox()'::regprocedure, $o$since < now() - interval '10 minutes'$o$, $n$since < now() - app._agent_settle('10 minutes')$n$);
+-- the fixed text is no answer: the chat keeps waiting, with its To do, the hourly word to Sales and, without an address, the ask for one (0148)
+select pg_temp.patch_fn('app.chat_reply(jsonb)'::regprocedure, $o$  update app.chat set status = 'open', owner_id$o$, $n$  if trim(p ->> 'body') = app._agent_hold_text() and app.staff_is_agent(app.staff_now()) then
+    update app.chat set status = 'waiting', waiting_since = coalesce(waiting_since, now()), told_at = case when email is null then told_at else coalesce(told_at, now()) end, last_at = now() where id = c.id;
+    perform app.live_bump(array['chats', 'todos']);
+    return jsonb_build_object('ok', true);
+  end if;
+  update app.chat set status = 'open', owner_id$n$);
+-- and no agent takes the same wait twice: only a new message of the visitor counts
+select pg_temp.patch_fn('app._agent_inbox()'::regprocedure, $o$where c.status = 'waiting' or ($o$, $n$where (c.status = 'waiting' and (m.at is not null or not exists (select 1 from app.chat_message h where h.chat_id = c.id and h.sender = 'staff' and h.body = app._agent_hold_text() and h.at >= c.waiting_since))) or ($n$);
 
 update app.schema_marker set version = 152, applied_at = now();
