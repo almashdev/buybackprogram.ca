@@ -9,6 +9,7 @@ import { BulkCard } from '@/features/bulk/BulkCard';
 import { SaleMedia } from '@/features/media/SaleMedia';
 import { ask, requireStaff } from '@/server/staff';
 import { WIPE } from '@/lib/wipe';
+import { foundWords } from '@/lib/found-words';
 import { GoodToGo, type ReadyLine } from '@almash/kit/ready';
 import { SaleDataChecks } from '@/features/data-checks/StaffDataChecks';
 
@@ -69,7 +70,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
             {s.devices.map((d) => <div key={d.id} style={{ padding: '.6rem 0', borderBottom: '1px solid var(--p-line)' }}>
               <p style={{ fontWeight: 600 }}>{s.devices.length > 1 ? `${d.n}. ` : ''}{d.model_name}{d.storage ? `, ${d.storage}` : ''} <span className="pm">described as {d.quoted_condition}, offered {cad(d.unit_cents)}</span>{d.missing ? <> <Badge tone="bad">not in the shipment</Badge></> : null}</p>
               {d.graded_at && !d.missing ? <p className="pm">Graded {d.graded_condition} by {d.graded_by}, {stop(when(d.graded_at))} {d.imei ? `IMEI ${d.imei}. ` : ''}{d.serial ? `Serial ${d.serial}. ` : ''}Lock: {d.lock_state.replace('_', ' ')}. {d.wipe_method ? `${WIPE[d.wipe_method]}${d.wiped_by ? ` by ${d.wiped_by}` : ''}, ${stop(when(d.wiped_at))} ` : d.wiped ? 'Marked erased, but not how. ' : 'Not erased yet. '}{d.note ?? ''}
-                {' '}Price for this grade: {d.final_unit_cents === null ? 'no table price, enter the final offer below' : cad(d.final_unit_cents)}. <Badge tone={d.imei_check === 'clear' ? 'ok' : d.imei_check === 'flagged' ? 'bad' : 'warm'}>IMEI check {d.imei_check}</Badge> {d.imei_check_note ?? ''}</p> : null}
+                {' '}Price for this grade: {d.final_unit_cents === null ? (s.status === 'received' ? 'no table price, enter the final offer below' : 'no table price') : cad(d.final_unit_cents)}. <Badge tone={d.imei_check === 'clear' ? 'ok' : d.imei_check === 'flagged' ? 'bad' : 'warm'}>IMEI check {d.imei_check}</Badge> {d.imei_check_note ?? ''}</p> : null}
               {intake && s.kind === 'bulk' && ['received', 'inspected'].includes(s.status) ? <div style={{ marginTop: '.4rem' }}><ActForm call="staff_do" name="intake_missing" hidden={{ device_id: d.id, missing: d.missing ? 'false' : 'true' }} inline
                 label={d.missing ? 'It turned up: clear missing' : 'Not in the shipment'} done="Saved." /></div> : null}
               {d.self_test ? <p className="pm">Seller's own test{d.self_test.status === 'done' ? '' : ' (not finished)'}: {d.self_test.pass} passed, {d.self_test.fail} failed, {d.self_test.skipped} skipped.</p> : null}
@@ -100,9 +101,9 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
             </div>)}
             {intake && s.status === 'received' ? <div id="photos" style={{ marginTop: '1rem' }}>
               <SalePhotos saleId={id} label="Inspection photos" testId="inspection-photos" />
-              <p className="pm" style={{ margin: '.5rem 0' }}>{s.documents.filter((x) => x.kind === 'intake_photo').length} inspection photos saved. At least one is needed.</p>
+              <p className="pm" style={{ margin: '.5rem 0' }}>{s.documents.filter((x) => x.kind === 'intake_photo').length} inspection photo{s.documents.filter((x) => x.kind === 'intake_photo').length === 1 ? '' : 's'} saved.{s.documents.some((x) => x.kind === 'intake_photo') ? '' : ' At least one is needed.'}</p>
               <div id="finish"><StepForm waits={[`sale:${id}:`, `check:${id}:`]} title={`Inspection of ${s.code}`} href={`/staff/sales/${id}`} call="staff_do" name="intake_finish" hidden={{ id }} label="Finish the inspection" variant="primary" confirm="Finish the inspection? The seller is emailed the result." done="Done. The seller has been told.">
-                <label className="pl" htmlFor="f-reason">Reason, when the price is lower or the device cannot be bought (the seller reads this)</label><input id="f-reason" name="reason" className="pi" maxLength={500} />
+                <label className="pl" htmlFor="f-reason">Reason, when the price is lower or the device cannot be bought (the seller reads this)</label><input id="f-reason" key={foundWords(s.devices)} name="reason" className="pi" maxLength={500} defaultValue={foundWords(s.devices)} />
                 {admin && ev && ev.missing_count > 0 ? <><label className="pl" htmlFor="f-ovr">Admin only: go ahead without the missing evidence, and why (kept in the audit log)</label><input id="f-ovr" name="evidence_override" className="pi" maxLength={500} /></> : null}
                 <label className="pl" htmlFor="f-cents">Final offer in dollars (only when a grade has no table price{admin ? ', or to pay more' : ''})</label><input id="f-cents" name="$:final_cents" className="pi" inputMode="decimal" style={{ width: '8rem' }} />
               </StepForm></div></div> : null}

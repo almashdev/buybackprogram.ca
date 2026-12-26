@@ -24,7 +24,7 @@ export function StaffLeads({ query }: ScreenProps) {
           <Chips value={scope} onPick={setScope} items={[{ id: 'open', label: 'All open', n: d.counts.open }, { id: 'pool', label: 'Open pool', n: d.counts.pool }, { id: 'mine', label: 'Mine', n: d.counts.mine }, { id: 'closed', label: 'Closed' }]} /></>}
         render={(l) => (
           <Card onPress={() => open(`/staff/leads/${l.id}`)}>
-            <Row title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={[what(l), cad(l.value_cents)].filter(Boolean).join(' · ')} trailing={when(l.created_at)} />
+            <Row title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={[what(l), l.value_cents ? cad(l.value_cents) : null].filter(Boolean).join(' · ')} trailing={when(l.created_at)} />
             <P quiet>{l.status.charAt(0).toUpperCase() + l.status.slice(1)}{l.owner_name ? ` · ${l.owner_name}` : ' · open pool'}{l.next_step ? ` · ${l.next_step}` : ''}</P>
             {intent(l.intent_level, l.intent_score)}{lateLead(l) ? <Tone tone="bad">reply overdue</Tone> : null}
           </Card>)} />

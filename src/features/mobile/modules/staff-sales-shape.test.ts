@@ -28,6 +28,11 @@ test('readAct refuses bad input', () => {
   const ok = readAct({ name: 'todo_snooze', hidden: { id: ID, days: '1' } });
   assert.ok(ok.ok); if (ok.ok) assert.equal(ok.p.days, 1);
 });
+test('an offer on a request with its own quote or list needs no model, one without still does', () => {
+  const r = readAct({ name: 'offer_create', hidden: { lead_id: ID }, values: { price_1: '', skip_2: true, box: false } });
+  assert.ok(r.ok); if (r.ok) assert.deepEqual(r.p, { lead_id: ID, skip_2: true });
+  assert.equal(readAct({ name: 'offer_create', hidden: { lead_id: ID }, values: { model: '', storage: '', condition: 'good' } }).ok, false);
+});
 test('no action moves money out', () => {
   // decisions (approve a payout, verify a bank account, the Airwallex switch) are fine; sending or refunding is only behind Face ID and the code
   for (const n of Object.keys(ACTIONS)) assert.ok(!/^(payout_send|payout_fail|payout_awx_queue|partner_pay|campaign_send)$|refund/.test(n), n);

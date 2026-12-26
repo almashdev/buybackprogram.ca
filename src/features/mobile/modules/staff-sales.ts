@@ -1,3 +1,4 @@
+import { foundWords } from '@/lib/found-words';
 import 'server-only';
 import type { QuoteList } from '@/lib/quote-list';
 import { MobileError, type Ctx, type Handler } from '../registry';
@@ -69,7 +70,7 @@ function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
   }
   if (intake && status === 'return_due') out.push(def('return_ship', { id }));
   if (intake && status === 'received') {
-    out.push(def('intake_finish', { id }, { fields: def('intake_finish').fields.filter((x) => x.k !== 'evidence_override' || (admin && evMissing > 0)) }));
+    out.push(def('intake_finish', { id }, { fields: def('intake_finish').fields.filter((x) => x.k !== 'evidence_override' || (admin && evMissing > 0)).map((x) => x.k === 'reason' ? { ...x, init: foundWords((s.devices as Parameters<typeof foundWords>[0]) ?? []) } : x) }));
   }
   if (sales) out.push(def('sale_message_send', { id }), def('sale_text_send', { id }));
   out.push(def('sale_note_add', { id }));
@@ -87,7 +88,7 @@ export const staffSalesHandlers: Handler[] = [
   get('/staff/today', async (c) => {
     const [who, today, todos, hi, chats, seen] = await Promise.all([me(c), settle<{ ok: boolean; v: Row | null }>(read(c, 'today').then((x) => ({ ok: true, v: x })), { ok: false, v: null }), settle(read<Row[]>(c, 'todos_list'), [] as Row[]), settle(read<Row | null>(c, 'greeting'), null),
       settle(read<{ tag: string; groups: Array<{ grp: string; title: string; url: string | null; joined_at: string | null }> } | null>(c, 'work_chats'), null), settle(read<{ seen: string[] } | null>(c, 'release_seen'), null)]);
-    const news = seen ? pickRelease(STAFF_NOTES, seen.seen) : null, groups = (chats?.groups ?? []).filter((g) => !g.joined_at);
+    const news = seen ? pickRelease(STAFF_NOTES, seen.seen) : null, groups = (chats?.groups ?? []).filter((g) => !g.joined_at && (g.url || who.role === 'admin')); // no link yet: nothing to join
     return { role: who.role, name: who.name ?? null, greeting: hi, counts_ok: today.ok, today: today.v, todos: todos.filter((x) => !x.done_at).slice(0, 10),
       news: news?.autoOpen ? { release: news.latest.release, summary: news.latest.summary, items: news.latest.items, act: def('release_seen_mark', { release: news.latest.release }) } : null,
       work_chats: groups.length ? { tag: chats!.tag, groups: groups.map((g) => ({ grp: g.grp, title: g.title, url: g.url, act: def('work_chat_confirm', { grp: g.grp }) })) } : null,

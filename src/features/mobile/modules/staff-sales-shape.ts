@@ -124,6 +124,7 @@ export function readAct(b: unknown): ActResult {
   }
   const lines = spec.list ? Object.keys(vals).filter((k) => /^(price|skip)_[1-9][0-9]{0,2}$/.test(k)).map((k) => f(k, `Line ${k.split('_')[1]}`, k.startsWith('price') ? 'cents' : 'bool')) : [];
   for (const fl of [...spec.fields, ...lines]) {
+    if (spec.list && !(fl.k in vals)) continue; // the form of a request with a quote or a list asks no model: the database takes it from the request
     const raw = vals[fl.k];
     if (fl.kind === 'bool') { if (raw === true || raw === 'true' || raw === 'on') p[fl.k] = true; continue; }
     const v = str(raw, fl.max ?? 300);
