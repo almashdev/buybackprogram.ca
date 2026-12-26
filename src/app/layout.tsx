@@ -10,9 +10,11 @@ import { SiteOnly } from '@/features/staff-pages/SiteOnly';
 import { ORIGIN } from '@/lib/site-seo';
 import './globals.css';
 import '@almash/kit/ui/button-motion.css';
+import '@almash/kit/select/select.css';
 import '@almash/kit/ui/float.css';
 import '@almash/kit/ui/pill.css';
 import { ButtonMotion } from '@almash/kit/ui/button-motion';
+import { SelectSearch } from '@almash/kit/select';
 import '@/portable/motion/tokens.css';
 import '@almash/kit/motion/motion.css';
 import '@almash/kit/loader/loader.css';
@@ -39,7 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="font-sans antialiased">
         {/* ported from CarmaCars release 48: the amber bar and the page's skeleton the moment a link is tapped */}
         <RouteProgress />
-        <ButtonMotion />
+        <ButtonMotion /><SelectSearch />
         <UnsentForms />
         {children}
         <SiteOnly>

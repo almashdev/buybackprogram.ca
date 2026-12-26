@@ -17,6 +17,10 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Intake: the reason of a lower final offer starts with what you wrote about the device. Change it before you press Finish the inspection.',
       'In the app, a form shows what you just saved. This needs the next version from the store.'
     ] },
+  { release: 'p2026-12-26-find-choice', date: '2026-12-26', summary: 'Type to find a choice in every long drop-down list.',
+    items: [
+      'Open a list with more than a few choices and type part of the name. It works on the website and in the app, on a phone and on a computer.'
+    ] },
   { release: 'p2026-12-26-follow-up', date: '2026-12-26', summary: 'Say how a call went in one tap, and sellers get chat answers by email.',
     items: [
       'Sales: after a call, press what came of it. The lead moves on, and a To do opens when it is time to call again.',

@@ -3,6 +3,7 @@
 // own Settings), Chips and Segments (choices), SearchBox, and the plain states (Trouble, Empty, Photo). Screens import only this file.
 import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
 import { ActivityIndicator, Animated, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type FlatList, type FlatListProps } from 'react-native';
+import { fit } from '@almash/kit/select/match';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card as KitCard, H2, P, Pressy } from '@almash/kit/native-app/ui';
 import { HIT, radius, space, ThemeProvider, type, useTheme } from '@almash/kit/native-app/theme';
@@ -239,7 +240,7 @@ export function Photo({ uri, alt, ratio = 4 / 3, whole, failed, onFail }: { uri:
 export function Pick({ label, value, options, onChange }: { label: string; value: string; options: Array<{ value: string; label: string }>; onChange: (v: string) => void }) {
   const { c } = useTheme(); const [open, setOpen] = useState(false); const [find, setFind] = useState('');
   const cur = options.find((o) => o.value === value); const pills = options.length <= 4 && options.every((o) => o.label.length <= 28);
-  const shown = options.filter((o) => o.label.toLowerCase().includes(find.trim().toLowerCase()));
+  const shown = fit(options, find, (o) => o.label);
   return (
     <View style={{ gap: pills ? 0 : space.xs }}>
       <Text style={{ fontSize: type.small, fontWeight: '600', color: c.text2 }}>{label}</Text>
@@ -248,7 +249,7 @@ export function Pick({ label, value, options, onChange }: { label: string; value
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: HIT, paddingHorizontal: space.m, paddingVertical: space.s, borderRadius: radius.inner, borderWidth: 1, borderColor: c.line, backgroundColor: c.card }}><Text style={{ flex: 1, color: cur ? c.text : c.text2, fontSize: type.input }}>{cur?.label ?? 'Choose'}</Text><Icon name="down" size={18} color={c.text2} /></View>
         </Pressy>
         <Sheet open={open} onClose={() => setOpen(false)} title={label}>
-          {options.length > 8 ? <SearchBox label="Search" value={find} onChange={setFind} /> : null}
+          {options.length > 5 ? <SearchBox label="Search" value={find} onChange={setFind} /> : null}
           <View>{shown.map((o, i) => <Pressy key={o.value} label={o.value === value ? `${o.label}, chosen` : o.label} onPress={() => { onChange(o.value); setOpen(false); }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 48, borderBottomWidth: i === shown.length - 1 ? 0 : StyleSheet.hairlineWidth, borderColor: c.line }}><Text style={{ flex: 1, color: c.text, fontSize: type.body }}>{o.label}</Text>{o.value === value ? <Icon name="tick" size={18} color={c.ink} /> : null}</View></Pressy>)}</View>
           {shown.length ? null : <P quiet>Nothing matches. Try fewer letters.</P>}
         </Sheet></>}
