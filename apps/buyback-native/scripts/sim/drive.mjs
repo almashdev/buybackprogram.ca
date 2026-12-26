@@ -63,8 +63,15 @@ async function final() {
     await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); const walk = await said({ press: 'Walk-in sale' }); if (walk) say(`FAULT walk-in: ${walk}`); await wait(1200); await shot(`${look}/b-sheet`); await keys(`${look}/c-sheet-form`, 'Counter'); await tell({ closeKeys: true });
   }
   await ui('appearance', 'light');
-  // only the iPhone Duo has a finger here (duoctl): a long pull at the top of a list reads it again
-  if (DEVICE === 'duo') { let got = 0; for (let t = 0; t < 2 && !got; t++) { await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); calls = []; await duo('swipe', now.window.w / 3, 300, now.window.w / 3, 560, '--duration', 1.2); await quiet(); got = calls.filter((c) => /\/staff\/sale-desk\?/.test(c)).length; } await shot('pull'); say(got ? `PULL: ${got} reads` : 'FAULT pulling a list down does not read it again'); }
+  // only the iPhone Duo has a finger here (duoctl): a pull at the top of a list reads it again. Past 150 points and held, it opens the actions instead (kit pull-actions)
+  if (DEVICE === 'duo') { let got = 0; for (let t = 0; t < 2 && !got; t++) { await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); calls = []; await duo('swipe', now.window.w / 3, 300, now.window.w / 3, 420, '--duration', 0.8); await quiet(); got = calls.filter((c) => /\/staff\/sale-desk\?/.test(c)).length; } await shot('pull'); say(got ? `PULL: ${got} reads` : 'FAULT pulling a list down does not read it again'); }
+  // folded: the long boxes again, and a list with a page beside it that folds and opens
+  if (DEVICE === 'duo') {
+    await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); await shot('fold/1-list-open'); await duo('close'); await wait(1500); await look(); await shot('fold/2-list-folded');
+    await tell({ store: plan.anon.store }); await tell({ path: '/contact' }); await keys('fold/3-contact-form', 'A question about two phones'); await tell({ closeKeys: true });
+    await tell({ store: plan.sales.store }); await tell({ path: chat }); await keys('fold/4-staff-chat-reply', 'Yes, we are open today.'); await tell({ closeKeys: true });
+    await tell({ path: plan.sales.paths.find((p) => /^\/staff\/sales\/./.test(p)) }); await shot('fold/5-sale-folded'); await duo('open'); await wait(1500); await look(); await shot('fold/6-sale-open'); await duo('close'); await wait(1500); await look(); await shot('fold/7-sale-folded-again'); await duo('open'); await wait(1500); await look();
+  }
 }
 const ui = async (what, v) => { await run('xcrun', ['simctl', 'ui', UDID, what, v]); await wait(1500); };
 

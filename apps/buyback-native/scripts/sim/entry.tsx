@@ -43,7 +43,7 @@ function Reporter({ onStore }: { onStore: () => void }) {
             if (c.offline !== undefined) offline = c.offline;
             if (c.closeKeys) { Keyboard.dismiss(); await wait(700); }
             if (c.press) said = await press(c.press);
-            if (c.type) { const t = await typeLowest(c.type, high); said = { label: t.label, field: t.field, keys: Keyboard.metrics()?.screenY ?? null }; }
+            if (c.type) { const t = await typeLowest(c.type, high, () => Keyboard.isVisible()); said = { label: t.label, field: t.field, keys: Keyboard.metrics()?.screenY ?? null }; }
             if (c.words) said = says(c.words);
             await wait(250); done = c.id;
           }

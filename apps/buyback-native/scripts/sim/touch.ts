@@ -30,7 +30,7 @@ const box = (h: HostInstance) => new Promise<Box>((r) => { h.measureInWindow((_x
 const host = (f: Fiber) => { const c = (f.stateNode as { canonical: { publicInstance: HostInstance | null } }).canonical; if (!c.publicInstance) throw new Error('a part of the page without its handle'); return c.publicInstance; };
 const isField = (f: Fiber) => typeof f.type === 'string' && /^RCT(Singleline|Multiline)TextInputView$/.test(f.type) && props(f).editable !== false;
 /** Types in the lowest field of the page on top: scrolled to the bottom of the screen first, as a person would find it, then touched. Answers where the field stands then. */
-export async function typeLowest(text: string, high: number): Promise<{ label: string; field: Box }> {
+export async function typeLowest(text: string, high: number, /** whether the keyboard is up */ shown: () => boolean): Promise<{ label: string; field: Box }> {
   let f: Fiber | undefined;
   for (let n = 0; n < 40 && !(f = all().filter(isField).pop()); n++) await wait(250);
   if (!f) throw new Error('no field on this page');
@@ -39,7 +39,7 @@ export async function typeLowest(text: string, high: number): Promise<{ label: s
     const a = all(), inner = a.slice(a.indexOf(list)).find((x) => x.type === 'RCTScrollContentView');
     if (inner) { const [at, top] = [await box(h), await box(host(inner))]; (list.stateNode as { scrollTo: (p: object) => void }).scrollTo({ y: Math.max(0, at.y - top.y - (high - at.height - 140)), animated: false }); await wait(700); }
   }
-  h.focus(); await wait(1600);
+  h.focus(); await wait(1600); for (let n = 0; n < 24 && !shown(); n++) await wait(250); // the first keyboard of a fresh Simulator takes seconds
   const set = up(f, (x) => typeof props(x).onChangeText === 'function'); if (!set) throw new Error('the field takes no text');
   (props(set).onChangeText as (t: string) => void)(text); await wait(700);
   return { label: String(props(f).accessibilityLabel ?? ''), field: await box(h) };
