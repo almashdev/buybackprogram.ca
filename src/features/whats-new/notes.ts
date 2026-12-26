@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2026-12-26-offers-app', date: '2026-12-26', summary: 'Make an offer from the app on every request, and type what you found once.',
+    items: [
+      'Sales: Make the offer in the app now works on a request that came with a price or a list of devices.',
+      'Intake: the reason of a lower final offer starts with what you wrote about the device. Change it before you press Finish the inspection.',
+      'In the app, a form shows what you just saved. This needs the next version from the store.'
+    ] },
   { release: 'p2026-12-26-follow-up', date: '2026-12-26', summary: 'Say how a call went in one tap, and sellers get chat answers by email.',
     items: [
       'Sales: after a call, press what came of it. The lead moves on, and a To do opens when it is time to call again.',
