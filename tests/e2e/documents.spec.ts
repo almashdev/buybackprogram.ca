@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { axe, db, newsRead, noNotice, shape, staffCookie } from './helpers';
 import type { Page } from '@playwright/test';
 
-// Documents to sign (0136) at 375 and 1440 with axe: Sales sends a PDF to a seller and to somebody else, one types and one
+// Documents to sign (0138) at 375 and 1440 with axe: Sales sends a PDF to a seller and to somebody else, one types and one
 // draws a signature, everyone gets the signed PDF, and Finance cannot see it.
 const cookie = (v: string) => { const i = v.indexOf('='); return { name: v.slice(0, i), value: v.slice(i + 1), domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' as const }; };
 const sql = db();

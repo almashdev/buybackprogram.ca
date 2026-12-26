@@ -1,4 +1,4 @@
-# 0136 Documents to sign: any PDF, one or more people, one signed copy (almash REQ-112)
+# 0138 Documents to sign: any PDF, one or more people, one signed copy (almash REQ-112)
 
 From the reference platform (REQ-1339) through kit 0.89.0 (`sign-docs`). The bill of sale and the bulk sale agreement stay as they are.
 
@@ -12,4 +12,4 @@ From the reference platform (REQ-1339) through kit 0.89.0 (`sign-docs`). The bil
 - The phone app has the list and the page of each document, with a reminder and a withdrawal; the upload and the places are on the website. A signer's link opens in the browser.
 - pdf.js is served from the site itself (`public/vendor/pdfjs`, made before each build).
 - Test: `db/tests/99_zzz_documents_to_sign.sql`, `tests/e2e/documents.spec.ts`, `src/features/mobile/modules/staff-ops-pages.test.ts`; the rules and the PDFs in the kit.
-- Undo: put the previous site version back; it does not use these tables. Signed documents stay in the database and the storage. Migration 0137 brings the guide text.
+- Undo: put the previous site version back; it does not use these tables. Signed documents stay in the database and the storage. Migration 0139 brings the guide text.

@@ -95,7 +95,7 @@ export const staffOpsHandlers: Handler[] = [
     const s = shapeAction(typeof b.name === 'string' ? b.name : '', b.values);
     if (!s.ok) throw new MobileError(s.message, 'bad_request', 400);
     if (b.name === 'agent_ask' || b.name === 'agent_cancel') return rpc('agent_desk_do', { p_staff: c.staff!.staff_id, p_action: b.name.slice(6), p: s.params });
-    // a document to sign (0136): the email goes out with the change, and staff read at once when it cannot
+    // a document to sign (0138): the email goes out with the change, and staff read at once when it cannot
     if (b.name === 'sign_remind' || b.name === 'sign_withdraw') {
       const d = await signDocs.act({ id: c.staff!.staff_id, aal: 'aal2' }, String(s.params.id ?? ''), { ...s.params, what: b.name.slice(5) });
       if (!d.ok) throw new MobileError(d.message, 'refused', d.status);
