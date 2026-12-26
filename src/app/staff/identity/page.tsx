@@ -16,7 +16,7 @@ export default async function Identity() {
   const pending = rows.filter((r) => r.status === 'pending');
   return (
     <>
-      <Head title="ID checks" purpose="Approve a real, current government photo ID in the name on the bill of sale." />
+      <Head title="ID checks" purpose="A real, current photo ID in the name on the bill of sale. The payout waits for it." />
       {pending.length ? <Records id="id-waiting">{pending.map((c) => <section key={c.id} className="pc pc--warn"><h2>{c.signer_name ?? c.seller_name ?? 'Seller'}, sale {c.sale_code ?? ''}</h2>
         <div className="pgrid">
           <div>{c.docs.length ? c.docs.map((d) => <IdFile key={d} id={d} />) : <p className="pm">The image is no longer stored.</p>}</div>
