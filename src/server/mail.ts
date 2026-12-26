@@ -1,7 +1,8 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { FakeSender, runOutbox, sesConfig, sesSender, type MailSender, type OutboxRow, type Outcome } from '@almash/kit/email';
+import { FakeSender, markTogether, runOutbox, sesConfig, sesSender, type MailSender, type OutboxRow, type Outcome } from '@almash/kit/email';
 import { render, renderText } from '../../emails/src/engine.mjs';
+import { GO_ALONE } from '../../emails/src/together.mjs';
 import templates from '@/emails/templates.generated.json';
 import { env } from '@/lib/env';
 import { rpc } from './db';
@@ -32,7 +33,7 @@ export async function renderEmail(code: string, vars: Record<string, unknown>, t
   // a price alert has its own stop link (its own consent), never the one for offers and news
   const stop = t.category === 'marketing' ? values.unsubscribe_url : typeof vars.stop_token === 'string' ? `${env.appUrl}/price-alerts/${vars.stop_token}` : null;
   const fix = (s: string) => s.replaceAll('https://buybackprogram.ca', env.appUrl);
-  return { subject: renderText(t.subject, values), html: fix(render(t.html, values)), text: fix(renderText(t.text, values)), from: t.from, reply_to: t.reply_to, unsubscribe_url: stop };
+  return { subject: renderText(t.subject, values), html: markTogether(fix(render(t.html, values)), code, t.category, GO_ALONE), text: fix(renderText(t.text, values)), from: t.from, reply_to: t.reply_to, unsubscribe_url: stop };
 }
 
 const fake = new FakeSender();
