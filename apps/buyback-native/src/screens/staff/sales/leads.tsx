@@ -46,7 +46,7 @@ function SetAside({ back }: { back: () => void }) {
           <Card key={e.id}>
             <Row title={e.subject || 'No subject'} detail={[e.name, e.from].filter(Boolean).join(', ')} trailing={when(e.at)} />
             <P quiet>{e.why_text}</P>
-            {e.text ? <Disclosure title="Read it"><P>{e.text}</P></Disclosure> : null}
+            {e.text && e.act ? <Disclosure title="Read it"><P>{e.text}</P></Disclosure> : null}
             {e.act ? <ActionForm a={e.act} onDone={() => s.reload()} quiet /> : null}
           </Card>)) : <P>No email is set aside.</P>}
       </Screen>)}</Load>

@@ -46,7 +46,7 @@ const TORONTO_OFFSET = () => Math.round((new Date(new Date().toLocaleString('en-
 export const JOBS: Job[] = [
   // REQ-132 (0133): before the outbox, so a greeting held back from yesterday is stopped before anything is sent
   { name: 'greetings', run: () => runHolidayGreetings() },
-  { name: 'outbox', run: () => runMail() },
+  { name: 'outbox', run: async () => { const m = await runMail(); return m.stuck && !m.sent ? { ...m, idle: `${m.stuck} emails wait: the sender is not set up, is resting or is at its daily limit` } : m; } },
   { name: 'leads', run: () => rpc('leads_tick') },
   { name: 'lead_follow', every: 5, run: () => rpc('lead_follow') },   // forms left unfinished (0139)
   { name: 'sales', run: () => rpc('sales_tick') },

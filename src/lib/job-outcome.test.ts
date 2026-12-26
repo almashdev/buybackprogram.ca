@@ -11,6 +11,7 @@ test('a run says how many it did, or why it could not', () => {
 });
 test('the words of the jobs table', () => {
   assert.equal(didWords({ done: 1 }), '1 done');
-  assert.equal(didWords({ done: 0, note: NOT_SET_UP }), `0 done. ${NOT_SET_UP}`);
-  assert.equal(didWords({}), '');
+  assert.equal(didWords({ done: 0, note: NOT_SET_UP }), NOT_SET_UP);
+  assert.equal(didWords({ done: 0 }), 'Nothing to do');
+  assert.equal(didWords({}), 'Finished');
 });

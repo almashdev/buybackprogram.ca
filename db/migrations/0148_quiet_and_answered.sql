@@ -208,6 +208,9 @@ select pg_temp.patch_fn('app.sale_get(jsonb)'::regprocedure, $o$    'payout_meth
 select pg_temp.patch_fn('app.sale_get(jsonb)'::regprocedure, $o$'at', t.created_at, 'status', t.status$o$, $n$'at', t.created_at, 'status', case when t.status = 'queued' and t.send_after > now() then 'goes in the morning' else t.status end$n$);
 select pg_temp.patch_fn('app.seller_merge(jsonb)'::regprocedure, $o$  update app.push_device set seller_id = k.id$o$, $n$  update app.seller set person_only = true where id = k.id and m.person_only;
   update app.push_device set seller_id = k.id$n$);
+-- an email to an address that sends mail back was saved as sent: the page says so before it is written down (as for a lead)
+select pg_temp.patch_fn('app.sale_message_send(jsonb)'::regprocedure, $o$  insert into app.sale_message$o$, $n$  if not app.email_may_send(app.sale_email(s), 'transactional') then raise exception 'Email to this address does not arrive. Call or text this seller.' using errcode = 'P0001'; end if;
+  insert into app.sale_message$n$);
 create function app.seller_person_only(p jsonb) returns jsonb
 language plpgsql security definer set search_path = app, pg_temp as $$
 declare v_on boolean := coalesce((p ->> 'on')::boolean, false); v uuid := (select seller_id from app.sale where id = (p ->> 'id')::uuid);

@@ -31,7 +31,7 @@ export interface Aside { id: string; at: string; from: string; name: string | nu
 export const asideCols = [
   { head: 'Received', cell: (e: Aside) => when(e.at) },
   { head: 'From', cell: (e: Aside) => <div className="ptable__long">{e.name ? `${e.name}, ` : ''}{e.from}</div> },
-  { head: 'Email', cell: (e: Aside) => <div className="ptable__long"><b>{e.subject || 'No subject'}</b>{e.text ? <details><summary>Read it</summary>{e.text}</details> : null}</div> },
+  { head: 'Email', cell: (e: Aside) => <div className="ptable__long"><b>{e.subject || 'No subject'}</b>{e.text && e.why !== 'code' ? <details><summary>Read it</summary>{e.text}</details> : null}</div> },
   { head: 'Why', cell: (e: Aside) => <Badge>{WHY[e.why] ?? e.why}</Badge> },
   { head: '', cell: (e: Aside) => (e.why === 'code' ? null : <ActForm call="staff_do" name="email_to_lead" hidden={{ id: e.id }} label="This is a customer" done="It is a lead now. They got our usual reply." />) }
 ];

@@ -13,4 +13,4 @@ export function outcomeOf(r: unknown): Outcome {
   return { done: n.length ? n.reduce((a, b) => a + b, 0) : null, note: idle ?? note, idle: idle !== null };
 }
 /** One cell of the jobs table: what it did last, in words. */
-export const didWords = (j: { done?: number | null; note?: string | null }): string => [j.done == null ? '' : j.done === 1 ? '1 done' : `${j.done} done`, j.note ?? ''].filter(Boolean).join('. ');
+export const didWords = (j: { done?: number | null; note?: string | null }): string => [j.done == null || (j.done === 0 && j.note) ? '' : j.done === 0 ? 'Nothing to do' : j.done === 1 ? '1 done' : `${j.done} done`, j.note ?? ''].filter(Boolean).join('. ') || 'Finished';
