@@ -25,7 +25,7 @@ export async function submitAppLead(raw: Record<string, unknown>): Promise<LeadR
   const c = cleanLead({ name: raw.name, email: raw.email, phone: raw.phone, message: raw.message, source: 'website', form: kind, consent_marketing: raw.consent_marketing === true, brand: 'buyback' });
   if (!c.ok) return { ok: false, message: c.message, field: c.field };
   const s = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
-  const bonus = typeof raw.bonus_code === 'string' && /^[A-Za-z0-9]{6,16}$/.test(raw.bonus_code.trim()) ? raw.bonus_code.trim().toUpperCase() : null;
+  const bonus = typeof raw.bonus_code === 'string' && /^[A-Za-z0-9]{6,24}$/.test(raw.bonus_code.trim()) ? raw.bonus_code.trim().toUpperCase() : null;
   const { items, about } = leadItems(raw, kind);
   if (items === undefined) return { ok: false, message: LIST_UNREAD };
   try {
