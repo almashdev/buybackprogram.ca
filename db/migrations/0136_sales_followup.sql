@@ -1,4 +1,5 @@
 -- 0136 A form left unfinished is a lead, and the result of a call in one tap (almash REQ-112). See docs/changes/2026-12-26-0136_sales_followup.md.
+-- locks-ok: the locks last milliseconds: new columns without a rewrite, and one new row of legal text.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
 declare
