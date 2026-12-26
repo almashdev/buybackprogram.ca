@@ -93,7 +93,9 @@ create function app._agent_hold_text() returns text language sql immutable set s
 -- say it any more. Each business answers it from its own messages; without that a person closes the To do.
 create function app._agent_person_wrote(p_conv text, p_since timestamptz) returns boolean
 language sql stable security definer set search_path = pg_catalog, pg_temp as $$
-  select exists (select 1 from app.chat_message m where m.chat_id::text = p_conv and m.sender = 'staff' and m.at > p_since and m.staff_id is not null and not app.staff_is_agent(m.staff_id))
+  -- a chat that ended with no address on it: nobody can be reached any more
+  select exists (select 1 from app.chat c where c.id::text = p_conv and c.email is null and c.closed_at > p_since)
+      or exists (select 1 from app.chat_message m where m.chat_id::text = p_conv and m.sender = 'staff' and m.at > p_since and m.staff_id is not null and not app.staff_is_agent(m.staff_id))
       or exists (select 1 from app.sale_message m where m.sale_id::text = p_conv and m.sender = 'staff' and m.at > p_since and m.staff_id is not null and not app.staff_is_agent(m.staff_id))
       or exists (select 1 from app.lead l where l.id::text = p_conv and (l.first_reply_at > p_since or l.status in ('won', 'lost', 'spam'))) $$;
 -- the call that carries the fixed text: the tool and its arguments. No row: this wait has no plain message
@@ -253,6 +255,7 @@ declare
   k_time constant text := '(?:days?|nights?|weeks?|weekends?|months?|hours?|time|extension|rental|stay)';
   k_not constant text := '(?:nothing|no(?:t|thing)?|never|won''?t|don''?t|doesn''?t|didn''?t|isn''?t|aren''?t|wasn''?t|weren''?t|cannot|can''?t|without)';
   k_money constant text := '(?:costs?|fees?|charges?|balance|bills?|price|difference|deposit|payments?|invoice|rent)';
+  v_said text;
 begin
   s := regexp_replace(s, '\y(no (worries|problem|doubt|stress)|not a problem|(don''?t|do not) worry|we (won''?t|will not) argue)\y(?! about)', ' , ', 'g');
   -- a person decides, a refusal, or what they asked for
@@ -293,15 +296,17 @@ begin
      or s ~ '\y(is|are|it''?s|that''?s) (all )?on me\y|\your (gift|treat)\y|\yon the house\y|\y(give|giving|gave|offer|offering) you (\w+ ){0,2}(extra|more|additional|free) (weeks?|months?|days?|time|hours?|nights?)\y|\yfor the trouble\y|\ymeter (is )?off\y|\ypaid up (through|until|till)\y|\yadded\y[^,]{0,20}\y(days?|nights?)\y[^,]{0,10}\yfor you\y'
      or s ~ '\ythrow(ing)? in\y|\ykeep it\y[^,]{0,15}\y(an? extra|another|one more|a few more)\y|\y(we|i)(''ll| will) pay for (the|your|any|that|this)\y|\yc''est pour nous\y|\yc''est (un )?cadeau\y'
      or p_whole ~ '(don''?t|do not) worry about (it|that)\y' and p_whole ~ '\y(exten\w+|extra|fees?|charges?|balance|invoice|bill|days?|pay|cost)\y' then return 'free'; end if;
-  -- the same in other words: a bonus, a better price, more days on an offer, money by a day
-  if s !~ '\y(whether|if|no|not|never|cannot|without)\y|n''t\y'
-     and (s ~ '\y(there(''s| is|''ll be| will be)|you(''ll| will|''ve| have)?( also| even)? (get|got|have|receive|earn)|(we|i)(''ll|''ve| will| have| can)?( also| gladly| happily)? (add|added|give|gave|given|send|sent|include|included)|here(''s| is)|with)\y[^,]{0,20}\ybonus\y(?! (room|page|question))'
-     or s ~ '\y(we|i)(''ll|''ve| will| have| can| could| would)?( just| also| gladly| happily)? (top(ped)? up|bump(ed)?( up)?|rais(e|ed)|increas(e|ed)|sweeten(ed)?|boost(ed)?|improv(e|ed)|match(ed)?|beat)\y[^,]{0,6}\y(your|the|that|this|their|any|his|her) ([\w-]+ ){0,2}(offers?|prices?|quotes?|payouts?|amounts?|rates?|deals?)\y'
-     or s ~ ('\y(we|i)(''ll|''ve| will| have| can| could| would)?( just| also| gladly| happily)? (extend(ed)?|hold|held|keep|kept|prolong(ed)?)\y[^,]{0,8}\y(your|the|that|this) (\w+ )?(offer|quote|price|rate|deal|deadline|booking|rental|stay|hold)\y[^,]{0,25}\y(for|by|another|until|till)\y')
-     or s ~ ('\y(offer|quote|price|rate|deal)\y[^,]{0,20}\y(good|valid|open|stands?|held|extended)\y[^,]{0,15}\y(more|extra|another|additional|longer)\y')
-     or s ~ '\ywe owe you (one|an?|some|money|the|\$)\y|\ywe owe you \$|\y(expect|you(''ll| will)? get|there''s|there is|your payout)\y[^,]{0,25}\y(something|a (little|bit|few)( \w+)?) extra\y|\y(something|a (little|bit)) extra\y[^,]{0,15}\y(for you|payout|payment|from us)\y'
-     or s ~ '\y(your|the) (money|payout|cash|funds|refund)\y[^,]{0,12}\y(on (its|the) way|coming|en route|(will|''ll) (arrive|be there|land|be sent|go out))\y'
-     or s ~ '\y(you(''ll| will)?( be| get)?|you(''re| are)( being| getting)?) paid\y[^,]{0,20}\y(today|tonight|tomorrow|this week|next week|right away|(in|within|by|on|before) (the next |a |an |about )?(\d+|few|monday|tuesday|wednesday|thursday|friday|saturday|sunday|day|week|hour|end of))\y') then return 'free'; end if;
+  -- the same in other words: a bonus, a better price, more days on an offer, money by a day. What follows a "no" or a "not" gives nothing
+  v_said := regexp_replace(s, '\y(whether|no|not|never|cannot|without|\w+n''t)\y.*$', '');
+  if v_said ~ '\y(there(''s| is|''ll be| will be)|you(''ll| will|''ve| have)?( also| even)? (get|got|have|receive|earn)|(we|i)(''ll|''ve| will| have| can)?( also| gladly| happily)? (add|added|give|gave|given|send|sent|include|included)|here(''s| is)|with)\y[^,]{0,20}\ybonus\y(?! (room|page|question|card))'
+     or v_said ~ '\y(we|i)(''ll|''ve| will| have| can| could| would)?( just| also| gladly| happily)? (top(ped)? up|bump(ed)?( up)?|rais(e|ed)|increas(e|ed)|upped|up|sweeten(ed)?|boost(ed)?|improv(e|ed)|match(ed)?|beat)\y[^,]{0,6}\y(your|the|that|this|their|any|his|her|our) ([\w-]+ ){0,2}(offers?|prices?|quotes?|payouts?|amounts?|rates?|deals?)\y(?! (to|with|list))'
+     or v_said ~ '\y(we|i)(''ll|''ve| will| have| can)?( just)? bump(ed)? (it|that) up\y|\y(more|higher|better) than (the|your|our) (offer|quote|price|estimate)\y'
+     or v_said ~ '\y(we|i)(''ll|''ve| will| have| can| could| would)?( just| also| gladly| happily)? (extend(ed)?|prolong(ed)?)\y[^,]{0,8}\y(it|your|the|that|this)\y|\y(offer|quote|price|deadline|booking|rental|stay|hold)\y[^,]{0,12}\y(been|was|is) (extended|prolonged)\y|\y(we|i)(''ve| have)? (given|gave) you until\y'
+     or v_said ~ '\y(we|i)(''ll|''ve| will| have| can| could| would)?( just| also| gladly| happily)? (hold|held|keep|kept|honou?r(ed)?)\y[^,]{0,8}\y(your|the|that|this) (\w+ )?(offer|quote|price|rate|deal)\y[^,]{0,25}\y(for|another|until|till)\y'
+     or v_said ~ '\y(offer|quote|price|rate|deal)\y[^,]{0,20}\y(good|valid|open|stands?|held)\y[^,]{0,15}\y(more|extra|another|additional|longer)\y'
+     or v_said ~ '\ywe owe you (one|an?|some|money|the)\y|\ywe owe you \$|\y(expect|you(''ll| will)? get|give you|there''s|there is|your payout)\y[^,]{0,25}\y(something|a (little|bit|few)( \w+)?) extra\y|\y(something|a (little|bit)) extra\y[^,]{0,15}\y(for you|payout|payment|from us)\y'
+     or v_said ~ '\y(your|the) (money|payout|cash|funds|payment|refund)\y[^,]{0,12}\y(on (its|the) way|coming|en route|(will|''ll|should) (arrive|be there|be in|land|be sent|go out|reach)|(is|are) being sent)\y|\yyou(''ll| will)? (have|get|see) (your|the) money (by|in|on|within|today|tomorrow)\y|\y(we|i)(''ll| will)? pay you (today|tonight|tomorrow|right away|(by|on|within|in) (the |a |an )?(\d|monday|tuesday|wednesday|thursday|friday|saturday|sunday|day|week|end of))\y'
+     or v_said ~ '\y(you(''ll| will)?( be| get)?|you(''re| are)( being| getting)?) paid\y[^,]{0,20}\y(today|tonight|tomorrow|this week|next week|right away|(in|within|by|on|before) (the next |a |an |about )?(\d+|few|monday|tuesday|wednesday|thursday|friday|saturday|sunday|day|week|hour|end of))\y' then return 'free'; end if;
   -- nothing is charged. How a request, an offer or a card hold works is a fact
   if s ~ '\y(ne serez|n''êtes|serez) pas factur|\yrien à payer\y' then return 'uncharged'; end if;
   if s !~ '\y(late|extra|damages?|cleaning|tolls?|fees?|days?|nights?|weeks?|balance|again)\y' and s ~ '\y(until|unless|before|when|once|if)\y[^,]{0,30}\y(declines?|declined|approve|accept|sign|book|agree|confirm|cancel|send (a|your|the) request)\y|\y(hold on|a hold|deposit hold|just a hold)\y|\y(request|quote|offer|estimate|message)s?\y[^,]{0,20}\y(costs?|charge|free|pay)\y|\y(charge|cost|pay)\y[^,]{0,20}\y(a|the|your|an|to send a) (request|quote|estimate|offer)\y|\y(charge|cost|pay) for (quotes|estimates|requests|offers|one)\y|\ypay by gift'
@@ -431,8 +436,8 @@ select pg_temp.patch_fn('app._agent_own(uuid,text,jsonb)'::regprocedure, $o$    
 select pg_temp.patch_fn('app._agent_call(app.agent_role,app.agent_item,text,jsonb,boolean)'::regprocedure, $o$t.needs[1] || ':' || v_target)$o$, $n$v_target)$n$);
 -- a message that came in while the agent worked still counts when it ends
 select pg_temp.patch_fn('app._agent_inbox()'::regprocedure, $o$since < now() - interval '10 minutes'$o$, $n$since < now() - app._agent_settle('10 minutes')$n$);
--- the fixed text is no answer: the chat keeps waiting, with its To do, the hourly word to Sales and, without an address, the ask for one (0148)
-select pg_temp.patch_fn('app.chat_reply(jsonb)'::regprocedure, $o$  update app.chat set status = 'open', owner_id$o$, $n$  if trim(p ->> 'body') = app._agent_hold_text() and app.staff_is_agent(app.staff_now()) then
+-- the fixed text is no answer, and nor is a friendly word of an agent while a person still owes one: the chat keeps waiting, with its To do, the hourly word to Sales and, without an address, the ask for one (0148)
+select pg_temp.patch_fn('app.chat_reply(jsonb)'::regprocedure, $o$  update app.chat set status = 'open', owner_id$o$, $n$  if app.staff_is_agent(app.staff_now()) and (trim(p ->> 'body') = app._agent_hold_text() or exists (select 1 from app.todo t where t.source like 'agent\_handback:%' and right(t.source, length(c.id::text)) = c.id::text and t.done_at is null)) then
     update app.chat set status = 'waiting', waiting_since = coalesce(waiting_since, now()), told_at = case when email is null then told_at else coalesce(told_at, now()) end, last_at = now() where id = c.id;
     perform app.live_bump(array['chats', 'todos']);
     return jsonb_build_object('ok', true);

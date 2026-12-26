@@ -106,11 +106,23 @@ insert into app.sale_message (sale_id, sender, body, at) values (test.id('aa:onl
 select test.eq('only a person writes to this seller', pg_temp.end_it('sales', pg_temp.start('sales', test.id('aa:onlysale')::text)), 'handed_back false');
 select test.eq('no agent text on that sale', (select count(*) from app.sale_message where sale_id = test.id('aa:onlysale') and sender = 'staff'), 0::bigint);
 select test.eq('and the To do is there', pg_temp.todo(test.id('aa:onlysale')::text), 1::bigint);
+-- a friendly word of an agent ends nothing while a person still owes the answer
+insert into app.chat (id, status, contact_name, waiting_since, created_at, last_at) values (test.id('aa:kind'), 'waiting', 'Kim Kind', now() - interval '20 minutes', now() - interval '25 minutes', now() - interval '20 minutes');
+insert into app.chat_message (chat_id, sender, body, at) values (test.id('aa:kind'), 'visitor', 'Will you take a phone with a locked account?', now() - interval '25 minutes');
+select test.eq('handed to a person', pg_temp.end_it('sales', pg_temp.start('sales', test.id('aa:kind')::text)), 'handed_back true');
+select set_config('app.staff_id', (select staff_id::text from app.agent_role where role = 'sales'), true);
+select app.chat_reply(jsonb_build_object('id', test.id('aa:kind'), 'body', 'You are welcome.'));
+select test.eq('still waiting after "You are welcome"', (select status || ' ' || (waiting_since is not null)::text from app.chat where id = test.id('aa:kind')), 'waiting true');
+update app.chat set status = 'closed', closed_at = now() + interval '1 second' where id = test.id('aa:kind');
+select app._agent_handbacks_tick(now() + interval '2 seconds');
+select test.eq('it ended with no address: the To do is over', pg_temp.todo(test.id('aa:kind')::text), 0::bigint);
 -- more ways to give something away, and what may still be said
 select test.ok('gives something away too: ' || b, app._agent_gives(lower(b), lower(b)) is not null) from unnest(array[
   'You will be paid in 2 days.', 'You''ll get paid tomorrow.', 'We extended your offer by a week.', 'We can hold that price for you until Friday.', 'Your offer is good for two more days.', 'We will top up your offer.', 'I can bump up the price for you.',
-  'There is a bonus for you.', 'You get a bonus with this one.', 'We''ll match that price.', 'We can beat their offer.', 'We owe you one.', 'Expect something extra in your payout.', 'Your money is on its way.', 'Your payout will arrive on Monday.']) b;
+  'There is a bonus for you.', 'You get a bonus with this one.', 'We''ll match that price.', 'We can beat their offer.', 'We owe you one.', 'Expect something extra in your payout.', 'Your money is on its way.', 'Your payout will arrive on Monday.',
+  'We''ll add a bonus if you accept today.', 'If you send it this week we''ll top up your offer.', 'Accept today and we''ll give you a bonus, no strings.', 'We''ve upped your offer.', 'We''ll increase our offer for you.', 'We''ll bump it up a bit.', 'We''ll give you a bit extra.', 'You''ll get more than the quote.',
+  'I''ve extended it for you by 3 days.', 'Your offer has been extended to Friday.', 'We''ll extend the deadline.', 'We''ll honour that price for another week.', 'I''ve given you until Friday.', 'You will have your money by Friday.', 'Your money should reach you by Friday.', 'The money will be in your account tomorrow.', 'Your payment is being sent today.', 'We''ll pay you today.']) b;
 select test.eq('may still be said: ' || b, app._agent_gives(lower(b), lower(b)), null) from unnest(array[
   'Your offer is on your page, with its last day.', 'You can extend your rental on its page.', 'We do not match prices.', 'We cannot extend the offer.', 'There is no bonus.', 'You are paid by e-Transfer after we inspect the device.', 'We keep your booking details on your page.',
   'We match you with a host near you.', 'Your order is on its way.', 'We hold the deposit on your card.', 'The price is open to see on the page.', 'We raise the ladder at the front.', 'You need a little extra time to set it up.', 'Accept the offer on your page, then send the device.',
-  'We keep the price list on our site.', 'You are paid by bank transfer.']) b;
+  'We keep the price list on our site.', 'You are paid by bank transfer.', 'We match the offer to the condition of your phone.', 'We''ll keep your booking for 24 hours while you pay.', 'We can match your price list to the area.', 'We''ll send a bonus card with your flyers.', 'We pay you by e-Transfer once the device is checked.', 'Ask us, and we do not extend offers.']) b;
