@@ -1,6 +1,7 @@
 // BuyBack email layout: the CarmaCars layout (tables, dark mode, plain-text twin) re-skinned in navy and amber.
 // Shared layout: turns an email definition into an HTML template and a plain-text template.
 // Table-based, inline-styled, single column, 600px. Merge tags are left in place for the engine.
+import { CONTENT_END, CONTENT_START } from '@almash/kit/email';
 import { C, FONT, FONT_WORDMARK } from './brand.mjs';
 
 // The wordmark is text (no image to block): "BuyBack" then "Program" in amber, as on the site.
@@ -259,14 +260,14 @@ a{text-decoration:underline;}
 <td class="ref" align="right" valign="middle" style="font-family:${FONT};font-size:11px;line-height:16px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:${C.labelOnBlack};">${esc(email.ref || '')}</td>
 </tr></table>
 </td></tr>
-<tr><td class="px" bgcolor="${C.black}" style="background-color:${C.black};padding:34px ${PAD}px 38px ${PAD}px;">
+${CONTENT_START}<tr><td class="px" bgcolor="${C.black}" style="background-color:${C.black};padding:34px ${PAD}px 38px ${PAD}px;">
 <div style="width:36px;height:3px;background-color:${C.red};font-size:0;line-height:0;">&nbsp;</div>
 <div style="font-family:${FONT};font-size:11px;line-height:16px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:${C.onBlack};padding-top:14px;">${esc(heroB.eyebrow)}</div>
 <h1 class="hero-title" style="margin:0;padding-top:8px;font-family:${FONT};font-size:32px;line-height:38px;font-weight:700;letter-spacing:-0.9px;color:#FFFFFF;">${inlineHtml(heroB.title, '#FFFFFF')}</h1>
 ${heroB.lead ? `<div style="font-family:${FONT};font-size:16px;line-height:25px;color:${C.onBlack};padding-top:12px;">${inlineHtml(heroB.lead, '#FFFFFF').replace(/class="tx"/g, '')}</div>` : ''}
 </td></tr>
 <tr><td height="34" style="height:34px;font-size:0;line-height:0;">&nbsp;</td></tr>
-${blocksHtml(rest)}<tr><td class="px" style="padding:4px ${PAD}px 34px ${PAD}px;"><div class="rule" style="border-top:1px solid ${C.rule};padding-top:20px;font-family:${FONT};font-size:15px;line-height:23px;color:${C.ink};"><span class="tx">${inlineHtml(helpLine(email))}</span></div></td></tr>
+${blocksHtml(rest)}${CONTENT_END}<tr><td class="px" style="padding:4px ${PAD}px 34px ${PAD}px;"><div class="rule" style="border-top:1px solid ${C.rule};padding-top:20px;font-family:${FONT};font-size:15px;line-height:23px;color:${C.ink};"><span class="tx">${inlineHtml(helpLine(email))}</span></div></td></tr>
 <tr><td class="px foot" bgcolor="${C.wash}" style="background-color:${C.wash};padding:26px ${PAD}px 30px ${PAD}px;">
 <div><div class="logo-light">${logo(60, 'on-light')}</div><!--[if !mso]><!--><div class="logo-dark" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${logo(60, 'on-dark')}</div><!--<![endif]--></div>
 <div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${esc(reason(email))}</div>
