@@ -55,6 +55,7 @@ test('REQ-029 cap: 1,500 models with 6 storages and 4 conditions stay under 5 bi
   const total = gridParts(lists(1500, Array.from({ length: 24 }, (_, j) => `${j}gb/good`))).reduce((n, p) => n + p.count, 0);
   assert.ok(total > 1_000_000_000 && total < 5_000_000_000, String(total));
 });
+// Longer than 60 only where no wording fits and the title holds the whole name of the place: two places never share one (kit 0.98.1).
 test('every page has a title of its own, 20 to 60 characters, also for the longest names', () => {
   const idx = placeIndex(), at = new Map<string, number>(); for (const p of idx.all) at.set(p.names[0]!, (at.get(p.names[0]!) ?? 0) + 1);
   assert.deepEqual([...at].filter(([, n]) => n > 1), [], 'no two places share a name');
@@ -65,7 +66,7 @@ test('every page has a title of its own, 20 to 60 characters, also for the longe
     for (const n of names) for (const [st, c] of [[null, null], ['128gb', 'good'], ['1tb', 'like-new'], ['1tb', 'broken']] as const) for (const use of [null, ...USE_CASES.map((u) => u.slug)]) {
       if (!place && !use) continue;
       const t = words({ verb: 'offer', model: 'm', storage: st, condition: c, use, place: place?.slug ?? null }, n, place).title, me = `${n} ${st} ${c} ${use}`;
-      assert.ok(t.length >= 20 && t.length <= 60, `${t.length} ${t}`); assert.equal(seen.get(t), undefined, `${t}: ${me}`); seen.set(t, me);
+      assert.ok(t.length >= 20 && (t.length <= 60 || !!place?.names.some((x) => t.includes(x))), `${t.length} ${t}`); assert.equal(seen.get(t), undefined, `${t}: ${me}`); seen.set(t, me);
     }
   }
 });

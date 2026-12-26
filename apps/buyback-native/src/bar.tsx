@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useReducer, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Linking } from 'react-native';
+import { Linking, Platform, useWindowDimensions } from 'react-native';
 import { BarProvider, useBarAct, useBarSearch, useBarTitle, type BarConfig, type BarItem } from '@almash/kit/native-app/bar';
 import { tabTitle, type BarAt } from '@almash/kit/native-app/bar-map';
+import { pageTitle } from '@almash/kit/native-app/layout';
 import { H1 as KitH1 } from '@almash/kit/native-app/ui';
 // the kit's own parts of a page under its bar: the same modules the bar itself uses
-import { HeadCtx, type Head } from '@almash/kit/src/native-app/rn/bar-head.ts';
+import { HeadCtx, setHead, type Head } from '@almash/kit/src/native-app/rn/bar-head.ts';
 import { api } from './session';
 import { useMe } from './auth';
 import { BAR_MAP } from './bar-map';
@@ -39,16 +40,21 @@ export function Bar({ open, back, canGoBack, children }: { open: (to: string) =>
 }
 
 /** A page that stands beside another one, or under a switch of its own, does not speak for the bar: it shows its own title and search. */
-const Over = createContext<string | null>(null);
-/** `tab`: the name in large letters over the list that stands beside a page, which that list then does not say again. */
+const Over = createContext<{ name: string; h: Head } | null>(null);
+/** `tab`: the name of the tab whose list stands beside a page. The name is said in large letters once: by the phone's own bar, or by the list. */
 export function Aside({ on, tab, children }: { on: boolean; tab?: string; children: ReactNode }) {
   const h = useContext(HeadCtx);
-  return <Over.Provider value={(on && tab) || null}><HeadCtx.Provider value={on ? null : h}>{children}</HeadCtx.Provider></Over.Provider>;
+  return <Over.Provider value={useMemo(() => (on && tab && h ? { name: tab, h } : null), [on, tab, h])}><HeadCtx.Provider value={on ? null : h}>{children}</HeadCtx.Provider></Over.Provider>;
 }
 
 const first = new WeakMap<Head, string>();
 /** A page's title. The first one names the page in the bar too; on a tab a short one is the large title, and is not said twice. */
-export function H1({ children }: { children: string }) { const h = useContext(HeadCtx), over = useContext(Over); return h ? <BarH1 h={h}>{children}</BarH1> : over?.toLowerCase() === children.trim().toLowerCase() ? null : <KitH1>{children}</KitH1>; }
+export function H1({ children }: { children: string }) { const h = useContext(HeadCtx), over = useContext(Over); return h ? <BarH1 h={h}>{children}</BarH1> : over?.name.toLowerCase() === children.trim().toLowerCase() ? <PaneH1 h={over!.h}>{children}</PaneH1> : <KitH1>{children}</KitH1>; }
+function PaneH1({ h, children }: { h: Head; children: string }) {
+  const system = Platform.OS === 'ios' && !pageTitle(useWindowDimensions());
+  useLayoutEffect(() => { if (system) return; setHead(h, { big: true }); return () => setHead(h, { big: false }); }, [h, system]);
+  return system ? null : <KitH1>{children}</KitH1>;
+}
 function BarH1({ h, children }: { h: Head; children: string }) {
   const id = useId(); const [, again] = useReducer((x: number) => x + 1, 0);
   if (!first.has(h)) first.set(h, id);
