@@ -1,5 +1,6 @@
 // The staff pages of the website as app pages (staff-ops-model.ts): the same titles, words, tables and forms, built from the
 // same database reads. Pure: no server import, so each builder is unit tested with sample data.
+import { extra } from '../../greetings/words.ts';
 import { stop } from '../../../lib/dates.ts';
 import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
@@ -215,7 +216,7 @@ export function riskPage(d: { rows: RiskRow[]; flagged: number; waiting: number 
 // ---- Reviews and bonus codes
 const FROM = { site: 'our review form', profile: 'the business profile', outside: 'added by an Admin' } as const;
 export interface Review { id: string; rating: number; body: string; display_name: string; status: 'pending' | 'published' | 'hidden'; hidden_reason: string | null; created_at: string; sale_id: string | null; sale_code: string | null; source?: 'site' | 'profile' | 'outside'; review_url?: string | null; match_note?: string | null; model: string | null }
-export interface Code { code: string; cents: number; min_sale_cents: number; source: string; label: string | null; has_email: boolean; expires_at: string; uses: number; max_uses: number; created_at: string }
+export interface Code { code: string; cents: number; bps?: number | null; min_sale_cents: number; source: string; label: string | null; has_email: boolean; expires_at: string; uses: number; max_uses: number; created_at: string }
 export function reviewsPage(r: { rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }, codes: Code[], me: Me | null = null): Page {
   const page: Page = { title: 'Reviews and bonus codes', purpose: 'Every review comes from a seller we paid. Publish it as written; hide only abuse, private details or a review of the wrong business, with a reason.', primary: 'Make a code', blocks: [
     { t: 'kv', title: 'Reviews', rows: [['Waiting for you', String(r.stats.pending)], ['Published', String(r.stats.published)], ['Hidden', String(r.stats.hidden)], ['Average published', r.stats.average !== null ? `${r.stats.average} of 5` : 'none yet'], ['Sellers asked', String(r.stats.asked)]] },
@@ -228,7 +229,7 @@ export function reviewsPage(r: { rows: Review[]; stats: { published: number; pen
     { t: 'form', title: 'Make a code', act: { name: 'bonus_code_make', label: 'Make a code', done: 'Made. It is at the top of the list.', fields: [
       f('cents', 'Bonus in dollars (1 to 200)', 'money'), f('min_sale_cents', 'Smallest sale it applies to, in dollars (optional)', 'money'), f('email', 'For one person only: their email address (optional)'),
       f('days', 'Days it stays good', 'int', { value: '30' }), f('max_uses', 'How many sales may use it', 'int', { value: '1' }), f('label', 'What it is for (shown on the offer)', 'text', { hint: 'For example: Thank you for coming back' })] } },
-    { t: 'list', title: 'Bonus codes', empty: 'No codes yet.', items: codes.map((c) => ({ key: c.code, title: c.code, lines: [`Bonus: ${cad(c.cents)}`, `From: ${c.source}${c.has_email ? ', one person' : ''}`, ...(c.min_sale_cents ? [`Min. sale: ${cad(c.min_sale_cents)}`] : []), `Used: ${c.uses} of ${c.max_uses}`, `Good until ${when(c.expires_at)}`] })) }] };
+    { t: 'list', title: 'Bonus codes', empty: 'No codes yet.', items: codes.map((c) => ({ key: c.code, title: c.code, lines: [`Bonus: ${c.bps ? extra(c.bps, c.cents) : cad(c.cents)}`, `From: ${c.source}${c.has_email ? ', one person' : ''}`, ...(c.min_sale_cents ? [`Min. sale: ${cad(c.min_sale_cents)}`] : []), c.bps ? `Used: ${c.uses}, once a person` : `Used: ${c.uses} of ${c.max_uses}`, `Good until ${when(c.expires_at)}`] })) }] };
   page.blocks.push(...reviewAdmin(me));
   return page;
 }

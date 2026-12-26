@@ -10,6 +10,7 @@ import { runMail } from './mail';
 import { runTexts } from './texts';
 import { runPush } from './push';
 import { runGlance } from './glance';
+import { runHolidayGreetings } from './greetings';
 import { runImeiChecks } from './risk';
 import { gscSync } from '@/integrations/search';
 import { sendAirwallexPayouts } from '@/integrations/payouts';
@@ -41,6 +42,8 @@ async function syncSearchConsole(): Promise<void> {
 const TORONTO_OFFSET = () => Math.round((new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' })).getTime() - new Date(new Date().toLocaleString('en-US', { timeZone: 'UTC' })).getTime()) / 60000);
 
 export const JOBS: Job[] = [
+  // REQ-132 (0133): before the outbox, so a greeting held back from yesterday is stopped before anything is sent
+  { name: 'greetings', run: () => runHolidayGreetings() },
   { name: 'outbox', run: () => runMail() },
   { name: 'leads', run: () => rpc('leads_tick') },
   { name: 'sales', run: () => rpc('sales_tick') },

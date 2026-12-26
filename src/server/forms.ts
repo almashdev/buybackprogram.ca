@@ -37,7 +37,7 @@ export async function submitLead(raw: Record<string, unknown>): Promise<FormResu
   const { items, about } = leadItems(raw, kind);
   if (items === undefined) return { ok: false, message: LIST_UNREAD };
   const utm = raw.utm && typeof raw.utm === 'object' ? Object.fromEntries(Object.entries(raw.utm as Record<string, unknown>).filter(([k, v]) => /^(source|medium|campaign|term|content|ref)$/.test(k) && typeof v === 'string').map(([k, v]) => [k, String(v).slice(0, 80)])) : {};
-  const bonus = typeof raw.bonus_code === 'string' && /^[A-Za-z0-9]{6,16}$/.test(raw.bonus_code.trim()) ? raw.bonus_code.trim().toUpperCase() : null;
+  const bonus = typeof raw.bonus_code === 'string' && /^[A-Za-z0-9]{6,24}$/.test(raw.bonus_code.trim()) ? raw.bonus_code.trim().toUpperCase() : null;
   try {
     const r = await rpc<{ id: string; token: string }>('lead_capture', { p: {
       kind, form: kind, item: kind === 'buy' && typeof raw.item === 'string' && /^S[0-9]{4,8}$/.test(raw.item) ? raw.item : null, name: c.lead.name, email: c.lead.email, phone: c.lead.phone, message: c.lead.message, consent_marketing: c.lead.consent_marketing,

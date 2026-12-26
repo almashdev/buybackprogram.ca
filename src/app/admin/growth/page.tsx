@@ -1,7 +1,11 @@
 import '@almash/kit/social/social.css';
 import { SocialPlanView, SOCIAL_INTRO, type SocialFormProps, type SocialPlan } from '@almash/kit/social';
+import '@almash/kit/greetings/greetings.css';
+import { GreetingsAdmin } from '@almash/kit/greetings';
+import { GREETING_SAID, greetingNote, type Greetings } from '@/features/greetings/words';
+import { saveGreeting } from '@/server/actions/greetings';
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Kv, Table, Tabs, cad, when } from '@/features/portal/ui';
 import { env } from '@/lib/env';
 import { ask, requireAdmin } from '@/server/staff';
 
@@ -18,16 +22,35 @@ function SocialForm({ label, hidden, quiet, children }: SocialFormProps) {
   return <ActForm call="admin_do" name="social_decide" hidden={hidden} label={label} variant={quiet ? 'ghost' : 'primary'} done={DONE[hidden.do]}>{children}</ActForm>;
 }
 
+const TABS: Array<[string, string]> = [['/admin/growth', 'Growth'], ['/admin/growth?view=greetings', 'Holiday greetings']];
+async function HolidayGreetings({ said }: { said?: string }) {
+  const g = await ask<Greetings>('staff_read', 'greetings_read');
+  const answer = said ? GREETING_SAID[said] : undefined;
+  return (
+    <>
+      <Head title="Growth" purpose="A greeting by email on each holiday, with a bonus code for the next sale." />
+      <Tabs items={TABS} current="/admin/growth?view=greetings" />
+      <section className="pc">
+        {answer ? <p role="status" className={said === 'saved' ? 'pf__ok' : 'pf__err'}>{answer}</p> : null}
+        <p className="pm" style={{ marginBottom: '.75rem' }}>{greetingNote(g)} We buy, so the percent here is added to what we pay for one offer.</p>
+        <GreetingsAdmin data={g} save={saveGreeting} points={false} />
+      </section>
+    </>
+  );
+}
+
 // Growth, for Admin: the prize game, referral partners, email campaigns, social posts and the plan, and the assistant's daily allowance.
-export default async function Growth({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+export default async function Growth({ searchParams }: { searchParams: Promise<{ month?: string; view?: string; said?: string }> }) {
   await requireAdmin('/admin/growth');
   const sp = await searchParams;
+  if (sp.view === 'greetings') return <HolidayGreetings said={sp.said} />;
   const [g, partners, c, ai, social, plan] = await Promise.all([ask<{ prizes: Prize[]; stats: { plays_30d: number; claims_30d: number; codes_used: number; bonus_paid_cents: number } }>('admin_read', 'games_admin'),
     ask<Partner[]>('admin_read', 'partners_list'), ask<{ rows: Campaign[]; reach: Record<string, number>; per_day: number }>('admin_read', 'campaigns_list'), ask<Usage>('admin_read', 'ai_usage'), ask<{ rows: Post[]; per_day: number; on: boolean }>('admin_read', 'social_list'),
     ask<SocialPlan>('admin_read', 'social_plan', /^\d{4}-\d{2}-\d{2}$/.test(sp.month ?? '') ? { month: sp.month } : {})]);
   return (
     <>
       <Head title="Growth" purpose="Prize game, partners, campaigns and the assistant. Every amount is paid on top of a sale." />
+      <Tabs items={TABS} current="/admin/growth" />
       <Card title="Prize game"><Kv rows={[['Games shown and played, 30 days', String(g.stats.plays_30d)], ['Codes claimed, 30 days', String(g.stats.claims_30d)], ['Codes used on a sale', String(g.stats.codes_used)], ['Bonus paid out', cad(g.stats.bonus_paid_cents)]]} />
         <p className="pm" style={{ margin: '.5rem 0' }}>The database draws each prize by its weight. Turn the game on or off, and set when it shows, in Settings, games. A weight of 0 takes a prize off the wheel.</p>
         <Table caption="Prizes" rows={g.prizes} cols={[{ head: 'Prize', cell: (p) => p.label }, { head: 'Chance', num: true, cell: (p) => p.odds_pct !== null ? `${p.odds_pct}%` : 'off' },
