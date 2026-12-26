@@ -43,7 +43,6 @@
         "POST_NOTIFICATIONS"
       ],
       "blockedPermissions": [
-        "android.permission.RECORD_AUDIO",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION"
@@ -138,7 +137,7 @@
         "expo-camera",
         {
           "cameraPermission": "BuyBack uses the camera to scan the code on a packing slip and to photograph your ID and your device for a sale.",
-          "microphonePermission": false,
+          "microphonePermission": "BuyBack uses the microphone when you press Speak, to turn your words into text.",
           "recordAudioAndroid": false
         }
       ],
@@ -146,7 +145,14 @@
         "expo-image-picker",
         {
           "photosPermission": "BuyBack lets you choose an existing photo of your ID or device from your library, to add to a sale, to the shop or to a bug report.",
-          "microphonePermission": false
+          "microphonePermission": "BuyBack uses the microphone when you press Speak, to turn your words into text."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "BuyBack uses the microphone when you press Speak, to turn your words into text.",
+          "enableBackgroundPlayback": false
         }
       ],
       "react-native-blob-util",

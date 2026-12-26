@@ -1,3 +1,4 @@
+import { Done } from '@almash/kit/native-app/Done';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, Switch, Text, View } from 'react-native';
 import type { ApiCode } from '@almash/kit/native-app/api-core';
@@ -103,7 +104,7 @@ export function ActionForm({ a, onDone, values, quiet, later }: { a: ActionDef; 
           placeholder={f.hint ?? (f.kind === 'date' ? '2026-12-31' : f.kind === 'datetime' ? '2026-12-31 14:30' : undefined)} />;
       })}
       <Button title={a.label} kind={a.variant === 'primary' ? 'primary' : a.variant === 'danger' ? 'danger' : 'quiet'} busy={busy} onPress={press} />
-      {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.text}</Note> : null}
+      {msg?.ok ? <Done tap={false}>{msg.text}</Done> : msg ? <Note kind="bad">{msg.text}</Note> : null}
       <Sheet open={ask} onClose={() => setAsk(false)} title={a.label}><P>{a.confirm}</P><Button title={a.label} kind={a.variant === 'danger' ? 'danger' : 'primary'} onPress={run} /></Sheet>
     </View>
   );

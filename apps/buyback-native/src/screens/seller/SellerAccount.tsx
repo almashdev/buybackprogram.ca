@@ -62,7 +62,7 @@ function Home() {
       ListFooterComponent={h ? (
         <View style={{ padding: space.l, gap: space.m }}>
           {h.requests.length ? <Group title="Requests waiting for our offer" items={h.requests.map((r) => ({ title: r.text, icon: 'inbox' as const, onPress: () => open(`/my-request/${r.token}`) }))} /> : null}
-          {h.codes.length ? <><H2>Your bonus codes</H2>{h.codes.map((x) => <Card key={x}><P>{x}</P></Card>)}</> : null}
+          {h.codes?.length ? <><H2>Your bonus codes</H2>{h.codes.map((x) => <Card key={x}><P>{x}</P></Card>)}</> : null}
           {h.watches?.length ? <><H2>Your price alerts</H2>{h.watches.map((x) => <Card key={x.id}><Text style={{ color: c.text, fontWeight: '600' }}>{x.device}</Text><P quiet>{x.text}</P>
             <Button kind="quiet" title="Get my price now" onPress={() => open(x.to)} /><Button kind="quiet" title="Stop this alert" busy={w.busy} onPress={async () => { if (await w.run(() => api.post('seller', `/seller/watches/${x.id}/stop`, {}))) await st.reload(); }} /></Card>)}<Msg m={w.msg} /></> : null}
           <Group title="Your account" items={[{ title: 'Payout details and password', icon: 'user', onPress: () => open('/account/profile') }, { title: 'Updates', icon: 'bell', onPress: () => open('/account/updates') }, { title: 'Rewards', icon: 'star', onPress: () => open('/account/rewards') }, { title: 'Sell another device', icon: 'tag', onPress: () => open('/#estimator') }]} />
