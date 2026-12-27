@@ -39,6 +39,9 @@ select test.eq('and only one', app.leads_tick() ->> 'todos', '0');
 select app.door(test.id('staff:sales'), 'aal2', 'staff_do', 'lead_hold', jsonb_build_object('id', id)) from app.lead where kind = 'bulk';
 select test.ok('a hold is recorded for the person on the call', (select hold_until > now() and hold_by = test.id('staff:sales') from app.lead where kind = 'bulk'));
 select test.throws('while it is held', format($$select app.door(%L, 'aal2', 'staff_do', 'lead_claim', '{"id":"%s"}')$$, test.id('staff:sales2'), (select id from app.lead where kind = 'bulk')), 'held for a colleague');
+-- the person on the call takes the lead and gives it back: their own hold ends with it (REQ-136)
+select app.door(test.id('staff:sales'), 'aal2', 'staff_do', c, jsonb_build_object('id', (select id from app.lead where kind = 'bulk'))) from unnest(array['lead_claim', 'lead_release']) c;
+select test.ok('a lead that is given back is free at once', (select owner_id is null and hold_until is null and hold_by is null from app.lead where kind = 'bulk'));
 -- the phone line
 select test.eq('a number on a lead is found for the hub', app.customer_lookup('+15550100101') ->> 'found', 'true');
 select app.missed_call('+15550100777');

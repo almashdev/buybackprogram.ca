@@ -14,7 +14,7 @@ import { googleReady } from '@/integrations/google/oauth';
 // Seller sign-in: a password, or a link by email (which is also how a forgotten password is replaced).
 export default async function SignIn({ searchParams }: { searchParams: Promise<{ next?: string; google?: string; almash?: string }> }) {
   if (await getSeller()) redirect('/account');
-  const sp = await searchParams, next = sp.next ?? '';
+  const sp = await searchParams, next = String(sp.next ?? '');
   const m = await rpc<{ google: boolean; phone: boolean; almash: boolean }>('signin_methods').catch(() => ({ google: false, phone: false, almash: false }));
   const google = m.google && googleReady(), almash = m.almash && almashReady(), notice = customerSignInNotice(sp.almash);
   return (
@@ -23,7 +23,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         {notice ? <p role="status" className="rounded-lg border border-amber bg-amber/10 p-4 text-navy text-sm">{notice}</p> : null}
         {almash ? <AlmashSignInButton next={next} className="inline-flex w-full justify-center items-center border border-navy text-navy font-semibold px-5 py-3 rounded-lg" /> : null}
         {google ? <div><a href={`/account/sign-in/google${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="inline-flex w-full justify-center items-center gap-2 border border-navy text-navy font-semibold px-5 py-3 rounded-lg">Continue with Google</a>
-          {sp.google ? <p role="alert" className="text-sm text-destructive mt-2">{sp.google.slice(0, 200)}</p> : null}</div> : null}
+          {sp.google ? <p role="alert" className="text-sm text-destructive mt-2">{String(sp.google).slice(0, 200)}</p> : null}</div> : null}
         <SellerForm use="signIn" button="Sign in" hidden={{ next }}>
           <div><label className={label} htmlFor="si-email">Email address</label><input id="si-email" name="email" type="email" className={input} autoComplete="username" required /></div>
           <div><label className={label} htmlFor="si-pw">Password</label><input id="si-pw" name="password" type="password" className={input} autoComplete="current-password" required /></div>

@@ -14,7 +14,7 @@ export async function generateMetadata({ searchParams }: P): Promise<Metadata> {
 const trail = [['Home', '/'], ['Search']] as const;
 // Site search: models we buy (by name and by what people call them), the guides and the fixed pages.
 export default async function Search({ searchParams }: P) {
-  const q = ((await searchParams).q ?? '').trim().slice(0, 80);
+  const q = String((await searchParams).q ?? '').trim().slice(0, 80);
   const r = await siteSearch(q);
   return (
     <Page title="Search" lead="Type a model, like iPhone 13 or Galaxy S22, or a question." trail={trail}>
