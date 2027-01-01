@@ -23,6 +23,9 @@ for (const s of ['offered', 'accepted', 'label_sent', 'received', 'inspected', '
 await sql`insert into app.sale_device(sale_id,n,model_name,storage,quoted_condition,unit_cents) select s.id,1,'iPhone 13','128GB','good',coalesce(s.offer_cents,20000) from app.sale s where s.kind='online' and not exists (select 1 from app.sale_device d where d.sale_id=s.id)`;
 await sql`update app.sale set expires_at=now()+interval '5 days' where seller_id=${seller} and status='offered'`;
 const sales = await sql`select distinct on (status) id,status,token from app.sale where seller_id=${seller} order by status`, all = await sql`select distinct on (status) id,status from app.sale order by status`, at = (s) => sales.find((x) => x.status === s);
+// the film of the seller: the price it is given is the offer it signs, and the phone it photographs
+for (const { id: one13 } of [at('offered'), at('label_sent')]) {
+  await sql`update app.sale set title='iPhone 13, 128GB', offer_cents=30500, quantity=1 where id=${one13}`; await sql`update app.sale_device set model_name='iPhone 13', storage='128GB', quoted_condition='good', unit_cents=30500, model_id=(select id from app.device_model where slug='iphone-13') where sale_id=${one13} and n=1`; }
 const self = await one(sql`select app.self_test_start(${at('label_sent').id}, '{"n":1}'::jsonb) r`).catch(() => ({}));
 await sql`update app.resale_item set status='listed', listed_at=now(), sold_at=null, model_id=(select id from app.device_model where slug='iphone-13') where id=(select id from app.resale_item order by number limit 1)`;
 await sql`update app.bug_report set reporter_id=${staff.sales.id} where id=(select id from app.bug_report order by number limit 1)`;
