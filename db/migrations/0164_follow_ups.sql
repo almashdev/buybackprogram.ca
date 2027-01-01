@@ -36,7 +36,7 @@ begin
   -- answered on this lead or on another one of theirs, or closed: the To do is done
   update app.todo t set done_at = p_now from app.lead l where t.done_at is null and t.source = 'lead_mail:' || l.id and (l.status in ('won', 'lost', 'spam') or l.merged_into is not null
     or exists (select 1 from app.lead_note n join app.lead o on o.id = n.lead_id where (o.id = l.id or lower(o.email) = lower(l.email)) and n.kind in ('call', 'email', 'text') and n.author is not null and n.at > t.created_at)
-    or exists (select 1 from app.agent_item i where i.role = 'sales' and i.source = 'inbox' and i.source_ref like l.id || '@%' and i.status in ('done', 'handed_back') and i.finished_at > t.created_at));
+    or exists (select 1 from app.agent_item i where i.role = 'sales' and i.source = 'inbox' and i.source_ref like l.id || '@%' and i.status = 'done' and i.finished_at > t.created_at));
   -- the colleague who has the lead hears about the email
   insert into app.todo (title, detail, priority, source, url, assignee)
     select 'Somebody you talk to wrote an email', 'Without an answer in an hour an agent answers it. Open the lead and write back.', 1, 'lead_mail:' || l.id, '/staff/leads/' || l.id, l.owner_id
