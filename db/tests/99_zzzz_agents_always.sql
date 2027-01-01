@@ -68,6 +68,7 @@ select app.agent_desk_do(test.id('aa:adm'), 'person_only', jsonb_build_object('i
 select test.eq('the mark keeps the agent out', pg_temp.decided('sales', test.id('aa:sale')::text, pg_temp.r('lead_get', 'id', test.id('aa:lead')) || '[{"tool": "facts", "args": {}}]', 'lead_email', jsonb_build_object('lead_id', test.id('aa:lead'))), 'Only a person writes to them. Hand back.');
 -- a promise is refused, an answer goes out
 update app.chat_message set at = now() - interval '40 minutes' where chat_id = test.id('aa:chat');
+update app.chat_message set at = now() - interval '45 minutes' where chat_id = test.id('aa:chat') and sender = 'staff'; -- before the new question, so the clock cannot overtake it
 insert into app.chat_message (chat_id, sender, body, at) values (test.id('aa:chat'), 'visitor', 'And an iPad?', now() - interval '12 minutes');
 update app.chat set owner_id = null, status = 'waiting', waiting_since = now() - interval '12 minutes' where id = test.id('aa:chat');
 select pg_temp.start('sales', test.id('aa:chat')::text) as i \gset
