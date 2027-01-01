@@ -1,4 +1,4 @@
--- 0167: small things the reference platform had and we did not (almash REQ-150). See docs/changes/2027-01-01-0167_gaps_jan1.md.
+-- 0168: small things the reference platform had and we did not (almash REQ-150). See docs/changes/2027-01-01-0168_gaps_jan1.md.
 --   1. An email about a moment is not sent once the moment is over, and staff see why.
 --   2. A sign-in from a device the account never used is told to the seller.
 --   3. Only the seller accepts an offer. Sales send the offer link again.
@@ -201,4 +201,4 @@ select pg_temp.patch_fn('app.chat_get(jsonb)'::regprocedure, $o$'email', c.email
 revoke all on function app.outbox_drop_late(), app.device_words(text), app.seller_device_seen(uuid, text), app.offer_resend(jsonb), app.partner_commission_start(), app.partner_commission_tell(app.partner, integer, integer, date), app.sale_message_ack(uuid, text), app.chat_of(text, uuid) from public, anon, authenticated, service_role;
 grant execute on function app.outbox_drop_late() to service_role;
 
-update app.schema_marker set version = 167, applied_at = now();
+update app.schema_marker set version = 168, applied_at = now();

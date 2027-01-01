@@ -1,0 +1,6 @@
+{
+  "ignore": {
+    "/staff/social": "only used when the social settings have no path; they always do"
+  },
+  "datesAfter": "0167"
+}
