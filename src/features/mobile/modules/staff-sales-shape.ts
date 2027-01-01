@@ -2,6 +2,7 @@
 // It holds the one table of staff actions the app may run, the checks on what the phone sends, and small shaping helpers.
 // The database still decides who may do each action (staff_do checks the role), exactly as on the site.
 
+import { amountText } from '@almash/kit/native-app/typing';
 import { lineDetail, type QuoteLine } from '../../../lib/quote-list.ts';
 
 export type Kind = 'text' | 'long' | 'cents' | 'int' | 'bool' | 'pick' | 'date' | 'datetime';
@@ -111,7 +112,7 @@ export function def(name: string, values: Record<string, string> = {}, over: { l
 export const withOptions = (name: string, k: string, options: Opt[], init?: string): Field[] => ACTIONS[name]!.fields.map((x) => (x.k === k ? { ...x, options, ...(init ? { init } : {}) } : x));
 
 /** Dollars typed by a person to whole cents; null when empty; NaN when it is not a number. */
-export function dollarsToCents(v: string): number | null { const t = v.replace(/[$,\s]/g, ''); if (t === '') return null; if (!/^-?\d+(\.\d{1,2})?$/.test(t)) return NaN; return Math.round(Number(t) * 100); }
+export function dollarsToCents(v: string): number | null { const t = amountText(v); if (t === '') return null; if (!/^-?\d+(\.\d{1,2})?$/.test(t)) return NaN; return Math.round(Number(t) * 100); }
 
 export type ActResult = { ok: true; name: string; p: Record<string, unknown>; done: string; admin: boolean } | { ok: false; message: string };
 /** Check what the phone sent for one action and build the database parameters the same way the website's forms do: text is sent as typed,

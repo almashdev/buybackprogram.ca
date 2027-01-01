@@ -1,3 +1,4 @@
+import { amountText } from '@almash/kit/native-app/typing';
 // The Admin and investor page model the server sends (mirror of src/features/mobile/modules/admin-shape.ts in the site).
 // Pure types and small pure helpers: no React Native import, so it runs under node --test.
 export type Tone = 'ok' | 'warn' | 'bad' | 'muted';
@@ -35,7 +36,7 @@ export function payload(a: Act, v: Record<string, string | boolean>): Record<str
   const out: Record<string, string | number | boolean> = { ...(a.hidden ?? {}) };
   for (const f of a.fields ?? []) {
     const x = v[f.name]; if (x === undefined || f.kind === 'pdf') continue;
-    if (a.key === 'setting_set' && f.kind === 'number') { const n = Number(String(x).replace(/[,\s]/g, '')); out[f.name] = Number.isFinite(n) ? n : String(x); }
+    if (a.key === 'setting_set' && f.kind === 'number') { const n = Number(amountText(String(x))); out[f.name] = Number.isFinite(n) ? n : String(x); }
     else out[f.name] = x;
   }
   return out;

@@ -1,4 +1,5 @@
 // Seller part of the native app API: pure helpers (no server or database import, so unit tests run them).
+import { amountText } from '@almash/kit/native-app/typing';
 import { createHash, randomBytes } from 'node:crypto';
 import { emailForm } from '../../../lib/request-safety.ts';
 import { longDate, longWhen } from '../../../lib/dates.ts';
@@ -54,7 +55,7 @@ export function readAct(body: unknown, who: { key: string | null; ua: string | n
     : action === 'ready' ? { key: str(o.key, 20), on: o.on === true }
     : action === 'cancel' ? { have_it: o.have_it === true, reason: str(o.reason, 300) }
     : action === 'decline' ? { reason: str(o.reason) } : action === 'message' ? { body: str(o.body, 4000) }
-    : action === 'tip' ? { cents: str(o.dollars, 12) ? Math.round(Number(str(o.dollars, 12)!.replace(/[$,\s]/g, '')) * 100) : Number(str(String(o.cents ?? ''), 12)) } : {};
+    : action === 'tip' ? { cents: str(o.dollars, 12) ? Math.round(Number(amountText(str(o.dollars, 12)!)) * 100) : Number(str(String(o.cents ?? ''), 12)) } : {};
   return { ok: true, action: action as Action, p };
 }
 export const ACT_DONE: Record<Action, string> = { message: 'Sent. We reply by email.', accept: 'Signed. Thank you.', tip: 'Thank you. The team will see it.', test_start: 'Your test code is ready.', final_accept: 'Signed. Thank you.', decline: 'Saved.', final_decline: 'Saved.', ready: 'Saved.', cancel: 'Your sale is cancelled.' };
