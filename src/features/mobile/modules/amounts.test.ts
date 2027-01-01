@@ -12,3 +12,11 @@ test('no price is read by taking its commas out: the kit amountText reads it', (
     for (const file of readdirSync(dir, { recursive: true }).map(String).filter((x) => /\.tsx?$/.test(x) && !x.includes('.test.'))) assert.doesNotMatch(readFileSync(dir + file, 'utf8'), /replace\(\/\[[$\\s]*,[$\\s]*\]\/g, ''\)/, file);
   }
 });
+test('a price field of the site opens keys with a point; one that may be below zero opens every key, for its minus', () => {
+  const dir = new URL('../../../', import.meta.url).pathname; let n = 0;
+  for (const file of readdirSync(dir, { recursive: true }).map(String).filter((x) => x.endsWith('.tsx'))) {
+    for (const m of readFileSync(dir + file, 'utf8').matchAll(/([^<]*)<\/label><input [^\n]*?name="\$:[^\n]*?\/>/g)) { n++; const tag = m[0].slice(m[0].lastIndexOf('<input')); if (/\bminus\b/.test(m[1]!)) assert.doesNotMatch(tag, /inputMode/, file); else assert.match(tag, /inputMode="decimal"/, `${file}: ${tag}`); }
+  }
+  assert.ok(n > 12, `only ${n} price fields read`);
+  assert.match(readFileSync(`${dir}app/layout.tsx`, 'utf8'), /<Amounts \/>/);
+});
