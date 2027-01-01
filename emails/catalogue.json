@@ -1530,6 +1530,7 @@
    "reason",
    "sale_code",
    "sale_id",
+   "to_void",
    "who"
   ]
  },

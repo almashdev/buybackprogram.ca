@@ -58,7 +58,7 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
   }
   if (open && full) for (const t of CALL_TAPS) out.push(def('lead_outcome', { id, result: t.result, again: t.again, lost_why: t.lost_why }, { label: `${t.label}: ${t.next.charAt(0).toLowerCase()}${t.next.slice(1)}` }));
   out.push(def('lead_note_add', { id }, { fields: def('lead_note_add').fields.map((x) => x.k === 'kind' ? { ...x, init: l.has_phone && !l.first_reply_at ? 'call' : 'note' } : x) }));
-  if (open && l.email && !sale && l.kind !== 'unfinished') out.push(def('lead_ask_details', { id }), def('lead_decline', { id }));
+  if (open && l.email && !sale && ['sell', 'bulk', 'ask_us'].includes(String(l.kind))) out.push(def('lead_ask_details', { id }), def('lead_decline', { id }));
   if (open) out.push(def('lead_set_status', { id }, { fields: def('lead_set_status').fields.map((x) => x.k === 'status' ? { ...x, init: String(l.status) } : x) }));
   return out;
 }

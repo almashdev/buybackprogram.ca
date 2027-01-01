@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
 import { CallButton } from '@/features/portal/CallButton';
-import { KIND, what, type Lead, whoOf } from '@/features/portal/leads';
+import { KIND, SELLS, what, type Lead, whoOf } from '@/features/portal/leads';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
 import { lineDetail, type QuoteList } from '@/lib/quote-list';
 import { ask, requireSales } from '@/server/staff';
@@ -31,7 +31,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   // a lead linked under Where they came from is not linked again under The whole person
   const linked = [src?.merged_into, src?.duplicate_of?.id, ...(src?.repeats ?? []).map((x) => x.id)], leads = (person?.leads ?? []).filter((x) => !linked.includes(x.id));
   const open = !['won', 'lost', 'spam'].includes(l.status);
-  const canAnswer = open && !!l.email && !sale && l.kind !== 'unfinished';
+  const canAnswer = open && !!l.email && !sale && SELLS.includes(l.kind);
   const hidden = (l.phone_people ?? []).filter((p) => !(l.phone_unlocks ?? []).some((u) => u.staff_id === p.id));
   const full = l.phone && !l.phone.includes('•');
   const next = nextLine({ status: l.status, follow_up_at: src?.follow_up_at });

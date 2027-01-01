@@ -72,31 +72,47 @@ select pg_temp.patch_fn('app.label_set(jsonb)'::regprocedure, $o$label_sent_at =
 select pg_temp.patch_fn('app.texts_tidy()'::regprocedure, $o$((t.code = 'offer_reminder' and s.status <> 'offered')$o$, $n$((t.code = 'offer_reminder' and s.status <> 'offered') or (t.code = 'dropoff_reminder' and (s.status <> 'dropoff_booked' or s.dropoff_at < now()))$n$);
 
 -- ------------------------------------------------------------------ 8. whose contacts may stand in a message
--- null when the words carry only our own address or number, or the seller's; else what to take out
-create function app.contact_out_error(p_body text, p_email text, p_phone text) returns text
+-- everything the person gave us themselves: account, payout address, requests, their messages, and what was noted of a call
+create function app.contact_given(p_email text, p_sale uuid default null, p_lead text default null) returns text
+language sql stable security definer set search_path = app, pg_temp as $$
+  with s as (select * from app.sale where id = p_sale),
+       l as (select * from app.lead where id::text = p_lead or id = (select lead_id from s) or (p_email is not null and lower(email) = lower(p_email)))
+  select lower(concat_ws(' ', p_email, (select contact::text from s),
+    (select string_agg(concat_ws(' ', y.email, y.phone, y.payout_detail, (select string_agg(a.email, ' ') from app.seller_alias a where a.seller_id = y.id)), ' ') from app.seller y where y.id = (select seller_id from s) or y.email = lower(p_email)),
+    (select string_agg(concat_ws(' ', l.email, l.phone, l.message), ' ') from l),
+    (select string_agg(n.body, ' ') from app.lead_note n join l on l.id = n.lead_id),
+    (select string_agg(m.body, ' ') from app.sale_message m where m.sale_id = p_sale and m.sender = 'seller'))) $$;
+-- null when the words carry only our own address or number, or one the person gave; else what to take out
+create function app.contact_out_error(p_body text, p_given text) returns text
 language plpgsql stable security definer set search_path = app, pg_temp as $$
-declare t text := lower(coalesce(p_body, '')); k text;
+declare t text := lower(coalesce(p_body, '')); g text := lower(coalesce(p_given, '')); k text; v_ours text;
 begin
+  -- the name of a picture or a file is no address
   select h[1] into k from regexp_matches(t, '([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})', 'g') h
-   where h[1] <> lower(coalesce(p_email, '')) and split_part(h[1], '@', 2) not in ('buybackprogram.ca', split_part(lower(app.setting_text('site_email', '')), '@', 2)) limit 1;
+   where h[1] !~ '\.(png|jpe?g|gif|webp|avif|svg|heic|ico|pdf|mp4|mov)$' and h[1] !~ '@([a-z0-9-]+\.)*buybackprogram\.ca$' and h[1] <> lower(app.setting_text('site_email', ''))
+     and not exists (select 1 from regexp_matches(g, '([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})', 'g') w where w[1] = h[1]) limit 1;
   if k is not null then return 'Take out ' || k || ': a message carries our own address only.'; end if;
-  select h[1] into k from regexp_matches(t, '(?:^|[^0-9a-z])((?:\+?1[\s./-]{0,3})?\(?\d{3}\)?[\s./-]{1,3}\d{3}[\s./-]{1,3}\d{4})(?![0-9a-z])', 'g') h
-   where right(regexp_replace(h[1], '\D', '', 'g'), 10) is distinct from right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10)
-     and right(regexp_replace(h[1], '\D', '', 'g'), 10) is distinct from right(regexp_replace(app.setting_text('site_phone', ''), '\D', '', 'g'), 10) limit 1;
+  -- with no number of ours in Settings, we cannot tell ours from another
+  v_ours := regexp_replace(concat_ws(' ', nullif(app.setting_text('site_phone', ''), ''), nullif(app.setting_text('site_whatsapp', ''), '')), '[^0-9 ]', '', 'g');
+  if v_ours = '' then return null; end if;
+  -- a serial, IMEI, order or tracking number is no phone number
+  t := regexp_replace(t, '\m(serial|s/n|imei|meid|order|sale|tracking|parcel|reference|ref|invoice|ticket|claim|confirmation)\M((\s|[:#.])*\m(number|no|num|nr|code|id|is|was)\M)*[\s:#.]*[a-z0-9-]*[0-9][0-9 ./-]*', ' ', 'g');
+  select h[1] into k from regexp_matches(t, '(?:^|[^0-9a-z-])((?:\+?1[\s./-]{0,3})?\(?[2-9]\d{2}\)?[\s./-]{1,3}[2-9]\d{2}[\s./-]{1,3}\d{4})(?![0-9a-z]|[\s./-]\d)', 'g') h
+   where position(right(regexp_replace(h[1], '\D', '', 'g'), 10) in v_ours) = 0 and position(right(regexp_replace(h[1], '\D', '', 'g'), 10) in regexp_replace(g, '\D', '', 'g')) = 0 limit 1;
   if k is not null then return 'Take out ' || btrim(k) || ': a message carries our own number only.'; end if;
   return null;
 end $$;
-create function app.contact_out_check(p_body text, p_email text, p_phone text) returns void
+create function app.contact_out_check(p_body text, p_given text) returns void
 language plpgsql stable security definer set search_path = app, pg_temp as $$
-declare v text := app.contact_out_error(p_body, p_email, p_phone);
+declare v text := app.contact_out_error(p_body, p_given);
 begin
   if v is not null then raise exception '%', v using errcode = 'P0001'; end if;
 end $$;
-select pg_temp.patch_fn('app.sale_message_send(jsonb)'::regprocedure, $o$  insert into app.sale_message$o$, $n$  perform app.contact_out_check(p ->> 'body', app.sale_email(s), coalesce((select phone from app.seller where id = s.seller_id), s.contact ->> 'phone'));
+select pg_temp.patch_fn('app.sale_message_send(jsonb)'::regprocedure, $o$  insert into app.sale_message$o$, $n$  perform app.contact_out_check(p ->> 'body', app.contact_given(app.sale_email(s), s.id));
   insert into app.sale_message$n$);
-select pg_temp.patch_fn('app.sale_text_send(jsonb)'::regprocedure, $o$  if v_body ~* 'buyback' then$o$, $n$  perform app.contact_out_check(v_body, app.sale_email(s), v_phone);
+select pg_temp.patch_fn('app.sale_text_send(jsonb)'::regprocedure, $o$  if v_body ~* 'buyback' then$o$, $n$  perform app.contact_out_check(v_body, app.contact_given(app.sale_email(s), s.id));
   if v_body ~* 'buyback' then$n$);
-select pg_temp.patch_fn('app.lead_email_send(uuid, jsonb)'::regprocedure, $o$  perform pg_advisory_xact_lock($o$, $n$  perform app.contact_out_check(v_subject || ' ' || v_body, v_to, (select phone from app.lead where id::text = v_id));
+select pg_temp.patch_fn('app.lead_email_send(uuid, jsonb)'::regprocedure, $o$  perform pg_advisory_xact_lock($o$, $n$  perform app.contact_out_check(v_subject || ' ' || v_body, app.contact_given(v_to, null, v_id));
   perform pg_advisory_xact_lock($n$);
 
 -- ------------------------------------------------------------------ 2. an answer to a request
@@ -108,12 +124,13 @@ begin
   select * into l from app.lead where id = p_id for update;
   if l.id is null or not app.lead_visible(l.owner_id, l.status) then raise exception 'That lead was not found.' using errcode = 'P0001'; end if;
   if l.status not in ('new', 'contacted', 'qualified', 'quoted') then raise exception 'This lead is closed. Open it again first.' using errcode = 'P0001'; end if;
+  if l.kind not in ('sell', 'bulk', 'ask_us') then raise exception 'This is not a request to sell a device. Answer it with the email box.' using errcode = 'P0001'; end if;
   if l.source = 'unfinished_form' then raise exception 'They did not send the form, so there is no request to answer. Reach out yourself.' using errcode = 'P0001'; end if;
   if l.email is null then raise exception 'This lead left no email address.' using errcode = 'P0001'; end if;
   if not app.email_may_send(l.email, 'transactional') then raise exception 'Email to this address does not arrive. Reach them another way.' using errcode = 'P0001'; end if;
   if exists (select 1 from app.sale where lead_id = l.id and status not in ('cancelled', 'declined', 'expired', 'returned')) then raise exception 'This request has its offer. Write to the seller from the sale page.' using errcode = 'P0001'; end if;
   if length(p_words) < p_least then raise exception '%', p_empty using errcode = 'P0001'; end if;
-  perform app.contact_out_check(p_words, l.email, l.phone);
+  perform app.contact_out_check(p_words, app.contact_given(l.email, null, l.id::text));
   return l;
 end $$;
 create function app.lead_answer_vars(l app.lead) returns jsonb
@@ -124,12 +141,17 @@ language plpgsql security definer set search_path = app, pg_temp as $$
 declare v_why text := left(trim(coalesce(p ->> 'why', '')), 500); l app.lead := app._lead_to_answer((p ->> 'id')::uuid, v_why, 5, 'Write why, in a sentence the seller reads.');
 begin
   perform app.notify('request_declined', l.email, app.lead_answer_vars(l) || jsonb_build_object('reason', v_why), 'request-declined:' || l.id || ':' || md5(v_why));
-  update app.lead set first_reply_at = coalesce(first_reply_at, now()), last_contact_at = now(), owner_id = coalesce(owner_id, app.staff_now()) where id = l.id;
+  -- a refusal needs no call first; a lead with a phone number that nobody called keeps no first reply
+  update app.lead set first_reply_at = case when phone is null then coalesce(first_reply_at, now()) else first_reply_at end, last_contact_at = now(), owner_id = coalesce(owner_id, app.staff_now()) where id = l.id;
   perform app.lead_set_status(jsonb_build_object('id', l.id, 'status', 'lost', 'reason', left('We cannot buy it, and told them: ' || v_why, 300)));
   update app.todo set done_at = now() where source = 'lead_unanswered:' || l.id and done_at is null;
   perform app.live_bump(array['todos']);
   return jsonb_build_object('ok', true);
 end $$;
+-- the page of a closed request takes no quote any more
+select pg_temp.patch_fn('app.accept_now(text)'::regprocedure, $o$  if not app.setting_bool('accept_now_enabled', true) then$o$, $n$  if l.status in ('lost', 'spam') then raise exception 'This request is closed. Get a new quote, or write to us.' using errcode = 'P0001'; end if;
+  if not app.setting_bool('accept_now_enabled', true) then$n$);
+select pg_temp.patch_fn('app.my_request(text)'::regprocedure, $o$'can_accept_now', l.kind = 'sell'$o$, $n$'can_accept_now', l.kind = 'sell' and l.status not in ('lost', 'spam')$n$);
 create function app.lead_ask_details(p jsonb) returns jsonb
 language plpgsql security definer set search_path = app, pg_temp as $$
 declare v_ask text := left(trim(coalesce(p ->> 'question', '')), 1000); l app.lead := app._lead_to_answer((p ->> 'id')::uuid, v_ask, 5, 'Write what you need to know.');
@@ -182,14 +204,33 @@ begin
   perform app.live_bump(array['todos']);
 end $$;
 select pg_temp.patch_fn('app.email_suppress(text, text)'::regprocedure, E'  return v_n;\n', E'  if p_reason in (''bounce'', ''complaint'') then perform app.mail_undelivered(v_address, p_reason); end if;\n  return v_n;\n');
+-- a second reason is a new moment: the list below looks for the email just before it
+select pg_temp.patch_fn('app.email_suppress(text, text)'::regprocedure, 'set reason = excluded.reason where', 'set reason = excluded.reason, created_at = now() where');
+-- Amazon reports the mail of every sender of the account to one topic. Ours is a complaint about our own email, and a bounce of an address we wrote to.
+create function app.ses_event(p_address text, p_reason text, p_message_id text, p_source text) returns boolean
+language plpgsql security definer set search_path = app, pg_temp as $$
+declare v_to text := lower(btrim(coalesce(p_address, ''))); v_ours boolean;
+begin
+  if p_reason = 'complaint' then
+    v_ours := exists (select 1 from app.notification_outbox where message_id = nullif(p_message_id, '')) or lower(btrim(coalesce(p_source, ''), ' <>')) ~ '@([a-z0-9-]+\.)*buybackprogram\.ca$';
+  else
+    v_ours := p_reason = 'bounce' and exists (select 1 from app.notification_outbox where lower(btrim(to_address)) = v_to and status = 'sent');
+  end if;
+  if v_ours then perform app.email_suppress(v_to, p_reason); end if;
+  return v_ours;
+end $$;
+create index if not exists notification_outbox_message on app.notification_outbox (message_id) where message_id is not null;
+create index if not exists notification_outbox_to on app.notification_outbox (lower(btrim(to_address)));
 create function app.emails_undelivered(p jsonb) returns jsonb
 language sql stable security definer set search_path = app, pg_temp as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'at', x.created_at, 'to', case when app.role_now() = 'admin' then x.to_address else regexp_replace(x.to_address, '^(.).*(@.*)$', '\1•••\2') end,
       'what', coalesce((select t.label from app.notification_type t where t.code = x.code), nullif(x.subject, ''), 'Email'),
       'why', case when x.reason = 'bounce' then 'The address sends mail back' when x.reason = 'complaint' then 'They marked our email as spam' else 'It could not be sent' end,
       'url', case when x.vars ->> 'sale_id' ~ '^[0-9a-f-]{36}$' then '/staff/sales/' || (x.vars ->> 'sale_id') when x.vars ->> 'lead_id' ~ '^[0-9a-f-]{36}$' then '/staff/leads/' || (x.vars ->> 'lead_id') end) order by x.created_at desc), '[]'::jsonb)
-  from (select o.*, e.reason from app.notification_outbox o left join app.email_suppression e on e.address = lower(btrim(o.to_address)) and e.reason in ('bounce', 'complaint')
-         where o.created_at > now() - interval '30 days' and (o.status = 'failed' or (e.address is not null and o.status in ('sent', 'suppressed'))) and (o.category <> 'staff' or app.role_now() = 'admin')
+  from (select o.*, e.reason from app.notification_outbox o
+         left join (app.email_suppression e cross join lateral (select b.id from app.notification_outbox b where lower(btrim(b.to_address)) = e.address and b.status = 'sent' and coalesce(b.sent_at, b.created_at) <= e.created_at
+                     order by coalesce(b.sent_at, b.created_at) desc limit 1) back) on back.id = o.id and e.reason in ('bounce', 'complaint')
+         where o.created_at > now() - interval '30 days' and (o.status = 'failed' or e.address is not null) and (o.category <> 'staff' or app.role_now() = 'admin')
          order by o.created_at desc limit 200) x $$;
 
 -- ------------------------------------------------------------------ 5. a cancelled sale
@@ -209,7 +250,8 @@ select pg_temp.patch_fn('app.seller_act(text, uuid, uuid, text, jsonb)'::regproc
 select pg_temp.patch_fn('app.offer_withdraw(jsonb)'::regprocedure, $o$perform app.notify('offer_withdrawn', app.sale_email(s), app.sale_vars(s), 'offer-withdrawn:' || s.id); end if;$o$,
   $n$perform app.notify(case when current_setting('app.actor', true) = 'seller' then 'sale_cancelled_by_seller' else 'offer_withdrawn' end, app.sale_email(s), app.sale_vars(s), 'offer-withdrawn:' || s.id); end if;
   if s.accepted_at is not null then
-    perform app.notify_staff('staff_sale_cancelled', array['sales', 'intake', 'finance'], app.sale_vars(s) || jsonb_build_object('who', case when current_setting('app.actor', true) = 'seller' then 'The seller' else coalesce((select app.first_name(name) from app.staff where id = app.staff_now()), 'Our team') end),
+    perform app.notify_staff('staff_sale_cancelled', array['sales', 'intake', 'finance'], app.sale_vars(s) || jsonb_build_object('who', case when current_setting('app.actor', true) = 'seller' then 'The seller' else coalesce((select app.first_name(name) from app.staff where id = app.staff_now()), 'Our team') end,
+      'to_void', case when s.label_sent_at is not null then concat_ws(' ', 'prepaid label', s.label_carrier, s.label_tracking) when s.route = 'pickup' then 'courier pickup' else '' end),
       'Sale cancelled: ' || s.code, '/staff/sales/' || s.id, 'normal', 'sale-cancelled:' || s.id);
   end if;$n$);
 
@@ -242,7 +284,8 @@ create function app.lead_text_confirm(p_phone text) returns boolean
 language plpgsql security definer set search_path = app, pg_temp as $$
 declare v_sign text := coalesce(nullif(app.setting_text('notify_text_signer', ''), ''), 'Sales team');
 begin
-  if not app.setting_bool('texts_enabled', true) or not app.setting_bool('notify_text_urgent', true) or not app.text_allowed(p_phone) then return false; end if;
+  -- Canada and the United States only: a number elsewhere costs more and is no customer of ours
+  if p_phone !~ '^\+1[0-9]{10}$' or not app.setting_bool('texts_enabled', true) or not app.setting_bool('notify_text_urgent', true) or not app.text_allowed(p_phone) then return false; end if;
   if exists (select 1 from app.text_outbox where to_phone = p_phone and code is not null and created_at > now() - interval '1 day') or not app.rate_check('lead_text_confirm', 100, '1 day') then return false; end if;
   insert into app.text_outbox (to_phone, body, staff_name, code, send_after)
   values (p_phone, 'Thanks, we got your request and your number. A person calls you back. Anything to add? Reply here. - ' || v_sign, v_sign, 'contact_received', app.not_at_night());
@@ -255,11 +298,13 @@ select pg_temp.patch_fn('app.text_fall_back(uuid, text)'::regprocedure, $o$left(
   $n$left('Not sent (' || p_why || ')' || case when t.code = 'contact_received' then ': they left no email address' else ': the email of the same notice went' end, 200)$n$);
 
 -- ------------------------------------------------------------------ 9. a partner's commission
+create function app.money_exact(p_cents integer) returns text language sql immutable set search_path = app, pg_temp as $$
+  select case when p_cents % 100 = 0 then app.money(p_cents) else '$' || to_char(p_cents / 100.0, 'FM999,999,990.00') end $$;
 create function app.partner_commission_told() returns trigger
 language plpgsql security definer set search_path = app, pg_temp as $$
 begin
-  perform app.notify('partner_commission_changed', new.contact_email, jsonb_build_object('partner_name', new.name, 'partner_token', new.token, 'old_price', app.money(old.commission_cents), 'new_price', app.money(new.commission_cents)),
-    'partner-commission:' || new.id || ':' || extract(epoch from now())::bigint);
+  perform app.notify('partner_commission_changed', new.contact_email, jsonb_build_object('partner_name', new.name, 'partner_token', new.token, 'old_price', app.money_exact(old.commission_cents), 'new_price', app.money_exact(new.commission_cents)),
+    'partner-commission:' || new.id || ':' || extract(epoch from now())::bigint || ':' || new.commission_cents);
   return new;
 end $$;
 create trigger partner_commission_told after update of commission_cents on app.partner for each row
@@ -273,7 +318,8 @@ insert into app.door_route (route, fn, roles, refusal) values
   ('staff_do:lead_decline', 'app.lead_decline', '{sales}', 'This is for Sales and administrators.'),
   ('staff_do:lead_ask_details', 'app.lead_ask_details', '{sales}', 'This is for Sales and administrators.');
 
-revoke all on function app.sale_reminders(timestamptz), app.contact_out_error(text, text, text), app.contact_out_check(text, text, text), app._lead_to_answer(uuid, text, integer, text), app.lead_answer_vars(app.lead),
-  app.lead_decline(jsonb), app.lead_ask_details(jsonb), app.leads_waiting_again(timestamptz), app.mail_undelivered(text, text), app.emails_undelivered(jsonb), app.sale_cancel_by_seller(uuid, jsonb),
-  app.sell_again_ask(timestamptz), app.lead_text_confirm(text), app.partner_commission_told() from public, anon, authenticated, service_role;
+revoke all on function app.sale_reminders(timestamptz), app.contact_given(text, uuid, text), app.contact_out_error(text, text), app.contact_out_check(text, text), app._lead_to_answer(uuid, text, integer, text), app.lead_answer_vars(app.lead),
+  app.lead_decline(jsonb), app.lead_ask_details(jsonb), app.leads_waiting_again(timestamptz), app.mail_undelivered(text, text), app.ses_event(text, text, text, text), app.emails_undelivered(jsonb), app.sale_cancel_by_seller(uuid, jsonb),
+  app.sell_again_ask(timestamptz), app.lead_text_confirm(text), app.money_exact(integer), app.partner_commission_told() from public, anon, authenticated, service_role;
+grant execute on function app.ses_event(text, text, text, text) to service_role;
 update app.schema_marker set version = 159, applied_at = now();

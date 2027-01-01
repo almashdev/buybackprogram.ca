@@ -296,6 +296,7 @@ export interface AppFunctions {
   seo_page: { args: ['p_family', 'p_term', 'p_place', 'p_storage', 'p_condition']; returns: 'jsonb' };
   seo_sitemap: { args: []; returns: 'jsonb' };
   seo_type_page: { args: ['p_type', 'p_place']; returns: 'jsonb' };
+  ses_event: { args: ['p_address', 'p_reason', 'p_message_id', 'p_source']; returns: 'boolean' };
   session_ended: { args: ['p_sid', 'p_staff']; returns: 'boolean' };
   session_revoke: { args: ['p_sid', 'p_reason']; returns: 'void' };
   session_state: { args: ['p_sid', 'p_staff']; returns: 'jsonb' };

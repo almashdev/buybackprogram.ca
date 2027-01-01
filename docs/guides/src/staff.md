@@ -202,9 +202,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 4. Staff-only notes go under Notes and **Add note**.
 5. No text goes to a seller between 10 pm and 8 am. One you write in the night says that it goes in the morning.
 6. For a complaint or a hard case, press **Only a person writes to this seller**. Reminders, marketing, automatic texts and agents stop for that person. Emails about a step they took still go. Press it again to start the automatic messages.
-7. Keep other people's contacts out of a message. An email address or phone number that is not ours or the seller's is refused, and the page says which one to take out.
+7. Keep other people's contacts out of a message. An email address or phone number that is not ours or the seller's is refused, and the page says which one to take out. What the seller gave you, such as their payout address, is fine.
 8. We remind a seller by ourselves a day before a booked drop-off, and twice when a prepaid label is not used.
-9. A seller can cancel on their sale page while the device is still with them. When an accepted sale is cancelled, by them or by us, Sales, Intake and Finance get an alert.
+9. A seller can cancel on their sale page while the device is still with them. When an accepted sale is cancelled, by them or by us, Sales, Intake and Finance get an alert. The email says which label or courier to void.
 
 ## Your to-dos, alerts and bug reports {#todos}
 > blurb: Keep your list short.
