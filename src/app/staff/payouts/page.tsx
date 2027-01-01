@@ -12,6 +12,9 @@ interface Banks { on: boolean; banks: Array<{ id: string; seller_id: string; sel
 interface D { limit_cents: number; me: string; awx_on: boolean; rows: P[]; totals: { due_cents: number; due_count: number; to_approve: number; sent_today_cents: number; sent_30d_cents: number }; days: Array<{ day: string; ledger_cents: number; count: number; bank_cents: number | null; matched: boolean | null; note: string | null }> }
 const VIEWS = [['open', 'To pay'], ['late', 'Late'], ['approve', 'To approve'], ['sent', 'Sent'], ['days', 'Days and reconciliation'], ['banks', 'Bank accounts']] as const;
 // Airwallex states in plain words (direct deposit, migration 0077)
+// how the seller is paid, in words; a bank account already says what it is
+const WAYS: Record<string, string> = { etransfer: 'Interac e-Transfer', cash: 'Cash', cheque: 'Cheque', bank: 'Bank transfer', store_credit: 'Store credit' };
+const payTo = (m: string | null | undefined, d: string | null | undefined): string => (m === 'bank' && d ? d : [m ? WAYS[m] ?? m.replace(/_/g, ' ') : '', d].filter(Boolean).join(': '));
 const AWX = (a: NonNullable<P['awx']>): string => a.queued ? (a.transfer_id ? `Airwallex is sending it (${(a.status ?? 'made').toLowerCase()})` : a.error ? `Airwallex: ${a.error}` : 'On Airwallex: sends within minutes') : a.error ?? ''
 // The payout ledger. Finance prepares and sends; above the Finance limit an Admin who did not prepare it approves first.
 export default async function Payouts({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
@@ -43,7 +46,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
         : <Card title={VIEWS.find(([v]) => v === view)![1]}>
           <Table caption="Payouts" rows={d.rows} empty={view === 'open' ? 'Nothing to pay right now.' : view === 'late' ? 'Every payout is inside the promised time.' : 'Nothing here.'} cols={[
             { head: 'Sale', cell: (y) => <><Link href={`/staff/sales/${y.sale_id}`}>{y.sale_code}</Link>{y.kind === 'correction' ? <> <Badge>correction</Badge></> : null}{y.late ? <> <Badge tone="bad">late</Badge></> : null}</> },
-            { head: 'Seller', cell: (y) => y.seller_name ?? '' }, { head: 'Amount', num: true, cell: (y) => cad(y.amount_cents) }, { head: 'Pay to', cell: (y) => [y.method, y.detail].filter(Boolean).join(': ') },
+            { head: 'Seller', cell: (y) => y.seller_name ?? '' }, { head: 'Amount', num: true, cell: (y) => cad(y.amount_cents) }, { head: 'Pay to', cell: (y) => payTo(y.method, y.detail) },
             { head: 'State', cell: (y) => y.awx && y.status !== 'sent' ? <>{AWX(y.awx)}</> : y.status === 'sent' ? `Sent ${when(y.sent_at)}, ref ${y.reference}` : y.blockers.length ? <span className="pf__err">{y.blockers.join('. ')}</span> : y.status === 'failed' ? `Failed: ${y.fail_reason}` : y.status === 'ready' && y.needs_approval ? `Prepared by ${y.prepared_name}, waiting for an Admin` : y.status === 'approved' ? `Approved by ${y.approved_name}` : y.status },
             { head: 'Do', cell: (y) => y.status === 'sent' ? <ActForm call="staff_do" name="payout_fail" hidden={{ id: y.id }} label="It came back" inline confirm="Mark this payout as failed? The seller is asked to check their payout details."><label className="sr-only" htmlFor={`fr-${y.id}`}>Reason</label><input id={`fr-${y.id}`} name="reason" className="pi" placeholder="Reason" style={{ width: '9rem' }} /></ActForm>
               : y.blockers.length && !y.awx?.queued ? null

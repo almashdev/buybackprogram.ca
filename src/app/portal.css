@@ -80,7 +80,7 @@ html, body { overflow-x: clip; }
 /* Portal tables on a phone: the page-wide "wrap anywhere" rule above squeezed every column to a few letters ("iPho ne 13",
    a Done button drawn as a column). A table keeps its words whole; on a phone each row is a card (below). */
 .ptable, .ptable td, .ptable th { overflow-wrap: normal; word-break: normal; hyphens: none; }
-.ptable .pb { white-space: nowrap; }
+.ptable .pb, .ptable a[href^="/staff/sales/"] { white-space: nowrap; }
 .pt__i b { overflow-wrap: break-word; }
 /* a second figure in a tile ("5" and its amount) goes under the first, whole */
 .pt__i b small { display: block; font-size: .78rem; font-weight: 600; white-space: nowrap; }
