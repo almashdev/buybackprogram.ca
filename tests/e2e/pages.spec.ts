@@ -55,16 +55,17 @@ test.describe('seller account', () => {
     await ctx.addCookies([{ name, value, url: baseURL! }]);
     const page = await ctx.newPage();
     await noNotice(page);
-    await page.goto('/account');
+    await page.goto('/faq');
     await page.getByRole('button', { name: 'Chat with us' }).click();
     await page.getByLabel('Your message').fill('Where is my parcel now?');
     await page.getByRole('button', { name: 'Send' }).click();
     await expect(page.getByText('Where is my parcel now?')).toBeVisible();
     const key = await page.evaluate(() => localStorage.getItem('bb_chat'));
-    await page.getByRole('button', { name: 'Close the chat' }).click();
+    await page.goto('/account');
     await page.getByRole('button', { name: 'Sign out' }).click();
     await page.waitForURL('**/account/sign-in');
     expect(await page.evaluate(() => localStorage.getItem('bb_chat'))).toBeNull();
+    await page.goto('/faq');
     await page.getByRole('button', { name: 'Chat with us' }).click();
     await expect(page.getByText('Where is my parcel now?')).toHaveCount(0);
     // the old key in hand, signed out: nothing

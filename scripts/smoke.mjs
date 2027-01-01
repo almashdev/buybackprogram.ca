@@ -211,6 +211,8 @@ const sellRow = async (who, call, name, p = {}) => (await sql`select app.door(${
 await sql`update app.lead set owner_id = ${sales.id} where id = ${leadId}`;
 const offer = await sellRow(sales, 'staff_do', 'offer_create', { lead_id: leadId });
 await sellRow(sales, 'staff_do', 'offer_send', { id: offer.id });
+// the offer email goes out while the offer is open: one that waits until it is answered is not sent (0167)
+await fetch(BASE + '/api/tick', { method: 'POST', headers: { authorization: `Bearer ${e.TICK_SECRET}` } });
 const sale = (await sql`select id, token, code, offer_cents from app.sale where id = ${offer.id}`)[0];
 const salePage = await get(`/sale/${sale.token}`); const sh = await salePage.text();
 ok('the offer page shows the price, the signing form and is noindex', salePage.status === 200 && sh.includes(`$${Math.round(sale.offer_cents / 100)}`) && sh.includes('Accept and sign') && sh.includes('Full legal name') && /noindex/.test(sh + (salePage.headers.get('x-robots-tag') ?? '')));
