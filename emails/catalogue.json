@@ -434,6 +434,22 @@
   ]
  },
  {
+  "code": "dropoff_reminder",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A booked drop-off is a day away (setting).",
+  "timing": "Once for each booked time",
+  "subject": "Reminder: your drop-off on {{dropoff_time}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "dropoff_address",
+   "dropoff_time",
+   "sale_code",
+   "sale_token"
+  ]
+ },
+ {
   "code": "final_offer_ready",
   "audience": "seller",
   "category": "transactional",
@@ -541,6 +557,22 @@
   ]
  },
  {
+  "code": "label_reminder",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A prepaid label went out and the device is not here some days later (setting).",
+  "timing": "Twice at most for each label",
+  "subject": "Your prepaid label for {{device_name}} is waiting",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "carrier",
+   "device_name",
+   "sale_code",
+   "sale_token",
+   "tracking"
+  ]
+ },
+ {
   "code": "lead_staff_message",
   "audience": "seller",
   "category": "transactional",
@@ -636,6 +668,21 @@
   ]
  },
  {
+  "code": "partner_commission_changed",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "An Admin changes the commission of a referral partner.",
+  "timing": "At once",
+  "subject": "Your commission is now {{new_price}} a device",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "new_price",
+   "old_price",
+   "partner_name",
+   "partner_token"
+  ]
+ },
+ {
   "code": "payout_failed",
   "audience": "seller",
   "category": "transactional",
@@ -698,6 +745,35 @@
   ]
  },
  {
+  "code": "request_declined",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Sales press We cannot buy it on a request.",
+  "timing": "At once",
+  "subject": "About your {{device_name}}: we cannot buy it",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "first_name",
+   "reason"
+  ]
+ },
+ {
+  "code": "request_needs_info",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Sales press Ask for a detail on a request.",
+  "timing": "At once",
+  "subject": "One question about your {{device_name}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "first_name",
+   "question",
+   "request_token"
+  ]
+ },
+ {
   "code": "review_reminder",
   "audience": "seller",
   "category": "transactional",
@@ -753,6 +829,33 @@
    "first_name",
    "perk_text",
    "tier_label"
+  ]
+ },
+ {
+  "code": "sale_cancelled_by_seller",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A seller cancels an accepted sale before the device arrives.",
+  "timing": "At once",
+  "subject": "You cancelled sale {{sale_code}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "sale_code"
+  ]
+ },
+ {
+  "code": "sell_again",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "Some weeks after a payout (setting), when the person may get marketing email and has not come back by themselves.",
+  "timing": "Once for a sale, at most once in half a year",
+  "subject": "Another device in a drawer, {{first_name}}?",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "first_name",
+   "unsubscribe_url"
   ]
  },
  {
@@ -1414,6 +1517,24 @@
   ]
  },
  {
+  "code": "staff_sale_cancelled",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A sale that was accepted is cancelled, by the seller or by our team.",
+  "timing": "At once",
+  "subject": "Sale cancelled: {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "final_price",
+   "reason",
+   "sale_code",
+   "sale_id",
+   "to_void",
+   "who"
+  ]
+ },
+ {
   "code": "staff_self_test_done",
   "audience": "staff_intake",
   "category": "transactional",
@@ -1458,7 +1579,7 @@
   "audience": "staff_sales",
   "category": "transactional",
   "trigger": "A lead is unclaimed after the unassigned setting (minutes).",
-  "timing": "Once per lead",
+  "timing": "Then again while nobody takes it, by day: after 1, 2, 4, 8 and 16 hours (setting)",
   "subject": "A lead is still unclaimed",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [

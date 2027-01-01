@@ -7,7 +7,7 @@ import { useNav } from '../../nav';
 import { Button, H1, Note, P, Reveal, Screen, useTheme } from '../../ui';
 import type { ScreenProps } from '../types';
 import { Async, Msg, Section, useDo, useLoad } from './kit';
-import { AcceptCard, FinalCard, Messages, NowCard, ReadyCard, Steps, TestCards, TipCard } from './SaleParts';
+import { AcceptCard, CancelCard, FinalCard, Messages, NowCard, ReadyCard, Steps, TestCards, TipCard } from './SaleParts';
 import { SignIn } from './SignIn';
 import type { SaleVM } from './types';
 
@@ -61,6 +61,7 @@ export function SaleBody({ by }: { by: { id: string } | { token: string } }) {
             </Section>
           ) : null}
           {s.messages ? <Messages m={s.messages} act={act} busy={a.busy} /> : null}
+          {s.can_cancel ? <CancelCard act={act} busy={a.busy} /> : null}
           <Msg m={a.msg} />
         </>
       )}</Async>

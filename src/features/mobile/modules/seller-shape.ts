@@ -1,7 +1,7 @@
 // Seller pages for the native app: the data of each site page, shaped into the words the site shows. Pure (unit tested).
 import { lineDetail, priceRows, type QuoteList } from '../../../lib/quote-list.ts';
 import { STATUS, cap, dollars, longDate, longWhen } from './seller-core.ts';
-import { ENDED, idSide, idWords, needsId, nextForRequest, nextStep, readySteps, stop, type NextStep, type StepLink } from '../../seller/next-step.ts';
+import { ENDED, canCancel, idSide, idWords, needsId, nextForRequest, nextStep, readySteps, stop, type NextStep, type StepLink } from '../../seller/next-step.ts';
 
 export interface Method { id: string; label: string; detail_label: string | null }
 export interface Cta { label: string; to: string }
@@ -159,7 +159,7 @@ export interface SaleVM {
   price_signed: string | null; tests: TestVM[];
   id_card: null | { heading: string; reason: string | null; text: string; side: 'id_front' | 'id_back' }; id_wait: string | null;
   messages: null | { empty: string | null; list: Array<{ id: string; mine: boolean; who: string; body: string }>; can_send: boolean };
-  can_upload: boolean;
+  can_upload: boolean; can_cancel: boolean;
 }
 const BILL = (bulk: boolean) => (bulk ? 'Read the bulk sale agreement' : 'Read the bill of sale');
 
@@ -214,7 +214,7 @@ export function shapeSale(s: SaleIn, o: { dropoff: boolean; tip: TipIn | null; a
       text: idWords(s), side: idSide(s) } : null,
     id_wait: s.signed && s.identity === 'pending' && !ended ? 'Your ID is with us for review. This usually takes less than one business day.' : null,
     messages: s.offered_at ? { empty: s.messages.length ? null : 'Questions about this sale? Write to us here.', list: s.messages.map((m) => ({ id: m.id, mine: m.sender === 'seller', who: `${m.sender === 'seller' ? 'You' : m.staff}, ${longWhen(m.at)}`, body: m.body })), can_send: !ro } : null,
-    can_upload: !ro
+    can_upload: !ro, can_cancel: !ro && canCancel(s.status)
   };
 }
 
