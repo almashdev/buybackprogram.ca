@@ -1,6 +1,8 @@
 // The walk's hands (entry.tsx imports this first): React tells it of every page it draws, so the walk can press a button by its name,
 // type in a field and read what a page says. It goes round the finger only: the press runs the app's own code, and the keyboard is the phone's.
 import type { HostInstance } from 'react-native';
+// @ts-expect-error the renderer's own list has no types
+import { createPublicInstance } from 'react-native/react-private-interface';
 type Fiber = { child: Fiber | null; sibling: Fiber | null; return: Fiber | null; type: unknown; /** the words themselves for a piece of text */ memoizedProps: Record<string, unknown> | string | null; stateNode: unknown };
 const roots = new Set<{ current: Fiber }>(), none = () => {};
 (globalThis as Record<string, unknown>).__REACT_DEVTOOLS_GLOBAL_HOOK__ = { isDisabled: false, supportsFiber: true, renderers: new Map(), inject: () => 1, checkDCE: none, on: none, emit: none,
@@ -38,7 +40,9 @@ export async function tick(high: number): Promise<number> {
 }
 export type Box = { y: number; height: number };
 const box = (h: HostInstance) => new Promise<Box>((r) => { h.measureInWindow((_x, y, _w, height) => r({ y, height })); });
-const host = (f: Fiber) => { const c = (f.stateNode as { canonical: { publicInstance: HostInstance | null } }).canonical; if (!c.publicInstance) throw new Error('a part of the page without its handle'); return c.publicInstance; };
+/** A part of the page as the phone knows it. React makes this handle only when somebody asks for it, so a part nobody has touched has none yet: it is made here the same way (getPublicInstance in the renderer). */
+type Canonical = { publicInstance: HostInstance | null; nativeTag: number; viewConfig: unknown; internalInstanceHandle: unknown; publicRootInstance?: unknown };
+const host = (f: Fiber) => { const c = (f.stateNode as { canonical: Canonical }).canonical; return c.publicInstance ??= (createPublicInstance as (...a: unknown[]) => HostInstance)(c.nativeTag, c.viewConfig, c.internalInstanceHandle, c.publicRootInstance ?? null); };
 const isField = (f: Fiber) => typeof f.type === 'string' && /^RCT(Singleline|Multiline)TextInputView$/.test(f.type) && props(f).editable !== false;
 type List = { scrollTo: (p: { y: number; animated: boolean }) => void };
 const listOf = (f: Fiber) => up(f, (x) => typeof (x.stateNode as { scrollTo?: unknown } | null)?.scrollTo === 'function');
