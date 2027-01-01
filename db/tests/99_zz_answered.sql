@@ -108,14 +108,14 @@ select test.eq('the signed-in seller gets the saved address', app.seller_sale(te
 select test.eq('the private link does not', app.sale_public(repeat('c3', 32)) ? 'saved', false);
 select app.door(test.id('staff:an_ada'), 'aal2', 'staff_do', 'seller_person_only', jsonb_build_object('id', test.id('an:sale'), 'on', true));
 delete from app.text_outbox where to_phone = '+15550170003';
-select test.eq('a reminder does not go', app.notify('offer_reminder', 'sam@people.example', jsonb_build_object('sale_id', test.id('an:sale')), 'an:rem') is null, true);
+select test.eq('a reminder does not go', app.notify('offer_reminder', 'sam@people.example', jsonb_build_object('sale_id', test.id('an:sale'), 'offer_price', '$400.00', 'device_name', 'iPhone 13', 'offer_valid_until', 'January 20, 2027'), 'an:rem') is null, true);
 select test.eq('the notice of a step does, by email', app.notify('payout_failed', 'sam@people.example', '{"amount":"$100","device_name":"iPhone 13"}', 'an:step') is not null, true);
 select test.eq('with no text', (select count(*) from app.text_outbox where to_phone = '+15550170003'), 0::bigint);
 insert into app.email_suppression (address, reason) values ('sam@people.example', 'bounce');
 select test.throws('an email to an address that sends mail back is not saved as sent', format('select app.sale_message_send(%L)', jsonb_build_object('id', test.id('an:sale'), 'body', 'Hello Sam')));
 delete from app.email_suppression where address = 'sam@people.example';
 select set_config('app.staff_id', test.id('staff:an_ada')::text, false);
-select test.eq('what a colleague sends by hand goes', app.notify('offer_reminder', 'sam@people.example', jsonb_build_object('sale_id', test.id('an:sale')), 'an:hand') is not null, true);
+select test.eq('what a colleague sends by hand goes', app.notify('offer_reminder', 'sam@people.example', jsonb_build_object('sale_id', test.id('an:sale'), 'offer_price', '$400.00', 'device_name', 'iPhone 13', 'offer_valid_until', 'January 20, 2027'), 'an:hand') is not null, true);
 select set_config('app.staff_id', '', false);
 update app.sale set status = 'declined' where id = test.id('an:sale');
 select test.eq('someone we know is heard whatever the words say', pg_temp.mail('an-7', 'sam@people.example', '{"why":"bank"}') ->> 'matched', 'new_lead');

@@ -117,7 +117,7 @@ select test.eq('a lead somebody took is quiet', pg_temp.rung('taken'), 0::bigint
 
 -- 5. email that came back
 select pg_temp.sale('back', 'accepted');
-select app.notify('offer_reminder', 'back@people.example', jsonb_build_object('sale_id', test.id('el:back')), 'el:back');
+select app.notify('offer_reminder', 'back@people.example', jsonb_build_object('sale_id', test.id('el:back'), 'offer_price', '$400.00', 'device_name', 'iPhone 13', 'offer_valid_until', 'January 20, 2027'), 'el:back');
 update app.notification_outbox set status = 'sent' where to_address = 'back@people.example';
 create function pg_temp.back_todos() returns bigint language sql as $$ select count(*) from app.todo where source = 'mail_undelivered:' || md5('back@people.example') $$;
 select app.email_suppress('back@people.example', 'unsubscribe');

@@ -31,7 +31,7 @@ create function pg_temp.todos(p_like text) returns text language sql as $$ selec
 select test.eq('what fits goes, the rest waits', pg_temp.fit(25000, 'k5a', 'k5b', 'k5c'), 'BC 1 90050');
 select test.eq('one To do says what is missing, to the cent', pg_temp.todos('payout_wallet'), 'Add $855.50 CAD to the Airwallex wallet: 1 payout waits for money and goes out in the next run after that');
 select test.eq('an empty wallet sends nothing', pg_temp.fit(0, 'k5a', 'k5b', 'k5c'), ' 3 110550');
-select test.eq('the same To do, with the new amount', pg_temp.todos('payout_wallet'), 'Add $1105.50 CAD to the Airwallex wallet: 3 payouts wait for money and go out in the next run after that');
+select test.eq('the same To do, with the new amount', pg_temp.todos('payout_wallet'), 'Add $1,105.50 CAD to the Airwallex wallet: 3 payouts wait for money and go out in the next run after that');
 select test.eq('enough money: all go', pg_temp.fit(110550, 'k5a', 'k5b', 'k5c'), 'ABC 0 0');
 select test.ok('and the To do closes', pg_temp.todos('payout_wallet') is null);
 select test.throws('no wallet amount is not taken for an empty wallet', format($$select app.payout_awx_fit('{"ids": ["%s"]}')$$, test.id('payout:k5a')), 'No wallet amount');
