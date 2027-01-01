@@ -4,6 +4,7 @@ import { greetingDay } from '@almash/kit/greetings/model';
 import { extra, greetingNote, type Greetings } from '../../greetings/words.ts';
 import { cad } from '../../../lib/cad.ts';
 import { shortDay, shortWhen } from '../../../lib/dates.ts';
+import { sourceName } from '../../../lib/source-words.ts';
 import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model';
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, STATE_WORDS, channelName, formatName, monthName, planSummary, postActions, type SocialPlan } from '@almash/kit/social/model';
@@ -40,7 +41,7 @@ export function overviewPage(t: Today, staff: StaffRow[], now = Date.now()): Adm
   return { title: 'Overview', purpose: 'The business at a glance: quotes, leads, where they come from, and whether the site is healthy.', blocks: [
     { t: 'tiles', items: [{ k: 'Quotes, 7 days', v: String(t.quotes_7d), to: '/staff/quotes' }, { k: 'Leads, 7 days', v: String(t.leads_7d), to: '/staff/leads' }, { k: 'Quote to request', v: t.quote_people_7d ? `${Math.round((t.quote_requests_7d / t.quote_people_7d) * 100)}%` : 'n/a' },
       { k: 'Open pool', v: String(t.leads.pool), warn: t.leads.pool > 0, to: '/staff/leads?scope=pool' }, { k: 'Reply overdue', v: String(t.leads.unanswered), warn: t.leads.unanswered > 0 }, { k: 'Site checks failing', v: String(t.checks_failing), warn: t.checks_failing > 0, to: '/admin/health' }] },
-    card('Leads by source, 30 days', [rows('No leads yet.', t.by_source.map((s) => ({ title: s.source, lines: [`Leads: ${s.leads}`, `Won: ${s.won}`] })))]),
+    card('Leads by source, 30 days', [rows('No leads yet.', t.by_source.map((s) => ({ title: sourceName(s.source), lines: [`Leads: ${s.leads}`, `Won: ${s.won}`] })))]),
     card('Newest leads', [rows('No new leads.', t.newest.map((l) => {
       const overdue = l.status === 'new' && !l.first_reply_at && !!l.first_reply_due_at && new Date(l.first_reply_due_at).getTime() < now;
       return { title: `${when(l.created_at)}, ${l.name ?? 'No name'}`, to: `/staff/leads/${l.id}`, ...(overdue ? { badge: { text: 'reply overdue', tone: 'bad' as Tone } } : {}),
@@ -367,10 +368,11 @@ export function agentsPage(d: AgentOverview): AdminPage {
 export interface LensOverview { totals: { views: number; sessions: number; rage: number; dead: number; avg_depth: number };
   pages: Array<{ path: string; device: LensDevice; views: number; rage: number; dead: number }>; channels: Array<{ channel: string; group: string; sessions: number }> }
 export function lensPage(d: LensOverview): AdminPage {
+  const n = (x: number, word: string) => `${x} ${word}${x === 1 ? '' : 's'}`;
   return { title: 'Lens', purpose: "Where people click, where they get stuck and how far they read on the public pages. Replays and the Watch page are on the website.", blocks: [
-    card('Last 7 days', [p(`${d.totals.views} page views in ${d.totals.sessions} visits, read ${d.totals.avg_depth}% on average`), p(`${d.totals.rage} rage clicks, ${d.totals.dead} dead clicks`)]),
-    card('Pages where people get stuck', [rows('No page has a stuck click yet.', d.pages.map((x): Row => ({ title: pageName(x), badge: { text: `${x.rage} rage, ${x.dead} dead`, tone: 'warn' as Tone }, lines: [`${x.views} views`] })))]),
-    card('Where visits came from', [rows('No visits kept yet.', d.channels.map((c): Row => ({ title: CHANNEL_LABEL[c.channel] ?? c.channel, lines: [`${c.sessions} visits${c.group === 'ai' ? ', an AI answer engine' : ''}`] })))])
+    card('Last 7 days', [p(`${n(d.totals.views, 'page view')} in ${n(d.totals.sessions, 'visit')}, read ${d.totals.avg_depth}% on average`), p(`${n(d.totals.rage, 'rage click')}, ${n(d.totals.dead, 'dead click')}`)]),
+    card('Pages where people get stuck', [rows('No page has a stuck click yet.', d.pages.map((x): Row => ({ title: pageName(x), badge: { text: `${n(x.rage, 'rage click')}, ${n(x.dead, 'dead click')}`, tone: 'warn' as Tone }, lines: [n(x.views, 'view')] })))]),
+    card('Where visits came from', [rows('No visits kept yet.', d.channels.map((c): Row => ({ title: CHANNEL_LABEL[c.channel] ?? c.channel, lines: [`${n(c.sessions, 'visit')}${c.group === 'ai' ? ', an AI answer engine' : ''}`] })))])
   ] };
 }
 
@@ -398,7 +400,7 @@ export function deckPage(deck: DeckLite, updates: UpdateLite[]): AdminPage {
     ...(s.kind === 'figures' && s.figures ? [{ t: 'rows' as const, empty: '', rows: s.figures.map((f) => ({ title: `${f.label}: ${f.value}`, lines: [`Source: ${f.source}`] })) }] : []),
     ...(s.kind === 'updates' ? [updates.length ? { t: 'rows' as const, empty: '', rows: updates.slice(0, s.count ?? 3).map((u) => ({ title: `${u.title}${u.date ? ` (${u.date})` : ''}`, lines: [u.summary] })) } : p('No updates yet.')] : []),
     ...(s.note ? [p(`Notes: ${s.note}`)] : [])]);
-  return { title: deck.title, ...(deck.asOf ? { purpose: `As of ${deck.asOf}` } : {}), blocks: [...deck.slides.map(slide),
+  return { title: deck.title, ...(deck.asOf ? { purpose: `As of ${longDay(deck.asOf)}` } : {}), blocks: [...deck.slides.map(slide),
     card('Investor updates', [p('What each release added, newest first.'), rows('No updates yet.', updates.map((u) => ({ title: `${u.title}${u.date ? ` ${u.date}` : ''}`, lines: [...(u.summary ? [u.summary] : []), ...u.points] })))])] };
 }
 

@@ -29,7 +29,7 @@ export default async function Hub({ params }: P) {
   const near = idx.nearby(p, 12); const kids = idx.children(p, 24);
   const trail = [['Home', '/'], ['Places', '/in'], [p.name]] as Array<readonly [string, string?]>;
   return (
-    <Page title={`Sell a used device in ${p.name}`} trail={trail} lead={ok ? `We buy used phones, tablets and laptops by mail from anywhere in Canada, including ${placeLabel(p)}. Paid by ${s.payout_methods_text}, ${s.payout_time_text}.` : `We do not buy from ${p.country} yet. Buying here is coming soon.`}>
+    <Page title={`Sell a used device in ${p.name}`} trail={trail} lead={ok ? `We buy used phones, tablets and laptops by mail from anywhere in Canada${p.kind === 'country' ? '' : `, including ${placeLabel(p)}`}. Paid by ${s.payout_methods_text}, ${s.payout_time_text}.` : `We do not buy from ${p.country} yet. Buying here is coming soon.`}>
       {p.population ? <p className="text-grey-text mb-8">{p.name} has about {p.population.toLocaleString('en-CA')} people (GeoNames, CC BY 4.0).</p> : null}
       {ok ? cat.types.filter((t) => t.models.some((m) => m.storages.length)).map((t) => <section key={t.id} className="mb-10" aria-labelledby={`t-${t.id}`}><h2 id={`t-${t.id}`} className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">{typeTitle(t.plural)} we buy in {p.name}</h2>
         <ul className="flex flex-wrap gap-3">{t.models.filter((m) => m.storages.length).slice(0, 24).map((m) => <li key={m.slug}><Link className={pill} href={`/offer/${m.slug}/in/${p.slug}`}>Sell my {m.name}</Link></li>)}</ul></section>) : null}

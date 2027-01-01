@@ -80,7 +80,7 @@ export async function OfferPage(a: OfferArgs) {
   const sections = [
     d.prices.length ? priceSection({ name: m.name, an: an(m.name), prices: d.prices, storages, conds, one: w.one ?? null, low: d.low_price_cents, top: d.top_price_cents, updated: d.updated_on, history: a.place ? null : d.history,
       paras: a.place ? [`From ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition, the same offer wherever you mail it from.`]
-        : [`These are the prices we pay today for an unlocked ${m.name}. A carrier-locked ${m.name} is offered a little less. ${m.synonyms.length ? `Also searched as: ${m.synonyms.join(', ')}.` : ''}`.trim()],
+        : [`These are the prices we pay today for an unlocked ${m.name}. A carrier-locked ${m.name} is offered a little less.`],
       links: [...(a.place ? [{ href: `/worth/${m.slug}`, label: `See the ${m.name} price table` }] : [{ href: '/devices#conditions', label: 'How we grade condition' }]), ...priceLinks] }) : null,
     d.place ? placeSection({ heading: `Selling from ${d.place.name}`, place: d.place.name, served: true, population: d.place.population, daysMin: d.place.days_min, daysMax: d.place.days_max, estimate: !d.place.carrier_confirmed, payout: s.payout_time_text, sellers: d.place.sellers_paid, paras: [
       ...(d.place.area && d.place.area !== d.place.name ? [`${d.place.name} is in ${d.place.area}, Ontario. We buy by mail from anywhere in the province.`] : []),

@@ -24,7 +24,7 @@ export function StaffDashboard({ query }: ScreenProps) {
           { k: 'Paid to sellers', v: cad(d.paid_cents) }, { k: 'Offers expired', v: f.expired ?? 0, warn: (f.expired ?? 0) > 0 }, { k: 'Returned', v: f.returned ?? 0 }]} />
         <Tiles items={[{ k: 'Average first reply', v: nd(d.avg_first_reply_minutes, ' min') }, { k: 'Average days from accepted to paid', v: nd(d.avg_days_to_payout) }, { k: 'Graded differently from the description', v: nd(d.regrade_rate_pct, '%') }]} />
         <Section title="By person">{(d.by_person ?? []).length ? d.by_person.map((r: R) => <Row key={r.name} title={r.name} detail={`${r.offers} offers, ${r.accepted} accepted`} trailing={cad(r.paid_cents)} />) : <P quiet>No offers in this period.</P>}</Section>
-        <Section title="By source">{(d.by_source ?? []).length ? d.by_source.map((r: R) => <Row key={r.source} title={r.source} detail={`${r.leads} leads, ${r.accepted} accepted`} trailing={pct(r.accepted, r.leads)} />) : <P quiet>No leads in this period.</P>}</Section>
+        <Section title="By source">{(d.by_source ?? []).length ? d.by_source.map((r: R) => <Row key={r.source} title={r.source.startsWith("page:") ? `Own page of ${r.source.slice(5)}` : r.source.replace(/_/g, " ")} detail={`${r.leads} ${r.leads === 1 ? "lead" : "leads"}, ${r.accepted} accepted`} trailing={pct(r.accepted, r.leads)} />) : <P quiet>No leads in this period.</P>}</Section>
       </Screen>); }}</Load>
   );
 }

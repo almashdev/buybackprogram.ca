@@ -10,5 +10,5 @@ export function PublicExtras() {
   const path = usePathname() ?? '/';
   if (PRIVATE.test(path)) return null;
   // the game's prize is extra money on a sale to us, so it stays out of the shop, where people buy
-  return <><ChatWidget />{/^\/shop(\/|$)/.test(path) ? null : <GameGate />}</>;
+  return <><ChatWidget />{/^\/(shop|fr)(\/|$)/.test(path) ? null : <GameGate />}</>;
 }
