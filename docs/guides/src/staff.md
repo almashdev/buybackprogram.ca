@@ -331,6 +331,14 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 1. On a sale, **What the photos say** shows what was read from the photos: the IMEI, serial or model on a device photo, and the name, birth date and expiry on an ID photo (Finance only). It also says when the name or the IMEI matches. Compare it with the photo; a reading never approves anything.
 2. For the shop, choose a touch-up beside an original photo (**Plain background**, **Fix the light** or **Straighten**) and press **Touch up**. Open **after**, then press **Approve** or **Reject**. The device and its marks are never changed, and the original is kept.
 
+## The shop by kind {#shop-kinds}
+> blurb: For Sales and Intake: how the site picks a device for a buyer.
+
+1. In the shop a buyer can press a kind, such as **iPhone** or **MacBook**. The site opens the device of that kind with the lowest price. It never picks a broken or a reserved one.
+2. When you add a device by hand, write its full name in **Model** (iPhone 13, Galaxy S22). The kind comes from it.
+3. A request that says "or any iPhone at that price" came from a pick. If that device is gone, offer the next one of the kind at the same price or less.
+4. The To do "Nothing for sale in the shop under" names the kinds with no device. It closes by itself when each has one.
+
 ## Finance model {#finance-model}
 > blurb: For Finance: the forecast and each month's real figures.
 

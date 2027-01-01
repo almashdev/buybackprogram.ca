@@ -1,4 +1,4 @@
--- 0159: emails and leads that were missing (almash REQ-150). See docs/changes/2027-01-01-0159_emails_and_leads.md.
+-- 0161: emails and leads that were missing (almash REQ-150). See docs/changes/2027-01-01-0161_emails_and_leads.md.
 --   1. Reminders: a booked drop-off (a day before), and a prepaid label nobody used (twice at most).
 --   2. Sales answer a request that we cannot buy, or ask for what is missing, and the seller gets an email.
 --   3. A new request nobody took alerts Sales again, each wait twice as long as the one before.
@@ -322,4 +322,4 @@ revoke all on function app.sale_reminders(timestamptz), app.contact_given(text, 
   app.lead_decline(jsonb), app.lead_ask_details(jsonb), app.leads_waiting_again(timestamptz), app.mail_undelivered(text, text), app.ses_event(text, text, text, text), app.emails_undelivered(jsonb), app.sale_cancel_by_seller(uuid, jsonb),
   app.sell_again_ask(timestamptz), app.lead_text_confirm(text), app.money_exact(integer), app.partner_commission_told() from public, anon, authenticated, service_role;
 grant execute on function app.ses_event(text, text, text, text) to service_role;
-update app.schema_marker set version = 159, applied_at = now();
+update app.schema_marker set version = 161, applied_at = now();

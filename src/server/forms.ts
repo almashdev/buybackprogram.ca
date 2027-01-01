@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { addressKey, LIMITS, verifyTurnstile } from '@almash/kit/security';
 import { readPageRef } from '@almash/kit/personal-page/model';
 import { cleanLead, dedupeKey, pageField } from '@almash/kit/track';
+import { kindOf } from '@/features/shop/pick';
 import { refusalMessage } from '@almash/kit/db';
 import { env } from '@/lib/env';
 import { cleanItems, leadItems, LIST_UNREAD, WATCH_CONSENT } from '@/lib/quote-list';
@@ -40,7 +41,7 @@ export async function submitLead(raw: Record<string, unknown>): Promise<FormResu
   const bonus = typeof raw.bonus_code === 'string' && /^[A-Za-z0-9]{6,24}$/.test(raw.bonus_code.trim()) ? raw.bonus_code.trim().toUpperCase() : null;
   try {
     const r = await rpc<{ id: string; token: string }>('lead_capture', { p: {
-      kind, form: kind, item: kind === 'buy' && typeof raw.item === 'string' && /^S[0-9]{4,8}$/.test(raw.item) ? raw.item : null, name: c.lead.name, email: c.lead.email, phone: c.lead.phone, message: c.lead.message, consent_marketing: c.lead.consent_marketing,
+      kind, form: kind, item: kind === 'buy' && typeof raw.item === 'string' && /^S[0-9]{4,8}$/.test(raw.item) ? raw.item : null, pick: kindOf(raw.pick) || null, name: c.lead.name, email: c.lead.email, phone: c.lead.phone, message: c.lead.message, consent_marketing: c.lead.consent_marketing,
       quote_id: items ? null : s(raw.quote_id, 36), ...(items ? { items } : {}), company: s(raw.company, 160), device_count: s(raw.device_count, 20), device_types: s(raw.device_types, 200), heard_from: s(raw.heard_from, 80), bonus_code: kind === 'sell' ? bonus : null,
       device: { model_name: s(raw.model_name, 80), storage: s(raw.storage, 10), condition_label: s(raw.condition_label, 40), route: raw.route === 'dropoff' ? 'dropoff' : raw.route === 'mail' ? 'mail' : null },
       path: pageField(raw.path) ?? null, visitor: s(raw.vid, 64), visit_key: who.key ? `d-${who.key}` : null, page: who.page, referrer: pageField(raw.referrer) ?? null, utm, dedupe_key: dedupeKey({ email: c.lead.email, phone: c.lead.phone, form: `${kind}:${about}`, brand: 'buyback' })

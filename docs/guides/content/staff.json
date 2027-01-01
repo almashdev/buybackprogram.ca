@@ -248,6 +248,14 @@
       "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">On a sale, <b class=\"gd-ui\">What the photos say</b> shows what was read from the photos: the IMEI, serial or model on a device photo, and the name, birth date and expiry on an ID photo (Finance only). It also says when the name or the IMEI matches. Compare it with the photo; a reading never approves anything.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">For the shop, choose a touch-up beside an original photo (<b class=\"gd-ui\">Plain background</b>, <b class=\"gd-ui\">Fix the light</b> or <b class=\"gd-ui\">Straighten</b>) and press <b class=\"gd-ui\">Touch up</b>. Open <b class=\"gd-ui\">after</b>, then press <b class=\"gd-ui\">Approve</b> or <b class=\"gd-ui\">Reject</b>. The device and its marks are never changed, and the original is kept.</div></li></ol></div>"
     },
     {
+      "slug": "shop-kinds",
+      "kind": "chapter",
+      "title": "The shop by kind",
+      "blurb": "For Sales and Intake: how the site picks a device for a buyer.",
+      "body_md": "1. In the shop a buyer can press a kind, such as **iPhone** or **MacBook**. The site opens the device of that kind with the lowest price. It never picks a broken or a reserved one.\n2. When you add a device by hand, write its full name in **Model** (iPhone 13, Galaxy S22). The kind comes from it.\n3. A request that says \"or any iPhone at that price\" came from a pick. If that device is gone, offer the next one of the kind at the same price or less.\n4. The To do \"Nothing for sale in the shop under\" names the kinds with no device. It closes by itself when each has one.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">In the shop a buyer can press a kind, such as <b class=\"gd-ui\">iPhone</b> or <b class=\"gd-ui\">MacBook</b>. The site opens the device of that kind with the lowest price. It never picks a broken or a reserved one.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">When you add a device by hand, write its full name in <b class=\"gd-ui\">Model</b> (iPhone 13, Galaxy S22). The kind comes from it.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">3</span><div class=\"gd-t\">A request that says &quot;or any iPhone at that price&quot; came from a pick. If that device is gone, offer the next one of the kind at the same price or less.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">4</span><div class=\"gd-t\">The To do &quot;Nothing for sale in the shop under&quot; names the kinds with no device. It closes by itself when each has one.</div></li></ol></div>"
+    },
+    {
       "slug": "finance-model",
       "kind": "chapter",
       "title": "Finance model",

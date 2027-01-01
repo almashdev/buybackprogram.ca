@@ -150,6 +150,16 @@
     ]
   },
   {
+    "id": "2027-01-01-buy-by-kind",
+    "title": "January 1, 2027: buy by kind",
+    "date": "2027-01-01",
+    "summary": "Buyers pick \"iPhone\" or \"MacBook\" and get the cheapest one that works, so a purchase takes one press less thought.",
+    "points": [
+      "Shop: kinds with their starting price at the top. We pick the device; the buyer sees it and its price before they ask.",
+      "Sales: the request says when another device of that kind at that price is fine. One To do names the kinds with nothing for sale."
+    ]
+  },
+  {
     "id": "2026-12-26-greetings-on",
     "title": "Holiday greetings are on (2026-12-26)",
     "date": "2026-12-26",

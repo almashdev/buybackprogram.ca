@@ -1,4 +1,5 @@
 import 'server-only';
+import { kindOf } from '@/features/shop/pick';
 import { refusalMessage } from '@almash/kit/db';
 import { HANDLE_RE } from '@almash/kit/personal-page/model';
 import { cleanLead, dedupeKey, pageField } from '@almash/kit/track';
@@ -30,7 +31,7 @@ export async function submitAppLead(raw: Record<string, unknown>): Promise<LeadR
   if (items === undefined) return { ok: false, message: LIST_UNREAD };
   try {
     const r = await rpc<{ id: string; token: string }>('lead_capture', { p: {
-      kind, form: kind, item: kind === 'buy' && typeof raw.item === 'string' && /^S[0-9]{4,8}$/.test(raw.item) ? raw.item : null, name: c.lead.name, email: c.lead.email, phone: c.lead.phone, message: c.lead.message, consent_marketing: c.lead.consent_marketing,
+      kind, form: kind, item: kind === 'buy' && typeof raw.item === 'string' && /^S[0-9]{4,8}$/.test(raw.item) ? raw.item : null, pick: kindOf(raw.pick) || null, name: c.lead.name, email: c.lead.email, phone: c.lead.phone, message: c.lead.message, consent_marketing: c.lead.consent_marketing,
       quote_id: items ? null : s(raw.quote_id, 36), ...(items ? { items } : {}), company: s(raw.company, 160), device_count: s(raw.device_count, 20), device_types: s(raw.device_types, 200), heard_from: s(raw.heard_from, 80), bonus_code: kind === 'sell' ? bonus : null,
       device: { model_name: s(raw.model_name, 80), storage: s(raw.storage, 10), condition_label: s(raw.condition_label, 40), route: raw.route === 'dropoff' ? 'dropoff' : raw.route === 'mail' ? 'mail' : null },
       path: pageField(raw.path) ?? null, page: pageOf(raw), visitor: null, referrer: null, utm: { source: 'app' }, dedupe_key: dedupeKey({ email: c.lead.email, phone: c.lead.phone, form: `${kind}:${about}`, brand: 'buyback' })

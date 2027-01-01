@@ -11,7 +11,9 @@ import { publishedNotes, publishedNote } from '@/server/notes';
 import { howtos, howto, comparePage } from '@/server/howto';
 import { certificateWords, checkCertificate } from '@/server/certificate';
 import { eventsList } from '@/server/events';
-import { shopList, shopItem, shopPath } from '@/server/shop';
+import { kindLine } from '@almash/kit/by-category';
+import { PICK_LEAD, PICK_TITLE, PICK_WORDS, pickedText } from '@/features/shop/pick';
+import { shopItem, shopKinds, shopList, shopPath, shopPick, type ShopItem } from '@/server/shop';
 import { an, businessBenefits, faqPage, faqs, howItWorks, whyUs } from '@/features/home/content';
 import { compareGroups, deviceGroups, frGroups } from '@/features/models/groups';
 import { FR, FR_FAQ, FR_COND, frDate, frMoney } from '@/features/i18n/fr';
@@ -195,23 +197,25 @@ async function devices(): Promise<PageDoc> {
 
 const photo = (id: string) => `${origin()}/shop-photo/${id}`;
 async function shop(): Promise<PageDoc> {
-  const items = await shopList();
+  const [items, kinds] = await Promise.all([shopList(), shopKinds()]);
   return page('/shop', 'Shop used devices', 'Quality-checked phones, tablets and laptops at fair prices. Every device is inspected, wiped and IMEI checked before it is listed.', [['Home', '/'], ['Shop']], [
+    ...(kinds.some((k) => k.open) ? [{ t: 'h2', text: PICK_TITLE } as Block, { t: 'p', text: PICK_LEAD } as Block, { t: 'links', items: kinds.filter((k) => k.open).map((k) => ({ label: `${k.label}: ${kindLine(k, PICK_WORDS).replace('From', 'from')}`, to: k.href })) } as Block, { t: 'h2', text: 'Every device' } as Block] : []),
     ...(items.length ? [{ t: 'cards', items: items.map((i) => ({ title: i.title, text: `${[i.storage, i.colour].filter(Boolean).join(', ')}${[i.storage, i.colour].some(Boolean) ? '. ' : ''}${dollars(i.price_cents)} CAD`, to: shopPath(i.number), badge: i.status === 'reserved' ? `${i.condition_label}, Reserved` : i.condition_label, image: i.photos[0] ? photo(i.photos[0]) : '', alt: `${i.title}${i.storage ? `, ${i.storage}` : ''}` })) } as Block]
       : [{ t: 'h2', text: 'No devices for sale right now.' } as Block, { t: 'p', text: 'We add devices as they pass inspection. Selling one instead? See what we pay.' } as Block, { t: 'links', items: [{ label: 'See what we pay', to: '/devices' }] } as Block]),
     { t: 'p', text: 'Pick a device and ask to buy it. A person on the team confirms it is yours, how you pay and how you get it. Want to sell a device?' }, { t: 'links', items: [{ label: 'Get an instant quote', to: '/' }] }]);
 }
-async function shopDevice(n: string): Promise<PageDoc | null> {
-  const i = await shopItem(n); if (!i) return null;
+async function shopDevice(n: string, picked?: ShopItem): Promise<PageDoc | null> {
+  const i = picked ?? await shopItem(n); if (!i) return null;
   const name = [i.title, i.storage].filter(Boolean).join(' ');
   return page(shopPath(i.number), `Used ${name}`, `${i.condition_label} condition. Inspected, wiped and IMEI checked.`, [['Home', '/'], ['Shop', '/shop'], [name]], [
+    ...(picked ? [{ t: 'note', kind: 'ok', text: pickedText(i.kind_label!) } as Block, { t: 'links', items: [{ label: 'Pick another kind', to: '/shop' }] } as Block] : []),
     ...(i.photos.length ? i.photos.map((p, k): Block => ({ t: 'image', url: photo(p), alt: `${name}, photo ${k + 1}` })) : [{ t: 'image', url: '', alt: name } as Block]),
     { t: 'stat', items: [{ label: 'Price', value: `${dollars(i.price_cents)} CAD` }] },
     ...(i.status === 'reserved' ? [{ t: 'note', kind: 'warn', text: 'Reserved for another buyer. Ask to be next.' } as Block] : []),
     { t: 'h2', text: 'Details' }, { t: 'list', items: ([['Model', i.title], ['Storage', i.storage], ['Colour', i.colour], ['Condition', `${i.condition_label}: ${i.condition_summary}`], ['Shop number', i.number]] as const).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`) },
     ...(i.description ? [{ t: 'h2', text: 'About this device' } as Block, { t: 'p', text: i.description } as Block] : []),
     { t: 'links', items: [{ label: 'How we grade condition', to: '/devices#conditions' }, { label: 'Back to the shop', to: '/shop' }] },
-    { t: 'h2', text: 'Ask to buy this device' }, { t: 'p', text: 'Send your details. A person on the team confirms the device is yours, how you pay and how you get it.' }, leadForm('buy', { item: i.number })]);
+    { t: 'h2', text: 'Ask to buy this device' }, { t: 'p', text: 'Send your details. A person on the team confirms the device is yours, how you pay and how you get it.' }, leadForm('buy', { item: i.number, pick: picked ? i.kind! : undefined })]);
 }
 
 async function compareHub(): Promise<PageDoc> {
@@ -285,7 +289,7 @@ async function catchAll(path: string): Promise<PageAnswer | null> {
 }
 
 /** The pages with no offer bar, as on the site: the home page (it has a section for each offer), the buying side (REQ-082) and pages that are not content. */
-const NO_OFFERS = new Set<Route['kind']>(['home', 'shop', 'shop-item', 'buy-hub', 'buy', 'certificate', 'signin', 'catch-all']);
+const NO_OFFERS = new Set<Route['kind']>(['home', 'shop', 'shop-item', 'shop-pick', 'buy-hub', 'buy', 'certificate', 'signin', 'catch-all']);
 /** Every offer at the end of a page: the site's bar (src/components/OfferBar.tsx) from the same list. */
 async function withOffers(kind: Route['kind'], doc: PageAnswer | null): Promise<PageAnswer | null> {
   if (!doc || 'redirect' in doc || NO_OFFERS.has(kind)) return doc;
@@ -317,6 +321,7 @@ async function pageFor(path: string): Promise<PageAnswer | null> {
     case 'event': return event(a[0]!);
     case 'devices': return devices();
     case 'shop': return shop();
+    case 'shop-pick': { const i = await shopPick(a[0]!); return i ? shopDevice(i.number, i) : shop(); }
     case 'shop-item': return shopDevice(a[0]!);
     case 'buy-hub': return buyHub();
     case 'compare-hub': return compareHub();

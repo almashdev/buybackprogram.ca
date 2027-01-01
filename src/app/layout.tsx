@@ -13,6 +13,7 @@ import '@almash/kit/ui/button-motion.css';
 import '@almash/kit/select/select.css';
 import '@almash/kit/ui/float.css';
 import '@almash/kit/ui/pill.css';
+import '@almash/kit/by-category/by-category.css';
 import { ButtonMotion } from '@almash/kit/ui/button-motion';
 import { SelectSearch } from '@almash/kit/select';
 import '@/portable/motion/tokens.css';

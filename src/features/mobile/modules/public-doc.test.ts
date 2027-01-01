@@ -50,6 +50,9 @@ test('lead form fields follow the site', () => {
 });
 test('form ids and bodies are checked', () => {
   assert.deepEqual(readFormId('buy:s1001'), { kind: 'buy', item: 'S1001' });
+  assert.deepEqual(readFormId('buy:s1001:iphone'), { kind: 'buy', item: 'S1001', pick: 'iphone' });
+  assert.deepEqual(readFormId('buy:S1001:<b>'), { kind: 'buy', item: 'S1001' });
+  assert.deepEqual(classify('/shop/pick/iphone'), { kind: 'shop-pick', a: ['iphone'] });
   assert.equal(readFormId('sell:S1001'), null);
   assert.equal(readFormId('nope'), null);
   const r = leadBody({ form: 'contact', values: { name: 'Pat Example', email: 'pat@example.test', message: 'Hi', consent_marketing: 'on', website: '' } });
