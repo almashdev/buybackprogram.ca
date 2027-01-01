@@ -39,7 +39,7 @@ export const asideCols = [
   { head: '', cell: (e: Aside) => (e.why === 'code' ? null : <ActForm call="staff_do" name="email_to_lead" hidden={{ id: e.id }} label="This is a customer" done="It is a lead now. They got our usual reply." />) }
 ];
 
-/** An email of ours that came back, was marked as spam or could not be sent (0161). */
+/** An email of ours that came back, was marked as spam or could not be sent (0162). */
 export interface Undelivered { id: string; at: string; to: string; what: string; why: string; url: string | null }
 export const undeliveredCols = [
   { head: 'Sent', cell: (e: Undelivered) => when(e.at) },

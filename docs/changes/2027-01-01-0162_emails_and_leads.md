@@ -1,4 +1,4 @@
-# 0161: emails and leads that were missing
+# 0162: emails and leads that were missing
 
 almash REQ-150. Before: a seller got no reminder of a drop-off or an unused label. Sales had no button to refuse a request or to ask for a detail. A lead that nobody took alerted once. An email that came back was only a number on Site health. A seller who changed their mind had to write to us.
 
@@ -18,6 +18,6 @@ Nothing goes to old rows: reminders, asks and alerts past their moment are marke
 
 Settings: `dropoff_reminder_hours`, `label_reminder_days`, `lead_again_minutes`, `sell_again_days` (0 stops each one).
 
-Guide: staff (Work a new lead, Talk to the seller, Emails from sellers and leads), seller (Send your device), admin (Site health, Growth), in 0162. What's new: `p2027-01-01-emails-leads`. Undo: set the settings to 0; the buttons go with a new migration that removes the two `door_route` rows.
+Guide: staff (Work a new lead, Talk to the seller, Emails from sellers and leads), seller (Send your device), admin (Site health, Growth), in 0163. What's new: `p2027-01-01-emails-leads`. Undo: set the settings to 0; the buttons go with a new migration that removes the two `door_route` rows.
 
 Test: `db/tests/99_zz_emails_and_leads.sql`.
