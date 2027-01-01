@@ -1,3 +1,4 @@
+import { moneyKeys } from '../../../keyboards';
 import { Done } from '@almash/kit/native-app/Done';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSavedFields } from '@almash/kit/native-app/useSavedFields';
@@ -102,7 +103,7 @@ export function ActionForm({ a, onDone, values, quiet, later }: { a: ActionDef; 
         if (f.kind === 'pick' && f.options) return <Pick key={f.k} label={f.label} value={String(v[f.k] ?? '')} options={f.options} onChange={(x) => setV((o) => ({ ...o, [f.k]: x }))} />;
         const long = f.kind === 'long';
         return <Field key={f.k} label={f.label} value={String(v[f.k] ?? '')} onChangeText={(x) => setV((o) => ({ ...o, [f.k]: x }))} multiline={long} numberOfLines={long ? 3 : 1} maxLength={f.max}
-          keyboardType={f.kind === 'cents' ? 'decimal-pad' : f.kind === 'int' ? 'number-pad' : 'default'} autoCapitalize={f.kind === 'text' && /email|model|storage|imei|serial|tracking/i.test(f.k + f.label) ? 'none' : 'sentences'}
+          keyboardType={f.kind === 'cents' ? moneyKeys(f.label) : f.kind === 'int' ? 'number-pad' : 'default'} autoCapitalize={f.kind === 'text' && /email|model|storage|imei|serial|tracking/i.test(f.k + f.label) ? 'none' : 'sentences'}
           placeholder={f.hint ?? (f.kind === 'date' ? '2026-12-31' : f.kind === 'datetime' ? '2026-12-31 14:30' : undefined)} />;
       })}
       <Button title={a.label} kind={a.variant === 'primary' ? 'primary' : a.variant === 'danger' ? 'danger' : 'quiet'} busy={busy} onPress={press} />
