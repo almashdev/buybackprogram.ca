@@ -1,8 +1,9 @@
 // The app's one component set. Most pieces come from the kit (REQ-094). Those drawn here decide whether the app feels native: Screen (clear
 // of the notch, the bar and the keyboard), Sheet (scrolls, and rises with the keyboard), Row, Group and Details (lists as in the phone's
 // own Settings), Chips and Segments (choices), SearchBox, and the plain states (Trouble, Empty, Photo). Screens import only this file.
-import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
+import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
 import { ActivityIndicator, Animated, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type FlatList, type FlatListProps } from 'react-native';
+import { NavigationContext, useScrollToTop } from '@react-navigation/native';
 import { fit } from '@almash/kit/select/match';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card as KitCard, H2, P, Pressy } from '@almash/kit/native-app/ui';
@@ -42,34 +43,44 @@ function PanelBox({ children, center }: { children: ReactNode; center?: boolean 
 /** The space a screen keeps free at its end for the home bar. A tab has the tab bar there, so it needs none; the navigator sets it. */
 export const EndPad = createContext(0);
 
+// React Native takes 0 for the top, and under an iPhone's own bar the top is above 0: half the large title stayed hidden. The system stops at the real top.
+const TOP = Platform.OS === 'ios' ? -10_000 : 0;
+const ScrollTop = ({ target }: { target: RefObject<any> }) => {
+  const top = useRef({ get current() { const t = target.current; return t ? { scrollToTop: () => (t.scrollTo ? t.scrollTo({ y: TOP, animated: true }) : t.scrollToOffset({ offset: TOP, animated: true })) } : null; } });
+  useScrollToTop(top.current); return null;
+};
+/** Tapping the open tab again scrolls its page to the top. Draws nothing, and does nothing on a page outside the tabs. */
+function ToTop({ target }: { target: RefObject<any> }) { return useContext(NavigationContext) ? <ScrollTop target={target} /> : null; }
+
 type Parts = 'refreshControl' | 'onScroll' | 'onRefresh' | 'ListEmptyComponent' | 'ListFooterComponent' | 'ListHeaderComponent' | 'contentContainerStyle';
 type ListProps<T> = Omit<FlatListProps<T>, Parts> & {
-  actions?: PullAction[]; onAction: (id: string) => void; onRefresh: () => Promise<unknown> | void; header?: ReactNode; listRef?: Ref<FlatList<T>>;
+  actions?: PullAction[]; onAction: (id: string) => void; onRefresh: () => Promise<unknown> | void; header?: ReactNode; listRef?: RefObject<FlatList<T> | null>;
   ListEmptyComponent?: ReactElement | null; ListFooterComponent?: ReactElement | null; /** the rows keep the page's own margin and stand apart */ pad?: boolean;
 };
 /** Whether this page runs on under the iPhone's bar: the phone then keeps the last line clear of the home bar by itself. */
 const useUnder = () => { const h = useContext(HeadCtx); return !!h && Platform.OS === 'ios'; };
 /** The pull-down list, the kit's own: pull to refresh, pull further and hold for the actions. The same actions stand in the bar: what makes something new in sight, the rest in its menu. */
-export function PullActionsList<T>({ actions = [], onAction, header, pad, ListEmptyComponent, ListFooterComponent, renderItem, ...list }: ListProps<T>) {
+export function PullActionsList<T>({ actions = [], onAction, header, pad, listRef, ListEmptyComponent, ListFooterComponent, renderItem, ...list }: ListProps<T>) {
   const end = useContext(EndPad), under = useUnder(), head = useContext(HeadCtx);
   useBarActs(actions.filter((a) => a.id !== 'search').map((a) => { const make = a.id === 'new' || a.id === 'scan'; return { key: make ? 'primary' : 'page', item: { label: a.label, onPress: () => onAction(a.id), ...(a.id === 'new' ? { icon: 'plus' as const, sf: 'plus' } : {}) } }; }));
+  const own = useRef<FlatList<T>>(null), target = listRef ?? own;
   const at = (x: ReactNode, top = 0) => (pad && x ? <View style={{ paddingHorizontal: space.l, paddingTop: top }}>{x}</View> : x);
-  return <KitList<T> keyboardShouldPersistTaps="handled" {...list} actions={actions} onAction={onAction} header={header ? at(header, head?.tab ? 0 : space.l) : undefined}
+  return <><ToTop target={target} /><KitList<T> keyboardShouldPersistTaps="handled" {...list} listRef={target} actions={actions} onAction={onAction} header={header ? at(header, head?.tab ? 0 : space.l) : undefined}
     renderItem={pad && renderItem ? (x) => <View style={{ paddingHorizontal: space.l }}>{renderItem(x)}</View> : renderItem} contentContainerStyle={{ paddingBottom: space.xl + (under ? 0 : end), gap: pad ? space.m : 0 }}
-    ListEmptyComponent={ListEmptyComponent ? <>{at(ListEmptyComponent)}</> : undefined} ListFooterComponent={ListFooterComponent ? <>{at(ListFooterComponent)}</> : undefined} />;
+    ListEmptyComponent={ListEmptyComponent ? <>{at(ListEmptyComponent)}</> : undefined} ListFooterComponent={ListFooterComponent ? <>{at(ListFooterComponent)}</> : undefined} /></>;
 }
 
 export function Screen({ children, scroll = true, pad = true, onRefresh }: { children: ReactNode; scroll?: boolean; pad?: boolean; onRefresh?: () => Promise<unknown> | void }) {
-  const { c } = useTheme(); const end = useContext(EndPad); const [busy, setBusy] = useState(false); const still = useRef(new Animated.Value(0)).current;
+  const { c } = useTheme(); const end = useContext(EndPad); const [busy, setBusy] = useState(false); const still = useRef(new Animated.Value(0)).current, list = useRef<ComponentRef<typeof ScrollView>>(null);
   const { head, under, onY } = useBarScroll(scroll);
   const pull = async () => { setBusy(true); await onRefresh?.(); setBusy(false); };
   const inner = { padding: pad ? space.l : 0, gap: space.m, paddingBottom: (pad ? space.xl : 0) + (under ? 0 : end) };
   if (!scroll) return <View style={[{ flex: 1, backgroundColor: c.bg }, inner]}>{children}</View>;
   const same = { refreshControl: onRefresh ? <RefreshControl refreshing={busy} onRefresh={pull} tintColor={c.text2} /> : undefined, style: { flex: 1, backgroundColor: c.bg }, keyboardShouldPersistTaps: 'handled', keyboardDismissMode: 'interactive', automaticallyAdjustKeyboardInsets: true } as const;
-  if (!head) return <ScrollView {...same} contentContainerStyle={inner} contentInsetAdjustmentBehavior="never">{children}</ScrollView>;
+  if (!head) return <><ToTop target={list} /><ScrollView ref={list} {...same} contentContainerStyle={inner} contentInsetAdjustmentBehavior="never">{children}</ScrollView></>;
   // under the bar the page starts with its large title, and the bar follows it
-  return <GlideScroll {...same} shift={still} contentInsetAdjustmentBehavior="automatic" bounces={!under || !!onRefresh} scrollEventThrottle={16} onScroll={(e) => { onY(e.nativeEvent.contentOffset.y); }}>
-    <ScrollOff.Provider value={true}><BarTitle /><View style={head.tab && pad ? { ...inner, paddingTop: 0 } : inner}>{children}</View></ScrollOff.Provider></GlideScroll>;
+  return <><ToTop target={list} /><GlideScroll {...{ ref: list }} {...same} shift={still} contentInsetAdjustmentBehavior="automatic" bounces={!under || !!onRefresh} scrollEventThrottle={16} onScroll={(e) => { onY(e.nativeEvent.contentOffset.y); }}>
+    <ScrollOff.Provider value={true}><BarTitle /><View style={head.tab && pad ? { ...inner, paddingTop: 0 } : inner}>{children}</View></ScrollOff.Provider></GlideScroll></>;
 }
 
 // A phone shows one sheet at a time and opens the next only from inside the one on screen. A question that can come from any

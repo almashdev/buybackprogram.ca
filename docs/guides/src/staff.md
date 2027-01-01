@@ -36,7 +36,7 @@ You see only the pages your role may open, so your groups can be shorter.
 2. Choose the order in the last box. The site remembers your order for that list, on every device.
 3. **Show all** takes the words and the filters away. A long list opens with 50 rows, and the line below them shows the rest.
 4. The bar looks in the rows that are loaded. To look in everything, use **Find anything** at the top of the menu, or the search on **Sales**.
-5. On **Today**, **Late to arrive** (Sales and Intake) counts devices whose label went out more than 10 days ago, and drop-offs whose day is over. Press the number to open them, then contact the seller.
+5. On **Today**, **Late to arrive** (Sales and Intake) counts devices whose label went out more than 10 days ago, and drop-offs whose day is over. Press the number to open them, then contact the seller. **Drop-offs today and tomorrow** (Intake, and Sales when there is one) lists who comes in and when. Press one to open its sale.
 6. On **Today**, **Payouts late** (Finance) counts the payouts past the time we promise. Press the number to open them. The State column says what still blocks each one.
 
 ## Work a new lead {#new-lead}
@@ -72,7 +72,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 4. Tick the box and charger lines if they come with the device.
 5. Press **Make the offer**. A draft sale opens on **Sales**.
 6. On the sale page, check the details and send it. The seller gets an email with a private link to accept and sign.
-7. If the seller accepts on the phone, press **Accepted by phone**. They still sign the bill of sale from the emailed link. No email address on file, as after a phone call? Fill in **Save contact details** under **Messages with the seller** first.
+7. Only the seller accepts an offer, from the email. A yes on the phone? Press **Send the offer link again** and stay on the line while they sign. No email address on file, as after a phone call? Fill in **Save contact details** under **Messages with the seller** first.
 
 | Status you see | What it means |
 | --- | --- |
@@ -180,7 +180,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 4. A visitor who types an email address becomes a lead. Reply by email from the lead if they have left the page.
 5. Press **Close the chat** when you are done. A visitor who gave an email gets the transcript.
 6. A visitor who waits 30 minutes for a person is told once, in the chat and by email, that we still have the question. You get the alert again every hour between 8 am and 9 pm until somebody answers.
-7. A waiting chat without an email address closes by itself 3 days after the visitor was last there.
+7. A seller who is signed in shows with their name and email address, on the site and in the app.
+8. A waiting chat without an email address closes by itself 3 days after the visitor was last there.
 
 ## Reviews and bonus codes {#reviews}
 > blurb: Publish what sellers write; make a code to say thank you.
@@ -251,7 +252,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 ## Emails from sellers and leads {#inbound}
 > blurb: Where an email to one of our addresses ends up.
 
-1. A seller who answers one of our emails lands on their open sale as a message, with a To do to answer, like a message from their account.
+1. A seller who answers one of our emails lands on their open sale as a message, with a To do to answer, like a message from their account. They hear at once that it arrived. Your answer is still needed.
 2. Someone with an open lead lands on the lead as a note, and Sales gets an alert.
 3. Anyone else becomes a new contact request in the lead pool. Every email is also kept in the team inbox.
 4. Newsletters, receipts, bank notices, automatic replies and sales pitches make no lead and get no answer. Find them on **Leads** under **Emails set aside**, with the reason. When it is not clear what an email is, it stays a lead.

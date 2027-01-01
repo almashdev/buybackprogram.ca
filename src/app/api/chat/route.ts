@@ -1,5 +1,6 @@
 import { chatSend, chatView } from '@/server/chat';
 import { rpc } from '@/server/db';
+import { getSeller } from '@/server/seller';
 
 export const dynamic = 'force-dynamic';
 const NS = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
@@ -7,7 +8,7 @@ const NS = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
 export async function POST(req: Request) {
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!b) return Response.json({ ok: false, message: 'Type your message.' }, { status: 400, headers: NS });
-  const r = await chatSend(b);
+  const r = await chatSend(b, await getSeller().catch(() => null));
   return Response.json(r, { status: r.ok ? 200 : 422, headers: NS });
 }
 export async function GET(req: Request) {

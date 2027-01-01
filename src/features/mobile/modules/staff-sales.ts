@@ -68,7 +68,7 @@ function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
   const id = String(s.id), status = String(s.status), admin = role === 'admin', sales = admin || role === 'sales', intake = admin || role === 'intake';
   const out: ActionDef[] = [];
   if (sales && ['requested', 'expired', 'declined'].includes(status)) out.push(def('offer_send', { id }, { label: status === 'requested' ? 'Send the offer' : 'Reopen and send again' }));
-  if (sales && ['requested', 'offered'].includes(status)) out.push(def('offer_accept_staff', { id }));
+  if (sales && status === 'offered') out.push(def('offer_resend', { id }));
   if (intake && ['accepted', 'label_sent', 'dropoff_booked'].includes(status) && s.signed) {
     out.push(def('label_set', { id }, { fields: def('label_set').fields.map((x) => x.k === 'carrier' ? { ...x, init: String(s.carrier ?? 'Canada Post') } : x.k === 'tracking' ? { ...x, init: String(s.tracking ?? '') } : x) }), def('dropoff_set', { id }), def('intake_receive', { id }));
   }

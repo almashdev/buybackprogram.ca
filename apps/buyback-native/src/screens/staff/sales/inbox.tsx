@@ -16,11 +16,11 @@ export function StaffChats(_p: ScreenProps) {
   const s = useLoad<{ rows: R[]; waiting: number; answered_by: R }>('/staff/chats', 6000); const { open } = useNav();
   return (
     <Load s={s}>{(d) => (
-      <Pulled data={d.rows} keyOf={(r) => r.id} reload={s.reload} searchLabel="Search chats" search={(r, q) => matches([r.first_line, r.path, r.owner_name], q)} empty={{ title: 'No chats yet.' }}
+      <Pulled data={d.rows} keyOf={(r) => r.id} reload={s.reload} searchLabel="Search chats" search={(r, q) => matches([r.name, r.first_line, r.path, r.owner_name], q)} empty={{ title: 'No chats yet.' }}
         header={<><H1>Chats</H1><P quiet>Waiting chats need a person.</P>
           <Section title="Last 30 days"><Kv rows={[['Waiting now', String(d.waiting)], ['Answered from the price table', String(d.answered_by.price_table)], ['Answered from the FAQ', String(d.answered_by.faq + d.answered_by.ai)], ['Answered by staff', String(d.answered_by.staff)]]} /></Section></>}
         render={(r) => <Card onPress={() => open(`/staff/chats/${r.id}`)}>
-          <Row title={r.first_line ?? 'Chat'} detail={[r.has_email ? 'email given' : null, r.owner_name, r.path].filter(Boolean).join(' · ')} trailing={when(r.last_at)} />
+          <Row title={r.first_line ?? 'Chat'} detail={[r.name, r.has_email ? 'email given' : null, r.owner_name, r.path].filter(Boolean).join(' · ')} trailing={when(r.last_at)} />
           <Tone tone={r.status === 'waiting' ? 'hot' : r.status === 'open' ? 'ok' : 'muted'}>{r.status === 'waiting' ? ['waiting', r.waiting_since && `since ${when(r.waiting_since)}`].filter(Boolean).join(' ') : r.status}</Tone></Card>} />
     )}</Load>
   );
@@ -36,10 +36,10 @@ export function StaffChat({ params }: ScreenProps) {
         <H1>Chat</H1><Tone tone={c.status === 'waiting' ? 'hot' : 'muted'}>{c.status}</Tone>
         <P quiet>Your reply shows in the visitor's chat window at once. Sign with your first name only; never name another business.</P>
         <Section title="Conversation">
-          {c.messages.map((m: R) => <Card key={m.id}><P>{m.sender === 'visitor' ? 'Visitor' : m.sender === 'staff' ? m.staff ?? 'Staff' : `Assistant (${SRC[m.source ?? ''] ?? m.source ?? 'automatic'})`}</P><P quiet>{when(m.at)}</P><P>{m.body}</P></Card>)}
+          {c.messages.map((m: R) => <Card key={m.id}><P>{m.sender === 'visitor' ? c.name ?? 'Visitor' : m.sender === 'staff' ? m.staff ?? 'Staff' : `Assistant (${SRC[m.source ?? ''] ?? m.source ?? 'automatic'})`}</P><P quiet>{when(m.at)}</P><P>{m.body}</P></Card>)}
           {c.status !== 'closed' ? <ActionForm a={d.reply} quiet onDone={() => s.reload()} /> : null}
         </Section>
-        <Section title="Visitor"><Kv rows={[['Email', c.email], ['Lead', c.lead_id ? null : 'none yet: the lead is made when they type an email address'], ['Started on', c.path], ['Started', when(c.created_at)], ['With', c.owner_name]]} />
+        <Section title="Visitor"><Kv rows={[['Name', c.name], ['Email', c.email], ['Lead', c.lead_id ? null : c.name ? 'none: they have an account' : 'none yet: the lead is made when they type an email address'], ['Started on', c.path], ['Started', when(c.created_at)], ['With', c.owner_name]]} />
           {c.lead_id ? <Button kind="quiet" title="Open the lead" onPress={() => open(`/staff/leads/${c.lead_id}`)} /> : null}
           {c.visitor ? <Button kind="quiet" title="See what they looked at" onPress={() => open(`/staff/visitors?vid=${c.visitor}`)} /> : null}</Section>
         {c.status !== 'closed' ? <Section title="Close"><ActionForm a={d.close} quiet onDone={() => s.reload()} /></Section> : null}

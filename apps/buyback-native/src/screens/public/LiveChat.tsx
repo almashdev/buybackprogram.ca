@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'rea
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { api, chatToken, saveChatToken } from '../../session';
 import { useDocked, useIsFocused } from '../../nav';
+import { useMe } from '../../auth';
 import { H1, Note, P, Pressy, Skeleton, Trouble, useTheme } from '../../ui';
 import { HIT, ON_ACCENT, space, type } from '../../theme';
 
@@ -10,7 +11,7 @@ type View1 = { status: 'open' | 'waiting' | 'closed'; messages: Msg[] };
 
 /** The site's live chat: a price is read from the price table, other questions from our answers, and a person takes over when needed. */
 export function LiveChat() {
-  const { c } = useTheme(); const front = useIsFocused(); useDocked(); const list = useRef<ComponentRef<typeof ScrollView>>(null); const end = useRef(true); // a new line scrolls into view only for someone who is at the end
+  const { c } = useTheme(); const { roles } = useMe(); const front = useIsFocused(); useDocked(); const list = useRef<ComponentRef<typeof ScrollView>>(null); const end = useRef(true); // a new line scrolls into view only for someone who is at the end
   const [site, setSite] = useState<{ on: boolean; greeting: string } | null>(null); const [err, setErr] = useState<{ text: string; code: string } | null>(null);
   const [v, setV] = useState<View1>({ status: 'open', messages: [] }); const [body, setBody] = useState(''); const [busy, setBusy] = useState(false); const [bad, setBad] = useState('');
   const start = useCallback(async () => { const r = await api.get<{ on: boolean; greeting: string }>('public', '/chat'); if (r.ok) { setSite(r.data); setErr(null); } else setErr({ text: r.error, code: r.code }); }, []);
@@ -24,7 +25,7 @@ export function LiveChat() {
   const send = async () => {
     const text = body.trim(); if (!text || busy) return;
     setBusy(true); setBad('');
-    const r = await api.post<{ token: string }>('public', '/chat', { token: await chatToken(), body: text });
+    const r = await api.post<{ token: string }>(roles.includes('seller') ? 'seller' : 'public' /* the team sees who writes */, '/chat', { token: await chatToken(), body: text });
     if (r.ok) { await saveChatToken(r.data.token); setBody(''); end.current = true; await load(); } else setBad(r.error);
     setBusy(false);
   };

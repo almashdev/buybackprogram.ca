@@ -136,6 +136,20 @@
     ]
   },
   {
+    "id": "2027-01-01-small-gaps",
+    "title": "Told in time, and only the seller accepts (2027-01-01)",
+    "date": "2027-01-01",
+    "summary": "Sellers hear at once that a message arrived, and a sign-in from a new device is told to them.",
+    "points": [
+      "An email about a moment is not sent after the moment: a drop-off reminder, a sign-in link, an alarm.",
+      "A sign-in from a device the account never used is told to the seller.",
+      "Only the seller accepts an offer. Sales send the offer link again.",
+      "The Today page lists the drop-offs of today and tomorrow with their times.",
+      "A partner hears of a lower commission seven days before it starts.",
+      "A seller who emails about an open sale hears that it arrived."
+    ]
+  },
+  {
     "id": "2027-01-01-emails-and-leads",
     "title": "Reminders, answers and cancelled sales (2027-01-01)",
     "date": "2027-01-01",

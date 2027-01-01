@@ -73,7 +73,7 @@ export function StaffSale({ params }: ScreenProps) {
             {d.checks.map((i) => <Card key={i.key}><P>{`${i.severity === 'blocking' ? 'Must fix: ' : ''}${i.message}`}</P><P quiet>{i.fix}</P>{i.acts.map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}</Card>)}
             {d.checks_remind ? <ActionForm a={d.checks_remind} quiet onDone={done} /> : null}</Section> : null}
           {x.ready ? <ReadyNow r={x.ready} intake={intake} go={open} /> : null}
-          {act('offer_send', 'offer_accept_staff').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}
+          {act('offer_send', 'offer_resend').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}
           {d.bulk ? <BulkDesk b={d.bulk} done={done} /> : null}
           {act('label_set', 'dropoff_set', 'intake_receive').length ? <Section title="Get the device here"><P quiet>{x.ready_steps?.length ? `The seller has ticked: ${x.ready_steps.map((k: string) => READY[k] ?? k).join(', ')}.` : 'The seller has not ticked any get-ready step yet.'}</P>{act('label_set', 'dropoff_set', 'intake_receive').map((a) => <ActionForm key={a.name} a={a} onDone={done} />)}{d.upload.label ? <LabelAdd sale={x.id} /> : null}{x.dropoff_address ? <P quiet>{`Address sent to the seller: ${x.dropoff_address}`}</P> : <P quiet>Set the drop-off address in Admin, Settings first.</P>}</Section> : null}
           {x.devices.length ? <Section title={x.status === 'received' ? 'Inspect and grade' : 'Devices'}>

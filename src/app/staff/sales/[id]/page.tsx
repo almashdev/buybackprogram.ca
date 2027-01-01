@@ -42,7 +42,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
     <>
       <Head title={`${s.code}: ${s.title}`} purpose={s.next ? `Next: ${s.next}.` : undefined}><StatusBadge s={s.status} />
         {sales && ['requested', 'expired', 'declined'].includes(s.status) ? <ActForm call="staff_do" name="offer_send" hidden={{ id }} label={s.status === 'requested' ? 'Send the offer' : 'Reopen and send again'} variant="primary" done="Sent." /> : null}
-        {sales && ['requested', 'offered'].includes(s.status) ? <ActForm call="staff_do" name="offer_accept_staff" hidden={{ id }} label="Accepted by phone" confirm="Mark this offer as accepted for the seller? They get the link to sign the bill of sale." done="Accepted. The seller signs from the emailed link." /> : null}
+        {sales && s.status === 'offered' ? <ActForm call="staff_do" name="offer_resend" hidden={{ id }} label="Send the offer link again" done="Sent. The seller accepts and signs from the email." /> : null}
       </Head>
       <SaleDataChecks issues={s.data_checks} may={!intake || admin} who={`${s.code}, ${s.seller_name ?? 'seller'}`} saleId={s.id} sellerId={s.seller_id} />
       {s.ready ? <GoodToGo what={s.ready.what} lines={intake ? s.ready.lines : s.ready.lines.map((l) => ({ ...l, href: null }))} /> : null}

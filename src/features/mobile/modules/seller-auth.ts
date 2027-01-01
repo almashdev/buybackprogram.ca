@@ -16,8 +16,9 @@ const mailSoon = () => after(() => runMail().catch(() => undefined));
 const bad = (m: string, code: 'refused' | 'rate' | 'bad_request' | 'not_found' = 'refused'): never => { throw new MobileError(m, code, code === 'rate' ? 429 : code === 'not_found' ? 404 : 422); };
 
 /** The signed-in seller for an app request ("Authorization: Bearer bbs_..."), or null. No cookie is read. */
-export async function sellerFromRequest(req: Request): Promise<Ctx['seller']> {
-  const raw = bearerRaw(req.headers.get('authorization'));
+export const sellerFromRequest = (req: Request): Promise<Ctx['seller']> => sellerFrom(req.headers.get('authorization'));
+export async function sellerFrom(authorization: string | null): Promise<Ctx['seller']> {
+  const raw = bearerRaw(authorization);
   if (!raw || !RAW.test(raw)) return null;
   const hash = sha(raw);
   const s = await rpc<{ id: string; email: string; name: string | null; first_name: string; has_password: boolean; terms_due: boolean } | null>('seller_session_get', { p_token_hash: hash });

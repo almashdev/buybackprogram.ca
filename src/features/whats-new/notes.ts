@@ -2,6 +2,15 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-01-gaps', date: '2027-01-01', summary: 'Only the seller accepts an offer, and you see who drops off today.',
+    items: [
+      'Sales: Accepted by phone is gone. Press Send the offer link again, and the seller accepts and signs from the email.',
+      'Intake: Today lists the drop-offs of today and tomorrow with their times.',
+      'Sales: a signed-in seller shows with their name in Chats.',
+      'Sales: a seller who emails about an open sale hears at once that it arrived. Your answer is still needed.',
+      'Admins: a lower partner commission starts after 7 days, and the partner is told now. Change the days in Settings, partners.',
+      'Admins: an email that waited until its moment was over is not sent. It stands in the list of emails that did not arrive.'
+    ] },
   { release: 'p2027-01-01-emails-leads', date: '2027-01-01', summary: 'Answer a request by email, see what did not arrive, and sellers get reminders.',
     items: [
       'Sales: a lead has Answer by email. Ask for what is missing, or say that we cannot buy it: the seller gets the email and the lead closes.',

@@ -49,6 +49,7 @@ const BATCH = 50, ROUNDS = 8;
  *  (a busy hour, a provider outage) is worked through in batches of 50 within the same tick, up to 400 emails, so a
  *  seller's email never waits behind older ones for the next minute. */
 export async function runMail(): Promise<{ rendered: number; sent: number; held: number; stuck: number; failed: number }> {
+  await rpc('outbox_drop_late');
   const total = { rendered: 0, sent: 0, held: 0, stuck: 0, failed: 0 };
   for (let round = 0; round < ROUNDS; round++) {
     const r = await mailRound();
