@@ -108,11 +108,10 @@ async function person(handle: string): Promise<PageDoc | null> {
     { ...leadForm('contact', { title: `Write to ${p.name}` }), done: `Your message is on its way.\n${p.name} will answer you.` }, ...(p.badge ? [{ t: 'p', text: 'Powered by BuyBack Program' } as Block] : [])]), ref: { handle: p.handle, days: route.ref_days } };
 }
 
-const dateLong = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
 async function blog(): Promise<PageDoc> {
   const list = await posts();
   return page('/blog', 'BuyBack Program blog', 'Guides on selling used devices.', [['Home', '/'], ['Blog']], list.length
-    ? [{ t: 'cards', items: list.map((p) => ({ title: p.title, text: p.excerpt, to: `/blog/${p.slug}`, badge: dateLong(p.published_at), image: p.featured_image_url ?? undefined, alt: p.title })) }]
+    ? [{ t: 'cards', items: list.map((p) => ({ title: p.title, text: p.excerpt, to: `/blog/${p.slug}`, badge: longDate(p.published_at), image: p.featured_image_url ?? undefined, alt: p.title })) }]
     : [{ t: 'p', text: 'No posts yet. See the devices we buy or get a quote.' }, { t: 'links', items: [{ label: 'The devices we buy', to: '/devices' }, { label: 'Get a quote', to: '/' }] }]);
 }
 async function blogPost(slug: string): Promise<PageDoc | null> {
@@ -122,7 +121,7 @@ async function blogPost(slug: string): Promise<PageDoc | null> {
 async function notes(): Promise<PageDoc> {
   const list = await publishedNotes();
   return page('/notes', 'Notes', 'Notes from the BuyBack Program team on selling used phones, tablets and laptops in Canada.', [['Home', '/'], ['Notes']], list.length
-    ? [{ t: 'cards', items: [...list].sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt))).map((p) => ({ title: p.title, text: p.description, to: `/notes/${p.slug}`, badge: p.publishedAt ? dateLong(p.publishedAt) : undefined })) }]
+    ? [{ t: 'cards', items: [...list].sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt))).map((p) => ({ title: p.title, text: p.description, to: `/notes/${p.slug}`, badge: p.publishedAt ? longDate(p.publishedAt) : undefined })) }]
     : [{ t: 'p', text: 'No notes yet.' }]);
 }
 async function note(slug: string): Promise<PageDoc | null> {

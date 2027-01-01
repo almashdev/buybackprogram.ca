@@ -33,8 +33,8 @@ select test.throws('a target is a number', $$select pg_temp.d('sm_admin', 'admin
 
 -- expenses and the statement
 select test.throws('Sales cannot add expenses', $$select pg_temp.d('sm_sales', 'staff_do', 'expense_add', '{}')$$, 'Finance and administrators');
-select pg_temp.d('sm_fin', 'staff_do', 'expense_add', jsonb_build_object('spent_on', current_date, 'category', 'shipping', 'amount_cents', '4550', 'vendor', 'Courier', 'note', 'Labels for the week'));
-select test.throws('an expense needs a date not in the future', format($$select pg_temp.d('sm_fin', 'staff_do', 'expense_add', '{"spent_on":"%s","category":"other","amount_cents":"100","vendor":"Shop"}')$$, current_date + 2), 'not in the future');
+select pg_temp.d('sm_fin', 'staff_do', 'expense_add', jsonb_build_object('spent_on', (now() at time zone 'America/Toronto')::date, 'category', 'shipping', 'amount_cents', '4550', 'vendor', 'Courier', 'note', 'Labels for the week'));
+select test.throws('an expense needs a date not in the future', format($$select pg_temp.d('sm_fin', 'staff_do', 'expense_add', '{"spent_on":"%s","category":"other","amount_cents":"100","vendor":"Shop"}')$$, (now() at time zone 'America/Toronto')::date + 2), 'not in the future');
 select test.ok('the statement lists the expense under its ledger account', (select bool_or(x ->> 'gl' = '5100' and (x ->> 'cents')::integer = 4550) from jsonb_array_elements(app.statement_lines(date_trunc('month', now() at time zone 'America/Toronto')::date) -> 'lines') x));
 select test.ok('a draft for last month is built once, with a To do and an alert', (app.statement_draft_job() ->> 'built')::boolean and not (app.statement_draft_job() ->> 'built')::boolean);
 select pg_temp.d('sm_admin', 'admin_do', 'statement_finalise', jsonb_build_object('month', (date_trunc('month', now() at time zone 'America/Toronto') - interval '1 month')::date));
