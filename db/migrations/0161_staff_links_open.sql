@@ -1,4 +1,4 @@
--- 0159 Every link a staff list shows opens (almash REQ-149). A lead another rep holds is private to that rep and Admin, but To dos,
+-- 0161 Every link a staff list shows opens (almash REQ-149). A lead another rep holds is private to that rep and Admin, but To dos,
 -- Unanswered, Business, Quotes and Activity still linked to it, and the link answered "not found". A rep's To dos and Unanswered now
 -- leave those leads out; the lists for the whole team keep the row without the link. Intake may read the device list of a bulk sale:
 -- their page of such a sale broke, because the page shows it to them and the door refused it. A shop device without a price is refused
@@ -31,4 +31,4 @@ select pg_temp.patch_fn('app.resale_save(jsonb)'::regprocedure, $$    insert int
   $$    if nullif(p ->> 'price_cents', '') is null then raise exception 'Type the price.' using errcode = 'P0001'; end if;
     insert into app.resale_item ($$);
 
-update app.schema_marker set version = 159, applied_at = now();
+update app.schema_marker set version = 161, applied_at = now();

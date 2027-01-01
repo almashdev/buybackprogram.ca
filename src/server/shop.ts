@@ -1,6 +1,8 @@
 import 'server-only';
 import { checkUpload, RULES } from '@almash/kit/security';
+import type { Kind } from '@almash/kit/by-category';
 import { refusalMessage } from '@almash/kit/db';
+import { kindOf } from '@/features/shop/pick';
 import { smallPhoto } from '@/integrations/media/edit';
 import { rpc } from './db';
 import { store, storeFile, type Saved } from './files';
@@ -13,13 +15,17 @@ import { ownerOf } from './uploads';
 
 export interface ShopItem {
   number: string; title: string; storage: string | null; condition: string; condition_label: string; condition_summary: string; colour: string | null;
-  description: string | null; price_cents: number; status: 'listed' | 'reserved'; updated_at: string; photos: string[];
+  description: string | null; price_cents: number; status: 'listed' | 'reserved'; kind: string | null; kind_label: string | null; updated_at: string; photos: string[];
 }
 /** The devices for sale; shopRead throws on a failed read (the sitemap answers 503 instead of dropping them). */
 export const shopRead = (): Promise<ShopItem[]> => rpc<ShopItem[]>('shop_list');
 export const shopList = (): Promise<ShopItem[]> => shopRead().catch(() => []);
 /** One device by its number. Addresses are lowercase (`/shop/s1001`, the kit's canonical rule); the number is S1001. */
 export const shopItem = (n: string): Promise<ShopItem | null> => (/^s[0-9]{4,8}$/i.test(n) ? rpc<ShopItem | null>('shop_item', { p_number: n.toUpperCase() }) : Promise.resolve(null));
+/** The kinds of device with the price each starts from; none when the read fails, and the shop shows its list as always. */
+export const shopKinds = (): Promise<Kind[]> => rpc<Kind[]>('shop_kinds').catch(() => []);
+/** The device we pick of a kind: the lowest price that works and is free, or null. */
+export const shopPick = (kind: string): Promise<ShopItem | null> => (kindOf(kind) ? rpc<ShopItem | null>('shop_pick', { p_kind: kind }) : Promise.resolve(null));
 export const shopPath = (number: string): string => `/shop/${number.toLowerCase()}`;
 
 /** The staff_do call: the signed-in person on the website (default), or the phone key's person for the app. */

@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-01-kinds', date: '2027-01-01', summary: 'Buyers pick a kind of device and we pick the cheapest one.',
+    items: [
+      'Sales: a request that says "or any iPhone at that price" may get another iPhone at the same price or less.',
+      'Sales: one To do names the kinds with nothing for sale. It closes by itself.',
+      'Intake: when you add a device by hand, write its full name in Model (Galaxy S22). The kind comes from it.'
+    ] },
   { release: 'p2026-12-27-greetings-on', date: '2026-12-27', summary: 'Holiday greetings are on, with a bonus code.',
     items: [
       'Everyone who agreed to our emails gets one greeting on the day of each holiday. The bonus code works once for each person.',

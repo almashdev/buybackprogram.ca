@@ -1,5 +1,6 @@
 // REQ-094: the pure parts of the public pages for the native app: address reading, the board and text converters that turn the
 // site's own page data into doc blocks, and the lead form. No server or database import, so it runs in unit tests.
+import { kindOf } from '../../shop/pick.ts';
 import { pageField } from '@almash/kit/track';
 import type { Block, Cta, FormField, PageDoc } from '../doc.ts';
 import type { VizSection } from '@almash/kit/seo-viz';
@@ -10,7 +11,7 @@ export const eyebrow = (label: string, heading: string): string => `${label}\n${
 // ---- addresses -------------------------------------------------------------------------------------------------------
 export type RouteKind =
   | 'home' | 'about' | 'faq' | 'how' | 'contact' | 'terms' | 'privacy' | 'cancellation' | 'careers' | 'devices' | 'search' | 'signin'
-  | 'blog' | 'blog-post' | 'notes' | 'note' | 'guides' | 'guide' | 'events' | 'event' | 'shop' | 'shop-item' | 'buy-hub' | 'buy' | 'compare-hub' | 'compare'
+  | 'blog' | 'blog-post' | 'notes' | 'note' | 'guides' | 'guide' | 'events' | 'event' | 'shop' | 'shop-item' | 'shop-pick' | 'buy-hub' | 'buy' | 'compare-hub' | 'compare'
   | 'fr-home' | 'fr-faq' | 'fr-how' | 'fr-worth' | 'in-hub' | 'in-place' | 'sell-model' | 'sell-place' | 'type' | 'type-hub' | 'worth' | 'grid'
   | 'business' | 'business-place' | 'industry' | 'certificate' | 'person' | 'catch-all';
 export interface Route { kind: RouteKind; a: string[] }
@@ -36,6 +37,7 @@ export function classify(path: string): Route {
   if (first === 'business' && n >= 3 && n <= 4 && /^sell-/.test(s[1]!) && TYPE_PAGES[s[1]!]) return { kind: 'industry', a: [TYPE_PAGES[s[1]!]!, s[2]!, ...(n === 4 ? [s[3]!] : [])] };
   if (first && TYPE_PAGES[first] && n === 1) return { kind: 'type-hub', a: [TYPE_PAGES[first]!] };
   if (first && TYPE_PAGES[first] && n === 2) return { kind: 'type', a: [TYPE_PAGES[first]!, s[1]!] };
+  if (n === 3 && first === 'shop' && s[1] === 'pick') return { kind: 'shop-pick', a: [s[2]!] };
   if (n === 2 && first && ONE[first]) return { kind: ONE[first]!, a: [s[1]!] };
   if (n >= 2 && first === 'buy') return { kind: 'buy', a: s.slice(1) };
   if (n >= 2 && (first === 'offer' || first === 'trade-in' || first === 'cash-for')) return { kind: 'grid', a: [first, ...s.slice(1)] };
@@ -136,7 +138,7 @@ const opt = (xs: string[]) => xs.map((x) => ({ value: x, label: x }));
 const SUBMIT: Record<LeadKind, string> = { sell: 'Send my sell request', bulk: 'Request a bulk quote', contact: 'Send', ask_us: 'Send', buy: 'Ask to buy this device' };
 
 /** The form block of one lead kind. `item` is a shop number for kind buy. The form id is "kind" or "kind:item". */
-export function leadForm(kind: LeadKind, o: { dropoff?: boolean; item?: string; modelName?: string; title?: string } = {}): Extract<Block, { t: 'form' }> {
+export function leadForm(kind: LeadKind, o: { dropoff?: boolean; item?: string; pick?: string; modelName?: string; title?: string } = {}): Extract<Block, { t: 'form' }> {
   const f: FormField[] = [{ name: 'name', label: 'Your name', kind: 'text', required: true }];
   if (kind === 'bulk') f.push({ name: 'company', label: 'Company name', kind: 'text', required: true });
   f.push({ name: 'email', label: 'Email address', kind: 'email' }, { name: 'phone', label: 'Phone number', kind: 'phone' });
@@ -149,16 +151,16 @@ export function leadForm(kind: LeadKind, o: { dropoff?: boolean; item?: string; 
   f.push({ name: 'heard_from', label: 'How did you hear about us?', kind: 'pick', options: [{ value: '', label: 'Choose one (optional)' }, ...opt(HEARD)] });
   f.push({ name: 'message', label: kind === 'contact' ? 'Your message' : 'Anything we should know? (optional)', kind: 'long', required: kind === 'contact' });
   f.push({ name: 'consent_marketing', label: 'Send me BuyBack Program offers and price updates by email. You can unsubscribe in one click at any time.', kind: 'pick', options: [{ value: '', label: 'No thanks' }, { value: 'on', label: 'Yes, send me offers' }] });
-  return { t: 'form', id: o.item ? `${kind}:${o.item}` : kind, title: o.title, fields: f, submit: SUBMIT[kind], done: 'Thank you. We have it.\nA confirmation is on its way to your email. A person replies soon.' };
+  return { t: 'form', id: o.item ? `${kind}:${o.item}${o.pick ? `:${o.pick}` : ''}` : kind, title: o.title, fields: f, submit: SUBMIT[kind], done: 'Thank you. We have it.\nA confirmation is on its way to your email. A person replies soon.' };
 }
 
-/** A form id as the kind and the shop number, or null. */
-export function readFormId(id: unknown): { kind: LeadKind; item: string | null } | null {
+/** A form id as the kind, the shop number and the kind of device it was picked for (REQ-053), or null. */
+export function readFormId(id: unknown): { kind: LeadKind; item: string | null; pick?: string } | null {
   if (typeof id !== 'string') return null;
-  const [k, item] = id.split(':');
+  const [k, item, pick] = id.split(':');
   if (!(LEAD_KINDS as readonly string[]).includes(k!)) return null;
   if (item !== undefined && !(k === 'buy' && /^S[0-9]{4,8}$/i.test(item))) return null;
-  return { kind: k as LeadKind, item: item ? item.toUpperCase() : null };
+  return { kind: k as LeadKind, item: item ? item.toUpperCase() : null, ...(item && kindOf(pick) ? { pick } : {}) };
 }
 
 /** The body the site's submitLead expects, built from an app form post. The same fields, the same limits. */
@@ -168,7 +170,7 @@ export function leadBody(b: unknown): { ok: true; raw: Record<string, unknown> }
   if (!id) return { ok: false, message: 'The form could not be read. Reload the page and try again.' };
   const vals = o.values && typeof o.values === 'object' ? (o.values as Record<string, unknown>) : {};
   const s = (k: string, n: number) => (typeof vals[k] === 'string' ? (vals[k] as string).slice(0, n) : '');
-  const raw: Record<string, unknown> = { kind: id.kind, item: id.item ?? undefined, name: s('name', 120), email: s('email', 254), phone: s('phone', 40), message: s('message', 4000),
+  const raw: Record<string, unknown> = { kind: id.kind, item: id.item ?? undefined, pick: id.pick, name: s('name', 120), email: s('email', 254), phone: s('phone', 40), message: s('message', 4000),
     company: s('company', 160), device_count: s('device_count', 20), device_types: s('device_types', 200), heard_from: s('heard_from', 80), bonus_code: s('bonus_code', 24), model_name: s('model_name', 80),
     route: s('route', 10), consent_marketing: vals.consent_marketing === 'on', website: s('website', 40), path: pageField(o.path), via: typeof o.via === 'string' ? o.via.slice(0, 40) : undefined };
   if (Array.isArray(o.items)) raw.items = o.items; // the device list of the estimator; checked where the lead is made

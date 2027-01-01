@@ -1,4 +1,4 @@
-# 0159: every link a staff list shows opens
+# 0161: every link a staff list shows opens
 
 Found by the full simulation (almash REQ-149).
 

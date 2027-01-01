@@ -1,4 +1,4 @@
--- 0159: every link a staff list shows opens for the person who reads the list, and Intake can read a bulk sale.
+-- 0161: every link a staff list shows opens for the person who reads the list, and Intake can read a bulk sale.
 select test.suite('staff links open');
 select test.mk_staff('lo_a', 'sales'); select test.mk_staff('lo_b', 'sales'); select test.mk_staff('lo_i', 'intake'); select test.mk_staff('lo_adm', 'admin');
 create function pg_temp.lo(p_who text, p_name text, p jsonb default '{}', p_call text default 'staff_read') returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
