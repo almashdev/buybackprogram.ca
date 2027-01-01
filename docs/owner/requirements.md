@@ -389,3 +389,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: "Send an email blast on every holiday that says Merry Christmas or Happy New Year, stuff like that, and offers them a small discount, as well as points on their profile." Then: "Implement that across all businesses and for all holidays."
 - Rule: we buy devices, so the gift is a bonus on what we pay: a percent of one offer with a cap, once a person, never beside another bonus code. Rewards here are tiers by devices sold, not points, so a greeting never names points. Only people who agreed to our marketing email get it, never without our mailing address and the one-click unsubscribe link, and greetings take at most half of the day's email limit.
 - Done when: merged, deployed, a text STOP reaches this business, a later migration switches greetings on, the mailing address is set in Settings, and the first holiday after that shows its people as sent under Admin > Growth > Holiday greetings.
+
+### REQ-053 Buy by kind: pick "iPhone", we pick the cheapest one (platform REQ-148)
+- Status: built, not live (the site is not live yet)
+- Proof: db/migrations/0159_buy_by_kind.sql (the kinds, the pick, the request, the To do); src/features/shop/pick.ts (the words); src/app/shop/page.tsx and src/app/shop/pick/[kind]/route.ts; src/features/mobile/modules/public-build.ts (the app)
+- Test: db/tests/99_zzzz_buy_by_kind.sql; src/features/mobile/modules/public-doc.test.ts
+- Asked: Dec 31 2026
+- Owner: "we need a feature across all Almash builds and even Karma Cars to have a book or purchase by category. So, for example, for Zillions, it would be t-shirt, and you can just pick the cheapest t-shirt. We'll pick it for you."
+- Rule: a buyer picks a kind (iPhone, Samsung phone, Google Pixel, Android phone, iPad, MacBook) and lands on the device of that kind with the lowest price that works and is free: never one sold as broken, never one that is reserved, never a case. The price shows on the kind and on the device before they ask. Their request says that another one of the kind at that price is fine, so if the device sells first, Sales offers the next one. A kind with nothing for sale says so, and Sales gets one To do that closes by itself. Selling to us is by kind already (the estimator).
+- Done when: merged, deployed, and on the live site and in the app a kind opens the cheapest device of it, and a request from there shows "or any iPhone at that price" on the lead.

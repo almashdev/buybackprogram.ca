@@ -58,6 +58,7 @@ export const JOBS: Job[] = [
   { name: 'sign_copies', run: () => signDocs.copies() },
   { name: 'sign_files', every: 60, run: () => signDocs.clearFiles() },
   { name: 'sign_check', dailyAt: '03:40', run: () => signDocs.check() },
+  { name: 'shop_kinds', every: 60, run: () => rpc('shop_kind_watch') },   // a kind buyers can pick has nothing for sale: a To do (0159)
   { name: 'lens', every: 60, run: () => rpc('lens_housekeeping') },
   { name: 'site_checks', every: 5, run: () => rpc('site_checks_run') },
   { name: 'indexnow', every: 10, run: indexNow },
