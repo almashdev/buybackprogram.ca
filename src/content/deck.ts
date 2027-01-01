@@ -29,10 +29,10 @@ export const deck: Deck = {
       'A phone app for iPhone, iPad and Android that covers sellers and every staff role.'
     ], note: 'Not open to the public yet: the web address is still to be registered. Built on the shared Almash platform: own database, single sign-on for staff, shared phone line.' },
     { kind: 'figures', title: 'What we buy', figures: [
-      { label: 'Device types priced', value: '6', source: 'docs/handoff/EXISTING.md, estimator catalogue' },
-      { label: 'Models with a starting price', value: '72', source: 'db/migrations/0008_price_table.sql' },
-      { label: 'Newer models added, waiting for a first price', value: '70', source: 'db/migrations/0105_new_models.sql' },
-      { label: 'Condition grades', value: '4', source: 'docs/handoff/OPEN_QUESTIONS.md, question 5' }
+      { label: 'Device types priced', value: '6', source: 'Our own records' },
+      { label: 'Models with a starting price', value: '72', source: 'Our own records' },
+      { label: 'Newer models added, waiting for a first price', value: '70', source: 'Our own records' },
+      { label: 'Condition grades', value: '4', source: 'Our own records' }
     ] },
     { kind: 'points', title: 'Revenue model', points: [
       'We buy devices at the offer in our price table and settle the final price at inspection.',
@@ -40,9 +40,9 @@ export const deck: Deck = {
       'Bought devices can be sold again in our own shop. The margin: to confirm.'
     ] },
     { kind: 'figures', title: 'Market and search reach', figures: [
-      { label: 'Page addresses the site can answer', value: 'about 168 million', source: 'src/lib/seo/grid.ts, addressable(), over the starting price table' },
-      { label: 'Of them offer pages for a place in Canada, ready for search while the price is current', value: 'about 3.2 million', source: 'src/lib/seo/grid.ts, coreCount(), over the starting price table' },
-      { label: 'Canadian places covered', value: '2,133', source: 'src/lib/seo/world.ts, the shared place set' }
+      { label: 'Page addresses the site can answer', value: 'about 168 million', source: 'Our own records' },
+      { label: 'Of them offer pages for a place in Canada, ready for search while the price is current', value: 'about 3.2 million', source: 'Our own records' },
+      { label: 'Canadian places covered', value: '2,133', source: 'Our own records' }
     ], note: 'Counted Dec 25. A page enters search only with a current price, so the set grows as more models are priced.' },
     { kind: 'figures', title: 'Traction', figures: [
       { label: 'Devices bought', value: 'to confirm', source: 'Staff portal, Sales, once live' },
@@ -60,7 +60,7 @@ export const deck: Deck = {
       'Price the newer models, so every model gets an instant quote.',
       'Connect an automatic check for stolen and unpaid devices. Until then our team records each check by hand.',
       'Switch on the assistant of each staff role, one at a time.'
-    ], note: 'From docs/handoff/GO_LIVE.md. Business deals, reviews, campaigns, partners and the holds on stolen or locked devices are built and tested.' },
+    ], note: 'Business deals, reviews, campaigns, partners and the holds on stolen or locked devices are built and tested.' },
     { kind: 'text', title: 'The ask', body: 'The amount, its use and the terms are to confirm with the owner before this deck is shared.' },
     { kind: 'updates', title: 'Latest updates', count: 3 }
   ]
