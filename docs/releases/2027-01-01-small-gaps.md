@@ -1,6 +1,6 @@
 # Told in time, and only the seller accepts (2027-01-01)
 
-Built 2027-01-01 (migrations 0168 and 0169, almash REQ-150).
+Built 2027-01-01 (migrations 0169 and 0170, almash REQ-150).
 
 Investor update: Sellers hear at once that a message arrived, and a sign-in from a new device is told to them.
 
@@ -12,4 +12,4 @@ Investor update: Sellers hear at once that a message arrived, and a sign-in from
 - A seller who emails about an open sale hears that it arrived.
 - The chat shows the name of a seller who is signed in.
 - In the app, pressing the open tab again goes to the top of the page.
-- Change record: `docs/changes/2027-01-01-0168_gaps_jan1.md`.
+- Change record: `docs/changes/2027-01-01-0169_gaps_jan1.md`.

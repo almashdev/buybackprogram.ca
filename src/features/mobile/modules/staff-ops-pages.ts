@@ -303,7 +303,7 @@ export function accountingPage(views: Record<string, string>, view: string, d: {
   const accounts = Array.isArray(d.accounts) ? (d.accounts as Array<{ code: string; name: string }>) : [];
   const periods = Array.isArray(d.periods) ? (d.periods as Array<{ month: string; closed_at: string; by: string | null }>) : [];
   const asOf = view === 'tb' || view === 'bs';
-  const blocks: Block[] = [{ t: 'kv', title: views[view] ?? view, rows: [[asOf ? 'As of' : 'From', String(asOf ? d.to ?? '' : d.from ?? '')], ...(asOf ? [] : [['To', String(d.to ?? '')] as [string, string]]), ...(q.account ? [['Account', q.account] as [string, string]] : [])] }];
+  const blocks: Block[] = [{ t: 'kv', title: views[view] ?? view, rows: [[asOf ? 'As of' : 'From', shortDay(String(asOf ? d.to ?? '' : d.from ?? ''))], ...(asOf ? [] : [['To', shortDay(String(d.to ?? ''))] as [string, string]]), ...(q.account ? [['Account', q.account] as [string, string]] : [])] }];
   if (Number(d.problems) > 0) blocks.push({ t: 'note', kind: 'warn', text: `${Number(d.problems)} money events could not be posted. They are on the To do list for Finance.` });
   for (const t of tables) blocks.push({ t: 'table', title: t.title, head: t.head, rows: t.rows, empty: 'Nothing in this period.' });
   if (view === 'journal') {

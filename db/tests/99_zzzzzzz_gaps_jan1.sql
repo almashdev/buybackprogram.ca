@@ -1,4 +1,4 @@
--- 0168: late mail, new devices, the offer link again, drop-offs of today, a partner's notice, "it arrived", the name in the chat.
+-- 0169: late mail, new devices, the offer link again, drop-offs of today, a partner's notice, "it arrived", the name in the chat.
 select test.suite('gaps jan 1');
 select test.mk_staff('gj_ada', 'sales'); select test.mk_staff('gj_ivy', 'intake'); select test.mk_staff('gj_fin', 'finance'); select test.mk_staff('gj_root', 'admin');
 create function pg_temp.sent(p_code text, p_tag text) returns bigint language sql as $$ select count(*) from app.notification_outbox where code = p_code and to_address = 'gj-' || p_tag || '@people.example' $$;

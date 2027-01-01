@@ -25,7 +25,7 @@ export function Tabs({ items, current }: { items: Array<[string, string, number?
 export function Table<T>({ rows, cols, empty = 'Nothing here yet.', caption, list }: { rows: T[]; cols: Array<{ head: string; cell: (r: T) => React.ReactNode; num?: boolean }>; empty?: string; caption: string; list?: ListOptions }) {
   if (!rows.length) return <p className="pm pe">{empty}</p>;
   // on a phone each row is a card: the first column its title, the others "label: value" (portal.css); the roles keep it a table for a screen reader
-  const drawn = rows.map((r, i) => <tr key={i} role="row">{cols.map((c) => <td key={c.head} role="cell" data-l={c.head || undefined} className={c.num ? 'num' : undefined}>{c.cell(r)}</td>)}</tr>);
+  const drawn = rows.map((r, i) => <tr key={i} role="row">{cols.map((c) => { const v = c.cell(r); return <td key={c.head} role="cell" data-l={c.head || undefined} className={c.num ? 'num' : typeof v === 'string' && v.length <= 20 ? 'pnw' : undefined}>{v}</td>; })}</tr>);
   return <ListTools data={listData(drawn, cols.map((c) => c.head), { id: caption, ...list })}><div className="pscroll" tabIndex={0} role="region" aria-label={caption}><table className="ptable" role="table"><caption className="sr-only">{caption}</caption><thead role="rowgroup"><tr role="row">{cols.map((c) => <th key={c.head} scope="col" role="columnheader" className={c.num ? 'num' : undefined}>{c.head}</th>)}</tr></thead>
     <tbody role="rowgroup"><ListRows /></tbody></table></div></ListTools>;
 }

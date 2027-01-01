@@ -28,7 +28,7 @@ export default async function Dispute({ params }: { params: Promise<{ id: string
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const p = await ask<Pack | null>('staff_read', 'dispute_pack', { id });
   if (!p) notFound();
-  const d = p.dispute;
+  const d = p.dispute; const sent = p.notices.filter((n) => !n.code.startsWith('staff_')); // the pack goes to a bank: our own staff mail is not evidence
   return (
     <>
       <Head title={`Dispute ${d.number}`} purpose={`${KIND[d.kind] ?? d.kind}: ${REASON[d.reason] ?? d.reason}. ${cad(d.amount_cents)}, answer by ${nearDay(d.respond_by)}.`}><Badge tone={d.status === 'open' ? 'warm' : d.status === 'won' ? 'ok' : 'muted'}>{d.status}</Badge> <PrintButton /></Head>
@@ -51,7 +51,7 @@ export default async function Dispute({ params }: { params: Promise<{ id: string
       {p.buyer ? <Card title="The buyer"><Kv rows={[['Name', p.buyer.name], ['Email', p.buyer.email], ['Phone', p.buyer.phone], ['First contact', when(p.buyer.created_at)]]} />{p.buyer.notes.length ? <ul>{p.buyer.notes.map((n) => <li key={n.at} className="pm">{when(n.at)} ({n.kind}): {n.body}</li>)}</ul> : null}</Card> : null}
       {p.payouts.length ? <Card title="Payouts"><Table caption="Payouts" list={{ tools: false }} rows={p.payouts} cols={[{ head: 'Kind', cell: (y) => y.kind }, { head: 'Amount', num: true, cell: (y) => cad(y.amount_cents) }, { head: 'Tip left', num: true, cell: (y) => (y.tip_cents ? cad(y.tip_cents) : '') },
         { head: 'Method', cell: (y) => y.method ?? '' }, { head: 'Status', cell: (y) => y.status }, { head: 'Reference', cell: (y) => y.reference ?? '' }, { head: 'Sent', cell: (y) => `${when(y.sent_at)}${y.sent_by ? `, ${y.sent_by}` : ''}` }, { head: 'Approved by', cell: (y) => y.approved_by ?? '' }]} /></Card> : null}
-      {p.notices.length ? <Card title="Notices sent"><Table caption="Notices" list={{ tools: false }} rows={p.notices} cols={[{ head: 'Notice', cell: (n) => n.code.replace(/_/g, ' ') }, { head: 'To', cell: (n) => n.to }, { head: 'Status', cell: (n) => n.status }, { head: 'Sent', cell: (n) => when(n.sent_at) }, { head: 'Delivery id', cell: (n) => n.message_id ?? '' }]} /></Card> : null}
+      {sent.length ? <Card title="Notices sent"><Table caption="Notices" list={{ tools: false }} rows={sent} cols={[{ head: 'Notice', cell: (n) => n.code.replace(/_/g, ' ') }, { head: 'To', cell: (n) => n.to }, { head: 'Status', cell: (n) => n.status }, { head: 'Sent', cell: (n) => when(n.sent_at) }, { head: 'Delivery id', cell: (n) => n.message_id ?? '' }]} /></Card> : null}
       {p.messages.length || p.texts.length ? <Card title="Messages and texts"><ul>{p.messages.map((m) => <li key={m.at} className="pm">{when(m.at)} {m.from}: {m.body}</li>)}{p.texts.map((t) => <li key={t.at} className="pm">{when(t.at)} text ({t.status}{t.outcome ? `, ${t.outcome}` : ''}): {t.body}</li>)}</ul></Card> : null}
       {p.history.length ? <Card title="Steps of the sale"><ul>{p.history.map((h) => <li key={h.at + h.to_status} className="pm">{when(h.at)}: {h.to_status.replace(/_/g, ' ')}{h.actor ? ` (${h.actor})` : ''}</li>)}</ul></Card> : null}
       {p.other_sales.length ? <Card title="The seller's other sales"><ul>{p.other_sales.map((o) => <li key={o.code} className="pm">{o.code}: {o.status.replace(/_/g, ' ')}{o.paid_at ? `, paid ${when(o.paid_at)}` : ''}</li>)}</ul></Card> : null}

@@ -55,10 +55,9 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
         <p className="pm" style={{ margin: '.5rem 0' }}>The database draws each prize by its weight. Turn the game on or off, and set when it shows, in Settings, games. A weight of 0 takes a prize off the wheel.</p>
         <Table caption="Prizes" rows={g.prizes} cols={[{ head: 'Prize', cell: (p) => p.label }, { head: 'Chance', num: true, cell: (p) => p.odds_pct !== null ? `${p.odds_pct}%` : 'off' },
           { head: 'Change', cell: (p) => <ActForm call="admin_do" name="game_prize_save" hidden={{ id: p.id }} label="Save" inline done="Saved.">
-            <label className="sr-only" htmlFor={`gp-c-${p.id}`}>Bonus in dollars</label><input id={`gp-c-${p.id}`} name="$:cents" className="pi" defaultValue={String(p.cents / 100)} style={{ width: '5rem' }} />
-            <label className="sr-only" htmlFor={`gp-m-${p.id}`}>Smallest sale in dollars</label><input id={`gp-m-${p.id}`} name="$:min_sale_cents" className="pi" defaultValue={String(p.min_sale_cents / 100)} style={{ width: '6rem' }} />
-            <label className="sr-only" htmlFor={`gp-w-${p.id}`}>Weight</label><input id={`gp-w-${p.id}`} name="weight" className="pi" defaultValue={String(p.weight)} style={{ width: '5rem' }} /></ActForm> }]} />
-        <p className="pm">Columns of the form: bonus in dollars, smallest sale in dollars, weight.</p></Card>
+            <label className="pfl" htmlFor={`gp-c-${p.id}`}>Bonus in dollars<input id={`gp-c-${p.id}`} name="$:cents" className="pi" defaultValue={String(p.cents / 100)} style={{ width: '5rem' }} /></label>
+            <label className="pfl" htmlFor={`gp-m-${p.id}`}>Smallest sale in dollars<input id={`gp-m-${p.id}`} name="$:min_sale_cents" className="pi" defaultValue={String(p.min_sale_cents / 100)} style={{ width: '6rem' }} /></label>
+            <label className="pfl" htmlFor={`gp-w-${p.id}`}>Weight<input id={`gp-w-${p.id}`} name="weight" className="pi" defaultValue={String(p.weight)} style={{ width: '5rem' }} /></label></ActForm> }]} /></Card>
 
       <Card title="Social posts"><p className="pm" style={{ marginBottom: '.5rem' }}>Write a post, choose the time and it goes to the Facebook page and, with a picture, to Instagram. Up to {social.per_day} a day; switch posting off in Settings, growth. Plain words, no long dashes, our own prices only.</p>
         <ActForm call="admin_do" name="social_save" label="Schedule the post" done="Scheduled.">

@@ -1,9 +1,11 @@
 // REQ-094, Admin slice: one builder per Admin page. Each takes what the website page reads from the database (same door
 // names, same shapes) and returns the page model the app draws, with the website's own words. Pure code, unit tested.
+import { stop } from '../../../lib/dates.ts';
 import { greetingDay } from '@almash/kit/greetings/model';
 import { extra, greetingNote, type Greetings } from '../../greetings/words.ts';
 import { cad } from '../../../lib/cad.ts';
 import { shortDay, shortWhen } from '../../../lib/dates.ts';
+import { sourceName } from '../../../lib/source-words.ts';
 import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model';
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, STATE_WORDS, channelName, formatName, monthName, planSummary, postActions, type SocialPlan } from '@almash/kit/social/model';
@@ -40,7 +42,7 @@ export function overviewPage(t: Today, staff: StaffRow[], now = Date.now()): Adm
   return { title: 'Overview', purpose: 'The business at a glance: quotes, leads, where they come from, and whether the site is healthy.', blocks: [
     { t: 'tiles', items: [{ k: 'Quotes, 7 days', v: String(t.quotes_7d), to: '/staff/quotes' }, { k: 'Leads, 7 days', v: String(t.leads_7d), to: '/staff/leads' }, { k: 'Quote to request', v: t.quote_people_7d ? `${Math.round((t.quote_requests_7d / t.quote_people_7d) * 100)}%` : 'n/a' },
       { k: 'Open pool', v: String(t.leads.pool), warn: t.leads.pool > 0, to: '/staff/leads?scope=pool' }, { k: 'Reply overdue', v: String(t.leads.unanswered), warn: t.leads.unanswered > 0 }, { k: 'Site checks failing', v: String(t.checks_failing), warn: t.checks_failing > 0, to: '/admin/health' }] },
-    card('Leads by source, 30 days', [rows('No leads yet.', t.by_source.map((s) => ({ title: s.source, lines: [`Leads: ${s.leads}`, `Won: ${s.won}`] })))]),
+    card('Leads by source, 30 days', [rows('No leads yet.', t.by_source.map((s) => ({ title: sourceName(s.source), lines: [`Leads: ${s.leads}`, `Won: ${s.won}`] })))]),
     card('Newest leads', [rows('No new leads.', t.newest.map((l) => {
       const overdue = l.status === 'new' && !l.first_reply_at && !!l.first_reply_due_at && new Date(l.first_reply_due_at).getTime() < now;
       return { title: `${when(l.created_at)}, ${l.name ?? 'No name'}`, to: `/staff/leads/${l.id}`, ...(overdue ? { badge: { text: 'reply overdue', tone: 'bad' as Tone } } : {}),
@@ -224,7 +226,7 @@ export function seoPage(d: Seo, g: Gsc, drafts: SeoDrafts, grid: { indexed: numb
   const connected = g.link.status === 'connected';
   const gscBlocks: Block[] = [card('Search Console', connected
     ? [{ t: 'note', kind: 'ok', text: `Connected. ${g.link.property ?? 'Property not picked yet'}, as ${g.link.account_email ?? 'a Google account'}.` },
-      p(`${n(g.link.clicks)} clicks, ${n(g.link.impressions)} shown, click rate ${pct1(g.link.ctr) || '0%'}, average position ${pos1(g.link.position) || 'none'}.${g.link.last_sync_at ? ` Last read ${when(g.link.last_sync_at)}, for ${g.link.window_start} to ${g.link.window_end}.` : ' Not read yet: the first read happens within an hour.'}${g.link.sitemap_at ? ` Sitemap sent ${when(g.link.sitemap_at)}.` : ''}`),
+      p(`${n(g.link.clicks)} clicks, ${n(g.link.impressions)} shown, click rate ${pct1(g.link.ctr) || '0%'}, average position ${pos1(g.link.position) || 'none'}.${g.link.last_sync_at ? ` Last read ${when(g.link.last_sync_at)}, for ${g.link.window_start} to ${g.link.window_end}.` : ' Not read yet: the first read happens within an hour.'}${g.link.sitemap_at ? ` Sitemap sent ${stop(when(g.link.sitemap_at))}` : ''}`),
       ...(g.link.last_error ? [{ t: 'note' as const, kind: 'bad' as const, text: g.link.last_error }] : []), { t: 'btn', act: { key: 'gsc_disconnect', label: 'Disconnect Google', done: 'Google is disconnected.' } }]
     : [p(g.link.status === 'error' ? 'Google no longer accepts the connection. Connect again.' : 'Not connected yet. Once connected, the site reads clicks, searches and index coverage once a day and sends the sitemap.'),
       ...(g.link.last_error ? [{ t: 'note' as const, kind: 'bad' as const, text: g.link.last_error }] : []),
@@ -261,7 +263,7 @@ export function healthPage(h: Health): AdminPage {
     card('Data health', [p('Records that do not add up, checked every night. Each finding opens one to-do for Admin and closes by itself when it is fixed.'),
       rows('Nothing here yet.', h.data_health.map((x) => ({ title: x.label, badge: x.found ? { text: String(x.found), tone: 'bad' as Tone } : { text: '0', tone: 'ok' as Tone }, lines: lines(ln('Examples', x.sample.join(', ')), ln('Checked', when(x.checked_at))) }))),
       { t: 'btn', act: { key: 'data_health_run', label: 'Check now', done: 'Checked.' } }], h.data_health.some((x) => x.found > 0)),
-    card('Scheduled jobs', [rows("No job has run yet. The server's scheduler calls the minute tick.", h.jobs.map((j) => ({ title: j.name, badge: j.ok ? { text: j.idle ? 'did nothing' : 'ok', tone: (j.idle ? 'warn' : 'ok') as Tone } : { text: j.error ?? 'failed', tone: 'bad' as Tone }, lines: lines(ln('Last run', when(j.last_at)), ln('What it did', didWords(j)), ln('Last did something', when(j.last_work_at ?? null)), j.ms === null ? null : `Took: ${j.ms} ms`) })))]),
+    card('Scheduled jobs', [rows("No job has run yet. Jobs start within a minute of the server.", h.jobs.map((j) => ({ title: j.name, badge: j.ok ? { text: j.idle ? 'did nothing' : 'ok', tone: (j.idle ? 'warn' : 'ok') as Tone } : { text: j.error ?? 'failed', tone: 'bad' as Tone }, lines: lines(ln('Last run', when(j.last_at)), ln('What it did', didWords(j)), ln('Last did something', when(j.last_work_at ?? null)), j.ms === null ? null : `Took: ${j.ms} ms`) })))]),
     card('Browser errors', [rows('No browser errors recorded.', h.errors.map((e) => ({ title: e.message, lines: lines(ln('Last seen', when(e.at)), ln('Page', e.path), `Times: ${e.count}`) })))]),
     card('Bug reports', [rows('No bug reports.', h.bugs.map((b) => ({ title: b.body, lines: lines(ln('When', when(b.at)), ln('By', b.by), ln('Status', b.status)) })))])
   ] };
@@ -367,10 +369,11 @@ export function agentsPage(d: AgentOverview): AdminPage {
 export interface LensOverview { totals: { views: number; sessions: number; rage: number; dead: number; avg_depth: number };
   pages: Array<{ path: string; device: LensDevice; views: number; rage: number; dead: number }>; channels: Array<{ channel: string; group: string; sessions: number }> }
 export function lensPage(d: LensOverview): AdminPage {
+  const n = (x: number, word: string) => `${x} ${word}${x === 1 ? '' : 's'}`;
   return { title: 'Lens', purpose: "Where people click, where they get stuck and how far they read on the public pages. Replays and the Watch page are on the website.", blocks: [
-    card('Last 7 days', [p(`${d.totals.views} page views in ${d.totals.sessions} visits, read ${d.totals.avg_depth}% on average`), p(`${d.totals.rage} rage clicks, ${d.totals.dead} dead clicks`)]),
-    card('Pages where people get stuck', [rows('No page has a stuck click yet.', d.pages.map((x): Row => ({ title: pageName(x), badge: { text: `${x.rage} rage, ${x.dead} dead`, tone: 'warn' as Tone }, lines: [`${x.views} views`] })))]),
-    card('Where visits came from', [rows('No visits kept yet.', d.channels.map((c): Row => ({ title: CHANNEL_LABEL[c.channel] ?? c.channel, lines: [`${c.sessions} visits${c.group === 'ai' ? ', an AI answer engine' : ''}`] })))])
+    card('Last 7 days', [p(`${n(d.totals.views, 'page view')} in ${n(d.totals.sessions, 'visit')}, read ${d.totals.avg_depth}% on average`), p(`${n(d.totals.rage, 'rage click')}, ${n(d.totals.dead, 'dead click')}`)]),
+    card('Pages where people get stuck', [rows('No page has a stuck click yet.', d.pages.map((x): Row => ({ title: pageName(x), badge: { text: `${n(x.rage, 'rage click')}, ${n(x.dead, 'dead click')}`, tone: 'warn' as Tone }, lines: [n(x.views, 'view')] })))]),
+    card('Where visits came from', [rows('No visits kept yet.', d.channels.map((c): Row => ({ title: CHANNEL_LABEL[c.channel] ?? c.channel, lines: [`${n(c.sessions, 'visit')}${c.group === 'ai' ? ', an AI answer engine' : ''}`] })))])
   ] };
 }
 
@@ -398,7 +401,7 @@ export function deckPage(deck: DeckLite, updates: UpdateLite[]): AdminPage {
     ...(s.kind === 'figures' && s.figures ? [{ t: 'rows' as const, empty: '', rows: s.figures.map((f) => ({ title: `${f.label}: ${f.value}`, lines: [`Source: ${f.source}`] })) }] : []),
     ...(s.kind === 'updates' ? [updates.length ? { t: 'rows' as const, empty: '', rows: updates.slice(0, s.count ?? 3).map((u) => ({ title: `${u.title}${u.date ? ` (${u.date})` : ''}`, lines: [u.summary] })) } : p('No updates yet.')] : []),
     ...(s.note ? [p(`Notes: ${s.note}`)] : [])]);
-  return { title: deck.title, ...(deck.asOf ? { purpose: `As of ${deck.asOf}` } : {}), blocks: [...deck.slides.map(slide),
+  return { title: deck.title, ...(deck.asOf ? { purpose: `As of ${longDay(deck.asOf)}` } : {}), blocks: [...deck.slides.map(slide),
     card('Investor updates', [p('What each release added, newest first.'), rows('No updates yet.', updates.map((u) => ({ title: `${u.title}${u.date ? ` ${u.date}` : ''}`, lines: [...(u.summary ? [u.summary] : []), ...u.points] })))])] };
 }
 

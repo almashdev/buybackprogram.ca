@@ -1631,7 +1631,7 @@
   "category": "transactional",
   "trigger": "A site health check fails.",
   "timing": "At once, at most once an hour per check",
-  "subject": "Site alert: {{check_name}}",
+  "subject": "Site check failed: {{check_name}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
    "check_code",
