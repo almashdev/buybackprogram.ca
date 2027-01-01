@@ -1,7 +1,7 @@
 // The staff pages of the website as app pages (staff-ops-model.ts): the same titles, words, tables and forms, built from the
 // same database reads. Pure: no server import, so each builder is unit tested with sample data.
 import { extra } from '../../greetings/words.ts';
-import { stop } from '../../../lib/dates.ts';
+import { shortDay, stop } from '../../../lib/dates.ts';
 import { STATE_WORD, stateLine, type DocRow, type DocView } from '@almash/kit/sign-docs';
 import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
@@ -315,7 +315,7 @@ export function accountingPage(views: Record<string, string>, view: string, d: {
     blocks.push({ t: 'form', title: 'Reverse an entry', act: { name: 'ledger_entry', label: 'Reverse it', confirm: 'Post a reversing entry?', done: 'Reversed.', values: { action: 'reverse' }, fields: [f('id', 'Entry number', 'int', { required: true })] } });
     blocks.push({ t: 'form', title: 'Close a month', intro: 'A closed month takes no manual entry or expense; anything posted for it by itself lands on the first open day after. Close a month once the bank statement matches.',
       act: { name: 'ledger_period', label: 'Close the month', confirm: 'Close this month?', done: 'Closed.', fields: [f('month', 'Month (any day in it)', 'date', { required: true })] } });
-    blocks.push({ t: 'list', title: 'Closed months', empty: 'No month is closed yet.', items: periods.map((p) => ({ key: String(p.month), title: monthWord(String(p.month)), lines: [`closed ${String(p.closed_at).slice(0, 10)}${p.by ? ` by ${p.by}` : ''}`],
+    blocks.push({ t: 'list', title: 'Closed months', empty: 'No month is closed yet.', items: periods.map((p) => ({ key: String(p.month), title: monthWord(String(p.month)), lines: [`closed ${shortDay(String(p.closed_at))}${p.by ? ` by ${p.by}` : ''}`],
       acts: role === 'admin' ? [{ name: 'ledger_period', label: 'Reopen', kind: 'quiet', done: 'Reopened.', values: { action: 'reopen', month: String(p.month) } }] : [] })) });
   }
   return { title: 'Accounting', purpose: 'BuyBack keeps its own books. Every payout, fee, correction, shop sale, commission and expense is posted as a balanced entry within five minutes, once. Amounts in CAD.',

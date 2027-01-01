@@ -1,4 +1,5 @@
 import 'server-only';
+import { isoDay } from '@almash/kit/time';
 
 // Reviews on the business profile (Google Business Profile API v4). Needs GBP_ACCOUNT_ID, GBP_LOCATION_ID and an
 // OAuth refresh token (GBP_REFRESH_TOKEN with GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET). Without them it is the fake:
@@ -20,7 +21,7 @@ export async function profileReviews(): Promise<OutsideReview[]> {
       { signal: AbortSignal.timeout(10_000), headers: { authorization: `Bearer ${token}` } });
     if (!r.ok) throw new Error(`profile reviews ${r.status}`);
     const j = (await r.json()) as { reviews?: Array<{ reviewId?: string; starRating?: string; comment?: string; reviewer?: { displayName?: string }; createTime?: string; updateTime?: string }>; nextPageToken?: string };
-    for (const v of j.reviews ?? []) if (v.reviewId && STARS[v.starRating ?? '']) out.push({ id: v.reviewId, rating: STARS[v.starRating!]!, text: (v.comment ?? '').split('\n\n(Translated by Google)')[0]!.slice(0, 4000), name: v.reviewer?.displayName ?? '', date: (v.createTime ?? '').slice(0, 10) });
+    for (const v of j.reviews ?? []) if (v.reviewId && STARS[v.starRating ?? '']) out.push({ id: v.reviewId, rating: STARS[v.starRating!]!, text: (v.comment ?? '').split('\n\n(Translated by Google)')[0]!.slice(0, 4000), name: v.reviewer?.displayName ?? '', date: v.createTime ? isoDay(v.createTime) : '' });
     if (!j.nextPageToken) break;
     page = j.nextPageToken;
   }

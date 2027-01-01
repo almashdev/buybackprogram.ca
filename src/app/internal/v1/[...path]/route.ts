@@ -1,4 +1,5 @@
 import { ApiFailure, APPROVAL_ACTIONS, bridgeFailure, createInternalHandler, parseApprovalAction, parseDoorCall, decodeCursor, healthPayload, LEAD_STATUSES_V1, once, page, REQUIRED_ACTIONS, type Route, textStopsRoute, type RouteContext } from '@/server/internal-kit';
+import { isoDay } from '@almash/kit/time';
 import { SLUG, env } from '@/lib/env';
 import { SCHEMA_MARKER } from '@/lib/schema-marker';
 import { rpc } from '@/server/db';
@@ -19,7 +20,7 @@ const list = (what: string, extra: (c: RouteContext) => Record<string, unknown> 
     return { data: p.rows, next_cursor: p.next };
   }
 });
-const day = (v: string | null, fallback: Date): string => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : fallback.toISOString().slice(0, 10));
+const day = (v: string | null, fallback: Date): string => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : isoDay(fallback));
 const range = (c: RouteContext) => ({ p_from: day(c.url.searchParams.get('from'), new Date(Date.now() - 30 * 86400_000)), p_to: day(c.url.searchParams.get('to'), new Date()) });
 const ORDER_STATUSES = ['requested', 'offered', 'accepted', 'label_sent', 'dropoff_booked', 'received', 'inspected', 'final_offer_sent', 'final_offer_accepted', 'paid_out', 'closed', 'declined', 'expired', 'return_due', 'returned', 'cancelled'];
 const idem = { get: async (k: string) => (await rpc<unknown>('idem_get', { p_key: k })) ?? undefined, put: async (k: string, a: unknown, ttl: number) => { await rpc('idem_put', { p_key: k, p_answer: a as Record<string, unknown>, p_ttl: ttl }); } };

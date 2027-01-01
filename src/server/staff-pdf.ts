@@ -1,3 +1,4 @@
+import { isoDay } from '@almash/kit/time';
 import { textPdf } from '@/lib/pdf';
 import { VIEWS, ledgerTables, ledgerText } from '@/features/ledger/ledger';
 
@@ -6,7 +7,7 @@ import { VIEWS, ledgerTables, ledgerText } from '@/features/ledger/ledger';
 export interface StatementLine { gl: string; label: string; side: 'in' | 'out'; cents: number; count: number }
 export interface StatementData { status: string; statement: { lines: StatementLine[]; in_cents: number; out_cents: number } }
 const money = (c: number) => `${c < 0 ? '-' : ''}$${(Math.abs(c) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const foot = () => ['BuyBack Program', `Printed ${new Date().toISOString().slice(0, 10)}`];
+const foot = () => ['BuyBack Program', `Printed ${isoDay()}`];
 export interface Made { bytes: Uint8Array; name: string }
 
 export function statementPdf(d: StatementData, month: string): Made {

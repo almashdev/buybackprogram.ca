@@ -3,7 +3,7 @@
 import { greetingDay } from '@almash/kit/greetings/model';
 import { extra, greetingNote, type Greetings } from '../../greetings/words.ts';
 import { cad } from '../../../lib/cad.ts';
-import { shortWhen } from '../../../lib/dates.ts';
+import { shortDay, shortWhen } from '../../../lib/dates.ts';
 import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model';
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, STATE_WORDS, channelName, formatName, monthName, planSummary, postActions, type SocialPlan } from '@almash/kit/social/model';
@@ -47,7 +47,7 @@ export function overviewPage(t: Today, staff: StaffRow[], now = Date.now()): Adm
         lines: lines(ln('Type', KIND[l.kind] ?? l.kind), ln('What', what(l)), ln('Value', cad(l.value_cents)), ln('Intent', `${l.intent_level} ${l.intent_score}`), ln('Status', l.status), ln('Held by', l.owner_name ?? 'open pool'), ln('Next step', l.next_step)) };
     }))]),
     card('Staff', [p('People are added, given roles and suspended in the Almash hub. A suspended person loses access here on their next click.'),
-      rows('Nobody has signed in yet.', staff.map((s) => ({ title: s.name, lines: lines(ln('Role', s.role), ln('Active', s.active ? 'Yes' : 'Suspended'), ln('Last sign-in', s.last_sign_in_at?.slice(0, 10))) })))])
+      rows('Nobody has signed in yet.', staff.map((s) => ({ title: s.name, lines: lines(ln('Role', s.role), ln('Active', s.active ? 'Yes' : 'Suspended'), ln('Last sign-in', shortDay(s.last_sign_in_at))) })))])
   ] };
 }
 
@@ -408,7 +408,7 @@ export function academyPage(d: AcademyAdmin): AdminPage {
   const q = (x: { prompt: string; options: string[]; answer: number; explain: string }): Field[] => [text('prompt', 'Question', { max: 400, value: x.prompt }), text('options', 'Options (one per line, 2 to 6)', { kind: 'long', value: x.options.join('\n') }), text('answer', 'Right option (its number in the list)', { kind: 'number', value: String(x.answer + 1) }), text('explain', 'Why (shown after a try)', { max: 600, value: x.explain })];
   return { title: 'Academy setup', purpose: 'New lessons and quizzes arrive with each release. An edit you make here is kept, and the section then shows Edited here.', blocks: [
     card('Pass mark and gate', [form('learn', { key: 'learn_settings', label: 'Save settings', done: 'Saved.', fields: [text('pass_pct', 'Pass mark (%)', { kind: 'number', value: String(Math.round(d.settings.pass_bps / 100)) }), { name: 'gate', label: 'Gate: staff open only the academy and the guide until they pass their path', kind: 'bool', value: d.settings.gate }] })]),
-    card('Progress', [rows('No staff yet.', d.progress.map((x) => ({ title: x.name, lines: [`Role: ${x.role}`, `Passed: ${x.passed} of ${x.total}`, `Attempts: ${x.attempts}`, ...(x.last_at ? [`Last try: ${x.last_at.slice(0, 10)}`] : [])] })))]),
+    card('Progress', [rows('No staff yet.', d.progress.map((x) => ({ title: x.name, lines: [`Role: ${x.role}`, `Passed: ${x.passed} of ${x.total}`, `Attempts: ${x.attempts}`, ...(x.last_at ? [`Last try: ${shortDay(x.last_at)}`] : [])] })))]),
     card('Paths', [rows('No path yet. Paths arrive with a release.', d.paths.map((x) => ({ title: x.title, lines: [`for ${x.roles.join(', ')}: ${x.sections.length ? x.sections.join(', ') : 'no sections yet'}`] })))]),
     ...d.sections.map((s) => card(s.title, [
       ...(s.edited ? [{ t: 'note' as const, kind: 'warn' as const, text: 'Edited here' }] : []),

@@ -349,12 +349,12 @@ select pg_temp.says('the return is recorded', 'intake', 'return_sent', jsonb_bui
 select pg_temp.says('a note', 'intake', 'sale_note', jsonb_build_object('id', test.id('ag:agback'), 'body', 'Sent back.'), 'ok');
 select pg_temp.says('a To do', 'intake', 'todo_add', '{"title":"Agent test: shelf","detail":"Two boxes."}', 'ok');
 -- E: Finance writes only an amount a colleague wrote, once
-select pg_temp.mk('finance', 'staff', null, 'Write a receipt', format('Example Courier, $1,234.50 with 142.02 tax, paid %s. And a dispute on BB-AGBACK for $50.', current_date));
-select pg_temp.act('finance', 'money_month', jsonb_build_object('month', to_char(current_date, 'YYYY-MM') || '-01'));
-select pg_temp.says('another amount is refused', 'finance', 'expense_record', jsonb_build_object('spent_on', current_date, 'category', 'shipping', 'amount_cents', 999900, 'vendor', 'Example Courier'), 'Record only an amount%');
-select pg_temp.says('cents are not dollars', 'finance', 'expense_record', jsonb_build_object('spent_on', current_date, 'category', 'shipping', 'amount_cents', 1234, 'vendor', 'Example Courier'), 'Record only an amount%');
-select pg_temp.says('the cost is written', 'finance', 'expense_record', jsonb_build_object('spent_on', current_date, 'category', 'shipping', 'amount_cents', 123450, 'tax_cents', 14202, 'vendor', 'Example Courier'), 'ok');
-select pg_temp.says('once', 'finance', 'expense_record', jsonb_build_object('spent_on', current_date, 'category', 'shipping', 'amount_cents', 123450, 'vendor', 'Example Courier Inc'), 'A cost of that day%');
+select pg_temp.mk('finance', 'staff', null, 'Write a receipt', format('Example Courier, $1,234.50 with 142.02 tax, paid %s. And a dispute on BB-AGBACK for $50.', (now() at time zone 'America/Toronto')::date));
+select pg_temp.act('finance', 'money_month', jsonb_build_object('month', to_char((now() at time zone 'America/Toronto')::date, 'YYYY-MM') || '-01'));
+select pg_temp.says('another amount is refused', 'finance', 'expense_record', jsonb_build_object('spent_on', (now() at time zone 'America/Toronto')::date, 'category', 'shipping', 'amount_cents', 999900, 'vendor', 'Example Courier'), 'Record only an amount%');
+select pg_temp.says('cents are not dollars', 'finance', 'expense_record', jsonb_build_object('spent_on', (now() at time zone 'America/Toronto')::date, 'category', 'shipping', 'amount_cents', 1234, 'vendor', 'Example Courier'), 'Record only an amount%');
+select pg_temp.says('the cost is written', 'finance', 'expense_record', jsonb_build_object('spent_on', (now() at time zone 'America/Toronto')::date, 'category', 'shipping', 'amount_cents', 123450, 'tax_cents', 14202, 'vendor', 'Example Courier'), 'ok');
+select pg_temp.says('once', 'finance', 'expense_record', jsonb_build_object('spent_on', (now() at time zone 'America/Toronto')::date, 'category', 'shipping', 'amount_cents', 123450, 'vendor', 'Example Courier Inc'), 'A cost of that day%');
 select pg_temp.says('a dispute is recorded', 'finance', 'dispute_open', jsonb_build_object('kind', 'payout', 'ref', 'BB-AGBACK', 'amount_cents', 5000, 'respond_by', current_date + 10, 'claim', 'The price changed.'), 'ok');
 select pg_temp.says('and not a second one on that sale', 'finance', 'dispute_open', jsonb_build_object('kind', 'payout', 'ref', 'agback', 'amount_cents', 5000, 'respond_by', current_date + 10, 'claim', 'Again.'), 'This sale already has an open dispute%');
 select pg_temp.act('finance', 'sale_get', jsonb_build_object('id', test.id('ag:sale'))), pg_temp.act('finance', 'data_check_get', jsonb_build_object('id', test.id('ag:seller'), 'subject', 'seller'));
