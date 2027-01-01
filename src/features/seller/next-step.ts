@@ -19,6 +19,8 @@ export interface StepSale {
 }
 const usd = (c: number | null) => (c === null ? '' : `$${Math.round(c / 100).toLocaleString('en-CA')}`);
 export const ENDED = ['declined', 'expired', 'returned', 'cancelled', 'return_due'];
+/** While the device is still with the seller (the database checks it again). */
+export const canCancel = (status: string) => ['accepted', 'label_sent', 'dropoff_booked'].includes(status);
 
 /** The carrier's own public tracking page for a parcel, or null when the carrier is not one we know. */
 export function trackingUrl(carrier: string | null, number: string | null): string | null {

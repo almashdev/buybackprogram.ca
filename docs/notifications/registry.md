@@ -82,6 +82,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `document_reminder` | seller | transactional | Staff remind a signer. | yes |
 | `document_signed` | seller | transactional | Everyone has signed and the signed PDF is ready. | yes |
 | `document_withdrawn` | seller | transactional | Staff withdraw a document that somebody had signed: sent to the people who signed. | yes |
+| `dropoff_reminder` | seller | transactional | A day (setting) before a booked drop-off. By text too when texts are on. | yes |
 | `staff_document_signed` | staff_sales | transactional | Everyone has signed and the signed PDF is ready: sent to the staff member who made it. | yes |
 | `staff_dispute_due` | staff_finance | transactional | A dispute answer is due soon. | yes |
 | `staff_final_offer_declined` | staff_intake | transactional | A seller declines the final offer. | yes |
@@ -117,6 +118,13 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `investor_sign_in` | investor | account | An investor asks to sign in | yes (kit investor/email.ts) |
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
 | `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |
+| `label_reminder` | seller | transactional | A prepaid label is not used after some days (setting), twice at most. | yes |
+| `partner_commission_changed` | seller | transactional | An Admin changes the commission of a referral partner. | yes |
+| `request_declined` | seller | transactional | Sales tell a seller that we cannot buy the device. | yes |
+| `request_needs_info` | seller | transactional | Sales ask a seller for a missing detail. | yes |
+| `sale_cancelled_by_seller` | seller | transactional | A seller cancels a sale before sending the device. | yes |
+| `sell_again` | seller | marketing | Some weeks (setting) after a payout, once, when the person may get marketing email. | yes |
+| `staff_sale_cancelled` | staff_sales | transactional | An accepted sale is cancelled, by the seller or by us. Sales, Intake and Finance get it. | yes |
 
 ## Gaps against the CarmaCars standard
 

@@ -2,7 +2,7 @@ import { hero, facts, button } from '../components.mjs';
 import { FROM } from '../brand.mjs';
 export default {
   code: 'staff_sell_request_waiting', audience: 'staff_sales', category: 'transactional', from: FROM.notices, digest: false,
-  trigger: 'A lead is unclaimed after the unassigned setting (minutes).', timing: 'Once per lead',
+  trigger: 'A lead is unclaimed after the unassigned setting (minutes).', timing: 'Then again while nobody takes it, by day: after 1, 2, 4, 8 and 16 hours (setting)',
   subject: 'A lead is still unclaimed',
   preheader: 'Open the lead to claim it.',
   body: [

@@ -51,9 +51,13 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 5. After a call, press what came of it: talked, no answer, left a message, call later or not interested. Write the note first if you have one. The lead moves on by itself, and a To do opens when it is time to call again.
 6. Anything else you did or heard goes under **Log a contact or a note**. Press **Save**.
 7. If you cannot work it, press **Release to the pool** so someone else picks it up.
-8. Press **Lead dashboard** at the top of Leads to see how sellers reached us (form, call, chat, game) and what was paid: today, 7, 30 or 90 days, or all time.
+8. Something is missing? Under **Answer by email** open **Ask for what is missing**, write the question and press **Send the question**. The answer lands on the lead.
+9. We do not buy it? Open **We cannot buy it**, write why in a sentence that the seller reads, and press **Tell them and close the lead**.
+10. Press **Lead dashboard** at the top of Leads to see how sellers reached us (form, call, chat, game) and what was paid: today, 7, 30 or 90 days, or all time.
 
 > Good to know: **Unfinished form** means that the person typed their contact in a form and left without sending it. The lead comes ten minutes later. Nothing is sent to them by itself. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.
+
+> Good to know: a new lead that nobody takes alerts Sales again after an hour, then after two, four and more, five times at most, between 8 am and 9 pm.
 
 > Tip: a seller who left a phone number gets a call first. The lead page says so until the first reply is logged.
 
@@ -198,6 +202,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 4. Staff-only notes go under Notes and **Add note**.
 5. No text goes to a seller between 10 pm and 8 am. One you write in the night says that it goes in the morning.
 6. For a complaint or a hard case, press **Only a person writes to this seller**. Reminders, marketing, automatic texts and agents stop for that person. Emails about a step they took still go. Press it again to start the automatic messages.
+7. Keep other people's contacts out of a message. An email address or phone number that is not ours or the seller's is refused, and the page says which one to take out. What the seller gave you, such as their payout address, is fine.
+8. We remind a seller by ourselves a day before a booked drop-off, and twice when a prepaid label is not used.
+9. A seller can cancel on their sale page while the device is still with them. When an accepted sale is cancelled, by them or by us, Sales, Intake and Finance get an alert. The email says which label or courier to void.
 
 ## Your to-dos, alerts and bug reports {#todos}
 > blurb: Keep your list short.
@@ -229,7 +236,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 | **Mark as sent** refuses the payout | It is above the Finance limit and needs an Admin's **Approve** first. |
 | "This payout is being sent through Airwallex" | Wait for Airwallex. An Admin can take it off Airwallex if it is stuck. |
 | A device arrived with no code | Match it by the seller's name on **Sales**, then receive it from the sale page. |
-| The seller did not get an email | Check their address on the sale page. Before the offer goes out you can correct it with **Save contact details**. Then send again with **Email the seller**. |
+| The seller did not get an email | Look on **Leads** under **Not delivered**: it says why. Check their address on the sale page. Before the offer goes out you can correct it with **Save contact details**. Then send again with **Email the seller**. |
 | "Take it off the shop first" when you record how a device was erased | A device in the shop cannot be marked destroyed. Take the listing down, then try again. |
 | A page shows an error | Reload the page once. If it stays, press **Report a bug** at the top of the page. |
 
@@ -249,6 +256,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 3. Anyone else becomes a new contact request in the lead pool. Every email is also kept in the team inbox.
 4. Newsletters, receipts, bank notices, automatic replies and sales pitches make no lead and get no answer. Find them on **Leads** under **Emails set aside**, with the reason. When it is not clear what an email is, it stays a lead.
 5. One of them is a customer after all? Press **This is a customer**. The person gets our usual reply. An email set aside goes away after 90 days. The words of an email with a sign-in code are never kept.
+6. When one of our emails comes back, and the person has an open lead or sale, you get a To do to call or text them. Every email of the last 30 days that did not arrive is on **Leads** under **Not delivered**.
 
 ## Live map {#live-map}
 > blurb: Who is on the site now, roughly where, and what they looked at.
@@ -407,7 +415,7 @@ Sales, Intake and Finance each have their own desk; an Admin sees every document
 ## Where a lead came from, and repeats {#lead-source}
 > blurb: For Sales: the source, search words, landing page, and merging repeats.
 
-1. **Where they came from** on a lead shows the source (Google, Google Ads, ChatGPT, Perplexity, Facebook and the rest, or Direct), the search words when the search engine sent them, and the page they first landed on.
+1. The **Source** column on **Leads** shows where each lead came from, and you can filter on it. **Where they came from** on a lead shows the source (Google, Google Ads, ChatGPT, Perplexity, Facebook and the rest, or Direct), the search words when the search engine sent them, and the page they first landed on.
 2. When the same person sends a second request while the first is open, the new lead says so and links to the other one. Press **Merge them into one lead**: notes and any sale move to the older lead and the repeat closes.
 
 ## Phone alerts, your access and motion {#access}

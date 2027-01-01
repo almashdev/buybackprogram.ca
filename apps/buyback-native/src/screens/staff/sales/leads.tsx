@@ -13,19 +13,20 @@ const what = (l: R) => l.kind === 'bulk' ? [l.company, l.device?.device_count ? 
 
 /** /staff/leads: every enquiry from the site, newest first. Pull down to search or switch the view. */
 export function StaffLeads({ query }: ScreenProps) {
-  const [scope, setScope] = useState(['pool', 'mine', 'open', 'closed', 'aside'].includes(query.scope ?? '') ? query.scope! : query.view === 'aside' ? 'aside' : 'open');
-  const s = useLoad<{ rows: R[]; counts: R }>(`/staff/leads?scope=${scope === 'aside' ? 'open' : scope}`, 30000); const { open } = useNav();
+  const [scope, setScope] = useState(['pool', 'mine', 'open', 'closed', 'aside', 'undelivered'].includes(query.scope ?? '') ? query.scope! : query.view === 'aside' || query.view === 'undelivered' ? query.view : 'open');
+  const s = useLoad<{ rows: R[]; counts: R }>(`/staff/leads?scope=${['aside', 'undelivered'].includes(scope) ? 'open' : scope}`, 30000); const { open } = useNav();
   if (scope === 'aside') return <SetAside back={() => { setScope('open'); s.reload(); }} />;
+  if (scope === 'undelivered') return <NotDelivered back={() => setScope('open')} />;
   return (
     <Load s={s}>{(d) => (
       <Pulled data={d.rows} keyOf={(l) => l.id} reload={s.reload} searchLabel="Search leads" search={(l, q) => matches([l.name, l.email, l.company, what(l), l.owner_name, l.next_step], q)}
         actions={[{ id: 'pool', label: 'Open pool' }, { id: 'mine', label: 'Mine' }, { id: 'open', label: 'All open' }]} onAction={setScope}
         empty={{ title: 'No leads in this view.' }}
         header={<><H1>Leads</H1><P quiet>Newest first. Claim one, call first, then log the contact.</P>
-          <Chips value={scope} onPick={setScope} items={[{ id: 'open', label: 'All open', n: d.counts.open }, { id: 'pool', label: 'Open pool', n: d.counts.pool }, { id: 'mine', label: 'Mine', n: d.counts.mine }, { id: 'closed', label: 'Closed' }, { id: 'aside', label: 'Emails set aside' }]} /></>}
+          <Chips value={scope} onPick={setScope} items={[{ id: 'open', label: 'All open', n: d.counts.open }, { id: 'pool', label: 'Open pool', n: d.counts.pool }, { id: 'mine', label: 'Mine', n: d.counts.mine }, { id: 'closed', label: 'Closed' }, { id: 'aside', label: 'Emails set aside' }, { id: 'undelivered', label: 'Not delivered' }]} /></>}
         render={(l) => (
           <Card onPress={() => open(`/staff/leads/${l.id}`)}>
-            <Row title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={[what(l), l.value_cents ? cad(l.value_cents) : null].filter(Boolean).join(' · ')} trailing={when(l.created_at)} />
+            <Row title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={[what(l), l.value_cents ? cad(l.value_cents) : null, l.source_channel].filter(Boolean).join(' · ')} trailing={when(l.created_at)} />
             <P quiet>{l.status.charAt(0).toUpperCase() + l.status.slice(1)}{l.owner_name ? ` · ${l.owner_name}` : ' · open pool'}{l.next_step ? ` · ${l.next_step}` : ''}</P>
             {intent(l.intent_level, l.intent_score)}{lateLead(l) ? <Tone tone="bad">reply overdue</Tone> : null}
           </Card>)} />
@@ -49,6 +50,20 @@ function SetAside({ back }: { back: () => void }) {
             {e.text && e.act ? <Disclosure title="Read it"><P>{e.text}</P></Disclosure> : null}
             {e.act ? <ActionForm a={e.act} onDone={() => s.reload()} quiet /> : null}
           </Card>)) : <P>No email is set aside.</P>}
+      </Screen>)}</Load>
+  );
+}
+
+/** Our emails that did not arrive, so a person calls instead. */
+function NotDelivered({ back }: { back: () => void }) {
+  const s = useLoad<{ rows: Array<{ id: string; at: string; to: string; what: string; why: string; url: string | null }> }>('/staff/leads-undelivered', 60000); const { open } = useNav();
+  return (
+    <Load s={s}>{(d) => (
+      <Screen>
+        <H1>Not delivered</H1>
+        <P quiet>Our emails of the last 30 days that did not arrive. Call or text the person and ask for the right address.</P>
+        <Button kind="quiet" title="Back to the leads" onPress={back} />
+        {d.rows.length ? d.rows.map((e) => <Card key={e.id} {...(e.url ? { onPress: () => open(e.url!) } : {})}><Row title={e.what} detail={`${e.to}. ${e.why}`} trailing={when(e.at)} /></Card>) : <P>Every email arrived.</P>}
       </Screen>)}</Load>
   );
 }
@@ -101,6 +116,9 @@ export function StaffLead({ params }: ScreenProps) {
             {l.has_phone && !l.first_reply_at ? <Note kind="warn">Call first: this seller left a phone number.</Note> : null}
           </Section>
           <Section title="History">{l.notes.length ? l.notes.map((n: R) => <P key={n.id}>{`${n.kind} ${when(n.at)}${n.author ? ` by ${n.author}` : ''}: ${n.body}`}</P>) : <P quiet>No contact logged yet.</P>}</Section>
+          {act('lead_ask_details').length ? <Section title="Answer by email">
+            <Disclosure title="Ask for what is missing">{act('lead_ask_details').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}</Disclosure>
+            <Disclosure title="We cannot buy it">{act('lead_decline').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}</Disclosure></Section> : null}
           {act('lead_set_status').map((a) => <Section key={a.name} title="Status"><ActionForm a={a} quiet onDone={done} /></Section>)}
           <Section title="The whole person">
             {person && (person.leads.length || person.sales.length) ? <>{person.sales.map((x: R) => <Row key={x.id} title={`${x.code}: ${x.title}`} detail={`${String(x.status).replace(/_/g, ' ')}, ${cad(x.final_cents)}`} onPress={() => open(`/staff/sales/${x.id}`)} />)}

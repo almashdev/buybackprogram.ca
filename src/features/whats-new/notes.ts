@@ -2,6 +2,16 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-01-emails-leads', date: '2027-01-01', summary: 'Answer a request by email, see what did not arrive, and sellers get reminders.',
+    items: [
+      'Sales: a lead has Answer by email. Ask for what is missing, or say that we cannot buy it: the seller gets the email and the lead closes.',
+      'Sales: a new lead that nobody takes alerts you again after an hour, then less and less often, from 8 am to 9 pm.',
+      'Sales: an email that came back opens a To do to call the person. Every one is in the Not delivered tab of Leads. The list of leads shows its source.',
+      'Sellers get a reminder a day before a drop-off, and when a prepaid label is not used. They can cancel on their sale page while they still have the device.',
+      'Sales, Intake and Finance: an accepted sale that is cancelled sends you an alert.',
+      'Everyone: a message to a seller is refused when it holds an address or a number that is not ours or theirs.',
+      'Admins: the times are in Settings. Sixty days after a payout we ask once to sell again, only people who agreed to our emails, and only once our mailing address is in Settings.'
+    ] },
   { release: 'p2027-01-01-kinds', date: '2027-01-01', summary: 'Buyers pick a kind of device and we pick the cheapest one.',
     items: [
       'Sales: a request that says "or any iPhone at that price" may get another iPhone at the same price or less.',

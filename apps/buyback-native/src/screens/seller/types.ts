@@ -21,7 +21,7 @@ export interface SaleVM {
   signed_line: string | null; tip: null | { thanks: string } | { intro: string; options: Array<{ label: string; cents: number }>; max: string; max_cents: number };
   price_signed: string | null; tests: TestVM[]; id_card: null | { heading: string; reason: string | null; text: string; side?: 'id_front' | 'id_back' }; id_wait: string | null;
   messages: null | { empty: string | null; list: Array<{ id: string; mine: boolean; who: string; body: string }>; can_send: boolean };
-  can_upload: boolean;
+  can_upload: boolean; can_cancel: boolean;
 }
 export interface SlipVM { heading: string; lead: string; code: string; width: number; bars: Array<[number, number]>; rows: Array<[string, string]>; checklist: string }
 export interface ReviewVM { title: string; lead: string; done: string; placeholder: string }
