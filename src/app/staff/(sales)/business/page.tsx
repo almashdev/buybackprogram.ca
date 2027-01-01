@@ -3,7 +3,7 @@ import { STATUS } from '@/features/portal/sales';
 import { Badge, Card, Head, Table, Tabs, cad, when } from '@/features/portal/ui';
 import { ask, requireStaff } from '@/server/staff';
 
-interface Row { lead_id: string; at: string; company: string | null; name: string | null; count_band: string | null; types: string | null; lead_status: string; owner: string | null;
+interface Row { lead_id: string; lead_open: boolean; at: string; company: string | null; name: string | null; count_band: string | null; types: string | null; lead_status: string; owner: string | null;
   sale_id: string | null; sale_code: string | null; sale_status: string | null; devices: number | null; offer_cents: number | null; final_cents: number | null }
 
 // The business inbox: every company that asked to sell a fleet, from enquiry to bulk deal to statement.
@@ -17,7 +17,7 @@ export default async function Business({ searchParams }: { searchParams: Promise
       <Tabs current={`/staff/business?view=${view}`} items={[['/staff/business?view=open', 'Open'], ['/staff/business?view=all', 'All']]} />
       <Card title={view === 'all' ? 'Every business enquiry' : 'Open business enquiries and deals'}>
         <Table caption="Business enquiries" rows={d.rows} empty="No business enquiries yet. They arrive from the business form on the site." cols={[
-          { head: 'Company', cell: (r) => <Link href={`/staff/leads/${r.lead_id}`}>{r.company ?? r.name ?? 'Company'}</Link> },
+          { head: 'Company', cell: (r) => r.lead_open ? <Link href={`/staff/leads/${r.lead_id}`}>{r.company ?? r.name ?? 'Company'}</Link> : r.company ?? r.name ?? 'Company' },
           { head: 'Asked', cell: (r) => when(r.at) },
           { head: 'Devices', cell: (r) => r.devices ?? (r.count_band ? `${r.count_band} (said)` : '') },
           { head: 'Types', cell: (r) => r.types ?? '' },

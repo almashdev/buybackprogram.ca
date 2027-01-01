@@ -16,7 +16,7 @@ let next = null, id = 0, now = null, calls = [], errors = []; const wait = (ms) 
 const photo = () => { const dir = 'files', f = fs.readdirSync(dir, { recursive: true }).map(String).find((x) => x.endsWith('.type') && fs.readFileSync(`${dir}/${x}`, 'utf8') === 'image/jpeg'); return fs.readFileSync(`${dir}/${f.slice(0, -5)}`); };
 http.createServer((q, r) => { if (q.url === '/photo.jpg') { r.setHeader('content-type', 'image/jpeg'); r.end(photo()); return; } let b = ''; q.on('data', (d) => { b += d; }); q.on('end', () => { now = { ...JSON.parse(b), at: Date.now() }; calls.push(...now.calls); errors.push(...now.errors); r.end(JSON.stringify(next)); }); }).listen(3499);
 const until = async (f, ms, what) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return true; await wait(100); } say(`TIMEOUT ${what}`); return false; };
-const quiet = async (ms = 12_000) => { let n = 0, seen = 0; await until(() => { if (now && now.at !== seen) { seen = now.at; n = now.busy ? 0 : n + 1; } return n >= 3; }, ms, 'still loading'); await wait(350); };
+const quiet = async (ms = 26_000 /* as long as the app itself waits for an answer */) => { let n = 0, seen = 0; await until(() => { if (now && now.at !== seen) { seen = now.at; n = now.busy ? 0 : n + 1; } return n >= 3; }, ms, 'still loading'); await wait(350); };
 const tell = async (c) => { next = { id: ++id, ...c }; if (!(await until(() => now?.done === id, 40_000, JSON.stringify(c.path ?? 'sign in')))) say(`FAULT the app did not answer: ${c.path ?? 'sign in'}`); await quiet(); };
 const BUNDLE = 'ca.buybackprogram.app', sim = (...a) => run('xcrun', ['simctl', ...a], { timeout: 60_000 });
 /** The app still runs; one that stopped is a fault, and is started again so the walk goes on. */
@@ -34,15 +34,18 @@ const shot = async (name, again = 0) => { n++; const f = `${out}/${name.replace(
   if (errors.length) { bad++; say(`ERRORS ${name}\n   ${[...new Set(errors.splice(0))].slice(0, 4).join('\n   ')}`); } await alive(name); };
 /** The films: one real job per role at a pace a person can follow; the roles that mostly read go through their pages. */
 const JOBS = {
-  seller: [{ path: '/' }, { press: 'iPhone' }, { press: 'Choose the model' }, { press: 'iPhone 13' }, { press: '128GB' }, { press: 'Unlocked' }, { press: 'Good' }, { press: 'Get my price' }, { read: true }, { path: () => plan.seller.paths.find((p) => /^\/sale\/[^/]+$/.test(p)) },
+  seller: [{ path: '/' }, { press: 'iPhone' }, { press: 'iPhone 13' }, { press: '128GB' }, { press: 'Unlocked' }, { press: 'Good' }, { press: 'Get my price' }, { read: true }, { path: () => plan.seller.paths.find((p) => /^\/sale\/[^/]+$/.test(p)) },
     { field: 'Full legal name (this is your signature)', text: 'Avery Example' }, { field: 'Street address', text: '100 Example Street' }, { field: 'City', text: 'Toronto' }, { field: 'Postal code', text: 'M5V 2T6' }, { tick: true }, { press: '~and sign' }, { wait: 3000 }, { path: () => `/account/sales/${plan.film.photo}` }, { press: 'Choose photos' }, { wait: 6000 }, { read: true }],
   sales: [{ path: '/staff' }, { read: true }, { path: '/staff/leads' }, { path: () => plan.sales.paths.find((p) => /^\/staff\/leads\/./.test(p)) }, { press: 'Claim this lead' }, { wait: 2000 }, { field: 'Note', text: 'They want to drop it off on Friday.' }, { press: 'Save' }, { wait: 2000 }, { path: () => plan.sales.paths.find((p) => /^\/staff\/chats\/./.test(p)) }, { field: 'Reply', text: 'Yes, we are open today.' }, { press: 'Reply' }, { wait: 2500 },
     { path: '/staff/sales' }, { press: 'Walk-in sale' }, { field: "Seller's full name", text: 'Robin Example' }, { field: 'Email address', text: 'robin@example.test' }, { press: 'Model' }, { press: 'iPhone 13' }, { press: 'Start the sale' }, { wait: 3000 }],
-  intake: [{ path: '/staff/intake' }, { read: true }, { path: () => `/staff/sales/${plan.film.received}` }, { read: true }, { field: 'What you found (the seller reads this)', text: 'A deep scratch on the back.' }, { press: '~the grade' }, { wait: 2500 }, { read: true }],
+  intake: [{ path: '/staff/intake' }, { read: true }, { path: () => `/staff/sales/${plan.film.received}` }, { read: true }, { press: 'Test this device' }, { wait: 1500 }, { field: 'IMEI (dial *#06#)', text: '490154203237518' }, { press: 'Save' }, { wait: 2000 }, { press: 'Choose photos' }, { wait: 6000 }, { press: 'Next check' }, { wait: 2500 }],
   finance: ['/staff/payouts', '/staff/identity', '/staff/accounting', '/staff/risk'].flatMap((path) => [{ path }, { read: true }]), admin: ['/admin', '/admin/kpis', '/admin/staff-access', '/admin/settings'].flatMap((path) => [{ path }, { read: true }]), investor: ['/investor', '/investor/documents', '/investor/updates'].flatMap((path) => [{ path }, { read: true }])
 };
 async function film(role) { fs.mkdirSync(`${out}/video`, { recursive: true }); const f = `${out}/video/${role}.mp4`; let why = ''; rate(); await tell({ store: plan[role].store }); const p = spawn('xcrun', ['simctl', 'io', UDID, 'recordVideo', ...(display ? [`--display=${display}`] : []), '--codec', 'h264', '--force', f], { stdio: ['ignore', 'ignore', 'pipe'] }), gone = new Promise((ok) => { p.once('exit', ok); }); p.stderr.on('data', (d) => { why += d; }); await wait(2000);
   for (const { path, wait: rest, ...step } of JOBS[role]) { if (path) { await tell({ path: typeof path === 'function' ? path() : path }); await wait(1800); } else if (rest) await wait(rest); else { await tell({ film: step }); if (now?.said) say(`FAULT film of ${role}: ${now.said}`); await wait(700); } }
+  await wait(4000); // the recorder is behind on a busy Mac: without this the last steps are not in the film
+  if (role === 'intake' && db) { const [x] = await db.unsafe(`select count(*) n from app.document where sale_id='${plan.film.received}' and kind='intake_photo' and created_at > now() - interval '3 minutes'`); if (!Number(x.n)) say('FAULT film of intake: the photo did not reach the site'); }
+  if (role === 'seller' && db) { const [x] = await db.unsafe(`select count(*) n from app.agreement a join app.sale s on s.id=a.sale_id where s.token='${plan.seller.paths.find((q) => /^\/sale\/[^/]+$/.test(q)).slice(6)}'`); if (!Number(x.n)) say('FAULT film of seller: the offer was not signed'); }
   p.kill('SIGINT'); await Promise.race([gone, wait(20_000)]); if (!fs.existsSync(f)) say(`FAULT no video of ${role}: ${why.trim().slice(-300)}`); }
 const films = async () => { say('== video'); for (const role of Object.keys(JOBS)) await film(role); };
 const db = DATABASE_URL ? postgres(DATABASE_URL, { max: 1, onnotice() {} }) : null, rate = () => { db?.unsafe('delete from app.rate_limit_hits').catch(() => { /* the next one tries again */ }); };
@@ -53,8 +56,8 @@ async function walk(pose, core) { say(`== ${pose}`); await look(); for (const [r
 const outside = async (name) => { rate(); await tell({ store: plan.seller.store }); await tell({ path: '/account' }); await wait(3000); await sim('launch', UDID, 'com.apple.Preferences').catch((e) => say(`FAULT Settings did not open: ${e.message.slice(0, 120)}`)); await wait(4000); await shot(`outside/${name}`); await sim('launch', UDID, BUNDLE); await wait(2000); };
 /** What only a running app can show, in light and in dark: on the iPhone, and on the iPhone Duo while it is open. */
 async function final() {
-  const said = async (c) => { await tell(c); return now?.said; }, sale = async (q) => (await db.unsafe(q))[0]?.id;
-  const mine = await sale(`select s.id from app.sale s join app.seller x on x.id=s.seller_id where x.email='avery@example.test' and s.status in ('accepted','label_sent') order by s.status limit 1`), sent = async () => Number((await db.unsafe(`select count(*) n from app.document where sale_id='${mine}' and kind='device_photo'`))[0].n);
+  const said = async (c) => { await tell(c); return now?.said; };
+  const mine = plan.film.photo, sent = async () => Number((await db.unsafe(`select count(*) n from app.document where sale_id='${mine}' and kind='device_photo'`))[0].n);
   const chat = plan.sales.paths.find((p) => /^\/staff\/chats\/./.test(p));
   const keys = async (name, text, docked = false) => { const s = await said({ type: text }); await shot(name); if (!s?.field) return say(`FAULT ${name}: nothing was typed`); const end = Math.round(s.field.y + s.field.height), k = s.keys === null ? null : Math.round(s.keys);
     say(`KEYS ${name}: "${s.label}" ends at ${end}, the keyboard starts at ${k}`); if (k === null) say(`FAULT ${name}: the keyboard did not come`); else if (end > k) say(`FAULT ${name}: the keyboard covers the field`); else if (docked && k - end > 60) say(`FAULT ${name}: ${k - end} empty points between the field and the keyboard`); };
@@ -72,6 +75,8 @@ async function final() {
     await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); const walk = await said({ press: 'Walk-in sale' }); if (walk) say(`FAULT walk-in: ${walk}`); await wait(1200); await shot(`${look}/b-sheet`); await keys(`${look}/c-sheet-form`, 'Counter'); await tell({ closeKeys: true });
   }
   await ui('appearance', 'light');
+  // large words: a tab's name stands whole beside its buttons
+  await ui('content_size', 'accessibility-medium'); for (const [role, path] of [['admin', '/admin'], ['finance', '/staff/payouts'], ['intake', '/staff/intake']]) { rate(); await tell({ store: plan[role].store }); await shot(`large-text/${role}-start`); await tell({ path }); await shot(`large-text/${role}-tab`); } await ui('content_size', 'large');
   // only the iPhone Duo has a finger here (duoctl): a pull at the top of a list reads it again. Past 150 points and held, it opens the actions instead (kit pull-actions)
   if (DEVICE === 'duo') { let got = 0; for (let t = 0; t < 2 && !got; t++) { await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); calls = []; await duo('swipe', now.window.w / 3, 300, now.window.w / 3, 420, '--duration', 0.8); await quiet(); got = calls.filter((c) => /\/staff\/sale-desk\?/.test(c)).length; } await shot('pull'); say(got ? `PULL: ${got} reads` : 'FAULT pulling a list down does not read it again'); }
   // folded: the long boxes again, and a list with a page beside it that folds and opens
@@ -88,6 +93,8 @@ const ui = async (what, v) => { await run('xcrun', ['simctl', 'ui', UDID, what, 
 for (const k of ['DidShowContinuousPathIntroduction', 'DidShowGestureKeyboardIntroduction']) await sim('spawn', UDID, 'defaults', 'write', 'com.apple.keyboard.preferences', k, '-bool', 'true').catch(() => {});
 if (!(await until(() => now, 25 * 60_000, 'the app never asked for work'))) process.exit(1);
 await quiet(60_000);
+// the site's first answer of each kind loads its code (1.5 seconds here, over 25 on a busy Mac, where the app rightly said "No connection"): asked once before the app asks
+for (const path of plan.anon.paths) await fetch(`http://localhost:3400/api/m/v1/page?path=${encodeURIComponent(path)}`, { signal: AbortSignal.timeout(90_000) }).catch((e) => say(`the site was slow with ${path}: ${e.message}`));
 await sim('status_bar', UDID, 'override', '--time', '9:41', '--batteryState', 'charged', '--batteryLevel', '100').catch((e) => say(`status bar left as it is: ${e.message.slice(0, 120)}`));
 if (PART === 'final') { if (DEVICE === 'duo') { await duo('open'); await wait(1500); await duo('rotate', 'landscape'); await wait(1500); } await look(); await final(); await films(); }
 else if (DEVICE === 'duo') {
