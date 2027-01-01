@@ -5,7 +5,8 @@ import { pageMeta, product } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { LeadForm } from '@/features/forms/LeadForm';
 import { SITE } from '@/lib/site-seo';
-import { shopItem, shopPath } from '@/server/shop';
+import { kindOf, pickedText } from '@/features/shop/pick';
+import { shopItem, shopPath, shopPick } from '@/server/shop';
 import { dollars } from '@/server/site';
 
 export const dynamic = 'force-dynamic';
@@ -20,16 +21,17 @@ export async function generateMetadata({ params }: { params: Promise<{ number: s
     description: fit(`Buy a used ${name} in ${i.condition_label.toLowerCase()} condition for ${dollars(i.price_cents)} CAD from BuyBack Program: inspected, wiped and IMEI checked.`, 160) }) as Metadata;
 }
 
-export default async function ShopDevice({ params }: { params: Promise<{ number: string }> }) {
-  const { number } = await params;
+export default async function ShopDevice({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ pick?: string | string[] }> }) {
+  const [{ number }, sp] = await Promise.all([params, searchParams]);
   const i = await shopItem(number);
   if (!i) notFound();
-  const path = shopPath(i.number);
+  const path = shopPath(i.number), pick = i.kind && kindOf(sp.pick) === i.kind && (await shopPick(i.kind).catch(() => null))?.number === i.number ? i.kind : undefined;
   const name = [i.title, i.storage].filter(Boolean).join(' ');
   const trail = [['Home', '/'], ['Shop', '/shop'], [name]] as const;
   const [first, ...rest] = i.photos;
   return (
     <Page offers={false} title={`Used ${name}`} lead={`${i.condition_label} condition. Inspected, wiped and IMEI checked.`} trail={trail}>
+      {pick ? <p role="note" className="mb-8 rounded-lg border border-amber bg-amber/10 px-4 py-3 text-navy text-sm">{pickedText(i.kind_label!)} <Link className="underline" href="/shop">Pick another kind</Link></p> : null}
       <div className="grid md:grid-cols-2 gap-10">
         <div className="space-y-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- served by our own route, sized by the box */}
@@ -53,7 +55,7 @@ export default async function ShopDevice({ params }: { params: Promise<{ number:
       <section aria-labelledby="buy" className="mt-12 bg-secondary rounded-2xl border border-border p-6 sm:p-8">
         <h2 id="buy" className="font-[var(--font-clash)] text-navy text-2xl font-semibold mb-2">Ask to buy this device</h2>
         <p className="text-grey-text mb-6">Send your details. A person on the team confirms the device is yours, how you pay and how you get it.</p>
-        <LeadForm kind="buy" item={i.number} />
+        <LeadForm kind="buy" item={i.number} pick={pick} />
       </section>
       <JsonLd trail={trail} path={path} nodes={[product(SITE, { name: `Used ${name}`, path, description: `${i.condition_label} condition. ${i.condition_summary}`, images: i.photos.map((p) => `/shop-photo/${p}`), sku: i.number, priceCents: i.price_cents, currency: 'CAD', inStock: i.status === 'listed' })]} />
     </Page>

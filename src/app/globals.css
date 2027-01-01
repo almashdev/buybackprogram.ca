@@ -48,6 +48,10 @@
   --whatsapp: #25D366;
 }
 
+.knd { --knd-text: var(--navy); --knd-muted: var(--grey-text); --knd-accent: var(--amber-ink); --knd-card: var(--card); --knd-line: var(--border); }
+.knd h2 { font-family: var(--font-clash); font-size: 1.5rem; line-height: 2rem; font-weight: 600; color: var(--navy); }
+.knd-lead { color: var(--grey-text); }
+
 @theme inline {
   --font-sans: var(--font-sora), system-ui, sans-serif;
   --font-display: var(--font-clash), system-ui, sans-serif;

@@ -22,7 +22,7 @@ const showIt = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'center' 
 const HEARD = ['Google search', 'A friend or family member', 'Social media', 'An ad', 'I sold to you before', 'Other'];
 const BANDS = ['10 to 25', '26 to 50', '51 to 100', '101 to 250', 'More than 250'];
 
-export function LeadForm({ kind, quote, list, modelName, item, dropoff = true, onSent }: { kind: LeadKind; quote?: QuoteCarry | null; list?: ListCarry | null; modelName?: string; item?: string; dropoff?: boolean; onSent?: () => void }) {
+export function LeadForm({ kind, quote, list, modelName, item, pick, dropoff = true, onSent }: { kind: LeadKind; quote?: QuoteCarry | null; list?: ListCarry | null; modelName?: string; item?: string; /** the kind we picked the device for (0159) */ pick?: string; dropoff?: boolean; onSent?: () => void }) {
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
@@ -52,7 +52,7 @@ export function LeadForm({ kind, quote, list, modelName, item, dropoff = true, o
     const utm: Record<string, string> = {};
     for (const k of ['source', 'medium', 'campaign', 'term', 'content']) { const v = q.get(`utm_${k}`); if (v) utm[k] = v; }
     const ref = partnerRef(); if (ref) utm.ref = ref;
-    const body = { ...Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v)])), kind, item, quote_id: quote?.quote_id, items: list?.items, consent_marketing: f.get('consent_marketing') === 'on', turnstile: f.get('cf-turnstile-response'),
+    const body = { ...Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v)])), kind, item, pick, quote_id: quote?.quote_id, items: list?.items, consent_marketing: f.get('consent_marketing') === 'on', turnstile: f.get('cf-turnstile-response'),
       path: location.pathname, vid: visitorId(), referrer: document.referrer, utm, ...(quote ? { model_name: quote.model_name, storage: quote.storage, condition_label: quote.condition_label } : {}) };
     try {
       const r = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

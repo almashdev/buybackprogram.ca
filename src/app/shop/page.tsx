@@ -2,9 +2,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { pageMeta } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
+import { KindTiles } from '@almash/kit/by-category/KindTiles';
+import { PICK_LEAD, PICK_TITLE, PICK_WORDS } from '@/features/shop/pick';
 import { ShopCard } from '@/features/shop/ShopCard';
 import { SITE } from '@/lib/site-seo';
-import { shopList } from '@/server/shop';
+import { shopKinds, shopList } from '@/server/shop';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = pageMeta(SITE, { title: 'Shop Used Phones, Tablets and Laptops', path: '/shop',
@@ -12,9 +14,10 @@ export const metadata: Metadata = pageMeta(SITE, { title: 'Shop Used Phones, Tab
 const trail = [['Home', '/'], ['Shop']] as const;
 
 export default async function Shop() {
-  const items = await shopList();
+  const [items, kinds] = await Promise.all([shopList(), shopKinds()]);
   return (
     <Page offers={false} title="Shop used devices" lead="Phones, tablets and laptops, each one inspected, wiped and IMEI checked." trail={trail}>
+      {kinds.some((k) => k.open) ? <div className="mb-10"><KindTiles kinds={kinds} title={PICK_TITLE} lead={PICK_LEAD} words={PICK_WORDS} /></div> : null}
       {items.length
         ? <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">{items.map((i) => <li key={i.number}><ShopCard item={i} /></li>)}</ul>
         : <div className="text-center py-16 border border-dashed border-border rounded-2xl"><p className="text-lg text-navy mb-2">No devices for sale right now.</p><p className="text-grey-text">We add devices as they pass inspection. Selling one instead? <Link className="underline text-navy" href="/devices">See what we pay</Link>.</p></div>}

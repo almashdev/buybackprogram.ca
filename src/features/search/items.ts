@@ -8,7 +8,7 @@ const PAGES: Item[] = [
   { t: 'Devices we buy', s: 'Every model, with its current price', h: '/devices', g: 'pages', w: 'iphone ipad macbook samsung pixel android' },
   ...([['iPhone', 'iphone'], ['iPad', 'ipad'], ['MacBook', 'macbook'], ['Samsung Galaxy', 'samsung-galaxy'], ['Google Pixel', 'google-pixel'], ['Android phone', 'other-android']] as const).map(([n, id]): Item => ({ t: `Sell your ${n}`, s: 'Every model, its price today and how to sell it', h: `/sell-${id}`, g: 'pages' })),
   { t: 'Business and bulk sales', s: 'One quote, collection and payment for many devices', h: '/business', g: 'pages', w: 'fleet company bulk' },
-  { t: 'Shop used devices', s: 'Inspected, wiped and IMEI checked', h: '/shop', g: 'pages', w: 'buy refurbished' },
+  { t: 'Shop used devices', s: 'Inspected, wiped and IMEI checked', h: '/shop', g: 'pages', w: 'buy refurbished cheapest pick kind' },
   { t: 'Compare', s: 'Selling to us next to a trade-in or a private sale', h: '/compare', g: 'pages', w: 'trade in private sale' },
   { t: 'How it works', s: 'From a quote to payment', h: '/how-it-works', g: 'help', w: 'steps process inspection payout' },
   { t: 'Guides', s: 'Get your device ready to sell', h: '/guides', g: 'help', w: 'wipe reset icloud factory' },
