@@ -1,5 +1,6 @@
 // REQ-094, Admin slice: one builder per Admin page. Each takes what the website page reads from the database (same door
 // names, same shapes) and returns the page model the app draws, with the website's own words. Pure code, unit tested.
+import { stop } from '../../../lib/dates.ts';
 import { greetingDay } from '@almash/kit/greetings/model';
 import { extra, greetingNote, type Greetings } from '../../greetings/words.ts';
 import { cad } from '../../../lib/cad.ts';
@@ -224,7 +225,7 @@ export function seoPage(d: Seo, g: Gsc, drafts: SeoDrafts, grid: { indexed: numb
   const connected = g.link.status === 'connected';
   const gscBlocks: Block[] = [card('Search Console', connected
     ? [{ t: 'note', kind: 'ok', text: `Connected. ${g.link.property ?? 'Property not picked yet'}, as ${g.link.account_email ?? 'a Google account'}.` },
-      p(`${n(g.link.clicks)} clicks, ${n(g.link.impressions)} shown, click rate ${pct1(g.link.ctr) || '0%'}, average position ${pos1(g.link.position) || 'none'}.${g.link.last_sync_at ? ` Last read ${when(g.link.last_sync_at)}, for ${g.link.window_start} to ${g.link.window_end}.` : ' Not read yet: the first read happens within an hour.'}${g.link.sitemap_at ? ` Sitemap sent ${when(g.link.sitemap_at)}.` : ''}`),
+      p(`${n(g.link.clicks)} clicks, ${n(g.link.impressions)} shown, click rate ${pct1(g.link.ctr) || '0%'}, average position ${pos1(g.link.position) || 'none'}.${g.link.last_sync_at ? ` Last read ${when(g.link.last_sync_at)}, for ${g.link.window_start} to ${g.link.window_end}.` : ' Not read yet: the first read happens within an hour.'}${g.link.sitemap_at ? ` Sitemap sent ${stop(when(g.link.sitemap_at))}` : ''}`),
       ...(g.link.last_error ? [{ t: 'note' as const, kind: 'bad' as const, text: g.link.last_error }] : []), { t: 'btn', act: { key: 'gsc_disconnect', label: 'Disconnect Google', done: 'Google is disconnected.' } }]
     : [p(g.link.status === 'error' ? 'Google no longer accepts the connection. Connect again.' : 'Not connected yet. Once connected, the site reads clicks, searches and index coverage once a day and sends the sitemap.'),
       ...(g.link.last_error ? [{ t: 'note' as const, kind: 'bad' as const, text: g.link.last_error }] : []),
