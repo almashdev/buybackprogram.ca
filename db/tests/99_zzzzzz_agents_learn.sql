@@ -53,3 +53,12 @@ select pg_temp.chatmsg('staff', :'bot', now() - interval '5 minutes') as chat \g
 select test.ok('an agent''s own chat words stop nobody', not app._agent_person_has(:'chat'));
 select pg_temp.chatmsg('staff', :'pia', now() - interval '4 minutes', :'chat');
 select test.ok('a person''s do', app._agent_person_has(:'chat'));
+
+-- the evening: a follow-up that no agent finished by eight is made again in the morning
+insert into app.agent_item (role, source, source_ref, title, status) values ('sales', 'routine', 'lead:x@follow-9-1', 'x', 'queued'), ('sales', 'routine', 'lead:x@follow-9-2', 'x', 'queued');
+insert into app.agent_call (item_id, tool, hash, state) select id, 'lead', 'x', 'read' from app.agent_item where source_ref = 'lead:x@follow-9-2';
+select app._agent_follow_watch((current_date + time '12:00') at time zone 'America/Toronto');
+select test.eq('by day both stay on the list', (select count(*) from app.agent_item where source_ref like 'lead:x@follow-9-_' and status = 'queued'), 2::bigint);
+select app._agent_follow_watch((current_date + time '20:10') at time zone 'America/Toronto');
+select test.eq('in the evening both go, and the one that was begun keeps its record', (select string_agg(status, ',') from app.agent_item where source_ref like 'lead:x@follow-9-%'), 'cancelled');
+select test.ok('what the team asks is no second answer', position('e.source <> ''staff'' and' in pg_get_functiondef('app._agent_call(app.agent_role, app.agent_item, text, jsonb, boolean)'::regprocedure)) > 0);
