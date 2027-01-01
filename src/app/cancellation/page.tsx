@@ -22,7 +22,7 @@ export default async function Cancellation() {
         <h2 className={h}>A quote</h2>
         <p className={p}>A quote from the estimator is not an offer and commits you to nothing. It is held for {s.quote_valid_days} days, then it ends by itself.</p>
         <h2 className={h}>An offer</h2>
-        <p className={p}>You can decline an offer from its page before you accept it. Once you accept, tell us at {s.site_email ? <a className="underline" href={`mailto:${s.site_email}`}>{s.site_email}</a> : 'our contact page'} before you send the device and we cancel the sale.</p>
+        <p className={p}>You can decline an offer from its page before you accept it. Once you accept, press I changed my mind on your sale page, or tell us at {s.site_email ? <a className="underline" href={`mailto:${s.site_email}`}>{s.site_email}</a> : 'our contact page'} before you send the device, and the sale is cancelled.</p>
         <h2 className={h}>A final offer</h2>
         <p className={p}>If the inspected condition differs from your answers, we send a revised offer. You can accept it, or decline it and have the device returned to you at no cost.</p>
         <h2 className={h}>Getting your device back</h2>

@@ -245,3 +245,16 @@ export function Messages({ m, act, busy }: { m: NonNullable<SaleVM['messages']>;
   );
 }
 
+
+/** The seller changed their mind while the device is still with them. */
+export function CancelCard({ act, busy }: { act: ActFn; busy: boolean }) {
+  const [have, setHave] = useState(false); const [reason, setReason] = useState('');
+  return (
+    <Disclosure title="I changed my mind">
+      <P quiet>You can cancel while the device is still with you. It costs nothing.</P>
+      <Check on={have} set={setHave}>I still have the device.</Check>
+      <Field label="Tell us why (optional)" value={reason} onChangeText={setReason} maxLength={300} />
+      <Button kind="quiet" title="Cancel the sale" busy={busy} disabled={!have} onPress={() => act({ action: 'cancel', have_it: have, reason })} />
+    </Disclosure>
+  );
+}

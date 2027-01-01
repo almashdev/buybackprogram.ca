@@ -92,7 +92,7 @@ async function cancellation(): Promise<PageDoc> {
   const s = await siteFacts();
   return page('/cancellation', 'Cancel a sale or decline an offer', 'You are never charged by BuyBack Program, and you can say no at every step.', [['Home', '/'], ['Cancel a sale']], [
     { t: 'h2', text: 'A quote' }, { t: 'p', text: `A quote from the estimator is not an offer and commits you to nothing. It is held for ${s.quote_valid_days} days, then it ends by itself.` },
-    { t: 'h2', text: 'An offer' }, { t: 'p', text: `You can decline an offer from its page before you accept it. Once you accept, tell us at ${s.site_email || 'our contact page'} before you send the device and we cancel the sale.` },
+    { t: 'h2', text: 'An offer' }, { t: 'p', text: `You can decline an offer from its page before you accept it. Once you accept, press I changed my mind on your sale page, or tell us at ${s.site_email || 'our contact page'} before you send the device, and the sale is cancelled.` },
     { t: 'h2', text: 'A final offer' }, { t: 'p', text: 'If the inspected condition differs from your answers, we send a revised offer. You can accept it, or decline it and have the device returned to you at no cost.' },
     { t: 'h2', text: 'Getting your device back' }, { t: 'p', text: 'A declined device is sent back to you with tracking, at our cost. The return steps and the days it takes are shown on your sale page.' },
     { t: 'h2', text: 'More' }, { t: 'p', text: 'This page sums up the terms of use. If the two ever differ, the terms apply.' }, { t: 'links', items: [{ label: 'Terms of use', to: '/terms' }, { label: 'Contact us', to: '/contact' }] }]);

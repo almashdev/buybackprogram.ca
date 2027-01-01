@@ -31,6 +31,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   // a lead linked under Where they came from is not linked again under The whole person
   const linked = [src?.merged_into, src?.duplicate_of?.id, ...(src?.repeats ?? []).map((x) => x.id)], leads = (person?.leads ?? []).filter((x) => !linked.includes(x.id));
   const open = !['won', 'lost', 'spam'].includes(l.status);
+  const canAnswer = open && !!l.email && !sale && l.kind !== 'unfinished';
   const hidden = (l.phone_people ?? []).filter((p) => !(l.phone_unlocks ?? []).some((u) => u.staff_id === p.id));
   const full = l.phone && !l.phone.includes('•');
   const next = nextLine({ status: l.status, follow_up_at: src?.follow_up_at });
@@ -103,6 +104,14 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
               <label className="pl" htmlFor="show-to">Show it to</label><select id="show-to" name="to" className="pi" required defaultValue=""><option value="" disabled>Choose a person</option>{hidden.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
               <label className="pl" htmlFor="show-why">Reason (optional)</label><input id="show-why" name="reason" className="pi" maxLength={300} />
             </ActForm> : null}
+          </Card> : null}
+          {canAnswer ? <Card title="Answer by email">
+            <details><summary>Ask for what is missing</summary><ActForm call="staff_do" name="lead_ask_details" hidden={{ id }} label="Send the question" done="Sent. Their answer lands on this lead.">
+              <label className="pl" htmlFor="question">What do you need to know?</label><textarea id="question" name="question" className="pi" rows={3} maxLength={1000} required />
+            </ActForm></details>
+            <details style={{ marginTop: '.5rem' }}><summary>We cannot buy it</summary><ActForm call="staff_do" name="lead_decline" hidden={{ id }} label="Tell them and close the lead" done="Sent. The lead is closed." confirm="Email the seller that we cannot buy it, and close the lead?">
+              <label className="pl" htmlFor="why">Why? The seller reads this.</label><textarea id="why" name="why" className="pi" rows={2} maxLength={500} required />
+            </ActForm></details>
           </Card> : null}
           {open ? <Card title="Status">
             <ActForm call="staff_do" name="lead_set_status" hidden={{ id }} label="Update status">

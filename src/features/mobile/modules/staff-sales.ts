@@ -58,6 +58,7 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
   }
   if (open && full) for (const t of CALL_TAPS) out.push(def('lead_outcome', { id, result: t.result, again: t.again, lost_why: t.lost_why }, { label: `${t.label}: ${t.next.charAt(0).toLowerCase()}${t.next.slice(1)}` }));
   out.push(def('lead_note_add', { id }, { fields: def('lead_note_add').fields.map((x) => x.k === 'kind' ? { ...x, init: l.has_phone && !l.first_reply_at ? 'call' : 'note' } : x) }));
+  if (open && l.email && !sale && l.kind !== 'unfinished') out.push(def('lead_ask_details', { id }), def('lead_decline', { id }));
   if (open) out.push(def('lead_set_status', { id }, { fields: def('lead_set_status').fields.map((x) => x.k === 'status' ? { ...x, init: String(l.status) } : x) }));
   return out;
 }
@@ -116,6 +117,7 @@ export const staffSalesHandlers: Handler[] = [
   }),
   // emails nobody selling a device writes (0148): no lead, unless Sales say it is a customer
   get('/staff/leads-aside', async (c) => ({ rows: (await read<Row[]>(c, 'emails_set_aside')).map((e) => ({ ...e, why_text: WHY[String(e.why)] ?? String(e.why), act: e.why === 'code' ? null : def('email_to_lead', { id: String(e.id) }) })) })),
+  get('/staff/leads-undelivered', async (c) => ({ rows: await read<Row[]>(c, 'emails_undelivered') })),
   get('/staff/leads/:id', async (c) => {
     const id = uuid(c);
     const [l, scripts, person, src, who] = await Promise.all([read<Row | null>(c, 'lead_get', { id }), read<Row[]>(c, 'call_scripts'), read<Row | null>(c, 'lead_person', { id }), settle(read<Row | null>(c, 'lead_extras', { id }), null), me(c)]);

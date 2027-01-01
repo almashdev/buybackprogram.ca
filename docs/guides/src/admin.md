@@ -91,7 +91,8 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 1. Open **Site health**. Failing checks are at the top.
 2. Press **Check now** to run the checks again after a fix.
 3. Scheduled jobs shows the last run of each job, what it did, and when it last did something. **did nothing** means it ran and found no work, or that a part it needs is not set up: the line says which. A job that keeps failing raises an alert.
-4. Browser errors and Bug reports list what staff and visitors met. Each bug report has its notes and page.
+4. **See the emails that did not arrive** opens the list of the last 30 days, with the reason.
+5. Browser errors and Bug reports list what staff and visitors met. Each bug report has its notes and page.
 
 ## Show a lead's phone to a salesperson {#phone}
 > blurb: One lead, one person, audited.
@@ -135,10 +136,12 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 > blurb: The prize game, partners, campaigns and the assistant.
 
 1. Open **Growth**. The prize game draws each prize in the database by its weight; change the bonus, the smallest sale and the weight on each row and press **Save**. Switch the game off in Settings, games.
-2. Add a referral partner with their name, link name and commission per paid device. Send them the page link from the list; they see their requests and earnings, never a seller's details. Press **Mark paid** with the payment reference when you pay them.
+2. Add a referral partner with their name, link name and commission per paid device. Send them the page link from the list; they see their requests and earnings, never a seller's details. Press **Mark paid** with the payment reference when you pay them. When you change the commission, the partner gets an email with the old and the new amount.
 3. Write a campaign, choose who gets it and press **Save as a draft**, then **Send**. Only people who may get marketing email receive it, each with a one-click unsubscribe, at the daily pace in Settings.
 4. Open the **Holiday greetings** tab. On each holiday everyone who agreed to our emails gets one greeting with a bonus code. Press **Change the gift** to set the percent, the most it adds and the days it works, or to switch greetings on or off. They are on. Press **Edit** beside a holiday to change its words or its day. Nothing is sent until the mailing address is in Settings, site. Greetings use at most half of the day's email limit and stay inside the marketing limit in Settings, email: who is not reached on the day is skipped.
-5. The assistant's daily allowance is in Settings, chat. At the allowance it pauses and every chat goes to Sales until the next day.
+5. Sixty days after a payout we ask the seller once to sell another device. Only people who agreed to our emails get it, and nothing goes until the mailing address is in Settings, site. Change the days in Settings, email, or set 0 to stop it. The come-back switch stops it too.
+6. How long before a drop-off, and after an unused label, a seller is reminded is in Settings, sales. How long until Sales are told again about a lead that nobody took is in Settings, leads. 0 stops each one.
+7. The assistant's daily allowance is in Settings, chat. At the allowance it pauses and every chat goes to Sales until the next day.
 
 
 ## Guides and comparison pages {#search-pages}

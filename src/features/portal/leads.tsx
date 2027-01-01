@@ -6,7 +6,7 @@ import { Badge, cad, when } from './ui';
 export interface Lead {
   id: string; created_at: string; kind: string; status: string; name: string | null; phone: string | null; email: string | null; has_phone: boolean; has_email: boolean;
   phone_unlocked?: boolean; phone_ask_open?: boolean; phone_unlocks?: Array<{ staff_id: string; name: string; since: string; by: string | null; reason: string | null }> | null; phone_people?: Array<{ id: string; name: string }> | null;
-  device: Record<string, string | undefined>; company: string | null; value_cents: number | null; intent_score: number; intent_level: 'cold' | 'warm' | 'hot'; source: string; utm: Record<string, string>; referrer: string | null; heard_from: string | null;
+  device: Record<string, string | undefined>; company: string | null; value_cents: number | null; intent_score: number; intent_level: 'cold' | 'warm' | 'hot'; source: string; source_channel: string | null; search_terms: string | null; utm: Record<string, string>; referrer: string | null; heard_from: string | null;
   owner_id: string | null; owner_name: string | null; mine: boolean; claimed_at: string | null; first_reply_due_at: string | null; first_reply_at: string | null; last_contact_at: string | null; next_step: string | null;
   hold_until: string | null; held_by_other: boolean; outcome_reason: string | null; visitor: string | null; path: string | null;
 }
@@ -21,6 +21,7 @@ export const leadCols = [
   { head: 'What', cell: (l: Lead) => what(l) },
   { head: 'Value', num: true, cell: (l: Lead) => cad(l.value_cents) },
   { head: 'Intent', cell: (l: Lead) => <Badge tone={l.intent_level === 'hot' ? 'hot' : l.intent_level === 'warm' ? 'warm' : 'muted'}>{l.intent_level} {l.intent_score}</Badge> },
+  { head: 'Source', cell: (l: Lead) => <>{l.source_channel ?? 'Direct'}{l.search_terms ? <><br /><span className="pm">{l.search_terms}</span></> : null}</> },
   { head: 'Status', cell: (l: Lead) => <>{l.status}{l.status === 'new' && !l.first_reply_at && l.first_reply_due_at && new Date(l.first_reply_due_at) < new Date() ? <> <Badge tone="bad">reply overdue</Badge></> : null}</> },
   { head: 'Held by', cell: (l: Lead) => l.owner_name ?? <Badge tone="warm">open pool</Badge> },
   { head: 'Next step', cell: (l: Lead) => l.next_step ?? '' }
@@ -34,4 +35,14 @@ export const asideCols = [
   { head: 'Email', cell: (e: Aside) => <div className="ptable__long"><b>{e.subject || 'No subject'}</b>{e.text && e.why !== 'code' ? <details><summary>Read it</summary>{e.text}</details> : null}</div> },
   { head: 'Why', cell: (e: Aside) => <Badge>{WHY[e.why] ?? e.why}</Badge> },
   { head: '', cell: (e: Aside) => (e.why === 'code' ? null : <ActForm call="staff_do" name="email_to_lead" hidden={{ id: e.id }} label="This is a customer" done="It is a lead now. They got our usual reply." />) }
+];
+
+/** An email of ours that came back, was marked as spam or could not be sent (0159). */
+export interface Undelivered { id: string; at: string; to: string; what: string; why: string; url: string | null }
+export const undeliveredCols = [
+  { head: 'Sent', cell: (e: Undelivered) => when(e.at) },
+  { head: 'To', cell: (e: Undelivered) => <div className="ptable__long">{e.to}</div> },
+  { head: 'Email', cell: (e: Undelivered) => e.what },
+  { head: 'Why', cell: (e: Undelivered) => <Badge tone="warm">{e.why}</Badge> },
+  { head: '', cell: (e: Undelivered) => (e.url ? <Link href={e.url}>Open</Link> : null) }
 ];

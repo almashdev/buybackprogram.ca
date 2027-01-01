@@ -11,7 +11,7 @@ import { TestCard, type DeviceTests } from './TestCard';
 import { NextCard } from './NextCard';
 import { ReadyList } from './ReadyList';
 import { PhotoGrid } from './PhotoGrid';
-import { ENDED, idSide, idWords, needsId, nextStep, readySteps, stop } from './next-step';
+import { ENDED, canCancel, idSide, idWords, needsId, nextStep, readySteps, stop } from './next-step';
 
 /** What a signed-in seller saved with an earlier sale (app.seller_sale); the private link never carries it. */
 export interface Saved { name: string | null; address: { line1?: string | null; city?: string | null; province?: string | null; postal?: string | null } | null; payout_method: string | null; payout_detail: string | null }
@@ -121,6 +121,10 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
       {s.offered_at ? <section className={box}><h2 className={h2}>Messages</h2>
         {s.messages.length ? <ul className="space-y-3 mb-5">{s.messages.map((m) => <li key={m.id} className={`rounded-lg px-4 py-3 text-sm ${m.sender === 'seller' ? 'bg-amber/10 ml-8' : 'bg-secondary mr-8'}`}><p className="text-xs text-grey-text mb-1">{m.sender === 'seller' ? 'You' : m.staff}, {when(m.at)}</p><p className="text-navy whitespace-pre-wrap">{m.body}</p></li>)}</ul> : <p className="text-grey-text text-sm mb-4">Questions about this sale? Write to us here.</p>}
         {!readOnly ? <SellerForm use="act" action="message" target={target} button="Send message" quiet><label className="sr-only" htmlFor="msg-body">Your message</label><textarea id="msg-body" name="body" rows={3} className={input} maxLength={4000} /></SellerForm> : null}</section> : null}
+
+      {!readOnly && canCancel(s.status) ? <details className="text-sm"><summary className="cursor-pointer text-grey-text underline">I changed my mind</summary><div className={`${box} mt-3`}><p className="text-navy mb-4">You can cancel while the device is still with you. It costs nothing.</p>
+        <SellerForm use="act" action="cancel" target={target} button="Cancel the sale" quiet confirm="Cancel this sale?"><label className="flex gap-3 text-navy"><input type="checkbox" name="have_it" required /> I still have the device.</label>
+          <label className={label} htmlFor="cancel-why">Tell us why (optional)</label><input id="cancel-why" name="reason" className={input} maxLength={300} /></SellerForm></div></details> : null}
     </div>
   );
 }
