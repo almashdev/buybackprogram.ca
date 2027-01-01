@@ -43,6 +43,8 @@ const JOBS = {
 };
 async function film(role) { fs.mkdirSync(`${out}/video`, { recursive: true }); const f = `${out}/video/${role}.mp4`; let why = ''; rate(); await tell({ store: plan[role].store }); const p = spawn('xcrun', ['simctl', 'io', UDID, 'recordVideo', ...(display ? [`--display=${display}`] : []), '--codec', 'h264', '--force', f], { stdio: ['ignore', 'ignore', 'pipe'] }), gone = new Promise((ok) => { p.once('exit', ok); }); p.stderr.on('data', (d) => { why += d; }); await wait(2000);
   for (const { path, wait: rest, ...step } of JOBS[role]) { if (path) { await tell({ path: typeof path === 'function' ? path() : path }); await wait(1800); } else if (rest) await wait(rest); else { await tell({ film: step }); if (now?.said) say(`FAULT film of ${role}: ${now.said}`); await wait(700); } }
+  await wait(4000); // the recorder is behind on a busy Mac: without this the last steps are not in the film
+  if (role === 'intake' && db) { const [x] = await db.unsafe(`select count(*) n from app.document where sale_id='${plan.film.received}' and kind='intake_photo' and created_at > now() - interval '3 minutes'`); if (!Number(x.n)) say('FAULT film of intake: the photo did not reach the site'); }
   if (role === 'seller' && db) { const [x] = await db.unsafe(`select count(*) n from app.agreement a join app.sale s on s.id=a.sale_id where s.token='${plan.seller.paths.find((q) => /^\/sale\/[^/]+$/.test(q)).slice(6)}'`); if (!Number(x.n)) say('FAULT film of seller: the offer was not signed'); }
   p.kill('SIGINT'); await Promise.race([gone, wait(20_000)]); if (!fs.existsSync(f)) say(`FAULT no video of ${role}: ${why.trim().slice(-300)}`); }
 const films = async () => { say('== video'); for (const role of Object.keys(JOBS)) await film(role); };
