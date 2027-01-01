@@ -43,6 +43,7 @@ const JOBS = {
 };
 async function film(role) { fs.mkdirSync(`${out}/video`, { recursive: true }); const f = `${out}/video/${role}.mp4`; let why = ''; rate(); await tell({ store: plan[role].store }); const p = spawn('xcrun', ['simctl', 'io', UDID, 'recordVideo', ...(display ? [`--display=${display}`] : []), '--codec', 'h264', '--force', f], { stdio: ['ignore', 'ignore', 'pipe'] }), gone = new Promise((ok) => { p.once('exit', ok); }); p.stderr.on('data', (d) => { why += d; }); await wait(2000);
   for (const { path, wait: rest, ...step } of JOBS[role]) { if (path) { await tell({ path: typeof path === 'function' ? path() : path }); await wait(1800); } else if (rest) await wait(rest); else { await tell({ film: step }); if (now?.said) say(`FAULT film of ${role}: ${now.said}`); await wait(700); } }
+  if (role === 'seller' && db) { const [x] = await db.unsafe(`select count(*) n from app.agreement a join app.sale s on s.id=a.sale_id where s.token='${plan.seller.paths.find((q) => /^\/sale\/[^/]+$/.test(q)).slice(6)}'`); if (!Number(x.n)) say('FAULT film of seller: the offer was not signed'); }
   p.kill('SIGINT'); await Promise.race([gone, wait(20_000)]); if (!fs.existsSync(f)) say(`FAULT no video of ${role}: ${why.trim().slice(-300)}`); }
 const films = async () => { say('== video'); for (const role of Object.keys(JOBS)) await film(role); };
 const db = DATABASE_URL ? postgres(DATABASE_URL, { max: 1, onnotice() {} }) : null, rate = () => { db?.unsafe('delete from app.rate_limit_hits').catch(() => { /* the next one tries again */ }); };
@@ -53,8 +54,8 @@ async function walk(pose, core) { say(`== ${pose}`); await look(); for (const [r
 const outside = async (name) => { rate(); await tell({ store: plan.seller.store }); await tell({ path: '/account' }); await wait(3000); await sim('launch', UDID, 'com.apple.Preferences').catch((e) => say(`FAULT Settings did not open: ${e.message.slice(0, 120)}`)); await wait(4000); await shot(`outside/${name}`); await sim('launch', UDID, BUNDLE); await wait(2000); };
 /** What only a running app can show, in light and in dark: on the iPhone, and on the iPhone Duo while it is open. */
 async function final() {
-  const said = async (c) => { await tell(c); return now?.said; }, sale = async (q) => (await db.unsafe(q))[0]?.id;
-  const mine = await sale(`select s.id from app.sale s join app.seller x on x.id=s.seller_id where x.email='avery@example.test' and s.status in ('accepted','label_sent') order by s.status limit 1`), sent = async () => Number((await db.unsafe(`select count(*) n from app.document where sale_id='${mine}' and kind='device_photo'`))[0].n);
+  const said = async (c) => { await tell(c); return now?.said; };
+  const mine = plan.film.photo, sent = async () => Number((await db.unsafe(`select count(*) n from app.document where sale_id='${mine}' and kind='device_photo'`))[0].n);
   const chat = plan.sales.paths.find((p) => /^\/staff\/chats\/./.test(p));
   const keys = async (name, text, docked = false) => { const s = await said({ type: text }); await shot(name); if (!s?.field) return say(`FAULT ${name}: nothing was typed`); const end = Math.round(s.field.y + s.field.height), k = s.keys === null ? null : Math.round(s.keys);
     say(`KEYS ${name}: "${s.label}" ends at ${end}, the keyboard starts at ${k}`); if (k === null) say(`FAULT ${name}: the keyboard did not come`); else if (end > k) say(`FAULT ${name}: the keyboard covers the field`); else if (docked && k - end > 60) say(`FAULT ${name}: ${k - end} empty points between the field and the keyboard`); };
