@@ -20,6 +20,7 @@ const up = (f: Fiber, is: (x: Fiber) => boolean): Fiber | null => { for (let x =
 const props = (f: Fiber): Record<string, unknown> => (f.memoizedProps && typeof f.memoizedProps === 'object' ? f.memoizedProps : {});
 const wait = (ms: number) => new Promise((r) => { setTimeout(r, ms); });
 /** How many times a text that means a fault stands on the pages that are open. */
+export const holds = (text: string) => all().filter((f) => isField(f) && props(f).text === text || typeof props(f).onChangeText === 'function' && props(f).value === text).length;
 export const says = (words: string) => all().filter((f) => typeof f.memoizedProps === 'string' && (f.memoizedProps as string).includes(words)).length;
 const named = (f: Fiber, name: string) => { const p = props(f); return [p.accessibilityLabel, p.label, p.title].some((x) => typeof x === 'string' && (x === name || x.startsWith(`${name}: `) || (name.startsWith('~') && x.includes(name.slice(1))))); };
 /** Presses a button by its name; `~words` finds one that holds the words. With `high` (a film) it is first brought into sight, as a person would. */

@@ -7,7 +7,7 @@ import { ScreenGuard } from '@almash/kit/native-app/problem';
 import { Frame } from '@almash/kit/native-app/Layout';
 import { BarFrame } from '@almash/kit/native-app/bar';
 import { SavedLine, useSavedReload } from '@almash/kit/native-app/saved-files';
-import { Aside, Bar } from './bar';
+import { Aside, Bar, Beside } from './bar';
 import { EndPad, Empty, H2, Icon, P, Pressy, Screen, useTheme } from './ui';
 import { HIT, space, type } from './theme';
 import { BAR, panes, sideTabs } from './layout';
@@ -91,15 +91,16 @@ export function TabFrame({ master, bar, children }: { master: boolean; bar: BarO
   );
 }
 
-/** A page on the stack. In a wide window a page that belongs to a list stands beside that list, and a row there changes the page. */
+/** A page on the stack. In a wide window a page that belongs to a list stands beside that list, and a row there changes the page. What stands round the
+ *  page is the same in both windows: a wrapper that changed would build the page again and lose what was typed in it. */
 function Page({ route, navigation }: { route: { params: { path: string } }; navigation: { setParams: (p: { path: string }) => void } }) {
   const i = useSafeAreaInsets(); const { width } = useWindowDimensions(); const { roles } = useMe(); const path = route.params.path;
   const p = panes(width, i, 0), list = listOf(path, roles), split = p.split && list !== null;
   const pick = useCallback((to: string) => { if (listOf(to, roles) !== list) return false; navigation.setParams({ path: to }); return true; }, [list, roles, navigation]);
   return (
     <PageFrame end={Math.max(i.bottom, 1)} bar={{ at: { path } }}>
-      {split ? <ListPane key="list" width={p.list} pick={pick}><Aside on><ScreenGuard key={list}><Route path={list} /></ScreenGuard></Aside></ListPane> : null}
-      <View key="page" style={{ flex: 1 }}><Frame><Aside on={split}><ScreenGuard key={path}><Route path={path} /></ScreenGuard></Aside></Frame></View>
+      {split ? <ListPane key="list" width={p.list} pick={pick}><Beside><ScreenGuard key={list}><Route path={list} /></ScreenGuard></Beside></ListPane> : null}
+      <View key="page" style={{ flex: 1 }}><Frame><ScreenGuard key={path}><Route path={path} /></ScreenGuard></Frame></View>
     </PageFrame>
   );
 }

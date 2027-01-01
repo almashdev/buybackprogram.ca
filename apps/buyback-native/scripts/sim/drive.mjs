@@ -19,7 +19,10 @@ const until = async (f, ms, what) => { const t = Date.now(); while (Date.now() -
 const quiet = async (ms = 26_000 /* as long as the app itself waits for an answer */) => { let n = 0, seen = 0; await until(() => { if (now && now.at !== seen) { seen = now.at; n = now.busy ? 0 : n + 1; } return n >= 3; }, ms, 'still loading'); await wait(350); };
 const tell = async (c) => { next = { id: ++id, ...c }; if (await until(() => now?.done === id, 40_000, JSON.stringify(c.path ?? 'sign in'))) deaf = 0; else { say(`FAULT the app did not answer: ${c.path ?? 'sign in'}`);
   // an iPhone Duo whose screen stopped (Jan 1: 80 minutes of it) never comes back by itself: the app is opened once more, then the walk ends
-  if (++deaf === 2) { await sim('terminate', UDID, BUNDLE).catch(() => {}); await sim('launch', UDID, BUNDLE).catch(() => {}); await wait(10_000); } else if (deaf > 4) { say('== stopped: the app no longer answers'); process.exit(1); } } await quiet(); };
+  if (++deaf === 2) { await sim('terminate', UDID, BUNDLE).catch(() => {}); await sim('launch', UDID, BUNDLE).catch(() => {}); await wait(10_000); } else if (deaf > 4) { ended(); say('== stopped: the app no longer answers'); process.exit(1); } } await quiet(); };
+const REPORTS = `${process.env.HOME}/Library/Logs/DiagnosticReports`;
+/** A crash report of the app is a fault, whatever the pictures show: "the phone is stuck" was a crash twice. */
+const ended = () => { for (const f of fs.existsSync(REPORTS) ? fs.readdirSync(REPORTS).filter((x) => /^BuyBack.*\.ips$/.test(x)) : []) say(`FAULT the app crashed: ${f}\n${fs.readFileSync(`${REPORTS}/${f}`, 'utf8').slice(0, 1500)}`); };
 const BUNDLE = 'ca.buybackprogram.app', sim = (...a) => run('xcrun', ['simctl', ...a], { timeout: 60_000 });
 /** The app still runs; one that stopped is a fault, and is started again so the walk goes on. */
 const alive = async (name) => { const l = await sim('spawn', UDID, 'launchctl', 'list').catch(() => null); if (!l || l.stdout.includes(BUNDLE)) return; say(`FAULT the app had stopped at ${name}`); await sim('launch', UDID, BUNDLE).catch(() => {}); await wait(10_000); };
@@ -87,7 +90,9 @@ async function final() {
     await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); await shot('fold/1-list-open'); await duo('close'); await wait(1500); await look(); await shot('fold/2-list-folded');
     await tell({ store: plan.anon.store }); await tell({ path: '/contact' }); await keys('fold/3-contact-form', 'A question about two phones'); await tell({ closeKeys: true });
     await tell({ store: plan.sales.store }); await tell({ path: chat }); await keys('fold/4-staff-chat-reply', 'Yes, we are open today.'); await tell({ closeKeys: true });
-    await tell({ path: plan.sales.paths.find((p) => /^\/staff\/sales\/./.test(p)) }); await shot('fold/5-sale-folded'); await duo('open'); await wait(1500); await look(); await shot('fold/6-sale-open'); await duo('close'); await wait(1500); await look(); await shot('fold/7-sale-folded-again'); await duo('open'); await wait(1500); await look();
+    await tell({ path: plan.sales.paths.find((p) => /^\/staff\/sales\/./.test(p)) }); // Dec 26 and Jan 1: this page open, the phone opened, folded and opened again ended the app (kit 0.121.13). Words typed in it must live through each fold
+    const words = 'The box has a small dent'; await keys('fold/5-sale-folded', words); await tell({ closeKeys: true });
+    for (const [k, name] of [['open', '6-sale-open'], ['close', '7-sale-folded-again'], ['open', '8-sale-open-again'], ['close', '9-sale-folded-last'], ['open', 'a-sale-open-last']]) { await duo(k); await wait(1500); await look(); await shot(`fold/${name}`); if (!(await said({ holds: words }))) say(`FAULT fold/${name}: what was typed in the page is gone`); }
   }
 }
 const ui = async (what, v) => { await run('xcrun', ['simctl', 'ui', UDID, what, v]); await wait(1500); };
@@ -119,5 +124,6 @@ else if (DEVICE === 'duo') {
   await duo('open'); await ui('appearance', 'dark'); await walk('open-wide-dark', true); await duo('close'); await wait(1500); await walk('closed-dark', true);
   await ui('appearance', 'light'); await ui('content_size', 'accessibility-medium'); await walk('closed-large-text', true); await duo('open'); await wait(1500); await walk('open-wide-large-text', true);
 } else { await walk('light'); await outside('light'); await films(); await ui('appearance', 'dark'); await walk('dark', true); await ui('appearance', 'light'); await ui('content_size', 'accessibility-medium'); await walk('large-text', true); }
+ended();
 say(`== done: ${n} pictures, ${bad} with errors, ${faults.length} faults`);
 process.exit(faults.length ? 1 : 0);
