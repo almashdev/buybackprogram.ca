@@ -26,7 +26,10 @@ const sales = await sql`select distinct on (status) id,status,token from app.sal
 const self = await one(sql`select app.self_test_start(${at('label_sent').id}, '{"n":1}'::jsonb) r`).catch(() => ({}));
 await sql`update app.resale_item set status='listed', listed_at=now(), sold_at=null, model_id=(select id from app.device_model where slug='iphone-13') where id=(select id from app.resale_item order by number limit 1)`;
 await sql`update app.bug_report set reporter_id=${staff.sales.id} where id=(select id from app.bug_report order by number limit 1)`;
-const lead = await one(sql`select id,token from app.lead where kind='sell' and status='new' and owner_id is null limit 1`), dev = await one(sql`select d.id,d.sale_id from app.sale_device d join app.sale s on s.id=d.sale_id where s.status='received' limit 1`);
+const lead = await one(sql`select id,token from app.lead where kind='sell' and status='new' and owner_id is null limit 1`), dev = await one(sql`select d.id,d.sale_id from app.sale_device d join app.sale s on s.id=d.sale_id where s.status='received' and d.model_name like 'iPhone%' order by (d.imei='490154203237518') desc nulls last, s.code limit 1`);
+// the intake film opens this device's checklist at its first check, always the same one
+await sql`delete from app.checklist_run where subject_kind='sale_device' and subject_id=${dev.id} and stage='staff'`;
+await sql.begin(async (q) => { await q`select set_config('app.staff_id', ${staff.intake.id}, true)`; await q`select app.intake_test_start(${sql.json({ device_id: dev.id })})`; });
 const id = async (t) => (await one(sql`select id from ${sql('app.' + t)} limit 1`)).id, partner = await one(sql`select * from app.partner limit 1`), item = await one(sql`select number from app.resale_item where status='listed' limit 1`), ind = await one(sql`select slug from app.industry limit 1`);
 const m = 'iphone-13';
 const S = {
