@@ -12,10 +12,10 @@ interface Bulk { lines: BulkLine[]; devices: number; total_cents: number; flagge
 const COND: Record<string, string> = { 'like-new': 'Like new', good: 'Good', fair: 'Fair', broken: 'Broken' };
 
 // The bulk desk on a bulk sale: paste the company's list, fix flagged lines, see the total; after inspection, the statement.
-export async function BulkCard({ id, status, token, admin }: { id: string; status: string; token: string | null; admin: boolean }) {
+export async function BulkCard({ id, status, token, admin, sales }: { id: string; status: string; token: string | null; admin: boolean; sales: boolean }) {
   const b = await ask<Bulk | null>('staff_read', 'bulk_get', { id });
   if (!b) return null;
-  const editable = ['requested', 'expired', 'declined'].includes(status);
+  const editable = sales && ['requested', 'expired', 'declined'].includes(status);
   return (
     <>
       {editable ? <Card title="Device list">

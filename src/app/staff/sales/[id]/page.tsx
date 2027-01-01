@@ -48,7 +48,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
       {s.ready ? <GoodToGo what={s.ready.what} lines={intake ? s.ready.lines : s.ready.lines.map((l) => ({ ...l, href: null }))} /> : null}
       <div className="pgrid">
         <div>
-          {s.kind === 'bulk' && (sales || intake) ? <BulkCard id={id} status={s.status} token={s.token} admin={admin} /> : null}
+          {s.kind === 'bulk' && (sales || intake) ? <BulkCard id={id} status={s.status} token={s.token} admin={admin} sales={sales} /> : null}
 
           {/* density-allow: one record; each card shows only at its stage of the sale and to the role that uses it */}
           {intake && pre && s.signed ? <Card id="way" title="Get the device here">

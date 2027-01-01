@@ -36,7 +36,7 @@ export function StaffQuotes(_p: ScreenProps) {
     <Load s={s}>{(d) => (
       <Pulled data={d.rows} keyOf={(q) => q.id} reload={s.reload} searchLabel="Search quotes" search={(q, t) => matches([q.model_name, q.storage, q.condition], t)} empty={{ title: 'No quotes yet.' }}
         header={<><H1>Quotes</H1><P quiet>Every quote the estimator has shown, newest first. A quote that became a request links to its lead.</P></>}
-        render={(q) => <Card onPress={q.lead_id ? () => open(`/staff/leads/${q.lead_id}`) : undefined}>
+        render={(q) => <Card onPress={q.lead_id && q.lead_open ? () => open(`/staff/leads/${q.lead_id}`) : undefined}>
           <Row title={`${q.model_name}, ${q.storage}, ${q.condition}${q.carrier_locked ? ', locked' : ''}`} detail={`Shown ${when(q.created_at)} · held until ${when(q.valid_until)} · qty ${q.quantity}`} trailing={cad(q.unit_price_cents)} />
           {q.lead_id ? <Tone tone="ok">Sell request</Tone> : q.kept_email ? <Tone tone="warm">saved by email</Tone> : <Tone>quote only</Tone>}</Card>} />
     )}</Load>
@@ -55,7 +55,7 @@ export function StaffBusiness({ query }: ScreenProps) {
         header={<><H1>Business</H1><P quiet>Business enquiries and bulk deals. Start a deal from the enquiry, paste the device list on the deal, send one offer for the lot.</P>
           <Chips value={view} onPick={setView} items={[{ id: 'open', label: 'Open' }, { id: 'all', label: 'All' }]} /></>}
         render={(r) => <Card>
-          <Row onPress={() => open(`/staff/leads/${r.lead_id}`)} title={r.company ?? r.name ?? 'Company'} detail={`Asked ${when(r.at)} · ${r.devices ?? (r.count_band ? `${r.count_band} (said)` : 'no count')}${r.types ? ` · ${r.types}` : ''}`} trailing={cad(r.final_cents ?? r.offer_cents)} />
+          <Row onPress={r.lead_open ? () => open(`/staff/leads/${r.lead_id}`) : undefined} title={r.company ?? r.name ?? 'Company'} detail={`Asked ${when(r.at)} · ${r.devices ?? (r.count_band ? `${r.count_band} (said)` : 'no count')}${r.types ? ` · ${r.types}` : ''}`} trailing={cad(r.final_cents ?? r.offer_cents)} />
           <P quiet>{r.owner ?? 'Open pool'}</P>
           {r.sale_id ? <Row title={`${r.sale_code}: ${STATUS[r.sale_status ?? ''] ?? r.sale_status}`} onPress={() => open(`/staff/sales/${r.sale_id}`)} /> : <Tone tone="warm">no deal yet</Tone>}</Card>} />
     )}</Load>
