@@ -79,7 +79,7 @@ export async function typeLowest(text: string, high: number, /** whether the key
     const inner = inside(list);
     if (inner) { const [at, top] = [await box(h), await box(host(inner))]; (list.stateNode as List).scrollTo({ y: Math.max(0, at.y - top.y - (high - at.height - 140)), animated: false }); await wait(700); }
   }
-  h.focus(); await wait(1600); for (let n = 0; n < 24 && !shown(); n++) await wait(250); // the first keyboard of a fresh Simulator takes seconds
+  h.focus(); await wait(1600); let late = false; for (let n = 0; n < 24 && !shown(); n++) { late = true; await wait(250); } if (late) await wait(1500); // the first keyboard of a fresh Simulator takes seconds, and the page moves after it
   const set = up(f, (x) => typeof props(x).onChangeText === 'function'); if (!set) throw new Error('the field takes no text');
   (props(set).onChangeText as (t: string) => void)(text); await wait(700);
   return { label: String(props(f).accessibilityLabel ?? ''), field: await box(h) };
