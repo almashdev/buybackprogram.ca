@@ -32,7 +32,7 @@ export interface AppFunctions {
   chat_bot_say: { args: ['p_token', 'p_body', 'p_source']; returns: 'void' };
   chat_handoff: { args: ['p_token', 'p_why']; returns: 'void' };
   chat_send: { args: ['p']; returns: 'jsonb' };
-  chat_view: { args: ['p_token']; returns: 'jsonb' };
+  chat_view: { args: ['p_token', 'p_seller']; returns: 'jsonb' };
   chats_tick: { args: []; returns: 'integer' };
   client_error_log: { args: ['p']; returns: 'void' };
   crash_todos_sweep: { args: ['p_now']; returns: 'integer' };

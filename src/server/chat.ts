@@ -44,4 +44,6 @@ async function nextAnswer(token: string, question: string, faq: Faq[]): Promise<
   else await rpc('chat_handoff', { p_token: token, p_why: 'not in the FAQ' });
 }
 
-export const chatView = (token: string): Promise<ChatView | null> => (/^[0-9a-f]{32,80}$/.test(token) ? rpc<ChatView | null>('chat_view', { p_token: token }).catch(() => null) : Promise.resolve(null));
+/** The chat of this key for the person signed in on this request: a chat that a seller wrote opens for that seller only. A failed read throws,
+ *  so the page keeps its key and asks again. */
+export const chatView = (token: string, seller: { id: string } | null): Promise<ChatView | null> => (/^[0-9a-f]{32,80}$/.test(token) ? rpc<ChatView | null>('chat_view', { p_token: token, p_seller: seller?.id ?? null }) : Promise.resolve(null));

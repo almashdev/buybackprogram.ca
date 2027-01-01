@@ -5,9 +5,9 @@
 --   4. Drop-offs of today and tomorrow, with their times, on the Today page.
 --   5. A lower commission starts some days after the partner was told.
 --   6. A later email on an open sale is answered at once: it arrived.
---   7. The chat of a signed-in seller shows their name.
+--   7. A chat belongs to the seller who wrote it: only they read it, and the desk sees their name.
 -- Nothing goes to old rows: no email, notice or alert is made here.
--- locks-ok: columns without a rewrite on two small tables.
+-- locks-ok: columns without a rewrite on three small tables, and an index on the small chat table.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
 begin
@@ -34,8 +34,11 @@ begin
      or exists (select 1 from app.sale s where s.id = case when o.vars ->> 'sale_id' ~ '^[0-9a-f-]{36}$' then (o.vars ->> 'sale_id')::uuid end and case o.code
          when 'dropoff_reminder' then s.status <> 'dropoff_booked' or s.dropoff_at < now()
          when 'device_dropoff_booked' then s.dropoff_at < now()
+         when 'offer_ready' then s.status <> 'offered' or s.expires_at < now()
+         when 'bulk_offer_ready' then s.status <> 'offered' or s.expires_at < now()
          when 'offer_reminder' then s.status <> 'offered' or s.expires_at < now()
-         when 'final_offer_reminder' then s.status <> 'final_offer_sent'
+         when 'final_offer_ready' then s.status <> 'final_offer_sent' or s.final_offer_at + make_interval(days => greatest(app.setting_num('final_offer_days', 7)::integer, 1)) < now()
+         when 'final_offer_reminder' then s.status <> 'final_offer_sent' or s.final_offer_at + make_interval(days => greatest(app.setting_num('final_offer_days', 7)::integer, 1)) < now()
          when 'label_reminder' then s.status <> 'label_sent'
          else false end));
   get diagnostics n = row_count;
@@ -70,10 +73,17 @@ select pg_temp.patch_fn('app.seller_session_open(uuid,text,text)'::regprocedure,
   update app.seller set last_sign_in_at$n$);
 select pg_temp.patch_fn('app.seller_merge(jsonb)'::regprocedure, $o$  delete from app.seller_session where seller_id = m.id;$o$, $n$  insert into app.seller_device (seller_id, device, first_at, last_at) select k.id, device, first_at, last_at from app.seller_device where seller_id = m.id on conflict do nothing;
   delete from app.seller_device where seller_id = m.id;
+  update app.chat set seller_id = k.id where seller_id = m.id;
   delete from app.seller_session where seller_id = m.id;$n$);
+select pg_temp.patch_fn('app.seller_delete(uuid)'::regprocedure, 'declare s app.seller;', 'declare s app.seller; v_chat uuid;');
 select pg_temp.patch_fn('app.seller_delete(uuid)'::regprocedure, $o$  delete from app.seller_session where seller_id = p_seller;$o$, $n$  delete from app.seller_session where seller_id = p_seller;
   delete from app.seller_device where seller_id = p_seller;
-  update app.chat set email = null, contact_name = null where email = any (array_append(app.seller_emails(p_seller), s.email::text));$n$);
+  -- their chats stay for the record of the team, with no name and no address, and no device opens them again
+  for v_chat in update app.chat set email = null, contact_name = null, seller_id = null, token = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
+      where seller_id = p_seller or lower(email) = any (array_append(app.seller_emails(p_seller), lower(s.email::text))) returning id loop
+    perform app.chat_close_one(v_chat);
+  end loop;$n$);
+
 
 -- 3. the offer link again, in place of "Accepted by phone"
 create function app.offer_resend(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
@@ -146,31 +156,49 @@ $n$);
 select pg_temp.patch_fn('app.partner_portal(text)'::regprocedure, $o$'active', pt.active,$o$, $n$'active', pt.active, 'next_cents', pt.commission_next_cents, 'next_from', to_char(pt.commission_next_on, 'FMMonth FMDD'),$n$);
 select pg_temp.patch_fn('app.partners_list(jsonb)'::regprocedure, $o$'active', pt.active,$o$, $n$'active', pt.active, 'next_cents', pt.commission_next_cents, 'next_from', to_char(pt.commission_next_on, 'FMMonth FMDD'),$n$);
 
--- 6. "it arrived", once for each time the person waits for us. An automatic answer never gets here (app._inbound_set_aside), and one to this email meets the same key.
-create function app.sale_message_ack(p_sale uuid) returns void language plpgsql security definer set search_path = app, pg_temp as $$
-declare s app.sale; v_to text;
+-- 6. "it arrived", once for each time the person waits for us, to the address that wrote when it is this seller's own. Mail that our sorting names (a receipt, a
+-- bank, a pitch) is not a person who waits. An automatic answer never gets here (app._inbound_set_aside), and one to this email meets the same key.
+create function app.sale_message_ack(p_sale uuid, p_from text) returns void language plpgsql security definer set search_path = app, pg_temp as $$
+declare s app.sale; v_to text := lower(btrim(p_from));
 begin
   select * into s from app.sale where id = p_sale;
-  v_to := app.sale_email(s);
-  if v_to is null or app.person_only(v_to) or exists (select 1 from app.notification_outbox where code = 'message_received' and vars ->> 'sale_id' = s.id::text and created_at > now() - interval '1 day') then return; end if;
+  if s.id is null or v_to is null then return; end if;
+  if exists (select 1 from app.seller where id = s.seller_id and deleted_at is null) then
+    if not v_to = any (array(select lower(e) from unnest(app.seller_emails(s.seller_id)) e)) or exists (select 1 from app.seller where id = s.seller_id and person_only) then return; end if;
+  elsif v_to is distinct from lower(s.contact ->> 'email') and not exists (select 1 from app.lead where id = s.lead_id and lower(email) = v_to) then return; end if;
+  if app.person_only(v_to) or exists (select 1 from app.notification_outbox where code = 'message_received' and vars ->> 'sale_id' = s.id::text and created_at > now() - interval '1 day') then return; end if;
   perform app.notify('message_received', v_to, app.sale_vars(s), 'message-received:' || s.id || ':' || coalesce((select m.id::text from app.sale_message m where m.sale_id = s.id and m.sender = 'staff' order by m.at desc limit 1), 'first'));
 end $$;
-select pg_temp.patch_fn('app.inbound_email_take(jsonb)'::regprocedure, $o$    insert into app.inbound_email (message_id, from_address, to_address, subject, body, matched, sale_id)$o$, $n$    perform app.sale_message_ack(s.id);
+select pg_temp.patch_fn('app.inbound_email_take(jsonb)'::regprocedure, $o$    insert into app.inbound_email (message_id, from_address, to_address, subject, body, matched, sale_id)$o$, $n$    if v_why is null then perform app.sale_message_ack(s.id, v_from); end if;
     insert into app.inbound_email (message_id, from_address, to_address, subject, body, matched, sale_id)$n$);
 
 -- a sale that came by phone and got its address later has it on the sale only: the answer belongs there too
 select pg_temp.patch_fn('app.inbound_email_take(jsonb)'::regprocedure, 'or lower(ld.email) = v_from)', 'or lower(ld.email) = v_from or lower(x.contact ->> ''email'') = v_from)');
 
--- 7. who writes in the chat. `seller` comes from the session on our server, never from the page.
-select pg_temp.patch_fn('app.chat_send(jsonb)'::regprocedure, $o$  if (select count(*) from app.chat_message where chat_id = c.id and sender = 'visitor'$o$, $n$  if p ->> 'seller' is not null and (c.email is null or c.contact_name is null) then
-    update app.chat t set contact_name = coalesce(t.contact_name, nullif(left(btrim(x.name), 120), '')), email = coalesce(t.email, x.email) from app.seller x where t.id = c.id and x.id = (p ->> 'seller')::uuid and x.deleted_at is null;
+-- 7. a chat belongs to the seller who wrote it. `seller` comes from the session on our server, never from the page.
+alter table app.chat add column seller_id uuid references app.seller(id) on delete set null;
+create index chat_seller on app.chat (seller_id) where seller_id is not null;
+/* The chat of this device that this person may read: a signed-in seller their own, a visitor one that no account wrote in. A seller who signs in
+   goes on with the chat they began before, when it names nobody or has their own address. */
+create function app.chat_of(p_token text, p_seller uuid) returns app.chat language sql stable security definer set search_path = app, pg_temp as $$
+  select c from app.chat c where length(p_token) >= 32 and c.token = p_token and (c.seller_id = p_seller or c.seller_id is null and (p_seller is null
+    or c.email is null and c.contact_name is null or lower(c.email) = any (array(select lower(e) from unnest(app.seller_emails(p_seller)) e)))) $$;
+select pg_temp.patch_fn('app.chat_send(jsonb)'::regprocedure, $o$  select * into c from app.chat where token = p ->> 'token' and status <> 'closed' for update;$o$,
+  $n$  select * into c from app.chat where id = (app.chat_of(p ->> 'token', (p ->> 'seller')::uuid)).id and status <> 'closed' for update;$n$);
+select pg_temp.patch_fn('app.chat_send(jsonb)'::regprocedure, $o$  if (select count(*) from app.chat_message where chat_id = c.id and sender = 'visitor'$o$, $n$  if p ->> 'seller' is not null and c.seller_id is null then
+    update app.chat t set seller_id = x.id, contact_name = nullif(left(btrim(x.name), 120), ''), email = coalesce(t.email, x.email) from app.seller x where t.id = c.id and x.id = (p ->> 'seller')::uuid and x.deleted_at is null;
     select * into c from app.chat where id = c.id;
   end if;
   if (select count(*) from app.chat_message where chat_id = c.id and sender = 'visitor'$n$);
+select pg_temp.patch_fn('app.chat_view(text)'::regprocedure, '(p_token text)', '(p_token text, p_seller uuid default null)');
+drop function app.chat_view(text);
+select pg_temp.patch_fn('app.chat_view(text, uuid)'::regprocedure, $o$  select * into c from app.chat where token = p_token;$o$, $n$  select * into c from app.chat where id = (app.chat_of(p_token, p_seller)).id;$n$);
+revoke all on function app.chat_view(text, uuid) from public, anon, authenticated;
+grant execute on function app.chat_view(text, uuid) to service_role;
 select pg_temp.patch_fn('app.chats_list(jsonb)'::regprocedure, $o$'has_email', c.email is not null,$o$, $n$'has_email', c.email is not null, 'name', c.contact_name,$n$);
 select pg_temp.patch_fn('app.chat_get(jsonb)'::regprocedure, $o$'email', c.email,$o$, $n$'email', c.email, 'name', c.contact_name,$n$);
 
-revoke all on function app.outbox_drop_late(), app.device_words(text), app.seller_device_seen(uuid, text), app.offer_resend(jsonb), app.partner_commission_start(), app.partner_commission_tell(app.partner, integer, integer, date), app.sale_message_ack(uuid) from public, anon, authenticated, service_role;
+revoke all on function app.outbox_drop_late(), app.device_words(text), app.seller_device_seen(uuid, text), app.offer_resend(jsonb), app.partner_commission_start(), app.partner_commission_tell(app.partner, integer, integer, date), app.sale_message_ack(uuid, text), app.chat_of(text, uuid) from public, anon, authenticated, service_role;
 grant execute on function app.outbox_drop_late() to service_role;
 
 update app.schema_marker set version = 167, applied_at = now();

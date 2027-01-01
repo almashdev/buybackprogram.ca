@@ -37,9 +37,9 @@ export const publicHandlers: Handler[] = [
   } },
   // The live chat of the site: the same lines, the same answers, the same people. The token of a chat is kept on the phone.
   { method: 'GET', pattern: '/chat', auth: 'public', perMinute: 30, run: async () => ({ on: await rpc<boolean>('setting_bool', { p_key: 'chat_enabled', p_default: true }).catch(() => false), greeting: await rpc<string>('setting_text', { p_key: 'chat_greeting', p_default: '' }).catch(() => '') }) },
-  { method: 'GET', pattern: '/chat/:token', auth: 'public', perMinute: 60, run: async (c) => { const v = await chatView(c.params.token!); if (!v) throw new MobileError('That chat has ended. Send a line to start a new one.', 'not_found', 404); return v; } },
+  { method: 'GET', pattern: '/chat/:token', auth: 'public', perMinute: 60, run: async (c) => { const v = await chatView(c.params.token!, await sellerFrom(c.headers.get('authorization'))); if (!v) throw new MobileError('That chat has ended. Send a line to start a new one.', 'not_found', 404); return v; } },
   { method: 'POST', pattern: '/chat', auth: 'public', perMinute: 20, write: true, run: async (c) => {
-    const b = obj(c.body); const r = await chatSend({ token: b.token, body: b.body, path: '/app' }, await sellerFrom(c.headers.get('authorization')).catch(() => null));
+    const b = obj(c.body); const r = await chatSend({ token: b.token, body: b.body, path: '/app' }, await sellerFrom(c.headers.get('authorization')));
     if (!r.ok) throw new MobileError(r.message, 'refused', 422);
     return { token: r.token };
   } },

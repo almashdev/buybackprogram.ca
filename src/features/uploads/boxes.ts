@@ -1,6 +1,7 @@
 'use client';
 import { createUploads, formSender, Refused, type Outbox } from '@almash/kit/uploads';
 import { bugReportFinisher, bugShotSender } from '@almash/kit/bug-report/queue';
+import { endChat } from '@/features/chat/chat-key';
 
 // The photos that go out behind the person (kit uploads, REQ-112), one queue for each sign-in: staff, a seller's account and a
 // seller's private sale link never see each other's files. The routes ask again who this is and whose sale it is. Each photo belongs
@@ -30,5 +31,6 @@ export function box(side: Side): Outbox {
 }
 /** Sign out: nothing of this person stays on the device. A slow browser store never holds the person up. */
 export async function forget(...sides: Side[]): Promise<void> {
+  if (sides.includes('seller')) endChat();
   await Promise.race([Promise.all(sides.map((s) => box(s).signOut())), new Promise((r) => setTimeout(r, 1500))]).catch(() => undefined);
 }

@@ -28,6 +28,14 @@ select test.eq('what is about a moment that is over is dropped, and only that', 
 select test.eq('with a reason that keeps what went wrong', (select last_error from app.notification_outbox where subject = 'tried' and to_address = 'gj-late@people.example'), 'too late to send. no answer');
 select test.ok('staff see it in the list of emails that did not arrive', exists (select 1 from jsonb_array_elements(pg_temp.by('gj_root', 'staff_read', 'emails_undelivered', '{}')) r where r ->> 'why' = 'It waited until its moment was over' and r ->> 'to' = 'gj-late@people.example'));
 delete from app.notification_outbox where to_address = 'gj-late@people.example';
+-- an offer that waited while the sale went on, or whose last day is over
+select pg_temp.sale('off', 'offered'), pg_temp.sale('offold', 'offered'), pg_temp.sale('fin', 'final_offer_sent'), pg_temp.sale('finold', 'final_offer_sent');
+update app.sale set expires_at = now() - interval '1 minute' where id = test.id('gj:offold'); update app.sale set final_offer_at = now() - interval '1 day' where id = test.id('gj:fin'); update app.sale set final_offer_at = now() - interval '60 days' where id = test.id('gj:finold');
+insert into app.notification_outbox (to_address, subject, html, body_text, category, code, vars) select 'gj-late@people.example', c || ' ' || t, '', '', 'transactional', c, jsonb_build_object('sale_id', test.id('gj:' || t))
+  from (values ('offer_ready', 'off'), ('offer_ready', 'offold'), ('offer_ready', 'took'), ('bulk_offer_ready', 'off'), ('bulk_offer_ready', 'offold'), ('bulk_offer_ready', 'took'), ('final_offer_ready', 'fin'), ('final_offer_ready', 'finold'), ('final_offer_ready', 'took')) x(c, t);
+select app.outbox_drop_late();
+select test.eq('an offer email goes only while the offer is open', (select string_agg(subject, ',' order by subject) from app.notification_outbox where to_address = 'gj-late@people.example' and status = 'queued'), 'bulk_offer_ready off,final_offer_ready fin,offer_ready off');
+delete from app.notification_outbox where to_address = 'gj-late@people.example';
 
 -- 2. a device the account never used
 select test.eq('devices in words', array[app.device_words('Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605 (KHTML, like Gecko) Version/19.1 Mobile/15E Safari/604'), app.device_words('Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537 (KHTML, like Gecko) Chrome/140.0 Safari/537 Edg/140.0'),
@@ -95,11 +103,32 @@ select test.eq('after our answer, a new question is', pg_temp.mail('open', '<gj4
 insert into app.seller (id, email, name, person_only) values (test.id('gj:hand'), 'gj-today@people.example', 'Lee Example', true);
 select test.eq('never to someone only a person writes to', pg_temp.mail('today', '<gj5@x>') || pg_temp.sent('message_received', 'today'), 'sale0');
 
+-- to the address that wrote, and only when it is this seller's own
+insert into app.seller (id, email, name, email_verified_at) values (test.id('gj:two'), 'gj-two@people.example', 'Two Example', now()); insert into app.seller_alias (email, seller_id) values ('gj-twoold@people.example', test.id('gj:two'));
+select pg_temp.sale('twosale', 'received'); update app.sale set seller_id = test.id('gj:two') where id = test.id('gj:twosale');
+select test.eq('a receipt by its sorting is kept on the sale and gets no answer', (app.inbound_email_take('{"from":"gj-two@people.example","to":"sales@example.test","subject":"Receipt","text":"Your order is paid","message_id":"<gj6@x>","why":"receipt"}') ->> 'matched') || pg_temp.sent('message_received', 'two'), 'sale0');
+select test.eq('an older address of the seller gets the answer itself', pg_temp.mail('twoold', '<gj7@x>') || pg_temp.sent('message_received', 'twoold') || pg_temp.sent('message_received', 'two'), 'sale10');
+delete from app.notification_outbox where code = 'message_received';
+select test.eq('an address that is not of this seller gets none', pg_temp.mail('twosale', '<gj8@x>') || (select count(*) from app.notification_outbox where code = 'message_received'), 'sale0');
+
 -- 7. who writes in the chat
 create temp table gjc as select app.chat_send(jsonb_build_object('body', 'Is my phone there yet?', 'seller', test.id('gj:dev'))) ->> 'token' as t;
 select test.eq('the desk sees the name and address of a signed-in seller', (select (r ->> 'name') || ' ' || (r ->> 'has_email') || ' ' || (pg_temp.by('gj_ada', 'staff_read', 'chat_get', jsonb_build_object('id', r ->> 'id')) ->> 'email') from jsonb_array_elements(pg_temp.by('gj_ada', 'staff_read', 'chats_list', '{}') -> 'rows') r
   where r ->> 'id' = (select id::text from app.chat where token = (select t from gjc))), 'Dev Example true gj-dev@people.example');
-select test.ok('the page of the chat does not show them', not (app.chat_view((select t from gjc)) ?| array['name', 'email']));
+select test.ok('the page of the chat does not show them', not (app.chat_view((select t from gjc), test.id('gj:dev')) ?| array['name', 'email']));
 select test.eq('a visitor has no name', (select contact_name from app.chat where token = app.chat_send('{"body":"Hello there"}') ->> 'token'), null::text);
+-- the next person on the same phone holds the same key
+create function pg_temp.say(p_token text, p_seller text, p_body text default 'Hello again') returns text language sql as $$ select app.chat_send(jsonb_build_object('token', p_token, 'body', p_body, 'seller', case when p_seller <> '' then test.id('gj:' || p_seller) end)) ->> 'token' $$;
+select test.ok('the seller who wrote reads the chat', app.chat_view((select t from gjc), test.id('gj:dev')) is not null);
+select test.ok('nobody else reads it, signed in or not', app.chat_view((select t from gjc)) is null and app.chat_view((select t from gjc), test.id('gj:two')) is null);
+create temp table gjn as select pg_temp.say((select t from gjc), 'two') as two, pg_temp.say((select t from gjc), '') as nobody, pg_temp.say((select t from gjc), 'dev') as dev;
+select test.ok('their lines start a chat of their own', (select two <> t and nobody <> t and nobody <> two and dev = t from gjn, gjc));
+select test.eq('and the first chat has only the lines of its seller', (select count(*) from app.chat_message m join app.chat c on c.id = m.chat_id where c.token = (select t from gjc) and m.sender = 'visitor'), 2::bigint);
+create temp table gja as select pg_temp.say(null, '', 'Is it open today?') as plain, pg_temp.say(null, '', 'Write to other@people.example') as typed;
+create temp table gjb as select pg_temp.say((select plain from gja), 'two') as plain, pg_temp.say((select typed from gja), 'two') as typed;
+select test.eq('a chat that names nobody goes on after the sign-in, as theirs', (select (b.plain = a.plain) || ' ' || (select contact_name || ' ' || email from app.chat where token = a.plain) || ' ' || (app.chat_view(a.plain) is null) from gja a, gjb b), 'true Two Example gj-two@people.example true');
+select test.ok('a typed address never gets the name of another person', (select b.typed <> a.typed and app.chat_view(a.typed, test.id('gj:two')) is null and (select contact_name is null and seller_id is null from app.chat where token = a.typed) from gja a, gjb b));
+create temp table gjd as select id from app.chat where token = (select t from gjc);
 select app.seller_delete(test.id('gj:dev'));
-select test.eq('a deleted account leaves no name, address or device', (select count(*) from app.chat where token = (select t from gjc) and (contact_name is not null or email is not null)) + (select count(*) from app.seller_device where seller_id = test.id('gj:dev')), 0::bigint);
+select test.eq('a deleted account leaves no name, address or device', (select count(*) from app.chat where id = (select id from gjd) and (contact_name is not null or email is not null or seller_id is not null or status <> 'closed')) + (select count(*) from app.seller_device where seller_id = test.id('gj:dev')), 0::bigint);
+select test.ok('and its key opens the chat for nobody', app.chat_view((select t from gjc)) is null);
