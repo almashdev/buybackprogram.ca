@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useReducer, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Linking, Platform, useWindowDimensions } from 'react-native';
+import { Linking, Platform, View, useWindowDimensions } from 'react-native';
 import { BarProvider, useBarAct, useBarSearch, useBarTitle, type BarConfig, type BarItem } from '@almash/kit/native-app/bar';
 import { tabTitle, type BarAt } from '@almash/kit/native-app/bar-map';
 import { pageTitle } from '@almash/kit/native-app/layout';
 import { H1 as KitH1 } from '@almash/kit/native-app/ui';
 // the kit's own parts of a page under its bar: the same modules the bar itself uses
-import { HeadCtx, setHead, type Head } from '@almash/kit/src/native-app/rn/bar-head.ts';
+import { BarTop, HeadCtx, setHead, type Head } from '@almash/kit/src/native-app/rn/bar-head.ts';
 import { api } from './session';
 import { useMe } from './auth';
 import { BAR_MAP } from './bar-map';
@@ -45,6 +45,14 @@ const Over = createContext<{ name: string; h: Head } | null>(null);
 export function Aside({ on, tab, children }: { on: boolean; tab?: string; children: ReactNode }) {
   const h = useContext(HeadCtx);
   return <Over.Provider value={useMemo(() => (on && tab && h ? { name: tab, h } : null), [on, tab, h])}><HeadCtx.Provider value={on ? null : h}>{children}</HeadCtx.Provider></Over.Provider>;
+}
+
+/** The list beside an opened page. The page speaks for the bar in every window, so what somebody types in it stays when the phone folds or opens;
+ *  on an iPhone that page runs on under the system's bar, and the list beside it then starts below the bar itself. */
+export function Beside({ children }: { children: ReactNode }) {
+  const h = useContext(HeadCtx), top = useContext(BarTop);
+  const under = useSyncExternalStore((f) => { h?.subs.add(f); return () => { h?.subs.delete(f); }; }, () => !!h?.under, () => !!h?.under);
+  return <View style={{ flex: 1, paddingTop: under ? top : 0 }}><Aside on>{children}</Aside></View>;
 }
 
 const first = new WeakMap<Head, string>();

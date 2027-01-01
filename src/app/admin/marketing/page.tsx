@@ -72,7 +72,7 @@ export default async function Marketing() {
           <label className="pl" htmlFor="ad-m">Model (for one model)</label><Models id="ad-m" list={d.models} />
           <label className="pl" htmlFor="ad-h">Headline</label><input id="ad-h" name="headline" className="pi" maxLength={90} required />
           <label className="pl" htmlFor="ad-b">Text</label><textarea id="ad-b" name="body" className="pi" rows={2} maxLength={300} required />
-          <label className="pl" htmlFor="ad-d">Daily budget in dollars</label><input id="ad-d" name="$:daily_cents" className="pi" style={{ width: '6rem' }} required /></ActForm>
+          <label className="pl" htmlFor="ad-d">Daily budget in dollars</label><input id="ad-d" name="$:daily_cents" className="pi" inputMode="decimal" style={{ width: '6rem' }} required /></ActForm>
         <Table caption="Campaigns" rows={d.ads} empty="No campaigns yet." cols={[{ head: 'Campaign', cell: (a) => <>{a.headline}<br /><span className="pm">{a.channel}, {a.kind}, tag {a.code}</span></> }, { head: 'A day', num: true, cell: (a) => cad(a.daily_cents) },
           { head: 'Spent, 7 days', num: true, cell: (a) => cad(a.spend7) }, { head: 'Leads, 7 days', num: true, cell: (a) => a.leads7 },
           { head: 'State', cell: (a) => <><Badge tone={tone(a.status)}>{a.status}</Badge>{a.paused_reason ? <span className="pm"> {a.paused_reason}</span> : null}</> },

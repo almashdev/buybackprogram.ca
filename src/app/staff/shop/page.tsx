@@ -28,7 +28,7 @@ export default async function ShopStaff() {
         <ActForm call="staff_do" name="resale_save" label="Add to the shop list" done="Added as a draft. Add photos, then list it.">
           <label className="pl" htmlFor="r-dev">Device</label>
           <select id="r-dev" name="device_id" className="pi">{d.ready.map((r) => <option key={r.id} value={r.id}>{r.model_name}{r.storage ? `, ${r.storage}` : ''} ({r.condition}), sale {r.sale_code}</option>)}</select>
-          <label className="pl" htmlFor="r-price">Price in dollars</label><input id="r-price" name="$:price_cents" className="pi" inputMode="numeric" />
+          <label className="pl" htmlFor="r-price">Price in dollars</label><input id="r-price" name="$:price_cents" className="pi" inputMode="decimal" />
           <label className="pl" htmlFor="r-col">Colour (optional)</label><input id="r-col" name="colour" className="pi" maxLength={40} />
         </ActForm></Card> : null}
       <Card title="Add a device by hand">
@@ -37,7 +37,7 @@ export default async function ShopStaff() {
           <label className="pl" htmlFor="h-sto">Storage (optional)</label><input id="h-sto" name="storage" className="pi" maxLength={10} placeholder="128GB" />
           <label className="pl" htmlFor="h-cond">Condition</label>{condSelect('h-cond')}
           <label className="pl" htmlFor="h-col">Colour (optional)</label><input id="h-col" name="colour" className="pi" maxLength={40} />
-          <label className="pl" htmlFor="h-price">Price in dollars</label><input id="h-price" name="$:price_cents" className="pi" inputMode="numeric" />
+          <label className="pl" htmlFor="h-price">Price in dollars</label><input id="h-price" name="$:price_cents" className="pi" inputMode="decimal" />
           <label className="pl" htmlFor="h-desc">About this device (optional)</label><textarea id="h-desc" name="description" className="pi" rows={3} maxLength={2000} />
         </ActForm>
       </Card>
@@ -53,7 +53,7 @@ export default async function ShopStaff() {
                 <label className="pl" htmlFor={`s-${i.id}`}>Storage</label><input id={`s-${i.id}`} name="storage" className="pi" maxLength={10} defaultValue={i.storage ?? ''} />
                 <label className="pl" htmlFor={`c-${i.id}`}>Condition</label>{condSelect(`c-${i.id}`, i.condition)}
                 <label className="pl" htmlFor={`o-${i.id}`}>Colour</label><input id={`o-${i.id}`} name="colour" className="pi" maxLength={40} defaultValue={i.colour ?? ''} />
-                <label className="pl" htmlFor={`p-${i.id}`}>Price in dollars</label><input id={`p-${i.id}`} name="$:price_cents" className="pi" inputMode="numeric" defaultValue={i.price_cents / 100} />
+                <label className="pl" htmlFor={`p-${i.id}`}>Price in dollars</label><input id={`p-${i.id}`} name="$:price_cents" className="pi" inputMode="decimal" defaultValue={i.price_cents / 100} />
                 <label className="pl" htmlFor={`d-${i.id}`}>About this device</label><textarea id={`d-${i.id}`} name="description" className="pi" rows={3} maxLength={2000} defaultValue={i.description ?? ''} />
               </ActForm></details>
             <div className="pf pf--inline" style={{ marginTop: '.75rem' }}>{NEXT[i.status].map(([to, label]) => <StepForm key={to} waits={to === 'listed' ? [`shop:${i.id}`] : []} title={`Shop device ${i.number}`} href="/staff/shop" call="staff_do" name="resale_status" hidden={{ id: i.id, to }} label={label} inline done="Done."
