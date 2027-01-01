@@ -1,4 +1,4 @@
-# 0163_agents_learn: agents learn from our people, never write over them, and the chat speaks first (platform REQ-145)
+# 0165_agents_learn: agents learn from our people, never write over them, and the chat speaks first (platform REQ-145)
 
 Before: an agent could write to a seller minutes after a person of ours had answered, and it repeated what a person had already corrected. The live chat waited for the visitor.
 

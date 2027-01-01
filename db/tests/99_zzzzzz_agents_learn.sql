@@ -1,4 +1,4 @@
--- 0163: the agents learn from how our people answer, and never write over them (platform REQ-145).
+-- 0165: the agents learn from how our people answer, and never write over them (platform REQ-145).
 select test.suite('agents learn');
 insert into app.staff (id, email, name, role, active) values (gen_random_uuid(), 'pia.person@example.test', 'Pia Person', 'sales', true) returning id as pia \gset
 select staff_id as bot from app.agent_role where role = 'sales' \gset

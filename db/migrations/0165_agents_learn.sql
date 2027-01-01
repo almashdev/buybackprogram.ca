@@ -1,4 +1,4 @@
--- 0163_agents_learn The agents learn from how our people answer, and never write over them (platform REQ-145). See docs/changes/0163_agents_learn.md.
+-- 0165_agents_learn The agents learn from how our people answer, and never write over them (platform REQ-145). See docs/changes/0165_agents_learn.md.
 -- From @almash/kit sql/agents-learn; this site's own part is what was written to whom.
 set local check_function_bodies = off;
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
@@ -33,13 +33,14 @@ $$;
 
 create function app._agent_person_has(p_target text, p_now timestamptz default now()) returns boolean
 language sql stable security definer set search_path = pg_catalog, pg_temp as $$
-  with who as (select lower(l.email) as email from app.lead l where l.id::text = p_target union select lower(c.email) from app.chat c where c.id::text = p_target union select lower(app.sale_email(s)) from app.sale s where s.id::text = p_target)
+  with who as (select lower(l.email) as email from app.lead l where l.id::text = p_target union select lower(c.email) from app.chat c where c.id::text = p_target union select lower(app.sale_email(s)) from app.sale s where s.id::text = p_target
+      union select lower(w) from unnest(app._agent_people(p_target)) w where w like '%@%')
   select coalesce((select t.ours from app._agent_talk(p_now - interval '2 hours') t
                     where t.at <= p_now and (t.ref = p_target or t.email in (select w.email from who w where w.email <> '')) order by t.at desc, t.ours limit 1), false)
 $$;
 select pg_temp.patch_fn('app._agent_call(app.agent_role, app.agent_item, text, jsonb, boolean)'::regprocedure, $o$ limit 1), app._agent_text_error(e.id, v_body));$o$,
   $n$ limit 1),
-        case when e.source_ref not like '%@decided-%' and app._agent_person_has(v_target) then 'A person is answering, they just wrote to them, and what they said stands. Send nothing and finish with done. A worry about it goes in your summary, never to the customer.' end,
+        case when t.tool not like '%\_note' and e.source_ref not like '%@decided-%' and app._agent_person_has(v_target) then 'A person is answering, they just wrote to them, and what they said stands. Send nothing and finish with done. A worry about it goes in your summary, never to the customer.' end,
         app._agent_text_error(e.id, v_body));$n$);
 
 create table app.agent_lesson (
@@ -125,4 +126,4 @@ revoke all on function app._agent_talk(timestamptz), app._agent_person_has(text,
   app._agent_lesson_save(text, jsonb, timestamptz) from public, anon, authenticated, service_role;
 
 
-update app.schema_marker set version = 163, applied_at = now();
+update app.schema_marker set version = 165, applied_at = now();

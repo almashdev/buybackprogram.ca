@@ -1,4 +1,4 @@
--- 0162: every lead is followed up, up to four messages in all (platform REQ-145).
+-- 0164: every lead is followed up, up to four messages in all (platform REQ-145).
 select test.suite('follow ups');
 update app.lead set status = 'lost' where status in ('new', 'contacted', 'qualified', 'quoted');   -- the leads of the files before this one
 select ((now() at time zone 'America/Toronto')::date + time '12:00') at time zone 'America/Toronto' as noon \gset
@@ -95,6 +95,8 @@ update app.lead set owner_id = :'fu' where id = :'mia';
 update app.inbound_email set created_at = now() - interval '50 minutes' where message_id = '<mc1@x>';
 select app._lead_mail_turn();
 select test.eq('within the hour it is the colleague''s', pg_temp.waits(:'mia') || ' ' || (select owner_id = :'fu' from app.lead where id = :'mia'), 'nobody true');
+select app._lead_mail_turn();
+select test.eq('and one To do on their own list says so', (select string_agg(assignee::text, ',') from app.todo where source = 'lead_mail:' || :'mia' and done_at is null), :'fu');
 update app.inbound_email set created_at = now() - interval '61 minutes' where message_id = '<mc1@x>';
 select test.eq('after an hour an agent takes it', app._lead_mail_turn() || ' ' || pg_temp.waits(:'mia'), '1 lead_email');
 select app._lead_mail_turn();
@@ -104,6 +106,7 @@ select app._lead_mail_turn();
 select test.ok('while the agent works it stays open', (select owner_id is null from app.lead where id = :'mia'));
 update app.agent_item set status = 'done', finished_at = now() where source_ref like :'mia' || '@%';
 select app._lead_mail_turn();
+select test.ok('the To do stays while nobody answered', exists (select 1 from app.todo where source = 'lead_mail:' || :'mia' and done_at is null));
 select test.ok('then the colleague has the lead again', (select owner_id = :'fu' from app.lead where id = :'mia') and app._lead_mail_turn() = 0);
 -- the agent found nothing to answer: a later email is a new wait, and one that no agent takes goes back with a To do
 update app.agent_item set created_at = now() - interval '55 minutes' where source_ref like :'mia' || '@%';
@@ -115,6 +118,18 @@ select app._lead_mail_turn(now() + interval '30 minutes'), app._lead_mail_turn(n
 select test.ok('taken for the agent, and kept there', (select owner_id is null from app.lead where id = :'mia'));
 select app._lead_mail_turn(now() + interval '4 hours'), app._lead_mail_turn(now() + interval '5 hours');
 select test.eq('no agent took it: the colleague has it, with one To do', (select owner_id = :'fu' from app.lead where id = :'mia')::text || (select count(*) from app.todo where source = 'lead_mail:' || :'mia' and done_at is null), 'true1');
+-- their answer on another lead of the same person counts
+insert into app.lead (name, email, message, kind, form, status, created_at) values ('Mia Mail', 'mia@mail-check.example', 'Older.', 'contact', 'contact', 'contacted', now() - interval '20 days') returning id as mio \gset
+select test.ok('it waits', exists (select 1 from app._lead_mail_waits() where lead_id = :'mia'));
+insert into app.lead_note (lead_id, body, kind, author) values (:'mio', 'Emailed: 64GB.', 'email', :'fu');
+update app.todo set created_at = now() - interval '1 minute' where source = 'lead_mail:' || :'mia';
+select app._lead_mail_turn();
+select test.ok('a colleague answered on the older lead: nobody waits and the To do is done', not exists (select 1 from app._lead_mail_waits() where lead_id = :'mia') and not exists (select 1 from app.todo where source = 'lead_mail:' || :'mia' and done_at is null));
+-- what waited for more than a week is for a person: the first round of the agents writes to nobody about it
+insert into app.lead (name, email, phone, message, kind, form, created_at) values ('Old Query', 'old@mail-check.example', '+15550100178', 'Hello?', 'contact', 'contact', now() - interval '8 days') returning id as oldl \gset
+select test.eq('an old question with a phone number', pg_temp.waits(:'oldl'), 'nobody');
+select pg_temp.mail('<mc9@x>', 'old', '8 days');
+select test.eq('and an old email', pg_temp.waits(:'oldl'), 'nobody');
 -- a phone number: a person calls first, for three hours
 insert into app.lead (name, email, phone, message, kind, form, created_at) values ('Cal Later', 'cal@mail-check.example', '+15550100177', 'Please call me.', 'contact', 'contact', now() - interval '2 hours') returning id as cal \gset
 select test.eq('a person calls first', pg_temp.waits(:'cal'), 'nobody');
