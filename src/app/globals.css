@@ -357,3 +357,5 @@ body:has(> main ~ footer) > main { flex: 1 0 auto; width: 100%; }
   body:has(.abar) :is([data-ak-float], [data-ak-card], .ckbar, .ckbar-chip, .akup-tray) { margin-bottom: var(--tabbar); }
 }
 @media print { .abar { display: none; } }
+/* Guide me (kit guide-me) in our own colours */
+:root { --gm-accent: #F59E0B; --gm-on-accent: #0F1B2D; }

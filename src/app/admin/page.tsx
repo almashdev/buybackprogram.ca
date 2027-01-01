@@ -1,3 +1,4 @@
+import { sourceName } from '@/lib/source-words';
 import '@almash/kit/live-map/live-map.css';
 import { SOUTHERN_ONTARIO } from '@almash/kit/live-map';
 import { VisitorPulse } from '@almash/kit/live-map/VisitorPulse';
@@ -16,7 +17,7 @@ export default async function AdminOverview() {
       <Tiles title="Needs you" items={[{ k: 'Open pool', v: t.leads.pool, warn: t.leads.pool > 0, href: '/staff/leads?scope=pool' }, { k: 'Reply overdue', v: t.leads.unanswered, warn: t.leads.unanswered > 0 }, { k: 'Site checks failing', v: t.checks_failing, warn: t.checks_failing > 0, href: '/admin/health' }]} />
       <Tiles title="Last 7 days" items={[{ k: 'Quotes', v: t.quotes_7d, href: '/staff/quotes' }, { k: 'Leads', v: t.leads_7d, href: '/staff/leads' }, { k: 'Quote to request', v: t.quote_people_7d ? `${Math.round((t.quote_requests_7d / t.quote_people_7d) * 100)}%` : 'n/a' }]} />
       <VisitorPulse endpoint="/api/staff/live-map" href="/staff/live-map" home={SOUTHERN_ONTARIO} />
-      <Card title="Leads by source, 30 days"><Table caption="Leads by source" list={{ tools: false }} rows={t.by_source} empty="No leads yet." cols={[{ head: 'Source', cell: (s) => s.source }, { head: 'Leads', num: true, cell: (s) => s.leads }, { head: 'Won', num: true, cell: (s) => s.won }]} /></Card>
+      <Card title="Leads by source, 30 days"><Table caption="Leads by source" list={{ tools: false }} rows={t.by_source} empty="No leads yet." cols={[{ head: 'Source', cell: (s) => sourceName(s.source) }, { head: 'Leads', num: true, cell: (s) => s.leads }, { head: 'Won', num: true, cell: (s) => s.won }]} /></Card>
       <Card title="Newest leads"><Table caption="Newest leads" rows={t.newest} cols={leadCols} empty="No new leads." /></Card>
       <Card title={`Staff (${staff.length})`}><p className="pm" style={{ marginBottom: '.5rem' }}>People are added, given roles and suspended in the Almash hub. A suspended person loses access here on their next click.</p>
         <details><summary className="pl">Show everyone</summary><Table caption="Staff" rows={staff} empty="Nobody has signed in yet." cols={[{ head: 'Name', cell: (s) => s.name }, { head: 'Role', cell: (s) => s.role }, { head: 'Active', cell: (s) => s.active ? 'Yes' : 'Suspended' }, { head: 'Last sign-in', cell: (s) => shortDay(s.last_sign_in_at) }]} /></details></Card>

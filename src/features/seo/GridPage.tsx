@@ -55,7 +55,7 @@ export async function GridPage({ verb, parts }: { verb: string; parts: string[] 
   const qa: Array<{ question: string; answer: string }> = [];
   if (d.top_price_cents) qa.push({ question: `How much is ${an(name)} ${name} worth?`, answer: `Our current offer for ${an(name)} ${name} is ${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}, by storage and condition. The price table was last set on ${longDate(d.updated_on)}.` });
   if (one) qa.push({ question: `What do you pay for ${an(name)} ${name} with ${one.storage} in ${one.label.toLowerCase()} condition?`, answer: `${dollars(one.price_cents)}, set on ${longDate(one.set_on)}.` });
-  if (place) qa.push({ question: `Can I sell my ${name} from ${place.name}?`, answer: ok ? `Yes. We email a prepaid label and buy by mail from anywhere in Canada, including ${placeLabel(place)}.` : `Not yet. Buying from ${place.country} is coming soon; today we buy by mail from Canada.` });
+  if (place) qa.push({ question: `Can I sell my ${name} from ${place.name}?`, answer: ok ? `Yes. We email a prepaid label and buy by mail from anywhere in Canada${place.kind === 'country' ? '' : `, including ${placeLabel(place)}`}.` : `Not yet. Buying from ${place.country} is coming soon; today we buy by mail from Canada.` });
   const lead = d.top_price_cents ? `Current offer: ${one ? dollars(one.price_cents) : `${dollars(d.low_price_cents)} to ${dollars(d.top_price_cents)}`}. Price table last set on ${longDate(d.updated_on)}.` : undefined;
   const typeOk = (TYPES as readonly string[]).includes(m.type);
   const ref = (p: Place) => ({ slug: p.slug, name: p.name, lat: p.lat, lng: p.lng, kind: p.kind, parent: null });

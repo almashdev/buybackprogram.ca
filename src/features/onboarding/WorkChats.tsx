@@ -22,7 +22,7 @@ export async function WorkChats() {
         <div key={g.grp} style={{ padding: '.6rem 0', borderTop: '1px solid var(--p-line)' }}>
           <p style={{ fontWeight: 600 }}>{g.title} {g.joined_at ? <Badge tone="ok">done</Badge> : null}</p>
           {g.url ? <p className="pm"><a href={g.url} target="_blank" rel="noopener noreferrer">Open the {g.title} invite in WhatsApp</a></p>
-            : <p className="pm">{'The invite link is not set yet. Add it in Admin, Settings (whatsapp_' + g.grp + '_group_url).'}</p>}
+            : <p className="pm">The invite link is not set yet. An Admin adds it in Settings.</p>}
           <p className="pm" style={{ margin: '.4rem 0' }}>Your member tag in this group (WhatsApp, the group name, your name, Member tag):</p>
           <CopyTag tag={c.tag} />
           {!g.joined_at && g.url ? <div style={{ marginTop: '.5rem' }}><ActForm call="staff_do" name="work_chat_confirm" hidden={{ grp: g.grp }} label="Confirm" inline done="Saved.">
