@@ -26,7 +26,8 @@ language sql stable security definer set search_path = pg_catalog, pg_temp as $$
 -- a lead with a phone number is called first. Nobody called for three hours, or they wrote an email: an agent answers by email, and a person can still call.
 -- One that waits for a week or more stays with a person, so that switching the agents on writes to nobody about a question of long ago
 create function app._agent_call_first(l app.lead) returns boolean language sql stable security definer set search_path = pg_catalog, pg_temp as $$
-  select l.phone is not null and l.first_reply_at is null and (l.created_at < now() - interval '7 days'
+  select l.phone is not null and l.first_reply_at is null and (l.created_at < now() - interval '7 days' and not exists (select 1 from app.inbound_email m where m.lead_id = l.id and m.created_at > now() - interval '7 days')
+       and not exists (select 1 from app.lead_email_sent e where e.lead_id = l.id::text and app.staff_is_agent(e.staff_id))
      or l.created_at > now() - interval '3 hours' and not exists (select 1 from app.inbound_email m where m.lead_id = l.id)) $$;
 -- the lead of a colleague who did not answer an email for an hour is open to the agent, and goes back to the colleague when that is done
 create function app._lead_mail_turn(p_now timestamptz default now()) returns integer language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
@@ -34,12 +35,13 @@ declare r record; n integer := 0;
 begin
   -- answered on this lead or on another one of theirs, or closed: the To do is done
   update app.todo t set done_at = p_now from app.lead l where t.done_at is null and t.source = 'lead_mail:' || l.id and (l.status in ('won', 'lost', 'spam') or l.merged_into is not null
-    or exists (select 1 from app.lead_note n join app.lead o on o.id = n.lead_id where (o.id = l.id or lower(o.email) = lower(l.email)) and n.kind in ('call', 'email', 'text') and n.author is not null and n.at > t.created_at));
+    or exists (select 1 from app.lead_note n join app.lead o on o.id = n.lead_id where (o.id = l.id or lower(o.email) = lower(l.email)) and n.kind in ('call', 'email', 'text') and n.author is not null and n.at > t.created_at)
+    or exists (select 1 from app.agent_item i where i.role = 'sales' and i.source = 'inbox' and i.source_ref like l.id || '@%' and i.status in ('done', 'handed_back') and i.finished_at > t.created_at));
   -- the colleague who has the lead hears about the email
   insert into app.todo (title, detail, priority, source, url, assignee)
     select 'Somebody you talk to wrote an email', 'Without an answer in an hour an agent answers it. Open the lead and write back.', 1, 'lead_mail:' || l.id, '/staff/leads/' || l.id, l.owner_id
       from app._lead_mail_waits() w join app.lead l on l.id = w.lead_id where w.at > p_now - interval '1 hour' and l.owner_id is not null and not exists (select 1 from app.agent_role g where g.staff_id = l.owner_id)
-       and not exists (select 1 from app.todo t where t.source = 'lead_mail:' || l.id and t.done_at is null);
+       and not exists (select 1 from app.todo t where t.source = 'lead_mail:' || l.id and (t.done_at is null or t.created_at >= w.at));
   for r in select w.lead_id, w.at, l.owner_id from app._lead_mail_waits() w join app.lead l on l.id = w.lead_id
             where w.at < p_now - interval '1 hour' and not exists (select 1 from app.inbound_email h where h.lead_id = w.lead_id and h.created_at = w.at and h.held_at is not null) and l.owner_id is not null and not exists (select 1 from app.agent_role g where g.staff_id = l.owner_id)
               and not exists (select 1 from app.agent_item i where i.source = 'inbox' and i.source_ref = w.lead_id || '@' || floor(extract(epoch from w.at))::bigint)
@@ -123,7 +125,8 @@ language sql stable security definer set search_path = pg_catalog, pg_temp as $$
     union all select o.id, s.at, false from open o cross join lateral app._agent_follow_site(o.email, o.since) s (at)),
   runs as (select x.id, count(*) filter (where x.before is null or x.at - x.before > interval '1 hour')::integer as sent, max(x.at) as last_at, max(x.at) filter (where x.person) as person_at
              from (select u.*, lag(u.at) over (partition by u.id order by u.at) as before from ours u) x group by x.id)
-  select r.id, r.sent, r.last_at, greatest(r.last_at + (array['20 hours', '44 hours', '92 hours'])[r.sent]::interval, r.person_at + interval '2 days') from runs r where r.sent <= 3
+  select r.id, r.sent, r.last_at, greatest(r.last_at + (array['20 hours', '44 hours', '92 hours'])[r.sent]::interval, r.person_at + interval '2 days') from runs r
+   where r.sent <= 3 and r.last_at > p_now - interval '7 days'   -- who heard nothing for a week is left in peace, also on the day the agents are switched on
 $$;
 -- how many messages the agents sent this person since the last thing they did, whatever the item was about
 create function app._agent_follow_sent(p_lead uuid) returns integer

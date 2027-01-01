@@ -16,12 +16,12 @@ declare v uuid; n timestamptz := ((now() at time zone 'America/Toronto')::date +
 create function pg_temp.says(p_lead uuid) returns text language sql as $$
   select coalesce((select sent || ' ' || case when due_at <= n then 'due' else 'later' end from app._agent_follow_ups(n) where lead_id = p_lead), 'none') from (select ((now() at time zone 'America/Toronto')::date + time '12:00') at time zone 'America/Toronto' as n) x $$;
 
-select pg_temp.lead('one', '21 hours') as one, pg_temp.lead('early', '10 hours') as early, pg_temp.lead('two', '45 hours') as two, pg_temp.lead('three', '93 hours') as three, pg_temp.lead('four', '9 days') as four, pg_temp.lead('back', '9 days') as back,
+select pg_temp.lead('one', '21 hours') as one, pg_temp.lead('early', '10 hours') as early, pg_temp.lead('two', '45 hours') as two, pg_temp.lead('three', '93 hours') as three, pg_temp.lead('four', '9 days') as four, pg_temp.lead('back', '2 days') as back,
   pg_temp.lead('said', '3 days') as said, pg_temp.lead('over', '3 days', 'lost') as over, pg_temp.lead('person', '30 hours') as person, pg_temp.lead('stuck', '3 days') as stuck \gset
 select pg_temp.sent(:'two', '4 days'), pg_temp.sent(:'two', '45 hours'), pg_temp.sent(:'three', '9 days'), pg_temp.sent(:'three', '7 days'), pg_temp.sent(:'four', '15 days'), pg_temp.sent(:'four', '14 days'), pg_temp.sent(:'four', '12 days'),
   pg_temp.sent(:'back', '15 days'), pg_temp.sent(:'back', '14 days'), pg_temp.sent(:'back', '12 days'), pg_temp.sent(:'one', '3 days', 'preview');
 insert into app.inbound_email (message_id, from_address, to_address, body, matched, lead_id, created_at) values
-  ('<fu1@x.example>', 'back@follow-up-check.example', 'info@x.example', 'More.', 'lead', :'back', :'noon'::timestamptz - interval '10 days'), ('<fu2@x.example>', 'said@follow-up-check.example', 'info@x.example', 'More.', 'lead', :'said', :'noon'::timestamptz - interval '1 day');
+  ('<fu1@x.example>', 'back@follow-up-check.example', 'info@x.example', 'More.', 'lead', :'back', :'noon'::timestamptz - interval '3 days'), ('<fu2@x.example>', 'said@follow-up-check.example', 'info@x.example', 'More.', 'lead', :'said', :'noon'::timestamptz - interval '1 day');
 insert into app.lead_email_sent (lead_id, subject, body_hash, sent_at) values (:'person', 'x', md5('fu'), :'noon'::timestamptz - interval '30 hours');
 
 select test.eq('a day after our first answer the second message is due', pg_temp.says(:'one'), '1 due');
@@ -63,11 +63,11 @@ select test.eq('a lead that was looked at is not listed again', (select count(*)
 insert into app.todo (title, source) values ('x', 'agent_handback:sales:' || :'three');
 select test.eq('nor one that waits for a person', (select count(*) from app._agent_follow_due(:'noon') where lead_id = :'three'), 0::bigint);
 -- late ones are told, once, and the To do closes
-select app._agent_follow_watch(:'noon'::timestamptz + interval '12 days'); select app._agent_follow_watch(:'noon'::timestamptz + interval '12 days');
+select app._agent_follow_watch(:'noon'::timestamptz + interval '4 days'); select app._agent_follow_watch(:'noon'::timestamptz + interval '4 days');
 select test.eq('late follow-ups make one To do', (select count(*) from app.todo where source = 'agent_handback:sales:follow_ups_late' and done_at is null), 1::bigint);
 update app.lead set status = 'lost' where email like '%@follow-up-check.example';
-select app._agent_follow_watch(:'noon'::timestamptz + interval '12 days');
-select test.eq('which closes when none is late', (select count(*) from app.todo where source = 'agent_handback:sales:follow_ups_late' and done_at is null and not exists (select 1 from app._agent_follow_due(:'noon'::timestamptz + interval '12 days'))), 0::bigint);
+select app._agent_follow_watch(:'noon'::timestamptz + interval '4 days');
+select test.eq('which closes when none is late', (select count(*) from app.todo where source = 'agent_handback:sales:follow_ups_late' and done_at is null and not exists (select 1 from app._agent_follow_due(:'noon'::timestamptz + interval '4 days'))), 0::bigint);
 
 -- an offer: its last day goes with the follow-up, a sale that went on ends them
 select pg_temp.lead('sale', '21 hours') as sl \gset
@@ -106,7 +106,7 @@ select app._lead_mail_turn();
 select test.ok('while the agent works it stays open', (select owner_id is null from app.lead where id = :'mia'));
 update app.agent_item set status = 'done', finished_at = now() where source_ref like :'mia' || '@%';
 select app._lead_mail_turn();
-select test.ok('the To do stays while nobody answered', exists (select 1 from app.todo where source = 'lead_mail:' || :'mia' and done_at is null));
+select test.ok('the agent looked and had nothing to answer: the To do is done, and does not open again', not exists (select 1 from app.todo where source = 'lead_mail:' || :'mia' and done_at is null));
 select test.ok('then the colleague has the lead again', (select owner_id = :'fu' from app.lead where id = :'mia') and app._lead_mail_turn() = 0);
 -- the agent found nothing to answer: a later email is a new wait, and one that no agent takes goes back with a To do
 update app.agent_item set created_at = now() - interval '55 minutes' where source_ref like :'mia' || '@%';
@@ -118,6 +118,11 @@ select app._lead_mail_turn(now() + interval '30 minutes'), app._lead_mail_turn(n
 select test.ok('taken for the agent, and kept there', (select owner_id is null from app.lead where id = :'mia'));
 select app._lead_mail_turn(now() + interval '4 hours'), app._lead_mail_turn(now() + interval '5 hours');
 select test.eq('no agent took it: the colleague has it, with one To do', (select owner_id = :'fu' from app.lead where id = :'mia')::text || (select count(*) from app.todo where source = 'lead_mail:' || :'mia' and done_at is null), 'true1');
+-- an old one that writes again is answered, and one the agent wrote to is no longer called first
+insert into app.lead (name, email, phone, message, kind, form, created_at) values ('Back Again', 'back@mail-check.example', '+15550100179', 'Hello?', 'contact', 'contact', now() - interval '9 days') returning id as bck \gset
+select test.ok('a call first', (select app._agent_call_first(l) from app.lead l where l.id = :'bck'));
+select pg_temp.mail('<mc8@x>', 'back', '20 minutes');
+select test.ok('until they write again', (select not app._agent_call_first(l) from app.lead l where l.id = :'bck') and pg_temp.waits(:'bck') <> 'nobody');
 -- their answer on another lead of the same person counts
 insert into app.lead (name, email, message, kind, form, status, created_at) values ('Mia Mail', 'mia@mail-check.example', 'Older.', 'contact', 'contact', 'contacted', now() - interval '20 days') returning id as mio \gset
 select test.ok('it waits', exists (select 1 from app._lead_mail_waits() where lead_id = :'mia'));
