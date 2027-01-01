@@ -1,3 +1,4 @@
+import { sourceName } from '@/lib/source-words';
 import { Card, Head, Table, Tabs, Tiles, cad } from '@/features/portal/ui';
 import { ask, requireSales } from '@/server/staff';
 
@@ -19,7 +20,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <Tiles title="Speed and accuracy" items={[{ k: 'Average first reply', v: d.avg_first_reply_minutes === null ? 'No data yet' : `${d.avg_first_reply_minutes} min` }, { k: 'Average days from accepted to paid', v: d.avg_days_to_payout === null ? 'No data yet' : d.avg_days_to_payout },
         { k: 'Graded differently from the description', v: d.regrade_rate_pct === null ? 'No data yet' : `${d.regrade_rate_pct}%` }, { k: 'Offers expired', v: f.expired ?? 0, warn: (f.expired ?? 0) > 0 }]} />
       <Card title="By person"><Table caption="By person" list={{ tools: false }} rows={d.by_person} empty="No offers in this period." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Offers', num: true, cell: (r) => r.offers }, { head: 'Accepted', num: true, cell: (r) => r.accepted }, { head: 'Paid out', num: true, cell: (r) => cad(r.paid_cents) }]} /></Card>
-      <Card title="By source"><Table caption="By source" list={{ tools: false }} rows={d.by_source} empty="No leads in this period." cols={[{ head: 'Source', cell: (r) => r.source }, { head: 'Leads', num: true, cell: (r) => r.leads }, { head: 'Accepted', num: true, cell: (r) => r.accepted }, { head: 'Rate', num: true, cell: (r) => pct(r.accepted, r.leads) }]} /></Card>
+      <Card title="By source"><Table caption="By source" list={{ tools: false }} rows={d.by_source} empty="No leads in this period." cols={[{ head: 'Source', cell: (r) => sourceName(r.source) }, { head: 'Leads', num: true, cell: (r) => r.leads }, { head: 'Accepted', num: true, cell: (r) => r.accepted }, { head: 'Rate', num: true, cell: (r) => pct(r.accepted, r.leads) }]} /></Card>
     </>
   );
 }

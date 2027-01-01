@@ -11,10 +11,10 @@ export const subjectOf = (key: string): CheckSubject => (key.startsWith('sale_')
 export function AnswerForms({ issue, subjectId }: { issue: DataIssue; subjectId: string }) {
   return (
     <>
-      <ActForm call="staff_do" name="data_check_answer" hidden={{ key: issue.key, subject_id: subjectId, answer: 'later' }} label="Remind me later" done="Put off for now." inline />
       <ActForm call="staff_do" name="data_check_answer" hidden={{ key: issue.key, subject_id: subjectId, answer: 'correct' }} label="It is correct" done="Marked correct." inline>
         <label className="pl" htmlFor={`dc-${issue.key}-${subjectId}`}>Why it is correct</label><input id={`dc-${issue.key}-${subjectId}`} name="reason" className="pi" required minLength={5} maxLength={300} />
       </ActForm>
+      <ActForm call="staff_do" name="data_check_answer" hidden={{ key: issue.key, subject_id: subjectId, answer: 'later' }} label="Remind me later" done="Put off for now." inline />
     </>
   );
 }
