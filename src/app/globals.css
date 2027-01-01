@@ -318,6 +318,7 @@ main a.underline[href^="mailto:"], main a.underline[href^="tel:"], footer a[href
 /* The floating help button (public chat, staff assistant). Below 1024px it is a small round icon. The page ends with
    room for it, so no text or button stays under it. It is away while the phone menu is open. */
 .fab { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: 0 1.25rem; border: 1px solid rgb(255 255 255 / .35); border-radius: 999px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 24px rgb(15 27 45 / .3); background: var(--navy); color: #fff; }
+.akch-nudge { --brand: var(--navy); --on-brand: #fff; --text: var(--navy); }
 .fab--amber { background: var(--amber); color: var(--navy); }
 /* room at the end of every page for the button, so it covers no text */
 body:has(.fab) footer { padding-bottom: 5.5rem; }

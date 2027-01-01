@@ -12,6 +12,7 @@ import './globals.css';
 import '@almash/kit/ui/button-motion.css';
 import '@almash/kit/select/select.css';
 import '@almash/kit/ui/float.css';
+import '@almash/kit/chat/chat.css';
 import '@almash/kit/ui/pill.css';
 import '@almash/kit/by-category/by-category.css';
 import { ButtonMotion } from '@almash/kit/ui/button-motion';
