@@ -6,7 +6,7 @@ import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
 import { ask, requireSales } from '@/server/staff';
 
-const FROM = { site: 'our review form', profile: 'the business profile', outside: 'added by an Admin' } as const;
+const FROM = { site: 'from our review form', profile: 'from the business profile', outside: 'added by an Admin' } as const;
 
 interface Review { id: string; rating: number; body: string; display_name: string; status: 'pending' | 'published' | 'hidden'; hidden_reason: string | null; created_at: string; sale_id: string | null; sale_code: string | null; source?: 'site' | 'profile' | 'outside'; review_url?: string | null; match_note?: string | null; model: string | null }
 interface Code { code: string; cents: number; bps: number | null; min_sale_cents: number; source: string; label: string | null; has_email: boolean; expires_at: string; uses: number; max_uses: number; created_at: string }
@@ -21,7 +21,7 @@ export default async function Reviews() {
       <Card title="Reviews"><Kv rows={[['Waiting for you', String(r.stats.pending)], ['Published', String(r.stats.published)], ['Hidden', String(r.stats.hidden)], ['Average published', r.stats.average !== null ? `${r.stats.average} of 5` : 'none yet'], ['Sellers asked', String(r.stats.asked)]]} />
         <Table caption="Reviews" list={{ filters: ['Stars', 'Status'] }} rows={r.rows} empty="No reviews yet. Sellers are asked a few days after their payout." cols={[
           { head: 'Stars', cell: (x) => <Badge tone={x.rating >= 4 ? 'ok' : x.rating <= 2 ? 'bad' : 'warm'}>{x.rating} of 5</Badge> },
-          { head: 'Review', cell: (x) => <>{x.body}<br /><span className="pm">{x.display_name}{x.model ? `, ${x.model}` : ''}, {x.sale_id ? <Link href={`/staff/sales/${x.sale_id}`}>{x.sale_code}</Link> : 'no sale matched'}, {when(x.created_at)}, from {FROM[x.source ?? 'site']}{x.review_url ? <> (<a href={x.review_url} rel="noopener nofollow" target="_blank">open</a>)</> : null}</span></> },
+          { head: 'Review', cell: (x) => <>{x.body}<br /><span className="pm">{x.display_name}{x.model ? `, ${x.model}` : ''}, {x.sale_id ? <Link href={`/staff/sales/${x.sale_id}`}>{x.sale_code}</Link> : 'no sale matched'}, {when(x.created_at)}, {FROM[x.source ?? 'site']}{x.review_url ? <> (<a href={x.review_url} rel="noopener nofollow" target="_blank">open</a>)</> : null}</span></> },
           { head: 'Status', cell: (x) => <>{x.status}{x.hidden_reason ? `: ${x.hidden_reason}` : ''}</> },
           { head: 'Decide', cell: (x) => <>{x.status !== 'published' ? <ActForm call="staff_do" name="review_decide" hidden={{ id: x.id, publish: 'true' }} label="Publish as written" inline done="Published." /> : null}
             {x.status !== 'hidden' ? <details><summary className="pm" style={{ cursor: 'pointer' }}>Hide</summary><ActForm call="staff_do" name="review_decide" hidden={{ id: x.id, publish: 'false' }} label="Hide it" variant="danger" done="Hidden.">

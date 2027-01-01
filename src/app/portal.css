@@ -159,7 +159,12 @@ html, body { overflow-x: clip; }
 .pg, .pmain .lr-badge { white-space: nowrap; }
 /* settings, "Emails to you": the name and its choice sit together */
 .pmain li.lr-row { justify-content: flex-start; flex-wrap: wrap; column-gap: 1rem; }
-.pmain li.lr-row:not(.iv-person) > span:first-child { flex: 0 1 20rem; }
+.pmain li.lr-row:has(select):not(.iv-person) > span:first-child { flex: 0 1 20rem; }
+/* a date or a short value keeps its one line in a table */
+@media (min-width: 40rem) { .ptable td.pnw { white-space: nowrap; } }
+/* small boxes side by side in a row, each under its own name */
+.pfl { display: grid; gap: .2rem; font-size: .75rem; color: var(--p-mid); }
+.pf--inline:has(.pfl) { align-items: end; }
 /* investor documents: the file box draws its own button, so nothing is cut */
 .pmain .iv-field > span { line-height: 1.5; overflow-wrap: anywhere; }
 .pmain .iv-field input[type=file] { border: 0; padding: 0; background: transparent; min-height: 2.75rem; line-height: 2.75rem; }

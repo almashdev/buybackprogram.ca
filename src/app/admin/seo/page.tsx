@@ -13,7 +13,7 @@ export default async function SeoAdmin({ searchParams }: { searchParams: Promise
   return (
     <>
       <Head title="Search" purpose="Every page is offered to search engines. Switches are in Settings, Search." />
-      <Tiles items={[{ k: 'Pages in the sitemaps', v: (grid?.total ?? 0) + d.sitemap_urls }, { k: 'Models with a current price', v: `${d.models_priced} of ${d.models_total}`, warn: d.models_priced < d.models_total }, { k: 'Places loaded', v: d.places }, { k: 'IndexNow waiting', v: <>{d.indexnow.waiting} <small>{d.indexnow.sent_24h} sent in 24 hours</small></> }]} />
+      <Tiles items={[{ k: 'Pages in the sitemaps', v: ((grid?.total ?? 0) + d.sitemap_urls).toLocaleString('en-CA') }, { k: 'Models with a current price', v: `${d.models_priced} of ${d.models_total}`, warn: d.models_priced < d.models_total }, { k: 'Places loaded', v: d.places }, { k: 'IndexNow waiting', v: <>{d.indexnow.waiting} <small>{d.indexnow.sent_24h} sent in 24 hours</small></> }]} />
       <Card title="Page openings"><p className="pm" style={{ marginBottom: '.5rem' }}>The assistant drafts an opening for each model page from our own prices. It shows once you approve it. {drafts.models_without} model pages have no opening; {drafts.queued} are being written.</p>
         <ActForm call="admin_do" name="seo_draft_queue" label="Draft openings for model pages without one" done="Queued. Drafts appear here within 15 minutes." />
         <Table caption="Openings waiting for you" rows={drafts.waiting} empty="Nothing waiting." cols={[{ head: 'Page', cell: (x) => x.kind === 'model_intro' ? `/worth/${x.target}` : x.target },
