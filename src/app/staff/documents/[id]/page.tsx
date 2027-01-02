@@ -15,7 +15,7 @@ export default async function Document({ params }: { params: Promise<{ id: strin
   if (!d) notFound();
   return (
     <>
-      <p className="mb-2"><Link className="underline" href="/staff/documents">Documents to sign</Link></p>
+      <p className="mb-2"><Link className="pb" href="/staff/documents">Documents to sign</Link></p>
       <Head title={d.title} purpose={`${d.number}${d.by ? `, made by ${d.by}` : ''}`} />
       <SignDoc doc={d} words={SIGN_WORDS} />
     </>
