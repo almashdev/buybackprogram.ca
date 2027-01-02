@@ -171,6 +171,13 @@ html, body { overflow-x: clip; }
 .pmain .iv-kind { margin-top: 1rem; }
 /* What's new and Report a bug keep icon and words on one line */
 .ptools .pb { white-space: nowrap; }
+/* The staff assistant: in the corner on a wide screen. On a phone a floating button lay over rows (a phone number and its call
+   button), so there it stands after the page. */
+.asst { position: fixed; right: 16px; bottom: 16px; z-index: 40; max-width: calc(100vw - 32px); }
+@media (max-width: 860px) {
+  .asst { position: static; max-width: none; display: flow-root; padding: 0 1rem 1rem; }
+  .portal:has(.asst) .pmain { padding-bottom: 1rem; }
+}
 @media (max-width: 860px) {
   /* a short page: the top bar keeps its own height */
   .portal { grid-template-rows: auto 1fr; }

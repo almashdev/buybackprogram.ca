@@ -54,7 +54,7 @@ export async function readCall(req: Request, limit: number, bucket: string): Pro
   return { staffId: a.staff_id, body: body as Record<string, unknown>, headers: req.headers };
 }
 /** The photo of a call: the file of a form, or the older base64 JSON. A Response when there is none or it is too large. */
-function photoOf(b: Record<string, unknown>, none: string): File | Response {
+export function photoOf(b: Record<string, unknown>, none: string): File | Response {
   if (b.file instanceof File) return b.file.size ? b.file : bad(none, 'bad_request', 400);
   const bytes = decodeBase64(b.data, MAX_PHOTO);
   return bytes ? new File([bytes as BlobPart], safeName(b.name, 'photo.jpg')) : bad(typeof b.data === 'string' && b.data ? 'The file is larger than 12 MB.' : none, 'bad_request', 400);

@@ -5,5 +5,5 @@ import { pagePhoto } from '@/features/mobile/modules/staff-page';
 export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   const c = await readCall(req, BODY_LIMITS.photo, '/staff/my-page/photo');
-  return c instanceof Response ? c : pagePhoto(c.staffId, c.body);
+  return c instanceof Response ? c : pagePhoto(c.staffId, c.body, c.headers);
 }

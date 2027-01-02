@@ -5,13 +5,14 @@ import { MessageCircle, X } from 'lucide-react';
 import { askAssistant, type AssistantReply } from '@/server/assistant';
 
 // The floating staff assistant: a button in the corner of every staff page; a question gets an answer from the guide
-// for your role (worded by the model when it is switched on), with a link to the full section.
+// for your role (worded by the model when it is switched on), with a link to the full section. On a phone the button stands at
+// the end of the page (portal.css .asst), so it lies over no row.
 export function Assistant() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [a, setA] = useState<AssistantReply | null>(null);
   return (
-    <div style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 40, maxWidth: 'calc(100vw - 32px)' }}>
+    <div className="asst">
       {open ? (
         <section className="pc" aria-label="Assistant" style={{ width: 360, maxWidth: '100%', maxHeight: 'calc(100dvh - 6rem)', overflowY: 'auto', boxShadow: '0 8px 30px rgba(15,27,45,.18)', marginBottom: 8 }}>
           <h2>Ask the assistant</h2>

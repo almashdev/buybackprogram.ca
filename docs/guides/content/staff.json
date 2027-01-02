@@ -244,8 +244,8 @@
       "kind": "chapter",
       "title": "Ask the assistant",
       "blurb": "Quick answers from this guide, on every page.",
-      "body_md": "1. Press **Ask the assistant** in the corner of any page and type your question in a few words.\n2. It answers from the guide for your role, with a link to the full section. It reads; it never changes anything.",
-      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Ask the assistant</b> in the corner of any page and type your question in a few words.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">It answers from the guide for your role, with a link to the full section. It reads; it never changes anything.</div></li></ol></div>"
+      "body_md": "1. Press **Ask the assistant** in the corner of any page (on a phone, at the end of the page) and type your question in a few words.\n2. It answers from the guide for your role, with a link to the full section. It reads; it never changes anything.",
+      "html": "<div class=\"gd-stepblock\"><ol class=\"gd-ol\"><li><span class=\"gd-n\" aria-hidden=\"true\">1</span><div class=\"gd-t\">Press <b class=\"gd-ui\">Ask the assistant</b> in the corner of any page (on a phone, at the end of the page) and type your question in a few words.</div></li><li><span class=\"gd-n\" aria-hidden=\"true\">2</span><div class=\"gd-t\">It answers from the guide for your role, with a link to the full section. It reads; it never changes anything.</div></li></ol></div>"
     },
     {
       "slug": "scorecard",

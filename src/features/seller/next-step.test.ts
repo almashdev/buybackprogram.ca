@@ -54,6 +54,7 @@ test('a new signature that is asked for comes first, and the other steps stay', 
   assert.equal(a.you[0]!.link?.to, '#sign');
   assert.equal(b.you[0]!.link?.to, '/account/sales/s1', 'only the signed-in seller signs again');
   assert.ok(a.you.some((t) => t.link?.to === '#your-id') && a.you.length > 2 && !a.you.some((t) => t.text === 'Nothing right now.'));
+  assert.ok(!a.you.some((t) => t.link?.to.endsWith('/slip')), 'no packing slip before the new signature: its page answers 404');
   assert.equal(readySteps(s)?.length, 5);
   assert.notEqual(nextStep({ ...s, status: 'cancelled' }, { account: true }).title, a.title);
 });
