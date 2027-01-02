@@ -24,9 +24,17 @@ export const pathOf = (a: BuyAddr): string => `/buy/${a.model}${a.grade ? `/${a.
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const startsWithName = (title: string, name: string) => (norm(title) + ' ').startsWith(norm(name) + ' ');
 /** The devices in stock for a model: the shop title starts with the model name, and no longer model name (iPhone 13 Pro for iPhone 13) fits it better. */
-export const stockFor = (modelName: string, items: readonly StockItem[], grade: Grade | null = null, allNames: readonly string[] = []): StockItem[] => {
+export const stockFor = <T extends StockItem>(modelName: string, items: readonly T[], grade: Grade | null = null, allNames: readonly string[] = []): T[] => {
   const longer = allNames.filter((n) => n.length > modelName.length && startsWithName(n, modelName));
   return items.filter((i) => startsWithName(i.title, modelName) && !longer.some((n) => startsWithName(i.title, n)) && (!grade || i.condition === grade));
+};
+
+/** The public address of a shop photo: open to anyone while its device is listed or reserved. */
+export const shopPhoto = (origin: string, id: string): string => `${origin}/shop-photo/${id}`;
+/** A list row's picture: the first photo among these devices. Nothing when none has one, so the row has no empty box. */
+export const stockImage = (origin: string, items: readonly { photos: readonly string[] }[]): string | undefined => {
+  const id = items.flatMap((i) => i.photos)[0];
+  return id ? shopPhoto(origin, id) : undefined;
 };
 
 export interface Combo { model: string; grade: Grade | null }

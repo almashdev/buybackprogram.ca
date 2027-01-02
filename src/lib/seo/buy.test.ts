@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { parse, pathOf, stockFor, combos, buyParts, buyWords, GRADES, type StockItem } from './buy.ts';
+import { parse, pathOf, stockFor, combos, buyParts, buyWords, stockImage, GRADES, type StockItem } from './buy.ts';
 import { buyBoard, stockBars } from './buy-blocks.ts';
 import { placeIndex } from './world.ts';
 
@@ -24,6 +24,10 @@ test('stock matches a whole model name: the iPhone 13 does not take the iPhone 1
   assert.deepEqual(stockFor('iPhone 13 Pro', items, null, names).map((i) => i.number), ['S1002']);
   assert.deepEqual(stockFor('iPhone 13', items, 'fair', names), []);
   assert.deepEqual(stockFor('Galaxy S24', items, null, names), []);
+});
+test('a list row shows the first public shop photo, and no picture when there is none', () => {
+  assert.equal(stockImage('https://shop.example.test', [{ photos: [] }, { photos: ['p1', 'p2'] }]), 'https://shop.example.test/shop-photo/p1');
+  assert.equal(stockImage('https://shop.example.test', [{ photos: [] }]), undefined);
 });
 test('every model and grade is in the sitemaps, alone and in every place, once each', () => {
   assert.deepEqual(combos(models, items).map((c) => pathOf({ ...c, place: null })), ['/buy/iphone-13', '/buy/iphone-13/good', '/buy/iphone-13-pro', '/buy/iphone-13-pro/like-new', '/buy/pixel-8', '/buy/pixel-8/fair']);
