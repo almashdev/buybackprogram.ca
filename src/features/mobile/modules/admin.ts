@@ -91,7 +91,7 @@ const learnDo = async (c: Ctx, f: FormData): Promise<Out> => {
   return {};
 };
 const agentDo = (action: string, keys: string[]) => async (c: Ctx, v: Record<string, unknown>): Promise<Out> => {
-  await rpc('agent_desk_do', { p_staff: me(c), p_action: action, p: Object.fromEntries(keys.map((k) => [k, k === 'on' ? v.on === true || v.on === 'true' : str(v, k, 4000)])) }); return {};
+  await rpc('agent_desk_do', { p_staff: me(c), p_action: action, p: Object.fromEntries(keys.map((k) => [k, k === 'on' || k === 'website' ? v[k] === true || v[k] === 'true' : str(v, k, 4000)])) }); return {};
 };
 /** Actions that need more than one database call, an rpc with the Admin's id, or a kit function. Same calls as the site's server actions. */
 const RUNNERS: Record<string, (c: Ctx, v: Record<string, unknown>) => Promise<Out>> = {
@@ -116,7 +116,8 @@ const RUNNERS: Record<string, (c: Ctx, v: Record<string, unknown>) => Promise<Ou
   learn_question_add: (c, v) => learnDo(c, form({ op: 'question_add', ...v })),
   learn_question_delete: (c, v) => learnDo(c, form({ op: 'question_delete', ...v })),
   agent_ask: agentDo('ask', ['role', 'title', 'detail']), agent_cancel: agentDo('cancel', ['id']), agent_retry: agentDo('retry', ['id']), agent_undo: agentDo('undo', ['id']),
-  agent_switch: agentDo('switch', ['role', 'on']), agent_note: agentDo('note', ['role', 'note'])
+  agent_switch: agentDo('switch', ['role', 'on']), agent_note: agentDo('note', ['role', 'note']),
+  agent_know_add: agentDo('know_add', ['topic', 'ask', 'answer', 'website']), agent_know_on: agentDo('know_on', ['id']), agent_know_off: agentDo('know_off', ['id'])
 };
 
 export const adminHandlers: Handler[] = [

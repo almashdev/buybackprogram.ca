@@ -20,7 +20,7 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 | **Overview** | The day at a glance and who is on staff |
 | **Settings** | Every setting by group, and the legal texts |
 | **Search** | Search Console, shipping days by province, redirects |
-| **Agent settings** | Switch each role's agent on or off and see what it did |
+| **Agent settings** | Switch each agent on or off, see what it did, and keep the list of what we tell sellers |
 | **Reply channels** | Who waits too long for an answer |
 | **Lens** | How visitors use the pages, and where they get stuck |
 | **Site health** | Checks, data health, scheduled jobs, browser errors and bug reports |
@@ -211,7 +211,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 
 1. Open **API and connector**. The connector address is at the top; anyone on the team adds it to their assistant and approves it on our sign-in page.
 2. To give a script or a report sheet a key, type a name, choose what it may do and press **Make the key**. Copy the key at once: it is shown only once.
-3. Every connection acts as one person with their role. Changes are previewed first and done only when the person confirms, and payouts and holds are never offered. Every Admin gets an email when something new connects.
+3. Every connection acts as one person with their role. Changes are previewed first and done only when the person confirms, and payouts and holds are never offered. A message to a seller also asks for a reason why no agent can send it. Every Admin gets an email when something new connects.
 4. Each staff member makes their own phone key on **My account**. Every key is in the list on this page. Suspending a person ends all their keys at once.
 5. Press **Turn off** on a row to stop it at once. Switch all access off in **Settings**, sign-in and API access.
 
@@ -335,15 +335,17 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 4. Switch a digest off there to stop it for everybody. Each person can stop their own under **Your emails**.
 
 ## Agents {#agents}
-> blurb: One assistant for each staff role: switch it on, guide it and see what it did.
+> blurb: Switch each agent on or off, read what it did, and keep the list of what we tell sellers.
 
-1. Open **Agent settings** in the Setup group. Each card says where that agent stands: no key yet, academy not passed, ready to switch on, or on. Every agent starts off.
-2. When a card says that the agent is ready to switch on, press **Switch on**. Start with one agent, read what it does for a few days, then switch on the next. **Switch off** stops it at once.
-3. Under **Extra instructions**, write what this agent must know that is not in its brief, such as a holiday. Press **Save**. It reads them with its next item.
-4. **What the agents did** lists each item with its result and every step. **Run again** starts a stopped item once more. **Cancel** stops one that waits.
-5. **What the agents changed** lists each change with a link to the record and what it was before. **Undo** puts it back once. Without a button the line says why: a message is already sent, a note stays, or somebody changed the record since.
-6. The Admin agent only looks and prepares. It changes nothing: it hands each decision to you.
-7. The rules are in the database. An agent previews each change before it makes it, reads our record before it states a fact or an amount, stays with one person in each item, never asks for an ID, never sends a reminder to a person who asked us to stop, and has no tool for payouts, access, settings or deletions.
+**Agent settings** in the Setup group has five agents, each with a name that only our team uses. Olivia is Customer Service, Felix Sales, Gordon Operations, Victoria Finance and Skye Growth. Gordon also works at the Admin desk. Every agent starts off, and it can be switched on only after it passes the academy of its role.
+
+1. Each card says where that agent stands, what waits for it now and what it did in the last 7 days. Press **Switch on** or **Switch off**: it takes effect at once. Start with one agent and read what it does for a few days. While Olivia is off, Felix answers her sellers too, so nobody waits.
+2. In the box for extra instructions, write what this agent must know that is not in its brief, such as a holiday, then press **Save**. Write no passwords or bank details there.
+3. **What the agents did** lists each item with its result and every step. **Run again** starts a stopped item once more. **Cancel** stops one that waits.
+4. **What the agents changed** lists each change with a link to the record and what it was before. **Undo** puts it back once. Without a button the line says why: a message is already sent, a note stays, or somebody changed the record since.
+5. The Admin desk finishes plain tasks: a note, who works a lead, a bug report it read and sorted, a To do about a seller who has an answer now. What only an Admin settles, such as a data finding or a late payout, it looks into and leaves to you.
+6. **What we tell customers** is one list of questions and answers for every agent and for the assistant on our website. The agents add what your team answers. Once a week at most a To do asks if the website may say the new lines too: press **Yes**, or **No, take it away**. When two answers differ, you pick one. Add your own line at the bottom. A price never goes on the list: the price table has it.
+7. The rules are in the database. An agent previews each change before it makes it, reads our record before it states a fact or an amount, stays with one person in each item, never asks for an ID, never writes first to a person who asked us to stop, and has no tool for payouts, prices, access, settings or deletions.
 
 > Important: an agent is not a person. It does not show in the staff list, it gets no email, and you cannot give it a lead, a sale or a To do.
 

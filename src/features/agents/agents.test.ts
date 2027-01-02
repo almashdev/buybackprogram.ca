@@ -31,3 +31,13 @@ test('the Agents page is in both menus', () => {
   const shell = readFileSync('src/features/portal/menu.ts', 'utf8');
   assert.match(shell, /'\/staff\/agents', label: 'Agents'/); assert.match(shell, /'\/admin\/agents', label: 'Agent settings'/);
 });
+test('the app shows the names, the desks and what we tell sellers (0192)', () => {
+  const line = (id: string, status: 'active' | 'waits' | 'off', asks = false) => ({ id, topic: 'Payout', ask: `Ask ${id}?`, answer: 'An answer.', website: true, origin: 'staff' as const, status, at: '2027-01-01T12:00:00Z', taught_again: 0, missed: null, instead_of: status === 'waits' ? 'The old one.' : null, asks });
+  const intake = { ...role('intake', true), label: 'Operations', name: 'Gordon' }, five: AgentOverview = { ...d, roles: [{ ...intake, desks: [intake, { ...role('admin', true), label: 'Admin' }] }],
+    knowledge: { rows: [line('k1', 'active'), line('k2', 'waits'), line('k3', 'off'), line('k4', 'active', true)], settings: [], scores: { read: 0, tone: null, useful: null, closing: null } } };
+  const admin = JSON.stringify(adminPage(five)), keys = [...admin.matchAll(/"key":"(agent_[a-z_]+)"/g)].map((m) => m[1]!);
+  assert.match(admin, /Gordon, Admin desk/); assert.equal(keys.filter((k) => k === 'agent_note').length, 2, 'each desk has its own instructions');
+  assert.deepEqual([keys.filter((k) => k === 'agent_know_on').length, keys.filter((k) => k === 'agent_know_off').length, keys.filter((k) => k === 'agent_know_add').length], [3, 3, 1]);
+  assert.ok(keys.every((k) => (SPECIAL as readonly string[]).includes(k)));
+  const staff = JSON.stringify(staffPage(five)); assert.match(staff, /Gordon, Admin desk/); assert.doesNotMatch(staff, /tell customers/);
+});

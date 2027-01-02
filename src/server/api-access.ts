@@ -1,6 +1,6 @@
 import 'server-only';
 import { refusalMessage } from '@almash/kit/db';
-import { TOOLS, doorArgs, fileIds, listEntry, swapFiles } from '@/features/api-access/tools';
+import { TOOLS, doorArgs, fileIds, listEntry, swapFiles, whyMissing } from '@/features/api-access/tools';
 import { connectorFileLink } from './connector-files';
 import { env } from '@/lib/env';
 import { door, rpc } from './db';
@@ -40,6 +40,8 @@ export async function mcpOne(m: Rpc, who: Who): Promise<Record<string, unknown> 
       const a = (m.params?.arguments ?? {}) as Record<string, unknown>;
       const args = doorArgs(t, a);
       if (t.write && who.scope !== 'write') return reply(text('This connection is read only. Ask an Admin for a key that may change things.', true));
+      const why = whyMissing(t, a);
+      if (why) return reply(text(why, true));
       try {
         if (t.write) {
           if (a.confirm !== true) {

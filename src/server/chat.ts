@@ -8,7 +8,7 @@ import { fakeAnswer, type Faq } from '@/integrations/llm/fake';
 import { allowed, clientKey } from './forms';
 import { rpc } from './db';
 import { siteFacts } from './site';
-import { siteAi } from './site-ai';
+import { siteAi, siteKnown } from './site-ai';
 
 export interface ChatView { status: 'open' | 'waiting' | 'closed'; has_email: boolean; messages: Array<{ id: number; sender: 'visitor' | 'bot' | 'staff'; body: string; at: string; name: string | null }> }
 
@@ -40,7 +40,7 @@ async function answer(token: string, body: string, faq: Faq[]): Promise<void> {
   const { open } = await answerEach(body, async (q, whole) => {
     const known = isOwnCase(whole) ? null : siteAnswer(q, s), said = known ?? fakeAnswer(q, faq);
     if (said !== 'NO_ANSWER') { code.push(said); return said; }
-    const a = await Promise.resolve(siteAi()).then((m) => kitAnswer(buybackChat(s, faq), m, { text: q, whole, waits: true })).catch(() => null);
+    const a = await Promise.all([siteAi(), siteKnown()]).then(([m, k]) => kitAnswer(buybackChat(s, k, faq), m, { text: q, whole, waits: true })).catch(() => null);
     if (a) ai.push(a.reply);
     return a?.reply ?? null;
   });

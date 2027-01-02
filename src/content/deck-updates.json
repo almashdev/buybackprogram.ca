@@ -1,5 +1,18 @@
 [
   {
+    "id": "r7",
+    "title": "January 2027: five agents, one for each part of the work",
+    "date": "2027-01-02",
+    "summary": "Five agents now share the daily work, and what our team tells one seller helps the next one.",
+    "points": [
+      "Customer service and growth each have an agent of their own, beside sales, operations and finance.",
+      "A shop that wants to work with us gets its first answer from an agent.",
+      "The agents and the assistant on the website answer from one list, taken from what our team tells sellers. The website says a new line after an Admin agrees.",
+      "What was agreed in a phone call is done by the agent of that seller.",
+      "Every agent is off until an Admin switches it on. No agent sends a payout."
+    ]
+  },
+  {
     "id": "r6",
     "title": "December 2026: market prices, role agents and one locked price",
     "date": "2026-12-25",

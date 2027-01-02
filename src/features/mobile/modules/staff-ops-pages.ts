@@ -3,7 +3,7 @@
 import { extra } from '../../greetings/words.ts';
 import { shortDay, stop } from '../../../lib/dates.ts';
 import { STATE_WORD, stateLine, type DocRow, type DocView } from '@almash/kit/sign-docs';
-import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
+import { agentName, agentState, desksOf, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
 import { newsLines, type ShopNewsStats } from '../../shop/news-stats.ts';
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model';
@@ -374,11 +374,11 @@ export function dataChecksPage(d: { sellers: CheckRow[]; sales: CheckRow[] }, ma
 
 // ---- Agents (REQ-050): the person's own role's agent, and what they asked. An Admin switches agents on their own page
 export function agentsPage(d: AgentOverview): Page {
-  const on = d.roles.filter((r) => r.enabled);
-  return { title: 'Agents', purpose: 'An assistant for each staff role. Ask one for help, and see what it did.', ...(on.length ? { primary: 'Ask an agent' } : {}), blocks: [
-    ...(on.length ? [{ t: 'form', title: 'Ask an agent', act: { name: 'agent_ask', label: 'Ask', done: AGENT_DONE.ask!, fields: [f('role', 'Agent', 'pick', { options: on.map((r) => ({ value: r.role, label: r.label })), value: on[0]!.role }), f('title', 'What should it do', 'text', { required: true }), f('detail', 'Details (optional)', 'long')] } } as Block]
+  const on = d.roles.filter((r) => r.enabled).flatMap(desksOf);
+  return { title: 'Agents', purpose: 'Five agents, each for one part of the work. Ask one for help, and see what it did.', ...(on.length ? { primary: 'Ask an agent' } : {}), blocks: [
+    ...(on.length ? [{ t: 'form', title: 'Ask an agent', act: { name: 'agent_ask', label: 'Ask', done: AGENT_DONE.ask!, fields: [f('role', 'Agent', 'pick', { options: on.map((r) => ({ value: r.role, label: agentName(d.roles, r.role) })), value: on[0]!.role }), f('title', 'What should it do', 'text', { required: true }), f('detail', 'Details (optional)', 'long')] } } as Block]
       : [{ t: 'note', kind: 'warn', text: 'No agent is switched on. An Admin switches them on.' } as Block]),
-    { t: 'kv', title: 'Agents', rows: d.roles.map((r) => [r.label, agentState(r)]) },
+    { t: 'kv', title: 'Agents', rows: d.roles.map((r) => [r.name ? `${r.name}, ${r.label}` : r.label, agentState(r)]) },
     { t: 'list', title: 'Your requests', empty: 'Nothing yet.', items: d.items.map((i): Item => ({ key: i.id, title: i.title, badges: [badge(STATUS_WORDS[i.status], i.status === 'done' ? 'ok' : i.status === 'handed_back' || i.status === 'failed' ? 'bad' : 'muted')],
       lines: [`${i.number}, ${SOURCE_WORDS[i.source]}, ${when(i.finished_at ?? i.created_at)}`, ...(i.outcome ? [i.outcome] : [])],
       acts: i.status === 'queued' || i.status === 'running' ? [{ name: 'agent_cancel', label: 'Cancel', kind: 'quiet', done: AGENT_DONE.cancel!, values: { id: i.id } }] : [] })) }] };
