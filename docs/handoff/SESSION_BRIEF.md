@@ -1,5 +1,7 @@
 # Almash build brief (shared by every builder)
 
+> History (November 2026). Changed since: every email goes through Amazon SES, marketing too (no Resend). The server is running. The app is native with Expo. `main` is the branch. See START_HERE.md.
+
 The owner wants every Almash business built now, in parallel. You are the builder for ONE business (your slug, ports and repo are in your prompt). Work fast but never ship broken code.
 
 ## Where things are (this machine)

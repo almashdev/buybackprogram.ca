@@ -8,6 +8,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ADMIN="${BB_PGURL:-${DATABASE_URL:?set BB_PGURL or DATABASE_URL}}"
 DB="${BB_TEST_DB:-buyback_test}"
 URL="${ADMIN%/*}/$DB"
+# the CI server lets only a plain SET switch this, set_config() is refused there: say so before the long run
+if grep -ln "set_config('session_replication_role'" "$ROOT"/db/tests/*.sql; then echo "Use: set local session_replication_role = replica;"; exit 1; fi
 # psql's own error lines can carry table values (DETAIL, literal): the log shows them hidden (scripts/mask-sql-errors.sed).
 psql() { command psql "$@" 2> >(sed -E -f "$(dirname "${BASH_SOURCE[0]}")/mask-sql-errors.sed" >&2); }
 run() { psql -X -q -v ON_ERROR_STOP=1 "$@"; }
@@ -29,6 +31,8 @@ run "$URL" -c "grant usage on schema test to anon, authenticated, service_role" 
 ERRF=$(mktemp)
 for f in "$ROOT"/db/tests/[0-9]*.sql; do run "$URL" -f "$f" > /dev/null 2> "$ERRF" || { echo "ERROR running $(basename "$f")"; tail -5 "$ERRF"; rm -f "$ERRF"; exit 1; }; done
 rm -f "$ERRF"
+# the tests that need two sessions at the same time
+bash "$ROOT/db/tests/payout_run_two_at_once.sh" "$URL" || { echo "ERROR running payout_run_two_at_once.sh"; exit 1; }
 psql -X -At "$URL" -c "select suite || ': ' || count(*) filter (where passed) || '/' || count(*) from test.results group by suite order by min(id)" 2>/dev/null || psql -X -At "$URL" -c "select count(*) filter (where passed) || '/' || count(*) from test.results"
 psql -X -At "$URL" -c "select 'FAIL ' || name || coalesce(' (' || detail || ')', '') from test.results where not passed"
 FAILED="$(psql -X -At "$URL" -c "select count(*) from test.results where not passed")"

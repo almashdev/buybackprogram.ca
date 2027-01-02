@@ -19,7 +19,7 @@ It replaces the older Capacitor shell in `apps/buyback` and its workflow `apps.y
 Everything here is under Almash Inc., never another brand's account. Claude never types a password, a key or a code; paste secrets yourself. The company-wide steps (1, 2 and the Expo account) are done once for all brands; the Firebase and store records are per app.
 
 1. **D-U-N-S number** for Almash Inc. (free, about 5 business days). Skip if it exists.
-2. **Apple Developer Program**, organisation, 99 USD a year (once for all brands). Then App Store Connect: make the app record `BuyBack Program`, bundle id `ca.buybackprogram.app`. Tell Claude the 10 character Team ID and the app's Apple ID (App Information, a number): Claude puts that number in `apps/buyback-native/eas.json` (`ascAppId`), which holds a placeholder today, and a submit fails until then.
+2. **Apple Developer Program**, organisation, 99 USD a year (once for all brands). Then App Store Connect: make the app record `BuyBack Program`, bundle id `ca.buybackprogram.app`. Tell Claude the 10 character Team ID and the app's Apple ID (App Information, a number): Claude puts that number in `apps/buyback-native/eas.json` (`ascAppId`), which holds a placeholder today. Until then a run with Submit ticked stops before it builds and says so (`scripts/check-submit.mjs`).
 3. **Google Play Console**, organisation, 25 USD once (all brands). Make the app `BuyBack Program`, package `ca.buybackprogram.app`. After the first signed build, copy the app signing SHA-256 fingerprint (Play Console, Setup, App signing).
 4. **Expo account** (free, once): make an access token (expo.dev, Account settings, Access tokens) and add it as the GitHub secret `EXPO_TOKEN` on this repository.
 5. **Firebase** (console.firebase.google.com): make the project `buyback` with the Android app `ca.buybackprogram.app` and the iPhone app `ca.buybackprogram.app`. Upload the Apple push key (Apple Developer, Keys, Apple Push Notifications) to Firebase, Project settings, Cloud Messaging. Download `google-services.json`, `GoogleService-Info.plist` and the service account JSON (Project settings, Service accounts, Generate new private key).
@@ -30,7 +30,7 @@ Everything here is under Almash Inc., never another brand's account. Claude neve
 ## Before the first build
 
 - The site must be live: the app talks only to buybackprogram.ca.
-- Staff phone keys: the app signs staff in with a phone key, and today an Admin can make one only for themselves (`docs/handoff/OWNER_STEPS.md`). Sellers are not affected.
+- Staff: each person makes their own phone key on the site (Help, My account), and types it in the app once.
 - Walk every screen on the Simulators: workflow `native-sim` with `screens` ticked. It opens the app on an iPhone, an iPad and an iPhone Duo (closed, open and folded) and keeps the pictures.
 
 ## Build and submit (Claude, once the steps above are done)

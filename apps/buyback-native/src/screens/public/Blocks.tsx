@@ -6,6 +6,7 @@ import { HIT, motion, radius, space, type } from '../../theme';
 import { Estimator } from './Estimator';
 import { FormBlock } from './FormBlock';
 import { PriceWatch } from './PriceWatch';
+import { ShopNews } from './ShopNews';
 import { HeroDevices, HeroMark } from './HeroDevices';
 import { anchorOf, isPhoneLink, presetModel, presetSpec, shortLink, splitEyebrow, type Block } from './pub';
 
@@ -100,6 +101,7 @@ export function BlockView({ b, i, path, go }: { b: Block; i: number; path: strin
       case 'cta': return <Panel center>{b.text ? <PanelTitle text={b.text} /> : null}<Button kind="accent" title={b.label} onPress={() => go(b.to)} /></Panel>;
       case 'estimator': return <Estimator preset={presetModel(path)} spec={presetSpec(path)} path={path} />;
       case 'price_watch': return <Card><H2>{b.title}</H2><P quiet>{b.text}</P><PriceWatch devices={b.devices ?? [{ model: b.model, name: b.name, storages: b.storages }]} conditions={b.conditions} start={presetSpec(path) ?? undefined} agree={b.agree} path={path} /></Card>;
+      case 'shop_news': return <Card><H2>{b.title}</H2><P quiet>{b.text}</P><ShopNews kinds={b.kinds} start={b.start} agree={b.agree} path={path} /></Card>;
       case 'form': return <Card><FormBlock form={b} path={path} /></Card>;
       case 'note': return <Note kind={b.kind}>{b.text}</Note>;
     }

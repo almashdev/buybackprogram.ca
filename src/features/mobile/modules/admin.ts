@@ -41,8 +41,8 @@ const LOADERS: Record<string, Loader> = {
   },
   'staff-access': async (c) => P.staffAccessPage(await as(c, 'admin_read', 'staff_access') as never),
   settings: async (c) => {
-    const [rows, legal, rules] = await Promise.all([as<P.Setting[]>(c, 'admin_read', 'settings_list'), as<P.LegalRow[]>(c, 'admin_read', 'legal_list'), rpc<P.EmailRule[]>('admin_email_rules_read', { p_by: me(c) })]);
-    return P.settingsPage(rows, legal, rules);
+    const [rows, legal, rules, choices] = await Promise.all([as<P.Setting[]>(c, 'admin_read', 'settings_list'), as<P.LegalRow[]>(c, 'admin_read', 'legal_list'), rpc<P.EmailRule[]>('admin_email_rules_read', { p_by: me(c) }), as<ChoiceAdmin[]>(c, 'admin_read', 'mail_choices')]);
+    return P.settingsPage(rows, legal, rules, choices);
   },
   kpis: async (c) => P.kpisPage(await as(c, 'admin_read', 'kpi_board') as never),
   growth: async (c) => {
@@ -131,4 +131,5 @@ export const adminHandlers: Handler[] = [
     return {};
   } },
   ...investorHandlers
-];
+];import type { ChoiceAdmin } from '@/features/email-choices/model';
+

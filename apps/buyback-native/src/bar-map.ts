@@ -12,7 +12,7 @@ const bare = { main: [], more: ['page'] };
 export const BAR_MAP: BarMap = {
   'public:sell': publicTab, 'public:devices': publicTab, 'public:shop': publicTab, 'public:account': publicTab, 'public:more': publicTab,
   'admin:overview': staffTab, 'admin:reports': staffTab, 'admin:people': staffTab, 'admin:settings': staffTab, 'admin:more': staffTab,
-  'sales:today': staffTab, 'sales:leads': staffTab, 'sales:chats': staffTab, 'sales:sales': staffTab, 'sales:more': staffTab,
+  'sales:today': staffTab, 'sales:leads': staffTab, 'sales:inbox': staffTab, 'sales:sales': staffTab, 'sales:more': staffTab,
   // a tab does not have a button for itself
   'intake:intake': staffTab, 'intake:sales': staffTab, 'intake:todo': { ...staffTab, main: ['alerts', 'search'] }, 'intake:alerts': { ...staffTab, main: ['todo', 'search'] }, 'intake:more': staffTab,
   'finance:payouts': staffTab, 'finance:ids': staffTab, 'finance:money': staffTab, 'finance:disputes': staffTab, 'finance:more': staffTab,
@@ -24,7 +24,7 @@ export const BAR_MAP: BarMap = {
   '/staff/alerts': { ...staffPage, main: ['primary', 'todo'], more: ['page', 'search', 'help', 'bug'] }, '/staff/todos': { ...staffPage, more: ['page', 'search', 'help', 'bug'] },
   '/staff/search': { main: ['alerts', 'todo'], more: ['page', 'help', 'bug'] }, '/staff/guide': { main: ['alerts', 'todo'], more: ['page', 'search', 'bug'] },
   '/account': accountPage, '/account/*': accountPage, '/account/updates': { main: ['call'], more: ['page', 'chat'] }, '/account/sign-in': { main: ['call'], more: ['chat'] },
-  '/sale/*': accountPage, '/my-request/*': accountPage, '/certificate/*': publicPage, '/partner/*': accountPage,
+  '/sale/*': accountPage, '/my-request/*': accountPage, '/call/*': accountPage, '/book-a-call': publicPage, '/certificate/*': publicPage, '/partner/*': accountPage,
   // the device test fills the screen: only the way back
   '/test/*': bare, '/sign-in': bare, '/investor': bare, '/investor/*': bare,
   '/app/settings': bare, '/app/report-bug': bare, '/app/chat': { main: ['call'], more: [] }, '/app/pdf': bare,

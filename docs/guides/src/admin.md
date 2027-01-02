@@ -45,10 +45,34 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 | Text the seller as well as emailing, for urgent notices only | Sends a short text for an offer about to end, a final offer, an ID or payout problem and a security change; every other update is email and in-app only |
 | Texts and phone alerts to sellers stop, and start again, at this hour | No text or phone alert to a seller in the night: 10 pm to 8 am. Set both to the same hour for no quiet time |
 | Minutes until Sales are told again about a chat | How often Sales get the alert again while a chat waits, between 8 am and 9 pm |
+| Minutes a new lead is offered to the Sales person whose turn it is | 5 by default. 0 offers each lead to everybody in Sales at once |
+| Minutes that a Sales person still counts as working after their last step | 30 by default. Only people at work get a turn; call hours count too |
+| Times that we try to reach a lead who left only a phone number | The first call included, 4 at most. 1 stops after the first call |
+| The text to a lead who left only a phone number | What the text says. Empty: Sales call each time |
 | Most automatic texts one seller gets in a day | A cap on automatic texts per number, so nobody gets more than this in a day |
 | Days a seller's in-app updates are kept | Older updates are deleted in the nightly purge |
+| Mailing address (shown in email footers once set) | The law asks for it in marketing email. While it is empty, no marketing email leaves and the shop does not offer **Tell me about new devices** |
+| New shop devices by email: the hour, and most devices in one email | From 11 am, 12 devices. The rest goes the next day |
+| Minutes a booked drop-off takes in the calendar | 30 minutes |
 
 > Watch out: payout methods you switch on appear on the public pages and in emails at once.
+
+## Hours for booked calls {#call-hours}
+> blurb: When leads can book a call, and how long it takes.
+
+1. Open **Calls** under Customers. An Admin sees the calls and the hours of everybody in Sales.
+2. Choose the person, the day and the times, then press **Add hours**. For a holiday, choose **Everybody** under **Days off**.
+3. In **Settings**, group calls, change the length of a call, the notice, how many days ahead a lead can book, or switch booking off.
+
+> Good to know: the link to book a call shows on the business pages only while at least one time is open.
+
+## Set up invoices {#invoice-settings}
+> blurb: What an invoice needs before Finance sends the first one.
+
+1. Open **Settings** and go to **Invoices**. Type our GST/HST number, like 123456789 RT0001. Without it, an invoice that charges HST is refused.
+2. Type the e-Transfer email or the bank details. They show under **How to pay**. While both are empty, the invoice does not say how to pay.
+3. Change the days until an invoice is due, and when reminders go out. 0 days sends no reminder. **Cash** is off until you turn it on.
+4. The name on the invoice is the site name unless you type another. The address is the company address of Settings.
 
 ## Approve a payout {#approve}
 > blurb: Payouts above the Finance limit.
@@ -75,6 +99,19 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 
 1. Open **Settings** and scroll to Legal texts.
 2. Read the new version and press **Approve**. The public pages show the approved version only.
+
+## Partner program terms {#partner-terms}
+> blurb: Partners sign the terms before we pay them.
+
+1. Open **Settings** and scroll to Partner program terms. The text is a draft that waits for the lawyer. Until you approve it nobody is asked to sign and no money waits.
+2. Change the words and press **Save as a new draft**. The name, the commission and the days in double curly brackets fill in by themselves.
+3. When the lawyer has read it, pick the last day to sign and press **Approve**. Every partner gets an email and signs on their own page. A new partner is asked as soon as you add them.
+4. A partner who does not sign gets a reminder after 3 and after 7 days. After 10 days you get a To do: call them. A partner with no email address is a To do at once. The days are in Settings, partners.
+5. Open **Growth** to see who signed and to open the signed copy. Their link keeps working without a signature, but what they earn after the last day waits. **Mark paid** pays only what does not wait.
+6. To change the terms, save and approve a new version. Everybody signs again by its last day.
+7. **End it** on the row ends a partnership with the notice in Settings (14 days). A partner can do the same on their page, and you get an alert. What was earned until the last day is still paid. **Keep it** or **Start again** undoes it.
+
+> Important: approve only a text the lawyer has read. A signed copy cannot be changed or deleted.
 
 ## Search pages {#search}
 > blurb: Shipping days, redirects and what is in the sitemap.
@@ -126,17 +163,20 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 | Problem | What to do |
 | --- | --- |
 | Finance says a payout is stuck | It is above the limit. Open **Payouts** and press **Approve**, or raise the limit in **Settings**. |
+| A wrong step on a sale from an earlier day | Open the sale, **Set a wrong step right**. Only an Admin can after the day of the step. To undo an inspection with a prepared payout, you take the payout back too: Finance gets a To do. |
 | A seller sees a payout method you do not offer | Switch it off in **Settings**. |
 | The sitemap has no sell pages | Expected until sellers from a place are paid and the province's shipping days are confirmed. |
 | A check stays red on **Site health** | Fix the cause, then press **Check now**. If it is a bug, press **Report a bug** at the top of the page. |
 | Emails stop going out | Look at Scheduled jobs on **Site health** and the email settings. Sale emails never wait for quiet hours. |
 | A staff member is locked out | Their access comes from the hub. Restore it there, then ask them to sign in again. |
+| Somebody lost their authenticator | The owner opens the hub, **Staff**, and presses Reset authenticator beside the person. They set up a new one at the next sign-in. |
+| You are the owner and lost yours | Type a recovery code at the hub's code step. The other ways are in the go-live document, under Lost authenticator. |
 
 ## Growth {#growth}
 > blurb: The prize game, partners, campaigns and the assistant.
 
 1. Open **Growth**. The prize game draws each prize in the database by its weight; change the bonus, the smallest sale and the weight on each row and press **Save**. Switch the game off in Settings, games.
-2. Add a referral partner with their name, link name and commission per paid device. Send them the page link from the list; they see their requests and earnings, never a seller's details. Press **Mark paid** with the payment reference when you pay them. A higher commission starts at once. A lower one starts after the days in Settings, partners (7), and the partner gets an email now with both amounts and the day.
+2. Add a referral partner with their name, link name and commission per paid device. Send them the page link from the list; they see their requests and earnings, never a seller's details. They are paid by a monthly statement that Finance checks and you approve on **Partner statements**, with the **Payout run**. The day it is drafted and the smallest payment are in Settings, partners. A higher commission starts at once. A lower one starts after the days in Settings, partners (7), and the partner gets an email now with both amounts and the day.
 3. Write a campaign, choose who gets it and press **Save as a draft**, then **Send**. Only people who may get marketing email receive it, each with a one-click unsubscribe, at the daily pace in Settings.
 4. Open the **Holiday greetings** tab. On each holiday everyone who agreed to our emails gets one greeting with a bonus code. Press **Change the gift** to set the percent, the most it adds and the days it works, or to switch greetings on or off. They are on. Press **Edit** beside a holiday to change its words or its day. Nothing is sent until the mailing address is in Settings, site. Greetings use at most half of the day's email limit and stay inside the marketing limit in Settings, email: who is not reached on the day is skipped.
 5. Sixty days after a payout we ask the seller once to sell another device. Only people who agreed to our emails get it, and nothing goes until the mailing address is in Settings, site. Change the days in Settings, email, or set 0 to stop it. The come-back switch stops it too.
@@ -178,7 +218,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 ## Messaging apps, call backs and addresses {#apps-admin}
 > blurb: Switches for the parts added in release 3, part 5.
 
-1. Messenger, Instagram and WhatsApp messages arrive in Chats once the app keys are on the server. Switch them off in **Settings**, chat.
+1. Messenger, Instagram and WhatsApp messages arrive in **Inbox** once the app keys are on the server. Switch them off in **Settings**, chat.
 2. The call-back box under a quote and its daily limit per connection are in **Settings**, leads.
 3. Street suggestions in the address form need the address provider key on the server and stop at the daily cap on **Usage**; the province and town still fill from the postal code.
 4. Sign-in emails always go out: other mail stops the set reserve short of the daily email limit (**Settings**, email).
@@ -200,8 +240,10 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 > blurb: Targets, locking commissions and finalising a month.
 
 1. Open **KPIs** to see each person's scorecard this month. Change a target on its row and press **Save**.
-2. On **Commissions**, set the amount per device for each tier, and after a month ends press **Lock the month and send statements**.
-3. On **Money**, check the draft for last month (you get an email and a To do on the 1st), add any missing expense, then press **Finalise this month**.
+2. On **Commissions**, set the amount per device for each tier, and after a month ends press **Lock the month and send statements**. What is locked is paid with the next payout run.
+3. On **Money**, check the draft for last month (you get an email and a To do on the 1st), confirm the repeating costs that wait, add any missing expense, then press **Finalise this month**.
+4. Approve the week's payments on **Payout run**: read the rows and the total, then press **Approve**. Another person has to prepare it. The day it is collected, and the switch for it, are in Settings, payout methods and limits.
+5. The To do about receipts, and how many months back it looks, are in **Settings**, accounting.
 
 ## Stuck help and storage {#stuck-admin}
 > blurb: Thresholds for the help panel, and the nightly trim.
@@ -213,10 +255,20 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 > blurb: Events, short videos, marketing photos, ads, directories and feeds.
 
 1. **Events**: fill in the trade-in day and press **Save the event (as a draft)**, then **Publish**. It shows on /events until it ends.
-2. **Short videos**: choose a model and a length and press **Make the video**. The script uses today's prices. Once it is rendered, press **Schedule**: it takes the next free slot (Settings, media) and posts with the social posts.
+2. **Short videos**: choose a model and a length and press **Make the video**. The script uses today's prices. Once it is rendered, press **Schedule**: it takes the next available slot (Settings, media) and posts with the social posts.
 3. **Marketing photos**: choose a model and a scene and press **Make the photo**, or paste a shared Google Drive folder link and press **Import the folder**. Press **see it**, then **Approve** or **Reject**. Approved photos have a public link for posts.
 4. **Advertising**: save a campaign, then press **Start**. Each ad links with its own tag, so its leads are counted. The daily job pauses a campaign that costs too much per lead and stops all of them at the daily cap; it drafts a campaign when a model's top price rises. Nothing is spent until the ad account keys are set.
 5. **Directories and listings**: sign up on each with the answers shown, then set the state and our listing link and press **Save**. **Add a feed** gives a partner site a price feed link of its own; **Turn off** stops it.
+
+## Approve outreach {#outreach}
+> blurb: Read each first message to a shop or a company, and decide.
+
+1. The To do that asks you to approve outreach emails opens **Outreach**, **To approve**. You see each company, its address, where the address was found, and the exact text of all three messages.
+2. Press **Leave out** on a company you do not want. Press **Approve these messages** for the rest, or write what to change and press **Send the batch back**.
+3. Change the texts in **Wording**. A change counts from the next batch: an approved message goes as you read it.
+4. Nothing leaves until you do two things in **Settings**: fill in our mailing address, and turn on outreach. The number per day, the hours and the days between messages are in the same group.
+
+> Watch out: turning the switch off also takes back the emails that wait to leave. Turn it on again and they continue.
 
 ## Guides and languages {#guide-upkeep}
 > blurb: Guide rewrites, screenshots, French openings and the CRM sync.
@@ -247,6 +299,8 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 2. Fix the cause, then write one line on what fixed it and press **Resolve**. Or press **Save as fix** to add the fix to the library, so the site runs it next time.
 3. A fix that fails 4 times in a row switches itself off and you get one alert. Switch it on again once the cause is fixed.
 4. A website crash becomes one To do per error, however many pages it hits. It closes by itself after a day with no new report.
+5. A scheduled job that failed stays in the list until it runs well again.
+6. Staff pages that opened slowly in the last day come as one To do with their names. Two settings in **Settings**, Site, say what counts as slow: the seconds, and how many openings a page needs.
 
 > Important: money is never fixed automatically. A failing payout, ledger or statement job always comes to you.
 
@@ -271,6 +325,14 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 1. Staff emails to an Admin come in one daily email at 07:00, except the kinds set to come at once (at most 3 an hour).
 2. Open **Settings**. Under **Emails to you**, choose for each kind: at once, daily email or off, and press **Save**.
 3. Security codes, legal notices and payouts always come at once. Everything still shows under **Alerts**.
+
+## What people may switch off, and the digests {#email-choices}
+> blurb: Who can stop which email, and when the digests go out.
+
+1. Open **Settings** and find **What people may switch off**. It lists every kind of email, who gets it, and how many people switched it off.
+2. Kinds marked as always on are about security, the law, a sale or money. Nobody can switch them off, and the database refuses it.
+3. In the group **email**, set the evening digest and its hour, the weekly digest and its hour, and how many lines of one kind a digest shows.
+4. Switch a digest off there to stop it for everybody. Each person can stop their own under **Your emails**.
 
 ## Agents {#agents}
 > blurb: One assistant for each staff role: switch it on, guide it and see what it did.

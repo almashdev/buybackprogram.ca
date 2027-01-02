@@ -6,7 +6,7 @@ import { useNav } from '../../../nav';
 import { api, site as SITE } from '../../../session';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, useLoad, type ActionDef } from './kit';
-import { cad, day, matches, when } from './logic';
+import { cad, day, exact, matches, when } from './logic';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>;
@@ -54,8 +54,8 @@ export function StaffScorecard(_p: ScreenProps) {
         <Section title={`${d.name}, ${new Date(`${d.month}T12:00:00`).toLocaleDateString('en-CA', { month: 'long', year: 'numeric' })}`}>
           {d.rows.length ? d.rows.map((r: R) => <Row key={r.kpi} title={r.label} detail={`Target ${r.target} ${r.unit}`} trailing={r.value === null ? 'no data yet' : `${r.value} ${r.unit}`} />) : <P quiet>Your role has no measures yet.</P>}
           {d.rows.map((r: R) => r.met === null ? null : <Tone key={r.kpi} tone={r.met ? 'ok' : 'warm'}>{`${r.label}: ${r.met ? 'on target' : 'below target'}`}</Tone>)}</Section>
-        <Section title="Your tips"><P quiet>{`Sellers may tip the team from their payout: half to the salesperson, half to whoever received the device. Tips are paid with your pay. This month ${cad(d.tips.month_cents)}, in all ${cad(d.tips.total_cents)}.`}</P>
-          {d.tips.rows.length ? d.tips.rows.map((r: R) => <Row key={`${r.code}${r.at}`} title={r.code} detail={`${r.why === 'sales' ? 'the sale' : r.why === 'handoff' ? 'receiving the device' : 'both'} · ${when(r.at)}`} trailing={cad(r.cents)} />) : <P quiet>No tips yet.</P>}</Section>
+        <Section title="Your tips"><P quiet>{`Sellers may tip the team from their payout: half to the salesperson, half to whoever received the device. Tips are paid with your pay. This month ${exact(d.tips.month_cents)}, in all ${exact(d.tips.total_cents)}.`}</P>
+          {d.tips.rows.length ? d.tips.rows.map((r: R) => <Row key={`${r.code}${r.at}`} title={r.code} detail={`${r.why === 'sales' ? 'the sale' : r.why === 'handoff' ? 'receiving the device' : 'both'} · ${when(r.at)}`} trailing={exact(r.cents)} />) : <P quiet>No tips yet.</P>}</Section>
       </Screen>
     )}</Load>
   );

@@ -1,0 +1,21 @@
+/* The invoice sheet (staff page and the recipient's page), and the form that writes one. Brand tokens from globals.css. */
+.inv { background: var(--card); color: var(--navy); border: 1px solid var(--border); border-radius: 10px; padding: clamp(1rem, 4vw, 2rem); overflow-wrap: anywhere; font-size: .95rem; line-height: 1.5; margin-bottom: 1rem; }
+.inv__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .5rem 1rem; border-bottom: 2px solid var(--navy); padding-bottom: .9rem; }
+.inv__no { font-family: var(--font-clash), system-ui, sans-serif; font-size: 1.5rem; line-height: 1.2; font-weight: 700; }
+.inv__state { font-weight: 700; } .inv__state.is-late { color: var(--destructive); } .inv__state.is-paid { color: #047857; }
+.inv__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 1rem; margin: 1.1rem 0; }
+.inv dt { color: var(--grey-text); } .inv__facts dt { font-size: .8rem; } .inv__due { margin-top: .6rem; }
+.inv__lines { width: 100%; border-collapse: collapse; } .inv__lines th { text-align: left; font-size: .8rem; color: var(--grey-text); font-weight: 600; padding: .4rem 0; border-bottom: 1px solid var(--navy); }
+.inv__lines td { padding: .6rem 0; border-bottom: 1px solid var(--border); vertical-align: top; } .inv .inv__num { text-align: right; padding-left: 1rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.inv__q { display: block; color: var(--grey-text); font-size: .85rem; } .inv__q:empty { display: none; }
+.inv__sum { max-width: 24rem; margin: .8rem 0 0 auto; } .inv__sum > div { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; } .inv__sum dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inv__sum .inv__total { font-weight: 700; font-size: 1.1rem; border-top: 1px solid var(--navy); margin-top: .25rem; padding-top: .4rem; } .inv__sum .inv__total dt { color: inherit; }
+.inv__pre { white-space: pre-line; } .inv__note { margin-top: 1rem; }
+.inv__pay { background: var(--muted); border-radius: 8px; padding: .9rem 1rem; margin-top: 1.1rem; } .inv__pay h3 { font-weight: 700; margin-bottom: .25rem; } .inv__pay p + p { margin-top: .4rem; }
+.inv-page { min-height: 100dvh; background: var(--muted); } .inv-page__bar { background: var(--navy); border-bottom: 4px solid var(--amber); padding: 1rem clamp(1rem, 4vw, 2rem); }
+.inv-page__in { max-width: 48rem; margin: 0 auto; } .inv-page main { padding: 1.5rem clamp(.75rem, 4vw, 2rem) 4rem; } .inv-page__acts { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; } .inv-page__acts a { text-decoration: underline; }
+.inv-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .75rem 1rem; } .inv-form > div { display: flex; flex-direction: column; gap: .3rem; min-width: 0; } .inv-form .inv-form__all { grid-column: 1 / -1; }
+.inv-row { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem 7.5rem auto; gap: .4rem .75rem; align-items: end; padding: .75rem 0; border-top: 1px solid var(--border); } .inv-row > div { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.inv-row .pi { width: 100%; } .inv-row__end { grid-column: 1 / -1; display: flex; flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: .5rem 1rem !important; } .inv-row__end b { margin-left: auto; font-variant-numeric: tabular-nums; }
+@media (max-width: 40rem) { .inv-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .inv-row__for { grid-column: 1 / -1; } }
+@media print { .inv { border: 0; padding: 0; } .inv-page { background: none; } .inv-page main { padding: 1rem 0; } .inv-page__acts { display: none; } .inv__lines tr, .inv__pay { break-inside: avoid; } }

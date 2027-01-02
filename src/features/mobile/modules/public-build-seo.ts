@@ -2,6 +2,7 @@ import { WATCH_CONSENT } from '@/lib/quote-list';
 import 'server-only';
 import type { VizLink, VizSection, VizStat } from '@almash/kit/seo-viz';
 import { catalogue, dollars, longDate, siteFacts } from '@/server/site';
+import { callsOpen } from '@/server/calls';
 import { publicReviews } from '@/server/reviews';
 import { an, businessBenefits, howItWorks, noPriceText, payoutShort } from '@/features/home/content';
 import { priceNote, typeTitle } from '@/features/models/groups';
@@ -161,6 +162,8 @@ async function typeHubDoc(type: string): Promise<PageAnswer | null> {
     ...priceWatchAny(d.priced, cat.conditions), ...faqBlock(`Questions about selling your ${d.one}`, d.faq)]);
 }
 
+/** The way to a call, while there is a time to pick (the site's CallInvite). */
+const callLink = async () => (await callsOpen()) ? [{ t: 'cta' as const, label: 'Book a call with our team', to: '/book-a-call', text: 'Many devices, or questions first?' }] : [];
 // ---- /business ---------------------------------------------------------------------------------------------------------
 async function business(place?: string): Promise<PageAnswer | null> {
   let d: SeoPage | null = null;
@@ -176,7 +179,7 @@ async function business(place?: string): Promise<PageAnswer | null> {
     links('nearby', 'Business sales in other places', (d?.related ?? []).map((r) => ({ href: `/business/${r.slug}`, label: `Bulk device sales in ${r.name}` }))),
     inds.length ? { id: 'industries', heading: 'By business', paras: inds.map((i) => `${i.plural.replace(/\b[a-z]/g, (c) => c.toUpperCase())}: ${i.uses}`), links: inds.flatMap((i) => i.types.map((t) => ({ href: `/business/sell-${t.id}/${i.slug}`, label: `${t.plural} from ${i.plural}` }))) } as VizSection : null].filter(nonEmpty);
   return page(path, `Sell your company's devices in bulk${p ? ` in ${p.name}` : ''}`, 'Phones, tablets and laptops from offices, retail, healthcare, construction and schools.',
-    [['Home', '/'], ...(p ? [['Business sales', '/business'] as const, [p.name] as const] : [['Business sales'] as const])], [...vizAll(sections), leadForm('bulk', { title: 'Request a bulk quote' })]);
+    [['Home', '/'], ...(p ? [['Business sales', '/business'] as const, [p.name] as const] : [['Business sales'] as const])], [...vizAll(sections), ...(await callLink()), leadForm('bulk', { title: 'Request a bulk quote' })]);
 }
 const cap = (s: string) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
 async function industry(type: string, ind: string, place: string | null): Promise<PageAnswer | null> {
@@ -191,7 +194,7 @@ async function industry(type: string, ind: string, place: string | null): Promis
     links('industries', `Other businesses that sell ${d.type.plural}`, d.related.map((r) => ({ href: `/business/sell-${r.type}/${r.slug}`, label: cap(r.name) })))].filter(nonEmpty) as VizSection[];
   return page(d.place ? `${base}/${d.place.slug}` : base, `Sell your ${d.industry.name}'s ${d.type.plural}${where}`, d.industry.intro,
     [['Home', '/'], ['Business sales', '/business'], ...(d.place ? [[`${d.type.plural} from ${d.industry.plural}`, base] as const, [d.place.name] as const] : [[`${d.type.plural} from ${d.industry.plural}`] as const])], [
-    ...vizAll(sections), leadForm('bulk', { title: 'Request a bulk quote' }), ...faqBlock(`Questions ${d.industry.plural} ask`, d.industry.faq.map((f) => ({ question: f.q, answer: f.a })))]);
+    ...vizAll(sections), ...(await callLink()), leadForm('bulk', { title: 'Request a bulk quote' }), ...faqBlock(`Questions ${d.industry.plural} ask`, d.industry.faq.map((f) => ({ question: f.q, answer: f.a })))]);
 }
 
 // ---- /in -----------------------------------------------------------------------------------------------------------------

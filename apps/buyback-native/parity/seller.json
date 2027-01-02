@@ -5,11 +5,13 @@
   "/account/rewards": "SellerRewards",
   "/account/updates": "SellerUpdates",
   "/account/sales/[id]": "SellerSale",
+  "/account/emails": "SellerEmails",
   "/account/link/[token]": "SellerLink",
   "/my-request/[token]": "SellerRequest",
   "/sale/[token]": "SellerSale",
   "/sale/[token]/review": "SellerReview",
   "/sale/[token]/slip": "SellerSlip",
   "/partner/[token]": "SellerPartner",
-  "/test/[token]": "SellerSelfTest"
+  "/test/[token]": "SellerSelfTest",
+  "/call/[token]": "SellerCall"
 }

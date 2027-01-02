@@ -1,4 +1,5 @@
 import { applyCheck, moneyAllowed, standing, type CheckReply, type StaffSession } from '@almash/kit/sso';
+import { LOCAL_ADMIN_ID } from '../../lib/local-admin.ts';
 
 /** Where a person passes the second step again. The hub asks for it even when they are signed in, then sends them back to `next`. */
 export const stepUpHref = (next: string): string => `/sso/start?fresh=1&next=${encodeURIComponent(next)}`;
@@ -8,6 +9,7 @@ export type StepUp = 'ok' | keyof typeof STEP_UP_WORDS;
 /** The kit's money rule for this session: a second step within the last 15 minutes, and the hub reachable. A session that is due
  *  for its five minute check asks the hub here (`check`: its answer, or null when it does not answer). */
 export async function stepUpOf(s: StaffSession, check: (s: StaffSession) => Promise<CheckReply | null>, nowS = Math.floor(Date.now() / 1000)): Promise<StepUp> {
+  if (s.staff_id === LOCAL_ADMIN_ID) return 'step_up'; // the local admin makes no keys and moves no money: that needs the hub
   let now: StaffSession = s, st = standing(s, false, nowS);
   if (st.state === 'check') {
     const reply = await check(s).catch(() => null);

@@ -80,6 +80,8 @@ select test.ok('Sales see the Sales group', jsonb_array_length(pg_temp.d('r5_fre
 select test.throws('joining needs both ticks', $$select pg_temp.d('r5_fresh', 'staff_do', 'work_chat_confirm', '{"grp": "team", "joined": true}')$$, 'Tick both');
 select pg_temp.d('r5_fresh', 'staff_do', 'work_chat_confirm', '{"grp": "team", "joined": true, "tag_set": true}');
 select test.ok('the step is recorded with the tag', exists (select 1 from app.staff_chat_join where staff_id = test.id('staff:r5_fresh') and grp = 'team' and tag = 'r5_fresh - Sales'));
+-- gone home: a person at work takes turns with new leads (0182), and the tests after this one are about other things
+update app.staff set last_seen_at = now() - interval '1 day' where id = test.id('staff:r5_fresh');
 
 -- ---------------------------------------------------------------- evidence for every price deduction
 insert into app.sale (id, code, title, offer_cents, status, seller_id, owner_id, received_by, received_at) values

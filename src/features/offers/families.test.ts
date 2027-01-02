@@ -8,7 +8,7 @@ import { TYPE_IDS } from '../seo/type-hub.ts';
 const SRC = new URL('../../', import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, SRC), 'utf8');
 /** Not for a seller: signed-in and private pages, the buying side (REQ-082), and the home page (it has a section for each offer). */
-const SKIP = /^app\/(page\.tsx|(admin|staff|account|investor|sso|sign|sale|my-request|test|certificate|partner|shop|buy|own-page|p|sign-in|staff-restore|oauth|\[\.\.\.slug\])\/)/;
+const SKIP = /^app\/(page\.tsx|(admin|staff|account|investor|sso|sign|sale|call|invoice|my-request|test|certificate|partner|shop|buy|own-page|p|sign-in|staff-restore|oauth|\[\.\.\.slug\])\/)/;
 const pages = (readdirSync(new URL('app', SRC), { recursive: true }) as string[]).filter((f) => f === 'page.tsx' || f.endsWith('/page.tsx')).map((f) => `app/${f}`).filter((f) => !SKIP.test(f));
 
 /** The file itself, or a page component it renders, draws the bar. */

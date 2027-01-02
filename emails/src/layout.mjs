@@ -183,6 +183,8 @@ function helpLine(email) {
   return '**Help:** reply to this email. We reply {{reply_time}}.';
 }
 const companyLine = () => 'BuyBack Program';
+// the signed page where the person chooses (0181); it needs no sign-in
+const CHOICES_LINE = 'Choose which emails you get';
 const CONTACT_LINE = 'Questions: {{contact_email}}. We reply {{reply_time}}.';
 function reason(email) {
   if (email.footer) return email.footer;
@@ -256,7 +258,7 @@ a{text-decoration:underline;}
 <tr><td bgcolor="${C.red}" height="4" style="height:4px;background-color:${C.red};font-size:0;line-height:0;">&nbsp;</td></tr>
 <tr><td class="px" bgcolor="${C.black}" style="background-color:${C.black};padding:26px ${PAD}px 0 ${PAD}px;">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>
-<td align="left" valign="middle"><a href="${url('home')}" style="text-decoration:none;color:#FFFFFF;">${logo(22, 'on-dark')}</a></td>
+<td align="left" valign="middle"><a href="${url(email.home ?? 'home')}" style="text-decoration:none;color:#FFFFFF;">${logo(22, 'on-dark')}</a></td>
 <td class="ref" align="right" valign="middle" style="font-family:${FONT};font-size:11px;line-height:16px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:${C.labelOnBlack};">${esc(email.ref || '')}</td>
 </tr></table>
 </td></tr>
@@ -272,9 +274,10 @@ ${blocksHtml(rest)}${CONTENT_END}<tr><td class="px" style="padding:4px ${PAD}px 
 <div><div class="logo-light">${logo(60, 'on-light')}</div><!--[if !mso]><!--><div class="logo-dark" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${logo(60, 'on-dark')}</div><!--<![endif]--></div>
 <div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${esc(reason(email))}</div>
 ${marketing ? `<div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;"><a href="{{unsubscribe_url}}" class="tx" style="color:${C.ink};text-decoration:underline;font-weight:700;">Unsubscribe</a> at any time. It takes effect at once.</div>` : ''}
+<div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;"><a href="{{choices_url}}" class="tx-mid" style="color:${C.mid};text-decoration:underline;">${CHOICES_LINE}</a></div>
 ${staff ? '' : `<div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${inlineHtml(CONTACT_LINE).replace(/class="tx"/g, '')}</div>`}
 <div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${companyLine()}{{#if company_address}}<br>{{company_address}}{{/if}}</div>
-<div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${fl('home', 'buybackprogram.ca')}${staff ? ` &nbsp;&middot;&nbsp; ${fl('staff_guide', 'Staff guide')}` : ` &nbsp;&middot;&nbsp; ${fl('guides', 'Guides')} &nbsp;&middot;&nbsp; ${fl('terms', 'Terms')} &nbsp;&middot;&nbsp; ${fl('privacy', 'Privacy')}`}</div>
+<div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${fl(email.home ?? 'home', email.home === 'shop' ? 'The shop' : 'buybackprogram.ca')}${staff ? ` &nbsp;&middot;&nbsp; ${fl('staff_guide', 'Staff guide')}` : `${email.home === 'shop' ? '' : ` &nbsp;&middot;&nbsp; ${fl('guides', 'Guides')}`} &nbsp;&middot;&nbsp; ${fl('terms', 'Terms')} &nbsp;&middot;&nbsp; ${fl('privacy', 'Privacy')}`}</div>
 </td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
@@ -296,8 +299,9 @@ export function textTemplate(email) {
     '----------------------------------------',
     inlineText(helpLine(email)),
     reason(email) + (email.category === 'marketing' ? '\nUnsubscribe at any time (it takes effect at once): {{unsubscribe_url}}' : ''),
+    `${CHOICES_LINE}: {{choices_url}}`,
     STAFF(email.audience) ? '' : CONTACT_LINE,
-    `${companyLine()}\n{{#if company_address}}{{company_address}}\n{{/if}}${url('home')}`,
+    `${companyLine()}\n{{#if company_address}}{{company_address}}\n{{/if}}${url(email.home ?? 'home')}`,
   ];
   return parts.join('\n\n').replace(/\n{3,}/g, '\n\n') + '\n';
 }

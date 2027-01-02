@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 import { api, biometricOn, clearSeller, saveSeller, setBiometric } from '../../session';
 import { useMe } from '../../auth';
+import { useNav } from '../../nav';
 import { ALERTS_NOT_OFF, ALERTS_OFF, turnOffAlerts, turnOnAlerts, refreshAlerts } from '../../push';
 import { thisToken } from '../staff/ops/token';
 import { Button, Card, Field, H1, H2, Note, P, Reveal, Screen, useTheme } from '../../ui';
@@ -21,10 +22,12 @@ function Body() {
     <Screen>
       <Reveal><H1>Payout details and password</H1></Reveal>
       <Async st={st}>{(p) => (<>
+        {p.name === undefined ? null : <Name was={p.name} done={st.reload} />}
         <Payout p={p} />
         {p.show_bank ? <Bank p={p} done={st.reload} /> : null}
         <Pass p={p} done={st.reload} />
         <Unlock />
+        <Emails />
         <Alerts />
         <Section title="Delete your account" i={5}>
           <P quiet>This removes your name, contact details, payout details and photos. Records of completed sales are kept without them, as the law requires. An account with a sale in progress cannot be deleted yet.</P>
@@ -33,6 +36,19 @@ function Body() {
         <Text style={{ color: c.text2, fontSize: 13 }}>{`Signed in as ${p.email}.`}</Text>
       </>)}</Async>
     </Screen>
+  );
+}
+
+/** The seller corrects their own name (0179). An older site sends no name, and the card stays away. */
+function Name({ was, done }: { was: string; done: () => Promise<unknown> }) {
+  const [name, setName] = useState(was); const d = useDo();
+  return (
+    <Section title="Your name" i={1}>
+      <Field label="First and last name, as on your ID" value={name} onChangeText={setName} autoComplete="name" maxLength={120} />
+      <Button kind="quiet" title="Save my name" busy={d.busy} disabled={!name.trim()} onPress={async () => { if (await d.run(() => api.post<{ message: string }>('seller', '/seller/name', { name }), (x) => x.message)) await done(); }} />
+      <Msg m={d.msg} />
+      <P quiet>It has to match your photo ID and your signature. After a change we look at your ID again before we pay you, and may ask you to sign again.</P>
+    </Section>
   );
 }
 
@@ -103,6 +119,11 @@ function Delete({ onDone }: { onDone: () => Promise<void> }) {
       <Msg m={d.msg} />
     </>
   );
+}
+
+function Emails() {
+  const { open } = useNav();
+  return <Card><H2>Emails and texts</H2><P quiet>Choose which emails and texts you get.</P><Button kind="quiet" title="Open your choices" onPress={() => open('/account/emails')} /></Card>;
 }
 
 interface PushState { all: string[]; topics: string[]; this_device: boolean; labels: Record<string, { label: string; hint: string }> }

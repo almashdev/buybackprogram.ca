@@ -21,3 +21,8 @@ test('a live refresh never fires while the error panel is shown', () => {
   assert.ok(readFileSync('src/features/portal/Act.tsx', 'utf8').includes('[data-testid="error-panel"]'));
   assert.ok(readFileSync('src/lib/client-error/Recover.tsx', 'utf8').includes('data-testid="error-panel"'));
 });
+test('an amount with cents fits a tile on a phone: ten signs of 0.62em in the width of the tile', () => {
+  const css = readFileSync(new URL('../app/portal.css', import.meta.url), 'utf8');
+  const cqi = Number(/\.pt \.pt__i b \{ font-size: clamp\(\.8rem, ([\d.]+)cqi/.exec(css)?.[1]);
+  assert.ok(cqi > 0 && cqi * 0.62 * 10 <= 100, `${cqi}cqi`);
+});
