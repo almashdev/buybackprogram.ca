@@ -51,7 +51,7 @@ function PhotoCard({ d, reload }: { d: Data; reload: () => Promise<void> }) {
     <Section title="Photo">
       {d.photo ? <View style={{ width: 144 }}><DataPhoto key={d.photo} path={`/staff/my-page-photo?v=${d.photo}`} alt="Your photo now" /></View> : <P quiet>{d.mine.page ? 'A clear photo of your face helps people write to you.' : 'Save your page first, then add a photo.'}</P>}
       {d.mine.page ? <MultiPhoto {...pagePhoto} label="Your photo" hint="It is saved as soon as it arrives. You can carry on." chooseLabel={d.photo ? 'Choose another photo' : 'Choose a photo'} /> : null}
-      {d.photo ? <Button kind="quiet" title="Remove the photo" disabled={busy !== ''} onPress={() => act({ do: 'photo_off' })} /> : null}
+      {d.photo ? <Button kind="quiet" title="Remove the photo" disabled={busy !== ''} onPress={() => { uploads.clear(pagePhoto.group); void act({ do: 'photo_off' }); }} /> : null}
       <Says said={said} />
     </Section>
   );
