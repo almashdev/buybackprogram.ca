@@ -57,7 +57,9 @@ function ReadyNow({ r, intake, go }: { r: { what: string; lines: ReadyLine[] }; 
     </Section>
   );
 }
-interface SaleData { bulk: Bulk | null; media: Media; upload: { intake_photo: boolean; label: boolean }; checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; reach_notes?: string[]; sale: R; bill_url: string | null; replaced_urls?: Record<string, string>; certificate_url?: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
+/** Set a wrong step right: the words and forms come from the server, as on the website's sale page. */
+interface StepFix { title: string; intro: string | null; stays: string | null; fixes: string[]; acts: ActionDef[] }
+interface SaleData { step_fix?: StepFix | null; bulk: Bulk | null; media: Media; upload: { intake_photo: boolean; label: boolean }; checks?: Array<{ key: string; severity: string; message: string; fix: string; acts: ActionDef[] }>; checks_remind?: ActionDef | null; reach_notes?: string[]; sale: R; bill_url: string | null; replaced_urls?: Record<string, string>; certificate_url?: string | null; evidence: { missing_count: number; devices: R[] } | null; role: string; actions: ActionDef[]; device_actions: Record<string, ActionDef[]>; test_link: boolean }
 /** /staff/sales/[id]: one sale for every role. Each role gets the actions that are its own; the database enforces the same split. */
 export function StaffSale({ params }: ScreenProps) {
   const id = params.id ?? ''; const s = useLoad<SaleData>(`/staff/sale-desk/${encodeURIComponent(id)}`, 30000); const { open, openPdf } = useNav(); useArrived(s.data?.sale.id ?? 'none', s.reload);
@@ -130,7 +132,9 @@ export function StaffSale({ params }: ScreenProps) {
           <SaleFiles docs={x.documents as SaleDoc[]} />
           {intake || fin ? <SaleMedia m={d.media} done={done} /> : null}
           <Section title="Notes (staff only)">{act('sale_note_add').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}{x.notes.map((n: R) => <P key={n.id}>{`${n.author ?? 'Staff'} ${when(n.at)}: ${n.body}`}</P>)}</Section>
-          <Section title="History">{x.history.map((h: R, k: number) => <P key={`${k}${h.at}`}>{`${when(h.at)}: ${STATUS[h.to] ?? h.to} (${h.by})`}</P>)}</Section>
+          {d.step_fix ? <Section title={d.step_fix.title}>{d.step_fix.intro ? <P quiet>{d.step_fix.intro}</P> : null}{d.step_fix.stays ? <P>{d.step_fix.stays}</P> : null}
+            {d.step_fix.acts.map((a) => <ActionForm key={`${a.name}${a.values.step ?? ''}`} a={a} quiet onDone={done} />)}{d.step_fix.fixes.map((f) => <P key={f} quiet>{f}</P>)}</Section> : null}
+          <Section title="History">{x.history.map((h: R, k: number) => <P key={`${k}${h.at}`}>{`${when(h.at)}: ${h.undone ? `${STATUS[h.undone] ?? h.undone} undone, back to ${(STATUS[h.to] ?? h.to).toLowerCase()}` : STATUS[h.to] ?? h.to} (${h.by})`}</P>)}</Section>
           {act('offer_withdraw').map((a) => <Section key={a.name} title="Cancel"><ActionForm a={a} quiet onDone={done} /></Section>)}
         </Screen>
       );

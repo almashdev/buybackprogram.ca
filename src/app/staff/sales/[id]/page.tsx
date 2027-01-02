@@ -15,6 +15,8 @@ import { WIPE } from '@/lib/wipe';
 import { mayReopen, maySignAgain } from '@/lib/lead-sales';
 import { foundWords } from '@/lib/found-words';
 import { GoodToGo, type ReadyLine } from '@almash/kit/ready';
+import { StepFixes } from '@/features/sale-steps/StepFixes';
+import { historyLine, type HistoryRow, type Step, type StepFix } from '@/features/sale-steps/words';
 import { SaleDataChecks } from '@/features/data-checks/StaffDataChecks';
 
 interface Device { id: string; n: number; model_name: string; storage: string | null; quoted_condition: string; graded_condition: string | null; unit_cents: number; final_unit_cents: number | null; imei: string | null; serial: string | null; lock_state: string; wiped: boolean; wipe_method: string | null; wiped_at: string | null; wiped_by: string | null; note: string | null;
@@ -24,7 +26,7 @@ type Full = SaleRow & { token: string | null; bonus_cents: number; offered_at: s
   payout_method: string | null; payout_detail: string | null; person_only: boolean; data_checks: unknown; identity: string; signed: { at: string; name: string } | null; ready: { what: string; lines: ReadyLine[] } | null; devices: Device[]; grades: Array<{ id: string; label: string; checklist: string[] }>;
   documents: Array<{ id: string; kind: string; at: string; by_staff: boolean }>; payouts: Array<{ id: string; kind: string; amount_cents: number; status: string; method: string | null; sent_at: string | null; reference: string | null; needs_approval: boolean; fail_reason: string | null }>;
   sign_again: { reason: string; asked_at: string; by: string | null } | null; replaced: Array<{ id: string; name: string; signed_at: string; replaced_at: string; reason: string }>; renamed: { old: string; at: string } | null; same_request: Array<{ id: string; code: string; status: string; newer: boolean }>;
-  history: Array<{ to: string; at: string; by: string }>; notes: Array<{ id: string; body: string; at: string; author: string | null }>; messages: Array<{ id: string; sender: string; body: string; at: string; staff: string | null }>; texts: Array<{ body: string; at: string; status: string; by: string }>;
+  history: HistoryRow[]; steps: Step[]; step_fixes: StepFix[]; notes: Array<{ id: string; body: string; at: string; author: string | null }>; messages: Array<{ id: string; sender: string; body: string; at: string; staff: string | null }>; texts: Array<{ body: string; at: string; status: string; by: string }>;
   dropoff_address: string; ready_steps: string[]; certificate: { ready: boolean; waiting: number; code: string | null; issued_at: string | null } | null };
 interface Evidence { missing_count: number; devices: Array<{ device_id: string; n: number; model_name: string; quoted: string; graded: string; deduction_cents: number; photos: number; photos_needed: number; note: string | null; imei_check: string; lock_state: string; missing: string[] }> }
 const PAY: Record<string, string> = { etransfer: 'Interac e-Transfer', cash: 'Cash', cheque: 'Cheque', bank: 'Bank transfer', store_credit: 'Store credit' };
@@ -149,7 +151,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
               ['Offer sent', when(s.offered_at)], ['Offer ends', s.status === 'offered' ? when(s.expires_at) : null], ['Accepted', s.accepted_at ? `${when(s.accepted_at)}${s.accepted_by === 'seller' ? ', online by the seller' : ', by staff'}` : null],
               ['Bill of sale', s.signed ? <>Signed by {s.signed.name}, {stop(when(s.signed.at))} {s.token ? <a href={`/sale/${s.token}/bill-of-sale`}>Certified copy (PDF)</a> : null}</> : s.accepted_at ? <Badge tone="warm">not signed yet</Badge> : null],
               ['ID check', s.accepted_at ? <Badge tone={s.identity === 'approved' ? 'ok' : s.identity === 'rejected' ? 'bad' : 'warm'}>{s.identity === 'none' ? 'no ID yet' : s.identity}</Badge> : null],
-              ['Label', s.tracking ? `${s.carrier}, ${s.tracking}` : null], ['Drop-off', when(s.dropoff_at)], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Final offer reason', s.final_offer_reason],
+              ['Label', s.tracking ? `${s.carrier}, ${s.tracking}` : null], ['Drop-off', when(s.dropoff_at)], ['Label sent', s.tracking ? when(s.steps.find((x) => x.step === 'label')?.at) : null], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Sent back', when(s.steps.find((x) => x.step === 'returned')?.at)], ['Final offer reason', s.final_offer_reason],
               ['Return', s.return_reason ? `${s.return_reason}${s.return_due_by ? `, due ${shortDay(s.return_due_by)}` : ''}${s.return_tracking ? `, tracking ${s.return_tracking}` : ''}` : null], ['Paid', when(s.paid_at)], ['Cancelled because', s.cancelled_reason],
               ['Payout method', s.payout_method ? PAY[s.payout_method] ?? s.payout_method : null], ['Payout details', s.payout_detail], ['Seller page', s.token ? <a key="sp" href={`/sale/${s.token}`}>Open the seller's page</a> : null], ['Name before', s.renamed ? `${s.renamed.old}, changed ${when(s.renamed.at)}` : null],
               ['Same request', s.same_request.length ? <>{s.same_request.map((o, i) => <span key={o.id}>{i ? ', ' : ''}<Link href={`/staff/sales/${o.id}`}>{o.code}</Link> ({STATUS[o.status] ?? o.status})</span>)}</> : null], ['Lead', s.lead_id && sales ? <Link href={`/staff/leads/${s.lead_id}`}>Open the lead</Link> : null],
@@ -174,7 +176,8 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
             {s.notes.length ? <ul style={{ marginTop: '.5rem' }}>{s.notes.map((n) => <li key={n.id} className="pm" style={{ padding: '.3rem 0' }}><b>{n.author ?? 'Staff'}</b> {when(n.at)}<br />{n.body}</li>)}</ul> : null}
           </Card>
           {sales && person ? <Card title="Everything with this seller"><details><summary>Messages, updates and visits</summary><History person={person} /></details></Card> : null}
-          <Card title="History"><ul>{s.history.map((h) => <li key={h.at + h.to} className="pm">{when(h.at)}: {STATUS[h.to] ?? h.to} ({h.by})</li>)}</ul></Card>
+          <Card title="History"><ul>{s.history.map((h) => <li key={h.at + h.to} className="pm">{historyLine(h, STATUS)}</li>)}</ul></Card>
+          {intake || sales ? <StepFixes id={id} steps={s.steps} fixes={s.step_fixes} /> : null}
           {sales && cancellable ? <Card title="Cancel"><ActForm call="staff_do" name="offer_withdraw" hidden={{ id }} label="Cancel this sale" variant="danger" confirm="Cancel this sale? The seller is told."><label className="pl" htmlFor="x-reason">Reason (the seller reads this)</label><input id="x-reason" name="reason" className="pi" maxLength={300} /></ActForm></Card> : null}
           {admin && paid ? <Card title="Correction after payout"><ActForm call="admin_do" name="payout_correct" hidden={{ sale_id: id }} label="Record a correction" done="Recorded. A second person approves it."><label className="pl" htmlFor="pc-a">Amount in dollars (minus for money to recover)</label><input id="pc-a" name="$:amount_cents" className="pi" style={{ width: '8rem' }} /><label className="pl" htmlFor="pc-n">Reason</label><input id="pc-n" name="note" className="pi" maxLength={300} /></ActForm></Card> : null}
         </div>

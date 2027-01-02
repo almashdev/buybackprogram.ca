@@ -35,7 +35,7 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
   money: async (c) => {
     const month = isMonth(q(c, 'month')) ? q(c, 'month')! : monthOf(new Date());
     const [d, tips, me] = await Promise.all([c.asStaff<MoneyData>('staff_read', 'money_view', { month }), c.asStaff<Tips>('staff_read', 'tips_report').catch(() => ({ people: [], rows: [] }) as Tips), whoami(c)]);
-    return moneyPage(d, tips, month, new Date(), { id: me.id, role: me.role });
+    return moneyPage(d, tips, month, new Date(), { id: me.id, role: me.role }, q(c, 'show') === 'check' && !isMonth(q(c, 'month')));
   },
   payouts: async (c) => {
     const view = PAYOUT_VIEWS.some(([v]) => v === q(c, 'view')) ? q(c, 'view')! : 'open';

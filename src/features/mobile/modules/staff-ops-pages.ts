@@ -9,6 +9,7 @@ import { newsLines, type ShopNewsStats } from '../../shop/news-stats.ts';
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model';
 import { cad, csvCell, monthLabel, monthOf, when } from './staff-ops-shape.ts';
 import { cadExact } from '../../../lib/cad.ts';
+import { ADDED, CHECK_INTRO, COMPANY, dollars, draftLine, expensesCsv, paidWords, receiptWords, type Expense, type ExpenseView } from '../../expenses/words.ts';
 import { LIST_VIEWS, METHODS, STATES, TONE, personLabel, taxLabel, type Form as InvoiceForm, type Invoice, type List as InvoiceList } from '../../invoices/doc.ts';
 import { bankVerifyAct, banksSwitch, commissionAdmin, moneyAdmin, payoutAdminActs, reviewAdmin, type Me } from './staff-ops-admin.ts';
 
@@ -45,23 +46,44 @@ export function identityPage(rows: IdCheck[]): Page {
 
 // ---- Money
 interface Line { gl: string; label: string; side: 'in' | 'out'; cents: number; count: number }
-interface Expense { id: string; spent_on: string; category: string; gl: string; amount_cents: number; vendor: string; note: string | null }
-export interface MoneyData { month: string; status: 'live' | 'draft' | 'final'; statement: { lines: Line[]; in_cents: number; out_cents: number }; finalised_at: string | null; expenses: Expense[]; categories: Array<{ slug: string; label: string }>; months: Array<{ month: string; status: string }> }
+export interface MoneyData extends ExpenseView { month: string; status: 'live' | 'draft' | 'final'; statement: { lines: Line[]; in_cents: number; out_cents: number }; finalised_at: string | null; months: Array<{ month: string; status: string }> }
 export interface Tips { people: Array<{ name: string; cents: number; n: number }>; rows: Array<{ code: string; cents: number; at: string; shares: Array<{ name: string; cents: number }> | null }> }
-export function moneyPage(d: MoneyData, tips: Tips, month: string, today = new Date(), me: Me | null = null): Page {
+const PAID_FROM = [{ value: '1010', label: 'Bank account' }, { value: '1020', label: 'Cash' }];
+const noReceipt = (id: string): Act => ({ name: 'expense_no_receipt', label: 'There is no receipt', kind: 'quiet', done: 'Saved.', values: { id }, fields: [f('why', 'Why? For example: bank fee on the statement', 'text', { required: true })] });
+/** What waits for Finance over every month: the list the monthly To do opens. */
+function expenseCheck(d: MoneyData): Block[] {
+  const { drafts, missing } = d.waiting;
+  return [...(drafts.length ? [{ t: 'list' as const, title: 'Repeating costs that wait', empty: '', warn: true, items: drafts.map((x): Item => ({ key: `d${x.id}`, title: x.vendor, lines: [x.category, draftLine(x), `Who paid: ${x.paid_by ?? COMPANY}`], acts: [
+      { name: 'expense_draft_confirm', label: 'Confirm', kind: 'primary', done: 'In the books. Add its receipt next.', values: { id: x.id }, fields: [f('spent_on', 'Date paid', 'date', { required: true, value: x.due_on }), f('amount_cents', 'Total paid in dollars, tax included', 'money', { required: true, value: dollars(x.amount_cents) }), f('tax_cents', 'GST/HST on the bill (optional)', 'money', x.tax_cents ? { value: dollars(x.tax_cents) } : {})] },
+      { name: 'expense_draft_skip', label: 'Not this month', confirm: 'Skip this one? It comes back next month.', done: 'Skipped.', values: { id: x.id } }] })) }] : []),
+    ...(missing.length ? [{ t: 'list' as const, title: 'Expenses without a receipt', empty: '', warn: true, items: missing.map((x): Item => ({ key: `m${x.id}`, title: x.vendor, lines: [x.spent_on, x.category, cadExact(x.amount_cents)], receipt: { expense: x.id }, acts: [noReceipt(x.id)] })) }] : [])];
+}
+/** The steps on one expense, in the order of the website. */
+function expenseActs(e: Expense, final: boolean): Act[] {
+  return [...(e.paid_by && !e.mine ? [e.paid_back_on ? { name: 'expense_paid_back_undo', label: 'Not paid back', kind: 'quiet' as const, confirm: 'Undo this? The books owe the person again.', done: 'Undone.', values: { id: e.id } }
+      : { name: 'expense_paid_back', label: 'Record the pay back', kind: 'quiet' as const, done: 'Recorded.', values: { id: e.id }, fields: [f('on', 'Day it was paid back (this only records it)', 'date', { required: true, hint: 'YYYY-MM-DD' }), f('from', 'From', 'pick', { options: PAID_FROM, value: '1010' })] }] : []),
+    ...(!e.receipt && !e.no_receipt_why ? [noReceipt(e.id)] : []),
+    ...(!final && !e.paid_back_on ? [{ name: 'expense_remove', label: 'Remove', kind: 'danger' as const, confirm: 'Remove this expense?', done: 'Removed.', values: { id: e.id } }] : [])];
+}
+/** `check`: only what waits, as the To do of the first working day opens it. */
+export function moneyPage(d: MoneyData, tips: Tips, month: string, today = new Date(), me: Me | null = null, check = false): Page {
+  const waits = expenseCheck(d);
+  if (check) return { title: 'Expenses to check', purpose: 'What is missing over every month.', blocks: waits.length ? [{ t: 'text', text: CHECK_INTRO }, ...waits] : [{ t: 'note', kind: 'ok', text: 'Nothing waits. Every expense has its receipt and every repeating cost is confirmed.' }] };
   const months = d.months.some((m) => m.month === month) ? d.months : [{ month, status: d.status }, ...d.months];
   const stmt = [['account', 'line', 'items', 'in', 'out'].join(','), ...d.statement.lines.map((l) => [l.gl, csvCell(l.label), l.count, l.side === 'in' ? (l.cents / 100).toFixed(2) : '', l.side === 'out' ? (l.cents / 100).toFixed(2) : ''].join(','))].join('\n');
-  const exp = [['date', 'account', 'category', 'paid_to', 'note', 'amount'].join(','), ...d.expenses.map((e) => [csvCell(e.spent_on), csvCell(e.gl), csvCell(e.category), csvCell(e.vendor), csvCell(e.note), (Number(e.amount_cents) / 100).toFixed(2)].join(','))].join('\n');
-  const blocks: Block[] = [
+  const exp = expensesCsv(d.expenses);
+  const blocks: Block[] = [...waits,
     { t: 'table', title: `${monthLabel(month)}: ${d.status === 'live' ? 'so far' : d.status}`, head: ['Account', 'Line', 'Items', 'In', 'Out'], empty: 'Nothing here yet.', rows: d.statement.lines.map((l) => [l.gl, l.label, String(l.count), l.side === 'in' ? cad(l.cents) : '', l.side === 'out' ? cad(l.cents) : '']) },
     { t: 'text', text: `In ${cad(d.statement.in_cents)}, out ${cad(d.statement.out_cents)}. Device purchases are stock until resold, so this is cash for the month, not profit.` }
   ];
-  if (d.status !== 'final') blocks.push({ t: 'form', title: 'Add the expense', act: { name: 'expense_add', label: 'Add the expense', done: 'Added.', fields: [
+  if (d.status !== 'final') blocks.push({ t: 'form', title: 'Add the expense', act: { name: 'expense_add', label: 'Add the expense', done: ADDED, fields: [
     f('spent_on', 'Date paid', 'date', { required: true, hint: monthOf(today).slice(0, 8) + String(today.getDate()).padStart(2, '0') }), f('category', 'Category', 'pick', { options: d.categories.map((c) => ({ value: c.slug, label: c.label })), value: d.categories[0]?.slug }),
     f('amount_cents', 'Total paid in dollars, tax included', 'money', { required: true }), f('tax_cents', 'GST/HST on the bill (optional)', 'money'),
-    f('paid_from', 'Paid from', 'pick', { options: [{ value: '1010', label: 'Bank account' }, { value: '1020', label: 'Cash' }], value: '1010' }), f('vendor', 'Paid to', 'text', { required: true }), f('note', 'Note (optional)')] } });
-  blocks.push({ t: 'list', title: 'Expenses', empty: 'No expenses this month.', items: d.expenses.map((e) => ({ key: e.id, title: e.vendor + (e.note ? `: ${e.note}` : ''), lines: [e.spent_on, `${e.category} (${e.gl})`, cad(e.amount_cents)],
-    acts: d.status !== 'final' ? [{ name: 'expense_remove', label: 'Remove', kind: 'danger', confirm: 'Remove this expense?', done: 'Removed.', values: { id: e.id } }] : undefined })) });
+    f('paid_by', 'Who paid', 'pick', { options: [{ value: '', label: COMPANY }, ...d.people.map((p) => ({ value: p.id, label: `${p.name}, with their own money` }))], value: '' }),
+    f('paid_from', 'Paid from', 'pick', { options: PAID_FROM, value: '1010' }), f('vendor', 'Paid to', 'text', { required: true }), f('note', 'Note (optional)'), f('repeat', 'It comes back every month: wait for me to confirm the next one', 'bool')] } });
+  blocks.push({ t: 'list', title: 'Expenses', empty: 'No expenses this month.', items: d.expenses.map((e) => ({ key: e.id, title: e.vendor + (e.note ? `: ${e.note}` : ''), lines: [e.spent_on, `${e.category} (${e.gl})`, cadExact(e.amount_cents), `Who paid: ${paidWords(e)}`, `Receipt: ${receiptWords(e)}`, ...(e.mine && !e.paid_back_on ? ['A colleague records that you were paid back.'] : [])],
+    receipt: { expense: e.id, ...(e.receipt ? { doc: e.receipt } : {}) }, acts: expenseActs(e, d.status === 'final') })) });
+  if (d.repeats.length) blocks.push({ t: 'list', title: 'Costs that come back every month', empty: '', items: d.repeats.map((r) => ({ key: `r${r.id}`, title: r.vendor, lines: [r.category, cadExact(r.amount_cents), `Who pays: ${r.paid_by ?? COMPANY}`, `Next: ${r.next_on}`], acts: [{ name: 'expense_repeat_stop', label: 'Stop', kind: 'danger', confirm: 'Stop this cost? No new draft comes.', done: 'Stopped.', values: { id: r.id } }] })) });
   blocks.push({ t: 'text', title: 'Tips from sellers', text: "Taken from the seller's payout and owed to staff (Tips payable, 2220), paid with pay." });
   blocks.push({ t: 'table', title: 'Tips by person', head: ['Person', 'Tips', 'Total'], empty: 'No tips yet.', rows: tips.people.map((r) => [r.name, String(r.n), cad(r.cents)]) });
   if (tips.rows.length) blocks.push({ t: 'table', title: 'Latest tips', head: ['Sale', 'Tip', 'Split', 'When'], empty: '', rows: tips.rows.slice(0, 20).map((r) => [r.code, cad(r.cents), (r.shares ?? []).map((x) => `${x.name} ${cad(x.cents)}`).join(', '), when(r.at)]) });

@@ -74,6 +74,9 @@ export const ACTIONS: Record<string, ActionSpec> = {
   seller_person_only: A('Only a person writes to this seller', { id: 'uuid', on: 'str' }, [], 'Saved.'),
   email_to_lead: A('This is a customer', { id: 'uuid' }, [], 'It is a lead now. They got our usual reply.'),
   sale_sign_again: A('Ask for a new signature', { id: 'uuid' }, [f('reason', 'What is wrong with the signed copy? The seller reads this.', 'text', { max: 300, required: true })], 'Sent. The sale waits for the new signature.', { confirm: 'Ask the seller to sign the bill of sale again? The payout waits until they do.' }),
+  // a wrong step (0185): the last one is undone, or a step gets its right time
+  sale_step_undo: A('Undo the step', { id: 'uuid', step: 'str' }, [f('reason', 'What was wrong with it?', 'text', { max: 300, required: true })], 'Undone. Nobody was told.', { variant: 'danger', confirm: 'Undo this step? The sale goes back one step. Nobody is told.' }),
+  sale_step_move: A('Correct the time', { id: 'uuid' }, [f('step', 'Step', 'pick', { required: true }), f('at', 'When it really happened (Toronto)', 'datetime', { required: true }), f('reason', 'Why does it change?', 'text', { max: 300, required: true })], 'Corrected. Nobody was told.'),
   sale_note_add: A('Add note', { id: 'uuid' }, [f('body', 'Note', 'long', { max: 2000, required: true })], 'Saved.'),
   intake_receive: A('Receive it now (the device is here)', { id: 'uuid' }, [], 'Received.', { variant: 'primary' }),
   label_set: A('Save and email the label details', { id: 'uuid' }, [f('carrier', 'Carrier', 'text', { max: 60, init: 'Canada Post' }), f('tracking', 'Tracking number of the prepaid label', 'text', { max: 40 })], 'Sent to the seller.'),

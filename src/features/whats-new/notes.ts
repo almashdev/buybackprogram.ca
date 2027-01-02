@@ -18,6 +18,13 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Sellers get a calendar invite with a booked drop-off. It moves with a new time and goes when the drop-off is cancelled.',
       'Admins: the emails about new devices start once our mailing address is in Settings, site. The hour and the number of devices are in Settings, shop.'
     ] },
+  { release: 'p2027-01-02-receipts-steps', date: '2027-01-02', summary: 'Receipts on expenses, and a wrong step on a sale set right.',
+    items: [
+      'Intake, Sales and Admin: the sale page has Set a wrong step right. Undo the last step or correct its time on the same day; later an Admin does it. Nobody is told.',
+      'Finance: an expense takes its receipt, a photo or a PDF, on the website and in the app.',
+      'Finance: say who paid with their own money, and record the day they were paid back.',
+      'Finance: a monthly cost comes back by itself and waits for you to confirm it. One To do on the first working day lists what is missing.'
+    ] },
   { release: 'p2027-01-02-loose-ends', date: '2027-01-02', summary: 'Ask for a new signature, and make a second offer after a sale that ended.',
     items: [
       'Sales and Finance: the sale page has Ask for a new signature under Bill of sale. Say what is wrong: the seller signs again and the payout waits for it.',
