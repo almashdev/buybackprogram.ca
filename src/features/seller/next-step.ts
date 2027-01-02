@@ -39,8 +39,8 @@ export const needsId = (s: StepSale) => s.id_required && onceSigned(s) && (s.ide
 /** Which side of the ID to send now: the back only when that is the one thing we asked for. */
 export const idSide = (s: Pick<StepSale, 'identity' | 'identity_side'>): 'id_front' | 'id_back' => (s.identity === 'rejected' && s.identity_side === 'back' ? 'id_back' : 'id_front');
 /** The words under "Add a photo of your ID", or under the one thing to fix. */
-export const idWords = (s: Pick<StepSale, 'identity'>) => (s.identity === 'rejected' ? 'Send the new picture here. We check it and carry on with your payout. There is nothing else to do. The photo is deleted after it is reviewed.'
-  : "The law on second-hand goods asks us to confirm who we buy from. Take a photo of the front of your driver's licence, passport or provincial photo card. The name must match the name you signed with. The photo is deleted after it is reviewed. Nothing is paid before this step.");
+export const idWords = (s: Pick<StepSale, 'identity'>) => (s.identity === 'rejected' ? 'Send the new picture here. We check it and carry on with your payout. There is nothing else to do. The photo is deleted 30 days after we review it.'
+  : "The law on second-hand goods asks us to confirm who we buy from. Take a photo of the front of your driver's licence, passport or provincial photo card. The name must match the name you signed with. The photo is deleted 30 days after we review it. Nothing is paid before this step.");
 
 /** The reason kept on the sale is written for staff; the seller reads it about themselves. */
 const whyBack = (r: string | null) => (!r ? null : /^the seller declined the final offer\.?$/i.test(r) ? 'You declined the final offer, so it comes back to you at no cost.' : stop(r));
