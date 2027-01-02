@@ -340,7 +340,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 
 1. Open **Agent settings** in the Setup group. Each card says where that agent stands: no key yet, academy not passed, ready to switch on, or on. Every agent starts off.
 2. When a card says that the agent is ready to switch on, press **Switch on**. Start with one agent, read what it does for a few days, then switch on the next. **Switch off** stops it at once.
-3. Under **Extra instructions**, write what this agent must know that is not in its brief, such as a holiday. Press **Save**. It reads them with its next item.
+3. Open the line Extra instructions on its card and write what this agent must know that is not in its brief, such as a holiday. Press **Save**. It reads them with its next item.
 4. **What the agents did** lists each item with its result and every step. **Run again** starts a stopped item once more. **Cancel** stops one that waits.
 5. **What the agents changed** lists each change with a link to the record and what it was before. **Undo** puts it back once. Without a button the line says why: a message is already sent, a note stays, or somebody changed the record since.
 6. The Admin agent only looks and prepares. It changes nothing: it hands each decision to you.
