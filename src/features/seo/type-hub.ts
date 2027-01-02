@@ -8,7 +8,7 @@ import { placeIndex, served } from '../../lib/seo/world.ts';
 // price today says "ask us". Pure (unit tested).
 export const TYPE_IDS = ['iphone', 'ipad', 'macbook', 'samsung-galaxy', 'google-pixel', 'other-android'] as const;
 /** What people type: "sell my Samsung Galaxy". */
-const SHORT: Record<string, string> = { iphone: 'iPhone', ipad: 'iPad', macbook: 'MacBook', 'samsung-galaxy': 'Samsung Galaxy', 'google-pixel': 'Google Pixel', 'other-android': 'Android Phone' };
+export const TYPE_SHORT: Record<string, string> = { iphone: 'iPhone', ipad: 'iPad', macbook: 'MacBook', 'samsung-galaxy': 'Samsung Galaxy', 'google-pixel': 'Google Pixel', 'other-android': 'Android Phone' };
 const LAPTOP_OR_TABLET = new Set(['ipad', 'macbook']);
 const usd = (c: number) => `$${Math.round(c / 100).toLocaleString('en-CA')}`;
 
@@ -18,12 +18,12 @@ export interface TypeHub {
 }
 const pricedOf = (models: CatalogueModel[]) => models.filter((m): m is CatalogueModel & { top_cents: number } => !!m.top_cents && m.storages.length > 0).sort((a, b) => b.top_cents - a.top_cents);
 /** The step above a model in a page's trail: its device type's page (/devices for a type with no page). */
-export const typeCrumb = (m: { type: string }): readonly [string, string] => (m.type in SHORT ? [SHORT[m.type]!, `/sell-${m.type}`] : ['Devices we buy', '/devices']);
+export const typeCrumb = (m: { type: string }): readonly [string, string] => (m.type in TYPE_SHORT ? [TYPE_SHORT[m.type]!, `/sell-${m.type}`] : ['Devices we buy', '/devices']);
 /** The page of every device type we list. */
-export const typePaths = (cat: Catalogue): string[] => cat.types.filter((t) => t.id in SHORT).map((t) => `/sell-${t.id}`);
+export const typePaths = (cat: Catalogue): string[] => cat.types.filter((t) => t.id in TYPE_SHORT).map((t) => `/sell-${t.id}`);
 
 export function typeHub(cat: Catalogue, s: SiteFacts, id: string): TypeHub | null {
-  const t = cat.types.find((x) => x.id === id), short = SHORT[id]; if (!t || !short) return null;
+  const t = cat.types.find((x) => x.id === id), short = TYPE_SHORT[id]; if (!t || !short) return null;
   const one = typeOne(id), plural = typeTitle(t.plural), priced = pricedOf(t.models), top = priced[0];
   const faq = [
     ...(top ? [{ question: `How much is my ${one} worth?`, answer: `It depends on the model, storage and condition. Our highest price today is ${usd(top.top_cents)}, for the ${top.name}.${priced.length >= 3 ? ` The ${priced[1]!.name} goes up to ${usd(priced[1]!.top_cents)} and the ${priced[2]!.name} up to ${usd(priced[2]!.top_cents)}.` : ''} Pick your model to see each price.` }] : []),

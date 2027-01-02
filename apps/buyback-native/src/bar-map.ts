@@ -30,7 +30,7 @@ export const BAR_MAP: BarMap = {
   '/app/settings': bare, '/app/report-bug': bare, '/app/chat': { main: ['call'], more: [] }, '/app/pdf': bare,
   '/': publicPage, '/search': { main: ['call'], more: ['page', 'chat'] }, '/contact': { main: ['call', 'search'], more: ['chat'] },
   '/about': publicPage, '/how-it-works': publicPage, '/faq': publicPage, '/careers': publicPage, '/privacy': publicPage, '/terms': publicPage, '/cancellation': publicPage, '/p/*': publicPage,
-  '/devices': publicPage, '/shop': publicPage, '/shop/*': publicPage, '/buy': publicPage, '/buy/*': publicPage, '/compare': publicPage, '/compare/*': publicPage, '/business': publicPage, '/business/*': publicPage,
+  '/devices': publicPage, '/shop': publicPage, '/shop/*': publicPage, '/buy': publicPage, '/buy/*': publicPage, '/compare': publicPage, '/sell-broken': publicPage, '/compare/*': publicPage, '/business': publicPage, '/business/*': publicPage,
   '/sell/*': publicPage, '/worth/*': publicPage, '/offer/*': publicPage, '/trade-in/*': publicPage, '/cash-for/*': publicPage, '/in': publicPage, '/in/*': publicPage, '/fr': publicPage, '/fr/*': publicPage,
   '/sell-iphone': publicPage, '/sell-iphone/*': publicPage, '/sell-ipad': publicPage, '/sell-ipad/*': publicPage, '/sell-macbook': publicPage, '/sell-macbook/*': publicPage,
   '/sell-samsung-galaxy': publicPage, '/sell-samsung-galaxy/*': publicPage, '/sell-google-pixel': publicPage, '/sell-google-pixel/*': publicPage, '/sell-other-android': publicPage, '/sell-other-android/*': publicPage,
