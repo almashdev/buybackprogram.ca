@@ -2,6 +2,9 @@
 -- waits and for whom, one item of each role from start to end, what is refused, and that an agent's account is never treated as a person.
 select test.suite('role agents');
 select set_config('agents.began', clock_timestamp()::text, false);
+-- it is day in this file at any hour: an item about one sale waits for the morning (0183, tested in its own file)
+select pg_get_functiondef('app._agent_by_day(timestamptz)'::regprocedure) as real_clock \gset
+create or replace function app._agent_by_day(p_now timestamptz default now()) returns boolean language sql stable set search_path = pg_catalog, pg_temp as $f$ select true $f$;
 insert into app.sale (id, code, title, offer_cents, status) values ('22222222-2222-4222-8222-222222222222', 'BB-AGTSMP', 'iPhone 13, 128GB', 20000, 'declined');
 select set_config('agents.roles', 'admin,sales,intake,finance', false);
 \ir ../../node_modules/@almash/kit/src/sql/checks/role-agents.sql
@@ -446,3 +449,4 @@ begin
 end $$;
 select test.eq('the list says before the press what an undo does', (select string_agg(tool || ' ' || said, ', ') from undone where said like 'not as listed%'), null);
 select test.ok('and changes of the agents are put back', (select count(*) from undone where said = 'undone') > 0);
+:real_clock;

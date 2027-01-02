@@ -4,7 +4,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 
 - Portals: public site, seller account, partner, business, staff, admin, investor, native app
 - Push: FCM and web push (src/server/push.ts)
-- SMS: text_outbox through the hub gateway (src/server/texts.ts), email fallback text_fell_back
+- SMS: text_outbox through the hub gateway (src/server/texts.ts), email fallback text_fell_back. A lead who left only a phone number and did not answer gets one follow-up text at most in a row (setting lead_phone_text, app.lead_phone_follow), else Sales get a To do to call
 - In-app: staff alerts; no rule table
 
 ## Emails
