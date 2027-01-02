@@ -6,13 +6,16 @@ import { requireSeller } from '@/server/seller';
 import { AppAlertsCard } from '@/features/push/AppAlertsCard';
 import { AppUnlockCard } from '@/features/app-shell/AppUnlockCard';
 
-interface Home { email: string; phone: string | null; payout_method: string | null; payout_detail: string | null; methods: Method[]; address: Record<string, string | null>; bank: { last4: string; verified: boolean } | null }
+interface Home { name: string | null; email: string; phone: string | null; payout_method: string | null; payout_detail: string | null; methods: Method[]; address: Record<string, string | null>; bank: { last4: string; verified: boolean } | null }
 export default async function Profile() {
   const me = await requireSeller('/account/profile');
   const h = await rpc<Home>('seller_home', { p_seller: me.id });
   return (
     <Page offers={false} title="Payout details and password" trail={[['Home', '/'], ['Your account', '/account'], ['Profile']]}>
       <div className="max-w-[32.5rem] space-y-10">
+        <section id="name"><h2 className="font-[var(--font-clash)] text-navy text-lg font-semibold mb-3">Your name</h2>
+          <SellerForm use="saveName" button="Save my name" quiet keep><div><label className={label} htmlFor="nm">First and last name, as on your ID</label><input id="nm" name="name" className={input} defaultValue={h.name ?? ''} maxLength={120} autoComplete="name" required /></div></SellerForm>
+          <p className="text-sm text-grey-text mt-3">It has to match your photo ID and your signature. After a change we look at your ID again before we pay you, and may ask you to sign again.</p></section>
         <section><h2 className="font-[var(--font-clash)] text-navy text-lg font-semibold mb-3">How you are paid</h2>
           <SellerForm use="saveProfile" button="Save payout details" money>
             <div><label className={label} htmlFor="pm">Payout method</label><select id="pm" name="payout_method" className={input} defaultValue={h.payout_method ?? h.methods[0]?.id}>{h.methods.map((m) => <option key={m.id} value={m.id}>{m.label.charAt(0).toUpperCase() + m.label.slice(1)}</option>)}</select></div>

@@ -1,13 +1,15 @@
-import { hero, p, button } from '../components.mjs';
+import { hero, p, facts, button, small } from '../components.mjs';
 import { FROM } from '../brand.mjs';
 export default {
   code: 'bill_of_sale_ready', audience: 'seller', category: 'transactional', from: FROM.sales, digest: false,
-  trigger: 'Staff accept an offer for the seller, by phone or at the counter.', timing: 'At once',
-  subject: 'Sign the bill of sale for your {{device_name}}',
-  preheader: 'One page, two minutes.',
+  trigger: 'Staff ask the seller to sign the bill of sale again.', timing: 'At once, and again when staff resend it',
+  subject: 'Please sign the bill of sale for your {{device_name}} again',
+  preheader: 'One page, two minutes. Nothing is paid before you sign.',
   body: [
-    hero('Ready to sign', '{{first_name}}, one signature to go', 'You accepted our offer of {{offer_price}} for your {{device_name}}.'),
-    p('Sign the bill of sale online. It asks for your name, your address and how you want to be paid. We send your label or drop-off time as soon as it is signed.'),
-    button('Sign the bill of sale', '@sale'),
+    hero('Sign again', '{{first_name}}, we need a new signature', 'Your bill of sale for your {{device_name}} has to be signed again.'),
+    facts(['Sale', '{{sale_code}}'], ['Why', '{{reason}}']),
+    p('Sign in to your account and sign with the name on your account. Is that name wrong? Correct it in your profile first. The price and how you are paid stay the same.'),
+    button('Sign the bill of sale', '@account_sale'),
+    small('Your earlier copy is kept and marked as replaced. Your payout waits until you sign.'),
   ],
 };

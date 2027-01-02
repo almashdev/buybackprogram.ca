@@ -14,6 +14,7 @@ export interface AppFunctions {
   agent_op: { args: ['p_key_hash', 'p_op', 'p_args']; returns: 'jsonb' };
   agent_overview: { args: ['p_staff']; returns: 'jsonb' };
   agreement_copy: { args: ['p_sale']; returns: 'jsonb' };
+  agreement_old_copy: { args: ['p_sale', 'p_id']; returns: 'jsonb' };
   ai_budget_take: { args: ['p_feature']; returns: 'jsonb' };
   ai_resting: { args: ['p_item']; returns: 'boolean' };
   ai_served_add: { args: ['p']; returns: 'void' };
@@ -281,6 +282,7 @@ export interface AppFunctions {
   seller_link_peek: { args: ['p_token', 'p_purpose']; returns: 'boolean' };
   seller_link_request: { args: ['p_email', 'p_purpose']; returns: 'void' };
   seller_link_use: { args: ['p_token', 'p_purpose']; returns: 'uuid' };
+  seller_name_save: { args: ['p_seller', 'p_name']; returns: 'jsonb' };
   seller_notices: { args: ['p_seller', 'p_limit']; returns: 'jsonb' };
   seller_notices_read: { args: ['p_seller']; returns: 'integer' };
   seller_oauth: { args: ['p']; returns: 'uuid' };

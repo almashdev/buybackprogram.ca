@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ACTIONS, MONEY_ACTIONS } from './staff-ops-shape.ts';
 import { ADMIN_ACTIONS } from './staff-ops-admin.ts';
-import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, documentPage, documentsPage, identityPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
+import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, documentPage, documentsPage, identityPage, moneyPage, PAYOUT_VIEWS, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
 import type { Act, Block, Page } from './staff-ops-model.ts';
 
 const acts = (p: Page): Act[] => p.blocks.flatMap((b: Block) => (b.t === 'form' ? [b.act] : b.t === 'list' ? b.items.flatMap((i) => i.acts ?? []) : []));
@@ -87,3 +87,4 @@ test('documents to sign: the list opens each one, a live one offers a reminder a
   assert.equal(acts(documentPage({ ...d, any_signed: true })).at(-1)!.fields![0]!.required, true);
   assert.deepEqual(acts(documentPage({ ...d, state: 'signed' })), []);
 });
+test('the Payouts page of the app has the Late tab of the website', () => assert.ok(PAYOUT_VIEWS.some(([v]) => v === 'late')));

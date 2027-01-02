@@ -62,6 +62,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   sale_contact_set: A('Save contact details', { id: 'uuid' }, [f('email', 'Email address', 'text', { max: 254 }), f('phone', 'Mobile number', 'text', { max: 30 })], 'Saved.'),
   seller_person_only: A('Only a person writes to this seller', { id: 'uuid', on: 'str' }, [], 'Saved.'),
   email_to_lead: A('This is a customer', { id: 'uuid' }, [], 'It is a lead now. They got our usual reply.'),
+  sale_sign_again: A('Ask for a new signature', { id: 'uuid' }, [f('reason', 'What is wrong with the signed copy? The seller reads this.', 'text', { max: 300, required: true })], 'Sent. The sale waits for the new signature.', { confirm: 'Ask the seller to sign the bill of sale again? The payout waits until they do.' }),
   sale_note_add: A('Add note', { id: 'uuid' }, [f('body', 'Note', 'long', { max: 2000, required: true })], 'Saved.'),
   intake_receive: A('Receive it now (the device is here)', { id: 'uuid' }, [], 'Received.', { variant: 'primary' }),
   label_set: A('Save and email the label details', { id: 'uuid' }, [f('carrier', 'Carrier', 'text', { max: 60, init: 'Canada Post' }), f('tracking', 'Tracking number of the prepaid label', 'text', { max: 40 })], 'Sent to the seller.'),

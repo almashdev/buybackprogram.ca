@@ -13,7 +13,7 @@ What runs where. The steps are in `docs/handoff/GO_LIVE.md`; this page explains 
 | Email out | Amazon SES only | `src/server/mail.ts` |
 | Email in | Cloudflare Email Routing, to one mailbox. The email worker also puts replies on the sale or the lead | `infra/cloudflare/email-forwarder` |
 | Phone and texts | The shared line belongs to the hub. This site holds no phone key | `src/server/texts.ts` |
-| Staff sign-in | The Almash hub, with two-step sign-in. If the hub is down: `scripts/break-glass.mjs` | `src/app/sso` |
+| Staff sign-in | The Almash hub, with two-step sign-in. If the hub is down, or the authenticator is lost: GO_LIVE.md, "Lost authenticator" | `src/app/sso` |
 | Seller sign-in | Almash account, Google, password, a link by email or a code by text | `src/app/account/sign-in` |
 | Payouts | Interac e-Transfer, sent by hand and recorded. Airwallex for direct deposit once its keys are set. The site takes no card payments | `src/integrations/payouts` |
 | AI | One paid API (`AI_API_KEY`) for the agents, the staff assistant, page drafts and photo reading. The chat, the FAQ and lead intent are plain code | `src/integrations/llm` |

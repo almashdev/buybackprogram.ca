@@ -12,6 +12,7 @@ import { SaleMedia } from '@/features/media/SaleMedia';
 import { contactOpen, noEmail, noText } from '@/lib/seller-reach';
 import { ask, requireStaff } from '@/server/staff';
 import { WIPE } from '@/lib/wipe';
+import { mayReopen, maySignAgain } from '@/lib/lead-sales';
 import { foundWords } from '@/lib/found-words';
 import { GoodToGo, type ReadyLine } from '@almash/kit/ready';
 import { SaleDataChecks } from '@/features/data-checks/StaffDataChecks';
@@ -22,6 +23,7 @@ type Full = SaleRow & { token: string | null; bonus_cents: number; offered_at: s
   final_offer_reason: string | null; return_reason: string | null; return_due_by: string | null; return_tracking: string | null; paid_at: string | null; cancelled_reason: string | null; email: string | null; phone: string | null; address: Record<string, string | null> | null; seller_id: string | null;
   payout_method: string | null; payout_detail: string | null; person_only: boolean; data_checks: unknown; identity: string; signed: { at: string; name: string } | null; ready: { what: string; lines: ReadyLine[] } | null; devices: Device[]; grades: Array<{ id: string; label: string; checklist: string[] }>;
   documents: Array<{ id: string; kind: string; at: string; by_staff: boolean }>; payouts: Array<{ id: string; kind: string; amount_cents: number; status: string; method: string | null; sent_at: string | null; reference: string | null; needs_approval: boolean; fail_reason: string | null }>;
+  sign_again: { reason: string; asked_at: string; by: string | null } | null; replaced: Array<{ id: string; name: string; signed_at: string; replaced_at: string; reason: string }>; renamed: { old: string; at: string } | null; same_request: Array<{ id: string; code: string; status: string; newer: boolean }>;
   history: Array<{ to: string; at: string; by: string }>; notes: Array<{ id: string; body: string; at: string; author: string | null }>; messages: Array<{ id: string; sender: string; body: string; at: string; staff: string | null }>; texts: Array<{ body: string; at: string; status: string; by: string }>;
   dropoff_address: string; ready_steps: string[]; certificate: { ready: boolean; waiting: number; code: string | null; issued_at: string | null } | null };
 interface Evidence { missing_count: number; devices: Array<{ device_id: string; n: number; model_name: string; quoted: string; graded: string; deduction_cents: number; photos: number; photos_needed: number; note: string | null; imei_check: string; lock_state: string; missing: string[] }> }
@@ -44,7 +46,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <Head title={`${s.code}: ${s.title}`} purpose={s.next ? `Next: ${s.next}.` : undefined}><StatusBadge s={s.status} />
-        {sales && ['requested', 'expired', 'declined'].includes(s.status) ? <ActForm call="staff_do" name="offer_send" hidden={{ id }} label={s.status === 'requested' ? 'Send the offer' : 'Reopen and send again'} variant="primary" done="Sent." /> : null}
+        {sales && ['requested', 'expired', 'declined'].includes(s.status) && mayReopen(s.same_request) ? <ActForm call="staff_do" name="offer_send" hidden={{ id }} label={s.status === 'requested' ? 'Send the offer' : 'Reopen and send again'} variant="primary" done="Sent." /> : null}
         {sales && s.status === 'offered' ? <ActForm call="staff_do" name="offer_resend" hidden={{ id }} label="Send the offer link again" done="Sent. The seller accepts and signs from the email." /> : null}
       </Head>
       <SaleDataChecks issues={s.data_checks} may={!intake || admin} who={`${s.code}, ${s.seller_name ?? 'seller'}`} saleId={s.id} sellerId={s.seller_id} />
@@ -149,7 +151,8 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
               ['ID check', s.accepted_at ? <Badge tone={s.identity === 'approved' ? 'ok' : s.identity === 'rejected' ? 'bad' : 'warm'}>{s.identity === 'none' ? 'no ID yet' : s.identity}</Badge> : null],
               ['Label', s.tracking ? `${s.carrier}, ${s.tracking}` : null], ['Drop-off', when(s.dropoff_at)], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Final offer reason', s.final_offer_reason],
               ['Return', s.return_reason ? `${s.return_reason}${s.return_due_by ? `, due ${shortDay(s.return_due_by)}` : ''}${s.return_tracking ? `, tracking ${s.return_tracking}` : ''}` : null], ['Paid', when(s.paid_at)], ['Cancelled because', s.cancelled_reason],
-              ['Payout method', s.payout_method ? PAY[s.payout_method] ?? s.payout_method : null], ['Payout details', s.payout_detail], ['Seller page', s.token ? <a key="sp" href={`/sale/${s.token}`}>Open the seller's page</a> : null], ['Lead', s.lead_id && sales ? <Link href={`/staff/leads/${s.lead_id}`}>Open the lead</Link> : null],
+              ['Payout method', s.payout_method ? PAY[s.payout_method] ?? s.payout_method : null], ['Payout details', s.payout_detail], ['Seller page', s.token ? <a key="sp" href={`/sale/${s.token}`}>Open the seller's page</a> : null], ['Name before', s.renamed ? `${s.renamed.old}, changed ${when(s.renamed.at)}` : null],
+              ['Same request', s.same_request.length ? <>{s.same_request.map((o, i) => <span key={o.id}>{i ? ', ' : ''}<Link href={`/staff/sales/${o.id}`}>{o.code}</Link> ({STATUS[o.status] ?? o.status})</span>)}</> : null], ['Lead', s.lead_id && sales ? <Link href={`/staff/leads/${s.lead_id}`}>Open the lead</Link> : null],
               ['Seller view', admin && s.seller_id ? <Link href={`/admin/sellers/${s.seller_id}`}>See the portal as this seller (read only)</Link> : null]]} />
           </Card>
           {finance && s.payouts.length ? <Card title="Payouts"><Table caption="Payouts" rows={s.payouts} cols={[{ head: 'Kind', cell: (y) => y.kind }, { head: 'Amount', num: true, cell: (y) => cad(y.amount_cents) }, { head: 'Status', cell: (y) => <>{y.status}{y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}</> }, { head: 'Reference', cell: (y) => y.reference ?? y.fail_reason ?? '' }]} />
@@ -157,6 +160,13 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           {s.certificate && (intake || finance) ? <Card title="Data-wipe certificate" warn={s.certificate.waiting > 0}>
             {s.certificate.ready && s.certificate.code ? <p className="pm">Issued {stop(when(s.certificate.issued_at))} Code <b>{s.certificate.code}</b>. <Link href={`/certificate/${s.certificate.code}`} target="_blank">Open the public check</Link>{s.token ? <>. <a href={`/sale/${s.token}/certificate`} target="_blank" rel="noopener">Open the certificate (PDF)</a></> : null}</p>
               : <p className="pm">{s.certificate.waiting ? `Not issued. ${s.certificate.waiting === 1 ? 'One bought device has' : `${s.certificate.waiting} bought devices have`} no record of how it was erased. Record it under Devices; the seller then gets the certificate by email.` : 'Not issued: no device on this sale is recorded as erased.'}</p>}</Card> : null}
+          {s.sign_again || s.replaced.length || maySignAgain(me.role, s) ? <Card id="bill" title="Bill of sale" warn={!!s.sign_again}>
+            {s.sign_again ? <p className="pm" data-testid="sign-again-open"><b>Waiting for a new signature</b> since {stop(when(s.sign_again.asked_at))} {s.sign_again.by ? `Asked by ${s.sign_again.by}. ` : ''}Nothing is paid before the seller signs. Why: {stop(s.sign_again.reason)}</p>
+              : s.signed ? <p className="pm">Signed by {s.signed.name}, {stop(when(s.signed.at))}</p> : null}
+            {s.replaced.length ? <ul>{s.replaced.map((r) => <li key={r.id} className="pm" style={{ padding: '.3rem 0' }}>Replaced {when(r.replaced_at)}: signed by {r.name}, {stop(when(r.signed_at))} {stop(r.reason)}{s.token && (sales || finance) ? <> <a href={`/sale/${s.token}/bill-of-sale?copy=${r.id}`} target="_blank" rel="noopener">Open the earlier copy (PDF)</a></> : null}</li>)}</ul> : null}
+            {maySignAgain(me.role, s) ? s.sign_again ? <ActForm call="staff_do" name="sale_sign_again" hidden={{ id }} label="Send the link again" done="Sent." />
+              : <details style={{ marginTop: '.5rem' }}><summary className="pl" style={{ cursor: 'pointer' }}>Ask for a new signature</summary><ActForm call="staff_do" name="sale_sign_again" hidden={{ id }} label="Ask the seller to sign again" done="Sent. The sale waits for the new signature." confirm="Ask the seller to sign the bill of sale again? The payout waits until they do.">
+                <label className="pl" htmlFor="sa-why">What is wrong with the signed copy? The seller reads this.</label><input id="sa-why" name="reason" className="pi" maxLength={300} required /></ActForm></details> : null}</Card> : null}
           <Card title="Files">{s.documents.length ? <ul>{s.documents.map((d) => <li key={d.id} className="pm"><a href={`/files/${d.id}`} target="_blank" rel="noopener">{DOC[d.kind] ?? d.kind}</a>, {when(d.at)}</li>)}</ul> : <p className="pm">No files yet.</p>}</Card>
           {intake || finance ? <SaleMedia saleId={id} photos={s.documents} intake={intake} /> : null}
           <Card title="Notes (staff only)">

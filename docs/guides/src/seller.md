@@ -35,6 +35,12 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 4. You can download the signed bill of sale as a PDF at any time from the same link.
 5. Not for you? Press **This offer is not for me**, or **Decline the offer**.
 
+**We ask you to sign again**
+
+1. This happens when something on the signed copy is wrong, such as a name. Our email says what, and your price stays the same.
+2. Sign in to your account and open the sale. Is the name on your account wrong? Correct it first under **Your name** in your profile.
+3. Check your details, tick the four declarations and press **Sign again**. We pay you once it is signed. Your earlier copy stays on the page, marked as replaced.
+
 ## Selling as a business {#business}
 > blurb: Many devices, one offer and one statement.
 
@@ -88,6 +94,7 @@ We check that the person who signed is the person who sold. Upload a clear photo
 3. Change your payout details with **Save payout details** and your password with **Save password**. We write to you when somebody signs in to your account on a device it never used.
 4. To be paid by direct deposit, fill in **Direct deposit to your bank account** (the numbers are on a void cheque) and press **Save the bank account**. We call you to confirm it before the first payout to it. Only the last four digits are ever shown.
 5. Press **Sell another device** to start a new quote.
+6. Is your name wrong? Type your first and last name under **Your name** and press **Save my name**. While a sale is open we may look at your ID again with the new name before we pay you.
 
 ## Bonus codes, chat and reviews {#extras}
 > blurb: Extra money on your sale, quick answers and your say.

@@ -65,7 +65,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 > Watch out: you see the full number only on a lead you hold. If you need a number on a lead you do not hold, press **Ask an Admin to show the number**. An Admin gets a to-do, and you get an alert when the number is shown to you.
 
 ## Make and send an offer {#offer}
-> blurb: One offer per request, from the quote or the price table.
+> blurb: One open offer per request, from the quote or the price table.
 
 1. On the lead, find **Make the offer**. If the seller has a quote, the offer starts at that price. Otherwise choose the model, storage and condition.
 2. Leave the price empty to use the quote or the table, or type a price for each device. A phone the quote marks as carrier-locked gets the lower locked price, the same as on our site, also after its quote ended.
@@ -74,6 +74,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 5. Press **Make the offer**. A draft sale opens on **Sales**.
 6. On the sale page, check the details and send it. The seller gets an email with a private link to accept and sign.
 7. Only the seller accepts an offer, from the email. A yes on the phone? Press **Send the offer link again** and stay on the line while they sign. No email address on file, as after a phone call? Fill in **Save contact details** under **Messages with the seller** first.
+8. The sale was cancelled, the offer ran out, or the device went back? **Make the offer** is on the lead again. The lead opens by itself, and every earlier offer stays on it, newest first.
 
 | Status you see | What it means |
 | --- | --- |
@@ -142,6 +143,16 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 8. At the end of the day, open the Days view, type the bank total and press **Save** to reconcile. **Download the ledger (CSV)** gives the full list.
 
 > Important: nobody approves a payout they prepared themselves.
+
+## Ask for a new signature {#sign-again}
+> blurb: For Sales, Finance and Admin: the signed copy has a mistake.
+
+1. A seller corrects their own name in their account. You get an alert while a sale is open, and the sale shows the earlier name. A payout that was not sent starts over, and the ID is checked again with the new name.
+2. On the sale page, find **Bill of sale** and open **Ask for a new signature**. Type what is wrong: the seller reads it. Press **Ask the seller to sign again**.
+3. The seller gets an email and signs in their account, with the name on the account. The payout waits until they do.
+4. The earlier copy stays on the sale, marked as replaced. You get an alert when the new one is signed.
+
+> Note: this works until the sale is paid out. Nobody signs for the seller.
 
 ## Holds on the risk panel {#risk}
 > blurb: For Finance and Admin: a flagged device is never paid until it is cleared.
@@ -239,6 +250,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 | The estimator says Ask us for a model | The model has no current price. Set one on **Price table**. |
 | **Mark as sent** refuses the payout | It is above the Finance limit and needs an Admin's **Approve** first. |
 | "This payout is being sent through Airwallex" | Wait for Airwallex. An Admin can take it off Airwallex if it is stuck. |
+| The payout says the bill of sale is not signed | A new signature was asked for. See **Bill of sale** on the sale page for the reason. |
 | A device arrived with no code | Match it by the seller's name on **Sales**, then receive it from the sale page. |
 | The seller did not get an email | Look on **Leads** under **Not delivered**: it says why. Check their address on the sale page. Before the offer goes out you can correct it with **Save contact details**. Then send again with **Email the seller**. |
 | "Take it off the shop first" when you record how a device was erased | A device in the shop cannot be marked destroyed. Take the listing down, then try again. |

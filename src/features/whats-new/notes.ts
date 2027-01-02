@@ -18,6 +18,13 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Sellers get a calendar invite with a booked drop-off. It moves with a new time and goes when the drop-off is cancelled.',
       'Admins: the emails about new devices start once our mailing address is in Settings, site. The hour and the number of devices are in Settings, shop.'
     ] },
+  { release: 'p2027-01-02-loose-ends', date: '2027-01-02', summary: 'Ask for a new signature, and make a second offer after a sale that ended.',
+    items: [
+      'Sales and Finance: the sale page has Ask for a new signature under Bill of sale. Say what is wrong: the seller signs again and the payout waits for it.',
+      'A seller corrects their own name in their account. You get an alert while a sale is open, and the ID is checked again with the new name.',
+      'Sales: a request whose sale was cancelled, ran out or went back takes a new offer. The lead shows every offer, newest first.',
+      'Finance: the Payouts page in the app has the Late tab.'
+    ] },
   { release: 'p2027-01-01-gaps', date: '2027-01-01', summary: 'Only the seller accepts an offer, and you see who drops off today.',
     items: [
       'Sales: Accepted by phone is gone. Press Send the offer link again, and the seller accepts and signs from the email.',

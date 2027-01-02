@@ -1,7 +1,7 @@
 {
   "slug": "sales-offers-prices",
   "title": "Offers and the price table",
-  "blurb": "One offer per request, one table for every price.",
+  "blurb": "One open offer per request, one table for every price.",
   "lessons": [
     {
       "title": "Making the offer",
@@ -129,14 +129,14 @@
   ],
   "questions": [
     {
-      "prompt": "How many offers can one sell request have?",
+      "prompt": "How many open offers can one sell request have?",
       "options": [
         "Three",
         "One",
         "As many as you like"
       ],
       "answer": 1,
-      "explain": "One offer per request keeps the seller and the ledger clear."
+      "explain": "One open offer at a time. When a sale ended without a purchase, you can make a new offer and the earlier one stays on the lead."
     },
     {
       "prompt": "Where does an offer price come from when the seller has no quote?",

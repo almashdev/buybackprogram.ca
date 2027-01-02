@@ -86,3 +86,8 @@ test('the calendar of the drop-offs: no address at first, then one to share with
   assert.equal(none.url, null); assert.equal(none.add, null); assert.equal(none.act.confirm, undefined);
   assert.equal(one.url, `https://x.test/calendar/staff/${t}.ics`); assert.equal(one.add, `webcal://x.test/calendar/staff/${t}.ics`); assert.match(one.act.confirm ?? '', /old one stops/);
 });
+test('asking for a new signature needs the reason the seller reads', () => {
+  const r = readAct({ name: 'sale_sign_again', hidden: { id: ID }, values: { reason: 'The name is wrong' } });
+  assert.ok(r.ok); if (r.ok) assert.deepEqual(r.p, { id: ID, reason: 'The name is wrong' });
+  assert.equal(readAct({ name: 'sale_sign_again', hidden: { id: ID }, values: { reason: ' ' } }).ok, false);
+});
