@@ -8,5 +8,5 @@ export const metadata: Metadata = { title: 'Book a call | BuyBack Program', desc
 // A business with many devices picks a time for a call with Sales. The times come from the hours Sales set.
 export default async function BookACall() {
   const p = await callPage(null);
-  return <Page offers={false} title="Book a call" lead={p?.slots.length ? `Pick a time and we call you. It takes about ${p.minutes} minutes.` : undefined} trail={[['Home', '/'], ['Business sales', '/business'], ['Book a call']]}><div className="max-w-[40rem]">{p?.slots.length ? <NewCall p={p} /> : <NoTimes />}</div></Page>;
+  return <Page title="Book a call" lead={p?.slots.length ? `Pick a time and we call you. It takes about ${p.minutes} minutes.` : undefined} trail={[['Home', '/'], ['Business sales', '/business'], ['Book a call']]}><div className="max-w-[40rem]">{p?.slots.length ? <NewCall p={p} /> : <NoTimes />}</div></Page>;
 }

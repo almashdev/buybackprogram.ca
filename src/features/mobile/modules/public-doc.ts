@@ -10,13 +10,13 @@ export const eyebrow = (label: string, heading: string): string => `${label}\n${
 
 // ---- addresses -------------------------------------------------------------------------------------------------------
 export type RouteKind =
-  | 'home' | 'about' | 'faq' | 'how' | 'contact' | 'terms' | 'privacy' | 'cancellation' | 'careers' | 'devices' | 'search' | 'signin'
+  | 'home' | 'about' | 'faq' | 'how' | 'contact' | 'terms' | 'privacy' | 'cancellation' | 'careers' | 'devices' | 'broken' | 'search' | 'signin'
   | 'blog' | 'blog-post' | 'notes' | 'note' | 'guides' | 'guide' | 'events' | 'event' | 'shop' | 'shop-item' | 'shop-pick' | 'buy-hub' | 'buy' | 'compare-hub' | 'compare'
   | 'fr-home' | 'fr-faq' | 'fr-how' | 'fr-worth' | 'in-hub' | 'in-place' | 'sell-model' | 'sell-place' | 'type' | 'type-hub' | 'worth' | 'grid'
   | 'business' | 'business-place' | 'industry' | 'certificate' | 'person' | 'catch-all';
 export interface Route { kind: RouteKind; a: string[] }
 export const TYPE_PAGES: Record<string, string> = { 'sell-iphone': 'iphone', 'sell-ipad': 'ipad', 'sell-macbook': 'macbook', 'sell-samsung-galaxy': 'samsung-galaxy', 'sell-google-pixel': 'google-pixel', 'sell-other-android': 'other-android' };
-const STATIC: Record<string, RouteKind> = { about: 'about', faq: 'faq', 'how-it-works': 'how', contact: 'contact', terms: 'terms', privacy: 'privacy', cancellation: 'cancellation', careers: 'careers', devices: 'devices', search: 'search', 'sign-in': 'signin',
+const STATIC: Record<string, RouteKind> = { about: 'about', faq: 'faq', 'how-it-works': 'how', contact: 'contact', terms: 'terms', privacy: 'privacy', cancellation: 'cancellation', careers: 'careers', devices: 'devices', 'sell-broken': 'broken', search: 'search', 'sign-in': 'signin',
   blog: 'blog', notes: 'notes', guides: 'guides', events: 'events', shop: 'shop', buy: 'buy-hub', compare: 'compare-hub', business: 'business', in: 'in-hub' };
 const ONE: Record<string, RouteKind> = { blog: 'blog-post', notes: 'note', guides: 'guide', events: 'event', shop: 'shop-item', worth: 'worth', business: 'business-place', in: 'in-place', sell: 'sell-model', certificate: 'certificate', p: 'person' };
 

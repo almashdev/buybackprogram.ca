@@ -84,6 +84,7 @@
   "/sale/[token]/review": "SellerReview",
   "/sale/[token]/slip": "SellerSlip",
   "/search": "Search",
+  "/sell-broken": "Devices",
   "/sell-google-pixel": "TypePage",
   "/sell-google-pixel/[place]": "TypePage",
   "/sell-ipad": "TypePage",
