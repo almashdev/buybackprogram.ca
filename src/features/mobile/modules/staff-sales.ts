@@ -217,7 +217,7 @@ export const staffSalesHandlers: Handler[] = [
     const [l, aside] = await Promise.all([inbox<Row>(c, { action: 'read', what: 'list', tab: pickOf(c.query.get('tab'), ['waiting', 'mine', 'all'], 'waiting'), q: (c.query.get('q') ?? '').slice(0, 80), from: Math.max(0, Number(c.query.get('from')) || 0) }), settle(read<Row[]>(c, 'emails_set_aside'), [] as Row[])]);
     return { ...l, aside: aside.length };
   }, 120),
-  get('/staff/inbox/thread', async (c) => inbox(c, { action: 'read', what: 'thread', c: c.query.get('c') ?? '' }), 120),
+  get('/staff/inbox/thread', async (c) => { const t = await inbox<Row>(c, { action: 'read', what: 'thread', c: c.query.get('c') ?? '' }); return { ...t, close: ((t.chats ?? []) as string[]).map((id) => def('chat_close', { id })) }; }, 120),
   get('/staff/inbox/find', async (c) => ({ rows: await inbox<Row[]>(c, { action: 'read', what: 'find', q: (c.query.get('q') ?? '').slice(0, 80) }) })),
   get('/staff/inbox/history', async (c) => inbox(c, { action: 'read', what: 'history', person: c.query.get('person') ?? '', only: c.query.get('only') ?? '', before: c.query.get('before') ?? '' })),
   { method: 'POST', pattern: '/staff/inbox', auth: 'staff', perMinute: 60, write: true, run: async (c) => {

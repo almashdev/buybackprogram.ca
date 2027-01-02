@@ -43,6 +43,9 @@ select pg_temp.act('ben', jsonb_build_object('do', 'take', 'c', 'chat:' || :'cha
 select test.ok('a colleague can take it over', (select owner_id = test.id('staff:ib_ben') from app.chat where id = :'chat') and (pg_temp.th('ben', 'chat:' || :'chat') ->> 'mine')::boolean);
 select pg_temp.act('ben', jsonb_build_object('do', 'done', 'c', 'chat:' || :'chat'));
 select test.ok('No answer needed: it waits no longer, also not for an agent', not (pg_temp.row('ben', 'chat:' || :'chat') ->> 'waits')::boolean and not exists (select 1 from app._agent_inbox() where ref like :'chat' || '%'));
+select pg_temp.act('ben', jsonb_build_object('do', 'undone', 'c', 'chat:' || :'chat'));
+select test.ok('undone: it waits for a person again', (select status = 'waiting' and waiting_since is not null from app.chat where id = :'chat') and (pg_temp.row('ben', 'chat:' || :'chat') ->> 'waits')::boolean);
+select pg_temp.act('ben', jsonb_build_object('do', 'done', 'c', 'chat:' || :'chat'));
 select pg_temp.act('ben', jsonb_build_object('do', 'release', 'c', 'chat:' || :'chat'));
 select test.ok('given back: nobody has it', (select owner_id is null from app.chat where id = :'chat'));
 select app.chat_close_one(:'chat');
@@ -61,13 +64,35 @@ select test.eq('its words are not shown twice', (select count(*) from jsonb_arra
 select pg_temp.act('ada', jsonb_build_object('do', 'reply', 'c', 'chat:' || :'chat2', 'channel', 'chat', 'id', :'chat2', 'body', 'Yes, I am here.'));
 select test.ok('the answer in the chat answers the lead too', (select status = 'contacted' and first_reply_at is not null and owner_id = test.id('staff:ib_ada') from app.lead where id = :'clead') and not (pg_temp.row('ada', 'lead:' || :'clead') ->> 'waits')::boolean);
 
+select test.ok('an open chat can be closed from the conversation, and their visit is one press away', (select t -> 'chats' = jsonb_build_array(:'chat2') and t #>> '{card,records,0,label}' = 'See what they looked at' and t #>> '{card,records,0,url}' = '/staff/visitors?vid=ib-visitor-2' from pg_temp.th('ada', 'chat:' || :'chat2') t));
+select app.door(test.id('staff:ib_ada'), 'aal2', 'staff_do', 'chat_close', jsonb_build_object('id', :'chat2'));
+select test.ok('closed: the transcript goes out once, and there is nothing left to close', pg_temp.th('ada', 'chat:' || :'chat2') -> 'chats' = '[]' and (select count(*) from app.notification_outbox where code = 'chat_transcript' and to_address = 'ib-chat@people.example') = 1);
+
 -- forms
 select pg_temp.lead('form', 'contact', 'ib-form@people.example'), pg_temp.lead('call', 'sell', 'ib-call@people.example', '+1 555 010 4477'), pg_temp.lead('held', 'sell', 'ib-held@people.example', null, 'ada'), pg_temp.lead('half', 'unfinished', 'ib-half@people.example');
 select test.ok('a new form waits; a half-filled one is no message', (pg_temp.row('ada', 'lead:' || test.id('ib:form')) ->> 'waits')::boolean and pg_temp.row('root', 'lead:' || test.id('ib:half')) is null);
 select test.ok('the lead of a colleague is not shown to Sales, and is to Admin', pg_temp.row('ben', 'lead:' || test.id('ib:held')) is null and pg_temp.row('ada', 'lead:' || test.id('ib:held')) is not null and pg_temp.row('root', 'lead:' || test.id('ib:held')) is not null);
 select test.throws('nor opened by its key', pg_temp.q('ben', 'staff_read', 'inbox', jsonb_build_object('what', 'thread', 'c', 'lead:' || test.id('ib:held'))), 'That conversation was not found.');
 select test.throws('nor taken', pg_temp.q('ben', 'staff_do', 'inbox', jsonb_build_object('do', 'take', 'c', 'lead:' || test.id('ib:held'))), 'That conversation was not found.');
-select test.throws('a new lead does not end with "No answer needed"', pg_temp.q('ada', 'staff_do', 'inbox', jsonb_build_object('do', 'done', 'c', 'lead:' || test.id('ib:form'))), 'This is a new lead. Answer it, or open the lead and close it there.');
+select pg_temp.lead('done', 'sell', 'ib-done@people.example', '+1 555 010 4488');
+update app.lead set created_at = now() - interval '5 hours', first_reply_due_at = now() - interval '3 hours', unassigned_alerted_at = now() - interval '4 hours' where id = test.id('ib:done');
+select app.leads_tick();
+create function pg_temp.state(p text) returns text language sql as $$ select concat_ws(' ', l.status, case when l.owner_id is not null then 'owned' end, case when app.door(test.id('staff:ib_root'), 'aal2', 'staff_read', 'unanswered_list')::text like '%' || l.id || '%' then 'unanswered' end,
+  case when exists (select 1 from app.todo where source = 'lead_unanswered:' || l.id and done_at is null) then 'to do' end, case when exists (select 1 from app._agent_inbox() i where i.ref like '%' || l.id || '%') then 'agent' end, case when l.first_reply_at is not null then 'replied' end,
+  case when (pg_temp.row('root', 'lead:' || l.id) ->> 'waits')::boolean then 'waits' end) from app.lead l where l.id = test.id('ib:' || p) $$;
+select test.eq('a new lead waits everywhere', pg_temp.state('done'), 'new unanswered to do agent waits');
+select pg_temp.act('ada', jsonb_build_object('do', 'take', 'c', 'lead:' || test.id('ib:done')));
+select test.eq('Take it claims it on Leads too', pg_temp.state('done'), 'new owned unanswered to do waits');
+select test.throws('a lead a colleague holds is refused in the words of Leads', pg_temp.q('root', 'staff_do', 'inbox', jsonb_build_object('do', 'take', 'c', 'lead:' || test.id('ib:done'))), 'This lead is already claimed.');
+select pg_temp.act('ada', jsonb_build_object('do', 'done', 'c', 'lead:' || test.id('ib:done')));
+select app.leads_tick();
+select test.eq('No answer needed: not on Unanswered, no To do, no reminder, no agent, and no reply is counted', pg_temp.state('done'), 'contacted owned');
+select pg_temp.act('ada', jsonb_build_object('do', 'undone', 'c', 'lead:' || test.id('ib:done')));
+select test.eq('and back, with its To do', pg_temp.state('done'), 'new owned unanswered to do waits');
+select pg_temp.act('ada', jsonb_build_object('do', 'done', 'c', 'lead:' || test.id('ib:done'), 'at', now() - interval '6 hours'));
+select test.eq('not when it came after what they read', pg_temp.state('done'), 'new owned unanswered to do waits');
+select pg_temp.act('ada', jsonb_build_object('do', 'release', 'c', 'lead:' || test.id('ib:done')));
+select test.eq('Give back puts it in the pool', pg_temp.state('done'), 'new unanswered to do agent waits');
 select test.ok('Sales see the address and the number hidden until they hold the lead', (select t ->> 'email' = 'i•••@people.example' and t ->> 'phone' like '+1 ••• ••• %' and t #>> '{ways,0,to}' = 'i•••@people.example' and t #>> '{card,url}' = '/staff/leads/' || test.id('ib:call') and t::text not like '%ib-call@%' and t::text not like '%010 4477%' from pg_temp.th('ada', 'lead:' || test.id('ib:call')) t));
 select test.ok('Admin sees both', (select t ->> 'email' = 'ib-call@people.example' and t ->> 'phone' = '+1 555 010 4477' from pg_temp.th('root', 'lead:' || test.id('ib:call')) t));
 select test.throws('calls first, also from the inbox', format('select pg_temp.mail(''ada'', %L, ''i•••@people.example'', ''We can help you with that.'')', test.id('ib:call')), 'Call this seller first');
@@ -77,6 +102,21 @@ select test.ok('an email answers the form: it is theirs, contacted, and waits no
   and (select count(*) from app.notification_outbox where to_address = 'ib-form@people.example' and subject = 'Your question') = 1);
 select test.eq('what we wrote stands in the conversation once', (select count(*) from jsonb_array_elements(pg_temp.th('ada', 'lead:' || test.id('ib:form')) -> 'lines') l where l ->> 'body' like '%We can help you with that.%'), 1::bigint);
 select test.ok('and the holder sees the address', pg_temp.th('ada', 'lead:' || test.id('ib:form')) ->> 'email' = 'ib-form@people.example');
+
+-- a typed number joins nobody: Ann left her number, a stranger types it with another address
+select pg_temp.lead('ann', 'contact', 'ib-ann@people.example', '+1 555 010 4481', 'ada'), pg_temp.lead('stranger', 'contact', 'ib-stranger@people.example', '+1 555 010 4481', 'ada');
+select test.eq('the page of the lead asks if it is the same person', (select duplicate_of from app.lead where id = test.id('ib:stranger')), test.id('ib:ann'));
+select test.ok('the inbox does not join them: two conversations, and the answer to Ann goes to Ann', (select t ->> 'c' = 'lead:' || test.id('ib:ann') and t #>> '{ways,0,to}' = 'ib-ann@people.example' and t::text not like '%ib-stranger@%' from pg_temp.th('root', 'lead:' || test.id('ib:ann')) t)
+  and pg_temp.th('root', 'lead:' || test.id('ib:stranger')) ->> 'c' = 'lead:' || test.id('ib:stranger'));
+select app.door(test.id('staff:ib_root'), 'aal2', 'staff_do', 'lead_merge', jsonb_build_object('keep', test.id('ib:ann'), 'drop', test.id('ib:stranger')));
+select test.eq('merged by a person, they are one conversation', pg_temp.th('root', 'lead:' || test.id('ib:stranger')) ->> 'c', 'lead:' || test.id('ib:ann'));
+-- an unsent form goes into the sent one by itself, also on the number alone: with another address it stays apart
+select pg_temp.lead('typing', 'unfinished', 'ib-typing@people.example', '+1 555 010 4482'), pg_temp.lead('bea', 'contact', 'ib-bea@people.example', '+1 555 010 4482');
+update app.lead set source = 'unfinished_form' where id = test.id('ib:typing');
+insert into app.lead_note (lead_id, author, kind, body) values (test.id('ib:typing'), test.id('staff:ib_root'), 'call', 'No answer.');
+select app.lead_form_sent(test.id('ib:typing'));
+select test.ok('an unsent form merged on a typed number brings its address into no conversation', (select merged_into from app.lead where id = test.id('ib:typing')) = test.id('ib:bea') and pg_temp.th('root', 'lead:' || test.id('ib:typing')) ->> 'c' = 'lead:' || test.id('ib:typing')
+  and pg_temp.th('root', 'lead:' || test.id('ib:bea'))::text not like '%ib-typing@%');
 
 -- emails that come in
 update app.notification_outbox set status = 'sent', message_id = '0100019ib-form-message-0001', created_at = now() - interval '1 hour' where to_address = 'ib-form@people.example' and subject = 'Your question';
@@ -156,3 +196,55 @@ select app.heal_tick_report('[{"plan":["ib_a","ib_b"]},{"name":"ib_a","ok":false
 select test.eq('a job that failed hours ago stays visible', (select count(*) from app.heal_signals() where key in ('ib_a', 'ib_b')), 2::bigint);
 select app.heal_tick_report('[{"plan":["ib_a"]}]');
 select test.eq('a job that is not in the plan any more is forgotten', (select string_agg(key, ',') from app.heal_signals() where key in ('ib_a', 'ib_b')), 'ib_a');
+
+-- ---- a large inbox is kept in app.inbox_row: for everybody and every tab it says the same as one built from everything. All of it is rolled back
+select coalesce(max(id), 0) as mark from test.results \gset
+begin;
+create function pg_temp.large_list(p_who text, p jsonb) returns jsonb language plpgsql as $$ begin return app.door(test.id('staff:ib_' || p_who), 'aal2', 'staff_read', 'inbox', p); exception when insufficient_privilege or raise_exception then return to_jsonb(sqlerrm); end $$;
+create function pg_temp.large_same() returns text language plpgsql as $$
+declare r record; a jsonb; b jsonb; n int := 0; v_was timestamptz := (select ticked_at from app.inbox_sync);
+begin
+  if not app._inbox_ready() then return 'not the large way'; end if;
+  for r in select w, jsonb_build_object('what', 'list', 'tab', t, 'from', f, 'q', q) as p from unnest(array['root', 'ada', 'fin']) w, unnest(array['waiting', 'mine', 'link', 'all', 'aside']) t, unnest(array[0, 50]) f, unnest(array[null, 'large', 'e']) q where q is null or t = 'all' loop
+    delete from app.inbox_links where true;
+    a := pg_temp.large_list(r.w, r.p);
+    update app.inbox_sync set ticked_at = null where one; b := pg_temp.large_list(r.w, r.p); update app.inbox_sync set ticked_at = v_was where one;
+    if a is distinct from b then return r.w || ' ' || r.p || ' ' || coalesce((select x::text || ' / ' || y::text from jsonb_array_elements(a -> 'rows') with ordinality i(x, o) full join jsonb_array_elements(b -> 'rows') with ordinality j(y, o) using (o) where x is distinct from y order by o limit 1), (a - 'rows')::text || ' / ' || (b - 'rows')::text); end if;
+    if jsonb_typeof(a) = 'object' and jsonb_array_length(a -> 'rows') > 0 then n := n + 1; end if;
+  end loop;
+  return case when n > 5 then 'same' else 'only ' || n || ' looks with rows' end;
+end $$;
+create function pg_temp.large_mail(n int, p_from int, p_at interval) returns void language sql as $$
+  select app.inbox_mail_in(jsonb_build_object('message_id', '<large-' || n || '>', 'from', 'large' || p_from || '@people.example', 'to', 'desk@example.test', 'subject', 'Large', 'body', 'Large words ' || n, 'words', 'Large words ' || n, 'received_at', now() - p_at, 'why', case when n % 7 = 0 then 'pitch' end)) $$;
+-- no two at the same moment: then the newest one is not open to choice
+create function pg_temp.large_spread() returns void language sql as $$
+  update app.lead l set created_at = now() - x.o * interval '3 seconds' from (select i.id, row_number() over (order by i.id) as o from app.lead i where i.created_at = now()) x where x.id = l.id;
+  update app.inbound_email m set created_at = now() - x.o * interval '3 seconds' - interval '1 second' from (select i.id, row_number() over (order by i.id) as o from app.inbound_email i where i.created_at = now()) x where x.id = m.id $$;
+create function pg_temp.large_do(p_do text, p_c text) returns void language plpgsql as $$ begin perform app.door(test.id('staff:ib_root'), 'aal2', 'staff_do', 'inbox', jsonb_build_object('do', p_do, 'c', p_c)); exception when raise_exception then null; end $$;
+create function pg_temp.large_top(p_tab text, n int) returns text language sql as $$ select pg_temp.large_list('root', jsonb_build_object('what', 'list', 'tab', p_tab)) -> 'rows' -> n ->> 'c' $$;
+create or replace function app._inbox_big() returns integer language sql immutable set search_path = pg_catalog as $$ select 0 $$;
+update app.lead l set created_at = l.created_at - x.o * interval '1 millisecond' from (select i.id, row_number() over (order by i.id) as o from app.lead i) x where x.id = l.id;
+select pg_temp.large_mail(n, n % 23, n * interval '40 minutes') from generate_series(1, 90) n;
+select pg_temp.large_spread();
+select app.inbox_minute();
+select test.eq('a large inbox: as it is', pg_temp.large_same(), 'same');
+select pg_temp.large_mail(91, 3, interval '1 second'), pg_temp.large_mail(92, 99, interval '2 seconds'), pg_temp.large_mail(98, 98, interval '3 seconds');
+select pg_temp.large_spread();
+select test.eq('what came in since the last minute is there at once', pg_temp.large_same(), 'same');
+select pg_temp.large_do('done', pg_temp.large_top('waiting', 0)), pg_temp.large_do('take', pg_temp.large_top('waiting', 2)), pg_temp.large_do('take', pg_temp.large_top('all', 9));
+select pg_temp.large_do('release', pg_temp.large_top('mine', 0));
+select test.eq('what staff do too', pg_temp.large_same(), 'same');
+update app.lead set merged_into = (select id from app.lead where email = 'large3@people.example' order by created_at desc, id limit 1) where id = (select id from app.lead where email = 'large2@people.example' order by created_at desc, id limit 1);
+update app.lead set name = 'Large renamed' where email = 'large5@people.example';
+select app.inbox_minute();
+select test.eq('and what changes on another page, within a minute', pg_temp.large_same(), 'same');
+select test.eq('row by row', (select count(*) from ((select to_jsonb(r) - 'guess' from app.inbox_row r except all select to_jsonb(a) from app._inbox_all() a) union all (select to_jsonb(a) from app._inbox_all() a except all select to_jsonb(r) - 'guess' from app.inbox_row r)) q)::int, 0);
+select app.inbox_forget('large4@people.example', null);
+select test.eq('nothing is kept of somebody who is forgotten', (select count(*) from app.inbox_row where email = 'large4@people.example')::int, 0);
+update app.inbox_sync set ticked_at = now() - interval '6 minutes' where one;
+select pg_temp.large_mail(93, 97, interval '0');
+select test.ok('the list does not stand still when the minute job does', not app._inbox_ready() and pg_temp.large_list('root', '{"what": "list", "tab": "all", "q": "large97@people.example"}')::text like '%Large words 93%');
+select coalesce(jsonb_agg(to_jsonb(r) order by r.id), '[]') as large from test.results r where r.id > :mark \gset
+rollback;
+select test.ok(r ->> 'name', (r ->> 'passed')::boolean, r ->> 'detail') from jsonb_array_elements(:'large'::jsonb) r;
+select test.ok('the public reads none of what is kept', not (has_table_privilege('anon', 'app.inbox_row', 'select') or has_table_privilege('authenticated', 'app.inbox_row', 'select') or has_table_privilege('authenticated', 'app.inbox_links', 'select')));

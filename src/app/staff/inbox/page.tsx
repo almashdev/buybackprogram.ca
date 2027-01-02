@@ -1,5 +1,6 @@
 import { Inbox } from '@almash/kit/inbox/Inbox';
 import '@almash/kit/inbox/inbox.css';
+import { InboxChat } from '@/features/portal/InboxChat';
 import { asideCols, type Aside } from '@/features/portal/leads';
 import { Head, Table, Tabs } from '@/features/portal/ui';
 import { ask, requireSales } from '@/server/staff';
@@ -17,7 +18,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <Tabs current={aside ? '/staff/inbox?view=aside' : '/staff/inbox'} items={[['/staff/inbox', 'Conversations'], ['/staff/inbox?view=aside', 'Emails set aside', mail.length]]} />
       {aside ? <><p className="pm" style={{ marginBottom: '.75rem' }}>Newsletters, receipts, codes and sales pitches. They make no lead and get no answer. One is a customer? Press the button: they get our usual reply.</p>
         <Table caption="Emails set aside" rows={mail} cols={asideCols} empty="No email is set aside." /></>
-        : <Inbox subject="Your message to BuyBack Program" />}
+        : <><Inbox subject="Your message to BuyBack Program" /><InboxChat /></>}
     </>
   );
 }
