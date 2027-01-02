@@ -1,3 +1,4 @@
+import { moneyKeys } from '../../../keyboards';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Alert, Share, Switch, Text, View } from 'react-native';
 import { api } from '../../../session';
@@ -32,7 +33,7 @@ function Control({ f, v, set }: { f: NonNullable<Act['fields']>[number]; v: stri
   const { c } = useTheme();
   if (f.kind === 'bool') return <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}><Text style={{ flex: 1, color: c.text }}>{f.label}</Text><Switch style={{ alignSelf: 'center' }} value={v === true} onValueChange={set} accessibilityLabel={f.label} /></View>;
   if (f.kind === 'pick') return <Pick label={f.label} value={String(v ?? '')} options={f.options ?? []} onChange={set} />;
-  return <Field label={f.label} value={typeof v === 'string' ? v : ''} onChangeText={set} placeholder={f.hint} multiline={f.kind === 'long'} keyboardType={f.kind === 'money' ? 'decimal-pad' : f.kind === 'int' ? 'number-pad' : 'default'} autoCapitalize={f.kind === 'text' || f.kind === 'long' ? 'sentences' : 'none'} autoCorrect={false} />;
+  return <Field label={f.label} value={typeof v === 'string' ? v : ''} onChangeText={set} placeholder={f.hint} multiline={f.kind === 'long'} keyboardType={f.kind === 'money' ? moneyKeys(f.label) : f.kind === 'int' ? 'number-pad' : 'default'} autoCapitalize={f.kind === 'text' || f.kind === 'long' ? 'sentences' : 'none'} autoCorrect={false} />;
 }
 
 function ActSheet({ act, onClose, onDone, post }: { act: Act | null; onClose: () => void; onDone: (m: string) => void; post: (a: Act, values: Record<string, string | number | boolean>) => ReturnType<typeof api.post> }) {

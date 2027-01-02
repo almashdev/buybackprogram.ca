@@ -20,6 +20,7 @@ const up = (f: Fiber, is: (x: Fiber) => boolean): Fiber | null => { for (let x =
 const props = (f: Fiber): Record<string, unknown> => (f.memoizedProps && typeof f.memoizedProps === 'object' ? f.memoizedProps : {});
 const wait = (ms: number) => new Promise((r) => { setTimeout(r, ms); });
 /** How many times a text that means a fault stands on the pages that are open. */
+export const holds = (text: string) => all().filter((f) => isField(f) && props(f).text === text || typeof props(f).onChangeText === 'function' && props(f).value === text).length;
 export const says = (words: string) => all().filter((f) => typeof f.memoizedProps === 'string' && (f.memoizedProps as string).includes(words)).length;
 const named = (f: Fiber, name: string) => { const p = props(f); return [p.accessibilityLabel, p.label, p.title].some((x) => typeof x === 'string' && (x === name || x.startsWith(`${name}: `) || (name.startsWith('~') && x.includes(name.slice(1))))); };
 /** Presses a button by its name; `~words` finds one that holds the words. With `high` (a film) it is first brought into sight, as a person would. */
@@ -79,7 +80,7 @@ export async function typeLowest(text: string, high: number, /** whether the key
     const inner = inside(list);
     if (inner) { const [at, top] = [await box(h), await box(host(inner))]; (list.stateNode as List).scrollTo({ y: Math.max(0, at.y - top.y - (high - at.height - 140)), animated: false }); await wait(700); }
   }
-  h.focus(); await wait(1600); for (let n = 0; n < 24 && !shown(); n++) await wait(250); // the first keyboard of a fresh Simulator takes seconds
+  h.focus(); await wait(1600); let late = false; for (let n = 0; n < 24 && !shown(); n++) { late = true; await wait(250); } if (late) await wait(1500); // the first keyboard of a fresh Simulator takes seconds, and the page moves after it
   const set = up(f, (x) => typeof props(x).onChangeText === 'function'); if (!set) throw new Error('the field takes no text');
   (props(set).onChangeText as (t: string) => void)(text); await wait(700);
   return { label: String(props(f).accessibilityLabel ?? ''), field: await box(h) };

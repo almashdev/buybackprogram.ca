@@ -34,7 +34,7 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
             <Table caption={`${m.name} prices`} list={{ id: 'model-prices' }} rows={m.rows} cols={[
               { head: 'Size and condition', cell: (r) => <>{r.storage}, {label(r.condition)}</> }, { head: 'Price', num: true, cell: (r) => cad(r.price_cents) }, { head: 'Set on', cell: (r) => <>{shortDay(r.set_on)}{r.stale ? <> <Badge tone="bad">review</Badge></> : null}{!r.active ? <> <Badge>paused</Badge></> : null}</> },
               { head: 'Change', cell: (r) => <ActForm call="staff_do" name="price_set" hidden={{ model: r.model, storage: r.storage, condition: r.condition }} label="Set" inline done="Set.">
-                <label className="sr-only" htmlFor={`p-${r.id}`}>New price in dollars</label><input id={`p-${r.id}`} name="$:price_cents" className="pi" style={{ width: '6rem' }} inputMode="numeric" defaultValue={r.price_cents / 100} />
+                <label className="sr-only" htmlFor={`p-${r.id}`}>New price in dollars</label><input id={`p-${r.id}`} name="$:price_cents" className="pi" style={{ width: '6rem' }} inputMode="decimal" defaultValue={r.price_cents / 100} />
                 <label className="pm"><input type="checkbox" role="switch" className="switch" name="b:active" defaultChecked={r.active} /> buying</label></ActForm> }]} /></details>); }) : <p className="pm pe">No prices for this device type yet.</p>}
       </Card>
       {me.role === 'admin' && priced.length ? <Card title="Change many prices at once">

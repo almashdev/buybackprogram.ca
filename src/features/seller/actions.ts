@@ -1,4 +1,5 @@
 'use server';
+import { amountText } from '@almash/kit/native-app/typing';
 import { randomInt } from 'node:crypto';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
@@ -41,7 +42,7 @@ export async function sellerAct(_prev: SellerState, f: FormData): Promise<Seller
     : action === 'ready' ? { key: str(f, 'key', 20), on: f.get('on') === 'true' }
     : action === 'cancel' ? { have_it: f.get('have_it') === 'on', reason: str(f, 'reason', 300) }
     : action === 'decline' ? { reason: str(f, 'reason') } : action === 'message' ? { body: str(f, 'body', 4000) }
-    : action === 'tip' ? { cents: str(f, 'dollars', 12) ? Math.round(Number(str(f, 'dollars', 12)!.replace(/[$,\s]/g, '')) * 100) : Number(str(f, 'cents', 12)) } : {};
+    : action === 'tip' ? { cents: str(f, 'dollars', 12) ? Math.round(Number(amountText(str(f, 'dollars', 12)!)) * 100) : Number(str(f, 'cents', 12)) } : {};
   try { await rpc('seller_act', { p_token: token, p_seller: seller?.id ?? null, p_id: token ? null : id, p_action: action, p }); }
   catch (e) { return { ok: false, message: refusalMessage(e) }; }
   if (action !== 'ready') mailSoon();

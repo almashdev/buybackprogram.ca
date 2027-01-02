@@ -17,6 +17,7 @@ import '@almash/kit/ui/pill.css';
 import '@almash/kit/by-category/by-category.css';
 import { ButtonMotion } from '@almash/kit/ui/button-motion';
 import { SelectSearch } from '@almash/kit/select';
+import { Amounts } from '@almash/kit/forms/amounts';
 import '@/portable/motion/tokens.css';
 import '@almash/kit/motion/motion.css';
 import '@almash/kit/loader/loader.css';
@@ -43,7 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="font-sans antialiased">
         {/* ported from CarmaCars release 48: the amber bar and the page's skeleton the moment a link is tapped */}
         <RouteProgress />
-        <ButtonMotion /><SelectSearch />
+        <ButtonMotion /><SelectSearch /><Amounts />
         <UnsentForms />
         {children}
         <SiteOnly>

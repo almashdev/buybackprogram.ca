@@ -55,8 +55,8 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
         <p className="pm" style={{ margin: '.5rem 0' }}>The database draws each prize by its weight. Turn the game on or off, and set when it shows, in Settings, games. A weight of 0 takes a prize off the wheel.</p>
         <Table caption="Prizes" rows={g.prizes} cols={[{ head: 'Prize', cell: (p) => p.label }, { head: 'Chance', num: true, cell: (p) => p.odds_pct !== null ? `${p.odds_pct}%` : 'off' },
           { head: 'Change', cell: (p) => <ActForm call="admin_do" name="game_prize_save" hidden={{ id: p.id }} label="Save" inline done="Saved.">
-            <label className="pfl" htmlFor={`gp-c-${p.id}`}>Bonus in dollars<input id={`gp-c-${p.id}`} name="$:cents" className="pi" defaultValue={String(p.cents / 100)} style={{ width: '5rem' }} /></label>
-            <label className="pfl" htmlFor={`gp-m-${p.id}`}>Smallest sale in dollars<input id={`gp-m-${p.id}`} name="$:min_sale_cents" className="pi" defaultValue={String(p.min_sale_cents / 100)} style={{ width: '6rem' }} /></label>
+            <label className="pfl" htmlFor={`gp-c-${p.id}`}>Bonus in dollars<input id={`gp-c-${p.id}`} name="$:cents" className="pi" inputMode="decimal" defaultValue={String(p.cents / 100)} style={{ width: '5rem' }} /></label>
+            <label className="pfl" htmlFor={`gp-m-${p.id}`}>Smallest sale in dollars<input id={`gp-m-${p.id}`} name="$:min_sale_cents" className="pi" inputMode="decimal" defaultValue={String(p.min_sale_cents / 100)} style={{ width: '6rem' }} /></label>
             <label className="pfl" htmlFor={`gp-w-${p.id}`}>Weight<input id={`gp-w-${p.id}`} name="weight" className="pi" defaultValue={String(p.weight)} style={{ width: '5rem' }} /></label></ActForm> }]} /></Card>
 
       <Card title="Social posts"><p className="pm" style={{ marginBottom: '.5rem' }}>Write a post, choose the time and it goes to the Facebook page and, with a picture, to Instagram. Up to {social.per_day} a day; switch posting off in Settings, growth. Plain words, no long dashes, our own prices only.</p>
@@ -80,7 +80,7 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
           <label className="pl" htmlFor="pt-n">Name</label><input id="pt-n" name="name" className="pi" maxLength={80} />
           <label className="pl" htmlFor="pt-s">Link name (letters, digits, dashes)</label><input id="pt-s" name="slug" className="pi" maxLength={40} placeholder="for-example-repair-shop" />
           <label className="pl" htmlFor="pt-e">Contact email</label><input id="pt-e" name="contact_email" type="email" className="pi" />
-          <label className="pl" htmlFor="pt-c">Commission per paid device, in dollars</label><input id="pt-c" name="$:commission_cents" className="pi" style={{ width: '6rem' }} />
+          <label className="pl" htmlFor="pt-c">Commission per paid device, in dollars</label><input id="pt-c" name="$:commission_cents" className="pi" inputMode="decimal" style={{ width: '6rem' }} />
         </ActForm>
         <Table caption="Partners" rows={partners} empty="No partners yet." cols={[{ head: 'Partner', cell: (p) => <>{p.name}<br /><span className="pm">{env.appUrl}/?ref={p.slug}</span></> },
           { head: 'For each device', num: true, cell: (p) => <>{cad(p.commission_cents)}{p.next_cents !== null ? <><br /><span className="pm">{cad(p.next_cents)} from {p.next_from}</span></> : null}</> }, { head: 'Leads', num: true, cell: (p) => p.leads }, { head: 'Paid sales', num: true, cell: (p) => p.sales_paid }, { head: 'Owed', num: true, cell: (p) => cad(p.owed_cents) }, { head: 'Paid', num: true, cell: (p) => cad(p.paid_cents) },

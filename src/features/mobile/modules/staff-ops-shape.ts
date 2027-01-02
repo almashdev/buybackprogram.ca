@@ -1,5 +1,6 @@
 // What the app may ask the database to do on the staff pages, and how its values are shaped. Pure: unit tested without a
 // database. Each name is one staff_do action the website's forms already call (the database checks the role, as on the site).
+import { amountText } from '@almash/kit/native-app/typing';
 import { cad } from '../../../lib/cad.ts';
 import { shortWhen } from '../../../lib/dates.ts';
 
@@ -43,7 +44,7 @@ export const UUID36 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Dollars typed by a person ("$1,234.50") as whole cents, the same rule as the website's forms; null when it is not a number. */
-export function dollarsToCents(v: string): number | null { const n = Number(v.replace(/[$,\s]/g, '')); return Number.isFinite(n) ? Math.round(n * 100) : null; }
+export function dollarsToCents(v: string): number | null { const n = Number(amountText(v)); return Number.isFinite(n) ? Math.round(n * 100) : null; }
 
 /** The values the app sent for one action as the parameters of the database action; only the listed fields pass. */
 export function shapeAction(name: string, values: unknown, table: Record<string, Record<string, FieldType>> = ACTIONS): { ok: true; params: Record<string, unknown> } | { ok: false; message: string } {

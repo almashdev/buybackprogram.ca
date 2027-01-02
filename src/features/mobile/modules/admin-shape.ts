@@ -1,3 +1,4 @@
+import { amountText } from '@almash/kit/native-app/typing';
 // REQ-094, Admin slice: the page model the app draws and the list of actions it may run. Pure code (no server or React
 // Native import) so it runs in unit tests. A page is a list of blocks built from the same door reads as the website page;
 // an action is one of the site's own door calls, with the same field conversions as the site's staff forms
@@ -102,7 +103,7 @@ export function buildParams(def: ActionDef, values: Record<string, unknown>): { 
     } else if (kind === 'b') p[k] = v === true || v === 'true' || v === 'on';
     else if (kind === '$') {
       const t = String(v).trim(); if (t === '') continue;
-      const n = Number(t.replace(/[$,\s]/g, '')); if (!Number.isFinite(n)) return { ok: false, message: 'Enter the price in dollars.' };
+      const n = Number(amountText(t)); if (!Number.isFinite(n)) return { ok: false, message: 'Enter the price in dollars.' };
       p[k] = Math.round(n * 100);
     } else if (kind === 't') {
       const t = String(v).trim(); if (t === '') continue;

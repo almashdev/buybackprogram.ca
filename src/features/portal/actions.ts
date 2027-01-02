@@ -1,4 +1,5 @@
 'use server';
+import { amountText } from '@almash/kit/native-app/typing';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { DOOR_CALLS, refusalMessage, type DoorCall } from '@almash/kit/db';
@@ -30,7 +31,7 @@ function params(f: FormData): Record<string, unknown> | string {
     if (k.startsWith('_') || k.startsWith('$ACTION') || typeof v !== 'string' || !safeKey(k.replace(/^[nbj$]:/, ''))) continue;
     if (k.startsWith('n:')) { if (v.trim() !== '') { const n = Number(v); if (!Number.isInteger(n)) return `${k.slice(2).replace(/_/g, ' ')} must be a whole number.`; p[k.slice(2)] = n; } }
     else if (k.startsWith('b:')) p[k.slice(2)] = v === 'true' || v === 'on';
-    else if (k.startsWith('$:')) { if (v.trim() === '') continue; const n = Number(v.replace(/[$,\s]/g, '')); if (!Number.isFinite(n)) return 'Enter the price in dollars.'; p[k.slice(2)] = Math.round(n * 100); }
+    else if (k.startsWith('$:')) { if (v.trim() === '') continue; const n = Number(amountText(v)); if (!Number.isFinite(n)) return 'Enter the price in dollars.'; p[k.slice(2)] = Math.round(n * 100); }
     else if (k.startsWith('j:')) { try { p[k.slice(2)] = JSON.parse(v); } catch { return 'That value is not valid.'; } }
     else p[k] = v;
   }
