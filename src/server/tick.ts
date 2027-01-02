@@ -75,6 +75,8 @@ export const JOBS: Job[] = [
   { name: 'chats', every: 15, run: () => rpc('chats_tick') },
   // 0104: a watched price that went up (by staff or the market job) emails the person who asked
   { name: 'price_watch', every: 5, run: () => rpc('price_watch_tick') },
+  // 0175: new shop devices to the people who asked, one email a day from the hour in Settings
+  { name: 'shop_news', every: 15, run: () => rpc('shop_news_tick') },
   { name: 'imei', every: 5, run: () => runImeiChecks() },
   { name: 'payouts', every: 5, run: () => sendAirwallexPayouts() },
   { name: 'retention', dailyAt: '03:45', run: () => rpc('retention_run') },

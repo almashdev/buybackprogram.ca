@@ -4,6 +4,8 @@ import { ActForm } from '@/features/portal/Act';
 import { Todos, type Todo } from '@/features/portal/Todos';
 import { Badge, Card, Head, Table, Tiles, cad } from '@/features/portal/ui';
 import { ask, requireStaff } from '@/server/staff';
+import { StaffCalendar, type StaffCalendarData } from '@/features/calendar/StaffCalendar';
+import { env } from '@/lib/env';
 import { settle, settled } from '@/lib/settle';
 import { WorkChats } from '@/features/onboarding/WorkChats';
 
@@ -12,8 +14,9 @@ const EMPTY: Today = { leads: { pool: 0, mine: 0, open: 0, unanswered: 0 }, lead
 export default async function StaffToday() {
   const me = await requireStaff('/staff');
   // each section reads on its own: one failed read leaves a note in its place, not a broken page (release 46 port)
-  const [today, todos, hi] = await Promise.all([settled(ask<Today>('staff_read', 'today'), 'today'), settle(ask<Todo[]>('staff_read', 'todos_list'), [] as Todo[], 'todos'),
-    settle(ask<{ name: string; set: boolean; part: string } | null>('staff_read', 'greeting'), null, 'greeting')]);
+  const desk = ['admin', 'sales', 'intake'].includes(me.role);
+  const [today, todos, hi, cal] = await Promise.all([settled(ask<Today>('staff_read', 'today'), 'today'), settle(ask<Todo[]>('staff_read', 'todos_list'), [] as Todo[], 'todos'),
+    settle(ask<{ name: string; set: boolean; part: string } | null>('staff_read', 'greeting'), null, 'greeting'), desk ? settle(ask<StaffCalendarData | null>('staff_read', 'dropoff_calendar'), null, 'calendar') : null]);
   const t = today.value ?? EMPTY;
   const admin = me.role === 'admin', sales = admin || me.role === 'sales', intake = admin || me.role === 'intake', finance = admin || me.role === 'finance';
   const late = { k: 'Late to arrive', v: t.sales.late, href: '/staff/sales?view=late', warn: t.sales.late > 0 };
@@ -28,8 +31,8 @@ export default async function StaffToday() {
       {sales ? <Tiles title="Leads" items={[{ k: 'Open pool', v: t.leads.pool, href: '/staff/leads?scope=pool', warn: t.leads.pool > 0 }, { k: 'My leads', v: t.leads.mine, href: '/staff/leads?scope=mine' }, { k: 'Reply overdue', v: t.leads.unanswered, href: '/staff/leads', warn: t.leads.unanswered > 0 }]} /> : null}
       {sales ? <Tiles title="Offers" items={[{ k: 'Offers out', v: t.sales.offers, href: '/staff/sales' }, { k: 'Final offers waiting', v: t.sales.final_offers, href: '/staff/sales?view=here' }, ...(intake ? [] : [late])]} /> : null}
       {intake ? <Tiles title="Devices" items={[{ k: 'On their way', v: t.sales.coming, href: '/staff/sales?view=coming' }, late, { k: 'On the bench', v: t.sales.bench, href: '/staff/intake', warn: t.sales.bench > 0 }, { k: 'To send back', v: t.sales.returns, href: '/staff/intake', warn: t.sales.returns > 0 }]} /> : null}
-      {intake || t.dropoffs.length ? <Card title="Drop-offs today and tomorrow"><Table caption="Drop-offs today and tomorrow" rows={t.dropoffs} empty="None booked." cols={[
-        { head: 'When', cell: (d) => <>{d.day}, {d.time}{d.past ? <> <Badge tone="warm">not here yet</Badge></> : null}</> }, { head: 'Device', cell: (d) => <Link href={`/staff/sales/${d.id}`}>{d.code}: {d.title}</Link> }, { head: 'Seller', cell: (d) => d.seller_name ?? '' }]} /></Card> : null}
+      {desk ? <Card title="Drop-offs today and tomorrow"><Table caption="Drop-offs today and tomorrow" rows={t.dropoffs} empty="None booked." cols={[
+        { head: 'When', cell: (d) => <>{d.day}, {d.time}{d.past ? <> <Badge tone="warm">not here yet</Badge></> : null}</> }, { head: 'Device', cell: (d) => <Link href={`/staff/sales/${d.id}`}>{d.code}: {d.title}</Link> }, { head: 'Seller', cell: (d) => d.seller_name ?? '' }]} />{cal ? <StaffCalendar d={cal} origin={env.appUrl} /> : null}</Card> : null}
       {finance ? <Tiles title="Sellers to pay" items={[{ k: 'Payouts to send', v: <>{t.payouts.due} <small>{cad(t.payouts.due_cents)}</small></>, href: '/staff/payouts', warn: t.payouts.due > 0 }, { k: 'Payouts late', v: t.payouts.late, href: '/staff/payouts?view=late', warn: t.payouts.late > 0 },
         ...(admin ? [{ k: 'Payouts to approve', v: t.payouts.to_approve, href: '/staff/payouts?view=approve', warn: t.payouts.to_approve > 0 }] : []), { k: 'IDs to review', v: t.ids_pending, href: '/staff/identity', warn: t.ids_pending > 0 }]} /> : null}
       {sales || finance ? <p className="pm" style={{ marginBottom: '1rem' }}>{sales ? <>Today: {t.leads_today} {t.leads_today === 1 ? 'lead' : 'leads'}, <Link href="/staff/quotes">{t.quotes_today} {t.quotes_today === 1 ? 'quote' : 'quotes'}</Link>, <Link href="/staff/live-map">{t.visitors_live} {t.visitors_live === 1 ? 'visitor' : 'visitors'} now</Link>. </> : null}{finance ? `Paid in 7 days: ${cad(t.payouts.sent_7d_cents)}.` : null}</p> : null}

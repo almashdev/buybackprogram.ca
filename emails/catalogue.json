@@ -275,6 +275,7 @@
   "variables": [
    "device_name",
    "dropoff_address",
+   "dropoff_moved",
    "dropoff_time",
    "sale_code",
    "sale_token"
@@ -305,6 +306,8 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "carrier",
+   "dropoff_cancelled",
+   "dropoff_time",
    "sale_code",
    "sale_token",
    "tracking"
@@ -677,6 +680,8 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "device_name",
+   "dropoff_cancelled",
+   "dropoff_time",
    "reason",
    "sale_code"
   ]
@@ -857,6 +862,8 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "device_name",
+   "dropoff_cancelled",
+   "dropoff_time",
    "sale_code"
   ]
  },
@@ -993,6 +1000,37 @@
    "sale_code",
    "sale_token",
    "staff_first_name"
+  ]
+ },
+ {
+  "code": "shop_new_devices",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "New devices are for sale in the shop, of a kind this person asked to hear about.",
+  "timing": "At most once a day, from the hour in Settings, never at night",
+  "subject": "New in the shop: {{news_first}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "has_more",
+   "kinds_line",
+   "more_count",
+   "news_count",
+   "news_first",
+   "news_rows",
+   "unsubscribe_url"
+  ]
+ },
+ {
+  "code": "shop_news_confirm",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Somebody asked in the shop to hear of new devices, or chose other kinds. At most once a day.",
+  "timing": "At once",
+  "subject": "Start your emails about new devices",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "kinds_line",
+   "news_token"
   ]
  },
  {

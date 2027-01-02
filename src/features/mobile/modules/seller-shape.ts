@@ -144,7 +144,7 @@ export interface TodoVM { text: string; link: GoVM | null }
 export interface NowVM { title: string; you: TodoVM[]; we: string | null; by: string | null; bad: boolean; track: null | { text: string; link: GoVM | null }; cta: Cta | null }
 /** The website's card for the app: links to a part of the same page are left out (the part is below on the same screen). */
 export function shapeNow(n: NextStep, o: { origin: string; token?: string; pdf?: boolean }): NowVM {
-  const go = (l?: StepLink): GoVM | null => !l || l.to.startsWith('#') ? null : l.to.startsWith('/files/') ? { label: l.label, to: `${o.origin}${l.to}?t=${o.token}`, kind: o.pdf ? 'pdf' : 'web' } : l.to.endsWith('/certificate') ? { label: l.label, to: `${o.origin}${l.to}`, kind: 'pdf' } : { ...l, kind: 'page' };
+  const go = (l?: StepLink): GoVM | null => !l || l.to.startsWith('#') ? null : l.to.startsWith('/files/') ? { label: l.label, to: `${o.origin}${l.to}?t=${o.token}`, kind: o.pdf ? 'pdf' : 'web' } : l.to.startsWith('/calendar/') ? { label: l.label, to: `${o.origin}${l.to}`, kind: 'web' } : l.to.endsWith('/certificate') ? { label: l.label, to: `${o.origin}${l.to}`, kind: 'pdf' } : { ...l, kind: 'page' };
   return { title: n.title, you: n.you.map((t) => ({ text: t.text, link: go(t.link) })), we: n.we, by: n.by, bad: !!n.bad, cta: n.cta,
     track: n.track ? { text: `Tracking number: ${n.track.number}`, link: n.track.url ? { label: `Track it with ${n.track.carrier}`, to: n.track.url, kind: 'web' } : null } : null };
 }

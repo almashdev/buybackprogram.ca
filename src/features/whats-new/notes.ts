@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-shop-calendar', date: '2027-01-02', summary: 'Buyers hear about new shop devices by email, and drop-offs go in a calendar.',
+    items: [
+      'Sales: buyers can ask in the shop to hear about new devices. One email a day at most, from 11 am, with what was listed since the last one. The Shop page shows how many people wait.',
+      'Sales and Intake: on Today, make your own calendar address and see every booked drop-off in your calendar. It shows no names, numbers or amounts.',
+      'Sellers get a calendar invite with a booked drop-off. It moves with a new time and goes when the drop-off is cancelled.',
+      'Admins: the emails about new devices start once our mailing address is in Settings, site. The hour and the number of devices are in Settings, shop.'
+    ] },
   { release: 'p2027-01-01-gaps', date: '2027-01-01', summary: 'Only the seller accepts an offer, and you see who drops off today.',
     items: [
       'Sales: Accepted by phone is gone. Press Send the offer link again, and the seller accepts and signs from the email.',

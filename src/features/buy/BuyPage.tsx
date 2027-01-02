@@ -13,6 +13,7 @@ import { Wordmark } from '@/components/Chrome';
 import { SITE } from '@/lib/site-seo';
 import { catalogue, dollars } from '@/server/site';
 import { shopList } from '@/server/shop';
+import { ShopNewsBox } from '@/features/shop/ShopNewsBox';
 import { ShopCard } from '@/features/shop/ShopCard';
 import { buyBoard, checklist, grades, howItGoes } from '@/lib/seo/buy-blocks';
 import { buyWords, combos, parse, pathOf, stockFor, type Grade } from '@/lib/seo/buy';
@@ -60,7 +61,7 @@ async function Ld({ trail, path }: { trail: Array<readonly [string, string?]>; p
 }
 
 export async function BuyPage({ parts }: { parts: string[] }) {
-  const { a, cat, items, models, name, place, stock } = await load(parts);
+  const { a, cat, items, models, name, place, stock } = await load(parts), type = cat.types.find((t) => t.models.some((m) => m.slug === a.model))?.id;
   const g = label(cat, a.grade); const w = buyWords(name, g, place); const path = pathOf(a);
   const idx = placeIndex(); const near = place ? idx.nearby(place, 8) : []; const ok = place ? served(place) : true;
   const ref = (p: Place) => ({ slug: p.slug, name: p.name, lat: p.lat, lng: p.lng, kind: p.kind, parent: null });
@@ -78,6 +79,7 @@ export async function BuyPage({ parts }: { parts: string[] }) {
           : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">None in stock right now. <Link className="underline" href="/shop">See the shop</Link> for what is.</p>}
         <VizBoard sections={board.sections} />
         {board.sources.length ? <p className="text-grey-text text-xs mb-12 max-w-[47.5rem]">Sources: {board.sources.map((x) => x.name).join('; ')}.</p> : null}
+        {ok ? <div className="mb-12"><ShopNewsBox type={type} /></div> : null}
         {a.grade || a.place ? <nav aria-label="More" className="border-t border-border pt-8"><h2 className={h2}>More {name}</h2><ul className="flex flex-wrap gap-3">
           {a.grade || a.place ? <li><Link className={chip} href={`/buy/${a.model}`}>All {name}</Link></li> : null}
           {near.map((q) => <li key={q.slug}><Link className={chip} href={`/buy/${a.model}${a.grade ? `/${a.grade}` : ''}/in/${q.slug}`}>{name} in {q.name}</Link></li>)}
@@ -100,7 +102,7 @@ export async function BuyHub() {
       <div className="max-w-[71.75rem] mx-auto px-6 py-12">{list.length ? <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 mb-12">{list.map((c) => { const name = models.get(c.model)!, of = stockFor(name, items, null, [...models.values()]); return <li key={c.model}><Link className="flex items-center justify-between gap-3 h-full rounded-lg border border-border bg-card px-4 py-3 hover:border-amber" href={`/buy/${c.model}`}><span className="min-w-0"><span className="block font-semibold text-navy">{name}</span><span className="block text-sm text-grey-text">{of.length} in stock</span></span><span className="shrink-0 text-navy font-semibold">from {dollars(Math.min(...of.map((i) => i.price_cents)))}</span></Link></li>; })}</ul>
         : <p className="rounded-lg border border-amber bg-amber/5 p-5 text-navy mb-10">Nothing is in stock right now. We add devices as they pass inspection. <Link className="underline" href="/shop">See the shop</Link>.</p>}
         {rest.length ? <section aria-labelledby="every" className="mb-12"><h2 id="every" className={h2}>Every other model</h2><p className="text-grey-text mb-4">None in stock today. Its page shows the first one that passes inspection.</p><ul className="flex flex-wrap gap-3">{rest.map(([slug, name]) => <li key={slug}><Link className={chip} href={`/buy/${slug}`}>{name}</Link></li>)}</ul></section> : null}
-        <VizBoard sections={hubBoard(cat.conditions)} /></div>
+        <VizBoard sections={hubBoard(cat.conditions)} /><ShopNewsBox /></div>
       <Ld trail={[['Home', '/'], ['Used devices']]} path="/buy" />
     </BuyShell>
   );

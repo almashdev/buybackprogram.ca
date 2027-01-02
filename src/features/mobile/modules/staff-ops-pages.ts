@@ -5,6 +5,7 @@ import { shortDay, stop } from '../../../lib/dates.ts';
 import { STATE_WORD, stateLine, type DocRow, type DocView } from '@almash/kit/sign-docs';
 import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
+import { newsLines, type ShopNewsStats } from '../../shop/news-stats.ts';
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model';
 import { cad, csvCell, monthLabel, monthOf, when } from './staff-ops-shape.ts';
 import { bankVerifyAct, banksSwitch, commissionAdmin, moneyAdmin, payoutAdminActs, reviewAdmin, type Me } from './staff-ops-admin.ts';
@@ -255,12 +256,12 @@ export function reviewsPage(r: { rows: Review[]; stats: { published: number; pen
 
 // ---- Shop
 export interface ShopItem { id: string; number: string; title: string; storage: string | null; condition: string; condition_label: string; colour: string | null; description: string | null; price_cents: number; status: 'draft' | 'listed' | 'reserved' | 'sold'; from_sale: boolean; updated_at: string; photos: Array<{ id: string }> }
-export interface ShopData { items: ShopItem[]; ready: Array<{ id: string; model_name: string; storage: string | null; condition: string; sale_code: string }>; conditions: Array<{ id: string; label: string }>; photos_max: number }
+export interface ShopData { items: ShopItem[]; ready: Array<{ id: string; model_name: string; storage: string | null; condition: string; sale_code: string }>; conditions: Array<{ id: string; label: string }>; photos_max: number; news?: ShopNewsStats }
 const NEXT: Record<ShopItem['status'], Array<[ShopItem['status'], string]>> = { draft: [['listed', 'List in the shop']], listed: [['reserved', 'Reserve'], ['sold', 'Mark sold'], ['draft', 'Take off the shop']], reserved: [['sold', 'Mark sold'], ['listed', 'Back to listed']], sold: [] };
 const STATE_TONE = { draft: 'muted', listed: 'ok', reserved: 'warm', sold: 'muted' } as const;
 export function shopPage(d: ShopData): Page {
   const cond = (value?: string): Field => f('condition', 'Condition', 'pick', { options: d.conditions.map((c) => ({ value: c.id, label: c.label })), value: value ?? 'good' });
-  const blocks: Block[] = [];
+  const blocks: Block[] = d.news ? [{ t: 'text', title: 'New devices by email', text: newsLines(d.news).join('\n') }] : [];
   if (d.ready.length) blocks.push({ t: 'form', title: 'Bought devices ready to sell', act: { name: 'resale_save', label: 'Add to the shop list', done: 'Added as a draft. Add photos, then list it.', fields: [
     f('device_id', 'Device', 'pick', { options: d.ready.map((r) => ({ value: r.id, label: `${r.model_name}${r.storage ? `, ${r.storage}` : ''} (${r.condition}), sale ${r.sale_code}` })), value: d.ready[0]!.id }), f('price_cents', 'Price in dollars', 'money'), f('colour', 'Colour (optional)')] } });
   blocks.push({ t: 'form', title: 'Add a device by hand', act: { name: 'resale_save', label: 'Add to the shop list', done: 'Added as a draft. Add photos, then list it.', fields: [

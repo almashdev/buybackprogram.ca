@@ -42,6 +42,8 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | R48 port (R5, 0054) | texts fall back and drop (`app.texts_due`), `app.push_lost` and `PushKeeper`, staff inactivity (`app.session_state`, `/staff-restore`, `/admin/staff-access`), Work chats (`src/features/onboarding`), deduction evidence (`app.deduction_evidence`), disputes (`/staff/disputes`), tips (`app.tip`, ledger 2220), lead source and merge (`app.lead_extras`, `app.lead_merge`) |
 | Several devices (0103) | `app.lead_item`, `app.offer_create_list`, the Devices card on `/staff/leads/<id>` |
 | Price alerts (0104, 0109) | `app.price_watch`, started only by the button in our email |
+| New shop devices by email (0175) | `app.shop_news`, `app.shop_news_tick`, `/shop-news/<token>`; closed while `company_address` is empty |
+| Drop-offs in a calendar (0175) | `app.dropoff_invite` (UID from the sale, `sale.dropoff_seq` is the SEQUENCE), `src/features/calendar/dropoff.ts`, `/calendar/sale/<token>`, `/calendar/staff/<token>.ics` |
 | Prices | `/staff/prices` (Models with no price, Change many prices at once), 0105 adds 70 models with no price |
 | Erasure certificate (0106) | `app.wipe_certificate_try`, `/certificate/<code>` |
 | Staff menu and search (0107) | `src/features/portal/menu.ts`, `/staff/search` (`app.desk_search`) |

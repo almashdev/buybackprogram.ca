@@ -3,6 +3,7 @@
 // The database still decides who may do each action (staff_do checks the role), exactly as on the site.
 
 import { amountText } from '@almash/kit/native-app/typing';
+import { staffCalendarUrl, subscribeUrl } from '../../calendar/dropoff.ts';
 import { lineDetail, type QuoteLine } from '../../../lib/quote-list.ts';
 
 export type Kind = 'text' | 'long' | 'cents' | 'int' | 'bool' | 'pick' | 'date' | 'datetime';
@@ -65,6 +66,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   intake_receive: A('Receive it now (the device is here)', { id: 'uuid' }, [], 'Received.', { variant: 'primary' }),
   label_set: A('Save and email the label details', { id: 'uuid' }, [f('carrier', 'Carrier', 'text', { max: 60, init: 'Canada Post' }), f('tracking', 'Tracking number of the prepaid label', 'text', { max: 40 })], 'Sent to the seller.'),
   dropoff_set: A('Book the drop-off and email the seller', { id: 'uuid' }, [f('at', 'Drop-off time (Toronto)', 'datetime')], 'Booked.'),
+  dropoff_calendar_new: A('Make my address', {}, [], 'Done.'),
   return_ship: A('Record the return and email the seller', { id: 'uuid' }, [f('tracking', 'Return tracking number', 'text', { max: 40 }), f('handed_back', 'Handed back in person (no tracking number)', 'bool')], 'Recorded.'),
   intake_missing: A('Not in the shipment', { device_id: 'uuid', missing: 'str' }, [], 'Saved.'),
   intake_grade: A('Save the grade', { device_id: 'uuid' }, [f('condition', 'Grade against the checklist', 'pick'), f('imei', 'IMEI (dial *#06#), 15 digits', 'text', { max: 20 }), f('serial', 'Serial number (when there is no IMEI)', 'text', { max: 24 }),
@@ -108,6 +110,11 @@ const str = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0
 export function def(name: string, values: Record<string, string> = {}, over: { label?: string; fields?: Field[] } = {}): ActionDef {
   const s = ACTIONS[name]; if (!s) throw new Error(`Unknown action ${name}`);
   return { ...s, ...(over.label ? { label: over.label } : {}), ...(over.fields ? { fields: over.fields } : {}), name, values };
+}
+/** The private calendar address of the drop-offs (0175), as Today in the app shows it. */
+export function calendarVM(d: { token: string | null; last_read_at?: string | null }, origin: string): { url: string | null; add: string | null; read_at: string | null; act: ActionDef } {
+  const url = d.token ? staffCalendarUrl(origin, d.token) : null, a = def('dropoff_calendar_new');
+  return { url, add: url ? subscribeUrl(url) : null, read_at: d.last_read_at ?? null, act: url ? { ...a, label: 'Make a new address', confirm: 'Make a new address? The old one stops at once.' } : a };
 }
 export const withOptions = (name: string, k: string, options: Opt[], init?: string): Field[] => ACTIONS[name]!.fields.map((x) => (x.k === k ? { ...x, options, ...(init ? { init } : {}) } : x));
 

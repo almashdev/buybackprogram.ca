@@ -37,7 +37,8 @@ You see only the pages your role may open, so your groups can be shorter.
 3. **Show all** takes the words and the filters away. A long list opens with 50 rows, and the line below them shows the rest.
 4. The bar looks in the rows that are loaded. To look in everything, use **Find anything** at the top of the menu, or the search on **Sales**.
 5. On **Today**, **Late to arrive** (Sales and Intake) counts devices whose label went out more than 10 days ago, and drop-offs whose day is over. Press the number to open them, then contact the seller. **Drop-offs today and tomorrow** (Intake, and Sales when there is one) lists who comes in and when. Press one to open its sale.
-6. On **Today**, **Payouts late** (Finance) counts the payouts past the time we promise. Press the number to open them. The State column says what still blocks each one.
+6. **Every booked drop-off in your own calendar** (Sales, Intake and Admin): on **Today**, under the drop-offs, open **See every booked drop-off in your own calendar** and press **Make my address**. On an iPhone or Mac press the link below it. In Google Calendar choose Other calendars, From URL, and paste the address. It shows the sale code, the device and the time, never a name, a number or an amount. Keep the address to yourself. Press **Make a new address** if somebody else saw it: the old one stops at once. It also stops when your access ends.
+7. On **Today**, **Payouts late** (Finance) counts the payouts past the time we promise. Press the number to open them. The State column says what still blocks each one.
 
 ## Work a new lead {#new-lead}
 > blurb: Claim it, call first, then make the offer.
@@ -204,7 +205,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 5. No text goes to a seller between 10 pm and 8 am. One you write in the night says that it goes in the morning.
 6. For a complaint or a hard case, press **Only a person writes to this seller**. Reminders, marketing, automatic texts and agents stop for that person. Emails about a step they took still go. Press it again to start the automatic messages.
 7. Keep other people's contacts out of a message. An email address or phone number that is not ours or the seller's is refused, and the page says which one to take out. What the seller gave you, such as their payout address, is fine.
-8. We remind a seller by ourselves a day before a booked drop-off, and twice when a prepaid label is not used.
+8. We remind a seller by ourselves a day before a booked drop-off, and twice when a prepaid label is not used. The email of a booked drop-off carries a calendar invite. When you change the time the invite moves, and when the sale is cancelled or goes by mail it is taken out.
 9. A seller can cancel on their sale page while the device is still with them. When an accepted sale is cancelled, by them or by us, Sales, Intake and Finance get an alert. The email says which label or courier to void.
 
 ## Your to-dos, alerts and bug reports {#todos}
@@ -339,6 +340,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 2. When you add a device by hand, write its full name in **Model** (iPhone 13, Galaxy S22). The kind comes from it.
 3. A request that says "or any iPhone at that price" came from a pick. If that device is gone, offer the next one of the kind at the same price or less.
 4. The To do "Nothing for sale in the shop under" names the kinds with no device. It closes by itself when each has one.
+5. A buyer can ask in the shop to hear about new devices, of some kinds or of all. The emails start when they press the button in our first email.
+6. Once a day, from 11 am, each person gets one email with the devices listed since their last one. A device needs a photo, and must still be for sale. So list what came in before 11 am, with its photos.
+7. **New devices by email** on the **Shop** page shows how many people wait, for which kinds, and when the last email went out. Nobody's address is shown.
 
 ## Finance model {#finance-model}
 > blurb: For Finance: the forecast and each month's real figures.

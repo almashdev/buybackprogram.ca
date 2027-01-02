@@ -1,6 +1,8 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { FakeSender, markTogether, runOutbox, sesConfig, sesSender, type MailSender, type OutboxRow, type Outcome } from '@almash/kit/email';
+import { icsAttachment } from '@almash/kit/calendar';
+import { inviteEvent, type Invite } from '@/features/calendar/dropoff';
 import { render, renderText } from '../../emails/src/engine.mjs';
 import { GO_ALONE } from '../../emails/src/together.mjs';
 import templates from '@/emails/templates.generated.json';
@@ -29,12 +31,18 @@ export async function renderEmail(code: string, vars: Record<string, unknown>, t
   const site = await siteFacts();
   // an email queued before the device list existed carries no list
   const list = { has_list: false, has_ask: false, list_total: '', device_rows: [] };
-  const values = { ...list, contact_email: site.site_email, reply_time: site.reply_time_text, company_address: site.company_address, unsubscribe_url: `${env.appUrl}/unsubscribe/${unsubscribeToken(to)}`, ...vars };
+  const invite = { dropoff_moved: false, dropoff_cancelled: false }; // and one queued before the calendar invites (0175)
+  // the emails about new shop devices have their own stop link (their own consent)
+  const unsubscribe_url = typeof vars.news_token === 'string' ? `${env.appUrl}/shop-news/${vars.news_token}` : `${env.appUrl}/unsubscribe/${unsubscribeToken(to)}`;
+  const values = { ...list, ...invite, contact_email: site.site_email, reply_time: site.reply_time_text, company_address: site.company_address, unsubscribe_url, ...vars };
   // a price alert has its own stop link (its own consent), never the one for offers and news
   const stop = t.category === 'marketing' ? values.unsubscribe_url : typeof vars.stop_token === 'string' ? `${env.appUrl}/price-alerts/${vars.stop_token}` : null;
   const fix = (s: string) => s.replaceAll('https://buybackprogram.ca', env.appUrl);
   return { subject: renderText(t.subject, values), html: markTogether(fix(render(t.html, values)), code, t.category, GO_ALONE), text: fix(renderText(t.text, values)), from: t.from, reply_to: t.reply_to, unsubscribe_url: stop };
 }
+
+/** The kit's outbox run sends no files, so an email with a calendar invite goes in a run of its own, with the file added here. */
+const withInvite = (s: { ses?: MailSender }, i: Invite): { ses?: MailSender } => s.ses ? { ses: { send: (m) => s.ses!.send({ ...m, attachments: [icsAttachment(inviteEvent(i, { origin: env.appUrl, to: m.to }), i.method === 'CANCEL' ? 'cancelled.ics' : 'invite.ics')] }) } } : s;
 
 const fake = new FakeSender();
 export const fakeOutbox = () => fake.sent;
@@ -68,21 +76,25 @@ async function mailRound(): Promise<{ rendered: number; sent: number; held: numb
     catch (e) { bad.push({ id: w.id, status: 'failed', error: `render: ${e instanceof Error ? e.message : 'error'}`.slice(0, 200) }); }
   }
   if (bad.length) await rpc('outbox_result', { p: bad });
-  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null; signin?: boolean }>; signin_reserve: number; customer_reserve: number; suppressed: string[]; unsubscribed: string[]; sent_today: { ses: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: BATCH });
+  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null; signin?: boolean; invite?: Invite | null }>; signin_reserve: number; customer_reserve: number; suppressed: string[]; unsubscribed: string[]; sent_today: { ses: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: BATCH });
   const s = senders();
   const offset = -new Date().getTimezoneOffset();
   const toronto = Math.round((new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' })).getTime() - new Date(new Date().toLocaleString('en-US', { timeZone: 'UTC' })).getTime()) / 60000);
   void offset;
   const out: Outcome[] = [];
-  const byFrom = new Map<string, OutboxRow[]>();
+  const byFrom = new Map<string, { from: string; invite: Invite | null; rows: OutboxRow[] }>();
   // sign-in mail is kept apart: everything else stops the reserve short of the daily limit, so a seller can always sign in.
   // Staff notices and marketing stop earlier still, so a customer's own email is never the one that waits for tomorrow.
-  for (const r of due.rows) { const k = `${r.signin ? 'S' : r.category === 'transactional' ? 'C' : 'O'}${r.from ?? 'BuyBack Program <sales@buybackprogram.ca>'}`; (byFrom.get(k) ?? byFrom.set(k, []).get(k)!).push({ ...r, unsubscribeUrl: r.unsubscribeUrl ?? undefined, replyTo: r.replyTo ?? undefined }); }
+  for (const r of due.rows) {
+    const from = r.from ?? 'BuyBack Program <sales@buybackprogram.ca>', k = `${r.signin ? 'S' : r.category === 'transactional' ? 'C' : 'O'}${from}${r.invite ? ` ${r.id}` : ''}`;
+    const g = byFrom.get(k) ?? { from, invite: r.invite ?? null, rows: [] };
+    g.rows.push({ ...r, unsubscribeUrl: r.unsubscribeUrl ?? undefined, replyTo: r.replyTo ?? undefined }); byFrom.set(k, g);
+  }
   let sesUsed = due.sent_today.ses;
-  for (const [key, rows] of byFrom) {
-    const from = key.slice(1), kept = key.startsWith('S') ? 0 : due.signin_reserve + (key.startsWith('C') ? 0 : due.customer_reserve), cap = Math.max(due.daily_cap - kept, 0);
+  for (const [key, { from, invite, rows }] of byFrom) {
+    const kept = key.startsWith('S') ? 0 : due.signin_reserve + (key.startsWith('C') ? 0 : due.customer_reserve), cap = Math.max(due.daily_cap - kept, 0);
     // the category picks the provider (kit 0.1.2): every category through SES (kit 0.3.0)
-    const res = await runOutbox(rows, from, s, { now: Date.now(), suppressed: new Set(due.suppressed), unsubscribed: new Set(due.unsubscribed), sesUsedToday: sesUsed, sesDailyCap: cap, sesEnabled: due.ses_enabled,
+    const res = await runOutbox(rows, from, invite ? withInvite(s, invite) : s, { now: Date.now(), suppressed: new Set(due.suppressed), unsubscribed: new Set(due.unsubscribed), sesUsedToday: sesUsed, sesDailyCap: cap, sesEnabled: due.ses_enabled,
       quiet: { from: due.quiet_from, until: due.quiet_until, offsetMinutes: toronto } });
     for (const o of res) if (o.status === 'sent') sesUsed++;
     out.push(...res);
