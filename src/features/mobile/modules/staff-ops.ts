@@ -18,6 +18,9 @@ import { companiesCsv } from '@/features/outreach/csv';
 import { viewOf, type Company, type Outreach } from '@/features/outreach/words';
 import { outreachCompanyPage, outreachPage } from './staff-ops-outreach';
 import { isMonth, monthOf, shapeAction } from './staff-ops-shape';
+import { isView as isStatementView, type List as StatementList, type StaffStatement } from '@/features/partner-statements/doc';
+import type { View as RunView } from '@/features/payout-run/run';
+import { payoutRunPage, statementPage, statementsPage } from './staff-ops-payrun';
 import type { Page } from './staff-ops-model';
 import { elevateHandlers } from './elevate-routes';
 
@@ -74,6 +77,13 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
     const i = await c.asStaff<Invoice>('staff_read', 'invoice', { id });
     return invoicePage(i, i.may_write ? await c.asStaff<InvoiceForm>('staff_read', 'invoice_form', { id }) : null, env.appUrl);
   },
+  partner_statements: async (c) => { const view = isStatementView(q(c, 'view')) ? q(c, 'view')! : 'open'; return statementsPage(await c.asStaff<StatementList>('staff_read', 'partner_statements', { view }), view); },
+  partner_statement: async (c) => {
+    const id = q(c, 'id'), [me, s] = await Promise.all([whoami(c), id && UUID.test(id) ? c.asStaff<StaffStatement | null>('staff_read', 'partner_statement_get', { id }) : null]);
+    if (!s) throw noPage();
+    return statementPage(s, me.role, env.appUrl);
+  },
+  payout_run: async (c) => payoutRunPage(await c.asStaff<RunView>('staff_read', 'payout_run_view', UUID.test(q(c, 'run') ?? '') ? { run: q(c, 'run') } : {})),
   risk: async (c) => riskPage(await c.asStaff<{ rows: RiskRow[]; flagged: number; waiting: number }>('staff_read', 'risk_list')),
   reviews: async (c) => {
     const [me, r, codes] = await Promise.all([whoami(c), c.asStaff<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), c.asStaff<Code[]>('staff_read', 'bonus_codes_list')]);

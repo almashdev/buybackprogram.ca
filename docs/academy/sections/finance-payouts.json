@@ -46,6 +46,34 @@
       ]
     },
     {
+      "title": "The payout run",
+      "scenes": [
+        {
+          "caption": "Payout run collects what is due to sellers, partners and staff once a week. Read each row, and leave one out with a reason.",
+          "points": [
+            "A row with something in its way waits by itself"
+          ]
+        },
+        {
+          "caption": "Press Checked: send on. An Admin who did not prepare it approves the whole run once."
+        },
+        {
+          "caption": "Send each payment from the bank, type its reference and press Paid. A row that dropped out changed after the approval: do not pay it."
+        }
+      ]
+    },
+    {
+      "title": "Partner statements",
+      "scenes": [
+        {
+          "caption": "Each month a draft shows what a partner earned, what is carried and what is not counted yet."
+        },
+        {
+          "caption": "Put a mistake right with a correction: its own line, with a reason the partner reads. Then press Checked, and an Admin approves it."
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {
@@ -177,6 +205,16 @@
       ],
       "answer": 2,
       "explain": "Other methods are settings that stay off unless an Admin turns them on."
+    },
+    {
+      "prompt": "A row dropped out of the approved payout run. What do you do?",
+      "options": [
+        "Pay it anyway",
+        "Do not pay it: it comes again with the next run",
+        "Change the amount"
+      ],
+      "answer": 1,
+      "explain": "The amount, the name or where the money goes changed after the approval."
     }
   ]
 }

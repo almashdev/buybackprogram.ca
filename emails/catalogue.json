@@ -890,6 +890,29 @@
   ]
  },
  {
+  "code": "partner_statement_ready",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "An Admin approves a partner's monthly statement.",
+  "timing": "At once",
+  "subject": "{{#if changed}}Your corrected statement for {{month_label}}{{else}}Your partner statement for {{month_label}}{{/if}}{{#if pays}}: {{amount}}{{/if}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "carried",
+   "carries",
+   "changed",
+   "minimum",
+   "month_label",
+   "owes",
+   "partner_name",
+   "partner_token",
+   "pays",
+   "waiting",
+   "waits"
+  ]
+ },
+ {
   "code": "payout_failed",
   "audience": "seller",
   "category": "transactional",
@@ -1711,6 +1734,23 @@
   ]
  },
  {
+  "code": "staff_partner_statements",
+  "audience": "staff_finance",
+  "category": "transactional",
+  "trigger": "The monthly partner statements are drafted, or Finance checked one and it waits for an Admin.",
+  "timing": "At once",
+  "subject": "{{#if to_approve}}Approve the statement of {{partner_name}}: {{amount}}{{else}}Partner statements to check for {{month_label}}: {{count}}{{/if}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "count",
+   "month_label",
+   "partner_name",
+   "statement_id",
+   "to_approve"
+  ]
+ },
+ {
   "code": "staff_payout_due",
   "audience": "staff_finance",
   "category": "transactional",
@@ -1739,6 +1779,26 @@
    "final_price",
    "payout_time",
    "sale_code"
+  ]
+ },
+ {
+  "code": "staff_payout_run",
+  "audience": "staff_finance",
+  "category": "transactional",
+  "trigger": "The weekly payout run is collected, waits for approval, is approved, or a payment drops out of it.",
+  "timing": "At once",
+  "subject": "{{#if collected}}Payout run to check: {{amount}} in all{{/if}}{{#if to_approve}}Approve the payout run: {{amount}}{{/if}}{{#if to_pay}}Payout run approved: {{amount}} to send{{/if}}{{#if dropped}}Do not pay {{who}}: dropped out of the payout run{{/if}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "collected",
+   "drop_why",
+   "dropped",
+   "row_amount",
+   "run_id",
+   "to_approve",
+   "to_pay",
+   "who"
   ]
  },
  {

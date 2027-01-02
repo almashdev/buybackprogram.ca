@@ -58,6 +58,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `offer_ready` | seller | transactional | Sales send the offer for a sell request. | yes |
 | `offer_reminder` | seller | transactional | An offer is still open a set number of hours before its last day. | yes |
 | `offer_withdrawn` | seller | transactional | Staff cancel a sale before the device arrives. | yes |
+| `partner_statement_ready` | seller | transactional | An Admin approves a partner's monthly statement. One to the partner, with what is paid, carried and waiting. | yes |
 | `payout_failed` | seller | transactional | A payout cannot be sent or comes back. | yes |
 | `payout_sent` | seller | transactional | Finance record a payout as sent. | yes |
 | `review_reminder` | seller | transactional | A week (setting) after the review request, when no review came. Once only. | yes |
@@ -111,12 +112,14 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_offer_declined` | staff_sales | transactional | A seller declines an offer. | yes |
 | `staff_outside_review` | staff_sales | transactional | A new review shows on the business profile. Urgent tier for 1 or 2 stars. | yes |
 | `staff_page_taken_down` | staff_sales | transactional | An Admin took down the page of a person in Sales. | yes |
+| `staff_partner_statements` | staff_finance | transactional | The monthly partner statements are drafted (Finance), or a checked one waits for approval (Admins). | yes |
 | `staff_payout_due` | staff_finance | transactional | The final price of a sale is settled. | yes |
 | `staff_payout_late` | staff_finance | transactional | A payout passes the promised time with nothing blocking it. | yes |
 | `staff_plan_ended` | staff_sales | transactional | The included Pro of a page reached its last day, or an Admin ended it. | yes |
 | `staff_plan_granted` | staff_sales | transactional | An Admin included Pro for the page of a person in Sales. | yes |
 | `staff_restore_requested` | staff_admin | transactional | A suspended staff member asked for access back. | yes |
 | `staff_review_received` | staff_sales | transactional | A seller leaves a review. Urgent tier for 1 or 2 stars. | yes |
+| `staff_payout_run` | staff_finance | transactional | The weekly payout run is collected, waits for approval (Admins), is approved, or a payment drops out of it. | yes |
 | `staff_risk_hold` | staff_finance | transactional | A device is flagged on its IMEI check, or a payout day does not match the bank. | yes |
 | `staff_self_test_done` | staff_intake | transactional | A seller sends the results of the self-test. | yes |
 | `staff_sell_request_new` | staff_sales | transactional | A sell request is saved. | yes |

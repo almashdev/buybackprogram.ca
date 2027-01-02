@@ -13,6 +13,8 @@ export const ADMIN_ACTIONS: Record<string, Record<string, FieldType>> = {
   payout_switch: { on: ['true', 'false'] },
   payout_bank_verify: { id: 'uuid' },
   payout_awx_release: { id: 'uuid', checked: 'bool' },
+  partner_statement_approve: { id: 'uuid' },
+  partner_statement_void: { id: 'uuid', reason: 'text' },
   outside_review_add: { rating: ['5', '4', '3', '2', '1'], name: 'text', body: 'long', written_on: 'date', review_url: 'text' },
   outreach_decide: { id: 'uuid', approve: 'bool', why: 'text' },
   outreach_leave_out: { id: 'uuid' },

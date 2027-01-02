@@ -2,6 +2,15 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-payout-run', date: '2027-01-02', summary: 'One payout run a week, and a monthly statement for each partner.',
+    items: [
+      'Finance: Payout run is in the Money group. It collects what is due to sellers, partners and staff. Read each row, leave one out with a reason, and send it on.',
+      'Admins: approve the whole run once. The person who prepared it cannot. A payment that changes after that drops out, and Finance is told.',
+      'Finance: send each payment from the bank, then tick it off with its reference. Pay a seller on Payouts any day: the 24 hours stay the promise.',
+      'Finance and Admins: Partner statements has a draft for each partner early in the month. One checks it, an Admin approves it, and the partner gets it by email with a PDF.',
+      'Admins: a partner is paid only by an approved statement. The smallest payment and the day are in Settings, partners.',
+      'Sales: Commissions shows when a locked month was paid.'
+    ] },
   { release: 'p2027-01-02-inbox', date: '2027-01-02', summary: 'One inbox for chats, emails, forms and messages on a sale.',
     items: [
       'Sales: Inbox takes the place of Chats and Unanswered. Who waits comes first, and one conversation has everything a person wrote.',

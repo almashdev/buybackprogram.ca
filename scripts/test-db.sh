@@ -29,6 +29,8 @@ run "$URL" -c "grant usage on schema test to anon, authenticated, service_role" 
 ERRF=$(mktemp)
 for f in "$ROOT"/db/tests/[0-9]*.sql; do run "$URL" -f "$f" > /dev/null 2> "$ERRF" || { echo "ERROR running $(basename "$f")"; tail -5 "$ERRF"; rm -f "$ERRF"; exit 1; }; done
 rm -f "$ERRF"
+# the tests that need two sessions at the same time
+bash "$ROOT/db/tests/payout_run_two_at_once.sh" "$URL" || { echo "ERROR running payout_run_two_at_once.sh"; exit 1; }
 psql -X -At "$URL" -c "select suite || ': ' || count(*) filter (where passed) || '/' || count(*) from test.results group by suite order by min(id)" 2>/dev/null || psql -X -At "$URL" -c "select count(*) filter (where passed) || '/' || count(*) from test.results"
 psql -X -At "$URL" -c "select 'FAIL ' || name || coalesce(' (' || detail || ')', '') from test.results where not passed"
 FAILED="$(psql -X -At "$URL" -c "select count(*) from test.results where not passed")"

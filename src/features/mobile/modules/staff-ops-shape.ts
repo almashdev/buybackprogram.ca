@@ -32,6 +32,18 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   invoice_pay: { id: 'uuid', method: ['etransfer', 'bank', 'cash'], amount_cents: 'cents', received_on: 'date', reference: 'text' },
   invoice_pay_undo: { id: 'uuid', payment: 'uuid', why: 'text' },
   invoice_void: { id: 'uuid', why: 'text' },
+  // partner statements and the payout run (0184): the approvals of a statement are ADMIN_ACTIONS, what pays is MONEY_ACTIONS
+  partner_statement_draft: {},
+  partner_statement_check: { id: 'uuid', net_cents: 'num' },
+  partner_statement_reopen: { id: 'uuid' },
+  partner_correction_add: { partner_id: 'uuid', way: ['off', 'add'], cents: 'cents', reason: 'text' },
+  partner_correction_drop: { id: 'uuid' },
+  payout_run_start: {},
+  payout_run_out: { id: 'uuid', reason: 'text' },
+  payout_run_back: { id: 'uuid' },
+  payout_run_prepare: { id: 'uuid' },
+  payout_run_reopen: { id: 'uuid', reason: 'text' },
+  payout_run_close: { id: 'uuid', reason: 'text' },
   ledger_entry: { posted_on: 'date', memo: 'text', ref: 'text', action: ['reverse'], id: 'text', ...Object.fromEntries(ACCOUNTS.map((k) => [k, 'text' as const])) },
   ledger_period: { month: 'date', action: ['reopen'] },
   data_check_answer: { key: 'text', subject_id: 'uuid', answer: ['later', 'correct'], reason: 'text' },
@@ -54,7 +66,9 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
 export const MONEY_ACTIONS: Record<string, Record<string, FieldType>> = {
   payout_send: { id: 'uuid', reference: 'text' },
   payout_fail: { id: 'uuid', reason: 'text' },
-  payout_awx_queue: { id: 'uuid' }
+  payout_awx_queue: { id: 'uuid' },
+  payout_run_approve: { id: 'uuid', cents: 'num' },
+  payout_run_pay: { id: 'uuid', reference: 'text' }
 };
 export const UUID36 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

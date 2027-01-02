@@ -1,6 +1,8 @@
 // Seller pages for the native app: the data of each site page, shaped into the words the site shows. Pure (unit tested).
 import { lineDetail, priceRows, type QuoteList } from '../../../lib/quote-list.ts';
 import { STATUS, cap, dollars, longDate, longWhen } from './seller-core.ts';
+import { KINDS, monthLabel, outcome, sums, type Statement } from '../../partner-statements/doc.ts';
+import { cadExact } from '../../../lib/cad.ts';
 import { ENDED, canCancel, idSide, idWords, needsId, nextForRequest, nextStep, readySteps, stop, type NextStep, type StepLink } from '../../seller/next-step.ts';
 
 export interface Method { id: string; label: string; detail_label: string | null }
@@ -262,13 +264,15 @@ export function shapeRequest(r: ReqIn, site: { email: string | null; reply: stri
     accept: r.can_accept_now && (r.quote || l) ? { heading: 'Ready to sell? Accept your quote now', text: `Take ${dollars(l ? l.total_cents : r.quote!.unit_price_cents * r.quote!.quantity)} today without waiting for our reply. You sign the bill of sale on the next page, then we send your prepaid label. We confirm the price when we inspect ${l && l.devices > 1 ? 'the devices' : 'the device'}.`, button: 'Accept this quote' } : null,
     help: `Questions? Reply to our email${site.email ? ` or write to ${site.email}` : ''}. We reply ${site.reply ?? 'soon'}.`, email: site.email };
 }
-interface PortalIn { name: string; slug: string; commission_cents: number; active: boolean; next_cents?: number | null; next_from?: string | null; leads_30d: number; leads: number; owed_cents: number; paid_cents: number; earnings: Array<{ at: string; cents: number; paid_at: string | null; device: string | null }> }
-export function shapePartner(p: PortalIn, appUrl: string) {
+interface PortalIn { name: string; slug: string; commission_cents: number; active: boolean; next_cents?: number | null; next_from?: string | null; leads_30d: number; leads: number; owed_cents: number; paid_cents: number; statements?: Statement[]; earnings: Array<{ at: string; cents: number; paid_at: string | null; device: string | null }> }
+export function shapePartner(p: PortalIn, appUrl: string, token = '') {
   const link = `${appUrl}/?ref=${p.slug}`;
   return { title: `${p.name}: your partner page`, paused: p.active ? null : 'This partnership is paused. Your link still works, but new sales do not earn a commission.', link,
     link_text: `Share it with people who have a phone, tablet or laptop to sell. A request made within 30 days of opening your link is yours. You earn ${dollars(p.commission_cents)} for each device we buy and pay for.${typeof p.next_cents === 'number' ? ` From ${p.next_from} it is ${dollars(p.next_cents)}.` : ''}`,
-    stats: [['Requests, 30 days', String(p.leads_30d)], ['Requests in all', String(p.leads)], ['Owed to you', dollars(p.owed_cents)], ['Paid to you', dollars(p.paid_cents)]] as Array<[string, string]>,
-    earnings: p.earnings.map((e) => ({ left: `${longDate(e.at)}${e.device ? `, ${e.device}` : ''}`, right: `${dollars(e.cents)} ${e.paid_at ? `(paid ${longDate(e.paid_at)})` : '(owed)'}` })), empty: 'Nothing yet. Earnings show here once a sale from your link is paid.' };
+    stats: [['Requests, 30 days', String(p.leads_30d)], ['Requests in all', String(p.leads)], ['Owed to you', cadExact(p.owed_cents)], ['Paid to you', cadExact(p.paid_cents)]] as Array<[string, string]>,
+    statements: (p.statements ?? []).map((s) => ({ title: monthLabel(s.month), text: outcome(s), pdf: `${appUrl}/partner/${token}/statement/${s.month.slice(0, 7)}/pdf`,
+      rows: [...s.lines.map((l) => ({ left: `${l.label}, ${longDate(l.on)}${l.kind === 'earning' ? '' : `, ${KINDS[l.kind].toLowerCase()}`}${l.why ? `: ${l.why}` : ''}`, right: cadExact(l.cents) })), ...sums(s).map(([left, right]) => ({ left, right }))] })),
+    earnings: p.earnings.map((e) => ({ left: `${longDate(e.at)}${e.device ? `, ${e.device}` : ''}`, right: `${cadExact(e.cents)} ${e.paid_at ? `(paid ${longDate(e.paid_at)})` : '(owed)'}` })), empty: 'Nothing yet. Earnings show here once a sale from your link is paid.' };
 }
 export function shapeReview(s: Pick<SaleIn, 'first_name' | 'title'>) {
   return { title: `${s.first_name === 'there' ? 'Hello' : s.first_name}, how did we do?`, lead: `You sold us your ${s.title}. Your review helps other people decide where to sell. We publish every honest review, high or low.`,

@@ -6,11 +6,13 @@ import { GREETING_SAID, greetingNote, type Greetings } from '@/features/greeting
 import { saveGreeting } from '@/server/actions/greetings';
 import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Kv, Table, Tabs, cad, when } from '@/features/portal/ui';
+import Link from 'next/link';
+import { cadExact } from '@/lib/cad';
 import { env } from '@/lib/env';
 import { ask, requireAdmin } from '@/server/staff';
 
 interface Prize { id: string; label: string; short: string; cents: number; min_sale_cents: number; weight: number; active: boolean; odds_pct: number | null }
-interface Partner { id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; active: boolean; next_cents: number | null; next_from: string | null; token: string; leads: number; sales_paid: number; owed_cents: number; paid_cents: number }
+interface Partner { id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; active: boolean; next_cents: number | null; next_from: string | null; token: string; leads: number; sales_paid: number; owed_cents: number; to_pay_cents: number; paid_cents: number }
 interface Campaign { id: string; subject: string; audience: string; status: string; created_at: string; sent_at: string | null; queued: number; sent: number }
 interface Post { id: string; body: string; link: string | null; channels: string[]; publish_at: string; status: string; error: string | null; pillar: string | null }
 interface Usage { today: Array<{ feature: string; calls: number; cents: number; refused: number; paused: boolean }>; days: Array<{ day: string; feature: string; cents: number }>; cap_cents: number; enabled: boolean }
@@ -75,7 +77,7 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
       <Card title="Social plan"><p className="pm" style={{ marginBottom: '.5rem' }}>{SOCIAL_INTRO} An approved post goes to the Facebook page at its time by itself.</p>
         <SocialPlanView plan={plan} origin={env.appUrl} monthHref={(m) => `/admin/growth?month=${m}`} Form={SocialForm} /></Card>
 
-      <Card title="Referral partners"><p className="pm" style={{ marginBottom: '.5rem' }}>A request within 30 days of a partner&apos;s link is theirs, and each paid sale earns their commission per device. Their private page shows no seller details.</p>
+      <Card title="Referral partners"><p className="pm" style={{ marginBottom: '.5rem' }}>A request within 30 days of a partner&apos;s link is theirs. A partner is paid by an approved <Link className="underline" href="/staff/partner-statements">monthly statement</Link>, with the <Link className="underline" href="/staff/payout-run">payout run</Link>.</p>
         <ActForm call="admin_do" name="partner_save" label="Add or update a partner" done="Saved.">
           <label className="pl" htmlFor="pt-n">Name</label><input id="pt-n" name="name" className="pi" maxLength={80} />
           <label className="pl" htmlFor="pt-s">Link name (letters, digits, dashes)</label><input id="pt-s" name="slug" className="pi" maxLength={40} placeholder="for-example-repair-shop" />
@@ -85,7 +87,7 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
         <Table caption="Partners" rows={partners} empty="No partners yet." cols={[{ head: 'Partner', cell: (p) => <>{p.name}<br /><span className="pm">{env.appUrl}/?ref={p.slug}</span></> },
           { head: 'For each device', num: true, cell: (p) => <>{cad(p.commission_cents)}{p.next_cents !== null ? <><br /><span className="pm">{cad(p.next_cents)} from {p.next_from}</span></> : null}</> }, { head: 'Leads', num: true, cell: (p) => p.leads }, { head: 'Paid sales', num: true, cell: (p) => p.sales_paid }, { head: 'Owed', num: true, cell: (p) => cad(p.owed_cents) }, { head: 'Paid', num: true, cell: (p) => cad(p.paid_cents) },
           { head: 'Their page', cell: (p) => <a href={`/partner/${p.token}`} target="_blank" rel="noopener">Open</a> },
-          { head: 'Pay', cell: (p) => p.owed_cents ? <ActForm call="admin_do" name="partner_pay" hidden={{ id: p.id }} label="Mark paid" inline done="Recorded."><label className="sr-only" htmlFor={`pp-${p.id}`}>Reference</label><input id={`pp-${p.id}`} name="reference" className="pi" placeholder="Payment reference" maxLength={80} /></ActForm> : null }]} /></Card>
+          { head: 'Pay', cell: (p) => p.to_pay_cents ? <ActForm call="admin_do" name="partner_pay" hidden={{ id: p.id }} label={`Mark ${cadExact(p.to_pay_cents)} paid`} inline done="Recorded."><label className="sr-only" htmlFor={`pp-${p.id}`}>Reference</label><input id={`pp-${p.id}`} name="reference" className="pi" placeholder="Payment reference" maxLength={80} /></ActForm> : null }]} /></Card>
 
       <Card title="Email campaigns"><p className="pm" style={{ marginBottom: '.5rem' }}>Sent only to people who may get marketing email from BuyBack Program, each with a one-click unsubscribe. At most {c.per_day} a day: a larger list goes out over the following days by itself.</p>
         <Kv rows={Object.entries(c.reach).map(([k, n]) => [AUD[k] ?? k, String(n)])} />
