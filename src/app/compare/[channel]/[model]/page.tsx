@@ -32,17 +32,17 @@ export default async function ComparePage(p: P) {
   const path = `/compare/sell-vs-${d.channel}/${m.slug}`;
   const trail = [['Home', '/'], ['Devices we buy', '/devices'], [`${m.name}: sell or ${w.title}`]] as const;
   const rows: Array<[string, string, string]> = d.channel === 'trade-in' ? [
-    ['What you get', d.top_cents ? `Money: ${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, by storage and condition` : 'Money: ask us, a person replies with an offer', 'Usually a credit toward a new device, spent where you traded'],
-    ['When you can sell', 'Any time, with or without buying something new', 'Usually only when you buy a new device'],
-    ['Payment', `${d.payout_methods || 'Interac e-Transfer'}${d.payout_time ? `, ${d.payout_time}` : ''}`, 'Credit at the time of purchase'],
+    ['What you get', d.top_cents ? `Money: ${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, by storage and condition` : 'Money: ask us, a person replies with an offer', 'Usually store credit or a gift card'],
+    ['When you can sell', 'Any time, with or without buying something new', 'Depends on the store or carrier: some ask you to buy something new'],
+    ['Payment', `${d.payout_methods || 'Interac e-Transfer'}${d.payout_time ? `, ${d.payout_time}` : ''}`, 'Ask when the credit or gift card reaches you'],
     ['If the condition differs', `A revised offer you can accept, or the device back at no cost within ${d.return_days} days`, 'Ask before you hand it over'],
     ['Your data', 'We erase every device we buy', 'Ask how the device is erased']]
     : [
-    ['Price', d.top_cents ? `${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, held ${d.quote_valid_days} days once you get your quote` : `Ask us: a person replies with an offer, held ${d.quote_valid_days} days`, 'Whatever a buyer agrees to, after back and forth'],
+    ['Price', d.top_cents ? `${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, held ${d.quote_valid_days} days once you get your quote` : `Ask us: a person replies with an offer, held ${d.quote_valid_days} days`, 'The price a buyer agrees to, which can be more than we pay'],
     ['Your time', 'A two-minute quote, then a prepaid label or a drop-off', 'Photos, a listing, questions, meeting strangers'],
     ['Payment risk', `We pay you by ${d.payout_methods || 'Interac e-Transfer'}${d.payout_time ? `, ${d.payout_time}` : ''}`, 'Fake payments and returns are your risk'],
     ['If something is wrong', `A revised offer, or the device back at no cost within ${d.return_days} days`, 'Disputes with the buyer are yours to settle'],
-    ['Your data', 'We erase every device we buy', 'You must erase it yourself and trust the buyer']];
+    ['Your data', 'We erase every device we buy', 'You erase it yourself before you hand it over']];
   const qa = [
     { question: `How much do you pay for ${an(m.name)} ${m.name}?`, answer: d.top_cents ? `Today we pay ${dollars(d.low_cents)} to ${dollars(d.top_cents)} for ${an(m.name)} ${m.name}, depending on storage and condition. This page lists every price.` : `We have no online price for ${an(m.name)} ${m.name} today. Send us the details and a person replies with an offer.` },
     { question: 'How long is your price held?', answer: `Your quote holds the price for ${d.quote_valid_days} days. We confirm it when we inspect the device.` },
