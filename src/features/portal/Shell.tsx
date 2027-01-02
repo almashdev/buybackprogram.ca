@@ -35,8 +35,8 @@ export async function Shell({ children }: { children: React.ReactNode }) {
   const [gate, who, t, stuck, usage, lost, sorts] = await Promise.all([
     gateAllows(path, LEARN) ? null : learn.gate(me.id).catch(() => null),
     ask<{ name: string; role: string }>('staff_read', 'whoami'),
-    settle(ask<{ alerts_unread: number; todos_open: number; leads: { pool: number }; sales: { bench: number; returns: number }; payouts: { due: number }; ids_pending: number }>('staff_read', 'today'),
-      { alerts_unread: 0, todos_open: 0, leads: { pool: 0 }, sales: { bench: 0, returns: 0 }, payouts: { due: 0 }, ids_pending: 0 }, 'menu counts'),
+    settle(ask<{ alerts_unread: number; todos_open: number; leads: { pool: number }; sales: { bench: number; returns: number }; payouts: { due: number }; ids_pending: number; inbox: number }>('staff_read', 'today'),
+      { alerts_unread: 0, todos_open: 0, leads: { pool: 0 }, sales: { bench: 0, returns: 0 }, payouts: { due: 0 }, ids_pending: 0, inbox: 0 }, 'menu counts'),
     settle(ask<{ on: boolean; idle_minutes: number; errors: number }>('staff_read', 'stuck_settings'), { on: false, idle_minutes: 4, errors: 2 }, 'stuck help'),
     // Admin only: a service at its warning share or past it, in money where it costs money (usage guard)
     me.role === 'admin' ? settle(ask<Array<{ level: string; text: string }>>('admin_read', 'usage_banner'), [], 'usage banner') : Promise.resolve([] as Array<{ level: string; text: string }>),
@@ -50,7 +50,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       <PortalMenu className="pnav">
         <p className="pnav__brand">BuyBack<span>Program</span></p>
         <form action="/staff/search" className="pnav__find" role="search"><label className="sr-only" htmlFor="pnav-q">Find a sale, a person or a page</label><input id="pnav-q" name="q" type="search" placeholder="Find anything" maxLength={60} autoComplete="off" /></form>
-        <NavGroups top={TOP} groups={menuFor(me.role)} counts={{ todos: t.todos_open, alerts: t.alerts_unread, pool: t.leads.pool, bench: t.sales.bench + t.sales.returns, due: t.payouts.due, ids: t.ids_pending }} />
+        <NavGroups top={TOP} groups={menuFor(me.role)} counts={{ todos: t.todos_open, alerts: t.alerts_unread, pool: t.leads.pool, bench: t.sales.bench + t.sales.returns, due: t.payouts.due, ids: t.ids_pending, inbox: t.inbox }} />
         <div className="pnav__who"><p>{who.name}</p><p>{who.role}</p><StaffGuide role={me.role} />
           <SignOutForm sides={['staff']} action="/sso/logout"><button className="pb" style={{ marginTop: '.5rem' }}>Sign out</button></SignOutForm>
           <MotionPauseToggle className="pnav__pause" /></div>

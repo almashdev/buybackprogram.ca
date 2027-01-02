@@ -1,7 +1,7 @@
 // A small PDF writer for the certified copy of a signed bill of sale: text pages in Helvetica, nothing else. It is here
 // because the copy must be byte-for-byte reproducible from the signed text, with no browser and no heavy library.
 const W = 612, H = 792, M = 64, SIZE = 10.5, LEAD = 15, MAX = 92;
-const esc = (s: string) => s.replace(/[^\x20-\x7e]/g, (c) => ({ '’': "'", '‘': "'", '“': '"', '”': '"', 'é': 'e', 'è': 'e', 'à': 'a', 'ç': 'c' })[c] ?? '?').replace(/([\\()])/g, '\\$1');
+const esc = (s: string) => s.replace(/[^\x20-\x7e]/g, (c) => ({ '’': "'", '‘': "'", '“': '"', '”': '"', 'é': 'e', 'è': 'e', 'à': 'a', 'ç': 'c' })[c] ?? c.normalize('NFD').match(/^[\x20-\x7e]/)?.[0] ?? '?').replace(/([\\()])/g, '\\$1');
 function wrap(text: string): string[] {
   const out: string[] = [];
   for (const para of text.split('\n')) {
@@ -46,9 +46,9 @@ export function textPdf(title: string, body: string, footer: string[]): Uint8Arr
   }));
 }
 
-/** A branded certificate: navy band with the wordmark, facts, a table, and the QR code of the page that checks it. */
-export interface CertificatePdf { title: string; intro: string; facts: Array<[string, string]>; head: string[]; widths: number[]; rows: string[][]; notes: string[]; check: { url: string; text: string; qr: boolean[][] } }
-export function certificatePdf(d: CertificatePdf): Uint8Array {
+/** A branded page: navy band with the wordmark, facts, a table and notes. A certificate also gets the QR code of the page that checks it. */
+export interface BrandedPdf { title: string; intro: string; facts: Array<[string, string]>; head: string[]; widths: number[]; rows: string[][]; notes: string[]; check?: { url: string; text: string; qr: boolean[][] } }
+export function brandedPdf(d: BrandedPdf): Uint8Array {
   const NAVY = '0.059 0.106 0.176', AMBER = '0.961 0.62 0.043', GREY = '0.294 0.333 0.388', L = 48, R = W - 48;
   const text = (x: number, y: number, s: string, size = 9.5, bold = false, rgb = NAVY) => `${rgb} rg BT /F${bold ? 2 : 1} ${size} Tf ${x} ${y} Td (${esc(s)}) Tj ET\n`;
   const rect = (x: number, y: number, w: number, h: number, rgb: string) => `${rgb} rg ${x} ${y} ${w} ${h} re f\n`;
@@ -57,7 +57,7 @@ export function certificatePdf(d: CertificatePdf): Uint8Array {
     for (const word of s.split(' ').flatMap((x) => x.match(new RegExp(`.{1,${max}}`, 'g')) ?? [''])) { if (line && `${line} ${word}`.length > max) { out.push(line); line = word; } else line = line ? `${line} ${word}` : word; }
     return [...out, line]; };
   const at = d.widths.map((_, i) => L + d.widths.slice(0, i).reduce((a, b) => a + b, 0));
-  const BOTTOM = 150, pages: string[] = [];
+  const check = d.check, BOTTOM = check ? 150 : 84, pages: string[] = [];
   let c = '', y = 0;
   const open = () => {
     c = rect(0, H - 84, W, 84, NAVY) + rect(0, H - 88, W, 4, AMBER) + rect(L, H - 58, 30, 30, AMBER) + text(L + 9, H - 50, 'B', 18, true) + text(L + 42, H - 49, 'BuyBack', 17, true, '1 1 1') + text(L + 116, H - 49, 'Program', 17, true, AMBER);
@@ -68,7 +68,7 @@ export function certificatePdf(d: CertificatePdf): Uint8Array {
   c += text(L, y, d.title, 22, true); y -= 24;
   for (const l of wrap(d.intro)) { c += text(L, y, l, 10, false, GREY); y -= 14; }
   y -= 10;
-  for (const [k, v] of d.facts) { c += text(L, y, k, 9.5, false, GREY) + text(L + 130, y, v, 10.5, true); y -= 17; }
+  for (const [k, v] of d.facts) { c += text(L, y, k, 9.5, false, GREY); for (const l of cell(v, R - L - 150)) { c += text(L + 130, y, l, 10.5, true); y -= 17; } }
   y -= 14; header();
   for (const r of d.rows) {
     const cells = r.map((s, i) => cell(s, d.widths[i]!)), h = Math.max(...cells.map((x) => x.length)) * 12 + 8;
@@ -78,7 +78,7 @@ export function certificatePdf(d: CertificatePdf): Uint8Array {
   }
   for (const n of d.notes) for (const l of wrap(n)) { if (y < BOTTOM) { pages.push(c); open(); } c += text(L, y - 4, l, 9, false, GREY); y -= 13; }
   pages.push(c);
-  const px = 82 / d.check.qr.length;
-  const qr = rect(L - 4, 40, 90, 90, '1 1 1') + `0 0 0 rg\n${d.check.qr.flatMap((row, r) => row.map((on, k) => (on ? `${(L + k * px).toFixed(2)} ${(126 - (r + 1) * px).toFixed(2)} ${(px + 0.05).toFixed(2)} ${(px + 0.05).toFixed(2)} re\n` : ''))).join('')}f\n`;
-  return assemble(pages.map((p, n) => p + qr + text(L + 100, 108, d.check.text, 9.5, true) + text(L + 100, 92, d.check.url, 9.5) + text(L + 100, 60, 'BuyBack Program, buybackprogram.ca', 8.5, false, GREY) + text(R - 52, 60, `Page ${n + 1} of ${pages.length}`, 8.5, false, GREY)));
+  const px = check ? 82 / check.qr.length : 0;
+  const qr = !check ? '' : rect(L - 4, 40, 90, 90, '1 1 1') + `0 0 0 rg\n${check.qr.flatMap((row, r) => row.map((on, k) => (on ? `${(L + k * px).toFixed(2)} ${(126 - (r + 1) * px).toFixed(2)} ${(px + 0.05).toFixed(2)} ${(px + 0.05).toFixed(2)} re\n` : ''))).join('')}f\n` + text(L + 100, 108, check.text, 9.5, true) + text(L + 100, 92, check.url, 9.5);
+  return assemble(pages.map((p, n) => p + qr + text(check ? L + 100 : L, 60, 'BuyBack Program, buybackprogram.ca', 8.5, false, GREY) + text(R - 52, 60, `Page ${n + 1} of ${pages.length}`, 8.5, false, GREY)));
 }

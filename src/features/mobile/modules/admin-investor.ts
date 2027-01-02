@@ -1,6 +1,8 @@
 import 'server-only';
 import { investorEmail, investorLibrary, investorMe, investorNoticesRead, newToken, sha256Hex, downloadName, validLink } from '@almash/kit/investor';
 import { signFileUrl } from '@almash/kit/storage';
+import { appChoices } from '@/features/email-choices/model';
+import { readChoices, saveFromApp } from '@/server/email-choices';
 import { env } from '@/lib/env';
 import { BUSINESS, investorDeps, investorFeedItems } from '@/server/investor';
 import { allowed, clientKey } from '@/server/forms';
@@ -47,6 +49,8 @@ export const investorHandlers: Handler[] = [
       default: return fail('Not found.', 'not_found', 404);
     }
   } },
+  { method: 'POST', pattern: '/investor/emails', auth: 'public', perMinute: 60, run: async (c) => appChoices(await readChoices((await session(c.body)).me.email, ['investor'])) },
+  { method: 'POST', pattern: '/investor/emails/save', auth: 'public', perMinute: 60, run: async (c) => saveFromApp((await session(c.body)).me.email, 'investor', c.body) },
   // one document: a deck link, or a PDF through the site's 5-minute signed link (the file itself, never a page)
   { method: 'POST', pattern: '/investor/document', auth: 'public', perMinute: 30, run: async (c) => {
     const { cookie } = await session(c.body), item = String(obj(c.body).item ?? '');

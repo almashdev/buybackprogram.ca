@@ -5,9 +5,9 @@ The route-name matrix over-reports gaps, so each row below was checked by openin
 
 | Area | CarmaCars | BuyBack (checked Dec 5) | Fix | Status |
 |---|---|---|---|---|
-| Unanswered desk | /admin/unanswered, /staff/unanswered | lead counter only, no list | `/staff/unanswered` (0070): leads without a first reply and waiting chats, late marked | done |
+| Unanswered desk | /admin/unanswered, /staff/unanswered | lead counter only, no list | `/staff/inbox`, tab Waiting (0174) | done |
 | Tasks desk | /admin/tasks | `/staff/todos` has add, close, snooze | none | exists |
-| Messages inbox | /admin/messages | `/staff/chats` (waiting first, AI answers) plus the hub shared line | none | exists |
+| Messages inbox | /admin/messages | `/staff/inbox` (0174: chats, emails, forms and sale messages, who waits first) plus the hub shared line | none | exists |
 | Audit log | /admin/audit | `/staff/activity` (per person) | none | exists |
 | Bug reports | /admin/bug-reports | "Report a bug" in `/staff/activity?bug=1`, read under `/admin/health` | none | exists |
 | Live visitors, live map | /admin/live | `/staff/visitors`, `/staff/live-map` | none | exists |

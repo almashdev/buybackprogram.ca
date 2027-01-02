@@ -6,7 +6,7 @@ import type { Deck } from '@almash/kit/learn';
 export const deck: Deck = {
   business: 'BuyBack Program',
   title: 'BuyBack Program: investor deck',
-  asOf: '2026-12-25',
+  asOf: '2027-01-02',
   slides: [
     { kind: 'title', title: 'BuyBack Program', subtitle: 'Sell your used phone, tablet or laptop for a fair price, paid by Interac e-Transfer.' },
     { kind: 'points', title: 'The problem', points: [
@@ -26,6 +26,8 @@ export const deck: Deck = {
       'Staff portal by role: Sales leads and offers, Intake receiving, device tests and grading, Finance ID checks, payouts and the books.',
       'Admin: settings without a deploy, payout approvals, search pages, site health, staff training.',
       'Business deals: device list, one offer, courier pickup and one payout statement.',
+      'Sales tools: new leads in turns, booked calls, invoices, outreach to businesses, and one inbox for email, chat and texts.',
+      'Money out: one weekly run with a second person to approve it, signed partner terms and monthly partner statements.',
       'A phone app for iPhone, iPad and Android that covers sellers and every staff role.'
     ], note: 'Not open to the public yet: the web address is still to be registered. Built on the shared Almash platform: own database, single sign-on for staff, shared phone line.' },
     { kind: 'figures', title: 'What we buy', figures: [

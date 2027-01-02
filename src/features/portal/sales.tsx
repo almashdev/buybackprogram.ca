@@ -1,5 +1,6 @@
+import { exact } from '@/lib/cad';
 import Link from 'next/link';
-import { Badge, cad, when } from './ui';
+import { Badge, when } from './ui';
 
 export interface SaleRow { id: string; code: string; status: string; kind: string; title: string; quantity: number; offer_cents: number; final_cents: number | null; route: string | null; seller_name: string | null; owner_id: string | null; owner_name: string | null;
   created_at: string; updated_at: string; expires_at: string | null; received_at: string | null; next: string | null; lead_id: string | null; ready?: Ready | null }
@@ -14,7 +15,7 @@ export const saleCols = [
   { head: 'Sale', cell: (s: SaleRow) => <Link href={`/staff/sales/${s.id}`}>{s.code}</Link> },
   { head: 'Device', cell: (s: SaleRow) => s.title },
   { head: 'Seller', cell: (s: SaleRow) => s.seller_name ?? '' },
-  { head: 'Amount', num: true, cell: (s: SaleRow) => cad(s.final_cents ?? s.offer_cents) },
+  { head: 'Amount', num: true, cell: (s: SaleRow) => exact(s.final_cents ?? s.offer_cents) },
   { head: 'Status', cell: (s: SaleRow) => StatusBadge({ s: s.status }) },
   { head: 'Next', cell: (s: SaleRow) => s.next ?? '' },
   { head: 'Updated', cell: (s: SaleRow) => when(s.updated_at) },

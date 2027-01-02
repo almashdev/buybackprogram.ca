@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { rpc } from '@/server/db';
 import { runMail } from '@/server/mail';
 import { env } from '@/lib/env';
+import { newWords } from '@almash/kit/mail-in';
 import { HEADERS, sortMail } from '@/features/inbound/sort';
 
 // Email sent to any of our addresses, passed on by the email worker (infra/cloudflare/email-forwarder). Signed with
@@ -16,11 +17,13 @@ export async function POST(req: Request) {
   try { b = JSON.parse(raw); } catch { return new Response('bad body', { status: 400 }); }
   const s = (k: string, n: number) => (typeof b[k] === 'string' ? (b[k] as string).slice(0, n) : null);
   const raws = b.headers && typeof b.headers === 'object' ? b.headers as Record<string, unknown> : {};
-  const headers = Object.fromEntries(HEADERS.flatMap((k) => (typeof raws[k] === 'string' ? [[k, (raws[k] as string).slice(0, 200)]] : [])));
+  const headers = Object.fromEntries(HEADERS.flatMap((k) => (typeof raws[k] === 'string' ? [[k, (raws[k] as string).slice(0, k === 'references' ? 4000 : 200)]] : [])));
   const from = s('from', 200) ?? '', subject = s('subject', 300) ?? '', text = s('text', 20_000) ?? '', bounce = s('bounce', 200) ?? '';
   // an empty or mailer-daemon bounce address is how mail servers send their own reports
   const why = sortMail({ from, subject, text, headers }) ?? (/^(mailer-daemon|postmaster)@/i.test(bounce) ? 'automatic' : null);
-  const r = await rpc<{ matched: string }>('inbound_email_take', { p: { from, name: s('name', 120), to: s('to', 200), subject, text, message_id: s('message_id', 300), auto: b.auto === true, why } });
+  const r = await rpc<{ matched: string }>('inbox_mail_in', { p: { from, name: s('name', 120), to: s('to', 200), subject, text, message_id: s('message_id', 300), auto: b.auto === true, why,
+    // what they wrote now, without our email below it, and the emails of ours it answers
+    words: newWords(text), in_reply_to: [headers['in-reply-to'], headers.references].filter(Boolean).join(' ') || null } });
   await runMail().catch(() => undefined);
   return Response.json({ ok: true, matched: r.matched });
 }

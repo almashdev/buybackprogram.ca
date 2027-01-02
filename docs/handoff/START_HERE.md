@@ -1,29 +1,28 @@
 # START HERE
 
-You are this business's Claude Code project (the owner talks to you here). Use Opus unless he says otherwise. Be mindful of usage: read only what you need, at most 3 helpers with short reports, one combined CI run per release, cheaper model for routine work. Work on branch `rebuild` (main is the old live site; never push unfinished work to main).
+You are this business's Claude Code project (the owner talks to you here). Use Opus unless he says otherwise. Be mindful of usage: read only what you need, at most 3 helpers with short reports, one combined CI run per release, a cheaper model for routine work.
 
-Read first, in order: docs/handoff/SESSION_BRIEF.md (owner rules, hosting, careers contract, kit versions), docs/handoff/CLAUDE.md, docs/handoff/BUILD_PLAN.md (status per row), docs/handoff/EXISTING.md, docs/handoff/OPEN_QUESTIONS.md, docs/handoff/SEO_PAGES.md, docs/releases/*, the knowledge base file if present, and docs/security-hotfix/README.md.
+**Branch:** `main` is the source of truth. Work on a short branch and merge it by pull request after the checks pass.
 
-State: the last commit "WIP: work saved when the builder was stopped" holds unchecked work from a helper that was cut off mid-task. Review it, keep what is sound, fix or finish the rest, and run the full local checks before anything else.
+**State (checked 2027-01-02, schema 0179):** the site, the database and the phone app are built. Nothing is deployed, because nobody owns buybackprogram.ca yet. The Almash server is running. The steps to go live are in `docs/handoff/GO_LIVE.md`.
+
+Read first, in order: `CLAUDE.md` (owner rules), `docs/knowledge-base.md` (where things live), the newest files in `docs/releases/` and `docs/changes/`, `docs/owner/requirements.md`, `docs/handoff/OPEN_QUESTIONS.md`. For history only: `SESSION_BRIEF.md`, `BUILD_PLAN.md` and `EXISTING.md` in this folder describe the plan of November 2026. Where they differ from the code, the code is right.
 
 Owner rules (non-negotiable):
-- Hosting is the CarmaCars setup: the Almash OVH server (Next.js standalone in a per-business container behind Caddy), Cloudflare for DNS/proxy, self-hosted Supabase/Postgres, SES for transactional email, Resend free tier for marketing only, the shared Quo phone line through the hub. NEVER Vercel (the old sites are on Vercel only until they move to the server; then the Vercel project is deleted). No Cloudflare Workers hosting.
+- Hosting is the Almash server: Next.js standalone in its own container behind Caddy, Cloudflare for DNS and proxy, self-hosted Postgres. Never Vercel, never Cloudflare Workers hosting.
+- Every email goes through Amazon SES, marketing too.
 - GitHub is the source of truth for code and database (numbered migrations).
-- Every email in this business's own branding. All merch is CarmaCars (never build merch here).
-- Shared phone line: rings everyone, staff greet with their own name, callers routed by which business's database they exist in, one thread per number, STOP covers all businesses, never per-rep numbers, no "this call may be recorded" notice.
-- Lead-capture prize games (copy CarmaCars' games). Careers sync to almash.ca/careers via the fixed feed contract in SESSION_BRIEF.md; no pay figures in the repo.
-- iOS and Android apps for every business (Capacitor, copied from CarmaCars), per the plan's apps release.
-- Never invent reviews, testimonials, stats or prices; flag unverified claims. No long dashes in user-facing copy.
-- Re-vendor packages/kit from github.com/almashdev/almash branch `platform` (kit 0.1.3: fail-closed rate limits, grants, jsonb fix, SES/Resend routing by category, payments, esign, places) and apply its upgrade templates as new migrations.
-- Never print or commit secrets; never ask the owner to paste secrets in chat.
-- The CarmaCars source to copy patterns from is github.com/carmacars/carmacars (read only; never put this business's data there).
+- Every email in this business's own branding. Merch is never built here.
+- Shared phone line through the hub: rings everyone, staff greet with their own name, callers routed by which business's database they exist in, one thread per number, STOP covers all businesses, never per-rep numbers, no "this call may be recorded" notice.
+- Lead-capture prize games. Careers sync to almash.ca/careers through the feed contract in `SESSION_BRIEF.md`. No pay figures in the repo.
+- iOS and Android apps for every business. This one is fully native: `apps/buyback-native` (Expo, React Native). Steps: `docs/apps/native-publish.md`.
+- Never invent reviews, testimonials, stats or prices. Flag unverified claims. No long dashes.
+- `@almash/kit` is installed at the tag in `package.json`. Never copy its files here. Its upgrade templates become new migrations.
+- Never print or commit secrets. Never ask the owner to paste secrets in chat.
+- The reference platform's code is read only. Its data never comes here.
 
-Live-site security: docs/security-hotfix/ holds patches for the CURRENT live site (0001 security, 0002 hosting move). First job: verify 0001 applies cleanly on main, run its checks, and push it to main so the live site is fixed now; list in your report the owner-only steps from that README. 0002 waits for the server.
-
-Server: the Almash OVH server is not bought yet (the owner said he'd buy it tonight). Prepare everything to deploy to it; don't block on it.
-
-Then build: finish the current release, then the next ones, one at a time with release notes and full checks before each push.
+`docs/security-hotfix/` holds two patches for the old site, which `main` has replaced. Do not apply them here.
 
 ## This business
 
-Payout copy default: Interac e-Transfer within one business day; the old site also offered cash, crypto and cheque: add those as settings switched off and tell the owner. Removed unsourced "10,000+ phones / 500+ sellers" stats and 4 testimonials. Place pages noindex until Ontario shipping days are confirmed.
+Payouts go by Interac e-Transfer within one business day by default. The old site also offered cash, crypto and cheque: those are settings. The unsourced "10,000+ phones / 500+ sellers" figures and 4 testimonials were removed: do not bring them back.

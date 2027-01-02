@@ -1,3 +1,6 @@
+import { staffInbox } from '@/server/inbox';
+import { sentWords, waitsParams, type WaitsSent } from '@/features/portal/waits';
+import { mayOffer, mayReopen, maySignAgain, ownSales, type LeadSale } from '@/lib/lead-sales';
 import { foundWords } from '@/lib/found-words';
 import { contactOpen, noEmail, noText } from '@/lib/seller-reach';
 import 'server-only';
@@ -18,7 +21,9 @@ import { catalogue, type Catalogue } from '@/server/site';
 import { pagesLike } from '@/features/portal/menu';
 import { filesHandlers } from './files-pdf';
 import { staffOpsAdminHandlers } from './staff-ops-admin-routes';
-import { BUG_STATUSES, BUSINESS_VIEWS, DAYS, LEAD_SCOPES, SALE_VIEWS, byCity, def, htmlBlocks, offerListFields, parsePriceCsv, pickOf, portalRoles, readAct, withOptions, type ActionDef } from './staff-sales-shape';
+import { shortWhen } from '@/lib/dates';
+import { fieldTime, fixLine, INTRO as STEP_INTRO, lastStep, open as openSteps, shut, TITLE as STEP_TITLE, type Step, type StepFix } from '../../sale-steps/words.ts';
+import { BUG_STATUSES, BUSINESS_VIEWS, DAYS, LEAD_SCOPES, SALE_VIEWS, byCity, calendarVM, def, htmlBlocks, offerListFields, parsePriceCsv, pickOf, portalRoles, readAct, withOptions, type ActionDef } from './staff-sales-shape';
 
 // REQ-094: the Sales desk and the pages every staff member shares (home, leads, chats, to-dos, sales, scorecard, academy, guide).
 // Each handler reads with the same staff_read name the website page uses and the database checks the role. A write goes through
@@ -29,6 +34,11 @@ const get = (pattern: string, run: Handler['run'], perMinute = 60): Handler => (
 const read = <T = Row>(c: Ctx, name: string, p: Record<string, unknown> = {}) => c.asStaff<T>('staff_read', name, p);
 const settle = async <T>(p: Promise<T>, fallback: T): Promise<T> => { try { return await p; } catch { return fallback; } };
 const uuid = (c: Ctx, k = 'id') => { const v = c.params[k]; if (!v || !UUID.test(v)) throw new MobileError('That was not found.', 'not_found', 404); return v; };
+const inbox = async <T = Row>(c: Ctx, body: Row): Promise<T> => {
+  const r = await staffInbox(c.staff!.staff_id, (call, name, p) => c.asStaff(call, name, p), body);
+  if (!r.ok) throw new MobileError(String(r.error ?? 'That did not work. Try again.'));
+  return r.data as T;
+};
 const me = (c: Ctx) => read<{ name: string | null; role: string; owner?: boolean }>(c, 'whoami');
 const learnId = (c: Ctx) => c.staff!.staff_id;
 
@@ -36,14 +46,15 @@ const modelOpts = (cat: Catalogue, first: string) => [{ value: '', label: first 
 
 function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null, models: Array<{ slug: string; name: string }>): ActionDef[] {
   const id = String(l.id), open = !['won', 'lost', 'spam'].includes(String(l.status)), out: ActionDef[] = [];
-  const sale = (person?.sales ?? []).find((x) => x.lead);
-  if (open && !l.owner_id) out.push(def('lead_claim', { id }));
+  const offer = mayOffer(String(l.status), ownSales(person?.sales as unknown as LeadSale[] | undefined));
+  const theirs = !!l.offered_until && !l.offered_mine && role !== 'admin'; // the turn of a colleague (0182)
+  if (open && !l.owner_id && !theirs) out.push(def('lead_claim', { id }));
   if (open && l.mine) out.push(def('lead_release', { id }));
-  if (open) out.push(def('lead_hold', { id }));
+  if (open && !theirs) out.push(def('lead_hold', { id }));
   const full = typeof l.phone === 'string' && !l.phone.includes('•');
   if (!full && l.phone && role === 'sales' && !l.phone_ask_open) out.push(def('lead_phone_ask', { id }));
-  if (!sale && open && l.kind === 'bulk') out.push(def('bulk_deal_create', { lead_id: id }));
-  else if (!sale && open && l.kind !== 'contact') {
+  if (offer && l.kind === 'bulk') out.push(def('bulk_deal_create', { lead_id: id }));
+  else if (offer && l.kind !== 'contact') {
     const q = l.quote as Row | null; const d = (l.device ?? {}) as Record<string, string | undefined>;
     let fields = def('offer_create').fields;
     const lines = (l.list as QuoteList | null | undefined)?.lines ?? [];
@@ -57,17 +68,32 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
     if (hidden.length) out.push(def('lead_phone_unlock', { id }, { fields: def('lead_phone_unlock').fields.map((x) => x.k === 'to' ? { ...x, options: hidden.map((p) => ({ value: p.id, label: p.name })) } : x) }));
   }
   if (open && full) for (const t of CALL_TAPS) out.push(def('lead_outcome', { id, result: t.result, again: t.again, lost_why: t.lost_why }, { label: `${t.label}: ${t.next.charAt(0).toLowerCase()}${t.next.slice(1)}` }));
+  const calls = l.calls as { next: Row | null; open: Row | null; slots: Array<{ value: string; label: string }> } | undefined, next = calls?.next, slots = calls?.slots ?? [];
+  const times = (name: string) => def(name).fields.flatMap((x) => x.k !== 'slot' ? [slots.length ? x : { ...x, label: x.label.replace('Or another time', 'Time') }] : slots.length ? [{ ...x, options: [{ value: '', label: 'Choose a time' }, ...slots] }] : []);
+  const over = next?.started ? next : next ? null : calls?.open;
+  if (over) out.push(def('call_outcome', { id: String(over.id) }));
+  else if (next) out.push(def('call_move', { id: String(next.id) }, { fields: times('call_move') }), def('call_cancel', { id: String(next.id) }));
+  else if (open && l.has_phone) { if (l.has_email && slots.length) out.push(def('call_link_send', { id })); out.push(def('call_book', { id }, { fields: times('call_book') })); }
   out.push(def('lead_note_add', { id }, { fields: def('lead_note_add').fields.map((x) => x.k === 'kind' ? { ...x, init: l.has_phone && !l.first_reply_at ? 'call' : 'note' } : x) }));
-  if (open && l.email && !sale && ['sell', 'bulk', 'ask_us'].includes(String(l.kind))) out.push(def('lead_ask_details', { id }), def('lead_decline', { id }));
+  if (open && l.email && offer && ['sell', 'bulk', 'ask_us'].includes(String(l.kind))) out.push(def('lead_ask_details', { id }), def('lead_decline', { id }));
   if (open) out.push(def('lead_set_status', { id }, { fields: def('lead_set_status').fields.map((x) => x.k === 'status' ? { ...x, init: String(l.status) } : x) }));
   return out;
 }
 
 const reachOf = (s: Row) => ({ status: String(s.status), email: (s.email as string | null) ?? null, phone: (s.phone as string | null) ?? null, seller_id: (s.seller_id as string | null) ?? null });
+/** Set a wrong step right, as on the website's sale page: what this person may do, in words and forms. */
+function stepFix(s: Row, role: string) {
+  if (!['admin', 'sales', 'intake'].includes(role)) return null;
+  const id = String(s.id), steps = s.steps as Step[] | undefined, fixes = ((s.step_fixes ?? []) as StepFix[]).map(fixLine), may = openSteps(steps), last = lastStep(steps);
+  if (!steps?.length && !fixes.length) return null;
+  return { title: STEP_TITLE, intro: may.length ? STEP_INTRO : shut(steps), stays: last?.stays ? `${last.name}: ${last.stays}` : null, fixes, acts: [
+    ...(last && !last.stays ? [def('sale_step_undo', { id, step: last.step }, { label: `Undo "${last.name}"` })] : []),
+    ...(may.length ? [def('sale_step_move', { id }, { fields: withOptions('sale_step_move', 'step', may.map((x) => ({ value: x.step, label: `${x.name}, ${shortWhen(x.at)}` })), may[0]!.step).map((x) => (x.k === 'at' ? { ...x, init: fieldTime(may[0]!.at).replace('T', ' ') } : x)) })] : [])] };
+}
 function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
   const id = String(s.id), status = String(s.status), admin = role === 'admin', sales = admin || role === 'sales', intake = admin || role === 'intake';
   const out: ActionDef[] = [];
-  if (sales && ['requested', 'expired', 'declined'].includes(status)) out.push(def('offer_send', { id }, { label: status === 'requested' ? 'Send the offer' : 'Reopen and send again' }));
+  if (sales && ['requested', 'expired', 'declined'].includes(status) && mayReopen(s.same_request as Array<{ status: string; newer: boolean }>)) out.push(def('offer_send', { id }, { label: status === 'requested' ? 'Send the offer' : 'Reopen and send again' }));
   if (sales && status === 'offered') out.push(def('offer_resend', { id }));
   if (intake && ['accepted', 'label_sent', 'dropoff_booked'].includes(status) && s.signed) {
     out.push(def('label_set', { id }, { fields: def('label_set').fields.map((x) => x.k === 'carrier' ? { ...x, init: String(s.carrier ?? 'Canada Post') } : x.k === 'tracking' ? { ...x, init: String(s.tracking ?? '') } : x) }), def('dropoff_set', { id }), def('intake_receive', { id }));
@@ -81,6 +107,7 @@ function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
   if (sales && !noEmail(reach)) out.push(def('sale_message_send', { id }));
   if (sales && !noText(reach)) out.push(def('sale_text_send', { id }));
   if (sales && s.seller_id) out.push(def('seller_person_only', { id, on: s.person_only ? 'false' : 'true' }, s.person_only ? { label: 'Let the automatic messages start again' } : {}));
+  if (maySignAgain(role, { status, signed: s.signed, sign_again: s.sign_again })) out.push(def('sale_sign_again', { id }, s.sign_again ? { label: 'Send the link again', fields: [] } : {}));
   out.push(def('sale_note_add', { id }));
   if (admin && ['paid_out', 'closed'].includes(status)) out.push(def('payout_correct', { sale_id: id }));
   if (sales && ['requested', 'offered', 'accepted', 'label_sent', 'dropoff_booked'].includes(status)) out.push(def('offer_withdraw', { id }));
@@ -94,12 +121,13 @@ export const staffSalesHandlers: Handler[] = [
 
   // /staff: the hub. The counts, the greeting, the newest leads and the open to-dos, each read on its own (one failed read leaves its part empty).
   get('/staff/today', async (c) => {
-    const [who, today, todos, hi, chats, seen] = await Promise.all([me(c), settle<{ ok: boolean; v: Row | null }>(read(c, 'today').then((x) => ({ ok: true, v: x })), { ok: false, v: null }), settle(read<Row[]>(c, 'todos_list'), [] as Row[]), settle(read<Row | null>(c, 'greeting'), null),
-      settle(read<{ tag: string; groups: Array<{ grp: string; title: string; url: string | null; joined_at: string | null }> } | null>(c, 'work_chats'), null), settle(read<{ seen: string[] } | null>(c, 'release_seen'), null)]);
+    const [who, today, todos, hi, chats, seen, cal] = await Promise.all([me(c), settle<{ ok: boolean; v: Row | null }>(read(c, 'today').then((x) => ({ ok: true, v: x })), { ok: false, v: null }), settle(read<Row[]>(c, 'todos_list'), [] as Row[]), settle(read<Row | null>(c, 'greeting'), null),
+      settle(read<{ tag: string; groups: Array<{ grp: string; title: string; url: string | null; joined_at: string | null }> } | null>(c, 'work_chats'), null), settle(read<{ seen: string[] } | null>(c, 'release_seen'), null), settle(read<{ token: string | null; last_read_at?: string | null } | null>(c, 'dropoff_calendar'), null)]);
     const news = seen ? pickRelease(STAFF_NOTES, seen.seen) : null, groups = (chats?.groups ?? []).filter((g) => !g.joined_at && (g.url || who.role === 'admin')); // no link yet: nothing to join
     return { role: who.role, name: who.name ?? null, greeting: hi, counts_ok: today.ok, today: today.v, todos: todos.filter((x) => !x.done_at).slice(0, 10),
       news: news?.autoOpen ? { release: news.latest.release, summary: news.latest.summary, items: news.latest.items, act: def('release_seen_mark', { release: news.latest.release }) } : null,
       work_chats: groups.length ? { tag: chats!.tag, groups: groups.map((g) => ({ grp: g.grp, title: g.title, url: g.url, act: def('work_chat_confirm', { grp: g.grp }) })) } : null,
+      calendar: cal ? calendarVM(cal, env.appUrl) : null,
       actions: { greeting: def('greeting_set', {}, { fields: def('greeting_set').fields.map((x) => ({ ...x, init: String(hi?.name ?? '') })) }), todo_close: def('todo_close') } };
   }),
   { method: 'POST', pattern: '/staff/desk/act', auth: 'staff', perMinute: 60, write: true, run: async (c) => {
@@ -107,7 +135,7 @@ export const staffSalesHandlers: Handler[] = [
     // a step that waited for its photos carries a key (REQ-112): the same one sent twice is done once
     return once(c.headers.get('idempotency-key'), ownerOf.staff(c.staff!.staff_id), 'step', async () => {
       const r = await c.asStaff<Row>(a.admin ? 'admin_do' : 'staff_do', a.name, a.p);
-      return { ok: true, message: a.done, result: r && typeof r === 'object' ? r : {} };
+      return { ok: true, message: a.name.startsWith('call_') && typeof r?.message === 'string' ? r.message : a.done, result: r && typeof r === 'object' ? r : {} };
     });
   } },
 
@@ -124,6 +152,12 @@ export const staffSalesHandlers: Handler[] = [
     if (!l) throw new MobileError('That lead was not found.', 'not_found', 404);
     const models = ((person as { models?: Array<{ slug: string; name: string }> } | null)?.models) ?? [];
     return { lead: l, scripts, person, source: src, role: who.role, actions: leadActions(l, who.role, person as { sales?: Row[] } | null, models), merge: src ? [...(src.duplicate_of ? [src.duplicate_of as Row] : []), ...((src.repeats as Row[]) ?? [])].map((o) => def('lead_merge', { keep: src.duplicate_of && (o as Row).id === (src.duplicate_of as Row).id ? String((o as Row).id) : String(l.id), drop: src.duplicate_of && (o as Row).id === (src.duplicate_of as Row).id ? String(l.id) : String((o as Row).id) })) : [] };
+  }),
+  // the calls leads booked, and the hours they can pick from (0176)
+  get('/staff/calls', async (c) => {
+    const d = await read<{ admin: boolean; me: string; people: Array<{ id: string; name: string }>; hours: Row[]; off: Row[] } & Row>(c, 'calls_list'), people = d.people.map((p) => ({ value: p.id, label: p.name }));
+    const who = (name: string, first: typeof people = []) => def(name).fields.flatMap((x) => x.k !== 'staff_id' ? [x] : d.admin ? [{ ...x, options: [...first, ...people], init: d.people.some((p) => p.id === d.me) ? d.me : '' }] : []);
+    return { ...d, actions: { hours: def('call_hours_add', {}, { fields: who('call_hours_add') }), off: def('call_off_add', {}, { fields: who('call_off_add', [{ value: 'all', label: 'Everybody' }]) }), hours_remove: def('call_hours_remove'), off_remove: def('call_off_remove') } };
   }),
   get('/staff/dashboard', async (c) => { const days = Number(pickOf(c.query.get('days'), DAYS, '30')); return { days, ...(await read(c, 'sales_dashboard', { days })) }; }),
   get('/staff/quotes', async (c) => ({ rows: await read<Row[]>(c, 'quotes_list') })),
@@ -167,7 +201,8 @@ export const staffSalesHandlers: Handler[] = [
     const [s, ev, who] = await Promise.all([read<Row | null>(c, 'sale_get', { id }), read<{ missing_count: number; devices: Row[] }>(c, 'deduction_evidence', { sale_id: id }).catch(() => null), me(c)]);
     if (!s) throw new MobileError('That sale was not found.', 'not_found', 404);
     const { token: _t, ...rest } = s; // the seller's own page link (a capability) stays on the site; only the signed bill's PDF address goes out, as the site's staff page shows it
-    const bill_url = s.signed && typeof _t === 'string' && /^[\w-]{20,}$/.test(_t) ? `${env.appUrl}/sale/${_t}/bill-of-sale` : null;
+    const pdf_url = typeof _t === 'string' && /^[\w-]{20,}$/.test(_t) ? `${env.appUrl}/sale/${_t}/bill-of-sale` : null, bill_url = s.signed ? pdf_url : null;
+    const replaced_urls = pdf_url ? Object.fromEntries(((s.replaced as Array<{ id: string }>) ?? []).map((r) => [r.id, `${pdf_url}?copy=${r.id}`])) : {};
     const admin = who.role === 'admin', intake = admin || who.role === 'intake', status = String(s.status);
     const devs = ((s.devices as Row[]) ?? []);
     const grades = ((s.grades as Array<{ id: string; label: string }>) ?? []);
@@ -203,9 +238,29 @@ export const staffSalesHandlers: Handler[] = [
     const media = { reads, touch_ups: intake ? photos.map((p) => ({ id: p.id, ask: def('photo_edit_request', { doc_id: p.id }),
       edits: edits.filter((e) => e.doc_id === p.id).map((e) => ({ ...e, approve: e.status === 'done' ? def('photo_edit_approve', { id: String(e.id), approve: 'true' }) : null, reject: e.status === 'done' ? def('photo_edit_reject', { id: String(e.id), approve: 'false' }) : null })) })) : [] };
     const pre = ['accepted', 'label_sent', 'dropoff_booked'].includes(status) && !!s.signed;
-    return { bulk: bulkDesk, media, upload: { intake_photo: intake && status === 'received', label: intake && pre }, checks, checks_remind, reach_notes: sales ? [noEmail(reachOf(s)), noText(reachOf(s))].filter(Boolean) : [], sale: rest, bill_url, certificate_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
+    return { bulk: bulkDesk, media, upload: { intake_photo: intake && status === 'received', label: intake && pre }, checks, checks_remind, reach_notes: sales ? [noEmail(reachOf(s)), noText(reachOf(s))].filter(Boolean) : [], sale: rest, bill_url, replaced_urls, certificate_url, evidence: ev, role: who.role, step_fix: stepFix(s, who.role), actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
   }),
 
+  // one inbox (0174): the same calls as the site's page, read with GET so that a screen can keep asking
+  get('/staff/inbox', async (c) => {
+    const [l, aside] = await Promise.all([inbox<Row>(c, { action: 'read', what: 'list', tab: pickOf(c.query.get('tab'), ['waiting', 'mine', 'all'], 'waiting'), q: (c.query.get('q') ?? '').slice(0, 80), from: Math.max(0, Number(c.query.get('from')) || 0) }), settle(read<Row[]>(c, 'emails_set_aside'), [] as Row[])]);
+    return { ...l, aside: aside.length };
+  }, 120),
+  // write to everybody who waits (0182): the same preview and the same send as the site
+  get('/staff/inbox/write', async (c) => read(c, 'waits_write_look')),
+  { method: 'POST', pattern: '/staff/inbox/write', auth: 'staff', perMinute: 20, write: true, run: async (c) => {
+    const r = await c.asStaff<WaitsSent>('staff_do', 'waits_write', waitsParams(c.body));
+    return { ok: true, message: sentWords(r) };
+  } },
+  get('/staff/inbox/thread', async (c) => { const t = await inbox<Row>(c, { action: 'read', what: 'thread', c: c.query.get('c') ?? '' }); return { ...t, close: ((t.chats ?? []) as string[]).map((id) => def('chat_close', { id })) }; }, 120),
+  get('/staff/inbox/find', async (c) => ({ rows: await inbox<Row[]>(c, { action: 'read', what: 'find', q: (c.query.get('q') ?? '').slice(0, 80) }) })),
+  get('/staff/inbox/history', async (c) => inbox(c, { action: 'read', what: 'history', person: c.query.get('person') ?? '', only: c.query.get('only') ?? '', before: c.query.get('before') ?? '' })),
+  { method: 'POST', pattern: '/staff/inbox', auth: 'staff', perMinute: 60, write: true, run: async (c) => {
+    const b = c.body as Row | null;
+    if (!b || typeof b !== 'object' || Array.isArray(b) || (b.action !== 'do' && b.action !== 'email')) throw new MobileError('That did not work. Try again.', 'bad_request', 400);
+    return { ok: true, data: (await inbox<Row | undefined>(c, b)) ?? {} };
+  } },
+  // builds of the app from before the inbox still ask for these
   get('/staff/chats', async (c) => read(c, 'chats_list')),
   get('/staff/chats/:id', async (c) => {
     const id = uuid(c); const ch = await read<Row | null>(c, 'chat_get', { id });

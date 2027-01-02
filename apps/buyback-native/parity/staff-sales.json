@@ -12,9 +12,11 @@
   "/staff/sales": "StaffSales",
   "/staff/sales/[id]": "StaffSale",
   "/staff/sales/[id]/test/[device]": "StaffDeviceTest",
-  "/staff/chats": "StaffChats",
-  "/staff/chats/[id]": "StaffChat",
-  "/staff/unanswered": "StaffUnanswered",
+  "/staff/inbox": "StaffInbox",
+  "/staff/inbox/write": "StaffInboxWrite",
+  "/staff/chats": "StaffInbox",
+  "/staff/chats/[id]": "StaffInbox",
+  "/staff/unanswered": "StaffInbox",
   "/staff/search": "StaffSearch",
   "/staff/todos": "StaffTodos",
   "/staff/model": "StaffModel",
@@ -26,5 +28,6 @@
   "/staff/academy/[slug]": "StaffAcademySection",
   "/staff/guide": "StaffGuide",
   "/staff-restore": "none: a paused phone key is refused by the server (sign in again), so the page cannot be reached from the app",
-  "/staff/my-page": "StaffMyPage"
+  "/staff/my-page": "StaffMyPage",
+  "/staff/calls": "StaffCalls"
 }

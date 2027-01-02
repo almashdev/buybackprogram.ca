@@ -35,6 +35,12 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 4. You can download the signed bill of sale as a PDF at any time from the same link.
 5. Not for you? Press **This offer is not for me**, or **Decline the offer**.
 
+If we ask you to sign again:
+
+1. This happens when something on the signed copy is wrong, such as a name. Our email says what, and your price stays the same.
+2. Sign in to your account and open the sale. Is the name on your account wrong? Correct it first under **Your name** in your profile.
+3. Check your details, tick the four declarations and press **Sign again**. We pay you once it is signed. Your earlier copy stays on the page, marked as replaced.
+
 ## Selling as a business {#business}
 > blurb: Many devices, one offer and one statement.
 
@@ -45,13 +51,21 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 5. We count and inspect every device. If something differs from the list you get one final offer for the lot, which you can accept or decline.
 6. After we pay you, the statement arrives by email and stays in your account: every device, its final price and the date we erased it.
 
+## Book a call about many devices {#book-call}
+> blurb: Pick a time and we call you.
+
+1. On the business page press **Book a call with our team**. The link shows when a time is open.
+2. Pick a day and a time (Toronto time), type your name, number and email address, and press **Book the call**.
+3. We email you a calendar invite and a reminder before the call. We call you, so keep your phone near you.
+4. Another time suits you better? Open the link in the email and press **Move the call** or **Cancel the call**.
+
 ## Send your device {#send}
 > blurb: Pack it well and use the code.
 
 1. Before you send it: back up, sign out of your account, turn off Find My or the lock, and take out the SIM.
 2. Print the packing slip from your sale page and put it in the box. It carries your sale code.
 3. Mail it with the prepaid label we email you. We remind you when it is not here after a few days.
-4. Dropping it off? We remind you a day before.
+4. Dropping it off? The email with your time carries a calendar invite. You can also press **Add to my calendar** on your sale page. If the time changes or the drop-off is cancelled, we email you again and the invite changes with it. We remind you a day before.
 5. Changed your mind? While you still have the device, open your sale page, press **I changed my mind**, tick that you still have it and press **Cancel the sale**. It costs nothing.
 
 ## Test your phone before you send it {#self-test}
@@ -88,6 +102,7 @@ We check that the person who signed is the person who sold. Upload a clear photo
 3. Change your payout details with **Save payout details** and your password with **Save password**. We write to you when somebody signs in to your account on a device it never used.
 4. To be paid by direct deposit, fill in **Direct deposit to your bank account** (the numbers are on a void cheque) and press **Save the bank account**. We call you to confirm it before the first payout to it. Only the last four digits are ever shown.
 5. Press **Sell another device** to start a new quote.
+6. Is your name wrong? Type your first and last name under **Your name** and press **Save my name**. While a sale is open we may look at your ID again with the new name before we pay you.
 
 ## Bonus codes, chat and reviews {#extras}
 > blurb: Extra money on your sale, quick answers and your say.
@@ -109,6 +124,16 @@ We check that the person who signed is the person who sold. Upload a clear photo
 8. Under a long box in the app, press **Speak instead of typing**, say it, and read the words before you send them. The recording is thrown away.
 
 > Tip: change your mobile number under **Payout details and password**. A text only ever comes from our shared number and never asks for a password.
+
+## Choose your emails and texts {#email-choices}
+> blurb: Get the ones you want. What a sale needs always comes.
+
+1. In your account, press **Emails and texts**. Or press **Choose which emails you get** at the foot of any email from us: that page needs no sign-in.
+2. Untick what you do not want, such as reminders, copies of chats or price alerts. Reminders also come as a text: that is a switch of its own.
+3. Press **Save my choices**. An email that was waiting to go is stopped too.
+4. Messages about sign-in, agreements, your sale and your payout always come. They are listed under the switches.
+5. Offers and news come only when you agree. Tick the box to agree, untick it to stop.
+6. Did you ask the shop to tell you about new devices? You stop and start those emails here too.
 
 ## Price alerts {#price-alerts}
 > blurb: Not ready to sell? We email you when the price goes up.

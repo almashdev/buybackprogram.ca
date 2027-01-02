@@ -12,9 +12,9 @@ export default {
     // who wrote it is the From line: message.from is the bounce address, which for a service is a machine's
     const fromLine = h('From'), sender = /<([^<>@\s]+@[^<>\s]+)>\s*$/.exec(fromLine)?.[1] ?? /[^\s<>"]+@[^\s<>"]+/.exec(fromLine)?.[0] ?? message.from;
     const fromName = wordsOf(/^"?([^"<]*)"?\s*</.exec(fromLine)?.[1]?.trim() ?? '');
-    // the headers that say a machine or a list sent it; the site sorts (src/features/inbound/sort.ts)
+    // the headers that say a machine or a list sent it, and which email of ours it answers; the site sorts (src/features/inbound/sort.ts)
     const headers = {};
-    for (const k of ['auto-submitted', 'precedence', 'list-id', 'list-unsubscribe', 'x-autoreply', 'x-autorespond']) { const v = h(k); if (v) headers[k] = v.slice(0, 200); }
+    for (const k of ['auto-submitted', 'precedence', 'list-id', 'list-unsubscribe', 'x-autoreply', 'x-autorespond', 'in-reply-to', 'references']) { const v = h(k); if (v) headers[k] = v.slice(0, k === 'references' ? 4000 : 200); }
     const body = JSON.stringify({ from: sender, bounce: message.from, name: fromName, to: message.to, subject: wordsOf(h('Subject')).slice(0, 300), message_id: h('Message-ID').slice(0, 300), headers, text: textOf(raw).slice(0, 20000) });
     const time = String(Date.now());
     const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.INBOUND_EMAIL_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);

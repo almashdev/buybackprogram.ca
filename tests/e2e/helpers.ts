@@ -12,7 +12,10 @@ const run = Date.now().toString(36);
 /** No WCAG 2.1 A or AA violation on the page as it stands (finite entrance animations are let finish first). */
 export async function axe(page: Page, name: string) {
   await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  // the title is checked by itself, with a wait: when a live page reads itself again the framework takes the title out and puts it back about
+  // 4 ms later (measured), and axe looks once
+  await expect(page, `the title on ${name}`).toHaveTitle(/\S/);
+  const r = await new AxeBuilder({ page }).disableRules(['document-title']).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length} (${v.nodes[0]?.target.join(' ')})`), `axe on ${name}`).toEqual([]);
 }
 
@@ -35,6 +38,8 @@ export async function staffCookie(role: 'admin' | 'sales' | 'intake' | 'finance'
   try {
     const id = (await sql`select md5(${`e2e:${role}:${run}`})::uuid id`)[0]!.id as string;
     await sql`select app.staff_sign_in(${sql.json({ id, email: `e2e-${role}-${run}@example.test`, name: `E2E ${role}`, role, sid: `e2e-${role}-${run}` })})`;
+    // each run makes its own people: without this a new lead is the turn of somebody of an earlier run (0182, lead-waves.spec.ts switches it on)
+    await sql`update app.setting set value = '0'::jsonb where key = 'lead_turn_minutes'`;
     const now = Math.floor(Date.now() / 1000);
     return `${cookieName('buyback')}=${await seal(newSession({ sid: `e2e-${role}-${run}`, sub: id, role, functions: [], aal: 'aal2', sfa: now, mv: 1 }), process.env.SESSION_SECRET ?? '')}`;
   } finally { await sql.end(); }

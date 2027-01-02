@@ -13,7 +13,12 @@ export const ADMIN_ACTIONS: Record<string, Record<string, FieldType>> = {
   payout_switch: { on: ['true', 'false'] },
   payout_bank_verify: { id: 'uuid' },
   payout_awx_release: { id: 'uuid', checked: 'bool' },
-  outside_review_add: { rating: ['5', '4', '3', '2', '1'], name: 'text', body: 'long', written_on: 'date', review_url: 'text' }
+  partner_statement_approve: { id: 'uuid' },
+  partner_statement_void: { id: 'uuid', reason: 'text' },
+  outside_review_add: { rating: ['5', '4', '3', '2', '1'], name: 'text', body: 'long', written_on: 'date', review_url: 'text' },
+  outreach_decide: { id: 'uuid', approve: 'bool', why: 'text' },
+  outreach_leave_out: { id: 'uuid' },
+  outreach_words_save: { kind: ['bulk', 'partner'], step: ['1', '2', '3'], subject: 'text', body: 'long' }
 };
 /** Run as staff_do (the database wants an Admin who did not prepare the payout), on the ordinary route. */
 export const APPROVE_ACTION = 'payout_approve';

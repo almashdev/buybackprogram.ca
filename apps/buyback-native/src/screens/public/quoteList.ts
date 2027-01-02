@@ -7,8 +7,8 @@ export interface QuoteList { lines: QuoteLine[]; total_cents: number; devices: n
 export const refOf = (l: QuoteRef): QuoteRef => ({ ...(l.quote_id ? { quote_id: l.quote_id } : {}), model: l.model, storage: l.storage, condition: l.condition, carrier_locked: l.carrier_locked, quantity: l.quantity });
 export const lineDetail = (l: Pick<QuoteLine, 'storage' | 'condition_label' | 'carrier_locked'>) => [l.storage, l.condition_label, l.carrier_locked ? 'carrier locked' : null].filter(Boolean).join(', ');
 export const kindOf = (l: Pick<QuoteList, 'route' | 'devices' | 'ask_us_devices'>): 'sell' | 'bulk' | 'ask_us' => (l.route === 'business' ? 'bulk' : l.ask_us_devices >= l.devices ? 'ask_us' : 'sell');
-/** Whole dollars, as the price table has them. */
-export const cash = (cents: number) => `$${Math.round(cents / 100).toLocaleString('en-CA')}`;
+/** What we pay: the cents show when there are any. */
+export const cash = (cents: number) => `$${(cents / 100).toLocaleString('en-CA', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 /** The saved file as a list, or empty when it cannot be read. The server checks each line again. */
 export function readRefs(text: string | null): QuoteRef[] {
   try { const v = JSON.parse(text ?? 'null') as unknown; return Array.isArray(v) ? (v as QuoteRef[]).filter((x) => x && typeof x.model === 'string' && typeof x.condition === 'string' && Number.isInteger(x.quantity)).map(refOf) : []; } catch { return []; }

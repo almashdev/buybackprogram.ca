@@ -7,7 +7,7 @@ import { Check, Pick, Section, useFileUrl, PriceLines } from './kit';
 import { Qr } from './Draw';
 import { MultiPhoto } from '@almash/kit/native-app/upload-parts';
 import type { sellerPhotos } from '../../uploads';
-import type { GoVM, NowVM, ResultSet, SaleVM, TestVM } from './types';
+import type { GoVM, NowVM, ResultSet, Saved, SaleVM, TestVM } from './types';
 import { APPLE_RELAY_NOTE, isAppleRelay } from '@almash/kit/forms/apple-relay';
 
 export type ActFn = (body: Record<string, unknown>) => Promise<unknown>;
@@ -81,14 +81,53 @@ export function Thumbs({ ids, token, name }: { ids: string[]; token: string; nam
   );
 }
 
+/** The address on a bill of sale: its fields, what is missing, and the value to send. */
+function useAddress(home: Saved['address'] | undefined, label: string) {
+  const [line1, setLine1] = useState(home?.line1 ?? ''); const [city, setCity] = useState(home?.city ?? ''); const [prov, setProv] = useState(PROVINCES.some((p) => p.value === home?.province) ? home!.province! : 'ON'); const [postal, setPostal] = useState(home?.postal ?? '');
+  const missing = [...(line1.trim() ? [] : ['Street address']), ...(city.trim() ? [] : ['City']), ...(/^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/.test(postal.trim()) ? [] : ['Postal code'])];
+  return { missing, value: { line1, city, province: prov, postal }, fields: <>
+    <Field label={label} value={line1} onChangeText={setLine1} autoComplete="street-address" maxLength={120} />
+    <Field label="City" value={city} onChangeText={setCity} maxLength={80} />
+    <Pick label="Province" value={prov} options={PROVINCES} onChange={setProv} />
+    <Field label="Postal code" value={postal} onChangeText={setPostal} autoCapitalize="characters" autoComplete="postal-code" maxLength={7} /></> };
+}
+
+/** The bill of sale signed once more: the name on the account, the address and the four declarations (the site's form with "again"). */
+export function AgainCard({ a, act, busy }: { a: NonNullable<SaleVM['again']>; act: ActFn; busy: boolean }) {
+  const { c } = useTheme(); const { open } = useNav(); const at = useAddress(a.saved?.address, a.bulk ? 'Company street address' : 'Street address');
+  const [name, setName] = useState(a.saved?.name ?? ''); const [title, setTitle] = useState(''); const [d, setD] = useState([false, false, false, false]); const [missing, setMissing] = useState<string[]>([]);
+  const send = async () => {
+    const out = [...(name.trim().split(/\s+/).length < 2 ? ['Your full legal name'] : []), ...(a.bulk && title.trim().length < 2 ? ['Your role at the company'] : []), ...at.missing, ...(d.some((x) => !x) ? ['Each of the four declarations'] : [])];
+    setMissing(out);
+    if (!out.length) await act({ action: 'sign_again', name, signer_title: title, address: at.value, declares: { owner: d[0], not_stolen: d[1], signed_out: d[2], truthful: d[3] } });
+  };
+  return (
+    <Reveal i={1}>
+      <Card>
+        <H2>{a.heading}</H2>
+        <P>{a.why}</P>
+        <P quiet>{a.note}</P>
+        <Button kind="quiet" title="Correct my name" onPress={() => open('/account/profile')} />
+        <Field label="Your name as on your account (this is your signature)" value={name} onChangeText={setName} autoComplete="name" maxLength={120} />
+        {a.bulk ? <Field label={`Your role at ${a.company ?? 'the company'} (for example Office manager or IT lead)`} value={title} onChangeText={setTitle} maxLength={80} /> : null}
+        {at.fields}
+        <Disclosure title={a.bill_title}><Text style={{ color: c.text2, fontSize: type.small, lineHeight: 19 }}>{a.bill_text}</Text></Disclosure>
+        <Text style={{ color: c.text, fontWeight: '600' }}>I declare that</Text>
+        {a.declares.map((t, i) => <Check key={i} on={d[i]!} set={(v) => setD(d.map((x, j) => (j === i ? v : x)))}>{t}</Check>)}
+        <Button title={a.button} busy={busy} onPress={send} />
+        {missing.length ? <View accessibilityLiveRegion="polite">{missing.map((x) => <Note key={x} kind="bad">{`${x} is missing.`}</Note>)}</View> : null}
+      </Card>
+    </Reveal>
+  );
+}
+
 /** Accept and sign, on one screen, listing what is missing beside the button (the site's AcceptForm). */
 export function AcceptCard({ a, act, busy, sellerEmail }: { a: NonNullable<SaleVM['accept']>; act: ActFn; busy: boolean; sellerEmail: string | null }) {
   const { c } = useTheme();
   // what the signed-in seller saved with an earlier sale; an older site sends nothing
-  const kept = a.saved, home = kept?.address, first = a.methods.find((x) => x.id === kept?.payout_method) ?? a.methods[0];
+  const kept = a.saved, at = useAddress(kept?.address, a.bulk ? 'Company street address' : 'Street address'), first = a.methods.find((x) => x.id === kept?.payout_method) ?? a.methods[0];
   const payTo = (id: string | undefined) => (id && id === kept?.payout_method && kept.payout_detail ? kept.payout_detail : id === 'etransfer' ? sellerEmail ?? '' : '');
   const [name, setName] = useState(kept?.name ?? ''); const [title, setTitle] = useState(''); const [email, setEmail] = useState('');
-  const [line1, setLine1] = useState(home?.line1 ?? ''); const [city, setCity] = useState(home?.city ?? ''); const [prov, setProv] = useState(PROVINCES.some((p) => p.value === home?.province) ? home!.province! : 'ON'); const [postal, setPostal] = useState(home?.postal ?? '');
   const [way, setWay] = useState(a.route === 'dropoff' && a.dropoff ? 'dropoff' : 'mail');
   const [method, setMethod] = useState(first?.id ?? ''); const [detail, setDetail] = useState(payTo(first?.id));
   const [d, setD] = useState([false, false, false, false]);
@@ -98,9 +137,7 @@ export function AcceptCard({ a, act, busy, sellerEmail }: { a: NonNullable<SaleV
     const out: string[] = [];
     if (name.trim().split(/\s+/).length < 2) out.push('Your full legal name');
     if (a.bulk && title.trim().length < 2) out.push('Your role at the company');
-    if (!line1.trim()) out.push('Street address');
-    if (!city.trim()) out.push('City');
-    if (!/^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/.test(postal.trim())) out.push('Postal code');
+    out.push(...at.missing);
     if (!a.email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email.trim())) out.push('Email address');
     if (m?.detail_label && !detail.trim()) out.push(m.detail_label);
     if (method === 'cash' && !a.bulk && !(a.dropoff && way === 'dropoff')) out.push('Drop-off (cash is paid at drop-off only)');
@@ -108,7 +145,7 @@ export function AcceptCard({ a, act, busy, sellerEmail }: { a: NonNullable<SaleV
     setMissing(out);
     if (out.length) return;
     await act({ action: 'accept', name, signer_title: title, email: a.email ? undefined : email, route: a.bulk ? '' : a.dropoff ? way : 'mail', payout_method: method, payout_detail: detail,
-      address: { line1, city, province: prov, postal }, declares: { owner: d[0], not_stolen: d[1], signed_out: d[2], truthful: d[3] } });
+      address: at.value, declares: { owner: d[0], not_stolen: d[1], signed_out: d[2], truthful: d[3] } });
   };
   return (
     <Reveal i={1}>
@@ -122,10 +159,7 @@ export function AcceptCard({ a, act, busy, sellerEmail }: { a: NonNullable<SaleV
         <Field label="Full legal name (this is your signature)" value={name} onChangeText={setName} autoComplete="name" maxLength={120} />
         {a.bulk ? <Field label={`Your role at ${a.company ?? 'the company'} (for example Office manager or IT lead)`} value={title} onChangeText={setTitle} maxLength={80} /> : null}
         {!a.email ? <><Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />{isAppleRelay(email) ? <Note kind="warn">{APPLE_RELAY_NOTE}</Note> : null}</> : null}
-        <Field label={a.bulk ? 'Company street address' : 'Street address'} value={line1} onChangeText={setLine1} autoComplete="street-address" maxLength={120} />
-        <Field label="City" value={city} onChangeText={setCity} maxLength={80} />
-        <Pick label="Province" value={prov} options={PROVINCES} onChange={setProv} />
-        <Field label="Postal code" value={postal} onChangeText={setPostal} autoCapitalize="characters" autoComplete="postal-code" maxLength={7} />
+        {at.fields}
         {!a.bulk && a.dropoff ? <Pick label="How you will get it to us" value={way} onChange={setWay} options={[{ value: 'mail', label: 'Mail it in with our prepaid label' }, { value: 'dropoff', label: 'Drop it off' }]} /> : null}
         <Pick label="How you want to be paid" value={method} options={a.methods.map((x) => ({ value: x.id, label: x.label }))} onChange={(v) => { setMethod(v); setDetail(payTo(v)); }} />
         {m?.detail_label ? <Field label={m.detail_label} value={detail} onChangeText={setDetail} autoCapitalize="none" maxLength={160} /> : null}

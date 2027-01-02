@@ -13,6 +13,7 @@ import { HIT, space, type } from './theme';
 import { BAR, panes, sideTabs } from './layout';
 import { useMe } from './auth';
 import parity from '../parity.json';
+import { askRow } from '@almash/kit/native-app/row-first';
 import { SCREENS } from './screens';
 import { PdfViewer } from './PdfViewer';
 import { LOCAL, isExternal, isIntent, resolve, type ParityMap } from './routes';
@@ -40,6 +41,7 @@ export { useIsFocused };
 
 /** A site path drawn as its native screen. Used for tabs and for pushed pages. `hash` scrolls to that part of the page. */
 export function Route({ path, hash, n }: { path: string; hash?: string; n?: number }) {
+  askRow(path);   // an alert's ?on=<id>: the lists of this page begin with that row
   const r = resolve(MAP, path);
   const C = r ? SCREENS[r.screen] : undefined;
   if (!r || !C) return <Screen><H2>This page is not in the app yet</H2><P quiet>Go back, or open More to find it.</P></Screen>;

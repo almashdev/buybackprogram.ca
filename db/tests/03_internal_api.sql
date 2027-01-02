@@ -4,7 +4,7 @@ select app.lead_capture('{"kind":"contact","email":"ina@example.test","name":"In
 select app.lead_capture('{"kind":"contact","email":"inb@example.test","name":"Inb Api","message":"hello"}');
 insert into app.todo (title) values ('contract todo');
 select test.eq('lead fields', (select string_agg(k, ',' order by k) from jsonb_object_keys(app.internal_list('leads', 1, null, null) -> 0) k),
-  'assignee_staff_id,created_at,currency,customer_id,has_email,has_phone,id,last_contact_at,name,next_step,source,status,url,value_cents'::text);
+  'assignee_staff_id,created_at,currency,customer_id,has_email,has_phone,heat,id,last_contact_at,message,name,next_step,source,status,url,value_cents'::text);
 select test.eq('todo fields', (select string_agg(k, ',' order by k) from jsonb_object_keys(app.internal_list('todos', 1, null, null) -> 0) k),
   'assignee_staff_id,closed_at,detail,due_at,id,kind,opened_at,priority,role,status,title,url'::text);
 select test.eq('activity fields', (select string_agg(k, ',' order by k) from jsonb_object_keys(app.internal_list('activity', 1, null, null) -> 0) k),

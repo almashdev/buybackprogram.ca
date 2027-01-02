@@ -8,7 +8,6 @@ on:
   workflow_dispatch:
     inputs:
       action: { description: deploy or rollback, type: choice, options: [deploy, rollback], default: deploy }
-      break_glass: { description: Local admin sign-in, type: choice, options: [keep, 'on', 'off'], default: keep }
 permissions:
   contents: read
   # gitleaks reads the pull request's commits on pull_request runs
@@ -36,6 +35,7 @@ jobs:
       INTERNAL_KEY_ID: ci
       INTERNAL_KEY_SECRET: ci-secret-ci-secret-ci-secret
       TICK_SECRET: ci-tick-secret
+      MOBILE_ELEVATE_SECRET: ci-elevate-secret-ci-elevate-secret-01
       EMAIL_PROVIDER: fake
       TEXT_PROVIDER: fake
       APP_ENV: ci

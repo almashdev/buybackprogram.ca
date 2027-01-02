@@ -17,7 +17,7 @@ export default async function Alerts() {
   const rows = d.rows.map((a) => { const who = handledBy(me.role, a.url ?? ''); return who ? { ...a, url: '/staff/alerts', body: [a.body, `${who} handles this.`].filter(Boolean).join(' ') } : a; });
   return (
     <>
-      <Head title="Alerts" purpose="New leads, unclaimed leads, hot visitors and site checks. Each also went to your email.">{d.unread ? <ActForm call="staff_do" name="alerts_read" label="Mark all read" /> : null}</Head>
+      <Head title="Alerts" purpose="New leads, unclaimed leads, hot visitors and site checks. Most also come by email.">{d.unread ? <ActForm call="staff_do" name="alerts_read" label="Mark all read" /> : null}</Head>
       <OpenedSeen cards={groupPerson(rows).map((g) => g.lines.map((l) => l.id))} seen={seeAlerts}><AlertList items={rows} empty="No alerts yet." /></OpenedSeen>
       <div className="mt-6 max-w-[35rem]"><AppAlertsCard /></div>
     </>
