@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { ACTIONS, MONEY_ACTIONS } from './staff-ops-shape.ts';
 import { ADMIN_ACTIONS } from './staff-ops-admin.ts';
 import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, documentPage, documentsPage, identityPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
+import { outreachCompanyPage, outreachPage } from './staff-ops-outreach.ts';
+import type { Company, Outreach, Prospect } from '../../outreach/words.ts';
 import type { Act, Block, Page } from './staff-ops-model.ts';
 
 const acts = (p: Page): Act[] => p.blocks.flatMap((b: Block) => (b.t === 'form' ? [b.act] : b.t === 'list' ? b.items.flatMap((i) => i.acts ?? []) : []));
@@ -86,4 +88,20 @@ test('documents to sign: the list opens each one, a live one offers a reminder a
   assert.deepEqual(acts(live).map((a) => a.name), ['sign_remind', 'sign_withdraw']);
   assert.equal(acts(documentPage({ ...d, any_signed: true })).at(-1)!.fields![0]!.required, true);
   assert.deepEqual(acts(documentPage({ ...d, state: 'signed' })), []);
+});
+
+test('outreach in the app: each tab offers only listed actions, and only an Admin decides', () => {
+  const state = { block: 'off' as const, open_now: false, per_day: 10, from_hour: 9, until_hour: 17, follow_days: 5, batch_max: 25, today: 0 };
+  const p = (o: Partial<Prospect> = {}): Prospect => ({ id: 'p1', kind: 'partner', company: 'Example Shop', place: 'Toronto', website: 'shop.example.test', email: 'info@shop.example.test', basis: 'published', found_url: 'https://shop.example.test', found_on: '2027-01-01', consent_note: null, consent_on: null, fits: 'x', status: 'ready', sent: 0, last_at: null, created_at: '2027-01-01T15:00:00Z', lead_id: null, added_by: null, queued: false, next_at: null, ...o });
+  const messages = [{ step: 1, subject: 'Subject one', body: 'Body one', status: 'waiting' as const, due_at: null, sent_at: null }];
+  const d: Outreach = { state, counts: { ready: 2, asked: 1, writing: 0, answers: 0, ended: 0, all: 3 }, rows: [p(), p({ id: 'p2' })], words: [{ kind: 'bulk', step: 1, subject: 's', body: 'b', updated_at: '' }], import: [{ line: 1, company: 'A', place: 'B', email: 'a@a.example.test', kind: 'bulk', ok: true, why: null }],
+    batches: [{ id: 'b1', kind: 'partner', status: 'waiting', asked_at: '2027-01-01T15:00:00Z', asked_by: 'Pat', decided_at: null, decided_by: null, why: null, companies: 1, people: [{ ...p({ status: 'asked' }), messages }] }] };
+  for (const view of ['list', 'add', 'approve', 'words']) for (const admin of [true, false]) {
+    const page = outreachPage(d, view, admin); allowed(page);
+    assert.deepEqual(page.blocks[0], { t: 'note', kind: 'warn', text: 'Nothing leaves: outreach is switched off. An Admin turns it on in Settings, Outreach.' });
+    if (!admin) assert.ok(acts(page).every((a) => !a.admin), view);
+  }
+  const ask = outreachPage(d, 'approve', true); assert.deepEqual(acts(ask).map((a) => a.name), ['outreach_leave_out', 'outreach_decide', 'outreach_decide']); assert.match(JSON.stringify(ask), /Subject one.*Body one/);
+  const one = (o: Partial<Prospect>) => { const page = outreachCompanyPage({ ...p(o), state, messages, history: [] } as Company); allowed(page); return acts(page).map((a) => a.name); };
+  assert.deepEqual(one({}), ['outreach_ask', 'outreach_save', 'outreach_stop']); assert.deepEqual(one({ status: 'replied', sent: 1 }), []); assert.deepEqual(one({ status: 'stopped' }), ['outreach_again']);
 });

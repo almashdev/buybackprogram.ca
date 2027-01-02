@@ -1,6 +1,7 @@
 // Sample values for every merge variable, used by the build (preview) and the tests. example.test data only.
 export const SAMPLES = {
   document_number: 'DOC-1042', document_title: 'Pickup form for Example Dental Group', sign_by: 'January 9, 2027', sign_url: 'https://buybackprogram.ca/sign/sample-link', withdrawn_why: 'The pickup is cancelled.',
+  paragraphs: [{ text: 'I am Sam from BuyBack Program. We buy used phones, tablets and laptops from companies.' }, { text: 'Reply to this email, or use the button below.' }], contact_reason: 'Example Dental Group published this address for its business on dental.example.test',
   from_day: 'January 8', stays: false, partner_name: 'Example Repair Shop', partner_token: 'sample-partner-token', to_void: 'prepaid label Canada Post 7023210039414604', who: 'The seller',
   plan_name: 'Pro', until: 'January 31', has_until: true,
   has_list: true, has_ask: true, list_total: '$915', device_rows: [{ label: 'iPhone 13, 128GB, Good x 2', amount: '$305 each', final: '$260 each' }, { label: 'iPad Air, 64GB, Like new', amount: '$305', final: 'as agreed' }, { label: 'Galaxy S22, 128GB, Fair', amount: 'Ask us', final: 'as agreed' }],

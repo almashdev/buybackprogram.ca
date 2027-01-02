@@ -12,6 +12,8 @@
   "/staff/disputes/[id]": "Dispute",
   "/staff/documents": "Documents",
   "/staff/documents/[id]": "DocumentToSign",
+  "/staff/outreach": "Outreach",
+  "/staff/outreach/[id]": "OutreachCompany",
   "/staff/risk": "Risk",
   "/staff/reviews": "Reviews",
   "/staff/shop": "StaffShop",

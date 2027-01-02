@@ -13,6 +13,9 @@ import type { DocRow, DocView } from '@almash/kit/sign-docs';
 import type { AgentOverview } from '@almash/kit/agents';
 import { accountingPage, agentsPage, alertsPage, dataChecksPage, type CheckRow, commissionsPage, connectPage, accountPage, type AccountData, disputePage, disputesPage, documentPage, documentsPage, identityPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
   type AlertRow, type ApiKey, type Banks, type Code, type CommissionsData, type DisputeRow, type IdCheck, type MoneyData, type Pack, type PayoutsData, type Review, type RiskRow, type ShopData, type Tips } from './staff-ops-pages';
+import { companiesCsv } from '@/features/outreach/csv';
+import { viewOf, type Company, type Outreach } from '@/features/outreach/words';
+import { outreachCompanyPage, outreachPage } from './staff-ops-outreach';
 import { isMonth, monthOf, shapeAction } from './staff-ops-shape';
 import type { Page } from './staff-ops-model';
 import { elevateHandlers } from './elevate-routes';
@@ -64,6 +67,8 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
     const [me, r, codes] = await Promise.all([whoami(c), c.asStaff<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), c.asStaff<Code[]>('staff_read', 'bonus_codes_list')]);
     return reviewsPage(r, codes, { id: me.id, role: me.role });
   },
+  outreach: async (c) => { const view = viewOf(q(c, 'view')); const [me, d] = await Promise.all([whoami(c), c.asStaff<Outreach>('staff_read', 'outreach_board', { view })]); return outreachPage(d, view, me.role === 'admin'); },
+  outreach_company: async (c) => { const id = q(c, 'id'), p = id && UUID.test(id) ? await c.asStaff<Company | null>('staff_read', 'outreach_get', { id }) : null; if (!p) throw noPage(); return outreachCompanyPage(p); },
   data_checks: async (c) => { const [me, d] = await Promise.all([whoami(c), c.asStaff<{ sellers: CheckRow[]; sales: CheckRow[] }>('staff_read', 'data_checks')]); return dataChecksPage(d, me.role !== 'intake'); },
   agents: async (c) => agentsPage(await rpc<AgentOverview>('agent_overview', { p_staff: c.staff!.staff_id })),
   shop: async (c) => shopPage(await c.asStaff<ShopData>('staff_read', 'resale_list')),
@@ -92,6 +97,12 @@ export const staffOpsHandlers: Handler[] = [
   // One action from a staff form: only the actions in staff-ops-shape.ts ACTIONS, with their values shaped like the website's forms.
   { method: 'POST', pattern: '/staff/ops/do', auth: 'staff', perMinute: 60, write: true, run: async (c) => {
     const b = (c.body && typeof c.body === 'object' ? c.body : {}) as { name?: unknown; values?: unknown };
+    // a pasted list is longer than a text field and is read here, as the website does (0178)
+    if (b.name === 'outreach_import_look') {
+      const v = (b.values && typeof b.values === 'object' ? b.values : {}) as { csv?: unknown; checked?: unknown }, r = companiesCsv(String(v.csv ?? '').slice(0, 400_000), v.checked === true);
+      if (!r.ok) throw new MobileError(r.message, 'bad_request', 400);
+      return c.asStaff('staff_do', b.name, { rows: r.rows });
+    }
     const s = shapeAction(typeof b.name === 'string' ? b.name : '', b.values);
     if (!s.ok) throw new MobileError(s.message, 'bad_request', 400);
     if (b.name === 'agent_ask' || b.name === 'agent_cancel') return rpc('agent_desk_do', { p_staff: c.staff!.staff_id, p_action: b.name.slice(6), p: s.params });

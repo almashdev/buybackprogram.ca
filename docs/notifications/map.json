@@ -47,6 +47,8 @@
   "game_code_reminder": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing: email only"},
   "lead_staff_message": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/account"},
   "holiday_greeting": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing: email only"},
+  "outreach_bulk": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing to a company without an account: email only"},
+  "outreach_partner": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing to a company without an account: email only"},
   "marketing_campaign": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing: email only"},
   "offer_expired": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert", "widget"], "opens": "/account/sales/:id"},
   "offer_ready": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert", "widget"], "opens": "/account/sales/:id"},
