@@ -9,7 +9,7 @@ Preview it, read the answer, then confirm it, and finish as done:
 - a note on a lead or a sale;
 - a bug report: `bug_update` with the state triaged and a note. Never call it fixed;
 - a To do for the role that must act;
-- a To do about answering a person, of any role, once our records show the answer (`todo_close`), or one that waits for the person (`todo_later`);
+- a To do about answering a person, of any role, once our records show the answer (`todo_close`), or one we answered that waits for the person (`todo_later`). While they have no answer the tool refuses both: pass it on;
 - a lead that nobody holds, for the person an Admin named.
 
 A To do that only an Admin settles stays open: the tool refuses it. Name it in your summary.

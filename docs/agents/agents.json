@@ -327,7 +327,7 @@
      "tool": "bug_update",
      "call": "admin_do",
      "name": "bug_report_update",
-     "about": "Set the state of a bug report and write what you found.",
+     "about": "Mark a bug report as looked at (triaged) and write what you found. A person fixes it and closes it.",
      "params": {
       "id": {
        "type": "string",
@@ -337,9 +337,7 @@
        "type": "string",
        "description": "The new state.",
        "enum": [
-        "triaged",
-        "fixed",
-        "wont_fix"
+        "triaged"
        ]
       },
       "note": {
