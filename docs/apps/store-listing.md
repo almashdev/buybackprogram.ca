@@ -35,9 +35,9 @@ Tracking: **No**. Data used to track you: none. The same list is in `apps/buybac
 | Email Address | Yes | Account, quotes, offers, payouts, optional offers by email; kept if typed in a form that is then left unsent |
 | Phone Number | Yes | Optional: texts and call backs; kept if typed in a form that is then left unsent |
 | Physical Address | Yes | The bill of sale and the prepaid label |
-| Payment Info | Yes | The e-Transfer address or the bank account for direct deposit |
+| Payment Info | Yes | The e-Transfer address, or the bank account for direct deposit (account number stored encrypted; Airwallex receives it to pay) |
 | Purchase History | Yes | The devices sold to us or bought from the shop |
-| Photos or Videos | Yes | Device photos and the ID photo |
+| Photos or Videos | Yes | Device photos and the ID photo (deleted 30 days after it is checked) |
 | Audio Data | No | Only when a signed-in person presses the microphone: turned into words and not kept |
 | Customer Support | Yes | Chat and messages about a sale |
 | Other User Content | Yes | Form messages, reviews, notes |
@@ -45,6 +45,8 @@ Tracking: **No**. Data used to track you: none. The same list is in `apps/buybac
 | Device ID | Yes | The alert token and phone model, when alerts are on |
 | Other Diagnostic Data | No | App error reports, with emails and long numbers masked |
 | Other Data Types | Yes | Government ID (inside the ID photo); birthday month and day, optional |
+
+Third-party AI (App Store guideline 5.1.2(i)): chat text is read by AI services that Cloudflare and Anthropic run for us. The privacy page names both. Do not submit before the chat asks first (kit 0.127.1, `useAiAsk`).
 
 Not collected: location, contacts, health, browsing history, search history, product interaction, advertising data.
 
@@ -95,7 +97,7 @@ Google sign-in is off in this build (`extra.googleIos` and `googleAndroid` are e
 
 Six sets, five pictures each, same order and captions: iPhone 6.9 inch (1320 x 2868), iPad 13 inch (2064 x 2752), iPhone Duo closed (1398 x 2034) and open (2853 x 2007, landscape, where the app shows two columns), Android phone (1080 x 1920) and Android tablet (1600 x 2560). The list is in `apps/buyback-native/store/screenshots.json`; the pictures are in `store/screenshots/<device>/`.
 
-The iPhone set is from the Simulator recording of the seller (Jan 2). The others are the app's own screens drawn in a test browser (`scripts/look`) with a made-up seller: the bar at the top is the one the app draws on Android, not the iPhone's own. Take them again from a test build, put the captures in `<captures>/<device>/01.png` to `05.png`, then run `node apps/buyback-native/scripts/store-shots.mjs <captures>`.
+The iPhone set is from the Simulator recording of the seller (Jan 2). The others are the app's own screens drawn in a test browser (`scripts/look`) with a made-up seller: the bar at the top is the one the app draws on Android, not the iPhone's own. Take them again from a test build, put the captures in `<captures>/<device>/01.png` to `05.png`, then run `node node_modules/@almash/kit/bin/native-store-frame.mjs <captures>`.
 
 ## Review notes
 

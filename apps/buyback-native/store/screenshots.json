@@ -1,6 +1,7 @@
 {
   "devices": { "iphone-6.9": [1320, 2868], "ipad-13": [2064, 2752], "iphone-duo-outer": [1398, 2034], "iphone-duo-inner": [2853, 2007], "android-phone": [1080, 1920], "android-tablet": [1600, 2560] },
-  "how": "iphone-6.9 is taken from the Simulator recording of the seller (workflow native-sim). The other sets are the app's own screens drawn in a browser against a local site with made-up data (scripts/look); take them again from a test build. The open iPhone Duo is in landscape, where the app shows two columns. Captures are <captures>/<device>/01.png and so on in the order below, never a staff screen or a real person; then run node apps/buyback-native/scripts/store-shots.mjs <captures> from the repo root.",
+  "frame": { "background": "#0F1B2D", "text": "#FFFFFF" },
+  "how": "iphone-6.9 is taken from the Simulator recording of the seller (workflow native-sim). The other sets are the app's own screens drawn in a browser against a local site with made-up data (scripts/look); take them again from a test build. The open iPhone Duo is in landscape, where the app shows two columns. Captures are <captures>/<device>/01.png and so on in the order below, never a staff screen or a real person; then run node node_modules/@almash/kit/bin/native-store-frame.mjs <captures> from the repo root.",
   "shots": [
     { "screen": "Estimator", "caption": "Sell your used phone for cash" },
     { "screen": "Estimator", "caption": "Pick your model and condition" },

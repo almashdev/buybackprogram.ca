@@ -1,7 +1,7 @@
 // Draws the store pictures' captures from a browser build of the app against a local site with sample data.
 //   node scripts/look/shots.mjs <build folder> <plan.json> <captures>
 // plan.json: { "seller": "<a seller session token>", "offered": "<sale id with an offer to sign>", "accepted": "<sale id just accepted>" }
-// A local site must run on port 3400 (never the live one). Then: node scripts/store-shots.mjs <captures>.
+// A local site must run on port 3400 (never the live one). Then: node node_modules/@almash/kit/bin/native-store-frame.mjs <captures> (repo root).
 import fs from 'node:fs';
 import http from 'node:http';
 import { createRequire } from 'node:module';
