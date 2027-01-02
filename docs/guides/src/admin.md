@@ -45,6 +45,8 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 | Text the seller as well as emailing, for urgent notices only | Sends a short text for an offer about to end, a final offer, an ID or payout problem and a security change; every other update is email and in-app only |
 | Texts and phone alerts to sellers stop, and start again, at this hour | No text or phone alert to a seller in the night: 10 pm to 8 am. Set both to the same hour for no quiet time |
 | Minutes until Sales are told again about a chat | How often Sales get the alert again while a chat waits, between 8 am and 9 pm |
+| Minutes a new lead is offered to the Sales person whose turn it is | 5 by default. 0 offers each lead to everybody in Sales at once |
+| Minutes that a Sales person still counts as working after their last step | 30 by default. Only people at work get a turn; call hours count too |
 | Times that we try to reach a lead who left only a phone number | The first call included, 4 at most. 1 stops after the first call |
 | The text to a lead who left only a phone number | What the text says. Empty: Sales call each time |
 | Most automatic texts one seller gets in a day | A cap on automatic texts per number, so nobody gets more than this in a day |

@@ -102,6 +102,13 @@ select pg_temp.by('fin', 'staff_do', 'partner_statement_check', jsonb_build_obje
 update app.partner set active = false where id = test.id('pr:low');
 select test.eq('nothing is held back from a partner who stopped', app.partner_statement_min(test.id('pr:low')), 0);
 update app.partner set active = true where id = test.id('pr:low');
+-- a sale that comes back after the approval: the statement waits, here, in the run and on Growth
+update app.payout set status = 'failed' where sale_id = test.id('pr:s:lwb') and status = 'sent';
+select test.ok('the statement says what it waits for', app.partner_statement_wait(test.id('pr:low2')) like '%came back and is not settled yet%');
+select test.ok('the run does not take it', (select blockers[array_length(blockers, 1)] like '%came back%' from app.payout_run_due() where ref = test.id('pr:low2')));
+select test.throws('nor is it paid by hand', pg_temp.q('adm', 'admin_do', 'partner_pay', jsonb_build_object('id', test.id('pr:low'), 'reference', 'ET-2')), 'Not paid');
+update app.payout set status = 'sent' where sale_id = test.id('pr:s:lwb') and status = 'failed';
+select test.eq('settled again, nothing is in the way', app.partner_statement_wait(test.id('pr:low2')), null);
 select test.throws('there is nothing to pay without an approved statement', pg_temp.q('adm', 'admin_do', 'partner_pay', jsonb_build_object('id', test.id('pr:none'), 'reference', 'ET-1')), 'approved statement');
 
 -- ------------------------------------------------ the run
@@ -193,6 +200,9 @@ select test.eq('their page says paid and what is still owed', app.partner_portal
 select test.throws('the same statement is not paid again', pg_temp.q('adm', 'admin_do', 'partner_pay', jsonb_build_object('id', test.id('pr:big'), 'reference', 'CA1006')), 'Nothing is owed');
 select test.eq('the run goes on while a row waits', (select status from app.payout_run where id = :'run'), 'approved');
 select pg_temp.by('fin', 'staff_do', 'payout_run_pay', jsonb_build_object('id', pg_temp.row_('bgc'), 'reference', 'CA1010'));
+update app.staff set role = 'finance' where id = test.id('staff:pr_ada');
+select test.throws('nobody records their own commission as paid', pg_temp.q('ada', 'staff_do', 'payout_run_pay', jsonb_build_object('id', pg_temp.row_('ada'), 'reference', 'CA1007')), 'your own commission');
+update app.staff set role = 'sales' where id = test.id('staff:pr_ada');
 select pg_temp.by('fin', 'staff_do', 'payout_run_pay', jsonb_build_object('id', pg_temp.row_('ada'), 'reference', 'CA1007'));
 select test.eq('the last payment ends it', (select status from app.payout_run where id = :'run'), 'done');
 select test.ok('the commission is paid, and the person sees it', pg_temp.by('ada', 'staff_read', 'commissions_view', jsonb_build_object('month', (date_trunc('month', now()) - interval '7 months')::date)) #>> array['paid', test.id('staff:pr_ada')::text, 'paid_at'] is not null);

@@ -11,13 +11,13 @@ select test.suite('payout run, two at once');
 select test.mk_staff('two_fin', 'finance'), test.mk_staff('two_fin2', 'finance'), test.mk_staff('two_adm', 'admin'), test.mk_staff('two_adm2', 'admin'), test.mk_staff('two_ada', 'sales');
 update app.payout_switch set on_ = false where one;
 update app.payout_run set status = 'done', done_at = now() where status <> 'done';
-insert into app.seller (id, email, name, id_verified_until, payout_method, payout_detail) select test.id('two:x:' || t), t || '@two.example.test', 'Robin ' || t, now() + interval '1 year', 'etransfer', t || '@two.example.test' from unnest(array['one', 'hand', 'earn']) t;
+insert into app.seller (id, email, name, id_verified_until, payout_method, payout_detail) select test.id('two:x:' || t), t || '@two.example.test', 'Robin ' || t, now() + interval '1 year', 'etransfer', t || '@two.example.test' from unnest(array['one', 'hand', 'earn', 'void']) t;
 begin;
 set local session_replication_role = replica;
-insert into app.sale (id, code, title, offer_cents, final_cents, status, seller_id, contact, token) select test.id('two:s:' || t), 'BB-TW' || upper(rpad(t, 4, 'X')), 'iPhone 15', 20000, 20000, case t when 'earn' then 'paid_out' else 'inspected' end, test.id('two:x:' || t), jsonb_build_object('email', t || '@two.example.test'), md5(t) || md5(t || 'two') from unnest(array['one', 'hand', 'earn']) t;
-insert into app.agreement (sale_id, template_version, body, sha256, signer_name, declarations) select test.id('two:s:' || t), 1, 'x', 'x', 'Robin', '{}' from unnest(array['one', 'hand', 'earn']) t;
+insert into app.sale (id, code, title, offer_cents, final_cents, status, seller_id, contact, token) select test.id('two:s:' || t), 'BB-TW' || upper(rpad(t, 4, 'X')), 'iPhone 15', 20000, 20000, case when t in ('earn', 'void') then 'paid_out' else 'inspected' end, test.id('two:x:' || t), jsonb_build_object('email', t || '@two.example.test'), md5(t) || md5(t || 'two') from unnest(array['one', 'hand', 'earn', 'void']) t;
+insert into app.agreement (sale_id, template_version, body, sha256, signer_name, declarations) select test.id('two:s:' || t), 1, 'x', 'x', 'Robin', '{}' from unnest(array['one', 'hand', 'earn', 'void']) t;
 commit;
-insert into app.payout (id, sale_id, seller_id, amount_cents, method, status, sent_at, reference) select test.id('two:y:' || t), test.id('two:s:' || t), test.id('two:x:' || t), 20000, 'etransfer', case t when 'earn' then 'sent' else 'due' end, case t when 'earn' then now() end, case t when 'earn' then 'TWO0' end from unnest(array['one', 'hand', 'earn']) t;
+insert into app.payout (id, sale_id, seller_id, amount_cents, method, status, sent_at, reference) select test.id('two:y:' || t), test.id('two:s:' || t), test.id('two:x:' || t), 20000, 'etransfer', case when t in ('earn', 'void') then 'sent' else 'due' end, case when t in ('earn', 'void') then now() end, case when t in ('earn', 'void') then 'TWO0' end from unnest(array['one', 'hand', 'earn', 'void']) t;
 insert into app.partner (id, name, slug, contact_email) values (test.id('two:p'), 'Example Two', 'two-partner', 'two@partner.example.test');
 insert into app.partner_earning (partner_id, sale_id, cents, earned_at) values (test.id('two:p'), test.id('two:s:earn'), 5000, now() - interval '40 days');
 insert into app.partner_statement (id, partner_id, month) values (test.id('two:st'), test.id('two:p'), (date_trunc('month', now() at time zone 'America/Toronto') - interval '1 month')::date);
@@ -37,6 +37,21 @@ ok() { q -v n="$1" -v r="$2" > /dev/null <<< "select test.suite('payout run, two
 is() { q -v n="$1" -v g="$2" -v w="$3" > /dev/null <<< "select test.suite('payout run, two at once'); select test.eq(:'n', :'g'::text, :'w'::text);"; }
 by() { echo "select app.door(test.id('staff:two_$1'), 'aal2', 'staff_do', '$2', $3)"; }
 row() { echo "jsonb_build_object('id', (select id from app.payout_run_row r where run_id = '$RUN' and coalesce(payout_id, statement_id, staff_id) = test.id('$1')), 'reference', '$2')"; }
+
+# a void while the next statement is checked: the earning is on one of them, never carried and open at once
+q > /dev/null <<'SQL'
+insert into app.partner (id, name, slug, contact_email) values (test.id('two:pv'), 'Example Void', 'two-void', 'void@partner.example.test');
+begin;
+set local session_replication_role = replica;
+insert into app.partner_earning (partner_id, sale_id, cents, earned_at) values (test.id('two:pv'), test.id('two:s:void'), 1000, now() - interval '40 days');
+commit;
+insert into app.partner_statement (id, partner_id, month) values (test.id('two:v1'), test.id('two:pv'), (date_trunc('month', now() at time zone 'America/Toronto') - interval '1 month')::date);
+select app.door(test.id('staff:two_fin'), 'aal2', 'staff_do', 'partner_statement_check', jsonb_build_object('id', test.id('two:v1')));
+select app.door(test.id('staff:two_adm'), 'aal2', 'admin_do', 'partner_statement_approve', jsonb_build_object('id', test.id('two:v1')));
+insert into app.partner_statement (id, partner_id, month) values (test.id('two:v2'), test.id('two:pv'), date_trunc('month', now() at time zone 'America/Toronto')::date);
+SQL
+side_by_side void "select app.door(test.id('staff:two_adm'), 'aal2', 'admin_do', 'partner_statement_void', jsonb_build_object('id', test.id('two:v1'), 'reason', 'The wrong month'))" "$(by fin partner_statement_check "jsonb_build_object('id', test.id('two:v2'))")"
+is 'a void and the next check at once: what was void is not carried' "$A $(grep -ci deadlock "$OUT/void.b" || true) $(q -c "select count(*) from app.partner_statement_line where from_id = test.id('two:v1') and live")" 'ok 0 0'
 
 side_by_side start "$(by fin payout_run_start "'{}'")" "$(by fin2 payout_run_start "'{}'")"
 is 'two people start a run at once: both see the same one' "$A $B $(q -c "select count(*) from app.payout_run where status <> 'done'")" 'ok ok 1'

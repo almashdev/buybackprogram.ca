@@ -54,6 +54,7 @@ select test.throws('nor hold it', pg_temp.q('lw_ben', 'lead_hold', jsonb_build_o
 select test.throws('nor answer it from the inbox', pg_temp.q('lw_ben', 'inbox', jsonb_build_object('do', 'take', 'c', 'lead:' || pg_temp.id('turn'))), 'is offered to');
 select pg_temp.by('lw_ben', 'staff_do', 'lead_note_add', jsonb_build_object('id', pg_temp.id('turn'), 'kind', 'note', 'body', 'Saw this one before.'));
 select test.ok('a plain note is fine', (pg_temp.l(pg_temp.id('turn'))).owner_id is null);
+select test.throws('a colleague books no call on it either', pg_temp.q('lw_ben', 'call_book', jsonb_build_object('id', pg_temp.id('turn'), 'at', now() + interval '2 days')), 'offered to');
 select test.ok('the list says who has the turn', pg_temp.by('lw_ben', 'staff_read', 'lead_get', jsonb_build_object('id', pg_temp.id('turn'))) ->> 'offered_name' is not null);
 select app.leads_tick();
 select test.eq('nothing happens before the turn is over', pg_temp.told(pg_temp.id('turn')), pg_temp.names('lw_ada'));
@@ -120,6 +121,10 @@ insert into app.notification_outbox (to_address, subject, html, body_text, categ
 update app.lead set owner_id = test.id('staff:lw_ben'), claimed_at = now() where id = pg_temp.id('mine');
 update app.lead set hold_until = now() + interval '5 minutes', hold_by = test.id('staff:lw_ben') where id = pg_temp.id('held');
 insert into app.agent_item (role, source, source_ref, kind, title) values ('sales', 'inbox', pg_temp.id('agent') || '@1', 'lead', 'Answer a lead');
+select pg_temp.old('two1', '{"phone": "+15550100188"}'), pg_temp.old('two2', '{"phone": "+15550100188"}');
+update app.lead set created_at = created_at - interval '1 hour' where id = pg_temp.id('two1');
+select test.eq('one phone number under two addresses is one message', pg_temp.why('two2') || ', ' || left(pg_temp.why('two1'), 21), 'yes, The same phone number');
+update app.lead set status = 'spam' where id in (pg_temp.id('two1'), pg_temp.id('two2'));
 select test.eq('a person who waits is in', pg_temp.why('w1'), 'yes');
 select test.eq('who asked for no email is out', pg_temp.why('stop'), 'They asked for no email.');
 select test.eq('who was written to today is out', pg_temp.why('today'), 'We wrote to them today.');

@@ -151,6 +151,11 @@ select test.ok('two days ago', (select received_at between now() - interval '2 d
 select test.ok('the time before is kept', (select (detail #>> '{before,at}')::timestamptz > now() - interval '1 hour' from app.audit_log where action = 'sale_step_move' and subject = :'c1'));
 select test.eq('nobody is told of a corrected time', pg_temp.all_mail(), :'m0');
 select test.eq('pressed today, so Intake may still undo it', (select x ->> 'closed' from jsonb_array_elements(pg_temp.door('int', 'staff_read', 'sale_get', jsonb_build_object('id', :'s1')) -> 'steps') x where x ->> 'step' = 'received'), null);
+-- a signature after the step: its time is not moved past it
+select signed_at as signed0 from app.agreement where sale_id = :'s1' \gset
+set session_replication_role = replica; update app.agreement set signed_at = now() - interval '1 day' where sale_id = :'s1'; reset session_replication_role;
+select test.ok('a step is not moved past the signature of the seller', pg_temp.says('adm', 'sale_step_move', jsonb_build_object('id', :'s1', 'step', 'received', 'at', now() - interval '1 hour', 'reason', 'Late')) like 'The seller signed on%');
+set session_replication_role = replica; update app.agreement set signed_at = :'signed0' where sale_id = :'s1'; reset session_replication_role;
 -- inspected: the payout leaves with it
 select pg_temp.grade(:'s1', 'like-new');
 select test.ok('once the inspection started the device is here', pg_temp.undo('adm', :'s1', 'received') like 'The inspection of a device%');

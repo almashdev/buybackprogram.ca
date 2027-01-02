@@ -15,6 +15,24 @@
       ]
     },
     {
+      "title": "Your turn, and everybody who waits",
+      "scenes": [
+        {
+          "caption": "A new lead has turns. When the alert says Your turn, you have five minutes alone. Then everybody in Sales can take it.",
+          "points": [
+            "In a colleague's turn you can read it and write a note"
+          ]
+        },
+        {
+          "caption": "Many leads wait? Open Inbox, then Write to everybody who waits. Read the list and the text, then send.",
+          "points": [
+            "Each person gets one message",
+            "Who said no, or has a person working on it, is left out with the reason"
+          ]
+        }
+      ]
+    },
+    {
       "title": "Log and release",
       "scenes": [
         {
