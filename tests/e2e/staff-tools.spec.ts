@@ -25,6 +25,7 @@ test('leads: the hottest stands first, Sales claims it and reads a call script, 
   for (const role of ['intake', 'finance'] as const) { const p = await staff(browser, baseURL!, role); await p.goto('/staff/leads'); await expect(p, role).toHaveURL(/\/staff$/); await p.context().close(); }
   for (const role of ['admin', 'sales'] as const) {
     const p = await staff(browser, baseURL!, role);
+    await sql`delete from app.list_sort where person like ${`%${await staffId(role)}`}`; // lists.spec.ts has the same person keep "Oldest first"
     await p.goto('/staff/leads?scope=pool');
     const rows = p.getByRole('region', { name: 'Leads' }).getByRole('row');
     await expect(rows.filter({ hasText: hot })).toContainText('hot 90');
@@ -49,17 +50,19 @@ test('chat: Sales and an Admin answer a visitor, who reads both', async ({ brows
   await v.getByLabel('Your message').fill(words);
   await v.getByRole('button', { name: 'Send' }).click();
   await expect.poll(async () => (await sql`select count(*)::int n from app.chat_message where body = ${words}`)[0]!.n).toBe(1);
+  const chatId = (await sql`select chat_id from app.chat_message where body = ${words}`)[0]!.chat_id as string;
   for (const role of ['sales', 'admin'] as const) {
     const p = await staff(browser, baseURL!, role), answer = `Yes, until noon. ${role}`;
-    await p.goto('/staff/chats');
-    await p.getByRole('link', { name: words }).click();
-    await p.getByLabel('Reply').fill(answer);
-    await p.getByRole('button', { name: 'Reply' }).click();
+    // Sales find it among those who wait; once answered it is no longer there, and an old link opens it
+    if (role === 'sales') { await p.goto('/staff/inbox'); await p.locator('.aki-list li').filter({ hasText: words.slice(0, 24) }).first().getByRole('button').click(); } else await p.goto(`/staff/chats/${chatId}`);
+    await expect(p.locator('.aki-log')).toContainText(words);
+    await p.getByLabel('Answer in the chat').fill(answer);
+    await p.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(v.getByText(answer)).toBeVisible({ timeout: 30_000 });
     await p.context().close();
   }
   await v.context().close();
-  const p = await staff(browser, baseURL!, 'intake'); await p.goto('/staff/chats'); await expect(p).toHaveURL(/\/staff$/); await p.context().close();
+  const p = await staff(browser, baseURL!, 'intake'); await p.goto('/staff/inbox'); await expect(p).toHaveURL(/\/staff$/); await p.context().close();
 });
 
 test('documents: an Admin, Intake and Finance each send a PDF that the seller fills in and signs', async ({ browser, baseURL }) => {
