@@ -6,6 +6,8 @@ import { pageTitle } from '@almash/kit/native-app/layout';
 import { H1 as KitH1 } from '@almash/kit/native-app/ui';
 // the kit's own parts of a page under its bar: the same modules the bar itself uses
 import { BarTop, HeadCtx, setHead, type Head } from '@almash/kit/src/native-app/rn/bar-head.ts';
+import { useSavedAt } from '@almash/kit/native-app/saved-files';
+import { besideTop } from './layout';
 import { api } from './session';
 import { useMe } from './auth';
 import { BAR_MAP } from './bar-map';
@@ -50,9 +52,9 @@ export function Aside({ on, tab, children }: { on: boolean; tab?: string; childr
 /** The list beside an opened page. The page speaks for the bar in every window, so what somebody types in it stays when the phone folds or opens;
  *  on an iPhone that page runs on under the system's bar, and the list beside it then starts below the bar itself. */
 export function Beside({ children }: { children: ReactNode }) {
-  const h = useContext(HeadCtx), top = useContext(BarTop);
+  const h = useContext(HeadCtx), top = useContext(BarTop), line = useSavedAt() !== null;
   const under = useSyncExternalStore((f) => { h?.subs.add(f); return () => { h?.subs.delete(f); }; }, () => !!h?.under, () => !!h?.under);
-  return <View style={{ flex: 1, paddingTop: under ? top : 0 }}><Aside on>{children}</Aside></View>;
+  return <View style={{ flex: 1, paddingTop: besideTop(under, line, top) }}><Aside on>{children}</Aside></View>;
 }
 
 const first = new WeakMap<Head, string>();

@@ -18,3 +18,7 @@ export function panes(w: number, i: Insets, bar: number): { split: boolean; list
   const split = w - i.left - i.right - bar >= SPLIT_AT;
   return { split, list: split ? (w >= 1000 ? 400 : Math.max(300, Math.round(w / 2 - i.left - bar))) : 0 };
 }
+
+/** Where the list beside an opened page starts. That page runs on under the system's bar (`under`, `top` high) and keeps its own words clear of it. With
+ *  the no-signal line over both, the line has made that room already: both start right below it. */
+export const besideTop = (under: boolean, line: boolean, top: number): number => (under && !line ? top : 0);
