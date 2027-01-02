@@ -35,6 +35,14 @@ test('a chat that waits is answered in the inbox', async ({ page }) => {
     await page.goto(`/staff/chats/${id}`);
     await expect(page).toHaveURL(new RegExp(`/staff/inbox\\?c=chat(:|%3A)${id}$`));
     await expect(page.locator('.aki-log')).toContainText('Yes, we do.');
+    const close = page.getByRole('button', { name: 'Close the chat', exact: true });
+    await expect(close).toBeVisible();
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(close).toBeInViewport(); // on a wide screen too, where the list is long
+    await shape(page, 'an open chat'); await axe(page, 'an open chat'); await shot(page, 'close');
+    await close.click();
+    await expect.poll(async () => (await sql`select status from app.chat where id = ${id}`)[0]!.status).toBe('closed');
+    await expect(close).toBeHidden({ timeout: 25_000 }); // the page asks again every 20 seconds
   } finally { await sql.end(); }
 });
 

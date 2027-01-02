@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { askInbox } from '@almash/kit/inbox/Inbox';
 import { ActForm } from './Act';
 
-/** Under the open conversation: close its chat, which sends the visitor the transcript. The kit's inbox keeps what is open in the address (?c=). */
+/** Over the open conversation (below it, a long list would push it off the screen): close its chat, which sends the visitor the transcript. The kit's inbox keeps what is open in the address (?c=). */
 export function InboxChat() {
   const c = useSearchParams().get('c'), [open, setOpen] = useState<{ c: string; chats: string[] } | null>(null);
   useEffect(() => {

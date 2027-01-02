@@ -212,4 +212,4 @@ html, body { overflow-x: clip; }
    "This is a customer": the kit's tab for it, the last one, stays away (pinned in src/features/portal/inbox.test.ts). */
 .aki, .aki-history { --brand: #0F1B2D; --on-brand: #fff; --surface: #fff; --line: #D1D5DB; --soft: #F3F4F6; --text: #0F1B2D; --muted: #4B5563; }
 .aki-list > .aki-tabs button:last-child { display: none; }
-.inbox-chat { display: flex; justify-content: flex-end; margin-top: .75rem; }
+.inbox-chat { display: flex; justify-content: flex-end; margin-bottom: .75rem; }
