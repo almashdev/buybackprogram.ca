@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-email-choices', date: '2027-01-02', summary: 'Choose the emails you get, with an evening and a weekly digest.',
+    items: [
+      'My account has Your emails: untick what you do not want. The foot of every email opens the same choices.',
+      'A new digest at 6 pm says what happened today and what is still open. One on Monday at 8 am gives last week in numbers and what is stuck. Each line opens the thing it is about.',
+      'Sellers and investors choose theirs too. Emails about security, agreements, a sale or money always come, so a seller cannot have switched those off.',
+      'Admins: Settings shows what people may switch off and how many did. The hours of the digests are in the group email.'
+    ] },
   { release: 'p2027-01-02-inbox', date: '2027-01-02', summary: 'One inbox for chats, emails, forms and messages on a sale.',
     items: [
       'Sales: Inbox takes the place of Chats and Unanswered. Who waits comes first, and one conversation has everything a person wrote.',

@@ -11,7 +11,7 @@ import { goneResponse, modelSlugOf, retiredModelPage } from '@/server/gone';
 
 // Before every page and route: the nonce CSP and security headers, the cross-site write guard (webhooks and the
 // internal API are signed and check their own signature), and the bot shield (crawlers get no portal pages).
-const shield = createShield({ portalSegments: ['admin', 'staff', 'sso', 'sign-in', 'my-request', 'call', 'sale', 'invoice', 'sign', 'test', 'account', 'files', 'unsubscribe', 'oauth'], queryViewPattern: /^\/(sell|worth|business|sell-[a-z]+(?:-[a-z]+)?)\// }).shield;
+const shield = createShield({ portalSegments: ['admin', 'staff', 'sso', 'sign-in', 'my-request', 'call', 'sale', 'invoice', 'sign', 'test', 'account', 'files', 'unsubscribe', 'email-choices', 'oauth'], queryViewPattern: /^\/(sell|worth|business|sell-[a-z]+(?:-[a-z]+)?)\// }).shield;
 const dev = process.env.NODE_ENV !== 'production';
 // the same rules as server/page-store.mjs (PROGRAMMATIC, SESSION_COOKIE); its unit test keeps them equal
 const PROGRAMMATIC = /^\/(sell|worth|business|sell-[a-z]+(?:-[a-z]+)?)\/[a-z0-9][a-z0-9/-]{0,200}$/;
@@ -79,7 +79,7 @@ export async function proxy(req: NextRequest) {
   const plain: Record<string, string> = Object.fromEntries(out.entries());
   // the address the visitor used (Caddy and server/entry.mjs pass it on), not the inner port the app listens on
   const seen = (() => { const h = req.headers.get('x-forwarded-host') ?? req.headers.get('host'); const u = new URL(req.url); if (h && /^[a-z0-9.-]+(:\d+)?$/i.test(h)) u.host = h; return u.toString(); })();
-  if (crossSiteWriteRefused(req.method, seen, req.headers.get('origin'), req.headers.get('sec-fetch-site'), ['/api/webhooks/', '/api/tick', '/internal/', '/unsubscribe/', '/price-alerts/', '/shop-news/', '/api/mcp', '/api/oauth/', '/api/inbound/'])) return crossSiteRefusal(plain);
+  if (crossSiteWriteRefused(req.method, seen, req.headers.get('origin'), req.headers.get('sec-fetch-site'), ['/api/webhooks/', '/api/tick', '/internal/', '/unsubscribe/', '/email-choices/', '/price-alerts/', '/shop-news/', '/api/mcp', '/api/oauth/', '/api/inbound/'])) return crossSiteRefusal(plain);
   const s = shield(req.method, req.url, req.headers.get('user-agent'));
   if (s.kind !== 'pass') return shieldResponse(s, plain);
   // REQ-667 (0069): a retired model's page answers 410 Gone

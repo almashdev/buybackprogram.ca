@@ -5,6 +5,7 @@
   "/account/rewards": "SellerRewards",
   "/account/updates": "SellerUpdates",
   "/account/sales/[id]": "SellerSale",
+  "/account/emails": "SellerEmails",
   "/account/link/[token]": "SellerLink",
   "/my-request/[token]": "SellerRequest",
   "/sale/[token]": "SellerSale",

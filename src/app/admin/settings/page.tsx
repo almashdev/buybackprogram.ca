@@ -1,7 +1,8 @@
 import '@almash/kit/learn/learn.css';
 import { AdminEmailRules, type EmailRuleRow } from '@almash/kit/ui';
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Head } from '@/features/portal/ui';
+import { ADMIN_TITLE, ADMIN_WORDS, offWords, ruleWords, whoGets, type ChoiceAdmin } from '@/features/email-choices/model';
+import { Badge, Card, Head, Table } from '@/features/portal/ui';
 import { ask, requireAdmin } from '@/server/staff';
 import { rpc } from '@/server/db';
 import { ruleName } from '@/lib/rule-name';
@@ -11,8 +12,8 @@ interface S { key: string; value: string | number | boolean; label: string; grp:
 const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', calls: 'Calls a lead can book', sales: 'Offers, routes and returns', payout: 'Payout methods and limits', invoices: 'Invoices', identity: 'ID checks and seller accounts', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers', chat: 'Chat and the assistant', reviews: 'Reviews', games: 'Prize game', partners: 'Referral partners', outreach: 'Outreach', shop: 'Shop', risk: 'Risk and data retention', usage: 'Usage guard', access: 'Sign-in and API access', documents: 'Documents to sign' };
 export default async function Settings() {
   const me = await requireAdmin('/admin/settings');
-  const [rows, legal, emailRules] = await Promise.all([ask<S[]>('admin_read', 'settings_list'), ask<Array<{ code: string; version: number; title: string; status: string }>>('admin_read', 'legal_list'),
-    rpc<EmailRuleRow[]>('admin_email_rules_read', { p_by: me.id })]);
+  const [rows, legal, emailRules, choices] = await Promise.all([ask<S[]>('admin_read', 'settings_list'), ask<Array<{ code: string; version: number; title: string; status: string }>>('admin_read', 'legal_list'),
+    rpc<EmailRuleRow[]>('admin_email_rules_read', { p_by: me.id }), ask<ChoiceAdmin[]>('admin_read', 'mail_choices')]);
   return (
     <>
       <Head title="Settings" purpose="A change takes effect within five minutes and is recorded in the audit log." />
@@ -31,6 +32,8 @@ export default async function Settings() {
           ))}
         </Card>
       ))}
+      <Card title={ADMIN_TITLE} id="email-choices"><p className="pm" style={{ marginBottom: '.5rem' }}>{ADMIN_WORDS}</p>
+        <Table caption="Kinds of email" rows={choices} rowKey={(r) => r.code} cols={[{ head: 'Kind', cell: (r) => <><b>{r.label}</b><br /><span className="pm">{r.emails.join(', ') || r.help}</span></> }, { head: 'Who gets it', cell: whoGets }, { head: 'Rule', cell: ruleWords }, { head: 'Switched off', cell: offWords }]} /></Card>
       <Card title="Legal texts"><p className="pm" style={{ marginBottom: '.5rem' }}>The site shows the newest approved version. A draft is shown until one is approved. Approve only after the lawyer has reviewed the wording.</p>
         {legal.map((l) => <div key={`${l.code}${l.version}`} style={{ display: 'flex', gap: '1rem', alignItems: 'center', padding: '.4rem 0' }}><span>{l.title}, version {l.version}</span><Badge tone={l.status === 'approved' ? 'ok' : 'warm'}>{l.status}</Badge>
           {l.status === 'draft' ? <ActForm call="admin_do" name="legal_approve" hidden={{ code: l.code, 'n:version': String(l.version) }} label="Approve" inline confirm="Approve this wording for the public site?" /> : null}</div>)}</Card>

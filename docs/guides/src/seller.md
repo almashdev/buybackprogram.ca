@@ -125,6 +125,16 @@ We check that the person who signed is the person who sold. Upload a clear photo
 
 > Tip: change your mobile number under **Payout details and password**. A text only ever comes from our shared number and never asks for a password.
 
+## Choose your emails and texts {#email-choices}
+> blurb: Get the ones you want. What a sale needs always comes.
+
+1. In your account, press **Emails and texts**. Or press **Choose which emails you get** at the foot of any email from us: that page needs no sign-in.
+2. Untick what you do not want, such as reminders, copies of chats or price alerts. Reminders also come as a text: that is a switch of its own.
+3. Press **Save my choices**. An email that was waiting to go is stopped too.
+4. Messages about sign-in, agreements, your sale and your payout always come. They are listed under the switches.
+5. Offers and news come only when you agree. Tick the box to agree, untick it to stop.
+6. Did you ask the shop to tell you about new devices? You stop and start those emails here too.
+
 ## Price alerts {#price-alerts}
 > blurb: Not ready to sell? We email you when the price goes up.
 

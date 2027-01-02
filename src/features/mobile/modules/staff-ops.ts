@@ -1,4 +1,5 @@
 import 'server-only';
+import { appChoices, readPicked, type Choices } from '@/features/email-choices/model';
 import { rpc } from '@/server/db';
 import { store } from '@/server/files';
 import { shopPhotoResponse } from '@/server/shop';
@@ -157,6 +158,13 @@ export const staffOpsHandlers: Handler[] = [
     const topics = Array.isArray(t) ? t.filter((x): x is string => typeof x === 'string' && (STAFF_TOPICS as readonly string[]).includes(x)).slice(0, 12) : null;
     if (!topics) throw new MobileError('Choose the alerts you want.', 'bad_request', 400);
     return rpc('push_set_topics', { p: { staff_id: c.staff!.staff_id, topics } });
+  } },
+  // the emails this staff member chooses (0181), through the door like the website
+  { method: 'GET', pattern: '/staff/ops/emails', auth: 'staff', perMinute: 60, run: async (c) => appChoices(await c.asStaff<Choices>('staff_read', 'my_emails')) },
+  { method: 'POST', pattern: '/staff/ops/emails', auth: 'staff', perMinute: 60, run: async (c) => {
+    const choices = readPicked((c.body as { choices?: unknown } | null)?.choices);
+    if (!choices) throw new MobileError('Choose from the list.', 'bad_request', 400);
+    return appChoices(await c.asStaff<Choices>('staff_do', 'my_emails_save', { choices, from: 'app' }));
   } },
   { method: 'POST', pattern: '/staff/ops/push-device-remove', auth: 'staff', perMinute: 30, run: async (c) => {
     const id = (c.body as { id?: unknown } | null)?.id;

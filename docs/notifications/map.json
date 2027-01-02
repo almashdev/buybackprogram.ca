@@ -95,6 +95,8 @@
   "staff_digest_admin": {"roles": ["admin"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the morning email"},
   "staff_digest_finance": {"roles": ["finance"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the morning email"},
   "staff_digest_intake": {"roles": ["intake"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the morning email"},
+  "staff_digest_evening": {"roles": ["sales", "intake", "finance", "admin"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the evening email: each line opens its own page"},
+  "staff_digest_weekly": {"roles": ["sales", "intake", "finance", "admin"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the Monday email: each line opens its own page"},
   "staff_digest_sales": {"roles": ["sales"], "channels": ["email"], "surfaces": [], "opens": null, "why": "the morning email"},
   "staff_dispute_due": {"roles": ["finance", "admin"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/staff/disputes/:id"},
   "staff_final_offer_declined": {"roles": ["intake", "sales", "admin"], "channels": ["email", "push", "inbox"], "surfaces": ["alert", "widget"], "opens": "/staff/sales/:id"},

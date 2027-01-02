@@ -8,6 +8,7 @@
   "subject": "Your BuyBack Program account is deleted",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name"
   ]
  },
@@ -20,6 +21,7 @@
   "subject": "Choose a new BuyBack Program password",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "link_token"
   ]
  },
@@ -32,6 +34,7 @@
   "subject": "Security notice for your BuyBack Program account",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "what"
   ]
  },
@@ -44,6 +47,7 @@
   "subject": "Your BuyBack Program sign-in link",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "link_token"
   ]
  },
@@ -56,6 +60,7 @@
   "subject": "Your BuyBack Program accounts are now one",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name",
    "other_email"
   ]
@@ -69,6 +74,7 @@
   "subject": "Your daily summary: {{item_count}} updates",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name",
    "item_count",
    "items"
@@ -83,6 +89,7 @@
   "subject": "Please sign the bill of sale for your {{device_name}} again",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "first_name",
    "reason",
@@ -99,6 +106,7 @@
   "subject": "Signed: your sale {{sale_code}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "first_name",
    "offer_price",
@@ -118,6 +126,7 @@
   "subject": "We got your bulk enquiry for {{company_name}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "company_name",
    "device_count",
    "device_rows",
@@ -137,6 +146,7 @@
   "subject": "Your offer for {{device_count}} devices: {{offer_price}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "company_name",
    "device_count",
    "first_name",
@@ -157,6 +167,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "amount",
+   "choices_url",
    "company_name",
    "device_count",
    "first_name",
@@ -178,6 +189,7 @@
    "call_token",
    "call_when",
    "call_with",
+   "choices_url",
    "first_name",
    "phone_end"
   ]
@@ -193,6 +205,7 @@
   "variables": [
    "call_token",
    "call_when",
+   "choices_url",
    "first_name"
   ]
  },
@@ -208,6 +221,7 @@
    "call_minutes",
    "call_token",
    "call_with",
+   "choices_url",
    "first_name"
   ]
  },
@@ -224,6 +238,7 @@
    "call_token",
    "call_when",
    "call_with",
+   "choices_url",
    "first_name",
    "phone_end"
   ]
@@ -241,6 +256,7 @@
    "call_token",
    "call_when",
    "call_with",
+   "choices_url",
    "first_name",
    "phone_end"
   ]
@@ -254,6 +270,7 @@
   "subject": "A reply to your chat with BuyBack Program",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "message"
   ]
  },
@@ -266,6 +283,7 @@
   "subject": "We still have your question",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "question"
   ]
  },
@@ -278,6 +296,7 @@
   "subject": "Your chat with BuyBack Program",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "lines"
   ]
  },
@@ -290,6 +309,7 @@
   "subject": "Your {{device_name}} is worth {{quote_price}} today",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "condition_label",
    "device_name",
    "first_name",
@@ -308,6 +328,7 @@
   "subject": "Still have your {{device_name}}?",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "condition_label",
    "device_name",
    "first_name",
@@ -326,6 +347,7 @@
   "subject": "We got your message",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name"
   ]
  },
@@ -339,6 +361,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "certificate_code",
+   "choices_url",
    "device_name",
    "first_name",
    "sale_code",
@@ -354,6 +377,7 @@
   "subject": "Your drop-off is booked: {{dropoff_time}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "dropoff_address",
    "dropoff_moved",
@@ -371,6 +395,7 @@
   "subject": "Inspection done: {{final_price}} confirmed",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "final_price",
    "payout_time",
@@ -387,6 +412,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "carrier",
+   "choices_url",
    "dropoff_cancelled",
    "dropoff_time",
    "sale_code",
@@ -403,6 +429,7 @@
   "subject": "We have your {{device_name}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "sale_code",
    "sale_token"
@@ -417,6 +444,7 @@
   "subject": "We are sending your {{device_name}} back",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "reason",
    "return_days",
@@ -433,6 +461,7 @@
   "subject": "Your {{device_name}} is on its way back",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "return_tracking",
    "sale_code",
@@ -448,6 +477,7 @@
   "subject": "Your phone test results for your {{device_name}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "failed",
    "passed",
@@ -464,6 +494,7 @@
   "subject": "Reminder: please sign {{document_number}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "document_number",
    "document_title",
    "first_name",
@@ -480,6 +511,7 @@
   "subject": "Signed: {{document_number}}, {{document_title}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "document_number",
    "document_title",
    "first_name",
@@ -495,6 +527,7 @@
   "subject": "Please sign {{document_number}}: {{document_title}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "document_number",
    "document_title",
    "first_name",
@@ -511,6 +544,7 @@
   "subject": "Withdrawn: {{document_number}}, {{document_title}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "document_number",
    "document_title",
    "first_name",
@@ -526,6 +560,7 @@
   "subject": "Reminder: your drop-off on {{dropoff_time}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "dropoff_address",
    "dropoff_time",
@@ -543,6 +578,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "answer_by",
+   "choices_url",
    "device_name",
    "device_rows",
    "final_price",
@@ -564,6 +600,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "answer_by",
+   "choices_url",
    "device_name",
    "final_price",
    "sale_token"
@@ -578,6 +615,7 @@
   "subject": "You accepted {{final_price}} for your {{device_name}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "final_price",
    "offer_price",
@@ -598,6 +636,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "bonus_code",
+   "choices_url",
    "code_valid_until",
    "first_name",
    "has_min_sale",
@@ -615,6 +654,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "bonus_code",
+   "choices_url",
    "code_valid_until",
    "prize_label",
    "unsubscribe_url"
@@ -629,6 +669,7 @@
   "subject": "{{greeting}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "code_last_day",
    "extra",
    "greeting",
@@ -649,6 +690,7 @@
   "subject": "Cancelled: invoice {{invoice_number}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name",
    "from_name",
    "invoice_number",
@@ -665,6 +707,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "amount",
+   "choices_url",
    "first_name",
    "from_name",
    "invoice_number",
@@ -684,6 +727,7 @@
   "subject": "{{#if late}}Late: invoice{{else}}Reminder: invoice{{/if}} {{invoice_number}}, {{owed}} to pay",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "due_on",
    "etransfer",
    "first_name",
@@ -704,6 +748,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "changed",
+   "choices_url",
    "due_on",
    "etransfer",
    "first_name",
@@ -725,6 +770,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "carrier",
+   "choices_url",
    "device_name",
    "sale_code",
    "sale_token",
@@ -740,6 +786,7 @@
   "subject": "Our answer to your message",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name",
    "message"
   ]
@@ -755,6 +802,7 @@
   "variables": [
    "button_label",
    "button_url",
+   "choices_url",
    "first_name",
    "has_button",
    "heading",
@@ -772,6 +820,7 @@
   "subject": "We have your message about your {{device_name}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "sale_code",
    "sale_token"
@@ -786,6 +835,7 @@
   "subject": "Your offer for your {{device_name}} has ended",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "offer_price",
    "offer_valid_until"
@@ -800,6 +850,7 @@
   "subject": "Your offer for your {{device_name}}: {{offer_price}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "device_rows",
    "first_name",
@@ -820,6 +871,7 @@
   "subject": "Your {{offer_price}} offer ends {{offer_valid_until}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "offer_price",
    "offer_valid_until",
@@ -835,6 +887,7 @@
   "subject": "Your sale {{sale_code}} was cancelled",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "dropoff_cancelled",
    "dropoff_time",
@@ -851,6 +904,7 @@
   "subject": "{{subject}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "contact_reason",
    "paragraphs",
    "subject",
@@ -866,6 +920,7 @@
   "subject": "{{subject}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "contact_reason",
    "paragraphs",
    "subject",
@@ -881,6 +936,7 @@
   "subject": "{{#if stays}}Your commission stays {{new_price}} a device{{else}}Your commission is {{new_price}} a device from {{from_day}}{{/if}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "from_day",
    "new_price",
    "old_price",
@@ -899,6 +955,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "amount",
+   "choices_url",
    "sale_code"
   ]
  },
@@ -912,6 +969,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "amount",
+   "choices_url",
    "device_name",
    "first_name",
    "payout_method",
@@ -929,6 +987,7 @@
   "subject": "Start your price alert: {{device_name}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "stop_token"
   ]
@@ -942,6 +1001,7 @@
   "subject": "Price up to {{new_price}}: {{device_name}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "has_more",
    "link_path",
@@ -960,6 +1020,7 @@
   "subject": "About your {{device_name}}: we cannot buy it",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "first_name",
    "reason"
@@ -974,6 +1035,7 @@
   "subject": "One question about your {{device_name}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "first_name",
    "question",
@@ -989,6 +1051,7 @@
   "subject": "A minute for a review of your sale?",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name",
    "sale_code",
    "sale_token"
@@ -1003,6 +1066,7 @@
   "subject": "How did selling your {{device_name}} go?",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "first_name",
    "sale_token"
@@ -1019,6 +1083,7 @@
   "variables": [
    "bonus",
    "bonus_code",
+   "choices_url",
    "code_valid_until",
    "first_name",
    "reason_text"
@@ -1033,6 +1098,7 @@
   "subject": "You reached {{tier_label}} at BuyBack Program",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name",
    "perk_text",
    "tier_label"
@@ -1047,6 +1113,7 @@
   "subject": "You cancelled sale {{sale_code}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "dropoff_cancelled",
    "dropoff_time",
@@ -1062,6 +1129,7 @@
   "subject": "Another device in a drawer, {{first_name}}?",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "first_name",
    "unsubscribe_url"
@@ -1076,6 +1144,7 @@
   "subject": "Your quote for your {{device_name}} is saved",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "condition_label",
    "device_name",
    "has_quote",
@@ -1094,6 +1163,7 @@
   "subject": "We got your sell request for your {{device_name}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "condition_label",
    "device_name",
    "device_rows",
@@ -1118,6 +1188,7 @@
   "subject": "Your BuyBack Program account",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name",
    "link_token"
   ]
@@ -1132,6 +1203,7 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "check_items",
+   "choices_url",
    "first_name"
   ]
  },
@@ -1144,6 +1216,7 @@
   "subject": "Your ID is confirmed",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name"
   ]
  },
@@ -1156,6 +1229,7 @@
   "subject": "One more step: a photo of your ID",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "sale_token"
   ]
  },
@@ -1168,6 +1242,7 @@
   "subject": "One thing to fix on your ID",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "reason",
    "sale_token"
   ]
@@ -1181,6 +1256,7 @@
   "subject": "A message about your sale {{sale_code}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "message",
    "sale_code",
@@ -1197,6 +1273,7 @@
   "subject": "New in the shop: {{news_first}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "has_more",
    "kinds_line",
    "more_count",
@@ -1215,6 +1292,7 @@
   "subject": "Start your emails about new devices",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "kinds_line",
    "news_token"
   ]
@@ -1228,6 +1306,7 @@
   "subject": "Your academy: {{sections_left}} sections to go",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name",
    "sections_left"
   ]
@@ -1241,6 +1320,7 @@
   "subject": "Your access is back",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name"
   ]
  },
@@ -1253,6 +1333,7 @@
   "subject": "New connection: {{key_label}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "key_label",
    "scope_label",
    "staff_first_name"
@@ -1268,6 +1349,7 @@
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
    "amount",
+   "choices_url",
    "device_name",
    "sale_code"
   ]
@@ -1281,6 +1363,7 @@
   "subject": "Bill of sale signed again: {{sale_code}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "sale_code",
    "sale_id",
@@ -1297,6 +1380,7 @@
   "subject": "New bulk enquiry: {{company_name}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "company_name",
    "device_count",
    "device_name",
@@ -1323,6 +1407,7 @@
    "call_minutes",
    "call_note",
    "call_when",
+   "choices_url",
    "company_name",
    "lead_id",
    "lead_name",
@@ -1341,6 +1426,7 @@
    "call_minutes",
    "call_note",
    "call_when",
+   "choices_url",
    "company_name",
    "lead_id",
    "lead_name",
@@ -1358,6 +1444,7 @@
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
    "chat_id",
+   "choices_url",
    "first_line",
    "why"
   ]
@@ -1372,6 +1459,7 @@
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
    "amount",
+   "choices_url",
    "devices",
    "first_name",
    "has_taken_back",
@@ -1389,6 +1477,7 @@
   "subject": "The {{month_label}} statement draft is ready",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "month",
    "month_label"
   ]
@@ -1402,6 +1491,7 @@
   "subject": "New message from the contact form",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "company_name",
    "device_count",
    "device_name",
@@ -1422,6 +1512,7 @@
   "subject": "Device test differs from the seller's test: {{sale_code}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "differences",
    "sale_code",
@@ -1437,10 +1528,28 @@
   "subject": "Your Admin list for {{day}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "day",
    "first_name",
    "item_count",
    "items"
+  ]
+ },
+ {
+  "code": "staff_digest_evening",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "The evening digest of each role: what happened today and what is still open. Sent only when there is something to say.",
+  "timing": "Daily at the hour in Settings (6 p.m. Toronto time)",
+  "subject": "{{role_name}}: {{day}}, today and still open",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "choices_url",
+   "count_line",
+   "day",
+   "first_name",
+   "items",
+   "role_name"
   ]
  },
  {
@@ -1452,6 +1561,7 @@
   "subject": "Your Finance list for {{day}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "day",
    "first_name",
    "item_count",
@@ -1467,6 +1577,7 @@
   "subject": "Your Intake list for {{day}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "day",
    "first_name",
    "item_count",
@@ -1482,10 +1593,28 @@
   "subject": "Your Sales list for {{day}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "day",
    "first_name",
    "item_count",
    "items"
+  ]
+ },
+ {
+  "code": "staff_digest_weekly",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "The weekly digest of each role: last week in numbers beside the week before, and what is stuck. Sent only when there is something to say.",
+  "timing": "Monday at the hour in Settings (8 a.m. Toronto time)",
+  "subject": "{{role_name}}: the week of {{day}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "choices_url",
+   "count_line",
+   "day",
+   "first_name",
+   "items",
+   "role_name"
   ]
  },
  {
@@ -1498,6 +1627,7 @@
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
    "amount",
+   "choices_url",
    "dispute_id",
    "dispute_number",
    "respond_by"
@@ -1512,6 +1642,7 @@
   "subject": "Signed: {{document_number}}, {{document_title}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "document_number",
    "document_title",
    "first_name",
@@ -1527,6 +1658,7 @@
   "subject": "Final offer declined: {{sale_code}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "final_price",
    "return_days",
@@ -1543,6 +1675,7 @@
   "subject": "Final offer signed: {{sale_code}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "final_price",
    "sale_code",
@@ -1559,6 +1692,7 @@
   "subject": "An ID is waiting for review",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "sale_code"
   ]
  },
@@ -1571,6 +1705,7 @@
   "subject": "Open the portal to keep your access",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "days",
    "days_left",
    "first_name"
@@ -1585,6 +1720,7 @@
   "subject": "Records missing on {{sale_code}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "missing",
    "person",
@@ -1603,6 +1739,7 @@
   "variables": [
    "check_code",
    "check_name",
+   "choices_url",
    "detail",
    "since"
   ]
@@ -1616,6 +1753,7 @@
   "subject": "{{first_name}} replied by email",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_line",
    "first_name",
    "lead_id"
@@ -1630,6 +1768,7 @@
   "subject": "The books for {{month_label}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "expenses",
    "income",
    "month_label",
@@ -1647,6 +1786,7 @@
   "subject": "{{staff_name}} was suspended",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "days",
    "staff_name"
   ]
@@ -1660,6 +1800,7 @@
   "subject": "Offer accepted: {{device_name}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "final_price",
    "route_label",
@@ -1676,6 +1817,7 @@
   "subject": "Offer declined: {{device_name}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "final_price",
    "reason",
@@ -1692,6 +1834,7 @@
   "subject": "New {{rating}} star review on the business profile",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "display_name",
    "rating",
    "review_text"
@@ -1706,6 +1849,7 @@
   "subject": "Your page was taken down",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name",
    "reason"
   ]
@@ -1719,6 +1863,7 @@
   "subject": "Payout due: {{final_price}} for {{sale_code}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "final_price",
    "payout_time",
@@ -1735,6 +1880,7 @@
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
    "amount",
+   "choices_url",
    "device_name",
    "final_price",
    "payout_time",
@@ -1750,6 +1896,7 @@
   "subject": "Your page is on the Free plan",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name",
    "plan_name"
   ]
@@ -1763,6 +1910,7 @@
   "subject": "{{plan_name}} is included for your page",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "first_name",
    "has_until",
    "plan_name",
@@ -1778,6 +1926,7 @@
   "subject": "{{staff_name}} asks for access back",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "staff_name"
   ]
  },
@@ -1790,6 +1939,7 @@
   "subject": "New {{rating}} star review: {{sale_code}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "rating",
    "review_text",
@@ -1805,6 +1955,7 @@
   "subject": "Hold: {{device_name}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "sale_code"
   ]
@@ -1818,6 +1969,7 @@
   "subject": "Sale cancelled: {{sale_code}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "final_price",
    "reason",
@@ -1836,6 +1988,7 @@
   "subject": "Seller self-test done: {{sale_code}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "failed",
    "passed",
@@ -1853,6 +2006,7 @@
   "subject": "New sell request: {{device_name}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "company_name",
    "device_count",
    "device_name",
@@ -1876,6 +2030,7 @@
   "subject": "A lead is still unclaimed",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "company_name",
    "device_count",
    "device_name",
@@ -1896,6 +2051,7 @@
   "subject": "A seller wrote about {{sale_code}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "device_name",
    "final_price",
    "sale_code",
@@ -1911,6 +2067,7 @@
   "subject": "A seller changed their name: {{sale_code}}",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "new_name",
    "old_name",
    "sale_code",
@@ -1928,6 +2085,7 @@
   "variables": [
    "check_code",
    "check_name",
+   "choices_url",
    "detail",
    "since"
   ]
@@ -1943,6 +2101,7 @@
   "variables": [
    "check_code",
    "check_name",
+   "choices_url",
    "detail",
    "since"
   ]
@@ -1956,6 +2115,7 @@
   "subject": "You no longer have access",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "days",
    "first_name"
   ]
@@ -1969,6 +2129,7 @@
   "subject": "Texts are paused: sellers get emails instead",
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "reason",
    "retry_minutes"
   ]
@@ -1983,6 +2144,7 @@
   "from": "BuyBack Program <notices@buybackprogram.ca>",
   "variables": [
    "at_limit",
+   "choices_url",
    "has_money",
    "limit_text",
    "money_text",
@@ -2001,6 +2163,7 @@
   "subject": "A message about your sale {{sale_code}}",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
+   "choices_url",
    "sale_code",
    "sale_token",
    "text_body"

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Page } from '@/components/Chrome';
 import { SellerForm, type Method } from '@/features/seller/forms';
 import { input, label } from '@/features/seller/styles';
@@ -37,6 +38,7 @@ export default async function Profile() {
             <p className="text-sm text-grey-text mt-3">The numbers are on a void cheque or in your banking app. Saving makes direct deposit how you are paid. We keep the account number encrypted and only ever show its last four digits.</p></section>)}
         <section><h2 className="font-[var(--font-clash)] text-navy text-lg font-semibold mb-3">{me.has_password ? 'Change your password' : 'Choose a password'}</h2>
           <SellerForm use="changePassword" button="Save password" quiet><div><label className={label} htmlFor="npw">New password (10 characters or more)</label><input id="npw" name="password" type="password" className={input} autoComplete="new-password" minLength={10} required /></div></SellerForm></section>
+        <section id="emails"><h2 className="font-[var(--font-clash)] text-navy text-lg font-semibold mb-3">Emails and texts</h2><p className="text-sm text-grey-text">Choose which emails and texts you get: <Link className="underline text-navy" href="/account/emails">your choices</Link>.</p></section>
         <AppAlertsCard />
         <AppUnlockCard />
         <section><h2 className="font-[var(--font-clash)] text-navy text-lg font-semibold mb-3">Delete your account</h2><p className="text-sm text-grey-text mb-3">This removes your name, contact details, payout details and photos. Records of completed sales are kept without them, as the law requires. An account with a sale in progress cannot be deleted yet.</p>

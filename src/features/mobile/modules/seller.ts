@@ -6,7 +6,9 @@ import { env } from '@/lib/env';
 import { qrMatrix } from '@/portable/checklist/qr';
 import { slotDays } from '@/features/calls/model';
 import { callPage, submitCall } from '@/server/calls';
+import { appChoices } from '@/features/email-choices/model';
 import { rpc } from '@/server/db';
+import { readChoices, saveFromApp } from '@/server/email-choices';
 import { allowed, clientKey } from '@/server/forms';
 import { runMail } from '@/server/mail';
 import { submitReview } from '@/server/reviews';
@@ -68,6 +70,8 @@ export const sellerHandlers: Handler[] = [
     if (n.unread) await rpc('seller_notices_read', { p_seller: c.seller!.id });
     return out;
   } },
+  { method: 'GET', pattern: '/seller/emails', auth: 'seller', perMinute: 60, run: async (c) => appChoices(await readChoices(c.seller!.email, ['seller'])) },
+  { method: 'POST', pattern: '/seller/emails', auth: 'seller', perMinute: 60, write: true, run: (c) => saveFromApp(c.seller!.email, 'seller', c.body) },
   { method: 'GET', pattern: '/seller/rewards', auth: 'seller', perMinute: 60, run: async (c) => {
     const r = await rpc<Parameters<typeof shapeRewards>[0] | null>('seller_rewards', { p_seller: c.seller!.id });
     return r ? shapeRewards(r) : refuse('Sign in again to see your rewards.');

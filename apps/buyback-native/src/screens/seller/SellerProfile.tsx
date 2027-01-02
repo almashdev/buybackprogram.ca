@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 import { api, biometricOn, clearSeller, saveSeller, setBiometric } from '../../session';
 import { useMe } from '../../auth';
+import { useNav } from '../../nav';
 import { ALERTS_NOT_OFF, ALERTS_OFF, turnOffAlerts, turnOnAlerts, refreshAlerts } from '../../push';
 import { thisToken } from '../staff/ops/token';
 import { Button, Card, Field, H1, H2, Note, P, Reveal, Screen, useTheme } from '../../ui';
@@ -26,6 +27,7 @@ function Body() {
         {p.show_bank ? <Bank p={p} done={st.reload} /> : null}
         <Pass p={p} done={st.reload} />
         <Unlock />
+        <Emails />
         <Alerts />
         <Section title="Delete your account" i={5}>
           <P quiet>This removes your name, contact details, payout details and photos. Records of completed sales are kept without them, as the law requires. An account with a sale in progress cannot be deleted yet.</P>
@@ -117,6 +119,11 @@ function Delete({ onDone }: { onDone: () => Promise<void> }) {
       <Msg m={d.msg} />
     </>
   );
+}
+
+function Emails() {
+  const { open } = useNav();
+  return <Card><H2>Emails and texts</H2><P quiet>Choose which emails and texts you get.</P><Button kind="quiet" title="Open your choices" onPress={() => open('/account/emails')} /></Card>;
 }
 
 interface PushState { all: string[]; topics: string[]; this_device: boolean; labels: Record<string, { label: string; hint: string }> }

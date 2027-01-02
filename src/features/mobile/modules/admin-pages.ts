@@ -15,6 +15,7 @@ import { DONE as AGENT_DONE } from '../../agents/words.ts';
 import type { StaffPagesData } from '../../staff-pages/model.ts';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
 import { didWords } from '../../../lib/job-outcome.ts';
+import { ADMIN_TITLE, ADMIN_WORDS, offWords, ruleWords, whoGets, type ChoiceAdmin } from '../../email-choices/model.ts';
 import { ruleName } from '../../../lib/rule-name.ts';
 
 export const when = (iso: string | null | undefined): string => shortWhen(iso);
@@ -86,7 +87,7 @@ export interface LegalRow { code: string; version: number; title: string; status
 export interface EmailRule { template: string; label: string | null; default: 'now' | 'digest' | 'off'; mine: 'now' | 'digest' | 'off' | null; locked: boolean }
 export const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', sales: 'Offers, routes and returns', payout: 'Payout methods and limits', identity: 'ID checks and seller accounts', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers', chat: 'Chat and the assistant', reviews: 'Reviews', games: 'Prize game', partners: 'Referral partners', outreach: 'Outreach', shop: 'Shop', risk: 'Risk and data retention', usage: 'Usage guard', access: 'Sign-in and API access' };
 const upFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-export function settingsPage(rowsIn: Setting[], legal: LegalRow[], emailRules: EmailRule[]): AdminPage {
+export function settingsPage(rowsIn: Setting[], legal: LegalRow[], emailRules: EmailRule[], choices: ChoiceAdmin[] = []): AdminPage {
   const groups: Array<[string, string]> = [...Object.entries(GROUPS), ...[...new Set(rowsIn.map((r) => r.grp))].filter((g) => !(g in GROUPS)).map((g): [string, string] => [g, upFirst(g)])];
   const one = (r: Setting): Row => {
     const f: Field = typeof r.value === 'boolean' ? { name: 'value', label: r.label, kind: 'bool', value: r.value } : typeof r.value === 'number' ? { name: 'value', label: r.label, kind: 'number', value: r.value } : { name: 'value', label: r.label, kind: 'text', value: String(r.value), max: 300 };
@@ -97,6 +98,7 @@ export function settingsPage(rowsIn: Setting[], legal: LegalRow[], emailRules: E
     card('Emails to you', [p('Staff emails to an Admin come in one daily email at 07:00, except those you choose to get at once (at most 3 an hour; more wait for the daily email). Security codes, legal notices, pay and receipts always come at once. Everything still shows in the bell.'),
       rows('No staff emails yet.', emailRules.map((e) => ({ title: ruleName(e), ...(e.locked ? { lines: ['Always at once'] } : { acts: [{ key: 'email_rule_set', label: 'Save', hidden: { template: e.template }, done: 'Saved.',
         fields: [pick('mode', 'How it comes', [['', `Default (${{ now: 'At once', digest: 'Daily email', off: 'Off' }[e.default]})`], ['now', 'At once'], ['digest', 'Daily email'], ['off', 'Off']], e.mine ?? '')] }] }) })))]),
+    ...(choices.length ? [card(ADMIN_TITLE, [p(ADMIN_WORDS), rows('', choices.map((r) => ({ title: r.label, lines: [whoGets(r), ruleWords(r), ...(offWords(r) ? [`Switched off: ${offWords(r)}`] : [])] })))])] : []),
     card('Legal texts', [p('The site shows the newest approved version. A draft is shown until one is approved. Approve only after the lawyer has reviewed the wording.'),
       rows('No legal texts.', legal.map((l) => ({ title: `${l.title}, version ${l.version}`, badge: { text: l.status, tone: l.status === 'approved' ? 'ok' as Tone : 'warn' as Tone },
         ...(l.status === 'draft' ? { acts: [{ key: 'legal_approve', label: 'Approve', hidden: { code: l.code, version: l.version }, confirm: 'Approve this wording for the public site?', done: 'Approved.' }] } : {}) })))])

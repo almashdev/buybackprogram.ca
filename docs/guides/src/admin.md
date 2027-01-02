@@ -306,6 +306,14 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 2. Open **Settings**. Under **Emails to you**, choose for each kind: at once, daily email or off, and press **Save**.
 3. Security codes, legal notices and payouts always come at once. Everything still shows under **Alerts**.
 
+## What people may switch off, and the digests {#email-choices}
+> blurb: Who can stop which email, and when the digests go out.
+
+1. Open **Settings** and find **What people may switch off**. It lists every kind of email, who gets it, and how many people switched it off.
+2. Kinds marked as always on are about security, the law, a sale or money. Nobody can switch them off, and the database refuses it.
+3. In the group **email**, set the evening digest and its hour, the weekly digest and its hour, and how many lines of one kind a digest shows.
+4. Switch a digest off there to stop it for everybody. Each person can stop their own under **Your emails**.
+
 ## Agents {#agents}
 > blurb: One assistant for each staff role: switch it on, guide it and see what it did.
 

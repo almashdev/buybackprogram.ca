@@ -488,6 +488,15 @@ Sales, Intake and Finance each have their own desk; an Admin sees every document
 6. In the app, press **Speak instead of typing** under a long box and read the words before you save. Staff pages need a signal: they are never kept on the phone.
 7. **Pause animations**, at the foot of the menu and of every public page, stops all motion on this browser.
 
+## Your emails and digests {#my-emails}
+> blurb: Everyone: choose which emails you get.
+
+1. Open **My account** in the Help group and find **Your emails**. The app has the same page. Every email to you also has the link **Choose which emails you get** at its foot.
+2. Untick an email to stop it and press **Save my choices**. You change only your own. Your alerts and To do stay as they are.
+3. **Morning digest**: what waits for you today. **Evening digest**: what happened today and what is still open, at 6 pm. **Weekly digest**: last week in numbers and what is stuck, Monday at 8 am. An Admin can change the evening and the weekly hour.
+4. Each line of a digest opens the sale, lead, payout or check it is about. When there is nothing to say, nothing is sent.
+5. Emails about payouts, a device that needs a decision, documents to sign and your access always come.
+
 ## Your phone app sign-in {#my-account}
 > blurb: Everyone: a key for your phone, and money codes for Finance and Admin.
 

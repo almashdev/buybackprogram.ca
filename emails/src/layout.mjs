@@ -183,6 +183,8 @@ function helpLine(email) {
   return '**Help:** reply to this email. We reply {{reply_time}}.';
 }
 const companyLine = () => 'BuyBack Program';
+// the signed page where the person chooses (0181); it needs no sign-in
+const CHOICES_LINE = 'Choose which emails you get';
 const CONTACT_LINE = 'Questions: {{contact_email}}. We reply {{reply_time}}.';
 function reason(email) {
   if (email.footer) return email.footer;
@@ -272,6 +274,7 @@ ${blocksHtml(rest)}${CONTENT_END}<tr><td class="px" style="padding:4px ${PAD}px 
 <div><div class="logo-light">${logo(60, 'on-light')}</div><!--[if !mso]><!--><div class="logo-dark" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${logo(60, 'on-dark')}</div><!--<![endif]--></div>
 <div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${esc(reason(email))}</div>
 ${marketing ? `<div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;"><a href="{{unsubscribe_url}}" class="tx" style="color:${C.ink};text-decoration:underline;font-weight:700;">Unsubscribe</a> at any time. It takes effect at once.</div>` : ''}
+<div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;"><a href="{{choices_url}}" class="tx-mid" style="color:${C.mid};text-decoration:underline;">${CHOICES_LINE}</a></div>
 ${staff ? '' : `<div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${inlineHtml(CONTACT_LINE).replace(/class="tx"/g, '')}</div>`}
 <div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${companyLine()}{{#if company_address}}<br>{{company_address}}{{/if}}</div>
 <div class="tx-mid" style="font-family:${FONT};font-size:12px;line-height:19px;color:${C.mid};padding-top:8px;">${fl(email.home ?? 'home', email.home === 'shop' ? 'The shop' : 'buybackprogram.ca')}${staff ? ` &nbsp;&middot;&nbsp; ${fl('staff_guide', 'Staff guide')}` : `${email.home === 'shop' ? '' : ` &nbsp;&middot;&nbsp; ${fl('guides', 'Guides')}`} &nbsp;&middot;&nbsp; ${fl('terms', 'Terms')} &nbsp;&middot;&nbsp; ${fl('privacy', 'Privacy')}`}</div>
@@ -296,6 +299,7 @@ export function textTemplate(email) {
     '----------------------------------------',
     inlineText(helpLine(email)),
     reason(email) + (email.category === 'marketing' ? '\nUnsubscribe at any time (it takes effect at once): {{unsubscribe_url}}' : ''),
+    `${CHOICES_LINE}: {{choices_url}}`,
     STAFF(email.audience) ? '' : CONTACT_LINE,
     `${companyLine()}\n{{#if company_address}}{{company_address}}\n{{/if}}${url(email.home ?? 'home')}`,
   ];

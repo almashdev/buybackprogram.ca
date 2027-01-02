@@ -88,6 +88,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_contact_new` | staff_sales | transactional | A contact form message is saved. | yes |
 | `staff_device_test_differs` | staff_sales | transactional | The device test at the bench finds a different result from the seller's own test. | yes |
 | `staff_digest_admin` | staff_admin | transactional | The morning digest for Admin, sent only when something is waiting. | yes |
+| `staff_digest_evening` | staff_sales | transactional | The evening digest of each role (the hour is in Settings): what happened today and what is still open. Only when there is something to say. | yes |
+| `staff_digest_weekly` | staff_sales | transactional | The Monday digest of each role (the hour is in Settings): last week in numbers and what is stuck. Only when there is something to say. | yes |
 | `staff_digest_finance` | staff_finance | transactional | The morning digest for Finance, sent only when something is waiting. | yes |
 | `staff_digest_intake` | staff_intake | transactional | The morning digest for Intake, sent only when something is waiting. | yes |
 | `staff_digest_sales` | staff_sales | transactional | The morning digest for Sales, sent only when something is waiting. | yes |
