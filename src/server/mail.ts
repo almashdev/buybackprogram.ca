@@ -4,6 +4,7 @@ import { FakeSender, markTogether, runOutbox, sesConfig, sesSender, type MailSen
 import { render, renderText } from '../../emails/src/engine.mjs';
 import { GO_ALONE } from '../../emails/src/together.mjs';
 import templates from '@/emails/templates.generated.json';
+import { callInvite, type Invite } from '@/features/calls/model';
 import { env } from '@/lib/env';
 import { rpc } from './db';
 import { siteFacts } from './site';
@@ -44,6 +45,7 @@ function senders(): { ses?: MailSender } {
   return ses ? { ses: sesSender(ses) } : {};
 }
 
+const SALES = 'BuyBack Program <sales@buybackprogram.ca>';
 const BATCH = 50, ROUNDS = 8;
 /** The outbox run of the minute tick: render what is waiting in the brand theme, then send what is due. A backlog
  *  (a busy hour, a provider outage) is worked through in batches of 50 within the same tick, up to 400 emails, so a
@@ -68,21 +70,23 @@ async function mailRound(): Promise<{ rendered: number; sent: number; held: numb
     catch (e) { bad.push({ id: w.id, status: 'failed', error: `render: ${e instanceof Error ? e.message : 'error'}`.slice(0, 200) }); }
   }
   if (bad.length) await rpc('outbox_result', { p: bad });
-  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null; signin?: boolean }>; signin_reserve: number; customer_reserve: number; suppressed: string[]; unsubscribed: string[]; sent_today: { ses: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: BATCH });
+  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null; signin?: boolean; invite?: Invite | null }>; signin_reserve: number; customer_reserve: number; suppressed: string[]; unsubscribed: string[]; sent_today: { ses: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: BATCH });
   const s = senders();
   const offset = -new Date().getTimezoneOffset();
   const toronto = Math.round((new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' })).getTime() - new Date(new Date().toLocaleString('en-US', { timeZone: 'UTC' })).getTime()) / 60000);
   void offset;
   const out: Outcome[] = [];
   const byFrom = new Map<string, OutboxRow[]>();
+  // an email about a booked call carries its calendar file, so it is sent in a run of its own
+  const files = new Map<string, ReturnType<typeof callInvite>>();
   // sign-in mail is kept apart: everything else stops the reserve short of the daily limit, so a seller can always sign in.
   // Staff notices and marketing stop earlier still, so a customer's own email is never the one that waits for tomorrow.
-  for (const r of due.rows) { const k = `${r.signin ? 'S' : r.category === 'transactional' ? 'C' : 'O'}${r.from ?? 'BuyBack Program <sales@buybackprogram.ca>'}`; (byFrom.get(k) ?? byFrom.set(k, []).get(k)!).push({ ...r, unsubscribeUrl: r.unsubscribeUrl ?? undefined, replyTo: r.replyTo ?? undefined }); }
+  for (const r of due.rows) { const k = `${r.signin ? 'S' : r.category === 'transactional' ? 'C' : 'O'}${r.from ?? SALES}${r.invite ? `\n${r.id}` : ''}`; if (r.invite) try { files.set(k, callInvite(r.invite, { to: r.to, origin: env.appUrl, sales: SALES })); } catch { /* the words of the email hold the time: it goes without the file */ } (byFrom.get(k) ?? byFrom.set(k, []).get(k)!).push({ ...r, unsubscribeUrl: r.unsubscribeUrl ?? undefined, replyTo: r.replyTo ?? undefined }); }
   let sesUsed = due.sent_today.ses;
   for (const [key, rows] of byFrom) {
-    const from = key.slice(1), kept = key.startsWith('S') ? 0 : due.signin_reserve + (key.startsWith('C') ? 0 : due.customer_reserve), cap = Math.max(due.daily_cap - kept, 0);
+    const from = key.slice(1).split('\n')[0]!, file = files.get(key), kept = key.startsWith('S') ? 0 : due.signin_reserve + (key.startsWith('C') ? 0 : due.customer_reserve), cap = Math.max(due.daily_cap - kept, 0);
     // the category picks the provider (kit 0.1.2): every category through SES (kit 0.3.0)
-    const res = await runOutbox(rows, from, s, { now: Date.now(), suppressed: new Set(due.suppressed), unsubscribed: new Set(due.unsubscribed), sesUsedToday: sesUsed, sesDailyCap: cap, sesEnabled: due.ses_enabled,
+    const res = await runOutbox(rows, from, file && s.ses ? { ses: { send: (m) => s.ses!.send({ ...m, attachments: [file] }) } } : s, { now: Date.now(), suppressed: new Set(due.suppressed), unsubscribed: new Set(due.unsubscribed), sesUsedToday: sesUsed, sesDailyCap: cap, sesEnabled: due.ses_enabled,
       quiet: { from: due.quiet_from, until: due.quiet_until, offsetMinutes: toronto } });
     for (const o of res) if (o.status === 'sent') sesUsed++;
     out.push(...res);

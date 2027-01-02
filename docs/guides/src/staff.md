@@ -274,6 +274,19 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 1. A price question gets today's table price at once, sent back through the same app. Anything else waits for a person in **Chats**, with an alert and a To do.
 2. Answer in the chat as usual; the answer goes back through their app. The apps allow answers within 24 hours of the person's last message. After that, ask them to write again, or use email or the phone.
 
+## Booked calls {#booked-calls}
+> blurb: A lead picks a time, and you call them then.
+
+1. Open **Calls**. Under **Weekly hours** choose the day and the times you can take calls, then press **Add hours**. All times are Toronto times. With no hours set, no lead can pick a time.
+2. Away? Under **Days off** choose the first and the last day and press **Add days off**. Calls that are already booked stay: move each one yourself.
+3. To invite a lead, open the lead, find the call card and press **Send them the link**. They pick a free time, and can move or cancel the call with the same link.
+4. On the phone with them? Open **Book it for them**, choose a time and press **Book the call**. You can also agree a time outside your hours.
+5. The lead gets an email with a calendar invite and a reminder before the call. You get an alert, and the call stands on **Today** the day before and on the day.
+6. At the time, call from the lead page. It is a normal call from the shared line: greet with your own name only.
+7. After the call, open the lead, choose **We talked** or **No answer** and press **Save the result**.
+
+> Good to know: two people can never book the same time with you. A lead with a booked call counts as answered, so no automatic follow-up is sent while the call is to come.
+
 ## Call-back requests {#callback}
 > blurb: People who asked us to call them after a quote.
 

@@ -4,6 +4,7 @@ import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Load, Section, Tiles, useLoad, type ActionDef } from './kit';
 import { cad, day, when, KIND } from './logic';
+import { CallLine, type CallRow } from './calls';
 import { mayOpen } from '../../../portals/menu';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -47,6 +48,7 @@ export function StaffToday(_p: ScreenProps) {
             ...(fin ? [{ k: 'Payouts to send', v: `${Y.due ?? 0} (${cad(Y.due_cents ?? 0)})`, to: '/staff/payouts', warn: (Y.due ?? 0) > 0 }, { k: 'IDs to review', v: t.ids_pending ?? 0, to: '/staff/identity', warn: (t.ids_pending ?? 0) > 0 }, { k: 'Paid in 7 days', v: cad(Y.sent_7d_cents ?? 0) }] : []),
             ...(admin ? [{ k: 'Payouts to approve', v: Y.to_approve ?? 0, to: '/staff/payouts?view=approve', warn: (Y.to_approve ?? 0) > 0 }] : []),
             ...(!sales ? [{ k: 'To-dos open', v: t.todos_open ?? 0, to: '/staff/todos' }] : [])]} />
+          {sales && (t.calls ?? []).length ? <Section title="Calls today and tomorrow">{(t.calls as CallRow[]).map((x) => <CallLine key={x.id} x={x} admin={admin} />)}</Section> : null}
           {intake || (t.dropoffs ?? []).length ? <Section title="Drop-offs today and tomorrow">
             {(t.dropoffs ?? []).length === 0 ? <P quiet>None booked.</P> : (t.dropoffs as R[]).map((x) => <Row key={x.id} title={`${x.day}, ${x.time}${x.past ? ' (not here yet)' : ''}`} detail={[`${x.code}: ${x.title}`, x.seller_name].filter(Boolean).join(' \u00b7 ')} onPress={() => open(`/staff/sales/${x.id}`)} />)}
           </Section> : null}

@@ -11,5 +11,6 @@
   "/sale/[token]/review": "SellerReview",
   "/sale/[token]/slip": "SellerSlip",
   "/partner/[token]": "SellerPartner",
-  "/test/[token]": "SellerSelfTest"
+  "/test/[token]": "SellerSelfTest",
+  "/call/[token]": "SellerCall"
 }

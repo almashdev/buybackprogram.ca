@@ -42,6 +42,17 @@ export const ACTIONS: Record<string, ActionSpec> = {
     f('carrier_locked', 'Carrier locked', 'bool'),
     f('unit_cents', 'Price for each device in dollars (leave empty to use the quote or the table)', 'cents'), f('box', 'Original box included', 'bool'), f('charger', 'Original charger included', 'bool')], 'Saved as a draft. Send it from the sale page.', { variant: 'primary', list: true }),
   lead_outcome: A('What came of the call', { id: 'uuid', result: 'str', again: 'str', lost_why: 'str' }, [], 'Saved. The next step is set.'),
+  // booked calls (0176): a free time from the list, or any other time the two agreed
+  call_book: A('Book the call', { id: 'uuid' }, [f('slot', 'A free time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime'), f('note', 'Note (optional)', 'text', { max: 500 })], 'Booked.', { variant: 'primary' }),
+  call_link_send: A('Send them the link', { id: 'uuid' }, [], 'Sent.'),
+  call_move: A('Move the call', { id: 'uuid' }, [f('slot', 'A free time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime')], 'Moved.'),
+  call_cancel: A('Cancel the call', { id: 'uuid' }, [f('reason', 'Reason (optional, for the team)', 'text', { max: 300 })], 'Cancelled.', { variant: 'danger', confirm: 'Cancel this call? The lead gets an email when they gave an address.' }),
+  call_outcome: A('Save the result', { id: 'uuid' }, [f('result', 'How did the call go?', 'pick', { required: true, options: [{ value: 'reached', label: 'We talked' }, { value: 'no_answer', label: 'No answer' }] }), f('note', 'Note (optional)', 'text', { max: 1500 })], 'Saved.', { variant: 'primary' }),
+  call_hours_add: A('Add hours', {}, [f('staff_id', 'For', 'pick'), f('days', 'Day', 'pick', { init: 'work', options: [['work', 'Monday to Friday'], ['1', 'Monday'], ['2', 'Tuesday'], ['3', 'Wednesday'], ['4', 'Thursday'], ['5', 'Friday'], ['6', 'Saturday'], ['7', 'Sunday']].map(([value, label]) => ({ value: value!, label: label! })) }),
+    f('from', 'From (like 10:00)', 'text', { max: 5, required: true, init: '10:00' }), f('to', 'To (like 16:00)', 'text', { max: 5, required: true, init: '16:00' })], 'Added.', { variant: 'primary' }),
+  call_hours_remove: A('Remove', { id: 'uuid' }, [], 'Removed.'),
+  call_off_add: A('Add days off', {}, [f('staff_id', 'For', 'pick'), f('from_day', 'First day', 'date', { required: true }), f('to_day', 'Last day (empty for one day)', 'date'), f('reason', 'Reason (optional, for the team)', 'text', { max: 120 })], 'Saved.'),
+  call_off_remove: A('Remove', { id: 'uuid' }, [], 'Removed.'),
   lead_merge: A('Merge them into one lead', { keep: 'uuid', drop: 'uuid' }, [], 'Merged.', { confirm: 'Merge these two leads? Notes and any sale move to the older one.' }),
   lead_note_add: A('Save', { id: 'uuid' }, [f('kind', 'What was it?', 'pick', { options: [{ value: 'call', label: 'Call' }, { value: 'email', label: 'Email' }, { value: 'text', label: 'Text' }, { value: 'note', label: 'Note only' }], init: 'note' }), f('body', 'Note', 'long', { max: 2000 })], 'Logged.'),
   lead_ask_details: A('Send the question', { id: 'uuid' }, [f('question', 'What do you need to know?', 'long', { max: 1000, required: true })], 'Sent. Their answer lands on this lead.'),
@@ -143,7 +154,7 @@ export function readAct(b: unknown): ActResult {
     if (fl.kind === 'int') { if (v === '') continue; const n = Number(v); if (!Number.isInteger(n)) return { ok: false, message: `${fl.label} must be a whole number.` }; p[fl.k] = n; continue; }
     if (fl.kind === 'date' && v !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return { ok: false, message: 'Enter the date like 2026-12-31.' };
     if (fl.kind === 'datetime' && v !== '' && !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}$/.test(v)) return { ok: false, message: 'Enter the time like 2026-12-31 14:30.' };
-    if (fl.kind === 'pick' && v !== '' && !/^[\w -]{1,40}$/.test(v)) return { ok: false, message: 'Choose one of the choices.' };
+    if (fl.kind === 'pick' && v !== '' && !/^[\w :+-]{1,40}$/.test(v)) return { ok: false, message: 'Choose one of the choices.' };
     if (fl.required && v === '') return { ok: false, message: `Fill in: ${fl.label}.` };
     p[fl.k] = v;
   }

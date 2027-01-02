@@ -6,6 +6,7 @@ import { NextCard } from '@/features/seller/NextCard';
 import { nextForRequest } from '@/features/seller/next-step';
 import { Page } from '@/components/Chrome';
 import { lineDetail, type QuoteList } from '@/lib/quote-list';
+import { callPage } from '@/server/calls';
 import { rpc } from '@/server/db';
 import { dollars, longDate, siteFacts } from '@/server/site';
 
@@ -26,7 +27,7 @@ export default async function MyRequest({ params }: { params: Promise<{ token: s
       <Link data-bm="primary" className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg" href="/#estimator">{q.expired ? 'Get a new quote' : 'Finish my sell request'}</Link></Page>;
   }
   if (!/^[0-9a-f]{32,80}$/.test(token)) notFound();
-  const r = await rpc<Req | null>('my_request', { p_token: token });
+  const [r, call] = await Promise.all([rpc<Req | null>('my_request', { p_token: token }), callPage(token).catch(() => null)]);
   if (!r) notFound();
   if (r.sale_token) redirect(`/sale/${r.sale_token}`); // the offer exists: its page has everything
   return (
@@ -46,6 +47,8 @@ export default async function MyRequest({ params }: { params: Promise<{ token: s
         {r.can_accept_now && (r.quote || r.list) ? <section id="accept" className="rounded-xl border border-amber bg-amber/5 p-6"><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-2">Ready to sell? Accept your quote now</h2>
           <p className="text-grey-text text-sm mb-4">Take {dollars(r.list ? r.list.total_cents : r.quote!.unit_price_cents * r.quote!.quantity)} today without waiting for our reply. You sign the bill of sale on the next page, then we send your prepaid label. We confirm the price when we inspect {r.list && r.list.devices > 1 ? 'the devices' : 'the device'}.</p>
           <SellerForm use="acceptNow" button="Accept this quote" hidden={{ _token: token }} /></section> : null}
+        {call?.call || (r.status !== 'closed' && call?.slots.length) ? <section aria-labelledby="talk" className="rounded-xl border border-border bg-card p-5 sm:p-6"><h2 id="talk" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-2">{call.call ? 'Your call' : 'Would you rather talk?'}</h2>
+          <p className="text-grey-text text-sm mb-3">{call.call ? `We call you on ${call.call.when}.` : `Pick a time and we call you. It takes about ${call.minutes} minutes.`}</p><Link className="underline text-navy font-semibold text-sm" href={`/call/${token}`}>{call.call ? 'Move or cancel the call' : 'Pick a time for a call'}</Link></section> : null}
         <p className="text-grey-text text-sm">Questions? Reply to our email{s.site_email ? <> or write to <a className="underline" href={`mailto:${s.site_email}`}>{s.site_email}</a></> : null}. We reply {s.reply_time_text}.</p>
       </div>
     </Page>

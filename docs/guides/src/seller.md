@@ -45,6 +45,14 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 5. We count and inspect every device. If something differs from the list you get one final offer for the lot, which you can accept or decline.
 6. After we pay you, the statement arrives by email and stays in your account: every device, its final price and the date we erased it.
 
+## Book a call about many devices {#book-call}
+> blurb: Pick a time and we call you.
+
+1. On the business page press **Book a call with our team**. The link shows when a time is open.
+2. Pick a day and a time (Toronto time), type your name, number and email address, and press **Book the call**.
+3. We email you a calendar invite and a reminder before the call. We call you, so keep your phone near you.
+4. Another time suits you better? Open the link in the email and press **Move the call** or **Cancel the call**.
+
 ## Send your device {#send}
 > blurb: Pack it well and use the code.
 

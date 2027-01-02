@@ -24,6 +24,9 @@ export const human = (token: unknown, ip: string | null) => verifyTurnstile({ se
 export const NOT_HUMAN = 'The bot check did not pass. Wait for the check to finish, then try again.';
 export type FormResult = { ok: true; token: string; id: string } | { ok: false; message: string; field?: string };
 
+/** Which campaign brought the person: our own keys only. */
+export const utmOf = (raw: Record<string, unknown>): Record<string, string> => raw.utm && typeof raw.utm === 'object' ? Object.fromEntries(Object.entries(raw.utm as Record<string, unknown>).filter(([k, v]) => /^(source|medium|campaign|term|content|ref)$/.test(k) && typeof v === 'string').map(([k, v]) => [k, String(v).slice(0, 80)])) : {};
+
 /** Every public form ends here: honeypot, rate limit, bot check, clean, then app.lead_capture (which holds the rules). */
 export async function submitLead(raw: Record<string, unknown>): Promise<FormResult> {
   if (typeof raw.website === 'string' && raw.website.trim()) return { ok: true, token: '', id: '' }; // honeypot: say thanks, save nothing
@@ -37,7 +40,7 @@ export async function submitLead(raw: Record<string, unknown>): Promise<FormResu
   // a list of devices: only which devices is read here; the database holds and checks every price
   const { items, about } = leadItems(raw, kind);
   if (items === undefined) return { ok: false, message: LIST_UNREAD };
-  const utm = raw.utm && typeof raw.utm === 'object' ? Object.fromEntries(Object.entries(raw.utm as Record<string, unknown>).filter(([k, v]) => /^(source|medium|campaign|term|content|ref)$/.test(k) && typeof v === 'string').map(([k, v]) => [k, String(v).slice(0, 80)])) : {};
+  const utm = utmOf(raw);
   const bonus = typeof raw.bonus_code === 'string' && /^[A-Za-z0-9]{6,24}$/.test(raw.bonus_code.trim()) ? raw.bonus_code.trim().toUpperCase() : null;
   try {
     const r = await rpc<{ id: string; token: string }>('lead_capture', { p: {

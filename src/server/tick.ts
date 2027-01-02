@@ -87,6 +87,7 @@ export const JOBS: Job[] = [
   { name: 'statement', dailyAt: '06:05', run: () => rpc('statement_draft_job') },
   { name: 'rewards', dailyAt: '09:10', run: () => rpc('rewards_tick') },
   { name: 'trim', dailyAt: '03:55', run: () => rpc('trim_storage') },
+  { name: 'booked_calls', run: () => rpc('calls_tick') },
   { name: 'site_calls', run: () => rpc('site_calls_tick') },
   // REQ-108 (0082): a chat message with no reply in 10 minutes opens one To do
   { name: 'reply-watch', every: 1, run: () => rpc('reply_watch') },

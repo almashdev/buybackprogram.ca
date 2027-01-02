@@ -2,6 +2,7 @@ import type { ScreenComponent } from '../types';
 import { StaffToday } from './sales/StaffToday';
 import { StaffLeads } from './sales/StaffLeads';
 import { StaffLead } from './sales/StaffLead';
+import { StaffCalls } from './sales/StaffCalls';
 import { StaffDashboard } from './sales/StaffDashboard';
 import { StaffQuotes } from './sales/StaffQuotes';
 import { StaffBusiness } from './sales/StaffBusiness';
@@ -28,5 +29,5 @@ import { StaffMyPage } from './sales/StaffMyPage';
 import { StaffSearch } from './sales/StaffSearch';
 import { StaffGuide } from './sales/StaffGuide';
 
-export const salesScreens: Record<string, ScreenComponent> = { StaffToday, StaffLeads, StaffLead, StaffDashboard, StaffQuotes, StaffBusiness, StaffPrices, StaffMarketPrices, StaffVisitors, StaffLiveMap, StaffSales, StaffSale, StaffDeviceTest, StaffChats, StaffChat, StaffUnanswered, StaffTodos,
+export const salesScreens: Record<string, ScreenComponent> = { StaffToday, StaffLeads, StaffLead, StaffCalls, StaffDashboard, StaffQuotes, StaffBusiness, StaffPrices, StaffMarketPrices, StaffVisitors, StaffLiveMap, StaffSales, StaffSale, StaffDeviceTest, StaffChats, StaffChat, StaffUnanswered, StaffTodos,
   StaffModel, StaffActivity, StaffBugReports, StaffBugReport, ReportBug, StaffScorecard, StaffAcademy, StaffAcademySection, StaffGuide, StaffSearch, StaffMyPage };

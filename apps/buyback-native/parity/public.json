@@ -64,5 +64,6 @@
   "/terms": "InfoPage",
   "/trade-in/[...slug]": "ModelPage",
   "/worth/[model]": "ModelPage",
-  "/worth/[model]/[storage]/[condition]": "ModelPage"
+  "/worth/[model]/[storage]/[condition]": "ModelPage",
+  "/book-a-call": "SellerCall"
 }

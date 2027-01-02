@@ -5,6 +5,7 @@ import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { nextLine } from '@almash/kit/leads';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, intent, useLoad, type ActionDef } from './kit';
+import { LeadCall } from './calls';
 import { KIND, cad, lateLead, matches, when } from './logic';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -88,6 +89,7 @@ export function StaffLead({ params }: ScreenProps) {
           {what(l) ? <P quiet>{what(l)}</P> : null}
           {['lead_claim', 'lead_release', 'lead_hold'].flatMap(act).map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
           {l.kind === 'unfinished' && !['won', 'lost', 'spam'].includes(l.status) ? <P>They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</P> : null}
+          <LeadCall l={l} acts={d.actions.filter((a) => a.name.startsWith('call_'))} done={done} />
           {act('lead_outcome').length ? <Section title="After the call">{again ? <P>{`${again}.`}</P> : null}{act('lead_outcome').map((a) => <ActionForm key={a.label} a={a} quiet onDone={done} />)}</Section> : null}
           <Section title="Request">
             <Kv rows={[['Received', when(l.created_at)], ['Status', `${l.status}${l.held_by_other ? ' (held for a colleague on a call)' : ''}`], ['Held by', l.owner_name ?? 'Open pool'], ['Next step', l.next_step], ['Phone', l.phone ? `${l.phone}${full ? '' : '. Claim the lead to see the number'}` : null], ['Email', l.email], ['Device', what(l)],

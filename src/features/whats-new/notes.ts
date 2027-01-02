@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-calls', date: '2027-01-02', summary: 'Leads can book a call with you at a time you set.',
+    items: [
+      'Sales: open Calls and add your weekly hours and days off. Leads can book only once hours are set.',
+      'Sales: on a lead, send the link to pick a time, or book the call for them while you talk. They can move or cancel it with the same link.',
+      'Sales: a booked call stands on Today, and you get an alert when it is booked, moved or cancelled. Save how it went on the lead.',
+      'Admins: set the hours of anybody in Sales under Calls. The length, the notice and the days ahead are in Settings, calls.'
+    ] },
   { release: 'p2027-01-01-gaps', date: '2027-01-01', summary: 'Only the seller accepts an offer, and you see who drops off today.',
     items: [
       'Sales: Accepted by phone is gone. Press Send the offer link again, and the seller accepts and signs from the email.',
