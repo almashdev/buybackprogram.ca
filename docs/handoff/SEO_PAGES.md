@@ -51,6 +51,8 @@ The template (CarmaCars car and place pages): price figures and chart, specifica
 
 ## 2. How the pages are served
 
+Written for the first plan. Where it says a page passes a gate, or names a launch slice, read: every page is offered (section 3).
+
 Read SEO_STRATEGY.md section 4 for the shared machinery; this section is what BuyBack sets.
 
 **Generated on demand, never pre-built.** Every family is one dynamic route that reads one SQL function (`public.seo_page(family, term_slug, place_id)` returning one JSON row, the CarmaCars `public.place_hub` pattern of mig `0095`). `generateStaticParams` returns nothing; `next build` makes no database call for these routes (CarmaCars inventory row "Build without database timeouts"). A URL whose term, place or region is unknown or switched off answers 404 before the app renders (CarmaCars `l/edge/scraper-guard.ts` `offMarketPlace`, here in the Node entry middleware).
@@ -90,7 +92,7 @@ Every page also gets breadcrumbs (BreadcrumbList), the kit `relatedLinks` block 
 - Synonyms ("Also searched as"): a synonym term's URL answers 301 to its group's URL in one hop, is in no sitemap, and the group page lists the synonyms in a visible line (CarmaCars `f/places/synonyms.ts` `alsoSearched`, mig `2402` section D). A synonym of a synonym is repointed by trigger.
 - "near me", "best", "top", "top rated", "affordable", "local", "professional" never get their own URL: they are synonyms of the base page (Google already localises "near me"; separate pages would be duplicates).
 - Query strings (sort, filter, page) never change the canonical; robots.txt disallows them on programmatic prefixes.
-- Every page is self-canonical only when it passes the gate; a page below the gate carries `noindex, follow` and no canonical (kit `pageMeta`).
+- Every page is self-canonical and indexable; there is no gate (section 3).
 
 ## 3. Quality
 

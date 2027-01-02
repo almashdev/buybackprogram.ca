@@ -17,7 +17,7 @@ import { shopItem, shopKinds, shopList, shopPath, shopPick, type ShopItem } from
 import { an, businessBenefits, faqPage, faqs, howItWorks, whyUs } from '@/features/home/content';
 import { compareGroups, deviceGroups, frGroups } from '@/features/models/groups';
 import { FR, FR_FAQ, FR_COND, frDate, frMoney } from '@/features/i18n/fr';
-import { BROKEN, brokenFaq, brokenGrade } from '@/features/seo/broken';
+import { BROKEN, brokenFaq, brokenGrade, brokenGroups } from '@/features/seo/broken';
 import { WAYS_HEAD, WAYS_TITLE, ways } from '@/features/seo/ways';
 import { DEVICES_TITLE, OFFERS_TITLE, deviceLinks, offerList } from '@/features/offers/offers';
 import { seoPage } from '@/features/seo/data';
@@ -226,7 +226,7 @@ async function broken(): Promise<PageDoc> {
     { t: 'h2', text: 'Get your quote' }, { t: 'estimator' },
     ...(grade ? [{ t: 'h2', text: 'What counts as broken or cracked' } as Block, { t: 'p', text: grade.summary } as Block, { t: 'list', items: grade.checklist } as Block, { t: 'links', items: [{ label: 'How we grade every condition', to: '/devices#conditions' }] } as Block] : []),
     { t: 'h2', text: 'How to sell it' }, { t: 'steps', items: howItWorks(s) },
-    ...deviceGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.map((m) => ({ label: `${m.name}: ${m.note}`, to: m.href! })) }]),
+    ...brokenGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.map((m) => ({ label: m.name, to: m.href! })) }]),
     { t: 'h2', text: 'Questions about selling a broken device' }, { t: 'faq', items: faqItems(brokenFaq(s)) }]);
 }
 
@@ -243,16 +243,16 @@ async function compare(channel: string, model: string): Promise<PageDoc | null> 
   if (!d || d.status !== 'ok') return null;
   const w = WAY[d.channel]; const m = d.model;
   const rows: Array<[string, string, string]> = d.channel === 'trade-in' ? [
-    ['What you get', d.top_cents ? `Money: ${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, by storage and condition` : 'Money: ask us, a person replies with an offer', 'Usually a credit toward a new device, spent where you traded'],
-    ['When you can sell', 'Any time, with or without buying something new', 'Usually only when you buy a new device'],
-    ['Payment', `${d.payout_methods || 'Interac e-Transfer'}${d.payout_time ? `, ${d.payout_time}` : ''}`, 'Credit at the time of purchase'],
+    ['What you get', d.top_cents ? `Money: ${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, by storage and condition` : 'Money: ask us, a person replies with an offer', 'Usually store credit or a gift card'],
+    ['When you can sell', 'Any time, with or without buying something new', 'Depends on the store or carrier: some ask you to buy something new'],
+    ['Payment', `${d.payout_methods || 'Interac e-Transfer'}${d.payout_time ? `, ${d.payout_time}` : ''}`, 'Ask when the credit or gift card reaches you'],
     ['If the condition differs', `A revised offer you can accept, or the device back at no cost within ${d.return_days} days`, 'Ask before you hand it over'],
     ['Your data', 'We erase every device we buy', 'Ask how the device is erased']] : [
-    ['Price', d.top_cents ? `${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, held ${d.quote_valid_days} days once you get your quote` : `Ask us: a person replies with an offer, held ${d.quote_valid_days} days`, 'Whatever a buyer agrees to, after back and forth'],
+    ['Price', d.top_cents ? `${dollars(d.low_cents)} to ${dollars(d.top_cents)} today, held ${d.quote_valid_days} days once you get your quote` : `Ask us: a person replies with an offer, held ${d.quote_valid_days} days`, 'The price a buyer agrees to, which can be more than we pay'],
     ['Your time', 'A two-minute quote, then a prepaid label or a drop-off', 'Photos, a listing, questions, meeting strangers'],
     ['Payment risk', `We pay you by ${d.payout_methods || 'Interac e-Transfer'}${d.payout_time ? `, ${d.payout_time}` : ''}`, 'Fake payments and returns are your risk'],
     ['If something is wrong', `A revised offer, or the device back at no cost within ${d.return_days} days`, 'Disputes with the buyer are yours to settle'],
-    ['Your data', 'We erase every device we buy', 'You must erase it yourself and trust the buyer']];
+    ['Your data', 'We erase every device we buy', 'You erase it yourself before you hand it over']];
   const qa = [{ question: `How much do you pay for ${an(m.name)} ${m.name}?`, answer: d.top_cents ? `Today we pay ${dollars(d.low_cents)} to ${dollars(d.top_cents)} for ${an(m.name)} ${m.name}, depending on storage and condition. This page lists every price.` : `We have no online price for ${an(m.name)} ${m.name} today. Send us the details and a person replies with an offer.` },
     { question: 'How long is your price held?', answer: `Your quote holds the price for ${d.quote_valid_days} days. We confirm it when we inspect the device.` },
     { question: 'What if my device is in worse condition than I said?', answer: `You get a revised offer. Accept it, or decline and we send the device back at no cost within ${d.return_days} days.` }];
