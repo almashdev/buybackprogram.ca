@@ -9,8 +9,8 @@ export const GRADE: Record<string, string> = { A: 'A, like new', B: 'B, good', C
 export const cad = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `$${Math.round(cents / 100).toLocaleString('en-CA')}`);
 /** A tip or a payout keeps its cents, as on the site: "$20.01", and "$20" when there are none. */
 export const exact = (cents: number | null | undefined): string => (cents && cents % 100 ? `${cents < 0 ? '-' : ''}$${(Math.abs(cents) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : cad(cents));
-/** A state on its own, as in a badge, starts with a capital. */
-export const upFirst = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+/** A state on its own, as in a badge, starts with a capital; the name iPhone or iPad stays as it is. */
+export const upFirst = (t: string): string => (/^i[A-Z]/.test(t) ? t : t.charAt(0).toUpperCase() + t.slice(1));
 /** An iPhone writes "Dec 7 at 2:30 PM" where the site has "Dec 7, 2:30 p.m.": one way everywhere. */
 export const siteTime = (t: string): string => t.replace(' at ', ', ').replace(/\s*\b([AP])\.?M\b\.?/i, (_, x: string) => ` ${x.toLowerCase()}.m.`);
 /** A short Toronto time like the site's, for example "Dec 7, 2:30 p.m.". */

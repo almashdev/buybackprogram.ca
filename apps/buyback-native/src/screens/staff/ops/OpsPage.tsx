@@ -4,9 +4,9 @@ import { Alert, Share, Switch, Text, View } from 'react-native';
 import { api } from '../../../session';
 import { useMoney } from '../../../useMoney';
 import { useNav, useReturn } from '../../../nav';
-import { Badge, Button, Card, Chips, Details, Empty, Field, H1, H2, Note, OverSheets, P, Photo, Pick, PullActionsList, Reveal, Row, Screen, ListSearch, Sheet, Skeleton, Toast, Trouble, success, useTheme } from '../../../ui';
+import { Badge, Button, Card, Chips, DateField, Details, Empty, Field, H1, H2, Note, OverSheets, P, Photo, Pick, PullActionsList, Reveal, Row, Screen, ListSearch, Sheet, Skeleton, Toast, Trouble, success, useTheme } from '../../../ui';
 import { space } from '../../../theme';
-import { dayWords, upFirst } from '../sales/logic';
+import { dayWords } from '../sales/logic';
 import { later } from '../../../uploads';
 import { PdfButtons, PhotoAdd, PhotoRemove, ReceiptPart, useChanged } from './files';
 import { actValues, doPath, filterBlocks, missing, pagePath, type Act, type Block, type Img, type Item, type Page } from './model';
@@ -33,6 +33,7 @@ function Control({ f, v, set }: { f: NonNullable<Act['fields']>[number]; v: stri
   const { c } = useTheme();
   if (f.kind === 'bool') return <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}><Text style={{ flex: 1, color: c.text }}>{f.label}</Text><Switch style={{ alignSelf: 'center' }} value={v === true} onValueChange={set} accessibilityLabel={f.label} /></View>;
   if (f.kind === 'pick') return <Pick label={f.label} value={String(v ?? '')} options={f.options ?? []} onChange={set} />;
+  if (f.kind === 'date') return <DateField label={f.label} value={typeof v === 'string' ? v : ''} set={set} required={f.required} />;
   return <Field label={f.label} value={typeof v === 'string' ? v : ''} onChangeText={set} placeholder={f.hint} multiline={f.kind === 'long'} keyboardType={f.kind === 'money' ? moneyKeys(f.label) : f.kind === 'int' ? 'number-pad' : 'default'} autoCapitalize={f.kind === 'text' || f.kind === 'long' ? 'sentences' : 'none'} autoCorrect={false} />;
 }
 
@@ -70,7 +71,7 @@ function ItemCard({ it, i, run }: { it: Item; i: number; run: (a: Act) => void }
     <Reveal i={i}>
       <Card>
         <Text accessibilityRole="header" style={{ fontWeight: '700', fontSize: 16, color: c.text }}>{it.title}</Text>
-        {(it.badges ?? []).map((b) => (b.tone === 'quiet' ? <P key={b.text} quiet>{b.text}</P> : <Badge key={b.text} kind={b.tone}>{upFirst(b.text)}</Badge>))}
+        {(it.badges ?? []).map((b) => (b.tone === 'quiet' ? <P key={b.text} quiet>{b.text}</P> : <Badge key={b.text} kind={b.tone}>{b.text}</Badge>))}
         <Lines lines={it.lines ?? []} />
         {(it.images ?? []).map((m) => <View key={m.id} style={{ gap: space.s }}><Pic img={m} />{m.shop && it.photoFor ? <PhotoRemove id={m.id} /> : null}</View>)}
         {it.photoFor ? <PhotoAdd itemId={it.photoFor} already={(it.images ?? []).filter((m) => m.shop).length} max={it.photoMax ?? 8} /> : null}
