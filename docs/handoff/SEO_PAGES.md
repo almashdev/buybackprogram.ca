@@ -125,3 +125,5 @@ The owner asked that every page is offered (Dec 26, Jan 1), so there is no gate 
 
 
 Migrations are renumbered into this repo's `db/migrations/` and never edited after they are applied. Every CarmaCars noun (car, vehicle, rental, renter, fleet, delivery reach) is renamed; the copy check fails on CarmaCars words in BuyBack source.
+
+State, Jan 2 2027: the pages above are in pull request 138. They are live only after the next release.
