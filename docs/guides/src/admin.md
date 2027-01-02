@@ -42,6 +42,7 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 | Offer direct deposit to a bank account | On by default; shown only while Airwallex payouts are on |
 | Payout-time promise shown in copy | The promise sellers read on every page |
 | Marketing quiet hours | When marketing email waits; sale emails always go |
+| Days between two marketing emails to the same person | 2. A second one waits; a holiday greeting goes first. Sale emails always go. 0: no wait |
 | Text the seller as well as emailing, for urgent notices only | Sends a short text for an offer about to end, a final offer, an ID or payout problem and a security change; every other update is email and in-app only |
 | Texts and phone alerts to sellers stop, and start again, at this hour | No text or phone alert to a seller in the night: 10 pm to 8 am. Set both to the same hour for no quiet time |
 | Minutes until Sales are told again about a chat | How often Sales get the alert again while a chat waits, between 8 am and 9 pm |

@@ -179,9 +179,10 @@
     "points": [
       "A seller who was asked to sign the bill of sale again is reminded after 3 and 7 days. Then Sales gets a To do to call.",
       "A text from us is always whole sentences, and the chat never gives the same answer twice in a row.",
+      "Nobody gets two marketing emails within two days. Emails about a sale always go.",
       "Staff access follows the company's staff list at once, on the website and in the app.",
       "The app's page for a broken device opens the quote with that condition chosen.",
-      "Change records: docs/changes/2027-01-02-0192_staff_list.md to docs/changes/2027-01-02-0194_sign_again_reminders.md."
+      "Change records: docs/changes/2027-01-02-0192_staff_list.md to docs/changes/2027-01-02-0195_marketing_gap.md."
     ]
   },
   {
