@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-invoices', date: '2027-01-02', summary: 'Write, send and collect invoices.',
+    items: [
+      'Finance: Invoices is in the Money group. Write one to any person or company, email it, and record each payment.',
+      'Finance: a sent invoice changes as a new version. A payment is undone with a reason, and a void invoice keeps its number.',
+      'Finance: reminders go out by themselves. You get a To do when they brought nothing.',
+      'Sales: you see the invoices of your own leads, on the lead and under Invoices.',
+      'Admins: add our GST/HST number and how to pay in Settings, Invoices. Without the number, an invoice with HST is not sent.'
+    ] },
   { release: 'p2027-01-01-gaps', date: '2027-01-01', summary: 'Only the seller accepts an offer, and you see who drops off today.',
     items: [
       'Sales: Accepted by phone is gone. Press Send the offer link again, and the seller accepts and signs from the email.',

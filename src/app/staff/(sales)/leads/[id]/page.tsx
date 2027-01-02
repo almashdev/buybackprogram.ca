@@ -4,6 +4,8 @@ import { ActForm } from '@/features/portal/Act';
 import { CallButton } from '@/features/portal/CallButton';
 import { KIND, SELLS, what, type Lead, whoOf } from '@/features/portal/leads';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
+import { cadExact } from '@/lib/cad';
+import { STATES, type List } from '@/features/invoices/doc';
 import { lineDetail, type QuoteList } from '@/lib/quote-list';
 import { ask, requireSales } from '@/server/staff';
 import { emailLead } from '@/features/portal/lead-email-action';
@@ -24,8 +26,8 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   const me = await requireSales();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const [l, scripts, person, src] = await Promise.all([ask<Full | null>('staff_read', 'lead_get', { id }), ask<Script[]>('staff_read', 'call_scripts'), ask<Person | null>('staff_read', 'lead_person', { id }),
-    ask<Source | null>('staff_read', 'lead_extras', { id }).catch(() => null)]);
+  const [l, scripts, person, src, bills] = await Promise.all([ask<Full | null>('staff_read', 'lead_get', { id }), ask<Script[]>('staff_read', 'call_scripts'), ask<Person | null>('staff_read', 'lead_person', { id }),
+    ask<Source | null>('staff_read', 'lead_extras', { id }).catch(() => null), ask<List>('staff_read', 'invoices', { lead: id })]);
   const sale = person?.sales.find((x) => x.lead) ?? null;
   if (!l) notFound();
   // a lead linked under Where they came from is not linked again under The whole person
@@ -125,6 +127,10 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
               {leads.map((x) => <li key={x.id} className="pm"><Link href={`/staff/leads/${x.id}`}>{KIND[x.kind] ?? x.kind}</Link>: {x.device ?? ''} {x.status}, {when(x.created_at)}</li>)}</ul> : <p className="pm">Nothing else under this email address or phone number.</p>}
             {person?.consent ? <p className="pm" style={{ marginTop: '.4rem' }}>Marketing email: {person.consent}</p> : null}
           </Card>
+          {bills.rows.length || (bills.may_write && ['buy', 'bulk', 'partner', 'contact'].includes(l.kind)) ? <Card title="Invoices">
+            {bills.rows.length ? <ul className="plist">{bills.rows.map((b) => <li key={b.id}><Link href={`/staff/invoices/${b.id}`}>{b.number}</Link> <span className="pm">{b.late ? 'late' : STATES[b.state]}, {cadExact(b.total_cents)}{b.owed_cents ? `, ${cadExact(b.owed_cents)} owed` : ''}</span></li>)}</ul> : null}
+            {bills.may_write ? <p style={{ marginTop: '.5rem' }}><Link className="pb btn--sm" href={`/staff/invoices/new?party=${id}`}>Write an invoice</Link></p> : null}
+          </Card> : null}
           <Card title="Call helper">
             <p className="pm" style={{ marginBottom: '.5rem' }}>Greet with your own name. Do not say a business name first.</p>
             {scripts.map((s) => <details key={s.code} style={{ padding: '.4rem 0', borderBottom: '1px solid var(--p-line)' }}><summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '.875rem' }}>{s.title}</summary>

@@ -7,6 +7,8 @@ import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@alm
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model';
 import { cad, csvCell, monthLabel, monthOf, when } from './staff-ops-shape.ts';
+import { cadExact } from '../../../lib/cad.ts';
+import { LIST_VIEWS, METHODS, STATES, TONE, personLabel, taxLabel, type Form as InvoiceForm, type Invoice, type List as InvoiceList } from '../../invoices/doc.ts';
 import { bankVerifyAct, banksSwitch, commissionAdmin, moneyAdmin, payoutAdminActs, reviewAdmin, type Me } from './staff-ops-admin.ts';
 
 const tone = (t: 'ok' | 'warm' | 'bad' | 'muted' | 'hot'): Tone => (t === 'ok' ? 'ok' : t === 'bad' || t === 'hot' ? 'bad' : t === 'warm' ? 'warn' : 'quiet');
@@ -353,4 +355,41 @@ export function agentsPage(d: AgentOverview): Page {
     { t: 'list', title: 'Your requests', empty: 'Nothing yet.', items: d.items.map((i): Item => ({ key: i.id, title: i.title, badges: [badge(STATUS_WORDS[i.status], i.status === 'done' ? 'ok' : i.status === 'handed_back' || i.status === 'failed' ? 'bad' : 'muted')],
       lines: [`${i.number}, ${SOURCE_WORDS[i.source]}, ${when(i.finished_at ?? i.created_at)}`, ...(i.outcome ? [i.outcome] : [])],
       acts: i.status === 'queued' || i.status === 'running' ? [{ name: 'agent_cancel', label: 'Cancel', kind: 'quiet', done: AGENT_DONE.cancel!, values: { id: i.id } }] : [] })) }] };
+}
+
+// ---- Invoices (0177)
+const toFields = (d?: Invoice['doc']): Field[] => { const v = (x: string | null | undefined) => (x ? { value: x } : {}); return [f('to_name', 'Name', 'text', v(d?.to.name)), f('to_company', 'Company', 'text', v(d?.to.company)), f('to_email', 'Email', 'text', v(d?.to.email)), f('to_address', 'Address (optional)', 'long', v(d?.to.address)), f('due_on', 'Due date (optional)', 'date', v(d?.due_on)), f('notes', 'Note on the invoice (optional)', 'long', v(d?.notes))]; };
+export function invoicesPage(d: InvoiceList, view: string, form: InvoiceForm | null): Page {
+  const blocks: Block[] = [{ t: 'tiles', items: [{ k: 'Owed to us', v: cadExact(d.totals.owed_cents) }, { k: 'Late', v: cadExact(d.totals.late_cents), warn: d.totals.late > 0 }, { k: 'Drafts', v: String(d.totals.drafts) }, { k: 'Received, 30 days', v: cadExact(d.totals.paid_30d_cents) }] }];
+  if (form) blocks.push({ t: 'form', title: 'New invoice', intro: 'Save who it is for, then open it to add the lines and send it.', act: { name: 'invoice_save', label: 'New invoice', kind: 'primary', done: 'Saved as a draft. Open it below.',
+    fields: [f('party', 'A lead or a partner (optional)', 'pick', { options: [{ value: '', label: 'Somebody else' }, ...form.people.map((p) => ({ value: p.id, label: personLabel(p) }))] }), ...toFields()] } });
+  blocks.push({ t: 'list', title: LIST_VIEWS.find(([v]) => v === view)?.[1] ?? 'All', empty: view === 'late' ? 'Nothing is late.' : 'No invoices here yet.', items: d.rows.map((i) => ({ key: i.id, title: `${i.number}: ${i.who}`, to: `/staff/invoices/${i.id}`,
+    lines: [...(i.person ? [i.person] : []), `Total: ${cadExact(i.total_cents)}`, ...(i.owed_cents ? [`Still owed: ${cadExact(i.owed_cents)}`] : []), ...(i.due_on ? [`Due: ${shortDay(i.due_on)}`] : [])], badges: [i.late ? badge('late', 'bad') : badge(STATES[i.state], TONE[i.state]), ...(i.changing ? [badge('change not sent', 'warm')] : [])] })) });
+  return { title: 'Invoices', purpose: d.may_write ? 'Write, send and collect. An invoice is never deleted.' : 'Invoices of your own leads. Finance writes them.', tabs: { param: 'view', current: view, items: LIST_VIEWS.map(([value, label]) => ({ value, label })) }, ...(form ? { primary: 'New invoice' } : {}), blocks };
+}
+export function invoicePage(i: Invoice, form: InvoiceForm | null, origin: string): Page {
+  const d = i.doc, w = i.draft, sent = i.versions.length > 0, show = w ?? d, id = i.id, edit = i.may_write && i.status !== 'void' && !!form, b: Block[] = [];
+  if (w && sent) b.push({ t: 'note', kind: 'warn', text: `Version ${w.version} waits to be sent. They still have version ${d.version}, ${cadExact(d.total_cents)}.` });
+  if (w?.hst_cents && form && !form.hst_ready) b.push({ t: 'note', kind: 'bad', text: 'It charges HST, and our GST/HST number is not in Settings yet. An Admin adds it, or take HST off the lines.' });
+  b.push({ t: 'kv', rows: kv([['For', [show.to.company, show.to.name].filter(Boolean).join(', ')], ['Email', show.to.email], ['State', d.late ? 'late' : STATES[d.state]], ['Date', shortDay(d.issued_on)], ['Due', shortDay(show.due_on)], ['Before tax', show.hst_cents ? cadExact(show.subtotal_cents) : null], [taxLabel(show.hst_bps), show.hst_cents ? cadExact(show.hst_cents) : null],
+    ['Total', cadExact(show.total_cents)], ['Paid', d.paid_cents ? cadExact(d.paid_cents) : null], ['Still owed', i.status === 'sent' ? cadExact(d.owed_cents) : null], ['Note', show.notes], ['Lead', i.lead?.name], ['Partner', i.partner], ['Shop devices', i.shop.join(', ')], ['Emailed', i.mailed_at ? `${when(i.mailed_at)} to ${i.sent_to}` : null],
+    ['Reminders', i.reminders ? `${i.reminders}, last ${shortDay(i.reminded_on)}` : null], ['Void', i.void_reason]]) });
+  b.push({ t: 'list', title: 'Lines', empty: 'No lines yet.', items: show.lines.map((l, n) => ({ key: `l${n + 1}`, title: l.description, lines: [`${l.quantity} x ${cadExact(l.unit_cents)}: ${cadExact(l.amount_cents)}`, l.hst ? 'HST added' : 'No HST'],
+    acts: edit ? [{ name: 'invoice_line_set', label: 'Take it off', kind: 'quiet', done: 'Taken off.', values: { id, drop: String(n + 1) }, ...(sent && !w ? { confirm: 'This starts a new version. Nothing is sent yet.' } : {}) }] : [] })) });
+  if (edit && form) {
+    b.push({ t: 'form', title: 'Add a line', act: { name: 'invoice_line_set', label: 'Add a line', done: 'Added.', values: { id }, fields: [...(form.items.length ? [f('item_id', 'A device sold in the shop (optional)', 'pick', { options: [{ value: '', label: 'No device' }, ...form.items.map((x) => ({ value: x.id, label: `${x.number}: ${x.title}, ${cadExact(x.price_cents)}` }))], hint: 'It brings its name and price.' })] : []),
+      f('description', 'For'), f('quantity', 'Quantity', 'money', { value: '1' }), f('unit_cents', 'Price each, before tax', 'money'), f('hst', 'HST', 'pick', { value: String(form.hst_on), options: [{ value: 'true', label: 'Add HST' }, { value: 'false', label: 'No HST' }] })] } });
+    b.push({ t: 'form', title: 'Who it is for', act: { name: 'invoice_save', label: 'Change who, when or the note', kind: 'quiet', done: 'Saved.', values: { id }, fields: toFields(show) } });
+    if (w) b.push({ t: 'form', title: sent ? `Send version ${w.version}` : 'Send it', intro: `${cadExact(w.total_cents)}${w.to.email ? ` to ${w.to.email}` : ''}`, act: { name: 'invoice_send', label: 'Send the invoice', kind: 'primary', done: 'Sent.', confirm: `Send this invoice of ${cadExact(w.total_cents)}?`, values: { id }, fields: [f('by', 'How', 'pick', { value: 'email', options: [{ value: 'email', label: 'By email' }, { value: 'hand', label: 'I hand it over myself' }] })] } });
+    if (w && sent) b.push({ t: 'form', title: 'Drop the change', act: { name: 'invoice_change_drop', label: 'Drop the change', kind: 'quiet', done: 'Dropped.', confirm: 'Drop this change? The sent version stays.', values: { id } } });
+    if (i.status === 'sent' && d.owed_cents > 0) b.push({ t: 'form', title: 'Record a payment', intro: `${cadExact(d.owed_cents)} owed.`, act: { name: 'invoice_pay', label: 'Record a payment', kind: 'primary', done: 'Recorded.', values: { id }, fields: [f('amount_cents', 'Amount that arrived', 'money', { required: true }),
+      f('method', 'How', 'pick', { value: 'etransfer', options: opts(METHODS).filter((o) => o.value !== 'cash' || i.cash) }), f('received_on', 'Day it arrived', 'date', { value: i.today }), f('reference', 'Bank reference (optional)')] } });
+  }
+  if (i.payments.length) b.push({ t: 'list', title: 'Payments', empty: '', items: i.payments.map((p) => ({ key: p.id, title: `${cadExact(p.amount_cents)}, ${METHODS[p.method]}`, lines: [shortDay(p.received_on), ...(p.reference ? [`Reference: ${p.reference}`] : []), ...(p.by ? [`Recorded by: ${p.by}`] : []), ...(p.undone_at ? [`Undone ${stop(when(p.undone_at))} ${p.undone_why ?? ''}`] : [])], badges: p.undone_at ? [badge('undone', 'muted')] : [],
+    acts: edit && !p.undone_at ? [{ name: 'invoice_pay_undo', label: 'Undo this payment', kind: 'danger', done: 'Undone.', values: { id, payment: p.id }, fields: [f('why', 'Why', 'text', { required: true })] }] : [] })) });
+  if (edit && i.status === 'sent') b.push({ t: 'form', title: 'Email it again', act: { name: 'invoice_resend', label: 'Email it again', kind: 'quiet', done: 'Sent again.', values: { id }, fields: [f('to', 'Email', 'text', { required: true, ...(i.sent_to ?? d.to.email ? { value: (i.sent_to ?? d.to.email)! } : {}) })] } });
+  if (edit && !d.paid_cents) b.push({ t: 'form', title: 'Void it', act: { name: 'invoice_void', label: 'Void this invoice', kind: 'danger', done: 'Void.', confirm: 'Void it? This cannot be taken back.', values: { id }, fields: [f('why', 'Why', 'text', { required: true })] } });
+  b.push({ t: 'list', title: 'History', empty: '', items: i.history.map((h, n) => ({ key: `h${n}`, title: h.what, lines: [`${when(h.at)}, ${h.who}`] })) });
+  return { title: sent ? `Invoice ${d.number}` : 'Invoice, draft', ...(i.link ? { share: [{ label: 'Share the private link', filename: `${d.number}.txt`, text: origin + i.link }] } : {}),
+    pdfs: [{ label: 'Open the PDF', title: sent ? `Invoice ${d.number}` : 'Invoice, draft', what: { kind: 'invoice', id } }, ...(w && sent ? [{ label: 'PDF of the change', title: 'New version', what: { kind: 'invoice', id, version: 'draft' } }] : [])], blocks: b };
 }

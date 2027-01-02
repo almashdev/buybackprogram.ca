@@ -71,6 +71,7 @@ export const JOBS: Job[] = [
   { name: 'data_health', dailyAt: '02:40', run: () => rpc('data_health_run') },
   { name: 'files_purge', every: 60, run: () => purgeFiles() },
   { name: 'purge', dailyAt: '03:30', run: () => rpc('purge_small') },
+  { name: 'invoices', dailyAt: '10:00', run: () => rpc('invoices_tick') },
   { name: 'growth', dailyAt: '10:15', run: () => rpc('growth_tick') },
   { name: 'chats', every: 15, run: () => rpc('chats_tick') },
   // 0104: a watched price that went up (by staff or the market job) emails the person who asked

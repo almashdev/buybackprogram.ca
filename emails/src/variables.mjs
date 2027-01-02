@@ -1,5 +1,6 @@
 // Sample values for every merge variable, used by the build (preview) and the tests. example.test data only.
 export const SAMPLES = {
+  invoice_number: 'INV-1042', invoice_token: 'sample-token', from_name: 'BuyBack Program', total: '$1,356', owed: '$856', due_on: 'January 16, 2027', etransfer: 'pay@example.test', changed: false, version: '2', late: true, amount: '$500', paid_on: 'January 5, 2027', is_paid: false,
   document_number: 'DOC-1042', document_title: 'Pickup form for Example Dental Group', sign_by: 'January 9, 2027', sign_url: 'https://buybackprogram.ca/sign/sample-link', withdrawn_why: 'The pickup is cancelled.',
   from_day: 'January 8', stays: false, partner_name: 'Example Repair Shop', partner_token: 'sample-partner-token', to_void: 'prepaid label Canada Post 7023210039414604', who: 'The seller',
   plan_name: 'Pro', until: 'January 31', has_until: true,

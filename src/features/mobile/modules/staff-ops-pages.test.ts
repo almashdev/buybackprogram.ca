@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, MONEY_ACTIONS } from './staff-ops-shape.ts';
+import { ACTIONS, MONEY_ACTIONS, shapeAction } from './staff-ops-shape.ts';
 import { ADMIN_ACTIONS } from './staff-ops-admin.ts';
-import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, documentPage, documentsPage, identityPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
+import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, documentPage, documentsPage, identityPage, invoicePage, invoicesPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
+import type { Form as InvoiceForm, Invoice } from '../../invoices/doc.ts';
 import type { Act, Block, Page } from './staff-ops-model.ts';
 
 const acts = (p: Page): Act[] => p.blocks.flatMap((b: Block) => (b.t === 'form' ? [b.act] : b.t === 'list' ? b.items.flatMap((i) => i.acts ?? []) : []));
@@ -86,4 +87,22 @@ test('documents to sign: the list opens each one, a live one offers a reminder a
   assert.deepEqual(acts(live).map((a) => a.name), ['sign_remind', 'sign_withdraw']);
   assert.equal(acts(documentPage({ ...d, any_signed: true })).at(-1)!.fields![0]!.required, true);
   assert.deepEqual(acts(documentPage({ ...d, state: 'signed' })), []);
+});
+test('an invoice: Finance writes, sends and records on the phone, Sales only read', () => {
+  const doc: Invoice['doc'] = { number: 'INV-1001', version: 1, state: 'partly_paid', replaced: false, sent: true, late: false, issued_on: '2027-01-02', due_on: '2027-01-16', from: { name: 'BuyBack Program', address: '', hst_number: null }, to: { name: 'Sam Test', company: null, email: 'sam@example.test', address: null }, notes: null, hst_bps: 1300,
+    lines: [{ description: 'Repair', quantity: 2, unit_cents: 5050, hst: true, amount_cents: 10100 }], subtotal_cents: 10100, hst_cents: 1313, total_cents: 11413, paid_cents: 1413, owed_cents: 10000, payments: [], pay: { etransfer: null, bank: null } };
+  const inv: Invoice = { id: 'i1', may_write: true, status: 'sent', doc, items: [null], link: '/invoice/abc', draft: null, versions: [{ version: 1, issued_on: '2027-01-02', total_cents: 11413, by: 'Pat' }], payments: [{ id: 'y1', received_on: '2027-01-02', method: 'bank', amount_cents: 1413, reference: null, by: 'Pat', undone_at: null, undone_by: null, undone_why: null }],
+    history: [], lead: null, partner: null, shop: [], sent_to: 'sam@example.test', mailed_at: null, reminders: 0, reminded_on: null, void_reason: null, voided_at: null, cash: false, today: '2027-01-02' };
+  const form: InvoiceForm = { hst_bps: 1300, hst_on: true, hst_ready: false, due_days: 14, pay_ready: false, cash: false, pick: null, people: [], items: [{ id: 'd1', number: 'SH-1', title: 'iPhone 13', price_cents: 45000 }] };
+  const names = (p: Page) => acts(p).map((a) => a.name);
+  const p = invoicePage(inv, form, 'https://site.test'); allowed(p);
+  assert.deepEqual(names(p), ['invoice_line_set', 'invoice_line_set', 'invoice_save', 'invoice_pay', 'invoice_pay_undo', 'invoice_resend']); // no void while money is on it
+  assert.equal(p.share![0]!.text, 'https://site.test/invoice/abc');
+  const draft = invoicePage({ ...inv, status: 'draft', versions: [], link: null, payments: [], doc: { ...doc, sent: false, paid_cents: 0 }, draft: { ...doc, sent: false, items: [null] } }, form, ''); allowed(draft);
+  assert.ok(names(draft).includes('invoice_send') && names(draft).includes('invoice_void') && !names(draft).includes('invoice_pay')); assert.ok(draft.blocks.some((b) => b.t === 'note' && /GST\/HST number/.test(b.text)));
+  assert.deepEqual(names(invoicePage({ ...inv, may_write: false }, null, '')), []);
+  const list = { may_write: true, totals: { owed_cents: 10000, open: 1, late_cents: 0, late: 0, drafts: 0, paid_30d_cents: 1413 }, rows: [{ id: 'i1', number: 'INV-1001', state: 'sent' as const, late: false, changing: false, who: 'Sam Test', person: null, issued_on: null, due_on: null, total_cents: 11413, paid_cents: 1413, owed_cents: 10000, created_at: '' }] };
+  allowed(invoicesPage(list, 'all', form)); assert.deepEqual(names(invoicesPage({ ...list, may_write: false }, 'all', null)), []);
+  assert.deepEqual(shapeAction('invoice_line_set', { id: '11111111-1111-4111-8111-111111111111', description: 'Case', quantity: '2,5', unit_cents: '$1,250.50', hst: 'false' }), { ok: true, params: { id: '11111111-1111-4111-8111-111111111111', description: 'Case', quantity: 2.5, unit_cents: 125050, hst: false } });
+  assert.equal(shapeAction('invoice_line_set', { quantity: 'two' }).ok, false);
 });
