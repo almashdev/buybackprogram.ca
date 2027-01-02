@@ -36,6 +36,13 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   ledger_period: { month: 'date', action: ['reopen'] },
   data_check_answer: { key: 'text', subject_id: 'uuid', answer: ['later', 'correct'], reason: 'text' },
   data_check_remind: { id: 'uuid', subject: ['seller', 'sale'] },
+  // outreach (0178). A pasted list is read in staff-ops.ts
+  outreach_save: { id: 'uuid', kind: ['bulk', 'partner'], company: 'text', place: 'text', website: 'text', email: 'text', found_url: 'text', found_on: 'date', fits: 'text', no_refusal: 'bool', consent_note: 'text', consent_on: 'date' },
+  outreach_import_look: { csv: 'long', checked: 'bool' },
+  outreach_import_add: { drop: 'bool' },
+  outreach_ask: { id: 'uuid', kind: ['bulk', 'partner'] },
+  outreach_stop: { id: 'uuid', why: 'text' },
+  outreach_again: { id: 'uuid' },
   // the Agents page (REQ-050): these two run app.agent_desk_do, not a door call
   agent_ask: { role: 'text', title: 'text', detail: 'long' },
   agent_cancel: { id: 'uuid' },

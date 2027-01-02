@@ -240,6 +240,16 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 4. **Advertising**: save a campaign, then press **Start**. Each ad links with its own tag, so its leads are counted. The daily job pauses a campaign that costs too much per lead and stops all of them at the daily cap; it drafts a campaign when a model's top price rises. Nothing is spent until the ad account keys are set.
 5. **Directories and listings**: sign up on each with the answers shown, then set the state and our listing link and press **Save**. **Add a feed** gives a partner site a price feed link of its own; **Turn off** stops it.
 
+## Approve outreach {#outreach}
+> blurb: Read each first message to a shop or a company, and decide.
+
+1. The To do **Approve ... outreach emails** opens **Outreach**, **To approve**. You see each company, its address, where the address was found, and the exact text of all three messages.
+2. Press **Leave out** on a company you do not want. Press **Approve these messages** for the rest, or write what to change and press **Send the batch back**.
+3. Change the texts in **Wording**. A change counts from the next batch: an approved message goes as you read it.
+4. Nothing leaves until you do two things in **Settings**: fill in our mailing address, and turn on outreach. The number per day, the hours and the days between messages are in the same group.
+
+> Watch out: turning the switch off also takes back the emails that wait to leave. Turn it on again and they continue.
+
 ## Guides and languages {#guide-upkeep}
 > blurb: Guide rewrites, screenshots, French openings and the CRM sync.
 

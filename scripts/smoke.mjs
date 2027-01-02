@@ -335,6 +335,8 @@ ok('shop: a sold device leaves the shop and its photo is private', (await get(sh
 // 10. bulk deals (release 3): the business inbox for Sales, a bulk deal priced from a pasted list, the company's page and statement
 for (const [who, c] of [['Admin', admin], ['Sales', sales]]) ok(`${who}: /staff/business answers 200`, (await get('/staff/business', { cookie: c.cookie })).status === 200);
 ok('Intake: /staff/business is closed', [302, 307].includes((await get('/staff/business', { cookie: intake.cookie })).status));
+for (const [who, c] of [['Admin', admin], ['Sales', sales]]) ok(`${who}: /staff/outreach answers 200 and says why nothing leaves`, /Nothing leaves: /.test(await (await get('/staff/outreach', { cookie: c.cookie })).text()));
+ok('Intake: /staff/outreach is closed', [302, 307].includes((await get('/staff/outreach', { cookie: intake.cookie })).status));
 const bulkLead = await post('/api/lead', { kind: 'bulk', name: 'Pat Office', email: `bulkdeal-${run}@example.test`, company: 'Example Clinic', device_count: '26 to 50', device_types: 'iPhones' });
 const bulkLeadId = (await sql`select id from app.lead where email = ${`bulkdeal-${run}@example.test`} and kind = 'bulk'`)[0]?.id;
 ok('bulk: the business form makes a bulk lead', bulkLead.status === 201 && !!bulkLeadId, String(bulkLead.status));

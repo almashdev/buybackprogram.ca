@@ -138,6 +138,8 @@
   "/staff/model": "StaffModel",
   "/staff/money": "Money",
   "/staff/my-page": "StaffMyPage",
+  "/staff/outreach": "Outreach",
+  "/staff/outreach/[id]": "OutreachCompany",
   "/staff/payouts": "Payouts",
   "/staff/prices": "StaffPrices",
   "/staff/quotes": "StaffQuotes",

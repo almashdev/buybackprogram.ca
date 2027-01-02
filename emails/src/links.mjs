@@ -8,6 +8,7 @@ export const PATHS = {
   staff_guide: '/staff/guide',
   estimator: '/#estimator',
   business: '/#business-sales',
+  business_page: '/business',
   my_request: '/my-request/{{request_token}}',
   staff_leads: '/staff/leads',
   staff_lead: '/staff/leads/{{lead_id}}',

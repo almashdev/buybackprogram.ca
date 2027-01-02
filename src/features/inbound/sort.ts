@@ -45,4 +45,4 @@ export function sortMail(m: Mail): Aside | null {
   return PITCH.test(words) ? 'pitch' : null;
 }
 
-export const WHY: Record<string, string> = { automatic: 'Automatic email or newsletter', code: 'Sign-in code', receipt: 'Receipt or invoice', bank: 'Bank notice', job: 'Job application', pitch: 'Sales pitch', spam: 'Marked as spam before' };
+export const WHY: Record<string, string> = { automatic: 'Automatic email or newsletter', code: 'Sign-in code', receipt: 'Receipt or invoice', bank: 'Bank notice', job: 'Job application', pitch: 'Sales pitch', spam: 'Marked as spam before', stop: 'Asked for no more email' };

@@ -133,6 +133,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
 | `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |
 | `label_reminder` | seller | transactional | A prepaid label is not used after some days (setting), twice at most. | yes |
+| `outreach_bulk` | seller | marketing | A company on the outreach list, once an Admin approved the text. Three messages at most, off as shipped. | yes |
+| `outreach_partner` | seller | marketing | A shop on the outreach list, once an Admin approved the text. Three messages at most, off as shipped. | yes |
 | `partner_commission_changed` | seller | transactional | An Admin changes the commission of a referral partner. A lower one some days (setting) before it starts. | yes |
 | `request_declined` | seller | transactional | Sales tell a seller that we cannot buy the device. | yes |
 | `request_needs_info` | seller | transactional | Sales ask a seller for a missing detail. | yes |

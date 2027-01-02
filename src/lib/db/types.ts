@@ -203,6 +203,7 @@ export interface AppFunctions {
   outbox_rendered: { args: ['p']; returns: 'void' };
   outbox_result: { args: ['p']; returns: 'void' };
   outbox_unrendered: { args: ['p_limit']; returns: 'jsonb' };
+  outreach_tick: { args: ['p_now']; returns: 'integer' };
   outside_reviews_sync: { args: ['p']; returns: 'jsonb' };
   page_domain_result: { args: ['p']; returns: 'void' };
   page_domains_due: { args: []; returns: 'jsonb' };

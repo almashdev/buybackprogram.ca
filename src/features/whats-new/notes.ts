@@ -40,6 +40,13 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Sales: you see the invoices of your own leads, on the lead and under Invoices.',
       'Admins: add our GST/HST number and how to pay in Settings, Invoices. Without the number, an invoice with HST is not sent.'
     ] },
+  { release: 'p2027-01-02-outreach', date: '2027-01-02', summary: 'Outreach: write first to shops and to companies with many devices.',
+    items: [
+      'Sales: Outreach keeps your list of shops and companies. Add one by hand or paste a list, then ask an Admin to approve.',
+      'Sales: use only an address that the company published on its own website. Keep the page and the day.',
+      'Sales: an answer or a filled form makes a lead and stops the messages.',
+      'Admins: you read every message before it goes. Outreach is off until you turn it on in Settings and fill in our mailing address.'
+    ] },
   { release: 'p2027-01-01-gaps', date: '2027-01-01', summary: 'Only the seller accepts an offer, and you see who drops off today.',
     items: [
       'Sales: Accepted by phone is gone. Press Send the offer link again, and the seller accepts and signs from the email.',

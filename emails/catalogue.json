@@ -843,6 +843,36 @@
   ]
  },
  {
+  "code": "outreach_bulk",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "A company on the outreach list, after an Admin approved the exact text. Only to a business address the company published itself, or with the consent noted.",
+  "timing": "Weekdays in the day, at the daily limit of Settings. Two follow-ups at most, none after an answer, an unsubscribe, a bounce or a lead",
+  "subject": "{{subject}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "contact_reason",
+   "paragraphs",
+   "subject",
+   "unsubscribe_url"
+  ]
+ },
+ {
+  "code": "outreach_partner",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "A shop on the outreach list, after an Admin approved the exact text. Only to a business address the company published itself, or with the consent noted.",
+  "timing": "Weekdays in the day, at the daily limit of Settings. Two follow-ups at most, none after an answer, an unsubscribe, a bounce or a lead",
+  "subject": "{{subject}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "contact_reason",
+   "paragraphs",
+   "subject",
+   "unsubscribe_url"
+  ]
+ },
+ {
   "code": "partner_commission_changed",
   "audience": "seller",
   "category": "transactional",

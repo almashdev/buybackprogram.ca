@@ -160,6 +160,20 @@
           }
         }
       ]
+    },
+    {
+      "title": "Write first: outreach",
+      "scenes": [
+        {
+          "caption": "Open Outreach, then Add. Use only an address that the company published on its own website, and keep the page and the day.",
+          "points": [
+            "A free or personal address needs their consent"
+          ]
+        },
+        {
+          "caption": "Tick the companies and press Ask an Admin to approve. Three messages go at most, and an answer stops them."
+        }
+      ]
     }
   ],
   "questions": [
