@@ -21,6 +21,7 @@ import { BROKEN, brokenFaq, brokenGrade, brokenGroups } from '@/features/seo/bro
 import { WAYS_HEAD, WAYS_TITLE, ways } from '@/features/seo/ways';
 import { DEVICES_TITLE, OFFERS_TITLE, deviceLinks, offerList } from '@/features/offers/offers';
 import { seoPage } from '@/features/seo/data';
+import { shopPhoto } from '@/lib/seo/buy';
 import type { Block, PageDoc } from '../doc';
 import { classify, contactLinks, eyebrow, htmlBlocks, leadForm, mdBlocks, page, type PageAnswer, type Route } from './public-doc';
 import { buildFamily, priceWatchAny } from './public-build-seo';
@@ -197,7 +198,7 @@ async function devices(): Promise<PageDoc> {
   return page('/devices', 'Devices we buy', 'Find your model to see what we pay today by storage and condition. No price yet? Ask us and a person replies with an offer.', [['Home', '/'], ['Devices we buy']], b);
 }
 
-const photo = (id: string) => `${origin()}/shop-photo/${id}`;
+const photo = (id: string) => shopPhoto(origin(), id);
 async function shop(): Promise<PageDoc> {
   const [items, kinds] = await Promise.all([shopList(), shopKinds()]);
   return page('/shop', 'Shop used devices', 'Quality-checked phones, tablets and laptops at fair prices. Every device is inspected, wiped and IMEI checked before it is listed.', [['Home', '/'], ['Shop']], [
