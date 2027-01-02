@@ -1,0 +1,23 @@
+// Native modules for drawing the app in a browser (build.mjs): module name to source. They answer as a phone would where a screen waits for them.
+const off = 'const off=()=>({remove(){}});';
+export const STUBS = {
+  any: `const C=()=>null; module.exports=new Proxy({}, { get:(_,k)=> k==='__esModule'?true: k==='default'?C: ()=>C });`,
+  'expo': `export const registerRootComponent=()=>{}; export const requireNativeModule=()=>({}); export const requireOptionalNativeModule=()=>null; export const requireNativeViewManager=()=>()=>null; export const requireNativeView=()=>()=>null; export class EventEmitter{addListener(){return {remove(){}}}} export const isRunningInExpoGo=()=>false;`,
+  'expo-secure-store': `const p='ss:'; export const WHEN_UNLOCKED_THIS_DEVICE_ONLY=1; export const getItemAsync=async k=>localStorage.getItem(p+k); export const setItemAsync=async(k,v)=>localStorage.setItem(p+k,v); export const deleteItemAsync=async k=>localStorage.removeItem(p+k);`,
+  'expo-local-authentication': `export const hasHardwareAsync=async()=>true, isEnrolledAsync=async()=>true, authenticateAsync=async()=>({success:true}), supportedAuthenticationTypesAsync=async()=>[1]; export const AuthenticationType={FINGERPRINT:1,FACIAL_RECOGNITION:2};`,
+  'expo-constants': `export default { expoConfig: { version:'1.1.0', extra: { apiBase: location.origin + '/api/m/v1', build: 1 } } };`,
+  'expo-device': `export const isDevice=true, modelName='Phone', osVersion='26', deviceName='Phone';`,
+  'expo-haptics': `const n=async()=>{}; export const selectionAsync=n, notificationAsync=n, impactAsync=n; export const NotificationFeedbackType={}, ImpactFeedbackStyle={};`,
+  'expo-notifications': `${off} const n=async()=>({granted:false,status:'undetermined',canAskAgain:true}); export const setNotificationHandler=()=>{}, clearLastNotificationResponse=()=>{}; export const getPermissionsAsync=n, requestPermissionsAsync=n; export const addNotificationResponseReceivedListener=off, addNotificationReceivedListener=off; export const getLastNotificationResponseAsync=async()=>null, getLastNotificationResponse=()=>null, useLastNotificationResponse=()=>null; export const setBadgeCountAsync=async()=>{}, setNotificationChannelAsync=async()=>{}; export const AndroidImportance={};`,
+  '@react-native-firebase/messaging': `const off=()=>()=>{}; export const getMessaging=()=>({}), getToken=async()=>'look', registerDeviceForRemoteMessages=async()=>{}, onTokenRefresh=off, onNotificationOpenedApp=off, onMessage=off, getInitialNotification=async()=>null, setBackgroundMessageHandler=()=>{}, requestPermission=async()=>1, hasPermission=async()=>0, deleteToken=async()=>{};`,
+  'expo-quick-actions': `export const initial=null; export const setItems=async()=>{}; export const addListener=()=>({remove(){}}); export const isSupported=async()=>true;`,
+  'expo-crypto': `export const randomUUID=()=>crypto.randomUUID(); export const getRandomBytes=n=>crypto.getRandomValues(new Uint8Array(n)); export const CryptoDigestAlgorithm={SHA256:'SHA-256'}, CryptoEncoding={BASE64:'base64'}; export const digestStringAsync=async()=>'look';`,
+  'expo-linking': `const on=new Set(); window.__go=p=>on.forEach(f=>f({url:'https://buybackprogram.ca'+p})); export const addEventListener=(_,f)=>{on.add(f); return {remove(){on.delete(f)}}}; export const getInitialURL=async()=>null, openURL=async()=>{}, createURL=p=>location.origin+p, openSettings=async()=>{};`,
+  '@react-native/assets-registry/registry': `export const getAssetByID=()=>null;`,
+  'expo-status-bar': `export const StatusBar=()=>null;`,
+  'react-native-safe-area-context': `import React from 'react'; import {View, useWindowDimensions} from 'react-native';
+    const I=()=>window.__insets; export const SafeAreaInsetsContext=React.createContext(window.__insets); const F=()=>({x:0,y:0,width:innerWidth,height:innerHeight}); export const SafeAreaFrameContext=React.createContext(F());
+    export const useSafeAreaInsets=I; export const useSafeAreaFrame=()=>{const w=useWindowDimensions(); return {x:0,y:0,width:w.width,height:w.height}};
+    export const SafeAreaProvider=({children,style})=>React.createElement(SafeAreaInsetsContext.Provider,{value:I()},React.createElement(SafeAreaFrameContext.Provider,{value:F()},React.createElement(View,{style:[{flex:1},style]},children)));
+    export const SafeAreaView=({children,style})=>React.createElement(View,{style},children); export const initialWindowMetrics={insets:window.__insets,frame:F()}; export const SafeAreaConsumer=SafeAreaInsetsContext.Consumer; export const withSafeAreaInsets=C=>p=>React.createElement(C,{...p,insets:I()});`,
+};
