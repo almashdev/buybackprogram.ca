@@ -4,7 +4,8 @@ import { stop } from '../../../lib/dates.ts';
 import { greetingDay } from '@almash/kit/greetings/model';
 import { extra, greetingNote, type Greetings } from '../../greetings/words.ts';
 import { cad, cadExact } from '../../../lib/cad.ts';
-import { shortDay, shortWhen } from '../../../lib/dates.ts';
+import { endsLine, TERMS_HELP, termsLine as termsOf, type PartnerTerms } from '../../partner/words.ts';
+import { longDate, shortDay, shortWhen } from '../../../lib/dates.ts';
 import { sourceName } from '../../../lib/source-words.ts';
 import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model';
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
@@ -83,7 +84,7 @@ export function staffAccessPage(d: { days: number; rows: AccessRow[] }): AdminPa
 
 // ------------------------------------------------------------------ Settings
 export interface Setting { key: string; value: string | number | boolean; label: string; grp: string; is_public: boolean }
-export interface LegalRow { code: string; version: number; title: string; status: string }
+export interface LegalRow { code: string; version: number; title: string; status: string; body_md?: string; sign_by?: string | null }
 export interface EmailRule { template: string; label: string | null; default: 'now' | 'digest' | 'off'; mine: 'now' | 'digest' | 'off' | null; locked: boolean }
 export const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', sales: 'Offers, routes and returns', payout: 'Payout methods and limits', identity: 'ID checks and seller accounts', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers', chat: 'Chat and the assistant', reviews: 'Reviews', games: 'Prize game', partners: 'Referral partners', outreach: 'Outreach', shop: 'Shop', risk: 'Risk and data retention', usage: 'Usage guard', access: 'Sign-in and API access' };
 const upFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -100,9 +101,17 @@ export function settingsPage(rowsIn: Setting[], legal: LegalRow[], emailRules: E
         fields: [pick('mode', 'How it comes', [['', `Default (${{ now: 'At once', digest: 'Daily email', off: 'Off' }[e.default]})`], ['now', 'At once'], ['digest', 'Daily email'], ['off', 'Off']], e.mine ?? '')] }] }) })))]),
     ...(choices.length ? [card(ADMIN_TITLE, [p(ADMIN_WORDS), rows('', choices.map((r) => ({ title: r.label, lines: [whoGets(r), ruleWords(r), ...(offWords(r) ? [`Switched off: ${offWords(r)}`] : [])] })))])] : []),
     card('Legal texts', [p('The site shows the newest approved version. A draft is shown until one is approved. Approve only after the lawyer has reviewed the wording.'),
-      rows('No legal texts.', legal.map((l) => ({ title: `${l.title}, version ${l.version}`, badge: { text: l.status, tone: l.status === 'approved' ? 'ok' as Tone : 'warn' as Tone },
-        ...(l.status === 'draft' ? { acts: [{ key: 'legal_approve', label: 'Approve', hidden: { code: l.code, version: l.version }, confirm: 'Approve this wording for the public site?', done: 'Approved.' }] } : {}) })))])
+      rows('No legal texts.', legal.map((l) => ({ title: `${l.title}, version ${l.version}`, badge: { text: l.code === 'partner_terms' && l.status === 'draft' ? 'waits for the lawyer' : l.status, tone: l.status === 'approved' ? 'ok' as Tone : 'warn' as Tone }, ...(l.sign_by ? { lines: [`Sign by ${longDate(l.sign_by)}`] } : {}),
+        ...(l.code !== 'partner_terms' && l.status === 'draft' ? { acts: [{ key: 'legal_approve', label: 'Approve', hidden: { code: l.code, version: l.version }, confirm: 'Approve this wording for the public site?', done: 'Approved.' }] } : {}) })))]),
+    ...legal.filter((l) => l.code === 'partner_terms').slice(0, 1).map(partnerTermsCard)
   ] };
+}
+
+/** The newest version of the partner terms. An action of the app carries 8,000 characters, so a longer text is changed on the website. */
+function partnerTermsCard(t: LegalRow): Block {
+  const body = t.body_md ?? '', fits = body.length <= 7500;
+  return card('Partner program terms', [p(TERMS_HELP), ...(fits ? [form('partner_terms', { key: 'legal_save', label: 'Save as a new draft', hidden: { code: t.code, title: t.title }, done: 'Saved as a new draft. Nothing changes for partners until you approve it.', fields: [text('body_md', `Version ${t.version}, ${t.status}`, { kind: 'long', value: body, max: 8000, required: true })] })] : [p('This text is long: change it on the website, under Settings.')]),
+    ...(t.status === 'draft' ? [form('partner_terms_ok', { key: 'legal_approve', label: `Approve version ${t.version}`, hidden: { code: t.code, version: t.version }, confirm: 'Has the lawyer read this version? Every partner gets an email now and signs it on their page.', done: 'Approved. Each partner gets an email to sign.', fields: [text('sign_by', 'Last day to sign, like 2027-01-31 (empty: the days in Settings, partners)', { max: 10 })] })] : [])]);
 }
 
 // ------------------------------------------------------------------ KPIs
@@ -119,7 +128,7 @@ export function kpisPage(d: { targets: Target[]; people: Score[] }): AdminPage {
 
 // ------------------------------------------------------------------ Growth
 export interface Prize { id: string; label: string; short: string; cents: number; min_sale_cents: number; weight: number; active: boolean; odds_pct: number | null }
-export interface Partner { id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; active: boolean; next_cents?: number | null; next_from?: string | null; token: string; leads: number; sales_paid: number; owed_cents: number; to_pay_cents?: number; paid_cents: number }
+export interface Partner extends Partial<PartnerTerms> { held_why?: string | null; id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; active: boolean; next_cents?: number | null; next_from?: string | null; token: string; leads: number; sales_paid: number; owed_cents: number; to_pay_cents?: number; paid_cents: number }
 export interface Campaign { id: string; subject: string; audience: string; status: string; created_at: string; sent_at: string | null; queued: number; sent: number }
 export interface Post { id: string; body: string; link: string | null; channels: string[]; publish_at: string; status: string; error: string | null }
 export interface AiUsage { today: Array<{ feature: string; calls: number; cents: number; refused: number; paused: boolean }>; days: unknown[]; cap_cents: number; enabled: boolean }
@@ -149,10 +158,13 @@ export function growthPage(d: GrowthData, appUrl: string): AdminPage {
           acts: acts.map((a) => ({ key: 'social_decide', label: ACTION_WORDS[a], hidden: { id: x.id, do: a }, done: SOCIAL_DONE[a],
             ...(a === 'save' ? { fields: [text('caption', 'Post', { kind: 'long', value: x.caption, max: 2200 })] } : a === 'posted' ? { fields: [text('url', 'Link to the post (optional)', { hint: 'https://' })] } : {}) })) };
       }))]),
-    card('Referral partners', [p('Off until you add one. A partner shares their link; a request that arrives through it within 30 days is tied to them, and each paid sale earns their commission per device. They see their own page by private link, with no seller details. A partner is paid by an approved monthly statement, with the payout run.'),
+    card('Referral partners', [p('Off until you add one. A partner shares their link; a request that arrives through it within 30 days is tied to them, and each paid sale earns their commission per device. They see their own page by private link, with no seller details. They sign the partner terms there once you approve a version in Settings, Legal texts. A partner is paid by an approved monthly statement, with the payout run.'),
       form('partner', { key: 'partner_save', label: 'Add or update a partner', done: 'Saved.', fields: [text('name', 'Name', { max: 80 }), text('slug', 'Link name (letters, digits, dashes)', { max: 40, hint: 'for-example-repair-shop' }), text('contact_email', 'Contact email', { kind: 'email' }), text('commission_cents', 'Commission per paid device, in dollars', { kind: 'money' })] }),
-      rows('No partners yet.', partners.map((x) => ({ title: x.name, lines: lines(`${appUrl}/?ref=${x.slug}`, ln('For each device', `${cad(x.commission_cents)}${typeof x.next_cents === 'number' ? `, ${cad(x.next_cents)} from ${x.next_from}` : ''}`), ln('Leads', x.leads), ln('Paid sales', x.sales_paid), ln('Owed', cad(x.owed_cents)), ln('Paid', cad(x.paid_cents))),
-        ...(x.to_pay_cents ? { acts: [{ key: 'partner_pay', label: `Mark ${cadExact(x.to_pay_cents)} paid`, money: true, hidden: { id: x.id }, done: 'Recorded.', fields: [text('reference', 'Payment reference', { max: 80 })] }] } : {}) })))]),
+      rows('No partners yet.', partners.map((x) => ({ title: x.name, lines: lines(`${appUrl}/?ref=${x.slug}`, ln('For each device', `${cad(x.commission_cents)}${typeof x.next_cents === 'number' ? `, ${cad(x.next_cents)} from ${x.next_from}` : ''}`), ln('Leads', x.leads), ln('Paid sales', x.sales_paid), ln('Owed', cad(x.owed_cents)), ln('Paid', cad(x.paid_cents)), ln('Terms', termsOf(x)?.text), endsLine(x), x.held_why ? `${cadExact(x.held_cents ?? 0)} waits. ${x.held_why}` : null),
+        ...(x.held_why || (termsOf(x)?.tone ?? 'ok') !== 'ok' ? { badge: { text: x.held_why ? 'money waits' : 'to sign', tone: x.held_why ? 'bad' as Tone : 'warn' as Tone } } : {}),
+        acts: [...(x.to_pay_cents ? [{ key: 'partner_pay', label: `Mark ${cadExact(x.to_pay_cents)} paid`, money: true as const, hidden: { id: x.id }, done: 'Recorded.', fields: [text('reference', 'Payment reference', { max: 80 })] }] : []),
+          x.active && !x.ends_on ? { key: 'partner_end', label: 'End the partnership', danger: true, hidden: { id: x.id }, confirm: `End the partnership with ${x.name}? They get an email with the last day, after the notice set in Settings, partners.`, done: 'They get an email with the last day.' }
+            : { key: 'partner_keep', label: x.active ? 'Keep the partnership' : 'Start it again', hidden: { id: x.id }, done: 'The partnership goes on. They get an email.' }] })))]),
     card('Email campaigns', [p(`Sent only to people who may get marketing email from BuyBack Program, each with a one-click unsubscribe. At most ${c.per_day} a day: a larger list goes out over the following days by itself.`),
       { t: 'kv', rows: Object.entries(c.reach).map(([k, n]): [string, string] => [AUD[k] ?? k, String(n)]) },
       form('campaign', { key: 'campaign_save', label: 'Save as a draft', done: 'Saved. Send it from the list.', fields: [text('subject', 'Subject (5 to 70 characters)', { max: 70 }), text('heading', 'Heading', { max: 90 }), text('body', 'Text', { kind: 'long', max: 4000 }), text('button_label', 'Button words (optional)', { max: 40, hint: 'Get my quote' }), text('button_path', 'Button page on this site', { max: 120, value: '/#estimator' }), pick('audience', 'Who gets it', Object.entries(AUD))] }),
@@ -189,7 +201,7 @@ export function marketingPage(d: Marketing, appUrl: string): AdminPage {
         { name: 'starts_at', label: 'Starts (Toronto time)', kind: 'time', required: true, hint: '2026-12-01 14:30' }, { name: 'ends_at', label: 'Ends', kind: 'time', required: true, hint: '2026-12-01 16:30' }, text('place_name', 'Place', { max: 120, required: true }), text('address', 'Street address', { max: 200, required: true }), text('town', 'Town', { max: 60, required: true })] }),
       rows('No events yet.', d.events.map((e) => ({ title: e.title, badge: { text: e.status, tone: tone(e.status) }, lines: lines(ln('When', when(e.starts_at)), ln('Town', e.town)),
         acts: [...(e.status !== 'published' ? [a('event_status', 'Publish', { id: e.id, status: 'published' }, { done: 'Published.' })] : []), ...(e.status !== 'cancelled' ? [a('event_status', 'Cancel', { id: e.id, status: 'cancelled' }, { confirm: 'Cancel this event? Its page stops showing.', done: 'Cancelled.' })] : [])] })))]),
-    card('Short videos', [p(`A vertical video for a model from today's price table: the hook, the top and lowest price, the steps and the ask. Once rendered, schedule it into the next free slot${d.next_slot ? ` (next: ${when(d.next_slot)})` : ''}. Slots are in Settings, media.`),
+    card('Short videos', [p(`A vertical video for a model from today's price table: the hook, the top and lowest price, the steps and the ask. Then schedule it into the next available slot${d.next_slot ? ` (next: ${when(d.next_slot)})` : ''}. Slots are in Settings, media.`),
       form('video', { key: 'video_draft', label: 'Make the video', done: 'Queued for rendering.', fields: [pick('model', 'Model', models), pick('seconds', 'Length', [15, 20, 30, 45, 60].map((n): [string, string] => [String(n), `${n} seconds`]), '20')] }),
       rows('No videos yet.', d.videos.map((v) => ({ title: v.title, badge: { text: v.status, tone: tone(v.status) }, lines: lines(v.script.map((l) => l.text).join(' / '), ln('Cover', v.cover_text), ln('Publish', when(v.publish_at)), ln('Error', v.error)),
         acts: [...(v.status === 'ready' ? [a('video_schedule', 'Schedule', { id: v.id }, { done: 'Scheduled.' })] : []), ...(['queued', 'ready', 'scheduled', 'failed'].includes(v.status) ? [a('video_cancel', 'Cancel', { id: v.id }, { done: 'Cancelled.' })] : [])] })))]),

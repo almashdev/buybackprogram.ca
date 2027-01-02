@@ -1,4 +1,4 @@
--- 0175: a call with Sales: hours, free times over a clock change, one call at a time, the link, the emails, staff, follow-up rules.
+-- 0175: a call with Sales: hours, available times over a clock change, one call at a time, the link, the emails, staff, follow-up rules.
 select test.suite('call booking');
 select test.mk_staff('cb_ada', 'sales'); select test.mk_staff('cb_ben', 'sales'); select test.mk_staff('cb_ivy', 'intake'); select test.mk_staff('cb_root', 'admin');
 create function pg_temp.by(p_who text, p_call text, p_name text, p jsonb) returns jsonb language plpgsql as $$ declare v jsonb; begin v := app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p); perform set_config('app.staff_id', '', false), set_config('app.staff_role', '', false); return v; end $$;
@@ -29,7 +29,7 @@ select test.throws('an Admin does not give hours to Intake', pg_temp.q('cb_root'
 select test.throws('hours of a colleague are not removed', pg_temp.q('cb_ben', 'call_hours_remove', jsonb_build_object('id', (select id from app.call_hours where staff_id = test.id('staff:cb_ada') limit 1))), 'not found');
 select pg_temp.quiet();
 
--- free times, the clocks, days off, notice, days ahead
+-- available times, the clocks, days off, notice, days ahead
 create function pg_temp.free_at(p_now text, p_day text) returns text language sql as $$
   select string_agg(to_char(starts_at at time zone 'UTC', 'HH24:MI'), ',' order by starts_at) from app.call_free(array[test.id('staff:cb_ada')], null, p_now::timestamptz, 0) where (starts_at at time zone 'America/Toronto')::date = p_day::date $$;
 select test.eq('nine to twelve in winter, in steps of one call', pg_temp.free_at('2027-03-11 12:00Z', '2027-03-12'), '14:00,14:20,14:40,15:00,15:20,15:40,16:00,16:20,16:40');
@@ -76,7 +76,7 @@ select app.call_act(jsonb_build_object('do', 'move', 'token', token, 'at', pg_te
 select test.ok('moved: the same person, a new time, told once each', (select b.starts_at > t.at::timestamptz and b.seq = 1 and pg_temp.sent('call_moved', 'cb-1001@people.example') = 1 and exists (select 1 from app.alert where staff_id = b.staff_id and code = 'staff_call_changed') from t, pg_temp.call(t.token) b where k = 'one'));
 select test.throws('not to a time that is taken', (select pg_temp.act(jsonb_build_object('do', 'move', 'token', token, 'at', now() + interval '10 minutes')) from t where k = 'two'), 'just taken');
 select app.call_act(jsonb_build_object('do', 'cancel', 'token', token, 'reason', 'Not now')) from t where k = 'one';
-select test.ok('cancelled: the time is free again, the lead comes back as a To do', (select b.status = 'cancelled' and b.closed_by = 'lead' and pg_temp.sent('call_cancelled', 'cb-1001@people.example') = 1 and exists (select 1 from app.todo where source = 'lead_again:' || b.lead_id and done_at is null and title like 'They cancelled their call%')
+select test.ok('cancelled: the time is available again, the lead comes back as a To do', (select b.status = 'cancelled' and b.closed_by = 'lead' and pg_temp.sent('call_cancelled', 'cb-1001@people.example') = 1 and exists (select 1 from app.todo where source = 'lead_again:' || b.lead_id and done_at is null and title like 'They cancelled their call%')
   and exists (select 1 from app.call_free(array[b.staff_id]) f where f.starts_at = b.starts_at) from t, pg_temp.call(t.token) b where k = 'one'));
 select test.throws('there is nothing left to cancel', (select pg_temp.act(jsonb_build_object('do', 'cancel', 'token', token)) from t where k = 'one'), 'no call to change');
 select app.call_act(jsonb_build_object('do', 'book', 'token', token, 'at', (app.call_page(token) -> 'slots') ->> 220)) from t where k = 'one';
@@ -135,7 +135,7 @@ select test.eq('their own booking gives no alert to themselves', (select count(*
 select test.throws('a second call at that time is refused for staff too', pg_temp.q('cb_ada', 'call_book', jsonb_build_object('id', test.id('cb:mail'), 'at', pg_temp.local('30 days 10 minutes'))), 'just taken');
 select pg_temp.by('cb_ada', 'staff_do', 'call_book', jsonb_build_object('id', test.id('cb:zfree'), 'at', pg_temp.local('31 days')));
 select test.eq('a lead nobody holds becomes theirs', (select owner_id from app.lead where id = test.id('cb:zfree')), test.id('staff:cb_ada'));
-select test.throws('no link without free times', pg_temp.q('cb_root', 'call_link_send', jsonb_build_object('id', test.id('cb:mail'))), 'no free time to pick');
+select test.throws('no link without available times', pg_temp.q('cb_root', 'call_link_send', jsonb_build_object('id', test.id('cb:mail'))), 'no available time to pick');
 insert into app.call_hours (staff_id, weekday, from_min, to_min) select test.id('staff:cb_ada'), d, 0, 1440 from generate_series(1, 7) d;
 select test.throws('a lead with a phone number is called first', pg_temp.q('cb_ada', 'call_link_send', jsonb_build_object('id', test.id('cb:mail'))), 'Call this seller first');
 select pg_temp.by('cb_ada', 'staff_do', 'lead_outcome', jsonb_build_object('id', test.id('cb:mail'), 'result', 'no_answer'));
@@ -145,7 +145,7 @@ select test.throws('not twice in ten minutes', pg_temp.q('cb_ada', 'call_link_se
 select pg_temp.quiet();
 select test.ok('a colleague sees none of it, an Admin all', not jsonb_path_exists(pg_temp.by('cb_ben', 'staff_read', 'calls_list', '{}'), ('$.next[*] ? (@.lead_id == "' || test.id('cb:phone') || '")')::jsonpath) and jsonb_path_exists(pg_temp.by('cb_root', 'staff_read', 'calls_list', '{}'), ('$.next[*] ? (@.lead_id == "' || test.id('cb:phone') || '")')::jsonpath));
 select test.throws('nor can they cancel it', pg_temp.q('cb_ben', 'call_cancel', (select jsonb_build_object('id', id) from app.call_booking where lead_id = test.id('cb:phone'))), 'not found');
-select test.ok('the page of the lead has the call and the free times', (select (g -> 'calls' -> 'next' ->> 'mine')::boolean and jsonb_array_length(g -> 'calls' -> 'slots') > 10 from pg_temp.by('cb_ada', 'staff_read', 'lead_get', jsonb_build_object('id', test.id('cb:phone'))) g));
+select test.ok('the page of the lead has the call and the available times', (select (g -> 'calls' -> 'next' ->> 'mine')::boolean and jsonb_array_length(g -> 'calls' -> 'slots') > 10 from pg_temp.by('cb_ada', 'staff_read', 'lead_get', jsonb_build_object('id', test.id('cb:phone'))) g));
 select pg_temp.by('cb_ada', 'staff_do', 'call_move', jsonb_build_object('id', (select id from app.call_booking where lead_id = test.id('cb:phone')), 'at', pg_temp.local('32 days')));
 select test.ok('staff move it', (select starts_at > now() + interval '31 days' and seq = 1 from app.call_booking where lead_id = test.id('cb:phone')));
 select test.ok('a day off says how many calls it meets', pg_temp.by('cb_ada', 'staff_do', 'call_off_add', jsonb_build_object('from_day', (now() at time zone 'America/Toronto' + interval '32 days')::date)) ->> 'message' like 'One call%');
@@ -169,9 +169,9 @@ select test.ok('a merge keeps the call, its link and no cancel email', (select b
 update app.staff set suspended_at = now() where id = test.id('staff:cb_ben');
 update app.call_booking set starts_at = (app.call_page() -> 'slots' ->> 60)::timestamptz, ends_at = (app.call_page() -> 'slots' ->> 60)::timestamptz + interval '20 minutes' where lead_id = test.id('cb:zfree');
 select app.calls_tick();
-select test.eq('a person leaves: the lead and its call go to somebody who is free', (select b.staff_id = l.owner_id and b.staff_id <> test.id('staff:cb_ben') and b.status = 'booked' from app.call_booking b join app.lead l on l.id = b.lead_id where l.id = test.id('cb:zfree')), true);
+select test.eq('a person leaves: the lead and its call go to somebody who is available', (select b.staff_id = l.owner_id and b.staff_id <> test.id('staff:cb_ben') and b.status = 'booked' from app.call_booking b join app.lead l on l.id = b.lead_id where l.id = test.id('cb:zfree')), true);
 update app.staff set suspended_at = now() where id = test.id('staff:cb_ada'); select app.calls_tick(); select app.calls_tick();
-select test.eq('nobody is free: one To do for an Admin', (select count(*) from app.todo t join app.call_booking b on t.source = 'call_nobody:' || b.id where b.lead_id = test.id('cb:zfree') and t.role = 'admin' and t.done_at is null), 1::bigint);
+select test.eq('nobody is available: one To do for an Admin', (select count(*) from app.todo t join app.call_booking b on t.source = 'call_nobody:' || b.id where b.lead_id = test.id('cb:zfree') and t.role = 'admin' and t.done_at is null), 1::bigint);
 update app.staff set suspended_at = null where id in (test.id('staff:cb_ada'), test.id('staff:cb_ben')); select app.calls_tick();
 select test.eq('which closes when the person is back', (select count(*) from app.todo where source like 'call_nobody:%' and done_at is null), 0::bigint);
 update app.lead set status = 'lost', outcome_reason = 'x' where id = test.id('cb:zfree');

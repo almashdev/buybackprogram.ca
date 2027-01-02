@@ -143,6 +143,17 @@
           }
         }
       ]
+    },
+    {
+      "title": "Money owed to partners",
+      "scenes": [
+        {
+          "caption": "Payouts lists what is owed to partners. Look at To pay now: that is what can be paid today."
+        },
+        {
+          "caption": "Waits means the partner has not signed the partner terms. It is paid once they sign."
+        }
+      ]
     }
   ],
   "questions": [

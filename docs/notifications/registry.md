@@ -100,6 +100,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `document_withdrawn` | seller | transactional | Staff withdraw a document that somebody had signed: sent to the people who signed. | yes |
 | `dropoff_reminder` | seller | transactional | A day (setting) before a booked drop-off. By text too when texts are on. | yes |
 | `staff_document_signed` | staff_sales | transactional | Everyone has signed and the signed PDF is ready: sent to the staff member who made it. | yes |
+| `staff_partner_ending` | staff_admin | transactional | A partner ends the partnership on their page. | yes |
 | `staff_dispute_due` | staff_finance | transactional | A dispute answer is due soon. | yes |
 | `staff_final_offer_declined` | staff_intake | transactional | A seller declines the final offer. | yes |
 | `staff_final_offer_signed` | staff_finance | transactional | A seller signs for the price changes and accepts the final offer. | yes |
@@ -142,6 +143,10 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `outreach_partner` | seller | marketing | A shop on the outreach list, once an Admin approved the text. Three messages at most, off as shipped. | yes |
 | `partner_commission_changed` | seller | transactional | An Admin changes the commission of a referral partner. A lower one some days (setting) before it starts. | yes |
 | `lead_still_waiting` | seller | transactional | Staff press Write to everybody who waits, after they read who and what. | yes |
+| `partner_terms_to_sign` | seller | transactional | An Admin approves the partner terms or a changed version, or adds a partner. One for each version. | yes |
+| `partner_terms_reminder` | seller | transactional | A partner has not signed 3 and 7 days (settings) after they were asked. Two at most, then a To do for an Admin. | yes |
+| `partner_terms_signed` | seller | transactional | A partner signed: the link to the signed PDF. | yes |
+| `partner_ending` | seller | transactional | The partner or an Admin ends the partnership with notice, or an Admin keeps it. | yes |
 | `request_declined` | seller | transactional | Sales tell a seller that we cannot buy the device. | yes |
 | `request_needs_info` | seller | transactional | Sales ask a seller for a missing detail. | yes |
 | `sale_cancelled_by_seller` | seller | transactional | A seller cancels a sale before sending the device. | yes |

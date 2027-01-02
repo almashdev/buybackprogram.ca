@@ -25,6 +25,13 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Admins: a partner is paid only by an approved statement. The smallest payment and the day are in Settings, partners.',
       'Sales: Commissions shows when a locked month was paid.'
     ] },
+  { release: 'p2027-01-02-partner-terms', date: '2027-01-02', summary: 'Partners sign the partner terms on their own page.',
+    items: [
+      'Admins: read and change the partner terms in Settings. The text waits for the lawyer; once you approve it, every partner gets an email to sign.',
+      'Admins: Growth shows who signed, with the signed copy. Reminders go after 3 and 7 days, then you get a To do.',
+      'Admins: end a partnership with notice on the partner\'s row. A partner can end it on their page too, and you get an alert.',
+      'Finance: Payouts shows what is owed to partners, and what waits because the terms are not signed.'
+    ] },
   { release: 'p2027-01-02-inbox', date: '2027-01-02', summary: 'One inbox for chats, emails, forms and messages on a sale.',
     items: [
       'Sales: Inbox takes the place of Chats and Unanswered. Who waits comes first, and one conversation has everything a person wrote.',

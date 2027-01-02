@@ -99,6 +99,7 @@ export function moneyPage(d: MoneyData, tips: Tips, month: string, today = new D
 export interface Payout { id: string; sale_id: string; sale_code: string; title: string; kind: string; amount_cents: number; method: string | null; status: string; needs_approval: boolean; due_at: string; prepared_by: string | null; prepared_name: string | null; approved_name: string | null;
   sent_at: string | null; reference: string | null; fail_reason: string | null; note: string | null; seller_name: string | null; detail: string | null; blockers: string[]; late: boolean; bank_ready: boolean;
   awx: { queued: boolean; status: string | null; transfer_id: string | null; request_id: string | null; error: string | null; claimed: boolean } | null }
+export interface PartnerOwed { id: string; name: string; owed_cents: number; pay_cents: number; held_cents: number; why: string | null }
 export interface PayoutsData { limit_cents: number; me: string; awx_on: boolean; rows: Payout[]; totals: { due_cents: number; due_count: number; to_approve: number; sent_today_cents: number; sent_30d_cents: number };
   days: Array<{ day: string; ledger_cents: number; count: number; bank_cents: number | null; matched: boolean | null; note: string | null }> }
 export interface Banks { on: boolean; banks: Array<{ id: string; seller_id: string; seller_name: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean; verified_name: string | null; created_at: string; phone: string | null }> }
@@ -131,7 +132,7 @@ export function payoutsCsv(rows: Array<Record<string, string | number | null>>):
   const cols = ['sale_code', 'kind', 'status', 'amount_cents', 'method', 'seller_name', 'due_at', 'sent_at', 'reference', 'prepared_name', 'approved_name', 'note'];
   return [cols.join(','), ...rows.map((r) => cols.map((c) => (c === 'amount_cents' ? (Number(r[c]) / 100).toFixed(2) : csvCell(r[c]))).join(','))].join('\n');
 }
-export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, csv: string | null, me: Me | null = null): Page {
+export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, csv: string | null, me: Me | null = null, partners: PartnerOwed[] = []): Page {
   const v = PAYOUT_VIEWS.some(([x]) => x === view) ? view : 'open';
   const blocks: Block[] = [{ t: 'tiles', items: [{ k: 'To pay', v: `${d.totals.due_count}\n${cad(d.totals.due_cents)}`, warn: d.totals.due_count > 0 }, { k: 'To approve', v: String(d.totals.to_approve), warn: d.totals.to_approve > 0 }, { k: 'Sent today', v: cad(d.totals.sent_today_cents) }, { k: 'Sent in 30 days', v: cad(d.totals.sent_30d_cents) }] }];
   if (v === 'banks' && banks) {
@@ -150,6 +151,9 @@ export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, c
       lines: [...(y.seller_name ? [y.seller_name] : []), `Amount: ${cad(y.amount_cents)}`, ...([y.method, y.detail].filter(Boolean).length ? [`Pay by ${PAY_BY[String(y.method)] ?? y.method}${y.detail ? `: ${y.detail}` : ''}`] : []), payoutState(y), ...(y.status === 'ready' && y.needs_approval ? ['Needs an Admin who did not prepare it'] : [])],
       acts: [...payoutActs(y, d.awx_on), ...payoutAdminActs(y, me)] })) });
     blocks.push({ t: 'text', text: "Check each payout here. Sending the money or marking it sent asks for Face ID and your authenticator code first." });
+    if (partners.length) blocks.push({ t: 'list', title: 'Owed to partners', empty: '', items: partners.map((x) => ({ key: x.id, title: x.name, ...(me?.role === 'admin' ? { to: `/admin/growth?on=${x.id}` } : {}), badges: x.why ? [badge('waits', 'bad')] : [],
+      lines: [`Owed: ${cadExact(x.owed_cents)}`, `To pay now: ${cadExact(x.pay_cents)}`, ...(x.why ? [`Waits: ${cadExact(x.held_cents)}. ${x.why}`] : [])] })) },
+      { t: 'text', text: 'They are paid by an approved monthly statement, with the payout run. What waits is paid once the partner signs.' });
   }
   return { title: 'Payouts', purpose: `Every dollar paid to sellers. Finance sends up to ${cad(d.limit_cents)} alone; above that an Admin who did not prepare the payout approves it first.`,
     tabs: { param: 'view', current: v, items: PAYOUT_VIEWS.map(([value, label]) => ({ value, label })) }, share: csv ? [{ label: 'Download the ledger (CSV)', filename: 'buyback-payouts.csv', text: csv }] : undefined, blocks };

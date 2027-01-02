@@ -20,7 +20,7 @@ export function LeadCall({ l, acts, done }: { l: Record<string, any>; acts: Acti
   return (
     <Section title="Booked call">
       {n ? <P>{`${n.when}, ${n.minutes} minutes, ${n.mine ? 'with you' : `with ${n.staff}`}.${n.note ? ` They want to talk about: ${n.note}` : ''}`}</P>
-        : <P quiet>{c.slots.length ? `They can pick a free time of ${c.with ?? 'the person who holds the lead'} by link, or you book it for them on the phone.` : 'No free times are set. You can still book a time here. To let leads pick one, set hours on Calls.'}</P>}
+        : <P quiet>{c.slots.length ? `They can pick an available time of ${c.with ?? 'the person who holds the lead'} by link, or you book it for them on the phone.` : 'No available times are set. You can still book a time here. To let leads pick one, set hours on Calls.'}</P>}
       {n || c.slots.length ? null : <Button kind="quiet" title="Open Calls" onPress={() => open('/staff/calls')} />}
       {acts.map((a) => a.fields.length && a.name !== 'call_outcome' ? <Disclosure key={a.name} title={a.name === 'call_book' ? 'Book it for them' : a.label}><ActionForm a={a} quiet onDone={done} /></Disclosure> : <ActionForm key={a.name} a={a} quiet onDone={done} />)}
     </Section>);

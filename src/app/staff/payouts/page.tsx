@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Table, Tabs, Tiles, cad, when } from '@/features/portal/ui';
+import { cadExact } from '@/lib/cad';
 import { ask, requireStaff } from '@/server/staff';
 
 interface P { id: string; sale_id: string; sale_code: string; title: string; kind: string; amount_cents: number; method: string | null; status: string; needs_approval: boolean; due_at: string; prepared_by: string | null; prepared_name: string | null; approved_name: string | null;
@@ -10,6 +11,7 @@ interface P { id: string; sale_id: string; sale_code: string; title: string; kin
   bank_ready: boolean; awx: { queued: boolean; status: string | null; transfer_id: string | null; request_id: string | null; error: string | null; claimed: boolean } | null }
 interface Banks { on: boolean; banks: Array<{ id: string; seller_id: string; seller_name: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean; verified_name: string | null; created_at: string; phone: string | null }> }
 interface D { limit_cents: number; me: string; awx_on: boolean; rows: P[]; totals: { due_cents: number; due_count: number; to_approve: number; sent_today_cents: number; sent_30d_cents: number }; days: Array<{ day: string; ledger_cents: number; count: number; bank_cents: number | null; matched: boolean | null; note: string | null }> }
+interface PartnerOwed { id: string; name: string; owed_cents: number; pay_cents: number; held_cents: number; why: string | null }
 const VIEWS = [['open', 'To pay'], ['late', 'Late'], ['approve', 'To approve'], ['sent', 'Sent'], ['days', 'Days and reconciliation'], ['banks', 'Bank accounts']] as const;
 // Airwallex states in plain words (direct deposit, migration 0077)
 // how the seller is paid, in words; a bank account already says what it is
@@ -22,7 +24,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
   if (me.role !== 'admin' && me.role !== 'finance') redirect('/staff');
   const asked = (await searchParams).view;
   const view = VIEWS.some(([v]) => v === asked) ? asked! : 'open';
-  const [d, b] = await Promise.all([ask<D>('staff_read', 'payouts_list', { view: view === 'days' || view === 'banks' ? 'sent' : view }), view === 'banks' ? ask<Banks>('staff_read', 'payout_banks') : null]);
+  const [partners, d, b] = await Promise.all([view === 'open' ? ask<PartnerOwed[]>('staff_read', 'payout_partners') : [], ask<D>('staff_read', 'payouts_list', { view: view === 'days' || view === 'banks' ? 'sent' : view }), view === 'banks' ? ask<Banks>('staff_read', 'payout_banks') : null]);
   return (
     <>
       <Head title="Payouts" purpose={`Finance sends up to ${cad(d.limit_cents)} alone. Above that, an Admin who did not prepare it approves first.`}><Link className="pb" href="/staff/payout-run">Payout run</Link><form action="/staff/payouts/export" method="get"><button className="pb">Download the ledger (CSV)</button></form></Head>
@@ -56,6 +58,9 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
               : <>{d.awx_on && y.bank_ready && y.amount_cents > 0 ? <ActForm call="staff_do" name="payout_awx_queue" hidden={{ id: y.id }} label="Send through Airwallex" variant="primary" inline confirm="Send this payout to the seller's verified bank account through Airwallex?" done="On Airwallex. It is recorded as sent when Airwallex pays it." /> : null}
                 <ActForm call="staff_do" name="payout_send" hidden={{ id: y.id }} label="Mark as sent" variant={d.awx_on && y.bank_ready ? 'ghost' : 'primary'} inline done="Sent. The seller has been told."><label className="sr-only" htmlFor={`ref-${y.id}`}>Bank reference</label><input id={`ref-${y.id}`} name="reference" className="pi" placeholder="Bank reference" style={{ width: '10rem' }} /></ActForm></> }]} />
           <p className="pm" style={{ marginTop: '.5rem' }}>Send the money from the bank first, then record it here with the bank's reference: the seller is emailed. With <b>Send through Airwallex</b> both happen by themselves once it pays.</p></Card>}
+      {partners.length ? <Card title="Owed to partners"><Table caption="Partners" rows={partners} cols={[{ head: 'Partner', cell: (x) => (me.role === 'admin' ? <Link href={`/admin/growth?on=${x.id}`}>{x.name}</Link> : x.name) }, { head: 'Owed', num: true, cell: (x) => cadExact(x.owed_cents) },
+        { head: 'To pay now', num: true, cell: (x) => cadExact(x.pay_cents) }, { head: 'Waits', cell: (x) => x.why ? <span className="pf__err">{cadExact(x.held_cents)}: {x.why}</span> : '' }]} />
+        <p className="pm" style={{ marginTop: '.5rem' }}>They are paid by an approved monthly statement, with the payout run. What waits is paid once the partner signs.</p></Card> : null}
     </>
   );
 }

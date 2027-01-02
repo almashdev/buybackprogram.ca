@@ -98,6 +98,19 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 1. Open **Settings** and scroll to Legal texts.
 2. Read the new version and press **Approve**. The public pages show the approved version only.
 
+## Partner program terms {#partner-terms}
+> blurb: Partners sign the terms before we pay them.
+
+1. Open **Settings** and scroll to Partner program terms. The text is a draft that waits for the lawyer. Until you approve it nobody is asked to sign and no money waits.
+2. Change the words and press **Save as a new draft**. The name, the commission and the days in double curly brackets fill in by themselves.
+3. When the lawyer has read it, pick the last day to sign and press **Approve**. Every partner gets an email and signs on their own page. A new partner is asked as soon as you add them.
+4. A partner who does not sign gets a reminder after 3 and after 7 days. After 10 days you get a To do: call them. A partner with no email address is a To do at once. The days are in Settings, partners.
+5. Open **Growth** to see who signed and to open the signed copy. Their link keeps working without a signature, but what they earn after the last day waits. **Mark paid** pays only what does not wait.
+6. To change the terms, save and approve a new version. Everybody signs again by its last day.
+7. **End it** on the row ends a partnership with the notice in Settings (14 days). A partner can do the same on their page, and you get an alert. What was earned until the last day is still paid. **Keep it** or **Start again** undoes it.
+
+> Important: approve only a text the lawyer has read. A signed copy cannot be changed or deleted.
+
 ## Search pages {#search}
 > blurb: Shipping days, redirects and what is in the sitemap.
 
@@ -240,7 +253,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 > blurb: Events, short videos, marketing photos, ads, directories and feeds.
 
 1. **Events**: fill in the trade-in day and press **Save the event (as a draft)**, then **Publish**. It shows on /events until it ends.
-2. **Short videos**: choose a model and a length and press **Make the video**. The script uses today's prices. Once it is rendered, press **Schedule**: it takes the next free slot (Settings, media) and posts with the social posts.
+2. **Short videos**: choose a model and a length and press **Make the video**. The script uses today's prices. Once it is rendered, press **Schedule**: it takes the next available slot (Settings, media) and posts with the social posts.
 3. **Marketing photos**: choose a model and a scene and press **Make the photo**, or paste a shared Google Drive folder link and press **Import the folder**. Press **see it**, then **Approve** or **Reject**. Approved photos have a public link for posts.
 4. **Advertising**: save a campaign, then press **Start**. Each ad links with its own tag, so its leads are counted. The daily job pauses a campaign that costs too much per lead and stops all of them at the daily cap; it drafts a campaign when a model's top price rises. Nothing is spent until the ad account keys are set.
 5. **Directories and listings**: sign up on each with the answers shown, then set the state and our listing link and press **Save**. **Add a feed** gives a partner site a price feed link of its own; **Turn off** stops it.

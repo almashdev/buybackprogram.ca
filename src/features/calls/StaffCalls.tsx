@@ -13,9 +13,9 @@ export function CallTable({ rows, caption, admin, empty }: { rows: CallRow[]; ca
     { head: 'When', cell: (c) => <>{c.day}, {c.time} <State c={c} /></> }, { head: 'Who', cell: (c) => <Link href={`/staff/leads/${c.lead_id}#call`}>{c.name}{c.company ? `, ${c.company}` : ''}</Link> },
     ...(admin ? [{ head: 'With', cell: (c: CallRow) => c.staff }] : []), { head: 'Note', cell: (c) => c.reason ?? c.note ?? '' }]} />;
 }
-/** A free time from the list, or any other time the two agreed. */
+/** An available time from the list, or any other time the two agreed. */
 function Time({ slots, k }: { slots: LeadCalls['slots']; k: string }) {
-  return <>{slots.length ? <><label className="pl" htmlFor={`slot-${k}`}>A free time</label><select id={`slot-${k}`} name="slot" className="pi" defaultValue=""><option value="">Choose a time</option>{slots.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select></> : null}
+  return <>{slots.length ? <><label className="pl" htmlFor={`slot-${k}`}>An available time</label><select id={`slot-${k}`} name="slot" className="pi" defaultValue=""><option value="">Choose a time</option>{slots.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select></> : null}
     <label className="pl" htmlFor={`at-${k}`}>{slots.length ? 'Or another time (Toronto)' : 'Time (Toronto)'}</label><input id={`at-${k}`} name="at" type="datetime-local" className="pi" /></>;
 }
 export function LeadCall({ id, c, hasEmail, open }: { id: string; c: LeadCalls; hasEmail: boolean; open: boolean }) {
@@ -31,7 +31,7 @@ export function LeadCall({ id, c, hasEmail, open }: { id: string; c: LeadCalls; 
   if (!open) return null;
   return (
     <>
-      <p className="pm" style={{ marginBottom: '.5rem' }}>{c.slots.length ? `They can pick a free time of ${c.with ?? 'the person who holds the lead'} by link, or you book it for them on the phone.` : <>No free times are set. You can still book a time here. To let leads pick one, set hours on <Link href="/staff/calls">Calls</Link>.</>}</p>
+      <p className="pm" style={{ marginBottom: '.5rem' }}>{c.slots.length ? `They can pick an available time of ${c.with ?? 'the person who holds the lead'} by link, or you book it for them on the phone.` : <>No available times are set. You can still book a time here. To let leads pick one, set hours on <Link href="/staff/calls">Calls</Link>.</>}</p>
       {hasEmail && c.slots.length ? <ActForm call="staff_do" name="call_link_send" hidden={{ id }} label="Send them the link" done="Sent." /> : null}
       <details style={{ marginTop: '.5rem' }}><summary>Book it for them</summary><ActForm call="staff_do" name="call_book" hidden={{ id }} label="Book the call" variant="primary" done="Done." show="message"><Time slots={c.slots} k="book" />
         <label className="pl" htmlFor="call-note">Note (optional)</label><input id="call-note" name="note" className="pi" maxLength={500} /></ActForm></details>
