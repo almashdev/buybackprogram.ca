@@ -175,3 +175,17 @@ update app.setting set value = '""' where key = 'invoice_hst_number';
 -- a To do or an activity line without a link stays in sight for a person who is not an Admin
 insert into app.todo (title, priority, source) values ('Invoice test, no link', 2, 'iv_nolink');
 select test.ok('a To do without a link is still there for Sales', exists (select 1 from jsonb_array_elements(pg_temp.by('iv_bob', 'staff_read', 'todos_list', '{}')) x where x ->> 'source' = 'iv_nolink'));
+
+-- a second reader's findings
+select pg_temp.by('iv_fin', 'staff_do', 'invoice_pay_undo', jsonb_build_object('id', :'late', 'payment', (select id from app.invoice_payment where invoice_id = :'late' and undone_at is null limit 1), 'why', 'The bank took it back'));
+select app.invoices_tick();
+select test.eq('a payment taken back on a late invoice: Finance have a To do again, once', (select count(*) from app.todo where source = 'invoice:' || :'late' and done_at is null), 1::bigint);
+select token as old_link from app.invoice where id = :'late' \gset
+update app.invoice set mailed_at = now() - interval '1 hour' where id = :'late';
+select pg_temp.by('iv_fin', 'staff_do', 'invoice_resend', jsonb_build_object('id', :'late', 'to', 'IV-late@people.example'));
+select test.eq('sent again to the same address: the link stays', (select token from app.invoice where id = :'late'), :'old_link');
+select pg_temp.by('iv_fin', 'staff_do', 'invoice_resend', jsonb_build_object('id', :'late', 'to', 'iv-right@people.example'));
+select test.ok('sent to another address: the first link is closed and the new one opens', app.invoice_page(:'old_link') is null and app.invoice_page((select token from app.invoice where id = :'late')) is not null
+  and (select vars ->> 'invoice_token' from app.notification_outbox where to_address = 'iv-right@people.example' order by created_at desc limit 1) = (select token from app.invoice where id = :'late'));
+select test.ok('the tax records are the books: HST of invoices by the day it was booked, and a void takes it back on its own day', (select coalesce(sum(hst), 0) from app.invoice_tax('2000-01-01', '2100-01-01'))
+  = (select coalesce(sum(t.credit_cents - t.debit_cents), 0) from app.journal j join app.journal_line t on t.journal_id = j.id where t.account_code = '2100' and j.kind in ('invoice', 'invoice_back')) and exists (select 1 from app.invoice_tax('2000-01-01', '2100-01-01') where hst < 0));

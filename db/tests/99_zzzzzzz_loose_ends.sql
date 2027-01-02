@@ -97,6 +97,8 @@ select test.throws('not sent before the approval', format($$select pg_temp.door(
 select test.throws('Finance does not approve', format($$select pg_temp.door('fin2', 'staff_do', 'payout_approve', '{"id":"%s"}')$$, :'p1'), 'needs an Admin');
 select app.local_admin_used(true, 'le') as la \gset
 select test.throws('the local admin sign-in approves no payout', format($$select app.door(%L, 'aal2', 'staff_do', 'payout_approve', '{"id":"%s"}')$$, :'la', :'p1'), 'does not move money');
+select test.throws('and no ' || n, format($$select app.door(%L, 'aal2', %L, %L, '{}')$$, :'la', c, n), 'does not move money')
+  from (values ('admin_do', 'payout_correct'), ('admin_do', 'payout_bank_verify'), ('admin_do', 'payout_switch'), ('staff_do', 'invoice_send'), ('staff_do', 'invoice_pay'), ('staff_do', 'expense_add'), ('staff_do', 'ledger_entry'), ('admin_do', 'partner_pay')) x(c, n);
 select pg_temp.door('adm2', 'staff_do', 'payout_approve', jsonb_build_object('id', :'p1'));
 select test.throws('and sends none', format($$select app.door(%L, 'aal2', 'staff_do', 'payout_send', '{"id":"%s","reference":"CA1234LE"}')$$, :'la', :'p1'), 'does not move money');
 select pg_temp.door('fin', 'staff_do', 'payout_send', jsonb_build_object('id', :'p1', 'reference', 'CA1234LE'));

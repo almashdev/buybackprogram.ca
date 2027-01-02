@@ -32,6 +32,11 @@ alter table app.seller_rename enable row level security;
 create function app.payouts_start_over(p_seller uuid) returns void language plpgsql security definer set search_path = app, pg_temp as $$
 begin
   perform app.payout_awx_unqueue_seller(p_seller);
+  -- Airwallex was asked already, without an answer yet: only a person can see there if it was sent
+  insert into app.todo (title, detail, due, priority, source, role, url)
+    select 'Look in Airwallex: the payout for ' || s.code || ' was tried, and the seller''s name changed', 'If Airwallex has not sent it, an Admin takes it off Airwallex and it is prepared again under the new name.', app.today_toronto(), 1, 'payout_renamed:' || p.id, 'finance', '/staff/sales/' || s.id
+      from app.payout p join app.sale s on s.id = p.sale_id
+     where p.seller_id = p_seller and p.awx_queued_at is not null and p.request_id is not null and p.transfer_id is null and p.status in ('ready', 'approved') and not exists (select 1 from app.todo t where t.source = 'payout_renamed:' || p.id and t.done_at is null);
   update app.payout set status = 'due', prepared_by = null, prepared_at = null, approved_by = null, approved_at = null
    where seller_id = p_seller and kind = 'payout' and status in ('ready', 'approved', 'failed') and awx_queued_at is null;
 end $$;
@@ -319,6 +324,14 @@ create trigger payout_no_local_admin before update on app.payout for each row
   when (app.staff_now() = '00000000-0000-4000-8000-00000000b6b6'::uuid
     and ((new.status is distinct from old.status and new.status in ('ready', 'approved', 'sent')) or (new.awx_queued_at is not null and old.awx_queued_at is null)))
   execute function app.payout_no_local_admin();
+create trigger payout_no_local_admin_new before insert on app.payout for each row
+  when (app.staff_now() = '00000000-0000-4000-8000-00000000b6b6'::uuid and new.status in ('ready', 'approved', 'sent'))
+  execute function app.payout_no_local_admin();
+-- the same at the door for everything that moves or books money; holding a payout back stays open
+select pg_temp.patch_fn('app.door(uuid,text,text,text,jsonb)'::regprocedure, $o$  perform set_config('app.staff_id', p_staff::text, true);$o$, $n$  if v_write and p_staff = '00000000-0000-4000-8000-00000000b6b6' and p_name ~ '^(payout|invoice|expense|ledger|commission)_|^(partner_pay|statement_finalise)$' and p_name not in ('payout_fail', 'payout_awx_release') then
+    raise exception 'The local admin sign-in does not move money. Sign in through the hub.' using errcode = '42501';
+  end if;
+  perform set_config('app.staff_id', p_staff::text, true);$n$);
 
 do $$ declare f regprocedure; begin
   foreach f in array array['app.payout_no_local_admin()', 'app.name_key(text)', 'app.payouts_start_over(uuid)', 'app.seller_renamed()', 'app.seller_name_save(uuid,text)', 'app.agreement_replaced_kept()', 'app.agreement_kept()', 'app.sign_again_open(app.sale)',

@@ -371,6 +371,11 @@ begin
     where id = v.id returning * into v;
   -- no gaps: the number is given here, one sender at a time, and an invoice is never deleted
   if v_first then perform pg_advisory_xact_lock(hashtextextended('app.invoice.number', 0)); end if;
+  -- another address: the link the earlier address has stops working, and mail still waiting for it does not leave
+  if i.sent_to <> v.to_email then
+    update app.notification_outbox set status = 'suppressed', last_error = 'the invoice went to another address' where status = 'queued' and claimed_at is null and code in ('invoice_sent', 'invoice_reminder') and vars ->> 'invoice_token' = i.token;
+    update app.invoice set token = default where id = i.id;
+  end if;
   update app.invoice set status = 'sent', version = v.version, number = coalesce(number, (select coalesce(max(number), 1000) + 1 from app.invoice)), sent_to = case when v_mail then v.to_email end, mailed_at = case when v_mail then now() end,
     reminded_before = false, reminders_after = 0, reminded_on = null, updated_at = now() where id = i.id returning * into i;
   if not v_first then update app.todo set done_at = now() where source = 'invoice:' || i.id and done_at is null and (v.due_on >= app.today_toronto() or v.total_cents <= app.invoice_paid(i.id)); end if;
@@ -389,8 +394,13 @@ begin
   if v_to is null or v_to !~ '^[^@[:space:]<>"]+@[^@[:space:]<>"]+\.[^@[:space:]<>"]+$' then raise exception 'Type the email address.' using errcode = 'P0001'; end if;
   if not app.email_may_send(v_to, 'transactional') then raise exception 'Email to this address does not arrive. Use another address.' using errcode = 'P0001'; end if;
   if i.sent_to = v_to and i.mailed_at > now() - interval '10 minutes' then raise exception 'It went out a few minutes ago. Give it ten minutes to arrive.' using errcode = 'P0001'; end if;
+  -- another address: the link the earlier address has stops working, and mail still waiting for it does not leave
+  if i.sent_to <> v_to then
+    update app.notification_outbox set status = 'suppressed', last_error = 'the invoice went to another address' where status = 'queued' and claimed_at is null and code in ('invoice_sent', 'invoice_reminder') and vars ->> 'invoice_token' = i.token;
+    update app.invoice set token = default where id = i.id;
+  end if;
   update app.invoice set sent_to = v_to, mailed_at = now(), updated_at = now() where id = i.id returning * into i;
-  perform app.invoice_mail(i, 'invoice_sent', jsonb_build_object('changed', false, 'version', i.version::text), 'invoice-again:' || i.id || ':' || extract(epoch from clock_timestamp())::bigint);
+  perform app.invoice_mail(i, 'invoice_sent', jsonb_build_object('changed', false, 'version', i.version::text), 'invoice-again:' || i.token || ':' || extract(epoch from clock_timestamp())::bigint);
   perform app.invoice_said(i, 'emailed again', '{}', 'sent');
   return jsonb_build_object('ok', true);
 end $$;
@@ -475,7 +485,8 @@ begin
       update app.invoice set reminders_after = reminders_after + 1, reminded_on = v_today where id = i.id;
       if app.invoice_mail(i, 'invoice_reminder', jsonb_build_object('late', true), 'invoice-after:' || i.id || ':' || i.version || ':' || i.reminders_after + 1) is not null then n_mail := n_mail + 1; end if;
     end if;
-    if r.due_on < v_today and not exists (select 1 from app.todo where source = 'invoice:' || i.id and app.ledger_day(created_at) > r.due_on) then
+    if r.due_on < v_today and not exists (select 1 from app.todo where source = 'invoice:' || i.id and app.ledger_day(created_at) > r.due_on
+        and (done_at is null or created_at > coalesce((select max(undone_at) from app.invoice_payment where invoice_id = i.id), '-infinity'))) then
       insert into app.todo (title, detail, priority, source, role, url, due) values (left(app.invoice_no(i) || ' is late: ' || app.money_exact(r.total_cents - app.invoice_paid(i.id)) || ' from ' || r.who, 240), 'It was due ' || to_char(r.due_on, 'FMMonth FMDD') || '. Look if the money arrived, then call them.', 2, 'invoice:' || i.id, 'finance', '/staff/invoices/' || i.id, v_today);
       n_todo := n_todo + 1;
     end if;
@@ -538,13 +549,14 @@ select pg_temp.patch_fn('app.statement_lines(date)'::regprocedure, $o$where stat
     union all select jsonb_build_object('gl', '4100', 'label', 'Invoices paid, without shop sales', 'side', 'in', 'cents', sum(y.c), 'count', count(*))
       from (select app.invoice_own_part(y.invoice_id, y.amount_cents) c from app.invoice_payment y, w where y.undone_at is null and y.received_on >= w.f and y.received_on < w.t) y where y.c > 0 having count(*) > 0$n$);
 -- the tax records of a connected assistant: an invoice with the HST that is on top of its shop sales
-select pg_temp.patch_fn('app.cx_tax(jsonb)'::regprocedure, $o$    'totals', jsonb_build_object($o$, $n$    'invoices', coalesce((select jsonb_agg(jsonb_build_object('number', app.invoice_no(i), 'to', coalesce(v.to_company, v.to_name), 'issued_on', v.issued_on, 'total_cents', v.total_cents, 'hst_cents', v.hst_cents, 'hst_on_top_of_shop_sales_cents', v.hst_cents - app.invoice_shop_hst(v.id)) order by i.number desc)
-      from app.invoice i join app.invoice_version v on v.invoice_id = i.id and v.version = i.version where i.status = 'sent' and v.issued_on between v_from and v_to), '[]'),
+-- from the books, by the day each entry counts: a new version or a void moves what is new and leaves a filed quarter as it was
+select pg_temp.patch_fn('app.cx_tax(jsonb)'::regprocedure, $o$    'totals', jsonb_build_object($o$, $n$    'invoices', coalesce((select jsonb_agg(jsonb_build_object('number', x.number, 'what', x.memo, 'on', x.posted_on, 'total_cents', x.total, 'hst_on_top_of_shop_sales_cents', x.hst) order by x.id desc) from app.invoice_tax(v_from, v_to) x), '[]'),
     'totals', jsonb_build_object($n$);
 select pg_temp.patch_fn('app.cx_tax(jsonb)'::regprocedure, $o$where status = 'sold' and (sold_at at time zone 'America/Toronto')::date between v_from and v_to)),$o$, $n$where status = 'sold' and (sold_at at time zone 'America/Toronto')::date between v_from and v_to)
-        + (select coalesce(sum(v.hst_cents - app.invoice_shop_hst(v.id)), 0)::bigint from app.invoice i join app.invoice_version v on v.invoice_id = i.id and v.version = i.version where i.status = 'sent' and v.issued_on between v_from and v_to)),$n$);
-create function app.invoice_shop_hst(p_version uuid) returns bigint language sql stable security definer set search_path = app, pg_temp as $$
-  select coalesce(sum(round(x.price_cents * app.setting_num('ledger_hst_bps', 1300) / (10000 + app.setting_num('ledger_hst_bps', 1300)))), 0)::bigint from app.invoice_line l join app.resale_item x on x.id = l.item_id where l.version_id = p_version $$;
+        + (select coalesce(sum(x.hst), 0)::bigint from app.invoice_tax(v_from, v_to) x)),$n$);
+create function app.invoice_tax(p_from date, p_to date) returns table (id bigint, number text, memo text, posted_on date, total bigint, hst bigint) language sql stable security definer set search_path = app, pg_temp as $$
+  select j.id, j.ref, j.memo, j.posted_on, coalesce(sum(t.debit_cents - t.credit_cents) filter (where t.account_code = '1100'), 0)::bigint, coalesce(sum(t.credit_cents - t.debit_cents) filter (where t.account_code = '2100'), 0)::bigint
+    from app.journal j join app.journal_line t on t.journal_id = j.id where j.kind in ('invoice', 'invoice_back') and j.posted_on between p_from and p_to group by j.id $$;
 
 -- ---------------------------------------------------------------- around it: search, links in the activity list, two leads that become one
 select pg_temp.patch_fn('app.desk_search(jsonb)'::regprocedure, $o$  if v_money then

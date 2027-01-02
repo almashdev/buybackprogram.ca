@@ -84,7 +84,7 @@ async function mailRound(): Promise<{ rendered: number; sent: number; held: numb
     catch (e) { bad.push({ id: w.id, status: 'failed', error: `render: ${e instanceof Error ? e.message : 'error'}`.slice(0, 200) }); }
   }
   if (bad.length) await rpc('outbox_result', { p: bad });
-  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null; signin?: boolean; invite?: Invite | null; call?: CallInvite | null }>; signin_reserve: number; customer_reserve: number; suppressed: string[]; unsubscribed: string[]; sent_today: { ses: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: BATCH });
+  const due = await rpc<{ rows: Array<OutboxRow & { from: string | null; signin?: boolean; invite?: Invite | null; call?: CallInvite | null; news?: boolean }>; signin_reserve: number; customer_reserve: number; suppressed: string[]; unsubscribed: string[]; sent_today: { ses: number }; daily_cap: number; ses_enabled: boolean; quiet_from: number; quiet_until: number }>('outbox_due', { p_limit: BATCH });
   const s = senders();
   const offset = -new Date().getTimezoneOffset();
   const toronto = Math.round((new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' })).getTime() - new Date(new Date().toLocaleString('en-US', { timeZone: 'UTC' })).getTime()) / 60000);
@@ -93,8 +93,9 @@ async function mailRound(): Promise<{ rendered: number; sent: number; held: numb
   const byFrom = new Map<string, { from: string; file: Attach | null; rows: OutboxRow[] }>();
   // sign-in mail is kept apart: everything else stops the reserve short of the daily limit, so a seller can always sign in.
   // Staff notices and marketing stop earlier still, so a customer's own email is never the one that waits for tomorrow.
+  // shop news has its own yes and its own stop (0174): a general unsubscribe of before does not hold it back
   for (const r of due.rows) {
-    const from = r.from ?? SALES, k = `${r.signin ? 'S' : r.category === 'transactional' ? 'C' : 'O'}${from}${r.invite || r.call ? ` ${r.id}` : ''}`;
+    const from = r.from ?? SALES, k = `${r.news ? 'N' : r.signin ? 'S' : r.category === 'transactional' ? 'C' : 'O'}${from}${r.invite || r.call ? ` ${r.id}` : ''}`;
     const g = byFrom.get(k) ?? { from, file: fileOf(r), rows: [] };
     g.rows.push({ ...r, unsubscribeUrl: r.unsubscribeUrl ?? undefined, replyTo: r.replyTo ?? undefined }); byFrom.set(k, g);
   }
@@ -102,7 +103,7 @@ async function mailRound(): Promise<{ rendered: number; sent: number; held: numb
   for (const [key, { from, file, rows }] of byFrom) {
     const kept = key.startsWith('S') ? 0 : due.signin_reserve + (key.startsWith('C') ? 0 : due.customer_reserve), cap = Math.max(due.daily_cap - kept, 0);
     // the category picks the provider (kit 0.1.2): every category through SES (kit 0.3.0)
-    const res = await runOutbox(rows, from, file && s.ses ? { ses: { send: (m) => s.ses!.send({ ...m, attachments: [file] }) } } : s, { now: Date.now(), suppressed: new Set(due.suppressed), unsubscribed: new Set(due.unsubscribed), sesUsedToday: sesUsed, sesDailyCap: cap, sesEnabled: due.ses_enabled,
+    const res = await runOutbox(rows, from, file && s.ses ? { ses: { send: (m) => s.ses!.send({ ...m, attachments: [file] }) } } : s, { now: Date.now(), suppressed: new Set(due.suppressed), unsubscribed: new Set(key.startsWith('N') ? [] : due.unsubscribed), sesUsedToday: sesUsed, sesDailyCap: cap, sesEnabled: due.ses_enabled,
       quiet: { from: due.quiet_from, until: due.quiet_until, offsetMinutes: toronto } });
     for (const o of res) if (o.status === 'sent') sesUsed++;
     out.push(...res);

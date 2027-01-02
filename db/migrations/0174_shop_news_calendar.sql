@@ -192,7 +192,7 @@ select pg_temp.patch_fn('app.sale_vars(app.sale)'::regprocedure, $o$'return_days
     'dropoff_moved', coalesce(s.status = 'dropoff_booked' and s.dropoff_seq > 0, false), 'dropoff_cancelled', coalesce(s.dropoff_cancelled_at = now(), false))$n$);
 -- a time that moves away and back again is told again
 select pg_temp.patch_fn('app.dropoff_set(jsonb)'::regprocedure, $o$'dropoff:' || s.id || ':' || v_at$o$, $n$'dropoff:' || s.id || ':' || coalesce(s.dropoff_seq, 0) || ':' || v_at$n$);
-select pg_temp.patch_fn('app.outbox_due(integer)'::regprocedure, $o$'replyTo', reply_to, $o$, $n$'replyTo', reply_to, 'invite', case when code in ('device_dropoff_booked', 'device_label_ready', 'offer_withdrawn', 'sale_cancelled_by_seller') then nullif(vars -> 'invite', 'null'::jsonb) end, $n$);
+select pg_temp.patch_fn('app.outbox_due(integer)'::regprocedure, $o$'replyTo', reply_to, $o$, $n$'replyTo', reply_to, 'news', code = 'shop_new_devices', 'invite', case when code in ('device_dropoff_booked', 'device_label_ready', 'offer_withdrawn', 'sale_cancelled_by_seller') then nullif(vars -> 'invite', 'null'::jsonb) end, $n$);
 -- "Add to my calendar" on the sale page
 create function app.dropoff_calendar_sale(p_token text) returns jsonb language sql stable security definer set search_path = app, pg_temp as $$
   select app.dropoff_invite(s) from app.sale s where s.token = p_token and length(p_token) >= 32 and s.status = 'dropoff_booked' $$;

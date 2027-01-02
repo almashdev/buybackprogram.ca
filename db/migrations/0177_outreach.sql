@@ -495,7 +495,10 @@ create function app.outreach_wrote(p_from text) returns boolean language sql sta
 create function app.outreach_reply_stop(p_from text, p_subject text, p_body text) returns boolean language plpgsql security definer set search_path = app, pg_temp as $$
 declare v_email text;
 begin
-  if not app.outreach_wrote(p_from) or not (coalesce(p_body, '') ~* '^\W*(please\W+)?(stop\M|unsubscribe|remove (me|us|this)\M|take (me|us) off|(do not|don.?t) (e-?mail|contact|write)|no more e-?mail)' or coalesce(p_subject, '') ~* '^\W*(stop|unsubscribe)\W*$') then return false; end if;
+  -- only a line that says nothing else: "Stop by on Tuesday" and "Don't email, call me" are answers a person reads
+  if not app.outreach_wrote(p_from) or not (split_part(ltrim(coalesce(p_body, ''), E' \t\r\n'), E'\n', 1)
+      ~* '^\W*(please\W+)?(stop|unsubscribe|remove|take (me|us|this|our)|(do not|don.?t) (e-?mail|contact|write|message)|no more (e-?)?(mail|messages?))s?(\W+(me|us|this|these|it|our|my|e-?mail|e-?mails|mail|address|company|from|off|of|your|the|mailing|list|lists|again|any|more|anymore|further|please|thanks|thank|you|now|all|sending|writing|contacting|emailing|messaging|messages?|to))*\W*$'
+    or coalesce(p_subject, '') ~* '^\W*(stop|unsubscribe)\W*$') then return false; end if;
   select email into v_email from app.outreach_prospect where id = app.outreach_match(p_from);
   perform app.unsubscribe_email(v_email);
   if lower(btrim(p_from)) <> v_email then perform app.unsubscribe_email(p_from); end if;
@@ -505,6 +508,9 @@ select pg_temp.patch_fn('app.inbound_email_take(jsonb)'::regprocedure, $o$  v_se
   v_seller := app.seller_for_email(v_from);$n$);
 select pg_temp.patch_fn('app.inbound_email_take(jsonb)'::regprocedure, $o$if v_seller is not null or exists$o$, $n$if v_seller is not null or app.outreach_wrote(v_from) or exists$n$);
 select pg_temp.patch_fn('app._inbound_set_aside(jsonb,text,text)'::regprocedure, $o$'pitch', 'spam')$o$, $n$'pitch', 'spam', 'stop')$n$);
+-- one that waits in the outbox stays there once the switch is off or the writing hours are over
+select pg_temp.patch_fn('app.outbox_due(integer)'::regprocedure, $o$where status = 'queued' and rendered_at is not null and send_after <= now() and$o$, $n$where status = 'queued' and rendered_at is not null and send_after <= now()
+      and (coalesce(code, '') not in ('outreach_partner', 'outreach_bulk') or (app.outreach_block() is null and app.outreach_hours())) and$n$);
 -- a person who asks us to erase them is off this list too
 select pg_temp.patch_fn('app.lead_erase(text,text)'::regprocedure, $o$  delete from app.lead_capture l$o$, $n$  delete from app.outreach_prospect where email = lower(btrim(p_email));
   delete from app.lead_capture l$n$);

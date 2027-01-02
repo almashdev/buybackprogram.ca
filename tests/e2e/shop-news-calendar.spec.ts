@@ -36,8 +36,10 @@ test('a buyer signs up in the shop, starts the emails with the button in our ema
     await page.getByRole('button', { name: 'Start my emails' }).click();
     await expect(page.getByRole('heading', { name: 'You are on the list' })).toBeVisible();
     expect((await row()).confirmed_at).not.toBeNull();
+    // somebody asks for other kinds with this address: the stop button is still there
+    await sql`update app.shop_news set asked_kinds = '{ipad}' where email = ${email}`;
     await page.goto(`/shop-news/${r.token}`);
-    await page.getByRole('button', { name: 'Stop these emails' }).click();
+    await page.getByRole('button', { name: 'Stop all these emails' }).click();
     await expect(page.getByRole('heading', { name: 'These emails are off' })).toBeVisible();
     expect((await row()).end_reason).toBe('stopped');
   });

@@ -125,3 +125,5 @@ update app.staff set active = false where id = test.id('staff:sc_root'); select 
 select test.ok('a made-up address answers nothing', app.staff_calendar_read(repeat('0', 64)) is null);
 
 update app.setting s set value = k.value from keep_sc k where k.key = s.key; delete from app.resale_item where number like 'S900%'; update app.resale_item i set status = o.status from old_sc o where o.id = i.id;
+
+select test.ok('shop news is marked for the mail run, so an earlier unsubscribe from marketing does not hold it back', pg_get_functiondef('app.outbox_due(integer)'::regprocedure) like '%''news'', code = ''shop_new_devices''%');

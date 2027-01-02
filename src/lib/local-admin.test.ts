@@ -20,3 +20,8 @@ test('the id is the one the database makes, and the gate asks here before the hu
   const gate = readFileSync('src/proxy.ts', 'utf8');
   assert.ok(gate.indexOf('localSession(s,') > 0 && gate.indexOf('localSession(s,') < gate.indexOf('const st = standing(s, false)'));
 });
+
+test('routes the proxy does not guard end a break-glass session too', () => {
+  const t = readFileSync('src/server/staff.ts', 'utf8');
+  assert.ok(/localSession\(s, env\.breakGlass\) === 'end'\) return null/.test(t));
+});
