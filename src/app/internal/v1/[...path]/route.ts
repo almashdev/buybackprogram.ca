@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic';
 
 // The internal API v1 the Almash hub reads (spec section 7). The kit checks the signature, the actor and the rate
 // limit; the routes below are BuyBack's read models. The work item kind is "sale"; money is payouts out to sellers.
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 type Cur = { at: string; id: string };
 const list = (what: string, extra: (c: RouteContext) => Record<string, unknown> = () => ({})): Route => ({
   async handle(c) {
@@ -65,7 +66,7 @@ const routes: Record<string, Route> = {
   'GET /customers/lookup': { async handle(c) {
     const id = c.url.searchParams.get('id'), email = c.url.searchParams.get('email');
     if (id || email) {
-      if (id && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) throw new ApiFailure(404, 'not_found', 'No customer here has that.');
+      if (id && !UUID.test(id)) throw new ApiFailure(404, 'not_found', 'No customer here has that.');
       const row = await rpc<Record<string, unknown> | null>('customer_get', { p: id ? { id } : { email } });
       if (!row) throw new ApiFailure(404, 'not_found', 'No customer here has that.');
       return { data: row };
@@ -81,10 +82,18 @@ const routes: Record<string, Route> = {
     if (!/^\+[0-9]{8,15}$/.test(phone)) throw new ApiFailure(400, 'bad_request', 'phone must be E.164.');
     return { data: await rpc('missed_call', { p_phone: phone }) };
   } },
+  // the hub's word on a person: role, name, and active or ended
+  'POST /staff/sync': { async handle(c) {
+    const b = (c.body ?? {}) as Record<string, unknown>;
+    if (!UUID.test(String(b.staff_id)) || (b.status !== 'active' && b.status !== 'ended')) throw new ApiFailure(400, 'bad_request', 'staff_id and status are required.');
+    return { data: { known: await rpc<boolean>('staff_sync', { p: { staff_id: b.staff_id, status: b.status, role: b.role, name: b.name, email: b.email } }) } };
+  } },
   'POST /staff/revoke': { async handle(c) {
     const b = (c.body ?? {}) as { sid?: unknown; staff_id?: unknown; reason?: unknown };
-    if (typeof b.sid === 'string') await rpc('session_revoke', { p_sid: b.sid.slice(0, 80), p_reason: typeof b.reason === 'string' ? b.reason : 'hub' });
-    if (typeof b.staff_id === 'string' && /^[0-9a-f-]{36}$/.test(b.staff_id)) await rpc('staff_suspend', { p_staff: b.staff_id, p_active: false });
+    const one = typeof b.sid === 'string' && b.sid !== '', all = typeof b.staff_id === 'string' && UUID.test(b.staff_id);
+    if (!one && !all) throw new ApiFailure(400, 'bad_request', 'sid or staff_id is required.');
+    if (one) await rpc('session_revoke', { p_sid: String(b.sid).slice(0, 80), p_reason: typeof b.reason === 'string' ? b.reason : 'hub' });
+    if (all) await rpc('staff_sessions_end', { p_staff: b.staff_id });   // every session of the person, website and app
     return { data: { ok: true } };
   } },
   // the actor is checked first (401, by the kit handler: an action always runs as a named person), then the

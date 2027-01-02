@@ -7,7 +7,6 @@ const reply = (body: unknown, status = 200) => Response.json(body, { status, hea
 export async function POST(req: Request) {
   const staff = await getStaff();
   if (!staff) return reply({ ok: false, message: 'Your session ended. Sign in again, then press Retry.' }, 401);
-  if (staff.suspended) return reply({ ok: false, message: 'You do not have access.' }, 403);
   if (Number(req.headers.get('content-length') ?? 0) > 13 * 1024 * 1024) return reply({ ok: false, message: 'The file is larger than 12 MB.' }, 413);
   const f = await req.formData().catch(() => null);
   if (!f) return reply({ ok: false, message: 'The file could not be read. Try again.' }, 400);

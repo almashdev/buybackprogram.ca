@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { SignOutForm } from '@/features/uploads/Tray';
-import { getStaff } from '@/server/staff';
+import { readSession } from '@/server/staff';
 import { rpc } from '@/server/db';
 import '../portal.css';
 
@@ -13,14 +13,14 @@ export const metadata: Metadata = { title: 'Your portal access | BuyBack Program
 // Admin for access back; the Admin restores it on Admin > Staff access, and the person gets "Your access is back".
 async function ask() {
   'use server';
-  const s = await getStaff();
+  const s = await readSession();
   if (!s) redirect('/sso/start?next=/staff-restore');
   await rpc('staff_restore_request', { p_staff: s.id });
   revalidatePath('/staff-restore');
 }
 
 export default async function StaffRestore() {
-  const s = await getStaff();
+  const s = await readSession();
   if (!s) redirect('/sso/start?next=/staff-restore');
   if (!s.suspended) redirect('/staff');
   const r = await rpc<{ requested_at?: string }>('staff_restore_request_state', { p_staff: s.id }).catch(() => ({} as { requested_at?: string }));

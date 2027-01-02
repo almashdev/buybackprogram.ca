@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 const H = { 'cache-control': 'no-store' };
 async function who(req: Request): Promise<{ kind: string; id: string } | null> {
   if (new URL(req.url).searchParams.get('as') === 'seller') { const s = await getSeller(); return s ? { kind: 'seller', id: s.id } : null; }
-  const s = await getStaff(); return s && !s.suspended ? { kind: 'staff', id: s.id } : null;
+  const s = await getStaff(); return s ? { kind: 'staff', id: s.id } : null;
 }
 export async function GET(req: Request) {
   const p = await who(req);

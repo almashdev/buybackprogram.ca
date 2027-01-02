@@ -13,7 +13,7 @@ export const mapRpc = <T>(fn: string, args: Record<string, unknown>): Promise<T>
 const shared = { rpc: mapRpc, roles: ['sales'] };
 export const liveMap = createLiveMapRoute({
   ...shared,
-  staff: async () => { const s = await getStaff(); return s && !s.suspended ? { id: s.id, aal: s.aal, role: s.role } : null; }
+  staff: async () => { const s = await getStaff(); return s ? { id: s.id, aal: s.aal, role: s.role } : null; }
 });
 const askers = new WeakMap<Request, Viewer>();
 const appMap = createLiveMapRoute({ ...shared, staff: async (req) => askers.get(req) ?? null });

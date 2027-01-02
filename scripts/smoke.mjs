@@ -579,6 +579,19 @@ ok('the client error log caps what it reads before it masks it', (await post('/a
 ok('Intake does not get the seller\'s private link on the sale page', !(await (await get(`/staff/sales/${dtSale.id}`, { cookie: intake.cookie })).text()).includes(dtSale.token)
   && (await (await get(`/staff/sales/${dtSale.id}`, { cookie: sales.cookie })).text()).includes(dtSale.token));
 
+// staff access follows the hub's list, with the messages as the hub sends them (last: it ends the Finance session)
+const inside = async () => `${(await get('/staff', { cookie: finance.cookie })).status} ${(await get('/api/live?t=leads', { cookie: finance.cookie })).status}`;
+const hubSays = async (what, body) => (await signed(`/internal/v1/staff/${what}`, 'POST', JSON.stringify(body))).status;
+const person = { staff_id: finance.id, email: 'smoke-finance@example.test', name: 'Smoke Finance', role: 'finance', functions: [], mv: 2 }, before = await inside();
+await sql`update app.staff set suspended_at = now() where id = ${finance.id}`;
+const paused = await inside();
+ok('a person whose access is paused gets no page and no live updates, and sees the restore page', before === '200 200' && paused === '307 401' && (await get('/staff-restore', { cookie: finance.cookie })).status === 200, `${before} / ${paused}`);
+await sql`update app.staff set suspended_at = null where id = ${finance.id}`;
+const back = await inside(), out = await hubSays('sync', { ...person, status: 'ended' }), after = await inside();
+ok('a person the hub ended is out on the next request', back === '200 200' && out === 200 && after === '307 401', `${back} / ${out} ${after}`);
+ok('the hub lets them back in', (await hubSays('sync', { ...person, status: 'active' })) === 200 && (await sql`select active from app.staff where id = ${finance.id}`)[0].active === true);
+ok('a revoke by person is taken, a message without a status is not', (await hubSays('revoke', { staff_id: finance.id })) === 200 && (await hubSays('sync', { staff_id: finance.id })) === 400);
+
 await sql.end();
 console.log(`\nsmoke: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

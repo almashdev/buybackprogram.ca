@@ -21,7 +21,6 @@ export async function POST(req: Request) {
   if (s('sale_id')) {
     const staff = await getStaff();
     if (!staff) return no('Your session ended. Sign in again, then press Retry.', 401);
-    if (staff.suspended) return no('You do not have access.', 403);
     if (!STAFF_KINDS.includes(kind) || !/^[0-9a-f-]{36}$/.test(s('sale_id')!)) return no('That file type is not accepted here.');
     if (kind === 'intake_photo' && staff.role !== 'admin' && staff.role !== 'intake') return no('Inspection photos are added by Intake.', 403);
     const r = await saveUpload(file, kind as UploadKind, s('sale_id')!, { staffId: staff.id, deviceId: s('device_id'), item: s('item'), headers: req.headers });

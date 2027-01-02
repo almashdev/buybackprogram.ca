@@ -20,6 +20,6 @@ export const lensIngest = createLensIngest({
 });
 export const lensStaff = createLensStaff({
   rpc: call,
-  staff: async () => { const s = await getStaff(); return s && !s.suspended && (s.role === 'admin' || s.role === 'sales') ? { id: s.id, aal: s.aal } : null; },
+  staff: async () => { const s = await getStaff(); return s && (s.role === 'admin' || s.role === 'sales') ? { id: s.id, aal: s.aal } : null; },
   stale: lensIngest.stale
 });
