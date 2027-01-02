@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Share, Text, View } from 'react-native';
 import { api } from '../../../session';
 import { useNav } from '../../../nav';
-import { choosePhoto, takePhoto } from '../../../pickers';
+import { MultiPhoto } from '@almash/kit/native-app/upload-parts';
+import { pagePhoto, uploads } from '../../../uploads';
 import { Badge, Button, Card, Details, Field, H1, Icon, Note, P, Pressy, Screen, SearchBox, Sheet, success, useTheme } from '../../../ui';
 import { HIT, space, type } from '../../../theme';
 import { DataPhoto } from './files';
@@ -44,12 +45,12 @@ function State({ d, reload }: { d: Data; reload: () => Promise<void> }) {
 }
 
 function PhotoCard({ d, reload }: { d: Data; reload: () => Promise<void> }) {
-  const { busy, said, setSaid, send, act } = useAct(reload);
-  const add = async (from: () => ReturnType<typeof choosePhoto>) => { const f = await from(); if (!f) return; if (!f.base64) return setSaid({ ok: false, text: 'That photo could not be read. Choose another one.' }); await send('photo', '/staff/my-page/photo', { data: f.base64, name: f.name }); };
+  const { busy, said, act } = useAct(reload);
+  useEffect(() => uploads.onSaved((g) => { if (g === pagePhoto.group) void reload(); }), [reload]);
   return (
     <Section title="Photo">
       {d.photo ? <View style={{ width: 144 }}><DataPhoto key={d.photo} path={`/staff/my-page-photo?v=${d.photo}`} alt="Your photo now" /></View> : <P quiet>{d.mine.page ? 'A clear photo of your face helps people write to you.' : 'Save your page first, then add a photo.'}</P>}
-      {d.mine.page ? <><Button kind="quiet" title={d.photo ? 'Choose another photo' : 'Choose a photo'} busy={busy === 'photo'} onPress={() => add(choosePhoto)} /><Button kind="quiet" title="Take a photo" disabled={busy !== ''} onPress={() => add(takePhoto)} /></> : null}
+      {d.mine.page ? <MultiPhoto {...pagePhoto} label="Your photo" hint="It is saved as soon as it arrives. You can carry on." chooseLabel={d.photo ? 'Choose another photo' : 'Choose a photo'} /> : null}
       {d.photo ? <Button kind="quiet" title="Remove the photo" disabled={busy !== ''} onPress={() => act({ do: 'photo_off' })} /> : null}
       <Says said={said} />
     </Section>

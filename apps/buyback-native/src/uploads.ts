@@ -33,7 +33,7 @@ const step: Finisher = async (args, _files, { key }) => {
   if (r.code === 'offline' || r.code === 'rate') throw new Error(r.error);
   throw new Refused(r.error);
 };
-export const uploads = createAppUploads({ senders: { seller: appSender({ url: `${SITE}/api/upload`, getToken: async () => null }), sale: staff('/staff/sale-file'), shop: staff('/staff/ops/shop-photo'), 'bug-shot': staff('/staff/bug-report', 'shot') }, finishers: { step, 'bug-report': bugReportFinisher(sendBug) } });
+export const uploads = createAppUploads({ senders: { seller: appSender({ url: `${SITE}/api/upload`, getToken: async () => null }), sale: staff('/staff/sale-file'), shop: staff('/staff/ops/shop-photo'), page: staff('/staff/my-page/photo'), 'bug-shot': staff('/staff/bug-report', 'shot') }, finishers: { step, 'bug-report': bugReportFinisher(sendBug) } });
 // the last photo has arrived: a step that waited for it goes now
 uploads.onSaved(() => uploads.wake());
 // a bug report is always a staff member's
@@ -64,6 +64,8 @@ export const salePhotos = (sale: string, device?: string, item?: string) => ({ .
   args: { as: 'staff', kind: 'intake_photo', sale_id: sale, ...(device ? { device_id: device } : {}), ...(item ? { item } : {}) }, max: item ? 12 : 40 });
 export const labelFile = (sale: string) => ({ ...PHOTO, group: `label:${sale}`, sender: 'sale', args: { as: 'staff', kind: 'label', sale_id: sale }, max: 1 });
 export const shopPhotos = (item: string) => ({ ...PHOTO, group: `shop:${item}`, sender: 'shop', args: { as: 'staff', item_id: item } });
+/** The one photo of a person's own page. */
+export const pagePhoto = { ...PHOTO, group: 'page-photo', sender: 'page', args: { as: 'staff' }, max: 1 };
 /** The seller's own photos. The app keeps no copy of a photo of an ID. */
 export const sellerPhotos = (s: { id: string; token: string }, kind: 'id_front' | 'id_back' | 'device_photo', signedIn: boolean) => ({ ...PHOTO, group: `sale:${s.id}:${kind}`, sender: 'seller',
   args: { as: signedIn ? 'seller' : 'link', kind, token: s.token }, ...(kind !== 'device_photo' ? { keep: false, max: 1, maxMb: 15 } : { max: 20 }) });

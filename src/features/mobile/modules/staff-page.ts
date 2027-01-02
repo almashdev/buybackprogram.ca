@@ -6,8 +6,8 @@ import { ORIGIN } from '@/lib/site-seo';
 import { catalogue } from '@/server/site';
 import { myPage, myPhoto, pageAct, photoFile, savePage, setPhoto } from '@/server/staff-pages';
 import { MobileError, type Ctx, type Handler } from '../registry';
-import { bad, ok } from './files-upload';
-import { decodeBase64, safeName } from './files-shape';
+import { bad, ok, photoOf } from './files-upload';
+import { once, ownerOf } from '@/server/uploads';
 import { pageDraft, planCards } from './staff-page-shape';
 
 // A person's own public page in the app (REQ-115, 0110): the same reads and the same writes as /staff/my-page on the site.
@@ -32,10 +32,11 @@ export const staffPageHandlers: Handler[] = [
     return { message: r.message, page: await read(id(c)) };
   } }
 ];
-/** A new photo from the phone (its own route: a photo is larger than the module route's limit). */
-export async function pagePhoto(staffId: string, b: Record<string, unknown>): Promise<Response> {
-  const bytes = decodeBase64(b.data, 12 * 1024 * 1024);
-  if (!bytes) return bad(typeof b.data === 'string' && b.data ? 'The photo is too large. Choose a smaller one.' : 'Choose a photo.', 'bad_request', 400);
-  const r = await setPhoto(staffId, new File([bytes as BlobPart], safeName(b.name, 'photo.jpg')));
+/** A new photo from the phone (its own route: a photo is larger than the module route's limit). The app's upload queue sends a
+ *  form with a key, and the same photo sent twice is stored once. */
+export async function pagePhoto(staffId: string, b: Record<string, unknown>, headers: Headers): Promise<Response> {
+  const file = photoOf(b, 'Choose a photo.');
+  if (file instanceof Response) return file;
+  const r = await once(headers.get('idempotency-key'), ownerOf.staff(staffId), 'page-photo', () => setPhoto(staffId, file));
   return r.ok ? ok({ message: r.message }) : bad(r.message, 'refused', 422);
 }

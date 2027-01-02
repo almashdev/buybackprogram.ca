@@ -289,7 +289,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 ## Ask the assistant {#assistant}
 > blurb: Quick answers from this guide, on every page.
 
-1. Press **Ask the assistant** in the corner of any page and type your question in a few words.
+1. Press **Ask the assistant** in the corner of any page (on a phone, at the end of the page) and type your question in a few words.
 2. It answers from the guide for your role, with a link to the full section. It reads; it never changes anything.
 
 ## Your scorecard {#scorecard}

@@ -31,3 +31,10 @@ export const FR = {
   ctaQuote: 'Obtenir mon offre (en anglais)',
   noteEnglish: 'Le formulaire d’offre et votre compte sont en anglais pour le moment. Nos prix sont les mêmes dans les deux langues.'
 };
+/** The footer of the French pages: the same links as the English one (Chrome.tsx). Where there is no French page the English one
+ *  opens. The service area is an English setting, so the French line does not name it. */
+export const FR_FOOTER: { links: ReadonlyArray<readonly [string, string]>; motion: [string, string]; line: string } = {
+  links: [['Appareils que nous achetons', '/devices'], ['Vente en entreprise', '/business'], ['Comment ça marche', '/fr/comment-ca-marche'], ['À propos', '/about'], ['Questions et réponses', '/fr/faq'], ['Nous joindre', '/contact'], ['Votre compte', '/account'], ['Guides', '/guides'], ['Vendre ou échanger?', '/compare'], ['Blogue', '/blog'], ['Carrières', '/careers'], ['Événements', '/events'], ['English', '/'], ['Confidentialité', '/privacy'], ['Conditions d’utilisation', '/terms'], ['Annuler une vente', '/cancellation'], ['Notes', '/notes']],
+  motion: ['Arrêter les animations', 'Relancer les animations'],
+  line: 'Rachat d’appareils usagés par la poste, partout au Canada.'
+};

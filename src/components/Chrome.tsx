@@ -11,6 +11,7 @@ import { phoneDisplay, siteFacts } from '@/server/site';
 import { SiteSearch } from '@almash/kit/search/widget';
 import { GROUPS } from '@/features/search/items';
 import { MotionPauseToggle } from '@almash/kit/motion';
+import { FR_FOOTER } from '@/features/i18n/fr';
 
 export function Wordmark({ small }: { small?: boolean }) {
   return (
@@ -46,18 +47,18 @@ export function Navigation() {
 }
 
 /** The seller side's footer. The shop is the buying side and is not linked here (REQ-082, menu.ts BUYER_SIDE; menu.test.ts holds it). */
-export async function Footer() {
-  const s = await siteFacts();
-  const links = [['Devices we buy', '/devices'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Your account', '/account'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Cancel a sale', '/cancellation'], ['Notes', '/notes']] as const;
+export async function Footer({ lang = 'en' }: { lang?: 'en' | 'fr' }) {
+  const s = await siteFacts(), fr = lang === 'fr';
+  const links = fr ? FR_FOOTER.links : [['Devices we buy', '/devices'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Your account', '/account'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Cancel a sale', '/cancellation'], ['Notes', '/notes']] as const;
   return (
-    <footer id="site-footer" className="bg-navy py-10 px-6">
+    <footer id="site-footer" lang={fr ? 'fr-CA' : undefined} className="bg-navy py-10 px-6">
       <div className="max-w-[68.75rem] mx-auto flex flex-col gap-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <Link href="/"><Wordmark small /></Link>
+          <Link href={fr ? '/fr' : '/'}><Wordmark small /></Link>
           <ul className="flex flex-wrap gap-x-5 md:gap-x-6 md:gap-y-2">{links.map(([l, h]) => <li key={h}><Link href={h} className="max-md:inline-flex max-md:items-center max-md:min-h-10 text-white/60 hover:text-amber transition-colors text-sm">{l}</Link></li>)}</ul>
         </div>
-        <MotionPauseToggle className="w-fit text-white/60 hover:text-amber underline text-sm" />
-        <p className="text-white/50 text-sm">{`© ${new Date().getFullYear()} BuyBack Program. Device buyback for ${s.site_area}, and by mail across Canada.`}{s.site_phone ? <> <a className="underline" href={`tel:${s.site_phone}`}>{phoneDisplay(s.site_phone)}</a></> : null}</p>
+        <MotionPauseToggle className="w-fit text-white/60 hover:text-amber underline text-sm" labels={fr ? FR_FOOTER.motion : undefined} />
+        <p className="text-white/50 text-sm">{`© ${new Date().getFullYear()} BuyBack Program. ${fr ? FR_FOOTER.line : `Device buyback for ${s.site_area}, and by mail across Canada.`}`}{s.site_phone ? <> <a className="underline" href={`tel:${s.site_phone}`}>{phoneDisplay(s.site_phone)}</a></> : null}</p>
       </div>
     </footer>
   );
@@ -92,7 +93,7 @@ export function Page({ title, lead, trail, offers = 'en', children }: { title: s
         <div className="max-w-[71.75rem] mx-auto px-6 py-12">{children}</div>
       </main>
       {offers ? <OfferBar lang={offers} /> : null}
-      <Footer />
+      <Footer lang={offers === 'fr' ? 'fr' : 'en'} />
     </>
   );
 }
