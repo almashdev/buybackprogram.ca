@@ -1,3 +1,4 @@
+import { exact } from '@/lib/cad';
 import { shortDay, stop } from '@/lib/dates';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -148,7 +149,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
               ['Payout method', s.payout_method ? PAY[s.payout_method] ?? s.payout_method : null], ['Payout details', s.payout_detail], ['Seller page', s.token ? <a key="sp" href={`/sale/${s.token}`}>Open the seller's page</a> : null], ['Lead', s.lead_id && sales ? <Link href={`/staff/leads/${s.lead_id}`}>Open the lead</Link> : null],
               ['Seller view', admin && s.seller_id ? <Link href={`/admin/sellers/${s.seller_id}`}>See the portal as this seller (read only)</Link> : null]]} />
           </Card>
-          {finance && s.payouts.length ? <Card title="Payouts"><Table caption="Payouts" rows={s.payouts} cols={[{ head: 'Kind', cell: (y) => y.kind }, { head: 'Amount', num: true, cell: (y) => cad(y.amount_cents) }, { head: 'Status', cell: (y) => <>{y.status}{y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}</> }, { head: 'Reference', cell: (y) => y.reference ?? y.fail_reason ?? '' }]} />
+          {finance && s.payouts.length ? <Card title="Payouts"><Table caption="Payouts" rows={s.payouts} cols={[{ head: 'Kind', cell: (y) => y.kind }, { head: 'Amount', num: true, cell: (y) => exact(y.amount_cents) }, { head: 'Status', cell: (y) => <>{y.status}{y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}</> }, { head: 'Reference', cell: (y) => y.reference ?? y.fail_reason ?? '' }]} />
             <p className="pm" style={{ marginTop: '.5rem' }}><Link href="/staff/payouts">Open payouts</Link></p></Card> : null}
           {s.certificate && (intake || finance) ? <Card title="Data-wipe certificate" warn={s.certificate.waiting > 0}>
             {s.certificate.ready && s.certificate.code ? <p className="pm">Issued {stop(when(s.certificate.issued_at))} Code <b>{s.certificate.code}</b>. <Link href={`/certificate/${s.certificate.code}`} target="_blank">Open the public check</Link>{s.token ? <>. <a href={`/sale/${s.token}/certificate`} target="_blank" rel="noopener">Open the certificate (PDF)</a></> : null}</p>

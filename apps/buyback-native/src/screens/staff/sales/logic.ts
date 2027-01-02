@@ -6,6 +6,8 @@ export const GRADE: Record<string, string> = { A: 'A, like new', B: 'B, good', C
 
 /** Whole dollars as the site shows them (the site's cad helper). */
 export const cad = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : `$${Math.round(cents / 100).toLocaleString('en-CA')}`);
+/** A tip or a payout keeps its cents, as on the site: "$20.01", and "$20" when there are none. */
+export const exact = (cents: number | null | undefined): string => (cents && cents % 100 ? `${cents < 0 ? '-' : ''}$${(Math.abs(cents) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : cad(cents));
 /** A short Toronto time like the site's, for example "Dec 7, 2:30 p.m.". */
 export function when(iso: string | null | undefined): string {
   if (!iso) return '';

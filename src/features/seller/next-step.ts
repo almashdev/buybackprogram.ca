@@ -1,6 +1,7 @@
 // "What happens now" on a sale: what the seller does, what we do and by when. One set of words for the website (SaleView)
 // and the phone app (seller-shape). Dates and times come from the sale and the settings; nothing is promised that is not in
 // one of them. Pure (unit tested).
+import { exact } from '../../lib/cad.ts';
 import { longDate, longWhen, stop } from '../../lib/dates.ts';
 export { stop };
 
@@ -75,7 +76,7 @@ export function nextStep(s: StepSale, o: { account: boolean }): NextStep {
     case 'inspected': case 'final_offer_accepted':
       if (s.payout?.status === 'failed') return out('Your payout could not be sent', { bad: true, you: [{ text: `Check your payout details${o.account ? '' : ' by signing in to your account'}.`, link: { label: o.account ? 'Open my payout details' : 'Sign in', to: '/account/profile' } }], we: 'We send it again once they are right.' });
       return out(`The price is settled: ${usd(s.final_cents)}`, { you: nothing, we: `${s.identity === 'pending' ? 'We are checking your ID first. ' : ''}Your payout goes out ${stop((s.payout_time || 'shortly').replace(s.status === 'inspected' ? / of you accepting the final offer/ : /$^/, ''))}` });
-    case 'paid_out': case 'closed': return out(s.payout?.status === 'sent' ? `You have been paid ${usd(s.payout.amount_cents)}` : 'You have been paid', {
+    case 'paid_out': case 'closed': return out(s.payout?.status === 'sent' ? `You have been paid ${exact(s.payout.amount_cents)}` : 'You have been paid', {
       you: [...(s.certificate ? [{ text: 'Keep your data-wipe certificate with your records.', link: { label: 'Download the certificate (PDF)', to: `${base}/certificate` } }] : []), { text: 'Tell other people how it went. It takes a minute.', link: { label: 'Leave a review', to: `${base}/review` } }],
       we: `${s.payout?.sent_at ? `${stop(`The money was sent on ${longWhen(s.payout.sent_at)}`)} Reference ending ${s.payout.reference}. ` : ''}${s.certificate ? '' : `We email your data-wipe certificate once ${bulk ? 'every device is' : 'the device is'} erased.`}`.trim() || null });
     case 'return_due': return out(`We are sending ${it} back`, { you: [{ text: 'Nothing. It costs you nothing.' }], we: whyBack(s.return_reason), by: s.return_due_by ? stop(`It ships by ${longDate(s.return_due_by)}`) : `It ships within ${s.return_days} days.` });

@@ -3,7 +3,7 @@
 import { stop } from '../../../lib/dates.ts';
 import { greetingDay } from '@almash/kit/greetings/model';
 import { extra, greetingNote, type Greetings } from '../../greetings/words.ts';
-import { cad } from '../../../lib/cad.ts';
+import { cad, exact } from '../../../lib/cad.ts';
 import { shortDay, shortWhen } from '../../../lib/dates.ts';
 import { sourceName } from '../../../lib/source-words.ts';
 import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model';
@@ -63,7 +63,7 @@ export function sellerPage(id: string, d: SellerView): AdminPage {
       form('merge', { key: 'seller_merge', label: 'Join the accounts', hidden: { keep_id: id }, confirm: 'Move everything from that account into this one?', done: 'Joined.',
         fields: [text('merge_email', 'Email address of the other account', { kind: 'email', required: true }), text('reason', 'Why they are the same person', { required: true, max: 300, hint: 'The seller asked by phone and confirmed both addresses' })] })]),
     ...d.sales.map((s) => card(`${s.code}: ${s.title}`, [{ t: 'kv', rows: ([['Status', upFirst(String(s.status).replace(/_/g, ' '))], ['Devices', String(s.quantity)], ['Offer', cad(s.offer_cents)], ['Bonus', s.bonus_cents ? cad(s.bonus_cents) : ''], ['Final', s.final_cents === null ? '' : cad(s.final_cents)], ['Route', s.route ?? ''], ['Offered', when(s.offered_at)], ['Accepted', when(s.accepted_at)], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Paid', when(s.paid_at)],
-      ['Payout', s.payout ? `${s.payout.status}, ${cad(s.payout.amount_cents)}${s.payout.method ? `, ${s.payout.method}` : ''}${s.payout.sent_at ? `, ${when(s.payout.sent_at)}` : ''}` : '']] as Array<[string, string]>).filter(([, v]) => v !== '') },
+      ['Payout', s.payout ? `${s.payout.status}, ${exact(s.payout.amount_cents)}${s.payout.method ? `, ${s.payout.method}` : ''}${s.payout.sent_at ? `, ${when(s.payout.sent_at)}` : ''}` : '']] as Array<[string, string]>).filter(([, v]) => v !== '') },
       rows('', s.devices.map((x) => ({ title: `${x.n}. ${x.model_name}${x.storage ? ` ${x.storage}` : ''}`, lines: lines(ln('Quoted', x.quoted), ln('Graded', x.graded)) }))),
       rows('', s.messages.map((m) => ({ title: `${m.sender === 'staff' ? 'Staff' : 'Seller'}, ${when(m.at)}`, lines: [m.body] })))]))
   ] };

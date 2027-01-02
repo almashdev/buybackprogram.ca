@@ -1,5 +1,6 @@
 import { ActForm } from '@/features/portal/Act';
-import { Card, Head, Table, cad, when } from '@/features/portal/ui';
+import { Card, Head, Table, when } from '@/features/portal/ui';
+import { exact } from '@/lib/cad';
 import { settle } from '@/lib/settle';
 import { scoreCols, type Score } from '@/features/portal/Scorecard';
 import { ask, requireStaff } from '@/server/staff';
@@ -16,8 +17,8 @@ export default async function Scorecard() {
         <select id="sm-m" name="mode" className="pi" defaultValue={d.mode_today ?? 'office'}><option value="office">At the office</option><option value="remote">Remote</option><option value="off">Off today</option></select></ActForm></Card>
       <Card title={`${d.name}, ${new Date(`${d.month}T12:00:00`).toLocaleDateString('en-CA', { month: 'long', year: 'numeric' })}`}><Table caption="Scorecard" list={{ tools: false }} rows={d.rows} empty="Your role has no measures yet." cols={scoreCols} /></Card>
       <Card title="Your tips">
-        <p className="pm" style={{ marginBottom: '.5rem' }}>Sellers may tip the team from their payout: half to the salesperson, half to whoever received the device. Tips are paid with your pay. This month {cad(tips.month_cents)}, in all {cad(tips.total_cents)}.</p>
-        <Table caption="Your tips" rows={tips.rows} empty="No tips yet." cols={[{ head: 'Sale', cell: (r) => r.code }, { head: 'Your share', num: true, cell: (r) => cad(r.cents) }, { head: 'For', cell: (r) => (r.why === 'sales' ? 'the sale' : r.why === 'handoff' ? 'receiving the device' : 'both') }, { head: 'When', cell: (r) => when(r.at) }]} />
+        <p className="pm" style={{ marginBottom: '.5rem' }}>Sellers may tip the team from their payout: half to the salesperson, half to whoever received the device. Tips are paid with your pay. This month {exact(tips.month_cents)}, in all {exact(tips.total_cents)}.</p>
+        <Table caption="Your tips" rows={tips.rows} empty="No tips yet." cols={[{ head: 'Sale', cell: (r) => r.code }, { head: 'Your share', num: true, cell: (r) => exact(r.cents) }, { head: 'For', cell: (r) => (r.why === 'sales' ? 'the sale' : r.why === 'handoff' ? 'receiving the device' : 'both') }, { head: 'When', cell: (r) => when(r.at) }]} />
       </Card>
     </>
   );

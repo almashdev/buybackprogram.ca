@@ -2,6 +2,7 @@ import { monthYear } from '@/lib/dates';
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
 import { Badge, Card, Head, Table, cad, when } from '@/features/portal/ui';
+import { exact } from '@/lib/cad';
 import { settle } from '@/lib/settle';
 import { ask, requireStaff } from '@/server/staff';
 
@@ -40,8 +41,8 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
           { head: '', cell: (e) => d.status !== 'final' ? <ActForm call="staff_do" name="expense_remove" hidden={{ id: e.id }} label="Remove" inline confirm="Remove this expense?" done="Removed." /> : null }]} /></Card>
       <Card title="Tips from sellers">
         <p className="pm" style={{ marginBottom: '.5rem' }}>Taken from the seller's payout and owed to staff (Tips payable, 2220), paid with pay.</p>
-        <Table caption="Tips by person" list={{ tools: false }} rows={tips.people} empty="No tips yet." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Tips', num: true, cell: (r) => r.n }, { head: 'Total', num: true, cell: (r) => cad(r.cents) }]} />
-        {tips.rows.length ? <Table caption="Latest tips" rows={tips.rows.slice(0, 20)} cols={[{ head: 'Sale', cell: (r) => r.code }, { head: 'Tip', num: true, cell: (r) => cad(r.cents) }, { head: 'Split', cell: (r) => (r.shares ?? []).map((x) => `${x.name} ${cad(x.cents)}`).join(', ') }, { head: 'When', cell: (r) => when(r.at) }]} /> : null}
+        <Table caption="Tips by person" list={{ tools: false }} rows={tips.people} empty="No tips yet." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Tips', num: true, cell: (r) => r.n }, { head: 'Total', num: true, cell: (r) => exact(r.cents) }]} />
+        {tips.rows.length ? <Table caption="Latest tips" rows={tips.rows.slice(0, 20)} cols={[{ head: 'Sale', cell: (r) => r.code }, { head: 'Tip', num: true, cell: (r) => exact(r.cents) }, { head: 'Split', cell: (r) => (r.shares ?? []).map((x) => `${x.name} ${exact(x.cents)}`).join(', ') }, { head: 'When', cell: (r) => when(r.at) }]} /> : null}
       </Card>
     </>
   );

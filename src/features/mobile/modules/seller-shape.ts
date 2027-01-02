@@ -1,5 +1,6 @@
 // Seller pages for the native app: the data of each site page, shaped into the words the site shows. Pure (unit tested).
 import { lineDetail, priceRows, type QuoteList } from '../../../lib/quote-list.ts';
+import { exact } from '../../../lib/cad.ts';
 import { STATUS, cap, dollars, longDate, longWhen } from './seller-core.ts';
 import { ENDED, canCancel, idSide, idWords, needsId, nextForRequest, nextStep, readySteps, stop, type NextStep, type StepLink } from '../../seller/next-step.ts';
 
@@ -197,8 +198,8 @@ export function shapeSale(s: SaleIn, o: { dropoff: boolean; tip: TipIn | null; a
   let tip: SaleVM['tip'] = null;
   const t = o.tip;
   if (!ro && s.signed && !ended && s.payout && ['due', 'ready'].includes(s.payout.status) && t) {
-    if (t.tipped_cents) tip = { thanks: `You left a ${dollars(t.tipped_cents)} tip for the team. Thank you.` };
-    else if (t.allowed && t.payout_cents) tip = { intro: `It comes out of your ${dollars(t.payout_cents)} payout and goes to the people who handled your sale. No tip is expected.`, options: t.options.filter((x) => x.cents >= 100 && x.cents <= t.max_cents).map((x) => ({ label: `${x.pct}% (${dollars(x.cents)})`, cents: x.cents })), max: `Or an amount in dollars, up to ${dollars(t.max_cents)}`, max_cents: t.max_cents };
+    if (t.tipped_cents) tip = { thanks: `You left a ${exact(t.tipped_cents)} tip for the team. Thank you.` };
+    else if (t.allowed && t.payout_cents) tip = { intro: `It comes out of your ${exact(t.payout_cents)} payout and goes to the people who handled your sale. No tip is expected.`, options: t.options.filter((x) => x.cents >= 100 && x.cents <= t.max_cents).map((x) => ({ label: `${x.pct}% (${exact(x.cents)})`, cents: x.cents })), max: `Or an amount in dollars, up to ${exact(t.max_cents)}`, max_cents: t.max_cents };
   }
   const steps = readySteps(s);
   const ready: SaleVM['ready'] = steps ? { intro: 'Your ticks are kept with the sale, so you can carry on from another phone or computer.',

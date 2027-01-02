@@ -11,7 +11,7 @@ import { KIND, cad, lateLead, matches, when } from './logic';
 type R = Record<string, any>;
 const what = (l: R) => l.kind === 'bulk' ? [l.company, l.device?.device_count ? `${l.device.device_count} devices` : null].filter(Boolean).join(', ') : [l.device?.model_name, l.device?.storage, l.device?.condition_label].filter(Boolean).join(', ');
 
-/** /staff/leads: every enquiry from the site, newest first. Pull down to search or switch the view. */
+/** /staff/leads: every enquiry from the site, the hottest first (closed ones newest first). Pull down to search or switch the view. */
 export function StaffLeads({ query }: ScreenProps) {
   const [scope, setScope] = useState(['pool', 'mine', 'open', 'closed', 'aside', 'undelivered'].includes(query.scope ?? '') ? query.scope! : query.view === 'aside' || query.view === 'undelivered' ? query.view : 'open');
   const s = useLoad<{ rows: R[]; counts: R }>(`/staff/leads?scope=${['aside', 'undelivered'].includes(scope) ? 'open' : scope}`, 30000); const { open } = useNav();
@@ -22,7 +22,7 @@ export function StaffLeads({ query }: ScreenProps) {
       <Pulled data={d.rows} keyOf={(l) => l.id} reload={s.reload} searchLabel="Search leads" search={(l, q) => matches([l.name, l.email, l.company, what(l), l.owner_name, l.next_step], q)}
         actions={[{ id: 'pool', label: 'Open pool' }, { id: 'mine', label: 'Mine' }, { id: 'open', label: 'All open' }]} onAction={setScope}
         empty={{ title: 'No leads in this view.' }}
-        header={<><H1>Leads</H1><P quiet>Newest first. Claim one, call first, then log the contact.</P>
+        header={<><H1>Leads</H1><P quiet>{`${scope === 'closed' ? 'Newest' : 'Hottest'} first. Claim one, call first, then log the contact.`}</P>
           <Chips value={scope} onPick={setScope} items={[{ id: 'open', label: 'All open', n: d.counts.open }, { id: 'pool', label: 'Open pool', n: d.counts.pool }, { id: 'mine', label: 'Mine', n: d.counts.mine }, { id: 'closed', label: 'Closed' }, { id: 'aside', label: 'Emails set aside' }, { id: 'undelivered', label: 'Not delivered' }]} /></>}
         render={(l) => (
           <Card onPress={() => open(`/staff/leads/${l.id}`)}>

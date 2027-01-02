@@ -1,6 +1,7 @@
 // The staff pages of the website as app pages (staff-ops-model.ts): the same titles, words, tables and forms, built from the
 // same database reads. Pure: no server import, so each builder is unit tested with sample data.
 import { extra } from '../../greetings/words.ts';
+import { exact } from '../../../lib/cad.ts';
 import { shortDay, stop } from '../../../lib/dates.ts';
 import { STATE_WORD, stateLine, type DocRow, type DocView } from '@almash/kit/sign-docs';
 import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
@@ -60,8 +61,8 @@ export function moneyPage(d: MoneyData, tips: Tips, month: string, today = new D
   blocks.push({ t: 'list', title: 'Expenses', empty: 'No expenses this month.', items: d.expenses.map((e) => ({ key: e.id, title: e.vendor + (e.note ? `: ${e.note}` : ''), lines: [e.spent_on, `${e.category} (${e.gl})`, cad(e.amount_cents)],
     acts: d.status !== 'final' ? [{ name: 'expense_remove', label: 'Remove', kind: 'danger', confirm: 'Remove this expense?', done: 'Removed.', values: { id: e.id } }] : undefined })) });
   blocks.push({ t: 'text', title: 'Tips from sellers', text: "Taken from the seller's payout and owed to staff (Tips payable, 2220), paid with pay." });
-  blocks.push({ t: 'table', title: 'Tips by person', head: ['Person', 'Tips', 'Total'], empty: 'No tips yet.', rows: tips.people.map((r) => [r.name, String(r.n), cad(r.cents)]) });
-  if (tips.rows.length) blocks.push({ t: 'table', title: 'Latest tips', head: ['Sale', 'Tip', 'Split', 'When'], empty: '', rows: tips.rows.slice(0, 20).map((r) => [r.code, cad(r.cents), (r.shares ?? []).map((x) => `${x.name} ${cad(x.cents)}`).join(', '), when(r.at)]) });
+  blocks.push({ t: 'table', title: 'Tips by person', head: ['Person', 'Tips', 'Total'], empty: 'No tips yet.', rows: tips.people.map((r) => [r.name, String(r.n), exact(r.cents)]) });
+  if (tips.rows.length) blocks.push({ t: 'table', title: 'Latest tips', head: ['Sale', 'Tip', 'Split', 'When'], empty: '', rows: tips.rows.slice(0, 20).map((r) => [r.code, exact(r.cents), (r.shares ?? []).map((x) => `${x.name} ${exact(x.cents)}`).join(', '), when(r.at)]) });
   blocks.push(...moneyAdmin(d.status, month, monthOf(today), me));
   return { title: 'Money', purpose: "Money in and out by ledger account for a month, and the expenses behind it (each is posted to the books at once; the GST/HST on a bill is an input tax credit). Last month's statement is drafted on the 1st; an Admin finalises it, and a final month takes no more changes.",
     tabs: { param: 'month', current: month, items: months.map((m) => ({ value: m.month, label: `${monthWord(m.month)}, ${m.status}` })) },
@@ -122,7 +123,7 @@ export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, c
     blocks.push({ t: 'list', title: PAYOUT_VIEWS.find(([x]) => x === v)![1], empty: v === 'open' ? 'Nothing to pay right now.' : 'Nothing here.', items: d.rows.map((y) => ({
       key: y.id, title: y.sale_code, to: `/staff/sales/${y.sale_id}`,
       badges: [...(y.kind === 'correction' ? [{ text: 'correction', tone: 'quiet' as Tone }] : []), ...(y.late ? [badge('late', 'bad')] : [])],
-      lines: [...(y.seller_name ? [y.seller_name] : []), `Amount: ${cad(y.amount_cents)}`, ...([y.method, y.detail].filter(Boolean).length ? [`Pay by ${PAY_BY[String(y.method)] ?? y.method}${y.detail ? `: ${y.detail}` : ''}`] : []), payoutState(y), ...(y.status === 'ready' && y.needs_approval ? ['Needs an Admin who did not prepare it'] : [])],
+      lines: [...(y.seller_name ? [y.seller_name] : []), `Amount: ${exact(y.amount_cents)}`, ...([y.method, y.detail].filter(Boolean).length ? [`Pay by ${PAY_BY[String(y.method)] ?? y.method}${y.detail ? `: ${y.detail}` : ''}`] : []), payoutState(y), ...(y.status === 'ready' && y.needs_approval ? ['Needs an Admin who did not prepare it'] : [])],
       acts: [...payoutActs(y, d.awx_on), ...payoutAdminActs(y, me)] })) });
     blocks.push({ t: 'text', text: "Check each payout here. Sending the money or marking it sent asks for Face ID and your authenticator code first." });
   }
@@ -212,7 +213,7 @@ export function disputePage(p: Pack): Page {
   if (p.shop_item) b.push({ t: 'kv', title: 'Shop sale', rows: Object.entries(p.shop_item).map(([k, v]): [string, string] => [words(k), k.endsWith('_cents') ? cad(v as number) : k.endsWith('_at') ? when(v as string) : String(v ?? '')]).filter(([, v]) => v !== '') });
   if (p.buyer) { b.push({ t: 'kv', title: 'The buyer', rows: kv([['Name', p.buyer.name], ['Email', p.buyer.email], ['Phone', p.buyer.phone], ['First contact', when(p.buyer.created_at)]]) });
     if (p.buyer.notes.length) b.push({ t: 'list', title: 'Buyer notes', empty: '', items: p.buyer.notes.map((n, i) => ({ key: `n${i}`, title: `${when(n.at)} (${n.kind})`, lines: [n.body] })) }); }
-  if (p.payouts.length) b.push({ t: 'table', title: 'Payouts', head: ['Kind', 'Amount', 'Tip left', 'Method', 'Status', 'Reference', 'Sent', 'Approved by'], empty: '', rows: p.payouts.map((y) => [y.kind, cad(y.amount_cents), y.tip_cents ? cad(y.tip_cents) : '', y.method ?? '', y.status, y.reference ?? '', `${when(y.sent_at)}${y.sent_by ? `, ${y.sent_by}` : ''}`, y.approved_by ?? '']) });
+  if (p.payouts.length) b.push({ t: 'table', title: 'Payouts', head: ['Kind', 'Amount', 'Tip left', 'Method', 'Status', 'Reference', 'Sent', 'Approved by'], empty: '', rows: p.payouts.map((y) => [y.kind, exact(y.amount_cents), y.tip_cents ? exact(y.tip_cents) : '', y.method ?? '', y.status, y.reference ?? '', `${when(y.sent_at)}${y.sent_by ? `, ${y.sent_by}` : ''}`, y.approved_by ?? '']) });
   if (p.notices.length) b.push({ t: 'table', title: 'Notices sent', head: ['Notice', 'To', 'Status', 'Sent', 'Delivery id'], empty: '', rows: p.notices.map((n) => [words(n.code), n.to, n.status, when(n.sent_at), n.message_id ?? '']) });
   if (p.messages.length || p.texts.length) b.push({ t: 'list', title: 'Messages and texts', empty: '', items: [...p.messages.map((m, i) => ({ key: `m${i}`, title: `${when(m.at)} ${m.from}`, lines: [m.body] })), ...p.texts.map((x, i) => ({ key: `t${i}`, title: `${when(x.at)} text (${x.status}${x.outcome ? `, ${x.outcome}` : ''})`, lines: [x.body] }))] });
   if (p.history.length) b.push({ t: 'list', title: 'Steps of the sale', empty: '', items: p.history.map((h, i) => ({ key: `h${i}`, title: `${when(h.at)}: ${words(h.to_status)}`, lines: h.actor ? [/^[0-9a-f-]{36}$/.test(h.actor) ? 'Staff' : h.actor] : [] })) });
