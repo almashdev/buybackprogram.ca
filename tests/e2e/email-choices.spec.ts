@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createHash, createHmac, randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
+import { sealAddress } from '../../src/lib/mail-link';
 import { axe, db, newsRead, noNotice, sellerWithSale, shape, staffCookie } from './helpers';
 
 // Each person's own choices of emails and texts (0180): on the seller's account, from the signed link with no sign-in, for
@@ -24,8 +25,7 @@ test('a seller switches reminders off in the account, and the link in an email s
   await expect(page.getByRole('checkbox', { name: 'Reminders, text' })).toBeChecked();
   // the link at the foot of an email, in a browser that is not signed in
   await page.context().clearCookies();
-  const sig = createHmac('sha256', process.env.UNSUBSCRIBE_SECRET || process.env.SESSION_SECRET || 'dev').update(email.toLowerCase()).digest('base64url').slice(0, 32);
-  await page.goto(`/email-choices/${Buffer.from(email).toString('base64url')}.${sig}`);
+  await page.goto(`/email-choices/${sealAddress(process.env.UNSUBSCRIBE_SECRET || process.env.SESSION_SECRET || '', email)}`);
   await expect(page.getByRole('checkbox', { name: 'Reminders, email' })).not.toBeChecked();
   await page.getByRole('checkbox', { name: 'Reminders, email' }).check();
   await page.getByRole('button', { name: /Save/ }).click();

@@ -1,5 +1,4 @@
 import 'server-only';
-import { createCipheriv, createDecipheriv, createHmac } from 'node:crypto';
 import { FakeSender, markTogether, runOutbox, sesConfig, sesSender, type MailSender, type OutboxRow, type Outcome } from '@almash/kit/email';
 import { icsAttachment } from '@almash/kit/calendar';
 import { inviteEvent, type Invite } from '@/features/calendar/dropoff';
@@ -8,31 +7,15 @@ import { GO_ALONE } from '../../emails/src/together.mjs';
 import templates from '@/emails/templates.generated.json';
 import { callInvite, type Invite as CallInvite } from '@/features/calls/model';
 import { env } from '@/lib/env';
+import { openAddress, sealAddress } from '@/lib/mail-link';
 import { rpc } from './db';
 import { siteFacts } from './site';
 
 type Template = { subject: string; html: string; text: string; from: string; reply_to: string; category: string };
 const TEMPLATES = templates as Record<string, Template>;
 
-// The one-click unsubscribe link and the link to a person's choices carry their address, sealed (AES-256-GCM): nobody can guess one
-// for someone else, and no address stands in a URL or a log. The same address always gives the same link.
-const sealKey = (what: string) => createHmac('sha256', env.unsubscribeSecret || 'dev').update(what).digest();
-export function unsubscribeToken(email: string): string {
-  const e = email.toLowerCase(), iv = createHmac('sha256', sealKey('mail-link-iv')).update(e).digest().subarray(0, 12);
-  const c = createCipheriv('aes-256-gcm', sealKey('mail-link'), iv);
-  const body = Buffer.concat([c.update(e, 'utf8'), c.final()]);
-  return Buffer.concat([iv, c.getAuthTag(), body]).toString('base64url');
-}
-export function readUnsubscribeToken(token: string): string | null {
-  const b = Buffer.from(token, 'base64url');
-  if (b.length < 31) return null;
-  try {
-    const d = createDecipheriv('aes-256-gcm', sealKey('mail-link'), b.subarray(0, 12));
-    d.setAuthTag(b.subarray(12, 28));
-    const email = Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8');
-    return /^[^@\s]+@[^@\s]+$/.test(email) ? email : null;
-  } catch { return null; }
-}
+export const unsubscribeToken = (email: string): string => sealAddress(env.unsubscribeSecret, email);
+export const readUnsubscribeToken = (token: string): string | null => openAddress(env.unsubscribeSecret, token);
 
 /** Fill one template in the brand theme. Strict: a missing value throws, so a half-filled email is never sent. */
 export async function renderEmail(code: string, vars: Record<string, unknown>, to: string) {

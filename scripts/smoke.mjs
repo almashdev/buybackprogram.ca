@@ -20,6 +20,8 @@ const ok = (name, cond, detail = '') => { if (cond) passed++; else { failed++; c
 const get = (path, headers = {}) => fetch(BASE + path, { redirect: 'manual', headers: { 'user-agent': UA, ...headers } });
 const post = (path, body, headers = {}) => fetch(BASE + path, { method: 'POST', redirect: 'manual', headers: { 'user-agent': UA, 'content-type': 'application/json', origin: BASE, ...headers }, body: JSON.stringify(body) });
 const sql = postgres(e.SMOKE_PGURL ?? e.DATABASE_URL, { max: 1, onnotice: () => undefined });
+// this script works every lead at once: no turns in Sales (0181, tested in tests/e2e/lead-waves.spec.ts)
+await sql`update app.setting set value = '0'::jsonb where key = 'lead_turn_minutes'`;
 const run = Date.now().toString(36);
 
 // 1. health and the security layer
@@ -493,7 +495,7 @@ ok('the trial balance CSV balances', tb.status === 200 && tot.split(',')[2] === 
 const lpdf = await get('/staff/accounting/export?view=tax&format=pdf', { cookie: finance.cookie });
 ok('the GST/HST return PDF is a PDF', lpdf.status === 200 && (await lpdf.text()).startsWith('%PDF'));
 ok('Sales cannot download the books', (await get('/staff/accounting/export?view=tb', { cookie: sales.cookie })).status === 404);
-ok('every paid payout is in the books', (await sql`select count(*)::int n from app.payout y where y.kind = 'payout' and y.status = 'sent' and not exists (select 1 from app.journal j where j.source_key = 'payout_sent:' || y.id)`)[0].n === 0);
+ok('every paid payout is in the books', (await sql`select count(*)::int n from app.payout y where y.kind = 'payout' and y.status = 'sent' and not exists (select 1 from app.journal j where j.source_key = 'payout_sent:' || app.payout_key(y.id, y.back_n))`)[0].n === 0);
 
 // 19b. documents to sign (REQ-112): a PDF goes up and out, is signed by its private link, and comes back with its certificate
 { const pdf = await samplePdf(), own = { cookie: intake.cookie }, to = `wes-${run}@example.test`, form = () => { const f = new FormData(); f.set('file', new Blob([Buffer.from(pdf)], { type: 'application/pdf' }), 'pickup.pdf'); f.set('title', `Pickup form ${run}`); f.set('signers', JSON.stringify([{ name: 'Wes Writer', email: to, party_kind: 'other' }])); return f; };
