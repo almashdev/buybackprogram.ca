@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-photo-phone-french', date: '2027-01-02', summary: 'Your page photo sends while you carry on, and the assistant no longer covers a row on a phone.',
+    items: [
+      'Everyone with a staff page: in the app, choose or take your photo under My page. It is saved when it arrives, so carry on. A lost connection tries again.',
+      'Everyone: on a phone, Ask the assistant stands at the end of the page. On a wide screen it stays in the corner.',
+      'Everyone: the French pages have a French footer. A link with no French page opens the English one.'
+    ] },
   { release: 'p2027-01-01-gaps', date: '2027-01-01', summary: 'Only the seller accepts an offer, and you see who drops off today.',
     items: [
       'Sales: Accepted by phone is gone. Press Send the offer link again, and the seller accepts and signs from the email.',
