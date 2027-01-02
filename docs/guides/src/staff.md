@@ -64,6 +64,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 > Tip: a seller who left a phone number gets a call first. The lead page says so until the first reply is logged.
 
+> Good to know: a lead who left only a phone number and does not answer is tried four times in all, your first call included: about one, two and four days after the time before, between 9 am and 8 pm. When the site may text them, it sends one text and the step after that is a call. Otherwise you get a To do, **Call this lead again**. It opens the lead. Call, then press what came of it: that closes the To do. After a day the To do says **Late** and goes to the top. **Talked** ends the steps, and so does a day you chose yourself to call again.
+
 > Watch out: you see the full number only on a lead you hold. If you need a number on a lead you do not hold, press **Ask an Admin to show the number**. An Admin gets a to-do, and you get an alert when the number is shown to you.
 
 ## Make and send an offer {#offer}
@@ -522,7 +524,7 @@ Sales, Intake and Finance each have their own desk; an Admin sees every document
 > blurb: Everyone: ask the assistant of your role, and see what it did.
 
 1. Each role can have an agent: an assistant that does ordinary work for that role. An Admin switches it on. **Agents** in the menu says if yours is on.
-2. Under **Ask an agent**, write what it should do in one line and add details, such as the sale code. Press **Ask**. The answer appears under **Your requests**.
+2. Under **Ask an agent**, write what it should do in one line and add details, such as the sale code. Press **Ask**. The answer appears under **Your requests**. A message you ask it to send goes out at any hour, also to your own lead, and also when a colleague wrote a short time ago. It never goes to a person who asked us to stop. What the agent starts by itself leaves only between 9 am and 8 pm.
 3. The Sales agent answers a live chat after 2 minutes when nobody has it, and after 10 when a colleague opened it or answered in it. Open the chat to take it: the agent then leaves it to you for that time. It answers messages and questions from the site after 10 minutes, and prepares offers at the table price. It never calls. When a seller left a phone number, it gets the offer ready and leaves the call to you. It sends an offer only when our quote or price table gives that exact amount. Check and send the rest yourself: a business list, a large offer, a seller with another open sale, or a request where the message and the quote differ. In a chat it opens no request and no sale, because a name or an email typed there proves nobody: it points the person to their sale page.
 4. The Intake agent books a drop-off time the seller wrote and lists what is late. To let it save a label or a return, write the sale code and the tracking number in your request. The Finance agent takes one sale at a time, finds what blocks its payout and reminds the seller. No agent sends a payout, checks an ID, clears an IMEI or changes a price.
 5. **Needs a person** means the agent stopped and opened a To do for the team. Read what it found, then finish the work yourself.

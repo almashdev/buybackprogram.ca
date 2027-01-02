@@ -32,6 +32,13 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Sellers get a calendar invite with a booked drop-off. It moves with a new time and goes when the drop-off is cancelled.',
       'Admins: the emails about new devices start once our mailing address is in Settings, site. The hour and the number of devices are in Settings, shop.'
     ] },
+  { release: 'p2027-01-02-phone-leads', date: '2027-01-02', summary: 'Leads with only a phone number are followed up too, and an agent sends what you ask it to send.',
+    items: [
+      'Sales: a lead who left only a phone number and does not answer is tried four times in all. You get a To do for each call, or the site sends a text when it may.',
+      'Sales: a follow-up call that waits more than a day goes to the top of your To dos and says Late.',
+      'Everyone: a message you ask an agent to send goes out, also to your own lead. It never goes to a person who asked us to stop.',
+      'Admins: the number of tries and the words of the text are in Settings, leads.'
+    ] },
   { release: 'p2027-01-02-loose-ends', date: '2027-01-02', summary: 'Ask for a new signature, and make a second offer after a sale that ended.',
     items: [
       'Sales and Finance: the sale page has Ask for a new signature under Bill of sale. Say what is wrong: the seller signs again and the payout waits for it.',
