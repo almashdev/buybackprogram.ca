@@ -17,7 +17,9 @@ import { shopItem, shopKinds, shopList, shopPath, shopPick, type ShopItem } from
 import { an, businessBenefits, faqPage, faqs, howItWorks, whyUs } from '@/features/home/content';
 import { compareGroups, deviceGroups, frGroups } from '@/features/models/groups';
 import { FR, FR_FAQ, FR_COND, frDate, frMoney } from '@/features/i18n/fr';
-import { OFFERS_TITLE, offerList } from '@/features/offers/offers';
+import { BROKEN, brokenFaq, brokenGrade } from '@/features/seo/broken';
+import { WAYS_HEAD, WAYS_TITLE, ways } from '@/features/seo/ways';
+import { DEVICES_TITLE, OFFERS_TITLE, deviceLinks, offerList } from '@/features/offers/offers';
 import { seoPage } from '@/features/seo/data';
 import type { Block, PageDoc } from '../doc';
 import { classify, contactLinks, eyebrow, htmlBlocks, leadForm, mdBlocks, page, type PageAnswer, type Route } from './public-doc';
@@ -40,7 +42,7 @@ async function home(): Promise<PageDoc> {
     { t: 'stat', items: stats },
     ...(sample?.status === 'ok' && sample.top_price_cents && sample.model ? [{ t: 'cards', items: [{ title: sample.model.name, text: 'Current offer from our price table', badge: `up to ${dollars(sample.top_price_cents)}`, to: `/worth/${sample.model.slug}` }] } as Block] : []),
     H('Instant quote', 'What is your device worth?'), { t: 'p', text: 'Enter your device details and see a real quote in seconds. No commitment.' }, { t: 'estimator' },
-    { t: 'links', items: [...cat.types.map((t) => ({ label: t.plural, to: `/sell-${t.id}` })), { label: 'Damaged devices', to: '/devices#conditions' }, { label: 'Bulk and business', to: '/business' }] },
+    { t: 'links', items: [...cat.types.map((t) => ({ label: t.plural, to: `/sell-${t.id}` })), { label: 'Damaged devices', to: '/sell-broken' }, { label: 'Bulk and business', to: '/business' }] },
     H('How it works', 'Simple. Fast. Done.'), { t: 'steps', items: howItWorks(s) },
     H('Get an offer', 'Send us your device details'), { t: 'p', text: `Prefer to skip the estimator? Tell us what you have and a person replies ${s.reply_time_text}.` }, leadForm('sell', { dropoff: s.dropoff_enabled }),
     { t: 'h2', text: 'What to expect' }, { t: 'list', items: [`Reply ${s.reply_time_text}`, `Paid by ${s.payout_methods_text}`, `${s.site_area}, or mail it from anywhere in Canada`] }, ...contact(s),
@@ -218,11 +220,21 @@ async function shopDevice(n: string, picked?: ShopItem): Promise<PageDoc | null>
     { t: 'h2', text: 'Ask to buy this device' }, { t: 'p', text: 'Send your details. A person on the team confirms the device is yours, how you pay and how you get it.' }, leadForm('buy', { item: i.number, pick: picked ? i.kind! : undefined })]);
 }
 
+async function broken(): Promise<PageDoc> {
+  const [cat, s] = await Promise.all([catalogue(), siteFacts()]); const grade = brokenGrade(cat);
+  return page(BROKEN.path, BROKEN.h1, BROKEN.lead, [['Home', '/'], ['Devices we buy', '/devices'], ['Broken or cracked']], [
+    { t: 'h2', text: 'Get your quote' }, { t: 'estimator' },
+    ...(grade ? [{ t: 'h2', text: 'What counts as broken or cracked' } as Block, { t: 'p', text: grade.summary } as Block, { t: 'list', items: grade.checklist } as Block, { t: 'links', items: [{ label: 'How we grade every condition', to: '/devices#conditions' }] } as Block] : []),
+    { t: 'h2', text: 'How to sell it' }, { t: 'steps', items: howItWorks(s) },
+    ...deviceGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.map((m) => ({ label: `${m.name}: ${m.note}`, to: m.href! })) }]),
+    { t: 'h2', text: 'Questions about selling a broken device' }, { t: 'faq', items: faqItems(brokenFaq(s)) }]);
+}
+
 async function compareHub(): Promise<PageDoc> {
-  const cat = await catalogue();
-  const b: Block[] = compareGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.flatMap((m) => m.links!.map((l, i) => ({ label: `${m.name}: ${i ? 'sell to us or yourself' : 'sell or trade in'}`, to: l.href }))) }]);
+  const [cat, s] = await Promise.all([catalogue(), siteFacts()]);
+  const b: Block[] = [{ t: 'h2', text: 'Three ways, side by side' }, { t: 'table', head: WAYS_HEAD, rows: ways(s) }, ...compareGroups(cat).flatMap((g): Block[] => [{ t: 'h2', text: g.title }, { t: 'links', items: g.models.flatMap((m) => m.links!.map((l, i) => ({ label: `${m.name}: ${i ? 'sell to us or yourself' : 'sell or trade in'}`, to: l.href }))) }])];
   b.push({ t: 'p', text: 'BuyBack Program is not affiliated with any store, carrier or marketplace. We only state our own prices and terms.' });
-  return page('/compare', 'Sell it to us, trade it in or sell it yourself?', 'Pick your model. Each page puts our price for it today next to the other ways to part with it.', [['Home', '/'], ['Compare']], b);
+  return page('/compare', WAYS_TITLE, 'Pick your model. Each page puts our price for it today next to the other ways to part with it.', [['Home', '/'], ['Compare']], b);
 }
 const WAY = { 'trade-in': { short: 'a trade-in', title: 'trade it in' }, 'private-sale': { short: 'a private sale', title: 'sell it yourself' } } as const;
 async function compare(channel: string, model: string): Promise<PageDoc | null> {
@@ -294,7 +306,7 @@ const NO_OFFERS = new Set<Route['kind']>(['home', 'shop', 'shop-item', 'shop-pic
 async function withOffers(kind: Route['kind'], doc: PageAnswer | null): Promise<PageAnswer | null> {
   if (!doc || 'redirect' in doc || NO_OFFERS.has(kind)) return doc;
   const lang = kind.startsWith('fr-') ? 'fr' : 'en', list = offerList(await siteFacts(), lang);
-  return { ...doc, blocks: [...doc.blocks, { t: 'h2', text: OFFERS_TITLE[lang] }, { t: 'links', items: list.map((o) => ({ label: `${o.label}: ${o.hint}`, to: o.href })) }] };
+  return { ...doc, blocks: [...doc.blocks, { t: 'h2', text: OFFERS_TITLE[lang] }, { t: 'links', items: list.map((o) => ({ label: `${o.label}: ${o.hint}`, to: o.href })) }, { t: 'h2', text: DEVICES_TITLE[lang] }, { t: 'links', items: deviceLinks(lang).map((d) => ({ label: d.label, to: d.href })) }] };
 }
 
 /** The doc for a site path, a redirect, or null (the site answers 404). */
@@ -320,6 +332,7 @@ async function pageFor(path: string): Promise<PageAnswer | null> {
     case 'events': return events();
     case 'event': return event(a[0]!);
     case 'devices': return devices();
+    case 'broken': return broken();
     case 'shop': return shop();
     case 'shop-pick': { const i = await shopPick(a[0]!); return i ? shopDevice(i.number, i) : shop(); }
     case 'shop-item': return shopDevice(a[0]!);

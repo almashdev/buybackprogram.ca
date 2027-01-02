@@ -1,63 +1,53 @@
 # BuyBack SEO pages (programmatic)
 
-> The counts on this page are from the first plan and are out of date. The real ones show in Admin, Search; the rule is REQ-029 (`docs/owner/requirements.md`). Counted Dec 25 over the starting price table: about 168 million addresses, about 3.2 million of them offer pages for a place in Canada.
+BuyBack buys used iPhone, iPad, MacBook, Samsung Galaxy, Google Pixel and other Android devices by mail anywhere in Canada. Sections 1 and 3 say what is built (Jan 2, 2027). Section 2 is the serving design and section 4 the source files. The first plan's grammar (BB1 to BB8 with a quality gate) is replaced by the grid below (almash REQ-071, REQ-134, REQ-155).
 
-Used Apple device buyback (iPhone, iPad, MacBook, Apple Watch, AirPods, Mac desktops; other brands later). Programmatic pages answer "sell my <model> <place>", "how much is my <model> worth", "sell broken <model>", "sell iPhones for my business" and "sell vs trade-in", each with BuyBack's own current offer price for that model, storage and condition, payout speed, and how to send it or drop it off. BuyBack buys by mail anywhere in Canada; drop-off is Ontario only (OPEN_QUESTIONS 3), so places outside Canada stay switched off.
+## 1. Page families that exist
 
-Read first: `docs/handoff/SEO_STRATEGY.md` in the Almash repo (shared approach, the shared place set in `@almash/kit/places`, the shared generator `@almash/kit/seo-pages`, cross-site linking rules, the totals of every business).
+Counts are from `app.seo_lists()`, `gridParts` and `buyParts` on a fresh database with the seeded price table (141 models, 1,420 prices) and the kit place set (6,248 world places, 2,145 of them in Canada; 414 Ontario municipalities for the older families). Admin, Search shows the live counts. Every page is offered to search and stands in one sitemap file.
 
-| | |
-|---|---|
-| Addressable URLs | 11.93 million (Canada); 4.59 million of them in Ontario |
-| Launch sitemap | 19,428 URLs (top 30 models in the 444 Ontario municipalities, worth pages for every priced model, device-type and business pages for the Ontario municipalities, comparisons for the top models) |
-| Quality rule | Index only with at least 8 page-specific facts including a real, current offer price for that model from the price table (no price row, or a row older than `price_max_age_days`, means noindex); place pages also need a local signal (sellers paid in that province in 12 months, or the shipping days and drop-off distance for that place). |
-| First family ships in | R1 (BB1 Ontario municipalities, BB3, BB6), R2 (BB2, BB4), R3 (BB5, BB7, BB8) |
+| Family | Address | Multipliers | Count | Code |
+|---|---|---|---|---|
+| Model value | `/worth/<model>` | models | 141 | `features/seo/OfferPage.tsx` |
+| Value by storage and condition | `/worth/<model>/<storage>/<condition>` | priced storage x condition | 1,420 | same |
+| Use case | `/offer/<model>[/..]/for/<use>` | 1,561 bases x 5 uses | 7,805 | `features/seo/GridPage.tsx` |
+| Model in a place | `/offer/<model>[/..]/in/<place>` | 1,561 bases x 6,248 places | 9,753,128 | same |
+| Use case in a place | `/offer/<model>[/..]/for/<use>/in/<place>` | 1,561 x 5 x 6,248 | 48,765,640 | same |
+| Place hub | `/in/<place>` (hub `/in`) | places | 6,248 | `app/in/[...slug]/page.tsx` |
+| Device type | `/sell-<type>` | 6 types | 6 | `features/seo/TypeHub.tsx` |
+| Device type in a place | `/sell-<type>/<place>` | 414 x 6 | 2,484 | `features/seo/TypePage.tsx` |
+| Model in a small town | `/sell/<model>/<place>` (places the grid lacks) | towns x 141 | 35,814 | `features/seo/OfferPage.tsx` |
+| Business | `/business`, `/business/<place>` | 414 | 414 | `features/seo/BusinessPage.tsx` |
+| Business by industry | `/business/sell-<type>/<industry>[/<place>]` | 48 pairs x 414 | 19,872 in places, 48 without | `features/seo/IndustryPage.tsx` |
+| Broken or cracked | `/sell-broken` | 1 | 1 | `features/seo/BrokenPage.tsx` |
+| Compare | `/compare` (three ways), `/compare/sell-vs-<way>/<model>` | 141 x 2 | 282 | `app/compare` |
+| Guides, blog, notes, events | `/guides/<slug>`, `/blog`, `/notes`, `/events` | written | 7 guides | `app/` |
+| French | `/fr`, `/fr/faq`, `/fr/comment-ca-marche`, `/fr/valeur/<model>` | models | 141 model pages | `app/fr` |
+| Buyers (apart, REQ-082) | `/buy/<model>[/<grade>][/in/<place>]` | 141 x 5 x (1 + 6,248) | 4,405,545 | `app/buy` |
 
-## 1. Page families
+The grid parts add up to 58,592,825 addresses. The other rows are listed in `/sitemap.xml` or the buyers' sitemap.
 
-**Dimensions.**
+Not built: review pages (they wait for real reviews); French for the place, type, business, compare and broken pages (the owner decides how far French goes); more device types (the business does not buy watches or earbuds).
 
-| Dimension | Examples | Size | Source |
+## Offers on every page (REQ-012)
+
+Every public seller page ends with the offer bar (`components/OfferBar.tsx`, list in `features/offers/offers.ts`): eight ways to sell (one device, several, business, broken, mail or drop-off, price alerts, bonus codes, trade-in days) and the six device type pages. The phone app shows the same list. The home page has a section for each; the shop and the buyers' pages are the other side and carry neither (REQ-082). `features/offers/families.test.ts` fails when a page family loses the bar.
+
+## Sections, and how they map to the CarmaCars car page template
+
+The template (CarmaCars car and place pages): price figures and chart, specification or condition table, place facts, process timeline, terms, questions with structured data, reviews, related links.
+
+| Template section | BuyBack section | Source | Pages |
 |---|---|---|---|
-| Device model | iPhone 11 to 16 series (about 30), iPad (about 40), MacBook Air and Pro (about 30), Apple Watch (about 25), AirPods (8), Mac mini and iMac (12) | 150 at launch (about 300 once Samsung and Google are added, OPEN_QUESTIONS 4) | Price table (every model with an active offer price); synonyms ("iPhone 13 Pro Max", "13 pro max", "iphone13promax") 301 |
-| Device type | iPhone, iPad, MacBook, Apple Watch, AirPods, Mac desktop | 6 | Fixed list |
-| Condition | like new, good, fair, broken or cracked (OPEN_QUESTIONS 5) | 4 | Grading scale in settings |
-| Storage | 64 GB to 2 TB | 1 to 6 per model (average 3) | Price table |
-| Business / bulk industry | schools, hospitals, law firms, accountants, real estate teams, retailers, telecom resellers, IT leasing, startups, government offices | 40 | Fixed list; valid pairs with device types |
-| Comparison / alternative | sell vs Apple Trade In, carrier trade-in, marketplaces, other buyback companies | 28 channel pairs, 30 brands | Owner list; mig `0522` wording |
-| How-to topic | back up, sign out of iCloud, turn off Find My, find the IMEI, factory reset, check Activation Lock | 25 | Hand-written guides |
-| Place | Canadian cities, towns, neighbourhoods, FSAs (mail buyback anywhere in Canada) | P | `@almash/kit/places` |
-
-P = places: Canada about 13,000 (cities, towns, neighbourhoods and the 1,643 FSAs), Ontario about 5,000, GTA about 800. Planning estimates from SEO_STRATEGY.md section 3; the places build's `counts.json` replaces them. The US part of the shared set stays switched off.
-
-**Families and counts.** "Addressable" means the URL grammar can answer it (a valid combination of real terms and real places). Combinations that make no sense (for example "sell AirPods Pro 2 in broken condition with 1 TB") are excluded by a valid-pairs table, not counted.
-
-| ID | Family | URL pattern | Math (place = P) | Canada | Ontario | GTA |
-|---|---|---|---|---|---|---|
-| BB1 | Sell a model in a place | `/sell/<model>/<place>` | 150 x P | 1,950,000 | 750,000 | 120,000 |
-| BB2 | Sell a model in a condition in a place | `/sell/<model>/<condition>/<place>` | 600 pairs x P | 7,800,000 | 3,000,000 | 480,000 |
-| BB3 | What is it worth (no place: the offer is the same everywhere) | `/worth/<model>, /worth/<model>/<storage>/<condition>` | 150 x (1 + 3 x 4) | 1,950 | 1,950 | 1,950 |
-| BB4 | Device type in a place | `/sell-<device-type>/<place>` | 6 x P | 78,000 | 30,000 | 4,800 |
-| BB5 | Business: industry x device type in a place | `/business/sell-<device-type>/<industry>/<place>` | 160 valid pairs x P | 2,080,000 | 800,000 | 128,000 |
-| BB6 | Business / bulk in a place | `/business/<place>` | 1 x P | 13,000 | 5,000 | 800 |
-| BB7 | Comparisons and alternatives (no place) | `/compare/sell-vs-<channel>/<model>, /alternatives/<brand>/<model>` | 150 + 30 x 150 + 28 x 6 | 4,818 | 4,818 | 4,818 |
-| BB8 | How-to and checks (no place) | `/guides/<topic>/<model-family>` | 25 x 30 families | 750 | 750 | 750 |
-| | **Total addressable** | | | **11,928,518** | **4,592,518** | **741,118** |
-
-**Honest read.** About 11.9 million URLs are addressable, and 9.8 million of them are BB1 and BB2 multiplied by every Canadian place. Mailing an iPhone from a small town is real, but the offer for a model is the same in every place, so most place pages differ only by the shipping days and the nearest drop-off. Expect BB1 and BB2 to be indexable at city level only (and BB2 only for the "broken or cracked" and "like new" conditions that people search); neighbourhood and FSA levels stay noindex unless a local signal exists. BB3 worth pages and BB7 comparisons are the strongest non-local families (a real price table, real figures) and are not place-bound. BB5 is small in demand but high in value: a business with 200 phones is a large sale.
-
-Languages multiply later families once a language reaches 90% string coverage (CarmaCars mig `2004` rule) (French for Canada first); they are not counted above.
-
-**Launch slice (stage 1 sitemap).**
-
-| Slice | What | URLs |
-|---|---|---|
-| BB1 x Ontario municipalities | top 30 models x 444 Ontario municipalities | 13,320 |
-| BB3 worth pages | every priced model: the model page plus storage x condition pages | 1,950 |
-| BB4 device type | 6 device types x 444 Ontario municipalities | 2,664 |
-| BB6 business / bulk | `/business/<place>` for the 444 Ontario municipalities | 444 |
-| BB7 comparisons | sell vs trade-in for 150 models, alternatives for 30 brands x top 30 models | 1,050 |
-| | **Launch sitemap total** | **19,428** |
+| Price figures and chart | offer by storage and condition, offer by condition, price history | price table | worth, offer, sell |
+| Condition and specification | grade table; "what counts as broken" | grading table | offer, type, broken, devices |
+| Place facts | people, age, income, languages, commute, climate, nearby | kit place-data, GeoNames | offer in a place, `/in` |
+| Delivery | mail days, drop-off, collection | carrier table, settings | place pages, business |
+| Process | quote, send, inspect, paid | settings | offer, type, broken, how it works |
+| Terms | payout, quote hold, before you send, scams, batch selling | settings | offer |
+| Questions | FAQ with FAQPage data where the answers carry page data | the FAQ and the price table | worth, offer, type hub, broken, industry, compare |
+| Reviews | real reviews of that model only; none shown without them | review table | worth, sell |
+| Related links | same type, nearby places, other uses, other types | grid lists | all |
 
 ## 2. How the pages are served
 
@@ -102,52 +92,14 @@ Every page also gets breadcrumbs (BreadcrumbList), the kit `relatedLinks` block 
 - Query strings (sort, filter, page) never change the canonical; robots.txt disallows them on programmatic prefixes.
 - Every page is self-canonical only when it passes the gate; a page below the gate carries `noindex, follow` and no canonical (kit `pageMeta`).
 
-## 3. Quality gate
+## 3. Quality
 
-Google indexes pages that carry distinct, useful content. Mass-produced pages that only swap a place or keyword are what Google's scaled content abuse policy targets, and a manual action or a site-wide quality demotion hurts every page on the domain, including the money pages. So the addressable set (section 1) is a URL grammar, not a publishing plan: **a page enters the sitemap, IndexNow and the internal links only when it passes the gate below, and the indexed set grows only as fast as quality and Search Console evidence allow.**
+The owner asked that every page is offered (Dec 26, Jan 1), so there is no gate that keeps a page out of search: `place_quality_gate`, `seo_min_facts` and `seo_place_min_sellers` were removed (migration 0136). What keeps pages honest:
 
-Note on CarmaCars: it ran with its quality gate off (`place_quality_gate`, mig `0095`) and later made every page indexable (mig `1100`), because every one of its place pages had live cars, prices and distances. It still needed the Core search scope to keep crawl CPU in check (`ch/11-03-crawl-scope.md`). BuyBack starts on a new domain with little authority, so here the gate is **on** by default and is the only way into the sitemap.
-
-**What makes each page unique (real data, never invented).** Every sentence comes from the database or a value computed for that page; a missing fact drops its sentence, never a filler line (CarmaCars mig `1100` scaled-content rule, `features/seo/depth.ts`).
-
-| Family | Page-specific data that must be on the page |
-|---|---|
-| BB1 | The current offer for the model by storage and condition (price table, with the date it was set); payout time and methods; shipping days and the prepaid label rule for that place (carrier table); distance to the nearest drop-off point when one exists; devices paid for in that province in 12 months (count, 3 or more); reviews from that province |
-| BB2 | Condition-specific offer and what the grade means for that model (grading checklist: screen, body, battery health band, functions); what happens when the inspected grade differs from the quoted one |
-| BB3 | Price table by storage and condition with the last update date; price history of the last 90 days (median and range) from our own offers; the next-generation model's offer for context |
-| BB4 | The device type's models we buy with their top offers; payout time; mail-in steps; sellers paid in that province |
-| BB5 | Bulk terms from settings (minimum quantity, free pickup threshold, payout terms), data-wipe certificate sample, sample bulk offer range for the industry's typical fleet (from our own bulk deals only, otherwise left out), local pickup coverage |
-| BB6 | Same bulk terms; pickup coverage and courier days for that place; businesses served in that province in 12 months (count, 3 or more) |
-| BB7 | Our own figures only; the other channel is named as what was searched, with the not-affiliated sentence |
-| BB8 | The steps for that device family (screens and menu names verified on the current OS), time needed, what to do if locked; links to the models it applies to |
-
-All families also carry: the writing kit text (250 to 600 words, banks written for BuyBack, chosen per address by hash, CarmaCars `features/kit/engine.ts`), FAQs answered with this page's own numbers (FAQPage JSON-LD only when at least 3 answers carry page data), reviews from customers in this place or region when there are real ones (never invented, never AggregateRating without `seo_rating_min_reviews` own reviews), and photos only when real and licensed for that subject.
-
-**Minimum uniqueness rule (`app.seo_page_score`, computed when the page's facts change, stored with the page row).**
-
-1. Data facts: at least **8** facts specific to this page (a fact shared by every sibling page in the family does not count).
-2. Price: the model has a **current offer price** (a price-table row set within `price_max_age_days`, default 14, active and not paused); place pages also need a local signal (devices paid for there 3 or more in 12 months, or a drop-off point within 100 km, or carrier days from the carrier table for an FSA that is not remote).
-3. Text: kit text at least 250 words; near-duplicate check (MinHash over five-word shingles, 128 hashes) below 0.5 similarity to every sibling page in the same family and place ring; the CI test (`kit.test.ts` port) samples 10,000 addresses and fails above 1% near-duplicates (CarmaCars measured 0).
-4. No dead end: at least 3 indexed links out to related pages and a working lead form or booking action.
-
-| Score | Page answers | Sitemap / IndexNow | Linked from indexed pages |
-|---|---|---|---|
-| Passes 1 to 4 | 200, `index, follow`, self-canonical | Yes | Yes |
-| Fails any of 1 to 4 but the place and term exist | 200 for people, `noindex, follow`, no canonical | No | No |
-| Region or term switched off, unknown place | 404 before render | No | No |
-| Synonym | 301 to the group page | No | No |
-
-Program settings (Admin > Settings > Search, Admin only, audited): `place_quality_gate` (on), `seo_min_facts` (8), `price_max_age_days` (14), `seo_local_signal_min` (3 sales or a drop-off within 100 km), `search_scope` (Core at launch), one index switch per family, one enable switch per region.
-
-**Rollout (Ontario first, matching CarmaCars' decision in mig `2402`: "Keep it to every neighborhood in Ontario"; other regions stay loaded but switched off).**
-
-| Stage | What is in the sitemap | Go to the next stage when (Search Console, 28-day window) | When it does not hold |
-|---|---|---|---|
-| 1 | Launch slice: BB1 top 30 x Ontario municipalities, BB3, BB4, BB6, BB7 for top models (about 19,400 URLs) | Indexed share of the slice 60% or more (coverage sample), 'Crawled, currently not indexed' under 30%, impressions growing 4 weeks in a row, no manual action | Hold; rewrite striking-distance pages; deepen data; no new URLs |
-| 2 | BB1 all priced models in Ontario municipalities; BB2 for "broken" and "like new" conditions; BB4 and BB6 for Ontario neighbourhoods with a signal | Same three conditions on the new set | Hold or pull the lowest-scoring half back to noindex |
-| 3 | Other provinces (mail-in covers Canada); BB5 industry pages where the bulk signal holds; BB7 all; BB8; BB2 remaining conditions last | Same conditions per region and family; each new region only where the business really buys by mail | Region stays switched off |
-
-**Growth loop (CarmaCars mig `1860`, `2350`, `2640`, kit `gsc-sync.ts`, `gsc-plan.ts`).** Search Console sync every 3 hours (per page, per page+query); "striking distance" = average position 5 to 30 with 100+ impressions, and "shown a lot, clicked little" = CTR under 1.0% with 100+ impressions. Those pages enter the rewrite queue (up to 5 a day, `seo-queue.mjs` / `seo-import.mjs` flow of `docs/seo-batches.md`): the copy is rewritten from the page's facts and the data block is deepened (more local data, a better FAQ), never padded. Pages not indexed after 30 days are re-sent on a growing schedule (50 URL inspections a day). Coverage is counted by bucket (indexed, crawled not indexed, discovered, unknown) for the priority set and the long tail apart (mig `1103`). A family is expanded only by the stage table above; a family whose indexed share stays under 20% for 8 weeks has its lowest-scoring half set to noindex while its data is improved.
+- Every sentence comes from the database or a value computed for that page; a missing fact drops its sentence. No invented price, review or rating.
+- A model with no price says "ask us"; a place we do not buy from yet says "coming soon".
+- Each page has its own title (20 to 60 characters), a description (70 to 160), one h1, a canonical and structured data.
+- The near-duplicate check (`src/lib/seo/near-duplicate.ts`, MinHash over five-word shingles) runs in the smoke over programmatic pages.
 
 ## 4. CarmaCars files to copy (read-only repo; paths use the inventory short forms)
 
@@ -171,26 +123,3 @@ Program settings (Admin > Settings > Search, Admin only, audited): `place_qualit
 
 
 Migrations are renumbered into this repo's `db/migrations/` and never edited after they are applied. Every CarmaCars noun (car, vehicle, rental, renter, fleet, delivery reach) is renamed; the copy check fails on CarmaCars words in BuyBack source.
-
-## 5. Releases and acceptance
-
-| Release | SEO pages work |
-|---|---|
-| R1 | BB1 for the top 30 models in Ontario municipalities, BB3 worth pages, BB6 business pages, place set, sitemaps, IndexNow, cache, Search Console; price-table gate |
-| R2 | BB2 (broken and like new), BB4, all priced models in Ontario |
-| R3 | BB5, BB7, BB8, other provinces by stage rule, growth loop |
-| Later | Remaining BB2 conditions and neighbourhood levels by stage rule; Samsung and Google models when added |
-
-Acceptance for the first family (live site; each is a test or a command):
-
-- [ ] `/sell/iphone-13/<an Ontario municipality>` answers 200 with the current offer by storage and condition and its date, shipping days to that place, at least 8 page-specific facts, Breadcrumb + Product (with a real Offer) + FAQPage JSON-LD.
-- [ ] Pausing the offer for a model (or letting its price row pass `price_max_age_days`) makes its pages answer 200 with `noindex, follow`, drops them from every sitemap file, the IndexNow queue and all links within one tick (DB test plus linkcheck).
-- [ ] The second request for the same page shows `cf-cache-status: HIT` and the origin log shows no render; a burst of 300 distinct uncached pages a minute with a crawler user agent keeps the container under its `cpus` cap, gets 503 with Retry-After once the render queue is full, and a person's request in the same minute gets 200.
-- [ ] A page below the gate answers 200 with `noindex, follow`, is absent from every sitemap file and the IndexNow queue, and no indexed page links to it (DB test plus linkcheck).
-- [ ] A synonym URL (`/sell/13-pro-max/<place>`) answers 301 to its group page in one hop; the group page shows "Also searched as: ..."; a place in a switched-off set (outside Canada) answers 404 with no database call in the log.
-- [ ] Every sitemap file holds at most 50,000 URLs (place files 25,000); `/sitemap-priority-1.xml` is first in the index; 500 sampled sitemap URLs all answer 200, indexable and self-canonical (linkcheck).
-- [ ] `kit.test.ts` over 10,000 sampled addresses: no unfilled slot, word counts in range, Flesch 50 or more, near-duplicates (similarity 0.5 or more) under 1%.
-- [ ] A changed page (a new price) is in the IndexNow queue within one tick; a mocked 429 pauses the queue until Retry-After.
-- [ ] Search Console connected, sitemap index submitted, the 3-hourly sync fills the striking-distance list (shown empty with a plain reason until data exists).
-
-Expansions are not new code: each later family is a term set, a route prefix and its data block, switched on by Program settings once its stage condition (section 3) holds.
