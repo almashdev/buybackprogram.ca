@@ -96,9 +96,9 @@ create function pg_temp.digests() returns jsonb language plpgsql as $$
 declare r jsonb := '{}'; d date := '2030-01-07'; s uuid := test.id('ec:sale'); y uuid := test.id('ec:pay'); l uuid := test.id('ec:lead'); n integer; eve timestamptz := pg_temp.at('2030-01-07', '18:20'); mon timestamptz := pg_temp.at('2030-01-14', '08:10');
 begin
   begin
-    perform set_config('session_replication_role', 'replica', true);
+    set local session_replication_role = replica;
     delete from app.payout where true; delete from app.identity_check where true; delete from app.dispute where true; delete from app.call_booking where true; delete from app.sale where true; delete from app.lead where true; update app.site_check set ok = true where true;
-    perform set_config('session_replication_role', 'origin', true);
+    set local session_replication_role = origin;
     r := r || jsonb_build_object('empty', app.digests_tick(eve) + app.digests_tick(mon));
     insert into app.lead (id, name, email, kind, source, status, created_at, message) values (l, 'Lee Example', 'ec-lee@people.example', 'contact', 'contact', 'new', pg_temp.at(d, '09:00'), 'Hello');
     insert into app.sale (id, code, title, status, contact, offer_cents, token, accepted_at, received_at) values (s, 'BB-ECTEST', 'iPhone 13', 'received', '{"email":"ec-lee@people.example","name":"Lee Example"}', 30000, md5('ec') || md5('ec2'), pg_temp.at(d, '10:00'), pg_temp.at(d, '15:00'));
