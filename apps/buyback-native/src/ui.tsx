@@ -54,7 +54,7 @@ function ToTop({ target }: { target: RefObject<any> }) { return useContext(Navig
 
 type Parts = 'refreshControl' | 'onScroll' | 'onRefresh' | 'ListEmptyComponent' | 'ListFooterComponent' | 'ListHeaderComponent' | 'contentContainerStyle';
 type ListProps<T> = Omit<FlatListProps<T>, Parts> & {
-  actions?: PullAction[]; onAction: (id: string) => void; onRefresh: () => Promise<unknown> | void; header?: ReactNode; listRef?: RefObject<FlatList<T> | null>;
+  actions?: PullAction[]; onAction: (id: string) => void; onRefresh: () => Promise<unknown> | void; header?: ReactNode; listRef?: RefObject<null | FlatList<T>>;
   ListEmptyComponent?: ReactElement | null; ListFooterComponent?: ReactElement | null; /** the rows keep the page's own margin and stand apart */ pad?: boolean;
 };
 /** Whether this page runs on under the iPhone's bar: the phone then keeps the last line clear of the home bar by itself. */
