@@ -60,6 +60,8 @@ export function presetSpec(path: string): { storage: string; condition: string }
   const m = /^\/(?:worth|offer|trade-in|cash-for)\/[a-z0-9-]+\/([0-9]{1,4}(?:gb|tb))\/(like-new|good|fair|broken)(?:[/?#]|$)/.exec(path);
   return m ? { storage: m[1]!.toUpperCase(), condition: m[2]! } : null;
 }
+/** The page for a broken or cracked device opens the estimator with that condition chosen, as the site does. */
+export const presetCondition = (path: string) => (/^\/sell-broken(?:[/?#]|$)/.test(path) ? 'broken' : '');
 /** What is missing from a form, in the site's words ("Your name is missing."). Needs a way to reach the person too. */
 export function formProblems(fields: FormField[], v: Record<string, string>): string[] {
   const out: string[] = [];

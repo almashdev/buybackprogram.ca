@@ -27,7 +27,7 @@ export interface PageState extends Done { at?: number }
 /** Everything a person does with their own page. The session says whose page it is; the form cannot. */
 export async function myPageAction(_p: PageState, f: FormData): Promise<PageState> {
   const staff = await getStaff();
-  if (!staff || staff.suspended) return { ok: false, message: 'Your session ended. Sign in again.' };
+  if (!staff) return { ok: false, message: 'Your session ended. Sign in again.' };
   const act = text(f, 'do', 20), file = f.get('photo');
   const r = act === 'save'
     ? await savePage(staff.id, { name: text(f, 'name', 200), handle: text(f, 'handle', 60), headline: text(f, 'headline', 400), bio: text(f, 'bio', 4000), items: f.getAll('items').filter((x): x is string => typeof x === 'string').slice(0, 300) }, file instanceof File && file.size ? file : undefined)

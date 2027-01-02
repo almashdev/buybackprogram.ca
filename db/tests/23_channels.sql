@@ -34,6 +34,17 @@ select test.ok('a number that replied STOP gets no automatic text', not exists (
 select test.ok('but the email and the notice still reach them', exists (select 1 from app.notification_outbox where dedupe_key = 'ch-6') and exists (select 1 from app.seller_notice where dedupe_key = 'ch-6'));
 
 delete from app.text_outbox where to_phone = '+15550100901';
+-- a long text keeps whole sentences and its name, in 300 letters; one that cannot be made to fit is not sent (0173)
+begin;
+update app.notification_type set text_body = 'The payment of {amount} did not go through. {device_name} Write to us today.' where code = 'payout_failed';
+select app.notify('payout_failed', 'chan@example.test', jsonb_build_object('amount', '$42', 'device_name', repeat('We like to help with words and pictures. ', 9)), 'ch-long');
+select body as long_text from app.text_outbox where to_phone = '+15550100901' \gset
+select app.notify('payout_failed', 'chan@example.test', jsonb_build_object('amount', '$43 ' || repeat('and more ', 40)), 'ch-huge');
+select (select count(*) from app.text_outbox where body like '%$43%') || ' ' || (select count(*) from app.notification_outbox where dedupe_key = 'ch-huge') as huge_text \gset
+rollback;
+select test.ok('a long text keeps whole sentences and who signs it, in 300 letters', length(:'long_text') <= 300 and :'long_text' like 'The payment of $42 did not go through. We like%' and :'long_text' ~ '(pictures|today)\. - [A-Z]');
+select test.eq('a text that cannot be made to fit is not sent, its email is', :'huge_text', '0 1');
+
 update app.setting set value = 'false' where key = 'notify_text_urgent';
 select app.notify('payout_failed', 'chan@example.test', '{"amount":"$1"}', 'ch-7');
 select test.ok('with texts switched off in Settings, nothing is texted', not exists (select 1 from app.text_outbox where body like '%$1 payout%'));

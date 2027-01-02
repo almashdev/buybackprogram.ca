@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request): Promise<Response> {
   const s = await getStaff();
   const u = new URL(req.url), id = u.searchParams.get('id') ?? '', n = Number(u.searchParams.get('n'));
-  if (!s || s.suspended || !/^[0-9a-f-]{36}$/.test(id) || !Number.isInteger(n) || n < 0) return new Response('Not found', { status: 404 });
+  if (!s || !/^[0-9a-f-]{36}$/.test(id) || !Number.isInteger(n) || n < 0) return new Response('Not found', { status: 404 });
   const b = await door<{ screenshots: Array<{ path: string }> }>({ id: s.id, aal: s.aal }, 'staff_read', 'bug_reports', { id }).catch(() => null);
   const shot = b?.screenshots[n];
   const f = shot ? await store().get(shot.path).catch(() => null) : null;

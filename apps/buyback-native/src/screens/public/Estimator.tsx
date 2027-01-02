@@ -7,7 +7,7 @@ import { HIT, radius, space, TINT, type } from '../../theme';
 import { FormBlock } from './FormBlock';
 import { pageRef } from './pageRef';
 import { PriceWatch } from './PriceWatch';
-import { dayMonth, pickModels } from './pub';
+import { dayMonth, pickModels, presetCondition } from './pub';
 import { leadFormFor } from './leadForms';
 import { loadList, saveList } from './listStore';
 import { askNote, cash, kindOf, lineDetail, refOf, summaryOf, type QuoteList, type QuoteRef } from './quoteList';
@@ -32,7 +32,7 @@ const LinkText = ({ t, label, onPress, disabled }: { t: string; label?: string; 
 export function Estimator({ preset, spec, path }: { preset?: string | null; spec?: { storage: string; condition: string } | null; path: string }) {
   const { c, reduce } = useTheme();
   const [cat, setCat] = useState<Catalogue | null>(null); const [site, setSite] = useState<SiteInfo | null>(null); const [loadErr, setLoadErr] = useState<string | null>(null);
-  const [typeId, setTypeId] = useState(''); const [model, setModel] = useState(''); const [storage, setStorage] = useState(''); const [locked, setLocked] = useState(''); const [cond, setCond] = useState(''); const [qty, setQty] = useState(1);
+  const [typeId, setTypeId] = useState(''); const [model, setModel] = useState(''); const [storage, setStorage] = useState(''); const [locked, setLocked] = useState(''); const [cond, setCond] = useState(() => presetCondition(path)); const [qty, setQty] = useState(1);
   const [list, setList] = useState<QuoteList | null>(null); const [editing, setEditing] = useState<number | null>(null); const [open, setOpen] = useState(true); const [compare, setCompare] = useState(false); const [watch, setWatch] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [saved, setSaved] = useState<QuoteRef[] | null>(null); const [claim, setClaim] = useState(false); const [sent, setSent] = useState(false);
   const [picking, setPicking] = useState(false); const [find, setFind] = useState('');

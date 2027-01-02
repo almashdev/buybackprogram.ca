@@ -4,7 +4,7 @@ import { Alert, Share, Switch, Text, View } from 'react-native';
 import { api } from '../../../session';
 import { useMoney } from '../../../useMoney';
 import { useNav, useReturn } from '../../../nav';
-import { Badge, Button, Card, Chips, Details, Empty, Field, H1, H2, Note, OverSheets, P, Photo, Pick, PullActionsList, Reveal, Row, Screen, ListSearch, Sheet, Skeleton, Toast, Trouble, success, useTheme } from '../../../ui';
+import { Badge, Button, Card, Chips, DateField, Details, Empty, Field, H1, H2, Note, OverSheets, P, Photo, Pick, PullActionsList, Reveal, Row, Screen, ListSearch, Sheet, Skeleton, Toast, Trouble, success, useTheme } from '../../../ui';
 import { space } from '../../../theme';
 import { dayWords } from '../sales/logic';
 import { later } from '../../../uploads';
@@ -33,6 +33,7 @@ function Control({ f, v, set }: { f: NonNullable<Act['fields']>[number]; v: stri
   const { c } = useTheme();
   if (f.kind === 'bool') return <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}><Text style={{ flex: 1, color: c.text }}>{f.label}</Text><Switch style={{ alignSelf: 'center' }} value={v === true} onValueChange={set} accessibilityLabel={f.label} /></View>;
   if (f.kind === 'pick') return <Pick label={f.label} value={String(v ?? '')} options={f.options ?? []} onChange={set} />;
+  if (f.kind === 'date') return <DateField label={f.label} value={typeof v === 'string' ? v : ''} set={set} required={f.required} />;
   return <Field label={f.label} value={typeof v === 'string' ? v : ''} onChangeText={set} placeholder={f.hint} multiline={f.kind === 'long'} keyboardType={f.kind === 'money' ? moneyKeys(f.label) : f.kind === 'int' ? 'number-pad' : 'default'} autoCapitalize={f.kind === 'text' || f.kind === 'long' ? 'sentences' : 'none'} autoCorrect={false} />;
 }
 
@@ -134,7 +135,8 @@ export function OpsPage({ name, query = {}, id, footer }: { name: string; query?
   const prim = page?.primary ? (page.blocks.find((b) => b.t === 'form' && b.title === page.primary) as Extract<Block, { t: 'form' }> | undefined) : undefined;
   const actions = [...(prim ? [{ id: 'new', label: 'New' }] : []), ...(page?.share?.length ? [{ id: 'share', label: 'Share' }] : [])];
   const onAction = (a: string) => { if (a === 'new' && prim) run(prim.act); else if (a === 'share' && page?.share?.[0]) void Share.share({ message: page.share[0].text, title: page.share[0].filename }); };
-  const many = (page?.blocks ?? []).reduce((n, b) => n + (b.t === 'list' ? b.items.length : b.t === 'table' ? b.rows.length : 0), 0) > 8;
+  // the page of one record has no search: beside its list there would be two, and the list keeps its own
+  const many = !id && (page?.blocks ?? []).reduce((n, b) => n + (b.t === 'list' ? b.items.length : b.t === 'table' ? b.rows.length : 0), 0) > 8;
   const header = (
     <View style={{ gap: space.m, padding: space.l, paddingBottom: space.s }}>
       {page ? <><H1>{page.title}</H1>{page.purpose ? <P quiet>{dayWords(page.purpose)}</P> : null}</> : null}

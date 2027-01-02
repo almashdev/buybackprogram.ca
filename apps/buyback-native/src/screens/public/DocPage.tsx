@@ -33,7 +33,7 @@ export function DocPage({ path, hash, n, find }: ScreenProps & { find?: { label:
   useEffect(() => { setSt({ s: 'loading' }); load(); }, [load]);
   useSavedReload(true, load);
   const blocks: Block[] = st.s === 'ok' ? st.doc.blocks : [];
-  const jump = (id: string) => { const k = blocks.findIndex((b) => blockAnchor(b) === id); if (k >= 0) list.current?.scrollToIndex({ index: k, animated: true }); return k >= 0; };
+  const jump = (id: string) => { const k = blocks.findIndex((b) => blockAnchor(b) === id) - (find && blocks[0]?.t === 'hero' ? 1 : 0); if (k >= 0) list.current?.scrollToIndex({ index: k, animated: true }); return k >= 0; };
   const onAnchor = (id: string) => { if (!jump(id) && id) open(`/#${id}`); };
   const loaded = st.s === 'ok';
   // a link such as /#estimator opens the page at that part; a part this page does not have leaves it at the top
@@ -47,15 +47,16 @@ export function DocPage({ path, hash, n, find }: ScreenProps & { find?: { label:
       {st.missing ? <><Button title="Search" onPress={() => open('/search')} /><Button kind="quiet" title="The devices we buy" onPress={() => open('/devices')} /></> : null}
     </Screen>
   );
-  const shown = find ? findModels(st.doc.blocks, typed) : st.doc.blocks;
+  // a page to find a model in: its title first, then the field, then the list. The title stays while somebody types
+  const top = find && st.doc.blocks[0]?.t === 'hero' ? st.doc.blocks[0] : null, rest = top ? st.doc.blocks.slice(1) : st.doc.blocks, shown = find ? findModels(rest, typed) : rest;
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <PageName title={st.doc.title} />
       <PullActionsList<Block> listRef={list} data={shown} keyExtractor={(b, i) => `${i}${b.t}`} onRefresh={load}
         actions={[{ id: 'quote', label: 'Get a quote' }, { id: 'search', label: 'Search' }, { id: 'contact', label: 'Contact' }]} onAction={act}
         pad onScrollToIndexFailed={() => {}}
-        header={find ? <Field label={find.label} value={typed} onChangeText={setTyped} autoCapitalize="none" autoCorrect={false} returnKeyType="search" /> : undefined}
-        renderItem={({ item, index }) => <BlockView b={item} i={index} path={st.doc.path} go={go} />}
+        header={find ? <View style={{ gap: space.m }}>{top ? <BlockView b={top} i={0} path={st.doc.path} go={go} /> : null}<Field label={find.label} value={typed} onChangeText={setTyped} autoCapitalize="none" autoCorrect={false} returnKeyType="search" /></View> : undefined}
+        renderItem={({ item, index }) => <BlockView b={item} i={top ? index + 1 : index} path={st.doc.path} go={go} />}
         ListEmptyComponent={<P quiet>{typed ? find?.none : 'Nothing here yet.'}</P>} />
     </View>
   );

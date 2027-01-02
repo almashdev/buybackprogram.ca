@@ -21,7 +21,7 @@ test('an Admin approves, a partner signs, Finance sees what waits, the partner e
   await expect(page.getByText('draft, waits for the lawyer').first()).toBeVisible();
   await fine(page, 'settings with the partner terms');
   await page.getByRole('button', { name: /^Approve version \d+$/ }).click();
-  await expect(page.getByText(/approved, sign by/)).toBeVisible();
+  await expect(page.getByText(/approved, sign by/i)).toBeVisible();
 
   const [p] = await sql`insert into app.partner (name, slug, contact_email, commission_cents) values (${`Corner Shop ${tag}`}, ${tag}, ${`${tag}@example.test`}, 1000) returning id, token`;
   const [s] = await sql`insert into app.sale (code, title, status, contact, offer_cents) values (app.sale_code(), 'iPhone 13', 'closed', '{"name":"Lee Example"}', 10000) returning id`;

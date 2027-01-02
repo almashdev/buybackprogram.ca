@@ -19,8 +19,10 @@ export async function GET(req: Request) {
   const v = await verifyAssertion(assertion, { slug: SLUG, nonce: flow.nonce, roles: ROLES, jti, keys: hubKeys(), issuer: env.hubIssuer, minSfa: flow.minSfa });
   if (!v.ok) return fail(v.reason);
   const c = v.claims;
-  await rpc('staff_sign_in', { p: { id: c.sub, email: c.email, name: c.name, role: c.role, owner: c.owner, sid: c.sid } });
-  const value = await seal(newSession({ sid: c.sid, sub: c.sub, role: c.owner ? 'admin' : c.role, functions: c.functions, aal: c.aal, sfa: c.sfa, mv: c.mv }), env.sessionSecret);
+  const session = newSession({ sid: c.sid, sub: c.sub, role: c.owner ? 'admin' : c.role, functions: c.functions, aal: c.aal, sfa: c.sfa, mv: c.mv });
+  const kept = await rpc<{ refused?: boolean }>('staff_sign_in', { p: { id: c.sub, email: c.email, name: c.name, role: c.role, owner: c.owner, sid: c.sid, mv: c.mv } });
+  if (kept.refused) return fail('access ended');
+  const value = await seal(session, env.sessionSecret);
   const h = new Headers({ location: flow.next, 'cache-control': 'no-store' });
   h.append('set-cookie', setCookieHeader(SLUG, value));
   h.append('set-cookie', `__Host-${SLUG}_sso=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);

@@ -7,7 +7,7 @@ import { useMe } from './auth';
 import type { BarItem } from '@almash/kit/native-app/bar';
 import { setCounts, useCounted, type Counts } from './bar';
 import { Route, TabFrame, useNav, useReturn } from './nav';
-import { BAR, sideTabs, tabsHeight } from './layout';
+import { BAR, badgeAt, sideTabs, tabsHeight } from './layout';
 import { Icon, useTheme } from './ui';
 import { ON_ACCENT } from './theme';
 import { isList, isStaff, portalsFor, startPortal, type Portal, type Tab } from './portals/menu';
@@ -59,7 +59,7 @@ export function Shell() {
       {portal.tabs.map((t) => { const n = (t.badge && counts[t.badge]) || 0; return (
         <Tabs.Screen key={t.id} name={t.id} options={{ title: t.label, tabBarIcon: ({ color }) => <Icon name={t.icon} size={23} color={color} />, tabBarBadge: n > 99 ? '99+' : n || undefined,
           // style-allow: 11 is the phone's own size for a count on a tab icon
-          tabBarBadgeStyle: { backgroundColor: c.accent, color: ON_ACCENT, fontSize: 11, minWidth: n > 99 ? 32 : n > 9 ? 26 : 18 } }}>
+          tabBarBadgeStyle: { backgroundColor: c.accent, color: ON_ACCENT, fontSize: 11, ...badgeAt(n, side) } }}>
           {({ route }) => <TabBody portal={portal} tab={t} portals={portals} route={route} />}
         </Tabs.Screen>
       ); })}

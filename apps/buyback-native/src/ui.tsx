@@ -6,7 +6,8 @@ import { ActivityIndicator, Animated, Image, Keyboard, KeyboardAvoidingView, Mod
 import { NavigationContext, useScrollToTop } from '@react-navigation/native';
 import { fit } from '@almash/kit/select/match';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Card as KitCard, H2, P, Pressy } from '@almash/kit/native-app/ui';
+import { Badge as KitBadge, Card as KitCard, Field, H2, P, Pressy } from '@almash/kit/native-app/ui';
+import { DateField } from '@almash/kit/src/native-app/rn/DateField.tsx';
 import { HIT, radius, space, ThemeProvider, type, useTheme } from '@almash/kit/native-app/theme';
 import { ON_ACCENT, PANEL, SEGMENT_DARK } from './theme';
 import type { PullAction } from '@almash/kit/native-app/pull-actions';
@@ -17,10 +18,12 @@ import { HeadCtx, ScrollOff, useBarScroll } from '@almash/kit/src/native-app/rn/
 import { BarTitle, GlideScroll } from '@almash/kit/src/native-app/rn/bar-title.tsx';
 import { usePullHold } from '@almash/kit/src/native-app/rn/hold.ts';
 import { BarSearch } from './bar';
+import { upFirst } from './screens/staff/sales/logic';
 import { Icon, type IconName } from './icons';
 
 export { H1 } from './bar';
-export { Badge, Field, H2, Note, P, Pressy, Reveal, Skeleton, success } from '@almash/kit/native-app/ui';
+export { DateField };
+export { Field, H2, Note, P, Pressy, Reveal, Skeleton, success } from '@almash/kit/native-app/ui';
 export { ThemeProvider, useTheme } from '@almash/kit/native-app/theme';
 export { Icon, type IconName } from './icons';
 
@@ -34,6 +37,15 @@ export function Button({ title, onPress, kind = 'primary', busy = false, disable
       </View>
     </Pressy>
   );
+}
+
+/** A state or a mark beside a row ("Hot 73", "New"). It starts with a capital, as on the website. */
+export function Badge({ children, kind }: { children: ReactNode; kind?: 'accent' | 'ok' | 'warn' | 'bad' }) { return <KitBadge kind={kind}>{typeof children === 'string' ? upFirst(children) : children}</KitBadge>; }
+
+/** A day from the calendar and a time beside it, kept as "2027-01-09 14:30". */
+export function DayTime({ label, value, set }: { label: string; value: string; set: (v: string) => void }) {
+  const [day = '', time = ''] = value.split(' '); const join = (d: string, t: string) => set(d || t ? `${d} ${t}` : '');
+  return <><DateField label={label} value={day} set={(d) => join(d, time)} /><Field label="Time, such as 14:30" value={time} onChangeText={(t) => join(day, t.trim())} keyboardType="numbers-and-punctuation" autoCorrect={false} maxLength={5} /></>;
 }
 
 /** A navy panel. What stands in it (buttons, fields, quiet text) takes the panel's colours, so it reads in light and in dark. */

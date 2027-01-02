@@ -2,6 +2,12 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-sign-again', date: '2027-01-02', summary: 'A bill of sale to sign again is chased for you.',
+    items: [
+      'Sales and Finance: a seller who was asked to sign again is reminded after 3 and 7 days. Three days later Sales gets a To do to call.',
+      'Sales: a seller who asks the same question twice in the chat no longer gets the same answer twice. The next answer comes from the assistant or from you.',
+      'Admins: a person gets one marketing email in two days at most. Change the days in Settings, email.'
+    ] },
   { release: 'p2027-01-02-today', date: '2027-01-02', summary: 'Today has a new look.',
     items: [
       'Today starts with what waits for you, buttons for the pages you use most, and one tile for each figure. Press a tile to open its list.',

@@ -36,3 +36,5 @@ export const weekDay = (iso: string | number | Date | null | undefined): string 
 export const clockTime = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? clock(p) : ''; };
 /** End a sentence with one full stop: "3:05 p.m." stays as it is, and nothing stays nothing. */
 export const stop = (t: string): string => { const s = t.trim(); return !s || /[.!?]$/.test(s) ? s : `${s}.`; };
+/** A state on its own, as in a badge, starts with a capital. */
+export const upFirst = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);

@@ -6,7 +6,7 @@ import { AppState, Switch, Text, View } from 'react-native';
 import type { ApiCode } from '@almash/kit/native-app/api-core';
 import { api } from '../../../session';
 import { useIsFocused, useNav, useReturn } from '../../../nav';
-import { Badge, Button, Card, Chips, Details, Empty, Field, Note, P, Pick, PullActionsList, Reveal, Row, Screen, ListSearch, Sheet, Skeleton, Trouble, success, useTheme } from '../../../ui';
+import { Badge, Button, Card, Chips, DateField, DayTime, Details, Empty, Field, Note, P, Pick, PullActionsList, Reveal, Row, Screen, ListSearch, Sheet, Skeleton, Trouble, success, useTheme } from '../../../ui';
 import { HIT, radius, space, type } from '../../../theme';
 
 // Shared pieces of the Sales desk screens: one loader with polling, the load states, action forms, tiles and filters.
@@ -101,10 +101,11 @@ export function ActionForm({ a, onDone, values, quiet, later }: { a: ActionDef; 
       {a.fields.map((f) => {
         if (f.kind === 'bool') return <View key={f.k} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: HIT }}><Switch style={{ alignSelf: 'center' }} accessibilityLabel={f.label} value={!!v[f.k]} onValueChange={(x) => setV((o) => ({ ...o, [f.k]: x }))} /><Text style={{ color: c.text, flex: 1, fontSize: type.body }}>{f.label}</Text></View>;
         if (f.kind === 'pick' && f.options) return <Pick key={f.k} label={f.label} value={String(v[f.k] ?? '')} options={f.options} onChange={(x) => setV((o) => ({ ...o, [f.k]: x }))} />;
+        if (f.kind === 'date' || f.kind === 'datetime') { const same = { label: f.label, value: String(v[f.k] ?? ''), set: (x: string) => setV((o) => ({ ...o, [f.k]: x })) }; return f.kind === 'date' ? <DateField key={f.k} {...same} required={f.required} /> : <DayTime key={f.k} {...same} />; }
         const long = f.kind === 'long';
         return <Field key={f.k} label={f.label} value={String(v[f.k] ?? '')} onChangeText={(x) => setV((o) => ({ ...o, [f.k]: x }))} multiline={long} numberOfLines={long ? 3 : 1} maxLength={f.max}
           keyboardType={f.kind === 'cents' ? moneyKeys(f.label) : f.kind === 'int' ? 'number-pad' : 'default'} autoCapitalize={f.kind === 'text' && /email|model|storage|imei|serial|tracking/i.test(f.k + f.label) ? 'none' : 'sentences'}
-          placeholder={f.hint ?? (f.kind === 'date' ? '2026-12-31' : f.kind === 'datetime' ? '2026-12-31 14:30' : undefined)} />;
+          placeholder={f.hint} />;
       })}
       <Button title={a.label} kind={a.variant === 'primary' ? 'primary' : a.variant === 'danger' ? 'danger' : 'quiet'} busy={busy} onPress={press} />
       {msg?.ok ? <Done tap={false}>{msg.text}</Done> : msg ? <Note kind="bad">{msg.text}</Note> : null}

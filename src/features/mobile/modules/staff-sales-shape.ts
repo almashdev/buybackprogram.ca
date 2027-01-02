@@ -106,7 +106,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   chat_close: A('Close the chat', { id: 'uuid' }, [], 'Closed. The visitor gets the transcript when they gave an email.'),
   staff_mode_set: A('Save', {}, [f('mode', 'Working today', 'pick', { options: [{ value: 'office', label: 'At the office' }, { value: 'remote', label: 'Remote' }, { value: 'off', label: 'Off today' }], init: 'office' })], 'Saved.'),
   bug_report_add: A('Send report', { path: 'str' }, [f('body', 'What went wrong, and on which page?', 'long', { max: 4000, required: true })], 'Thanks. An admin will see it under Site health.'),
-  bug_report_update: { ...A('Save', { id: 'uuid' }, [f('status', 'Status', 'pick', { options: [{ value: 'new', label: 'new' }, { value: 'triaged', label: 'triaged' }, { value: 'fixed', label: 'fixed' }, { value: 'wont_fix', label: "won't fix" }], init: 'new' }), f('fixed_in', 'Fixed in', 'text', { max: 40 }), f('note', 'Note', 'long', { max: 8000 })], 'Saved.'), admin: true },
+  bug_report_update: { ...A('Save', { id: 'uuid' }, [f('status', 'Status', 'pick', { options: [{ value: 'new', label: 'New' }, { value: 'triaged', label: 'Triaged' }, { value: 'fixed', label: 'Fixed' }, { value: 'wont_fix', label: "Won't fix" }], init: 'new' }), f('fixed_in', 'Fixed in', 'text', { max: 40 }), f('note', 'Note', 'long', { max: 8000 })], 'Saved.'), admin: true },
   // Admin and second-person actions the website's Finance, Sales and Admin pages offer (REQ-094). The database checks the role on each. They move no money out.
   payout_correct: { ...A('Record a correction', { sale_id: 'uuid' }, [f('amount_cents', 'Amount in dollars (minus for money to recover)', 'cents'), f('note', 'Reason', 'text', { max: 300 })], 'Recorded. A second person approves it.'), admin: true },
   finance_assumption_set: { ...A('Save', { key: 'code' }, [f('value', 'Value', 'text', { max: 40 })], 'Saved.'), admin: true },
@@ -163,8 +163,8 @@ export function readAct(b: unknown): ActResult {
       p[fl.k] = c; continue;
     }
     if (fl.kind === 'int') { if (v === '') continue; const n = Number(v); if (!Number.isInteger(n)) return { ok: false, message: `${fl.label} must be a whole number.` }; p[fl.k] = n; continue; }
-    if (fl.kind === 'date' && v !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return { ok: false, message: 'Enter the date like 2026-12-31.' };
-    if (fl.kind === 'datetime' && v !== '' && !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}$/.test(v)) return { ok: false, message: 'Enter the time like 2026-12-31 14:30.' };
+    if (fl.kind === 'date' && v !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return { ok: false, message: 'Choose the date.' };
+    if (fl.kind === 'datetime' && v !== '' && !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}$/.test(v)) return { ok: false, message: 'Choose the day and write the time like 14:30.' };
     if (fl.kind === 'pick' && v !== '' && !/^[\w :+-]{1,40}$/.test(v)) return { ok: false, message: 'Choose one of the choices.' };
     if (fl.required && v === '') return { ok: false, message: `Fill in: ${fl.label}.` };
     p[fl.k] = v;

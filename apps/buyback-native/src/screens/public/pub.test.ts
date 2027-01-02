@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitEyebrow, anchorOf, blockAnchor, isPhoneLink, presetModel, presetSpec, formProblems, isRedirect, findModels, pickModels, doneLines, shortLink, keepRef, readRef, type Block } from './pub.ts';
+import { splitEyebrow, anchorOf, blockAnchor, isPhoneLink, presetModel, presetSpec, presetCondition, formProblems, isRedirect, findModels, pickModels, doneLines, shortLink, keepRef, readRef, type Block } from './pub.ts';
 
 test('eyebrow, anchors and links', () => {
   assert.deepEqual(splitEyebrow('Instant quote\nWhat is it worth?'), { eyebrow: 'Instant quote', heading: 'What is it worth?' });
@@ -15,6 +15,9 @@ test('eyebrow, anchors and links', () => {
 test('the link of a price alert fills in the storage and condition', () => {
   assert.deepEqual(presetSpec('/worth/iphone-13/128gb/like-new'), { storage: '128GB', condition: 'like-new' });
   assert.equal(presetSpec('/worth/iphone-13'), null); assert.equal(presetSpec('/sell/iphone-13/toronto'), null);
+});
+test('the page for a broken device starts with that condition', () => {
+  assert.equal(presetCondition('/sell-broken'), 'broken'); assert.equal(presetCondition('/sell-broken#quote'), 'broken'); assert.equal(presetCondition('/worth/iphone-13'), ''); assert.equal(presetCondition('/'), '');
 });
 test('estimator preset', () => {
   assert.equal(presetModel('/worth/iphone-15/128gb/good'), 'iphone-15');

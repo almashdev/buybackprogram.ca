@@ -1,5 +1,5 @@
 import { cad } from '@/lib/cad';
-import { shortWhen } from '@/lib/dates';
+import { shortWhen, upFirst } from '@/lib/dates';
 import Link from 'next/link';
 import { listData, type ListOptions } from '@almash/kit/list';
 import { ListRows, ListTools } from '@almash/kit/list/tools';
@@ -17,7 +17,7 @@ export function Card({ title, children, warn, id }: { title: string; children: R
 export function Tiles({ items, title }: { title?: string; items: Array<{ k: string; v: React.ReactNode; href?: string; warn?: boolean }> }) {
   return <>{title ? <h2 className="pt__t">{title}</h2> : null}<div className="pt">{items.map((i) => i.href ? <Link key={i.k} href={i.href} className={`pt__i${i.warn ? ' is-warn' : ''}`}><span>{i.k}</span><b>{i.v}</b></Link> : <div key={i.k} className={`pt__i${i.warn ? ' is-warn' : ''}`}><span>{i.k}</span><b>{i.v}</b></div>)}</div></>;
 }
-export function Badge({ children, tone }: { children: React.ReactNode; tone?: 'hot' | 'warm' | 'ok' | 'bad' | 'muted' }) { return <span className={`pg pg--${tone ?? 'muted'}`}>{children}</span>; }
+export function Badge({ children, tone }: { children: React.ReactNode; tone?: 'hot' | 'warm' | 'ok' | 'bad' | 'muted' }) { return <span className={`pg pg--${tone ?? 'muted'}`}>{typeof children === 'string' ? upFirst(children) : children}</span>; }
 export function Tabs({ items, current }: { items: Array<[string, string, number?]>; current: string }) {
   return <nav className="ptabs" aria-label="Views">{items.map(([href, label, n]) => <Link key={href} href={href} aria-current={href === current ? 'page' : undefined}>{label}{n !== undefined ? <span className="ptabs__n">{n}</span> : null}</Link>)}</nav>;
 }

@@ -85,7 +85,7 @@
   "audience": "seller",
   "category": "transactional",
   "trigger": "Staff ask the seller to sign the bill of sale again.",
-  "timing": "At once, and again when staff resend it",
+  "timing": "At once, and again when staff resend it. Unsigned after 3 and 7 days (settings): once more each",
   "subject": "Please sign the bill of sale for your {{device_name}} again",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
