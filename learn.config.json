@@ -36,7 +36,8 @@
     "node_modules/@almash/kit/src/bug-report",
     "node_modules/@almash/kit/src/customer-login",
     "node_modules/@almash/kit/src/sign-docs",
-    "node_modules/@almash/kit/src/list"
+    "node_modules/@almash/kit/src/list",
+    "node_modules/@almash/kit/src/inbox"
   ],
   "ignoreLabels": [],
   "sql": {

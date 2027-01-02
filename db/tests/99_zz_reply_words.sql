@@ -4,7 +4,7 @@ insert into app.chat (id) values ('00000000-0000-4000-8000-0000000141c1');
 insert into app.chat_message (chat_id, sender, body) values ('00000000-0000-4000-8000-0000000141c1', 'visitor', 'Hello'), ('00000000-0000-4000-8000-0000000141c1', 'visitor', E'Is it\n  open today?');
 update app.reply_event set received_at = now() - interval '3 hours' where ref = '00000000-0000-4000-8000-0000000141c1';
 select app.reply_watch();
-select test.eq('it opens the chat itself', (select url from app.todo where source = 'reply_unanswered:chat:00000000-0000-4000-8000-0000000141c1' and done_at is null), '/staff/chats/00000000-0000-4000-8000-0000000141c1');
+select test.eq('it opens the chat itself', (select url from app.todo where source = 'reply_unanswered:chat:00000000-0000-4000-8000-0000000141c1' and done_at is null), '/staff/inbox?c=chat:00000000-0000-4000-8000-0000000141c1');
 select test.eq('it says what they wrote last', (select detail from app.todo where source = 'reply_unanswered:chat:00000000-0000-4000-8000-0000000141c1' and done_at is null), 'They wrote: Is it open today?');
 insert into app.chat_message (chat_id, sender, body) values ('00000000-0000-4000-8000-0000000141c1', 'visitor', repeat('long ', 100));
 select app.reply_watch();

@@ -25,9 +25,6 @@ export function waitWords(min: number): string {
   if (m < 1440) return `${Math.floor(m / 60)} h ${m % 60} min`;
   return `${Math.floor(m / 1440)} d ${Math.floor((m % 1440) / 60)} h`;
 }
-export function sortUnanswered<T extends { kind: string; waiting_since: string }>(rows: T[]): T[] {
-  return [...rows].sort((a, b) => (Number(a.kind !== 'chat') - Number(b.kind !== 'chat')) || Date.parse(a.waiting_since) - Date.parse(b.waiting_since));
-}
 export const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : '');
 /** The price form of one model on /staff/prices: only the sizes and conditions that have no price yet. */
 export function modelPriceForm<F extends { k: string }, T extends { fields: F[] }>(a: T, m: { left: Array<{ storage: string; conditions: string[] }> }): T {

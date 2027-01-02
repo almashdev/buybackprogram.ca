@@ -38,6 +38,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   return (
     <>
       <Head title={`${KIND[l.kind] ?? 'Lead'}: ${whoOf(l)}`} purpose={what(l) || undefined}>
+        {l.kind !== 'unfinished' && l.kind !== 'game' ? <Link className="pb" href={`/staff/inbox?c=lead:${id}`}>Conversation</Link> : null}
         {open && !l.owner_id ? <ActForm call="staff_do" name="lead_claim" guide="lead-claim" hidden={{ id }} label="Claim this lead" variant="primary" done="It is yours." /> : null}
         {open && l.mine ? <ActForm call="staff_do" name="lead_release" hidden={{ id }} label="Release to the pool" /> : null}
         {open ? <ActForm call="staff_do" name="lead_hold" hidden={{ id }} label="Hold: I am on a call" done="Held for you." /> : null}

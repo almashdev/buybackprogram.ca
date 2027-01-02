@@ -1,1 +1,0 @@
-export { StaffChat } from './inbox';

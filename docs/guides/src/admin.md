@@ -178,7 +178,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 ## Messaging apps, call backs and addresses {#apps-admin}
 > blurb: Switches for the parts added in release 3, part 5.
 
-1. Messenger, Instagram and WhatsApp messages arrive in Chats once the app keys are on the server. Switch them off in **Settings**, chat.
+1. Messenger, Instagram and WhatsApp messages arrive in **Inbox** once the app keys are on the server. Switch them off in **Settings**, chat.
 2. The call-back box under a quote and its daily limit per connection are in **Settings**, leads.
 3. Street suggestions in the address form need the address provider key on the server and stop at the daily cap on **Usage**; the province and town still fill from the postal code.
 4. Sign-in emails always go out: other mail stops the set reserve short of the daily email limit (**Settings**, email).
@@ -247,6 +247,8 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 2. Fix the cause, then write one line on what fixed it and press **Resolve**. Or press **Save as fix** to add the fix to the library, so the site runs it next time.
 3. A fix that fails 4 times in a row switches itself off and you get one alert. Switch it on again once the cause is fixed.
 4. A website crash becomes one To do per error, however many pages it hits. It closes by itself after a day with no new report.
+5. A scheduled job that failed stays in the list until it runs well again.
+6. Staff pages that opened slowly in the last day come as one To do with their names. Two settings in **Settings**, Site, say what counts as slow: the seconds, and how many openings a page needs.
 
 > Important: money is never fixed automatically. A failing payout, ledger or statement job always comes to you.
 

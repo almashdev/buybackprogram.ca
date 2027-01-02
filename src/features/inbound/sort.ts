@@ -6,7 +6,7 @@ export type Aside = 'automatic' | 'code' | 'receipt' | 'bank' | 'job' | 'pitch';
 export interface Mail { from: string; subject: string; text: string; headers?: Record<string, string> }
 
 /** The headers the email worker passes on (infra/cloudflare/email-forwarder/worker.js). */
-export const HEADERS = ['auto-submitted', 'precedence', 'list-id', 'list-unsubscribe', 'x-autoreply', 'x-autorespond'] as const;
+export const HEADERS = ['auto-submitted', 'precedence', 'list-id', 'list-unsubscribe', 'x-autoreply', 'x-autorespond', 'in-reply-to', 'references'] as const;
 
 // a person who writes to us from a company's group address: the mail carries a list's headers and is no newsletter
 const OFFERS = /\b(i|we)\b[^.!?\n]{0,60}\b(sell|selling|get rid of|trade in)\b|\bhow much (do|would|can|will) you (pay|give|offer)\b/i;

@@ -1,6 +1,8 @@
 import { shortDay, stop } from '@/lib/dates';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { History } from '@almash/kit/inbox/History';
+import '@almash/kit/inbox/inbox.css';
 import { ActForm } from '@/features/portal/Act';
 import { STATUS, StatusBadge, type SaleRow } from '@/features/portal/sales';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
@@ -34,6 +36,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
   // the sale and the evidence for its price changes, read together
   const [s, ev] = await Promise.all([ask<Full | null>('staff_read', 'sale_get', { id }), ask<Evidence>('staff_read', 'deduction_evidence', { sale_id: id }).catch(() => null)]);
   if (!s) notFound();
+  const person = s.seller_id ? `seller:${s.seller_id}` : s.lead_id ? `lead:${s.lead_id}` : null;
   const admin = me.role === 'admin', sales = admin || me.role === 'sales', intake = admin || me.role === 'intake', finance = admin || me.role === 'finance';
   const pre = ['accepted', 'label_sent', 'dropoff_booked'].includes(s.status);
   const paid = ['paid_out', 'closed'].includes(s.status);
@@ -124,6 +127,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
             </ActForm></Card> : null}
 
           <Card title="Messages with the seller">
+            {sales && s.messages.length ? <p className="pm"><Link href={`/staff/inbox?c=sale:${id}`}>Open the conversation</Link></p> : null}
             {s.messages.length ? <ul>{s.messages.map((m) => <li key={m.id} className="pm" style={{ padding: '.4rem 0', borderBottom: '1px solid var(--p-line)' }}><b>{m.sender === 'seller' ? 'Seller' : m.staff ?? 'Staff'}</b> {when(m.at)}<br />{m.body}</li>)}</ul> : <p className="pm">No messages yet.</p>}
             {s.texts.length ? <ul>{s.texts.map((t) => <li key={t.at} className="pm" style={{ padding: '.4rem 0' }}><b>Text by {t.by}</b> {when(t.at)} <Badge tone={t.status === 'sent' ? 'ok' : t.status === 'failed' ? 'bad' : 'warm'}>{t.status === 'fell_back' ? 'went by email instead' : t.status}</Badge><br />{t.body}</li>)}</ul> : null}
             {sales ? <>{noEmail(s) ? <p className="pm">{noEmail(s)}</p> : <ActForm call="staff_do" name="sale_message_send" hidden={{ id }} label="Email the seller" done="Sent."><label className="pl" htmlFor="m-body">Message (sent in the BuyBack email design, saved here)</label><textarea id="m-body" name="body" rows={3} className="pi" maxLength={4000} /></ActForm>}
@@ -159,6 +163,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
             <ActForm call="staff_do" name="sale_note_add" hidden={{ id }} label="Add note" done="Saved."><label className="sr-only" htmlFor="n-body">Note</label><textarea id="n-body" name="body" rows={2} className="pi" maxLength={2000} /></ActForm>
             {s.notes.length ? <ul style={{ marginTop: '.5rem' }}>{s.notes.map((n) => <li key={n.id} className="pm" style={{ padding: '.3rem 0' }}><b>{n.author ?? 'Staff'}</b> {when(n.at)}<br />{n.body}</li>)}</ul> : null}
           </Card>
+          {sales && person ? <Card title="Everything with this seller"><details><summary>Messages, updates and visits</summary><History person={person} /></details></Card> : null}
           <Card title="History"><ul>{s.history.map((h) => <li key={h.at + h.to} className="pm">{when(h.at)}: {STATUS[h.to] ?? h.to} ({h.by})</li>)}</ul></Card>
           {sales && cancellable ? <Card title="Cancel"><ActForm call="staff_do" name="offer_withdraw" hidden={{ id }} label="Cancel this sale" variant="danger" confirm="Cancel this sale? The seller is told."><label className="pl" htmlFor="x-reason">Reason (the seller reads this)</label><input id="x-reason" name="reason" className="pi" maxLength={300} /></ActForm></Card> : null}
           {admin && paid ? <Card title="Correction after payout"><ActForm call="admin_do" name="payout_correct" hidden={{ sale_id: id }} label="Record a correction" done="Recorded. A second person approves it."><label className="pl" htmlFor="pc-a">Amount in dollars (minus for money to recover)</label><input id="pc-a" name="$:amount_cents" className="pi" style={{ width: '8rem' }} /><label className="pl" htmlFor="pc-n">Reason</label><input id="pc-n" name="note" className="pi" maxLength={300} /></ActForm></Card> : null}

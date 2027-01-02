@@ -350,8 +350,8 @@ const bulkPub = await (await get(`/sale/${bulkSale.token}`)).text();
 ok('bulk: the company page asks for the signer\'s role and shows the grouped list', bulkPub.includes('Your role at Example Clinic') && bulkPub.includes('12 x iPhone 13 128GB (Good)'));
 ok('bulk: there is no statement before inspection', (await get(`/sale/${bulkSale.token}/statement`)).status === 404);
 // 11. growth (release 3): staff and admin pages by role, the chat answers a price from the table, the game, reviews, partners
-for (const [who, c] of [['Admin', admin], ['Sales', sales]]) for (const p of ['/staff/chats', '/staff/reviews']) ok(`${who}: ${p} answers 200`, (await get(p, { cookie: c.cookie })).status === 200);
-for (const p of ['/staff/chats', '/staff/reviews']) ok(`Intake: ${p} is closed`, [302, 307].includes((await get(p, { cookie: intake.cookie })).status));
+for (const [who, c] of [['Admin', admin], ['Sales', sales]]) for (const p of ['/staff/inbox', '/staff/reviews']) ok(`${who}: ${p} answers 200`, (await get(p, { cookie: c.cookie })).status === 200);
+for (const p of ['/staff/inbox', '/staff/reviews']) ok(`Intake: ${p} is closed`, [302, 307].includes((await get(p, { cookie: intake.cookie })).status));
 ok('Admin: /admin/growth answers 200; Sales cannot', (await get('/admin/growth', { cookie: admin.cookie })).status === 200 && [302, 307].includes((await get('/admin/growth', { cookie: sales.cookie })).status));
 const chatCfg = await (await get('/api/chat')).json();
 ok('chat: the public chat is on with its greeting', chatCfg.on === true && chatCfg.greeting.length > 10);

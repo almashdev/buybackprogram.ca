@@ -90,6 +90,8 @@ export const JOBS: Job[] = [
   { name: 'site_calls', run: () => rpc('site_calls_tick') },
   // REQ-108 (0082): a chat message with no reply in 10 minutes opens one To do
   { name: 'reply-watch', every: 1, run: () => rpc('reply_watch') },
+  // 0171: once a day one To do for the Admins names the slowest staff pages of the day before
+  { name: 'slow_pages', every: 60, run: () => rpc('slow_pages_tick') },
   { name: 'photo_edits', every: 5, run: () => runPhotoEdits() },
   { name: 'marketing_photos', every: 10, run: () => runMarketingPhotos() },
   { name: 'drive_imports', every: 10, run: () => runDriveImports() },
@@ -130,9 +132,10 @@ export async function sendAdminDigests(): Promise<number> {
 export async function runTick(now = new Date()) {
   const did = new Map<string, Outcome>();
   const results = await tickWithHeal(JOBS.map((j) => ({ ...j, run: async (at: Date) => { did.delete(j.name); did.set(j.name, outcomeOf(await j.run(at))); } })), {
-    report: (r) => rpc<string[]>('heal_tick_report', { p: r.map((x) => ({ name: x.name, ok: x.ok, error: x.error ?? null })) }),
+    // the whole plan goes first: a failed job stays visible until its next good run, and one that is gone is forgotten
+    report: (r, plan) => rpc<string[]>('heal_tick_report', { p: [{ plan }, ...r.map((x) => ({ name: x.name, ok: x.ok, error: x.error ?? null }))] }),
     heal: () => rpc('job_heal')
-  }, now, TORONTO_OFFSET(), SLUG);
+  }, now, TORONTO_OFFSET(), SLUG, JOBS);
   if (results.length) await rpc('job_report', { p: results.map((r) => ({ name: r.name, ok: r.ok, error: r.error ?? null, ms: r.ms, ...did.get(r.name) })) }).catch(() => undefined);
   return results;
 }
