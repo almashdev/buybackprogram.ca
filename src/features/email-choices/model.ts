@@ -20,10 +20,11 @@ export const fixed = (rows: Choice[]): Choice[] => rows.filter((r) => r.always);
 export const switches = (r: Choice): Array<{ key: string; channel: 'email' | 'text'; word: string; on: boolean }> => (r.always || r.stop ? [] : CHANNELS.filter((c) => r[c] !== null).map((c) => ({ key: `${r.code}.${c}`, channel: c, word: c === 'email' ? 'Email' : 'Text', on: r[c] === true })));
 
 const KEY = /^([a-z][a-z_]{2,30})\.(email|text)$/;
-/** The answers of the form. A browser does not send an empty box, so every switch the page showed names itself in "shown". */
+/** The answers of the form. A browser does not send an empty box, so every switch the page showed names itself in "shown", with
+ *  what it was. Only what the person changed is an answer: a page opened before an unsubscribe never switches the rest on again. */
 export function readForm(f: FormData): Picked {
   const out: Picked = {};
-  for (const k of f.getAll('shown').map(String).slice(0, 80)) { const m = KEY.exec(k); if (m) (out[m[1]!] ??= {})[m[2] as 'email' | 'text'] = f.get(k) === 'on'; }
+  for (const k of f.getAll('shown').map(String).slice(0, 80)) { const [key = '', was] = k.split('='), m = KEY.exec(key), on = f.get(key) === 'on'; if (m && on !== (was === '1')) (out[m[1]!] ??= {})[m[2] as 'email' | 'text'] = on; }
   return out;
 }
 /** The same answers from the app, as JSON; null when they are not understood. */
@@ -38,13 +39,15 @@ export function readPicked(b: unknown): Picked | null {
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+/** What a switch says in "shown": its name and how it stood. */
+export const shown = (s: { key: string; on: boolean }): string => `${s.key}=${s.on ? 1 : 0}`;
 /** The signed page of an email: plain HTML with no script, so it works in any mail app's browser. */
 export function plainForm(d: Choices, button: string, said = ''): string {
   const many = d.groups.length > 1;
   const li = (inner: string) => `<li style="border-top:1px solid #33425a;padding:.8rem 0">${inner}</li>`;
   const words = (r: Choice) => `<b>${esc(r.label)}</b><br><small style="opacity:.8">${esc(r.help)}</small>`;
   const ul = (rows: string[]) => `<ul style="list-style:none;padding:0;margin:.5rem 0 1.5rem;text-align:left">${rows.join('')}</ul>`;
-  const box = (r: Choice) => switches(r).map((s) => `<label style="display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;margin-right:1.5rem"><input type="hidden" name="shown" value="${s.key}"><input type="checkbox" name="${s.key}" aria-label="${esc(r.label)}, ${s.word.toLowerCase()}"${s.on ? ' checked' : ''} style="width:1.25rem;height:1.25rem">${s.word}</label>`).join('');
+  const box = (r: Choice) => switches(r).map((s) => `<label style="display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;margin-right:1.5rem"><input type="hidden" name="shown" value="${shown(s)}"><input type="checkbox" name="${s.key}" aria-label="${esc(r.label)}, ${s.word.toLowerCase()}"${s.on ? ' checked' : ''} style="width:1.25rem;height:1.25rem">${s.word}</label>`).join('');
   return `<p style="opacity:.8">For ${esc(d.to)}</p>${said ? `<p role="status" style="background:#14532d;border-radius:8px;padding:.7rem 1rem">${esc(said)}</p>` : ''}<form method="post">${d.groups.map((g) => `${many ? `<h2 style="font-size:1.15rem;margin:1.5rem 0 0;text-align:left">${PART[g.audience]}</h2>` : ''}${ul(chosen(g.rows).map((r) => li(`${words(r)}<div>${r.stop ? `<small style="color:#FCD34D">Off. ${esc(r.stop)}</small>` : box(r)}</div>`)))}`).join('')}<button style="${button}">Save my choices</button></form>${d.groups.map((g) => (fixed(g.rows).length ? `<h2 style="font-size:1.15rem;margin:2rem 0 0;text-align:left">${ALWAYS_TITLE}${many ? `: ${PART[g.audience].toLowerCase()}` : ''}</h2><p style="text-align:left;margin:.3rem 0"><small style="opacity:.8">${ALWAYS_WORDS[g.audience]}</small></p>${ul(fixed(g.rows).map((r) => li(words(r))))}` : '')).join('')}`;
 }
 

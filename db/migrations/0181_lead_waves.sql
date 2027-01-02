@@ -25,6 +25,7 @@ insert into app.setting (key, value, label, grp, is_public) values
 update app.setting set label = 'Minutes before an unclaimed lead raises an alert. With turns on they count from the moment everybody in Sales can take it, and the alert goes to the Admins' where key = 'lead_unassigned_minutes';
 insert into app.notification_type (code, audience, category, label, notice_title, notice_body, notice_link) values
   ('lead_still_waiting', 'seller', 'transactional', 'To a person who waits for an answer, sent by staff', 'We have your message', 'We are sorry for the wait. A person on our team answers you.', '/account');
+update app.notification_type set choice = 'reminders' where code = 'lead_still_waiting';
 
 -- ------------------------------------------------------------------ 1. turns
 -- wave 0: no turns (one person in Sales, nobody working, or switched off). 1: offered to one person. 2: open to everybody in Sales
@@ -150,6 +151,9 @@ select pg_temp.patch_fn('app.inbox_do(uuid,jsonb)'::regprocedure, $o$  insert in
 select pg_temp.patch_fn('app.lead_email_send(uuid,jsonb)'::regprocedure, $o$  -- Send tapped twice is one email$o$, $n$  if v_id like 'inbox:%' then perform app._inbox_taken(p_staff, substr(v_id, 7)); end if;
   -- Send tapped twice is one email$n$);
 -- given back during the turn: the turn is over, and the others hear of it in the next minute
+-- a booked call answers the lead, so the same question is asked
+select pg_temp.patch_fn('app.call_book(jsonb)'::regprocedure, $o$  v_who := coalesce(l.owner_id, app.staff_now());$o$, $n$  perform app.lead_taken_check(l);
+  v_who := coalesce(l.owner_id, app.staff_now());$n$);
 select pg_temp.patch_fn('app.lead_release(jsonb)'::regprocedure, $o$hold_by = null, updated_at$o$, $n$hold_by = null, offered_until = least(offered_until, now()), updated_at$n$);
 select pg_temp.patch_fn('app.lead_row(app.lead)'::regprocedure, $o$    'outcome_reason', l.outcome_reason,$o$, $n$    'offered_until', case when l.wave = 1 and l.owner_id is null and l.status = 'new' and l.offered_until > now() then l.offered_until end,
     'offered_name', case when l.wave = 1 and l.owner_id is null and l.status = 'new' and l.offered_until > now() then (select name from app.staff s where s.id = l.offered_to) end, 'offered_mine', l.offered_to = app.staff_now(),
@@ -180,6 +184,7 @@ language sql stable security definer set search_path = pg_catalog, pg_temp as $$
     when not app.email_may_send(o.email, 'transactional') then 'Email to them does not arrive. Call them.'
     when app.person_only(o.email) or exists (select 1 from app.agent_person_only x join theirs t on t.one = o.id and t.id::text = x.conv) then 'Only a person writes to them.'
     when exists (select 1 from app.inbound_email m join theirs t on t.one = o.id and t.id = m.lead_id where m.to_address ~* 'privacy@') then 'A privacy question: an Admin answers it.'
+    when exists (select 1 from one b where b.phone = o.phone and (b.created_at, b.id) > (o.created_at, o.id)) then 'The same phone number as a newer request on this list. One message goes to them.'
     when app.call_waits(o.email, l.phone) then 'A call is booked.'
     when p.who is not null then p.who || ' works on it.'
     when app._agent_follow_last(o.email, l.created_at) = 'infinity' then 'They have an open sale.'

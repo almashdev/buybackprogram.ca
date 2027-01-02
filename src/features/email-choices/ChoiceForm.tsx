@@ -1,7 +1,7 @@
 'use client';
 import { startTransition, useActionState } from 'react';
 import { saveInvestorEmails, saveSellerEmails, saveStaffEmails, type Said } from './actions';
-import { ALWAYS_TITLE, ALWAYS_WORDS, chosen, fixed, switches, type Audience, type Choice } from './model';
+import { ALWAYS_TITLE, ALWAYS_WORDS, chosen, fixed, shown, switches, type Audience, type Choice } from './model';
 
 // One form on three pages (the seller's account, the staff account, the investor portal): the same rows, each page's own classes.
 type Look = { form: string; list: string; row: string; words: string; label: string; quiet: string; boxes: string; box: string; input: string; h: string; button: string; ok: string; bad: string };
@@ -24,7 +24,7 @@ export function ChoiceForm({ who, audience = who, rows }: { who: keyof typeof SA
         <ul className={k.list}>{chosen(rows).map((r) => (
           <li key={r.code} className={k.row} data-choice={r.code}><Words r={r} k={k} />
             {r.stop ? <span className={k.quiet}>{`Off. ${r.stop}`}</span>
-              : <span className={k.boxes}>{switches(r).map((s) => <label key={s.key} className={k.box}><input type="hidden" name="shown" value={s.key} /><input type="checkbox" name={s.key} defaultChecked={s.on} className={k.input} aria-label={`${r.label}, ${s.word.toLowerCase()}`} /> {s.word}</label>)}</span>}</li>))}</ul>
+              : <span className={k.boxes}>{switches(r).map((s) => <label key={s.key} className={k.box}><input type="hidden" name="shown" value={shown(s)} /><input type="checkbox" name={s.key} defaultChecked={s.on} className={k.input} aria-label={`${r.label}, ${s.word.toLowerCase()}`} /> {s.word}</label>)}</span>}</li>))}</ul>
         <span className={who === 'staff' ? 'pf__end' : 'flex flex-wrap items-center gap-3'}><button data-bm="primary" className={k.button} disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Working' : 'Save my choices'}</button>
           {state.message && !pending ? <span role={state.ok ? 'status' : 'alert'} className={state.ok ? k.ok : k.bad}>{state.message}</span> : null}</span>
       </form>

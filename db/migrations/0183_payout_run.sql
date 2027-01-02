@@ -21,6 +21,8 @@ insert into app.notification_type (code, audience, category, label) values
   ('partner_statement_ready', 'seller', 'transactional', 'A partner''s monthly statement is approved'),
   ('staff_partner_statements', 'staff', 'staff', 'Partner statements to check or to approve'),
   ('staff_payout_run', 'staff', 'staff', 'The payout run: to check, to approve, to pay, or a payment that dropped out');
+update app.notification_type set choice = 'money' where code = 'partner_statement_ready';
+update app.notification_type set choice = 'staff_money' where code in ('staff_partner_statements', 'staff_payout_run');
 
 -- ---------------------------------------------------------------- 1. partner statements
 create table app.partner_statement (
@@ -229,9 +231,10 @@ end $$;
 
 -- Finance: every line read and right. The lines are written down now, each earning on this statement only.
 create function app.partner_statement_check(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
-declare s app.partner_statement := app.partner_statement_row((p ->> 'id')::uuid, 'draft', 'This statement is not a draft any more.'); d jsonb;
+declare s app.partner_statement; d jsonb;
 begin
-  perform 1 from app.partner where id = s.partner_id for update;
+  perform 1 from app.partner where id = (select partner_id from app.partner_statement where id = (p ->> 'id')::uuid) for update; -- the partner first, in every function: a void and the check of the next statement wait for each other
+  s := app.partner_statement_row((p ->> 'id')::uuid, 'draft', 'This statement is not a draft any more.');
   perform 1 from app.partner_earning where partner_id = s.partner_id and paid_at is null order by id for update;
   d := app.partner_statement_doc(s);
   if not exists (select 1 from jsonb_array_elements(d -> 'lines') l where l ->> 'kind' <> 'waiting') then raise exception 'There is nothing to put on this statement yet.' using errcode = 'P0001'; end if;
@@ -272,9 +275,11 @@ begin
 end $$;
 -- An approved statement that is wrong and not paid. Its lines go back and a new statement for the month is drafted.
 create function app.partner_statement_void(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
-declare s app.partner_statement := app.partner_statement_row((p ->> 'id')::uuid, 'approved', 'Only an approved statement is voided.'); v_why text := btrim(coalesce(p ->> 'reason', ''));
+declare s app.partner_statement; v_why text := btrim(coalesce(p ->> 'reason', ''));
 begin
   if app.role_now() is distinct from 'admin' then raise exception 'A partner statement is voided by an Admin.' using errcode = '42501'; end if;
+  perform 1 from app.partner where id = (select partner_id from app.partner_statement where id = (p ->> 'id')::uuid) for update;
+  s := app.partner_statement_row((p ->> 'id')::uuid, 'approved', 'Only an approved statement is voided.');
   if s.paid_at is not null or exists (select 1 from app.partner_statement_line l join app.partner_statement x on x.id = l.statement_id where l.from_id = s.id and l.live) then raise exception 'This statement was paid, or a later one carries its amount. Add a correction to the next statement instead.' using errcode = 'P0001'; end if;
   if length(v_why) not between 5 and 300 then raise exception 'Say why it is void.' using errcode = 'P0001'; end if;
   update app.partner_statement set status = 'void', voided_by = app.staff_now(), voided_at = now(), void_reason = v_why where id = s.id returning * into s;
@@ -319,11 +324,17 @@ select pg_temp.patch_fn('app.partner_portal(text)'::regprocedure, $o$    'earnin
     'earnings',$n$);
 
 -- Paying a partner pays approved statements, each once, with everything they carried in.
+-- Why an approved statement is not paid now: a sale on it, or on one it carries, came back or is not settled again since the approval.
+create function app.partner_statement_wait(p_statement uuid) returns text language sql stable security definer set search_path = app, pg_temp as $$
+  with recursive ch (id) as (select p_statement union select l.from_id from ch join app.partner_statement_line l on l.statement_id = ch.id and l.live and l.kind = 'carried')
+  select string_agg(l.label || ': ' || w.why, '. ' order by l.label) from ch join app.partner_statement_line l on l.statement_id = ch.id and l.live and l.kind = 'earning' join app.partner_earning e on e.id = l.earning_id and e.paid_at is null
+    cross join lateral (select app.partner_earning_wait(e.sale_id) as why) w where w.why is not null $$;
 create or replace function app.partner_pay(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
 declare s app.partner_statement; v_ref text := left(nullif(btrim(coalesce(p ->> 'reference', '')), ''), 80); v_ids uuid[]; v_sum bigint; v_part bigint; n integer := 0; v_runs uuid[];
 begin
   if v_ref is null then raise exception 'The payment reference is required.' using errcode = 'P0001'; end if;
   for s in select * from app.partner_statement where partner_id = (p ->> 'id')::uuid and (p ->> 'statement' is null or id = (p ->> 'statement')::uuid) and status = 'approved' and paid_at is null and pay_cents > 0 order by month, id for update loop
+    if app.partner_statement_wait(s.id) is not null then raise exception 'Not paid. %. It is paid once that is settled, or an Admin voids the statement.', app.partner_statement_wait(s.id) using errcode = 'P0001'; end if;
     with recursive ch (id) as (select s.id union select l.from_id from ch join app.partner_statement_line l on l.statement_id = ch.id and l.live and l.kind = 'carried') select array_agg(id) into v_ids from ch;
     with x as (update app.partner_earning set paid_at = now(), paid_ref = v_ref where paid_at is null and id in (select earning_id from app.partner_statement_line where statement_id = any (v_ids) and live and kind = 'earning') returning cents) select coalesce(sum(cents), 0) into v_sum from x;
     with x as (update app.partner_correction set paid_at = now(), paid_ref = v_ref where paid_at is null and id in (select correction_id from app.partner_statement_line where statement_id = any (v_ids) and live and kind = 'correction') returning cents) select coalesce(sum(cents), 0) into v_part from x;
@@ -443,7 +454,7 @@ create function app.payout_run_due() returns table (kind text, ref uuid, cents i
   union all
   select 'partner', s.id, s.pay_cents, pt.name, 'etransfer', pt.contact_email, app.payout_run_mark('partner', s.id),
       array_remove(array['Statement of ' || to_char(s.month, 'FMMonth YYYY'), case when s.correction_cents <> 0 then 'With a correction of ' || case when s.correction_cents < 0 then '-' else '' end || app.money_exact(abs(s.correction_cents)) end, case when s.carried_cents <> 0 then 'With an amount carried from before' end], null),
-      case when pt.contact_email is null then array['This partner has no email address to pay to'] else '{}'::text[] end
+      case when pt.contact_email is null then array['This partner has no email address to pay to'] else '{}'::text[] end || array_remove(array[app.partner_statement_wait(s.id)], null)
     from app.partner_statement s join app.partner pt on pt.id = s.partner_id where s.status = 'approved' and s.paid_at is null and s.pay_cents > 0
   union all
   select 'staff', s.id, d.cents::integer, s.name, 'etransfer', s.email, app.payout_run_mark('staff', s.id), d.reasons, '{}'::text[]
@@ -522,6 +533,8 @@ begin
   select x.* into u from app.payout_run x join app.payout_run_row y on y.run_id = x.id where y.id = p_row for update of x;
   update app.payout_run_row set state = 'dropped', why = p_why, by_id = null where id = p_row and state in ('in', 'paid') returning * into r;
   if r.id is null then return; end if;
+  -- Airwallex never took it yet: it comes off, as with a new bank account (0077). One it took stays for an Admin to check there (0178)
+  update app.payout set awx_queued_at = null, awx_queued_by = null, bank_id = null where id = r.payout_id and awx_queued_at is not null and request_id is null and transfer_id is null;
   perform app.payout_run_tell(u, 'dropped', array['finance'], 'A payment dropped out of the payout run: ' || r.who, jsonb_build_object('who', r.who, 'row_amount', app.money_exact(r.cents), 'drop_why', p_why));
   perform app.payout_run_settle(u.id);
   perform app.payout_run_said(u, 'dropped', jsonb_build_object('row', r.id, 'why', p_why));
@@ -670,6 +683,7 @@ begin
   select * into r from app.payout_run_row where id = (p ->> 'id')::uuid;
   if r.id is null then raise exception 'That row was not found.' using errcode = 'P0001'; end if;
   if length(v_ref) < 4 then raise exception 'The payment reference is required (the e-Transfer confirmation number, the receipt number or the cheque number).' using errcode = 'P0001'; end if;
+  if r.kind = 'staff' and r.staff_id = app.staff_now() then raise exception 'This is your own commission, so a colleague records it as paid.' using errcode = '42501'; end if;
   -- what is paid is locked first: the same payment from another window waits here, then finds it paid
   perform 1 from app.payout where id = r.payout_id for update;
   perform 1 from app.partner_statement where id = r.statement_id for update;
@@ -767,7 +781,7 @@ do $$ declare t text; f regprocedure; begin
   foreach t in array array['partner_statement', 'partner_statement_line', 'partner_correction', 'commission_due', 'payout_run', 'payout_run_row'] loop
     execute format('alter table app.%I enable row level security', t); execute format('revoke all on app.%I from public, anon, authenticated', t);
   end loop;
-  for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'app'::regnamespace and (p.proname ~ '^(partner_statement|partner_correction|payout_run)' or p.proname in ('partner_earning_wait', 'partner_owed', 'partner_was_paid', 'partner_to_pay', 'partner_pay', 'commission_pay', 'commission_due_guard')) loop
+  for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'app'::regnamespace and (p.proname ~ '^(partner_statement|partner_correction|payout_run)' or p.proname in ('partner_earning_wait', 'partner_statement_wait', 'partner_owed', 'partner_was_paid', 'partner_to_pay', 'partner_pay', 'commission_pay', 'commission_due_guard')) loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
   end loop;
 end $$;

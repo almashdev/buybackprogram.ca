@@ -1,5 +1,5 @@
 import 'server-only';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHmac } from 'node:crypto';
 import { FakeSender, markTogether, runOutbox, sesConfig, sesSender, type MailSender, type OutboxRow, type Outcome } from '@almash/kit/email';
 import { icsAttachment } from '@almash/kit/calendar';
 import { inviteEvent, type Invite } from '@/features/calendar/dropoff';
@@ -14,15 +14,24 @@ import { siteFacts } from './site';
 type Template = { subject: string; html: string; text: string; from: string; reply_to: string; category: string };
 const TEMPLATES = templates as Record<string, Template>;
 
-// One-click unsubscribe links are signed, so nobody can unsubscribe someone else by guessing.
-const sign = (email: string) => createHmac('sha256', env.unsubscribeSecret || 'dev').update(email.toLowerCase()).digest('base64url').slice(0, 32);
-export const unsubscribeToken = (email: string): string => `${Buffer.from(email.toLowerCase()).toString('base64url')}.${sign(email)}`;
+// The one-click unsubscribe link and the link to a person's choices carry their address, sealed (AES-256-GCM): nobody can guess one
+// for someone else, and no address stands in a URL or a log. The same address always gives the same link.
+const sealKey = (what: string) => createHmac('sha256', env.unsubscribeSecret || 'dev').update(what).digest();
+export function unsubscribeToken(email: string): string {
+  const e = email.toLowerCase(), iv = createHmac('sha256', sealKey('mail-link-iv')).update(e).digest().subarray(0, 12);
+  const c = createCipheriv('aes-256-gcm', sealKey('mail-link'), iv);
+  const body = Buffer.concat([c.update(e, 'utf8'), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), body]).toString('base64url');
+}
 export function readUnsubscribeToken(token: string): string | null {
-  const [b, s] = token.split('.');
-  if (!b || !s) return null;
-  const email = Buffer.from(b, 'base64url').toString('utf8');
-  const want = Buffer.from(sign(email)), got = Buffer.from(s);
-  return want.length === got.length && timingSafeEqual(want, got) && /^[^@\s]+@[^@\s]+$/.test(email) ? email : null;
+  const b = Buffer.from(token, 'base64url');
+  if (b.length < 31) return null;
+  try {
+    const d = createDecipheriv('aes-256-gcm', sealKey('mail-link'), b.subarray(0, 12));
+    d.setAuthTag(b.subarray(12, 28));
+    const email = Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8');
+    return /^[^@\s]+@[^@\s]+$/.test(email) ? email : null;
+  } catch { return null; }
 }
 
 /** Fill one template in the brand theme. Strict: a missing value throws, so a half-filled email is never sent. */

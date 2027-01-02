@@ -95,9 +95,9 @@ select pg_temp.patch_fn('app.expense_remove(jsonb)'::regprocedure, $o$  return j
 
 -- The books: a cost a person paid is owed to that person, not taken from the bank. Paid back, it leaves the bank or the cash.
 select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$jsonb_build_object('a', e.paid_from, 'cents', -e.amount_cents)$o$, $n$jsonb_build_object('a', case when e.paid_by is null then e.paid_from else '2230' end, 'party', e.paid_by, 'cents', -e.amount_cents)$n$);
-select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$    union all select 'tip:' || t.id, 12,$o$, $n$    union all select 'expense_back:' || e.id || ':' || e.back_n, 17, e.id::text from app.expense e where e.paid_back_on is not null and not exists (select 1 from app.journal j where j.source_key = 'expense_back:' || e.id || ':' || e.back_n)
+select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$    union all select 'tip:' || t.id, 12,$o$, $n$    union all select 'expense_back:' || e.id || ':' || e.back_n, 20, e.id::text from app.expense e where e.paid_back_on is not null and not exists (select 1 from app.journal j where j.source_key = 'expense_back:' || e.id || ':' || e.back_n)
     union all select 'tip:' || t.id, 12,$n$);
-select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$        when 13, 14, 15, 16 then$o$, $n$        when 17 then perform app.ledger_post(r.k, 'expense', e.paid_back_on, left(e.vendor, 80), 'Paid back to ' || coalesce(t.name, t.email) || ': ' || e.vendor,
+select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$        when 13, 14, 15, 16 then$o$, $n$        when 20 then perform app.ledger_post(r.k, 'expense', e.paid_back_on, left(e.vendor, 80), 'Paid back to ' || coalesce(t.name, t.email) || ': ' || e.vendor,
             jsonb_build_array(jsonb_build_object('a', '2230', 'party', e.paid_by, 'cents', e.amount_cents), jsonb_build_object('a', e.paid_back_from, 'cents', -e.amount_cents)), e.paid_back_by)
           from app.expense e join app.staff t on t.id = e.paid_by where e.id = r.i::uuid and exists (select 1 from app.journal j where j.source_key = 'expense:' || e.id);
         when 13, 14, 15, 16 then$n$);
@@ -396,7 +396,7 @@ end $$;
 
 -- The right time of a step that was pressed late. Nothing else on the sale moves, and nobody is written to.
 create function app.sale_step_move(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$
-declare s app.sale; v_step text := p ->> 'step'; v_why text := btrim(coalesce(p ->> 'reason', '')); v_no text; v_raw text := btrim(coalesce(p ->> 'at', '')); v_at timestamptz; v_old timestamptz; v_from timestamptz; v_to timestamptz;
+declare s app.sale; v_step text := p ->> 'step'; v_why text := btrim(coalesce(p ->> 'reason', '')); v_no text; v_raw text := btrim(coalesce(p ->> 'at', '')); v_at timestamptz; v_old timestamptz; v_from timestamptz; v_to timestamptz; v_signed timestamptz;
 begin
   select * into s from app.sale where id = (p ->> 'id')::uuid for update;
   if s.id is null then raise exception 'That sale was not found.' using errcode = 'P0001'; end if;
@@ -415,6 +415,9 @@ begin
   -- a form knows minutes, the step before may carry seconds
   if v_at < date_trunc('minute', v_from) then raise exception 'The step before it was on %. Give a later time.', to_char(v_from at time zone 'America/Toronto', 'FMMonth FMDD, FMHH12:MI am') using errcode = 'P0001'; end if;
   if v_at > v_to then raise exception 'The step after it was on %. Give an earlier time.', to_char(v_to at time zone 'America/Toronto', 'FMMonth FMDD, FMHH12:MI am') using errcode = 'P0001'; end if;
+  -- what the seller signed after this step stays after it, or the step could be undone under their signature
+  select min(x.signed_at) into v_signed from (select signed_at from app.agreement where sale_id = s.id union all select signed_at from app.deduction_acceptance where sale_id = s.id) x where x.signed_at > v_old;
+  if v_at >= v_signed then raise exception 'The seller signed on %. Give an earlier time.', to_char(v_signed at time zone 'America/Toronto', 'FMMonth FMDD, FMHH12:MI am') using errcode = 'P0001'; end if;
   v_at := greatest(v_at, v_from);
   update app.sale set label_sent_at = case when v_step = 'label' then v_at else label_sent_at end, label_reminders = case when v_step = 'label' then app.label_reminders_past(v_at, label_reminders) else label_reminders end,
     received_at = case when v_step = 'received' then v_at else received_at end, inspected_at = case when v_step = 'inspected' then v_at else inspected_at end,

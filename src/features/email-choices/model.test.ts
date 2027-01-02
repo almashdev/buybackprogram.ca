@@ -9,9 +9,15 @@ const d: Choices = { to: 's•••@example.test', groups: [{ audience: 'seller
 
 test('the form names every switch it showed: an empty box is off, a kind that was not shown is untouched', () => {
   const f = new FormData();
-  for (const k of ['reminders.email', 'reminders.text', 'nonsense', 'x.fax']) f.append('shown', k);
+  for (const k of ['reminders.email=0', 'reminders.text=1', 'nonsense', 'x.fax=1']) f.append('shown', k);
   f.set('reminders.email', 'on'); f.set('money.email', 'on');
   assert.deepEqual(readForm(f), { reminders: { email: true, text: false } });
+});
+test('a page opened before an unsubscribe does not switch the rest on again: only what changed is an answer', () => {
+  const f = new FormData();
+  for (const k of ['offers.email=1', 'reminders.email=1']) f.append('shown', k);
+  f.set('offers.email', 'on'); // still ticked on the old page
+  assert.deepEqual(readForm(f), { reminders: { email: false } });
 });
 test('the app sends the same answers, and only switches', () => {
   assert.deepEqual(readPicked({ reminders: { text: false } }), { reminders: { text: false } });

@@ -58,13 +58,13 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 > Good to know: **Unfinished form** means that the person typed their contact in a form and left without sending it. The lead comes ten minutes later. Nothing is sent to them by itself. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.
 
-> Good to know: a new lead has turns. First one Sales person at work gets it, **Your turn** in the alert, for five minutes. Then everybody in Sales can take it. Ten minutes later an Admin hears of it. You are at work when you used the site or the app in the last half hour, or inside your call hours, and not on a day off. In the turn of a colleague you can read the lead and write a note, but not claim or answer it. With one person in Sales there are no turns.
+> Good to know: a new lead has turns. First one Sales person at work gets it, the alert says Your turn, for five minutes. Then everybody in Sales can take it. Ten minutes later an Admin hears of it. You are at work when you used the site or the app in the last half hour, or inside your call hours, and not on a day off. In the turn of a colleague you can read the lead and write a note, but not claim or answer it. With one person in Sales there are no turns.
 
 > Good to know: a new lead that nobody takes alerts Sales again after an hour, then after two, four and more, five times at most, between 8 am and 9 pm.
 
 > Tip: a seller who left a phone number gets a call first. The lead page says so until the first reply is logged.
 
-> Good to know: a lead who left only a phone number and does not answer is tried four times in all, your first call included: about one, two and four days after the time before, between 9 am and 8 pm. When the site may text them, it sends one text and the step after that is a call. Otherwise you get a To do, **Call this lead again**. It opens the lead. Call, then press what came of it: that closes the To do. After a day the To do says **Late** and goes to the top. **Talked** ends the steps, and so does a day you chose yourself to call again.
+> Good to know: a lead who left only a phone number and does not answer is tried four times in all, your first call included: about one, two and four days after the time before, between 9 am and 8 pm. When the site may text them, it sends one text and the step after that is a call. Otherwise you get a To do, **Call this lead again**. It opens the lead. Call, then press what came of it: that closes the To do. After a day the To do says **Late** and goes to the top. A call that reached them ends the steps, and so does a day you chose yourself to call again.
 
 > Watch out: you see the full number only on a lead you hold. If you need a number on a lead you do not hold, press **Ask an Admin to show the number**. An Admin gets a to-do, and you get an alert when the number is shown to you.
 
@@ -400,7 +400,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 1. Open **Money**. Add each expense with the date paid, the category, the amount and who was paid, then press **Add the expense**.
 2. In the list, press **Add the receipt**: take a photo or choose a PDF. With no receipt, say why under **There is no receipt**.
 3. If a person paid with their own money, choose them under **Who paid**. When you have sent their money, press **Record the pay back** with the day. This only records it. Nobody records their own pay back.
-4. Tick **It comes back every month** for a monthly cost. The next one waits under **Expenses to check**: press **Confirm**, or **Not this month**. It is in the books only after **Confirm**. **Stop** ends it.
+4. Tick **It comes back every month: wait for me to confirm the next one** for a monthly cost. The next one waits under **Expenses to check**: press **Confirm**, or **Not this month**. It is in the books only after **Confirm**. **Stop** ends it.
 5. On the first working day of the month you get one To do. It opens the list of expenses without a receipt and repeating costs that wait. It closes by itself when nothing waits.
 6. The statement shows money in and out by ledger account for the month. **Statement CSV**, **Expenses CSV** and **Statement PDF** are for the bookkeeper.
 7. Last month's statement is drafted on the 1st; once an Admin finalises it, that month takes no more changes.
@@ -543,7 +543,7 @@ Sales, Intake and Finance each have their own desk; an Admin sees every document
 
 1. Open **My account** in the Help group and find **Your emails**. The app has the same page. Every email to you also has the link **Choose which emails you get** at its foot.
 2. Untick an email to stop it and press **Save my choices**. You change only your own. Your alerts and To do stay as they are.
-3. **Morning digest**: what waits for you today. **Evening digest**: what happened today and what is still open, at 6 pm. **Weekly digest**: last week in numbers and what is stuck, Monday at 8 am. An Admin can change the evening and the weekly hour.
+3. The morning digest: what waits for you today. The evening digest: what happened today and what is still open, at 6 pm. The weekly digest: last week in numbers and what is stuck, Monday at 8 am. An Admin can change the evening and the weekly hour.
 4. Each line of a digest opens the sale, lead, payout or check it is about. When there is nothing to say, nothing is sent.
 5. Emails about payouts, a device that needs a decision, documents to sign and your access always come.
 

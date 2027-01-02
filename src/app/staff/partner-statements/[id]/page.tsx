@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { stop } from '@almash/kit/time';
 import { notFound, redirect } from 'next/navigation';
 import { KINDS, monthLabel, outcome, stateOf, sums, type StaffStatement } from '@/features/partner-statements/doc';
 import { CorrectionFields } from '@/features/partner-statements/Correction';
@@ -25,7 +26,7 @@ export default async function PartnerStatementOne({ params }: { params: Promise<
         <div>
           {s.status === 'draft' ? <Card title="Check it" warn><p className="pm" style={{ marginBottom: '.6rem' }}>Read every line. The lines stay as they are once you press the button, and an Admin is asked to approve.</p>
             <ActForm call="staff_do" name="partner_statement_check" hidden={{ id, 'n:net_cents': String(s.net_cents) }} label={`Checked: ${cadExact(s.net_cents)} is right`} variant="primary" inline done="Checked. An Admin approves it now." /></Card> : null}
-          {s.status === 'checked' ? <Card title="Approve it" warn><p className="pm" style={{ marginBottom: '.6rem' }}>Checked by {s.checked_by}, {when(s.checked_at)}. {!admin ? 'It waits for an Admin.' : own ?? 'The partner gets it by email when you approve. The money goes out with the next payout run.'}</p>
+          {s.status === 'checked' ? <Card title="Approve it" warn><p className="pm" style={{ marginBottom: '.6rem' }}>Checked by {s.checked_by}, {stop(when(s.checked_at))} {!admin ? 'It waits for an Admin.' : own ?? 'The partner gets it by email when you approve. The money goes out with the next payout run.'}</p>
             <div className="pf__end">{admin && !own ? <ActForm call="admin_do" name="partner_statement_approve" hidden={{ id }} label="Approve it" variant="primary" inline confirm={`Approve this statement? ${s.partner} gets it by email.`} done="Approved. The partner has it." /> : null}
               <ActForm call="staff_do" name="partner_statement_reopen" hidden={{ id }} label="Back to draft" inline done="It is a draft again." /></div></Card> : null}
           <Card title="Lines"><Table caption="Statement lines" list={{ tools: false }} rows={s.lines} rowKey={(l) => l.earning ?? l.correction ?? l.label} empty="Nothing on it yet." cols={[

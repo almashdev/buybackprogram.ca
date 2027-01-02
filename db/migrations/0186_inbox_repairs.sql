@@ -305,9 +305,6 @@ select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$app.ledger_r
   $n$app.ledger_reverse(r.i, r.k, 'payout_back', app.ledger_day(now()), 'Payout came back for ' || coalesce((select s.code from app.payout y join app.sale s on s.id = y.sale_id where y.id = split_part(r.i, ':', 2)::uuid), 'a sale'))$n$);
 select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$select 'correction:' || y.id, 6, y.id::text from app.payout y where y.kind = 'correction' and y.status = 'sent' and not exists (select 1 from app.journal j where j.source_key = 'correction:' || y.id)$o$,
   $n$select 'correction:' || app.payout_key(y.id, y.back_n), 6, y.id::text from app.payout y where y.kind = 'correction' and y.status = 'sent' and not exists (select 1 from app.journal j where j.source_key = 'correction:' || app.payout_key(y.id, y.back_n))$n$);
--- 0183 and 0184 both took number 17, so an expense that was paid back was looked for among the corrections of partners and never posted
-select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$e.back_n, 17, e.id::text$o$, $n$e.back_n, 20, e.id::text$n$);
-select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$when 17 then perform app.ledger_post(r.k, 'expense'$o$, $n$when 20 then perform app.ledger_post(r.k, 'expense'$n$);
 
 do $$ declare f regprocedure; begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'app'::regnamespace and (p.proname like '\_inbox\_%' or p.proname in ('inbox_waiting', '_chat_said', 'payout_came_back', 'payout_key')) loop

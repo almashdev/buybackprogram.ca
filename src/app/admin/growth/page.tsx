@@ -78,7 +78,7 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
       <Card title="Social plan"><p className="pm" style={{ marginBottom: '.5rem' }}>{SOCIAL_INTRO} An approved post goes to the Facebook page at its time by itself.</p>
         <SocialPlanView plan={plan} origin={env.appUrl} monthHref={(m) => `/admin/growth?month=${m}`} Form={SocialForm} /></Card>
 
-      <Card title="Referral partners"><p className="pm" style={{ marginBottom: '.5rem' }}>A request within 30 days of a partner&apos;s link is theirs. They sign the terms on their page once you approve them in <Link className="underline" href="/admin/settings#partner-terms">Settings</Link>. A partner is paid by an approved <Link className="underline" href="/staff/partner-statements">monthly statement</Link>, with the <Link className="underline" href="/staff/payout-run">payout run</Link>.</p>
+      <Card title="Referral partners"><p className="pm" style={{ marginBottom: '.5rem' }}>A request within 30 days of a partner&apos;s link is theirs. They sign the <Link className="underline" href="/admin/settings#partner-terms">terms</Link> first. They are paid by an approved <Link className="underline" href="/staff/partner-statements">statement</Link>, with the <Link className="underline" href="/staff/payout-run">payout run</Link>.</p>
         <ActForm call="admin_do" name="partner_save" label="Add or update a partner" done="Saved.">
           <label className="pl" htmlFor="pt-n">Name</label><input id="pt-n" name="name" className="pi" maxLength={80} />
           <label className="pl" htmlFor="pt-s">Link name (letters, digits, dashes)</label><input id="pt-s" name="slug" className="pi" maxLength={40} placeholder="for-example-repair-shop" />

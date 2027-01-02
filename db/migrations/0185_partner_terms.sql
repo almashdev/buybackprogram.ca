@@ -2,6 +2,7 @@
 -- version again before a day an Admin sets, and nothing new is paid without it. Either side ends the partnership with notice. Plus the word
 -- "available" for a time nobody has taken. Copied from the owner agreement of a sister site and the bill of sale here.
 -- docs/changes/2027-01-02-0185_partner_terms.md. Test: db/tests/99_zzzzzzzz_partner_terms.sql.
+-- locks-ok: one new row and one column on a table of a few rows.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
 begin
@@ -21,6 +22,8 @@ insert into app.notification_type (code, audience, category, label) values
   ('partner_terms_signed', 'seller', 'transactional', 'Partner: the signed terms'),
   ('partner_ending', 'seller', 'transactional', 'Partner: the partnership ends or goes on'),
   ('staff_partner_ending', 'staff', 'staff', 'Staff: a partner ends the partnership');
+update app.notification_type set choice = 'legal' where code in ('partner_terms_to_sign', 'partner_terms_reminder', 'partner_terms_signed', 'partner_ending');
+update app.notification_type set choice = 'staff_money' where code = 'staff_partner_ending';
 insert into app.todo_rule (src, role, admin_only) values ('partner_terms', 'admin', 'Only an Admin works with partners.');
 
 -- ================================================================ 1. the text
