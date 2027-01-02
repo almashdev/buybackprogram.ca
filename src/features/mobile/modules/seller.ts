@@ -4,6 +4,8 @@ import { refusalMessage } from '@almash/kit/db';
 import { encryptField, fieldKeysFromEnv, last4 } from '@almash/kit/security';
 import { env } from '@/lib/env';
 import { qrMatrix } from '@/portable/checklist/qr';
+import { slotDays } from '@/features/calls/model';
+import { callPage, submitCall } from '@/server/calls';
 import { rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
 import { runMail } from '@/server/mail';
@@ -14,7 +16,7 @@ import { full, sellerAuthHandlers } from './seller-auth';
 import { sellerGoogleHandlers } from './seller-google';
 import { sellerPushHandlers } from './seller-push';
 import { sellerFileHandlers } from './seller-files';
-import { ACT_DONE, TOKEN, UUID, readAct, readBank, readBirthday, readDeleteWord, readProfile, readReview } from './seller-core';
+import { ACT_DONE, TOKEN, UUID, nameSaved, readAct, readBank, readBirthday, readDeleteWord, readName, readProfile, readReview } from './seller-core';
 import { matrixRows, shapeHome, shapePartner, shapeProfile, shapeRequest, shapeReview, shapeRewards, shapeSale, shapeSavedQuote, shapeSlip, shapeUpdates, type SaleIn, type TipIn } from './seller-shape';
 
 const mailSoon = () => after(() => runMail().catch(() => undefined));
@@ -84,6 +86,12 @@ export const sellerHandlers: Handler[] = [
     mailSoon();
     return { message: 'Saved.' };
   } },
+  { method: 'POST', pattern: '/seller/name', auth: 'seller', perMinute: 5, write: true, run: async (c) => {
+    if (!(await allowed('seller_name', c.seller!.id, 5, '1 day'))) return refuse('You changed your name a few times today. Try again tomorrow, or write to us.', 'rate');
+    const r = await guard(() => rpc<{ id_again: boolean }>('seller_name_save', { p_seller: c.seller!.id, p_name: readName(c.body) }));
+    mailSoon();
+    return { message: nameSaved(r.id_again) };
+  } },
   // Direct deposit: the account number is encrypted here before it reaches the database, as on the site. Never returned.
   { method: 'POST', pattern: '/seller/bank', auth: 'seller', perMinute: 10, write: true, run: async (c) => {
     if (!(await allowed('seller_bank', c.seller!.id, 10, '1 hour'))) return refuse('Too many tries. Wait an hour, or call us.', 'rate');
@@ -143,8 +151,9 @@ export const sellerHandlers: Handler[] = [
       return q ? { quote: shapeSavedQuote(q) } : refuse('That request was not found.', 'not_found');
     }
     if (!TOKEN.test(t)) return refuse('That request was not found.', 'not_found');
-    const [r, site] = await Promise.all([rpc<Parameters<typeof shapeRequest>[0] | null>('my_request', { p_token: t }), siteFacts()]);
-    return r ? { request: shapeRequest(r, { email: site.site_email, reply: site.reply_time_text }) } : refuse('That request was not found.', 'not_found');
+    const [r, site, call] = await Promise.all([rpc<Parameters<typeof shapeRequest>[0] | null>('my_request', { p_token: t }), siteFacts(), callPage(t).catch(() => null)]);
+    const talk = call?.call ? { heading: 'Your call', text: `We call you on ${call.call.when}.`, button: 'Move or cancel the call' } : r?.status !== 'closed' && call?.slots.length ? { heading: 'Would you rather talk?', text: `Pick a time and we call you. It takes about ${call.minutes} minutes.`, button: 'Pick a time for a call' } : null;
+    return r ? { request: shapeRequest(r, { email: site.site_email, reply: site.reply_time_text }), talk } : refuse('That request was not found.', 'not_found');
   } },
   { method: 'POST', pattern: '/seller/request/:token/accept', auth: 'public', perMinute: 10, write: true, run: async (c) => {
     const t = c.params.token!;
@@ -152,6 +161,17 @@ export const sellerHandlers: Handler[] = [
     if (!(await allowed('seller', (await clientKey()).key, 40, '1 hour'))) return refuse('Too many tries from this connection. Wait a little, or call us.', 'rate');
     const r = await guard(() => rpc<{ token: string }>('accept_now', { p_lead_token: t }));
     return { sale_token: r.token };
+  } },
+  // a booked call (0175): the free times, then book, move or cancel. With a token it is the call of one lead
+  ...['/seller/call', '/seller/call/:token'].map((pattern): Handler => ({ method: 'GET', pattern, auth: 'public', perMinute: 60, run: async (c) => {
+    const p = await callPage(c.params.token ?? null);
+    return p ? { ...p, days: slotDays(p.slots), slots: undefined } : refuse('That link does not work any more.', 'not_found');
+  } })),
+  { method: 'POST', pattern: '/seller/call', auth: 'public', perMinute: 20, write: true, run: async (c) => {
+    const r = await submitCall((c.body && typeof c.body === 'object' ? c.body : {}) as Record<string, unknown>, true);
+    if (!r.ok) return refuse(r.message);
+    mailSoon();
+    return { token: r.token ?? null };
   } },
   { method: 'GET', pattern: '/seller/partner/:token', auth: 'public', perMinute: 30, run: async (c) => {
     const t = c.params.token!;

@@ -38,14 +38,14 @@ export function readLinkUse(b: unknown): { token: string; purpose: 'sign_in' | '
 export const PURPOSE: Record<string, 'sign_in' | 'reset' | 'set_password'> = { in: 'sign_in', reset: 'reset', set: 'set_password' };
 export const linkPurpose = (p: string | null | undefined) => PURPOSE[p ?? 'in'] ?? 'sign_in';
 
-export const ACTIONS = ['accept', 'decline', 'final_accept', 'final_decline', 'message', 'tip', 'test_start', 'ready', 'cancel'] as const;
+export const ACTIONS = ['accept', 'sign_again', 'decline', 'final_accept', 'final_decline', 'message', 'tip', 'test_start', 'ready', 'cancel'] as const;
 export type Action = (typeof ACTIONS)[number];
 /** The parameters the site's sellerAct builds for the database function seller_act, from the app's JSON body. */
 export function readAct(body: unknown, who: { key: string | null; ua: string | null }): { ok: true; action: Action; p: Record<string, unknown> } | { ok: false; message: string } {
   const o = obj(body); const action = String(o.action);
   if (!(ACTIONS as readonly string[]).includes(action)) return { ok: false, message: 'That action is not available.' };
   const a = obj(o.address), d = obj(o.declares);
-  const p: Record<string, unknown> = action === 'accept' ? {
+  const p: Record<string, unknown> = action === 'accept' || action === 'sign_again' ? {
     name: str(o.name, 120), signer_title: str(o.signer_title, 80), email: str(o.email, 200), route: str(o.route, 10), payout_method: str(o.payout_method, 20), payout_detail: str(o.payout_detail, 200),
     address: { line1: str(a.line1, 120), line2: str(a.line2, 80), city: str(a.city, 80), province: str(a.province, 2), postal: str(a.postal, 8) },
     declares: { owner: d.owner === true, not_stolen: d.not_stolen === true, signed_out: d.signed_out === true, truthful: d.truthful === true },
@@ -58,9 +58,12 @@ export function readAct(body: unknown, who: { key: string | null; ua: string | n
     : action === 'tip' ? { cents: str(o.dollars, 12) ? Math.round(Number(amountText(str(o.dollars, 12)!)) * 100) : Number(str(String(o.cents ?? ''), 12)) } : {};
   return { ok: true, action: action as Action, p };
 }
-export const ACT_DONE: Record<Action, string> = { message: 'Sent. We reply by email.', accept: 'Signed. Thank you.', tip: 'Thank you. The team will see it.', test_start: 'Your test code is ready.', final_accept: 'Signed. Thank you.', decline: 'Saved.', final_decline: 'Saved.', ready: 'Saved.', cancel: 'Your sale is cancelled.' };
+export const ACT_DONE: Record<Action, string> = { message: 'Sent. We reply by email.', accept: 'Signed. Thank you.', sign_again: 'Signed. Thank you.', tip: 'Thank you. The team will see it.', test_start: 'Your test code is ready.', final_accept: 'Signed. Thank you.', decline: 'Saved.', final_decline: 'Saved.', ready: 'Saved.', cancel: 'Your sale is cancelled.' };
 
 export function readProfile(b: unknown) { const o = obj(b); return { payout_method: str(o.payout_method, 20), payout_detail: str(o.payout_detail, 200), phone: str(o.phone, 20) }; }
+export const readName = (b: unknown): string => str(obj(b).name, 120) ?? '';
+/** What the seller reads after a new name is saved (website and app). */
+export const nameSaved = (idAgain: boolean) => (idAgain ? 'Saved. We look at your ID again with this name before we pay you.' : 'Saved.');
 export function readBank(b: unknown): { ok: true; digits: string; holder: string; institution_no: string; transit_no: string } | { ok: false; message: string } {
   const o = obj(b); const digits = (str(o.account_no, 30) ?? '').replace(/\D/g, '');
   if (digits.length < 7 || digits.length > 12) return { ok: false, message: 'Type the account number (7 to 12 digits).' };

@@ -1,11 +1,11 @@
 import 'server-only';
 import { after } from 'next/server';
-import { crossSiteWriteRefused } from '@almash/kit/security';
 import type { SignMail } from '@almash/kit/sign-docs';
 import { createSignDocs } from '@almash/kit/sign-docs/server';
 import type { AppFunction } from '@/lib/db/types';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/request-safety';
+import { crossSite } from './cross-site';
 import { door, rpc } from './db';
 import { store } from './files';
 import { getStaff, type Staff } from './staff';
@@ -28,8 +28,7 @@ export const signDocs = createSignDocs<Pick<Staff, 'id' | 'aal'>>({
   mail,
   isRefusal,
   origin: () => env.appUrl,
-  // the proxy refuses a write from another website first; this one stays for a route that is ever left out of it
-  crossSite: (req) => { const u = new URL(req.url); return crossSiteWriteRefused(req.method, `${u.protocol}//${req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? u.host}${u.pathname}`, req.headers.get('origin'), req.headers.get('sec-fetch-site'), []); },
+  crossSite,
   clientIp: (h) => clientIp((n) => h.get(n), env.appEnv === 'production'),
   salt: env.visitorSalt,
   timeZone: 'America/Toronto',

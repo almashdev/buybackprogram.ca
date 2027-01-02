@@ -6,8 +6,11 @@ import { shortDay, stop } from '../../../lib/dates.ts';
 import { STATE_WORD, stateLine, type DocRow, type DocView } from '@almash/kit/sign-docs';
 import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
+import { newsLines, type ShopNewsStats } from '../../shop/news-stats.ts';
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model';
-import { cad, csvCell, monthLabel, monthOf, when } from './staff-ops-shape.ts';
+import { csvCell, monthLabel, monthOf, when } from './staff-ops-shape.ts';
+import { cadExact } from '../../../lib/cad.ts';
+import { LIST_VIEWS, METHODS, STATES, TONE, personLabel, taxLabel, type Form as InvoiceForm, type Invoice, type List as InvoiceList } from '../../invoices/doc.ts';
 import { bankVerifyAct, banksSwitch, commissionAdmin, moneyAdmin, payoutAdminActs, reviewAdmin, type Me } from './staff-ops-admin.ts';
 
 const tone = (t: 'ok' | 'warm' | 'bad' | 'muted' | 'hot'): Tone => (t === 'ok' ? 'ok' : t === 'bad' || t === 'hot' ? 'bad' : t === 'warm' ? 'warn' : 'quiet');
@@ -51,14 +54,14 @@ export function moneyPage(d: MoneyData, tips: Tips, month: string, today = new D
   const stmt = [['account', 'line', 'items', 'in', 'out'].join(','), ...d.statement.lines.map((l) => [l.gl, csvCell(l.label), l.count, l.side === 'in' ? (l.cents / 100).toFixed(2) : '', l.side === 'out' ? (l.cents / 100).toFixed(2) : ''].join(','))].join('\n');
   const exp = [['date', 'account', 'category', 'paid_to', 'note', 'amount'].join(','), ...d.expenses.map((e) => [csvCell(e.spent_on), csvCell(e.gl), csvCell(e.category), csvCell(e.vendor), csvCell(e.note), (Number(e.amount_cents) / 100).toFixed(2)].join(','))].join('\n');
   const blocks: Block[] = [
-    { t: 'table', title: `${monthLabel(month)}: ${d.status === 'live' ? 'so far' : d.status}`, head: ['Account', 'Line', 'Items', 'In', 'Out'], empty: 'Nothing here yet.', rows: d.statement.lines.map((l) => [l.gl, l.label, String(l.count), l.side === 'in' ? cad(l.cents) : '', l.side === 'out' ? cad(l.cents) : '']) },
-    { t: 'text', text: `In ${cad(d.statement.in_cents)}, out ${cad(d.statement.out_cents)}. Device purchases are stock until resold, so this is cash for the month, not profit.` }
+    { t: 'table', title: `${monthLabel(month)}: ${d.status === 'live' ? 'so far' : d.status}`, head: ['Account', 'Line', 'Items', 'In', 'Out'], empty: 'Nothing here yet.', rows: d.statement.lines.map((l) => [l.gl, l.label, String(l.count), l.side === 'in' ? exact(l.cents) : '', l.side === 'out' ? exact(l.cents) : '']) },
+    { t: 'text', text: `In ${exact(d.statement.in_cents)}, out ${exact(d.statement.out_cents)}. Device purchases are stock until resold, so this is cash for the month, not profit.` }
   ];
   if (d.status !== 'final') blocks.push({ t: 'form', title: 'Add the expense', act: { name: 'expense_add', label: 'Add the expense', done: 'Added.', fields: [
     f('spent_on', 'Date paid', 'date', { required: true, hint: monthOf(today).slice(0, 8) + String(today.getDate()).padStart(2, '0') }), f('category', 'Category', 'pick', { options: d.categories.map((c) => ({ value: c.slug, label: c.label })), value: d.categories[0]?.slug }),
     f('amount_cents', 'Total paid in dollars, tax included', 'money', { required: true }), f('tax_cents', 'GST/HST on the bill (optional)', 'money'),
     f('paid_from', 'Paid from', 'pick', { options: [{ value: '1010', label: 'Bank account' }, { value: '1020', label: 'Cash' }], value: '1010' }), f('vendor', 'Paid to', 'text', { required: true }), f('note', 'Note (optional)')] } });
-  blocks.push({ t: 'list', title: 'Expenses', empty: 'No expenses this month.', items: d.expenses.map((e) => ({ key: e.id, title: e.vendor + (e.note ? `: ${e.note}` : ''), lines: [e.spent_on, `${e.category} (${e.gl})`, cad(e.amount_cents)],
+  blocks.push({ t: 'list', title: 'Expenses', empty: 'No expenses this month.', items: d.expenses.map((e) => ({ key: e.id, title: e.vendor + (e.note ? `: ${e.note}` : ''), lines: [e.spent_on, `${e.category} (${e.gl})`, exact(e.amount_cents)],
     acts: d.status !== 'final' ? [{ name: 'expense_remove', label: 'Remove', kind: 'danger', confirm: 'Remove this expense?', done: 'Removed.', values: { id: e.id } }] : undefined })) });
   blocks.push({ t: 'text', title: 'Tips from sellers', text: "Taken from the seller's payout and owed to staff (Tips payable, 2220), paid with pay." });
   blocks.push({ t: 'table', title: 'Tips by person', head: ['Person', 'Tips', 'Total'], empty: 'No tips yet.', rows: tips.people.map((r) => [r.name, String(r.n), exact(r.cents)]) });
@@ -77,7 +80,7 @@ export interface Payout { id: string; sale_id: string; sale_code: string; title:
 export interface PayoutsData { limit_cents: number; me: string; awx_on: boolean; rows: Payout[]; totals: { due_cents: number; due_count: number; to_approve: number; sent_today_cents: number; sent_30d_cents: number };
   days: Array<{ day: string; ledger_cents: number; count: number; bank_cents: number | null; matched: boolean | null; note: string | null }> }
 export interface Banks { on: boolean; banks: Array<{ id: string; seller_id: string; seller_name: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean; verified_name: string | null; created_at: string; phone: string | null }> }
-export const PAYOUT_VIEWS = [['open', 'To pay'], ['approve', 'To approve'], ['sent', 'Sent'], ['days', 'Days and reconciliation'], ['banks', 'Bank accounts']] as const;
+export const PAYOUT_VIEWS = [['open', 'To pay'], ['late', 'Late'], ['approve', 'To approve'], ['sent', 'Sent'], ['days', 'Days and reconciliation'], ['banks', 'Bank accounts']] as const;
 const awx = (a: NonNullable<Payout['awx']>): string => (a.queued ? (a.transfer_id ? `Airwallex is sending it (${(a.status ?? 'made').toLowerCase()})` : a.error ? `Airwallex: ${a.error}` : 'On Airwallex: sends within minutes') : a.error ?? '');
 /** The state line the website shows for a payout. */
 export function payoutState(y: Payout): string {
@@ -89,11 +92,10 @@ export function payoutState(y: Payout): string {
   if (y.status === 'approved') return `Approved by ${y.approved_name}`;
   return y.status;
 }
-/** The actions on one payout. Approving a payout above the Finance limit stays on the website (a second person, an Admin). */
+/** The actions on one payout for Finance and Admin. An Admin's own (approve, take off Airwallex): payoutAdminActs. */
 export function payoutActs(y: Payout, awxOn: boolean): Act[] {
   // Same order as the website's Payouts table. Sending, marking sent or failed and the Airwallex queue move money out: the app runs
-  // them only after Face ID and the authenticator code (money: true). Approving above the Finance limit and taking a payout off
-  // Airwallex stay on the website; the database still needs a second person above the limit.
+  // them only after Face ID and the authenticator code (money: true). Above the limit the database needs a second person, an Admin.
   if (y.status === 'sent') return [{ name: 'payout_fail', label: 'It came back', kind: 'danger', money: true, confirm: 'Mark this payout as failed? The seller is asked to check their payout details.', done: 'Marked as failed.', values: { id: y.id }, fields: [{ key: 'reason', label: 'Reason', kind: 'text' }] }];
   if (y.blockers.length) return [];
   if (y.status === 'due' || y.status === 'failed') return [{ name: 'payout_prepare', label: 'Checked: ready to send', done: 'Ready.', values: { id: y.id } }];
@@ -109,25 +111,25 @@ export function payoutsCsv(rows: Array<Record<string, string | number | null>>):
 }
 export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, csv: string | null, me: Me | null = null): Page {
   const v = PAYOUT_VIEWS.some(([x]) => x === view) ? view : 'open';
-  const blocks: Block[] = [{ t: 'tiles', items: [{ k: 'To pay', v: `${d.totals.due_count}\n${cad(d.totals.due_cents)}`, warn: d.totals.due_count > 0 }, { k: 'To approve', v: String(d.totals.to_approve), warn: d.totals.to_approve > 0 }, { k: 'Sent today', v: cad(d.totals.sent_today_cents) }, { k: 'Sent in 30 days', v: cad(d.totals.sent_30d_cents) }] }];
+  const blocks: Block[] = [{ t: 'tiles', items: [{ k: 'To pay', v: `${d.totals.due_count}\n${exact(d.totals.due_cents)}`, warn: d.totals.due_count > 0 }, { k: 'To approve', v: String(d.totals.to_approve), warn: d.totals.to_approve > 0 }, { k: 'Sent today', v: exact(d.totals.sent_today_cents) }, { k: 'Sent in 30 days', v: exact(d.totals.sent_30d_cents) }] }];
   if (v === 'banks' && banks) {
     blocks.push({ t: 'text', title: 'Direct deposit through Airwallex', text: `Airwallex payouts are ${banks.on ? 'on' : 'off'}.${banks.on ? ' Sellers can choose direct deposit, and a payout to a verified account can be sent through Airwallex.' : ' Direct deposit is not offered and every payout is sent by hand.'}` });
     blocks.push({ t: 'list', title: 'Bank accounts', empty: 'No seller has given a bank account yet.', items: banks.banks.map((x) => ({ key: x.id, title: x.seller_name, lines: [`${x.holder}: institution ${x.institution_no}, transit ${x.transit_no}, ending ${x.last4}`, `Added ${when(x.created_at)}`], badges: [x.verified ? badge(`verified${x.verified_name ? ` by ${x.verified_name}` : ''}`, 'ok') : badge('to verify', 'warm')], acts: bankVerifyAct(x.id, x.verified, me) })) });
     blocks.push(...banksSwitch(banks.on, me));
     blocks.push({ t: 'text', text: 'Call the seller on the number in their account, read back the numbers, then verify. Airwallex never pays an account nobody verified.' });
   } else if (v === 'days') {
-    blocks.push({ t: 'list', title: 'Days', empty: 'No payouts sent in the last 45 days.', items: d.days.map((x) => ({ key: x.day, title: x.day, lines: [`Payouts: ${x.count}`, `Ledger total: ${cad(x.ledger_cents)}`, ...(x.bank_cents === null ? [] : [`Bank total: ${cad(x.bank_cents)}`])],
+    blocks.push({ t: 'list', title: 'Days', empty: 'No payouts sent in the last 45 days.', items: d.days.map((x) => ({ key: x.day, title: x.day, lines: [`Payouts: ${x.count}`, `Ledger total: ${exact(x.ledger_cents)}`, ...(x.bank_cents === null ? [] : [`Bank total: ${exact(x.bank_cents)}`])],
       badges: [x.matched === null ? badge('not reconciled', 'warm') : x.matched ? badge('matches', 'ok') : badge('does not match', 'bad')],
       acts: [{ name: 'payout_day_reconcile', label: 'Reconcile', done: 'Saved.', values: { day: x.day }, fields: [f('bank_cents', 'Bank total in dollars', 'money', { required: true })] }] })) });
   } else {
-    blocks.push({ t: 'list', title: PAYOUT_VIEWS.find(([x]) => x === v)![1], empty: v === 'open' ? 'Nothing to pay right now.' : 'Nothing here.', items: d.rows.map((y) => ({
+    blocks.push({ t: 'list', title: PAYOUT_VIEWS.find(([x]) => x === v)![1], empty: v === 'open' ? 'Nothing to pay right now.' : v === 'late' ? 'Every payout is inside the promised time.' : 'Nothing here.', items: d.rows.map((y) => ({
       key: y.id, title: y.sale_code, to: `/staff/sales/${y.sale_id}`,
       badges: [...(y.kind === 'correction' ? [{ text: 'correction', tone: 'quiet' as Tone }] : []), ...(y.late ? [badge('late', 'bad')] : [])],
       lines: [...(y.seller_name ? [y.seller_name] : []), `Amount: ${exact(y.amount_cents)}`, ...([y.method, y.detail].filter(Boolean).length ? [`Pay by ${PAY_BY[String(y.method)] ?? y.method}${y.detail ? `: ${y.detail}` : ''}`] : []), payoutState(y), ...(y.status === 'ready' && y.needs_approval ? ['Needs an Admin who did not prepare it'] : [])],
       acts: [...payoutActs(y, d.awx_on), ...payoutAdminActs(y, me)] })) });
     blocks.push({ t: 'text', text: "Check each payout here. Sending the money or marking it sent asks for Face ID and your authenticator code first." });
   }
-  return { title: 'Payouts', purpose: `Every dollar paid to sellers. Finance sends up to ${cad(d.limit_cents)} alone; above that an Admin who did not prepare the payout approves it first.`,
+  return { title: 'Payouts', purpose: `Every dollar paid to sellers. Finance sends up to ${exact(d.limit_cents)} alone; above that an Admin who did not prepare the payout approves it first.`,
     tabs: { param: 'view', current: v, items: PAYOUT_VIEWS.map(([value, label]) => ({ value, label })) }, share: csv ? [{ label: 'Download the ledger (CSV)', filename: 'buyback-payouts.csv', text: csv }] : undefined, blocks };
 }
 
@@ -137,11 +139,11 @@ export interface CommissionsData { month: string; locked: boolean; rows: Array<{
 export function commissionsPage(d: CommissionsData, month: string, me: { id: string; role: string }): Page {
   const mine = d.rows.find((r) => r.staff_id === me.id);
   const blocks: Block[] = [];
-  if (mine) blocks.push({ t: 'kv', title: `${monthLabel(month)}${d.locked ? ' (locked)' : ''}`, rows: [['Paid devices', String(mine.devices)], ['Per device this month', cad(mine.per_device)], ['Taken back', cad(-mine.taken_back)], ['Commission', cad(mine.cents)]] });
+  if (mine) blocks.push({ t: 'kv', title: `${monthLabel(month)}${d.locked ? ' (locked)' : ''}`, rows: [['Paid devices', String(mine.devices)], ['Per device this month', exact(mine.per_device)], ['Taken back', exact(-mine.taken_back)], ['Commission', exact(mine.cents)]] });
   else if (me.role === 'sales') blocks.push({ t: 'text', title: `${monthLabel(month)}${d.locked ? ' (locked)' : ''}`, text: 'No paid devices on your sales yet this month.' });
-  if (me.role === 'admin') blocks.push({ t: 'table', title: `${monthLabel(month)}${d.locked ? ' (locked)' : ''}`, head: ['Person', 'Devices', 'Per device', 'Taken back', 'Commission'], empty: 'No commissions this month.', rows: d.rows.map((r) => [r.name, String(r.devices), cad(r.per_device), cad(-r.taken_back), cad(r.cents)]) });
-  blocks.push({ t: 'list', title: 'Your sales behind it', empty: 'Nothing yet.', items: d.lines.map((l, i) => ({ key: `${l.sale_id}-${i}`, title: l.sale_code, to: `/staff/sales/${l.sale_id}`, lines: [...(l.note ? [l.note] : []), when(l.at)], badges: [l.kind === 'earned' ? badge(`${l.devices} paid devices`, 'ok') : badge(`${cad(-l.cents)} taken back`, 'warm')] })) });
-  blocks.push({ t: 'table', title: 'Tiers', head: ['From devices in the month', 'Per device'], empty: 'Nothing here yet.', rows: d.tiers.map((t) => [String(t.min_devices), cad(t.per_device_cents)]) });
+  if (me.role === 'admin') blocks.push({ t: 'table', title: `${monthLabel(month)}${d.locked ? ' (locked)' : ''}`, head: ['Person', 'Devices', 'Per device', 'Taken back', 'Commission'], empty: 'No commissions this month.', rows: d.rows.map((r) => [r.name, String(r.devices), exact(r.per_device), exact(-r.taken_back), exact(r.cents)]) });
+  blocks.push({ t: 'list', title: 'Your sales behind it', empty: 'Nothing yet.', items: d.lines.map((l, i) => ({ key: `${l.sale_id}-${i}`, title: l.sale_code, to: `/staff/sales/${l.sale_id}`, lines: [...(l.note ? [l.note] : []), when(l.at)], badges: [l.kind === 'earned' ? badge(`${l.devices} paid devices`, 'ok') : badge(`${exact(-l.cents)} taken back`, 'warm')] })) });
+  blocks.push({ t: 'table', title: 'Tiers', head: ['From devices in the month', 'Per device'], empty: 'Nothing here yet.', rows: d.tiers.map((t) => [String(t.min_devices), exact(t.per_device_cents)]) });
   blocks.push(...commissionAdmin(d.locked, month, me));
   const prev = new Date(`${month}T12:00:00Z`); prev.setUTCMonth(prev.getUTCMonth() - 1);
   const pm = `${prev.getUTCFullYear()}-${String(prev.getUTCMonth() + 1).padStart(2, '0')}-01`;
@@ -180,7 +182,7 @@ export function disputesPage(rows: DisputeRow[], now = Date.now()): Page {
       f('kind', 'Kind', 'pick', { options: opts(KIND), value: 'payout' }), f('reason', 'What they say', 'pick', { options: opts(REASON), value: 'not_received' }), f('ref', 'Sale code (BB-...) or shop item number'),
       f('amount_cents', 'Amount in dispute, in dollars', 'money'), f('respond_by', 'Answer due by', 'date'), f('provider_ref', 'Card or court reference (optional)'), f('claim', 'Their words, as received', 'long')] } },
     { t: 'list', title: 'All disputes', empty: 'No disputes. Good.', items: rows.map((r) => ({ key: r.id, title: r.number, to: `/staff/disputes/${r.id}`,
-      lines: [KIND[r.kind] ?? r.kind, REASON[r.reason] ?? r.reason, ...(r.ref ? [`Sale or item: ${r.ref}`] : []), `Amount: ${cad(r.amount_cents)}`, `Answer by ${r.respond_by}`, `Opened ${when(r.opened_at)}`],
+      lines: [KIND[r.kind] ?? r.kind, REASON[r.reason] ?? r.reason, ...(r.ref ? [`Sale or item: ${r.ref}`] : []), `Amount: ${exact(r.amount_cents)}`, `Answer by ${r.respond_by}`, `Opened ${when(r.opened_at)}`],
       badges: [badge(r.status, t(r.status)), ...(r.status === 'open' && new Date(r.respond_by).getTime() - now < 3 * 86400e3 ? [badge('soon', 'hot')] : [])] })) }] };
 }
 type J = Record<string, unknown>;
@@ -199,18 +201,18 @@ export function disputePage(p: Pack): Page {
   const d = p.dispute, s = p.sale, b: Block[] = [];
   b.push({ t: 'text', title: 'Their claim', text: d.claim + (d.provider_ref ? `\nReference: ${d.provider_ref}` : '') });
   b.push({ t: 'text', title: 'Cover letter', text: p.letter });
-  if (s) b.push({ t: 'kv', title: `Sale ${s.code}`, rows: kv([['Device', s.title], ['Offer accepted', cad(s.offer_cents)], ['Final price', s.final_cents !== null ? cad(s.final_cents) : null], ['Why lower', s.final_offer_reason], ['Offer sent', when(s.offered_at as string)], ['Accepted', when(s.accepted_at as string)],
+  if (s) b.push({ t: 'kv', title: `Sale ${s.code}`, rows: kv([['Device', s.title], ['Offer accepted', exact(s.offer_cents)], ['Final price', s.final_cents !== null ? exact(s.final_cents) : null], ['Why lower', s.final_offer_reason], ['Offer sent', when(s.offered_at as string)], ['Accepted', when(s.accepted_at as string)],
     ['Received', when(s.received_at as string)], ['Inspected', when(s.inspected_at as string)], ['Final offer answered', when(s.final_decided_at as string)], ['Paid', when(s.paid_at as string)], ['Seller', s.seller], ['Email', s.email]]) });
   if (p.agreement) b.push({ t: 'kv', title: 'Signed bill of sale', rows: kv([['Signed by', p.agreement.signer], ['Signed', when(p.agreement.signed_at)], ['Version', p.agreement.version], ['Fingerprint (SHA-256)', p.agreement.sha256],
     ['Declarations', Object.entries(p.agreement.declarations).filter(([, v]) => v === true).map(([k]) => words(k)).join(', ')], ['Signed on', p.agreement.device], ['Network key', p.agreement.network_key], ['ID check', p.identity ? `${p.identity.status}, ${when(p.identity.at)}` : 'none']]) });
   if (p.devices.length) {
-    b.push({ t: 'list', title: 'Devices, grading and checks', empty: '', items: p.devices.map((x) => ({ key: String(x.n), title: `${x.n}. ${x.model}${x.storage ? `, ${x.storage}` : ''}`, lines: [`Described / found: ${x.quoted} / ${x.graded ?? 'not graded'}`, `Offered / paid: ${cad(x.offered_cents)} / ${x.final_cents !== null ? cad(x.final_cents) : ''}`,
+    b.push({ t: 'list', title: 'Devices, grading and checks', empty: '', items: p.devices.map((x) => ({ key: String(x.n), title: `${x.n}. ${x.model}${x.storage ? `, ${x.storage}` : ''}`, lines: [`Described / found: ${x.quoted} / ${x.graded ?? 'not graded'}`, `Offered / paid: ${exact(x.offered_cents)} / ${x.final_cents !== null ? exact(x.final_cents) : ''}`,
       ...(x.note ? [`Found: ${x.note}`] : []), ...(x.imei ?? x.serial ? [`IMEI or serial: ${x.imei ?? x.serial}`] : []), `Blacklist and finance check: ${x.imei_check}${x.imei_check_note ? `: ${x.imei_check_note}` : ''}${x.imei_checked_at ? `, ${when(x.imei_checked_at)}` : ''}`,
       `Lock: ${x.lock_state.replace('_', ' ')}`, `Erased: ${x.wiped ? 'yes' : 'no'}`, `Graded: ${when(x.graded_at)}${x.graded_by ? `, ${x.graded_by}` : ''}`] })) });
     if (p.deductions) b.push({ t: 'note', kind: p.deductions.missing_count ? 'bad' : 'ok', text: p.deductions.missing_count ? `evidence missing on ${p.deductions.missing_count} price change(s)` : 'every price change has its evidence' });
   }
   if (p.photos.length) b.push({ t: 'list', title: 'Photos', empty: '', items: p.photos.map((x, i) => ({ key: x.id, title: `${x.kind === 'intake_photo' ? 'Inspection' : 'Seller'} photo ${i + 1}${x.device_n ? `, device ${x.device_n}` : ''}`, lines: [`${when(x.at)}, SHA-256 ${x.sha256.slice(0, 16)}`], images: [{ id: x.id, alt: `Photo ${i + 1}` }] })) });
-  if (p.shop_item) b.push({ t: 'kv', title: 'Shop sale', rows: Object.entries(p.shop_item).map(([k, v]): [string, string] => [words(k), k.endsWith('_cents') ? cad(v as number) : k.endsWith('_at') ? when(v as string) : String(v ?? '')]).filter(([, v]) => v !== '') });
+  if (p.shop_item) b.push({ t: 'kv', title: 'Shop sale', rows: Object.entries(p.shop_item).map(([k, v]): [string, string] => [words(k), k.endsWith('_cents') ? exact(v as number) : k.endsWith('_at') ? when(v as string) : String(v ?? '')]).filter(([, v]) => v !== '') });
   if (p.buyer) { b.push({ t: 'kv', title: 'The buyer', rows: kv([['Name', p.buyer.name], ['Email', p.buyer.email], ['Phone', p.buyer.phone], ['First contact', when(p.buyer.created_at)]]) });
     if (p.buyer.notes.length) b.push({ t: 'list', title: 'Buyer notes', empty: '', items: p.buyer.notes.map((n, i) => ({ key: `n${i}`, title: `${when(n.at)} (${n.kind})`, lines: [n.body] })) }); }
   if (p.payouts.length) b.push({ t: 'table', title: 'Payouts', head: ['Kind', 'Amount', 'Tip left', 'Method', 'Status', 'Reference', 'Sent', 'Approved by'], empty: '', rows: p.payouts.map((y) => [y.kind, exact(y.amount_cents), y.tip_cents ? exact(y.tip_cents) : '', y.method ?? '', y.status, y.reference ?? '', `${when(y.sent_at)}${y.sent_by ? `, ${y.sent_by}` : ''}`, y.approved_by ?? '']) });
@@ -220,7 +222,7 @@ export function disputePage(p: Pack): Page {
   if (p.other_sales.length) b.push({ t: 'list', title: "The seller's other sales", empty: '', items: p.other_sales.map((o) => ({ key: o.code, title: `${o.code}: ${words(o.status)}`, lines: o.paid_at ? [`paid ${when(o.paid_at)}`] : [] })) });
   b.push({ t: 'form', title: 'Update', act: { name: 'dispute_update', label: 'Save', done: 'Saved.', values: { id: d.id }, fields: [
     f('status', 'Status', 'pick', { options: ['open', 'submitted', 'won', 'lost', 'settled', 'closed'].map((x) => ({ value: x, label: x })), value: d.status }), f('note', 'How it ended or what was sent', 'long', { value: d.outcome_note ?? '' })] } });
-  return { title: `Dispute ${d.number}`, purpose: `${KIND[d.kind] ?? d.kind}: ${REASON[d.reason] ?? d.reason}. ${cad(d.amount_cents)}, answer by ${d.respond_by}.`, blocks: [{ t: 'note', kind: d.status === 'won' ? 'ok' : 'warn', text: `Status: ${d.status}` }, ...b] };
+  return { title: `Dispute ${d.number}`, purpose: `${KIND[d.kind] ?? d.kind}: ${REASON[d.reason] ?? d.reason}. ${exact(d.amount_cents)}, answer by ${d.respond_by}.`, blocks: [{ t: 'note', kind: d.status === 'won' ? 'ok' : 'warn', text: `Status: ${d.status}` }, ...b] };
 }
 
 // ---- Risk
@@ -229,7 +231,7 @@ export function riskPage(d: { rows: RiskRow[]; flagged: number; waiting: number 
   return { title: 'Risk', purpose: 'Devices flagged as lost, stolen, financed or locked are held: nothing is paid until an Admin clears the hold on the sale, with a reason.', blocks: [
     { t: 'kv', title: 'Now', rows: [['On hold', String(d.flagged)], ['Waiting for the check', String(d.waiting)]] },
     { t: 'list', title: 'Devices', empty: 'Nothing on hold and nothing waiting.', items: d.rows.map((r) => ({ key: r.device_id, title: `${r.sale_code}: ${r.model}${r.imei_tail ? `, IMEI ending ${r.imei_tail}` : r.serial_tail ? `, serial ending ${r.serial_tail}` : ''}`, to: `/staff/sales/${r.sale_id}`,
-      lines: [`${r.note ?? ''}${r.source ? ` (${r.source === 'provider' ? 'device check provider' : 'staff'})` : ''}`.trim(), ...(r.cleared_reason ? [`Lifted ${when(r.cleared_at)}: ${r.cleared_reason}`] : []), ...(r.check === 'flagged' ? [`Held: ${cad(r.held_cents)}`] : []), when(r.at)].filter(Boolean),
+      lines: [`${r.note ?? ''}${r.source ? ` (${r.source === 'provider' ? 'device check provider' : 'staff'})` : ''}`.trim(), ...(r.cleared_reason ? [`Lifted ${when(r.cleared_at)}: ${r.cleared_reason}`] : []), ...(r.check === 'flagged' ? [`Held: ${exact(r.held_cents)}`] : []), when(r.at)].filter(Boolean),
       badges: [badge(r.check === 'clear' && r.cleared_at ? 'hold lifted' : r.check, r.check === 'flagged' ? 'bad' : r.check === 'clear' ? 'ok' : 'warm')] })) }] };
 }
 
@@ -249,25 +251,25 @@ export function reviewsPage(r: { rows: Review[]; stats: { published: number; pen
     { t: 'form', title: 'Make a code', act: { name: 'bonus_code_make', label: 'Make a code', done: 'Made. It is at the top of the list.', fields: [
       f('cents', 'Bonus in dollars (1 to 200)', 'money'), f('min_sale_cents', 'Smallest sale it applies to, in dollars (optional)', 'money'), f('email', 'For one person only: their email address (optional)'),
       f('days', 'Days it stays good', 'int', { value: '30' }), f('max_uses', 'How many sales may use it', 'int', { value: '1' }), f('label', 'What it is for (shown on the offer)', 'text', { hint: 'For example: Thank you for coming back' })] } },
-    { t: 'list', title: 'Bonus codes', empty: 'No codes yet.', items: codes.map((c) => ({ key: c.code, title: c.code, lines: [`Bonus: ${c.bps ? extra(c.bps, c.cents) : cad(c.cents)}`, `From: ${c.source}${c.has_email ? ', one person' : ''}`, ...(c.min_sale_cents ? [`Min. sale: ${cad(c.min_sale_cents)}`] : []), c.bps ? `Used: ${c.uses}, once a person` : `Used: ${c.uses} of ${c.max_uses}`, `Good until ${when(c.expires_at)}`] })) }] };
+    { t: 'list', title: 'Bonus codes', empty: 'No codes yet.', items: codes.map((c) => ({ key: c.code, title: c.code, lines: [`Bonus: ${c.bps ? extra(c.bps, c.cents) : exact(c.cents)}`, `From: ${c.source}${c.has_email ? ', one person' : ''}`, ...(c.min_sale_cents ? [`Min. sale: ${exact(c.min_sale_cents)}`] : []), c.bps ? `Used: ${c.uses}, once a person` : `Used: ${c.uses} of ${c.max_uses}`, `Good until ${when(c.expires_at)}`] })) }] };
   page.blocks.push(...reviewAdmin(me));
   return page;
 }
 
 // ---- Shop
 export interface ShopItem { id: string; number: string; title: string; storage: string | null; condition: string; condition_label: string; colour: string | null; description: string | null; price_cents: number; status: 'draft' | 'listed' | 'reserved' | 'sold'; from_sale: boolean; updated_at: string; photos: Array<{ id: string }> }
-export interface ShopData { items: ShopItem[]; ready: Array<{ id: string; model_name: string; storage: string | null; condition: string; sale_code: string }>; conditions: Array<{ id: string; label: string }>; photos_max: number }
+export interface ShopData { items: ShopItem[]; ready: Array<{ id: string; model_name: string; storage: string | null; condition: string; sale_code: string }>; conditions: Array<{ id: string; label: string }>; photos_max: number; news?: ShopNewsStats }
 const NEXT: Record<ShopItem['status'], Array<[ShopItem['status'], string]>> = { draft: [['listed', 'List in the shop']], listed: [['reserved', 'Reserve'], ['sold', 'Mark sold'], ['draft', 'Take off the shop']], reserved: [['sold', 'Mark sold'], ['listed', 'Back to listed']], sold: [] };
 const STATE_TONE = { draft: 'muted', listed: 'ok', reserved: 'warm', sold: 'muted' } as const;
 export function shopPage(d: ShopData): Page {
   const cond = (value?: string): Field => f('condition', 'Condition', 'pick', { options: d.conditions.map((c) => ({ value: c.id, label: c.label })), value: value ?? 'good' });
-  const blocks: Block[] = [];
+  const blocks: Block[] = d.news ? [{ t: 'text', title: 'New devices by email', text: newsLines(d.news).join('\n') }] : [];
   if (d.ready.length) blocks.push({ t: 'form', title: 'Bought devices ready to sell', act: { name: 'resale_save', label: 'Add to the shop list', done: 'Added as a draft. Add photos, then list it.', fields: [
     f('device_id', 'Device', 'pick', { options: d.ready.map((r) => ({ value: r.id, label: `${r.model_name}${r.storage ? `, ${r.storage}` : ''} (${r.condition}), sale ${r.sale_code}` })), value: d.ready[0]!.id }), f('price_cents', 'Price in dollars', 'money'), f('colour', 'Colour (optional)')] } });
   blocks.push({ t: 'form', title: 'Add a device by hand', act: { name: 'resale_save', label: 'Add to the shop list', done: 'Added as a draft. Add photos, then list it.', fields: [
     f('title', 'Model', 'text', { hint: 'For example iPhone 13 Pro' }), f('storage', 'Storage (optional)', 'text', { hint: '128GB' }), cond(), f('colour', 'Colour (optional)'), f('price_cents', 'Price in dollars', 'money'), f('description', 'About this device (optional)', 'long')] } });
   if (!d.items.length) blocks.push({ t: 'text', text: 'No devices in the shop list yet.' });
-  for (const i of d.items) blocks.push({ t: 'list', title: `${i.number}: ${i.title}${i.storage ? `, ${i.storage}` : ''}`, empty: '', items: [{ key: i.id, title: `${cad(i.price_cents)}, ${i.condition_label}${i.colour ? `, ${i.colour}` : ''}${i.from_sale ? ', bought from a seller' : ''}`,
+  for (const i of d.items) blocks.push({ t: 'list', title: `${i.number}: ${i.title}${i.storage ? `, ${i.storage}` : ''}`, empty: '', items: [{ key: i.id, title: `${exact(i.price_cents)}, ${i.condition_label}${i.colour ? `, ${i.colour}` : ''}${i.from_sale ? ', bought from a seller' : ''}`,
     lines: [`Changed ${stop(when(i.updated_at))}`, ...(i.status !== 'sold' && !i.photos.length ? ['No photos yet. A device needs one before it is listed.'] : [])], badges: [badge(i.status, STATE_TONE[i.status])],
     images: i.photos.map((p, n) => ({ id: p.id, alt: `Photo ${n + 1}`, shop: true })), ...(i.status === 'sold' ? {} : { photoFor: i.id, photoMax: d.photos_max }),
     acts: i.status === 'sold' ? [] : [{ name: 'resale_save', label: 'Change the details', kind: 'quiet', done: 'Saved.', values: { id: i.id }, fields: [f('title', 'Model', 'text', { value: i.title }), f('storage', 'Storage', 'text', { value: i.storage ?? '' }), cond(i.condition), f('colour', 'Colour', 'text', { value: i.colour ?? '' }),
@@ -354,4 +356,41 @@ export function agentsPage(d: AgentOverview): Page {
     { t: 'list', title: 'Your requests', empty: 'Nothing yet.', items: d.items.map((i): Item => ({ key: i.id, title: i.title, badges: [badge(STATUS_WORDS[i.status], i.status === 'done' ? 'ok' : i.status === 'handed_back' || i.status === 'failed' ? 'bad' : 'muted')],
       lines: [`${i.number}, ${SOURCE_WORDS[i.source]}, ${when(i.finished_at ?? i.created_at)}`, ...(i.outcome ? [i.outcome] : [])],
       acts: i.status === 'queued' || i.status === 'running' ? [{ name: 'agent_cancel', label: 'Cancel', kind: 'quiet', done: AGENT_DONE.cancel!, values: { id: i.id } }] : [] })) }] };
+}
+
+// ---- Invoices (0176)
+const toFields = (d?: Invoice['doc']): Field[] => { const v = (x: string | null | undefined) => (x ? { value: x } : {}); return [f('to_name', 'Name', 'text', v(d?.to.name)), f('to_company', 'Company', 'text', v(d?.to.company)), f('to_email', 'Email', 'text', v(d?.to.email)), f('to_address', 'Address (optional)', 'long', v(d?.to.address)), f('due_on', 'Due date (optional)', 'date', v(d?.due_on)), f('notes', 'Note on the invoice (optional)', 'long', v(d?.notes))]; };
+export function invoicesPage(d: InvoiceList, view: string, form: InvoiceForm | null): Page {
+  const blocks: Block[] = [{ t: 'tiles', items: [{ k: 'Owed to us', v: cadExact(d.totals.owed_cents) }, { k: 'Late', v: cadExact(d.totals.late_cents), warn: d.totals.late > 0 }, { k: 'Drafts', v: String(d.totals.drafts) }, { k: 'Received, 30 days', v: cadExact(d.totals.paid_30d_cents) }] }];
+  if (form) blocks.push({ t: 'form', title: 'New invoice', intro: 'Save who it is for, then open it to add the lines and send it.', act: { name: 'invoice_save', label: 'New invoice', kind: 'primary', done: 'Saved as a draft. Open it below.',
+    fields: [f('party', 'A lead or a partner (optional)', 'pick', { options: [{ value: '', label: 'Somebody else' }, ...form.people.map((p) => ({ value: p.id, label: personLabel(p) }))] }), ...toFields()] } });
+  blocks.push({ t: 'list', title: LIST_VIEWS.find(([v]) => v === view)?.[1] ?? 'All', empty: view === 'late' ? 'Nothing is late.' : 'No invoices here yet.', items: d.rows.map((i) => ({ key: i.id, title: `${i.number}: ${i.who}`, to: `/staff/invoices/${i.id}`,
+    lines: [...(i.person ? [i.person] : []), `Total: ${cadExact(i.total_cents)}`, ...(i.owed_cents ? [`Still owed: ${cadExact(i.owed_cents)}`] : []), ...(i.due_on ? [`Due: ${shortDay(i.due_on)}`] : [])], badges: [i.late ? badge('late', 'bad') : badge(STATES[i.state], TONE[i.state]), ...(i.changing ? [badge('change not sent', 'warm')] : [])] })) });
+  return { title: 'Invoices', purpose: d.may_write ? 'Write, send and collect. An invoice is never deleted.' : 'Invoices of your own leads. Finance writes them.', tabs: { param: 'view', current: view, items: LIST_VIEWS.map(([value, label]) => ({ value, label })) }, ...(form ? { primary: 'New invoice' } : {}), blocks };
+}
+export function invoicePage(i: Invoice, form: InvoiceForm | null, origin: string): Page {
+  const d = i.doc, w = i.draft, sent = i.versions.length > 0, show = w ?? d, id = i.id, edit = i.may_write && i.status !== 'void' && !!form, b: Block[] = [];
+  if (w && sent) b.push({ t: 'note', kind: 'warn', text: `Version ${w.version} waits to be sent. They still have version ${d.version}, ${cadExact(d.total_cents)}.` });
+  if (w?.hst_cents && form && !form.hst_ready) b.push({ t: 'note', kind: 'bad', text: 'It charges HST, and our GST/HST number is not in Settings yet. An Admin adds it, or take HST off the lines.' });
+  b.push({ t: 'kv', rows: kv([['For', [show.to.company, show.to.name].filter(Boolean).join(', ')], ['Email', show.to.email], ['State', d.late ? 'late' : STATES[d.state]], ['Date', shortDay(d.issued_on)], ['Due', shortDay(show.due_on)], ['Before tax', show.hst_cents ? cadExact(show.subtotal_cents) : null], [taxLabel(show.hst_bps), show.hst_cents ? cadExact(show.hst_cents) : null],
+    ['Total', cadExact(show.total_cents)], ['Paid', d.paid_cents ? cadExact(d.paid_cents) : null], ['Still owed', i.status === 'sent' ? cadExact(d.owed_cents) : null], ['Note', show.notes], ['Lead', i.lead?.name], ['Partner', i.partner], ['Shop devices', i.shop.join(', ')], ['Emailed', i.mailed_at ? `${when(i.mailed_at)} to ${i.sent_to}` : null],
+    ['Reminders', i.reminders ? `${i.reminders}, last ${shortDay(i.reminded_on)}` : null], ['Void', i.void_reason]]) });
+  b.push({ t: 'list', title: 'Lines', empty: 'No lines yet.', items: show.lines.map((l, n) => ({ key: `l${n + 1}`, title: l.description, lines: [`${l.quantity} x ${cadExact(l.unit_cents)}: ${cadExact(l.amount_cents)}`, l.hst ? 'HST added' : 'No HST'],
+    acts: edit ? [{ name: 'invoice_line_set', label: 'Take it off', kind: 'quiet', done: 'Taken off.', values: { id, drop: String(n + 1) }, ...(sent && !w ? { confirm: 'This starts a new version. Nothing is sent yet.' } : {}) }] : [] })) });
+  if (edit && form) {
+    b.push({ t: 'form', title: 'Add a line', act: { name: 'invoice_line_set', label: 'Add a line', done: 'Added.', values: { id }, fields: [...(form.items.length ? [f('item_id', 'A device sold in the shop (optional)', 'pick', { options: [{ value: '', label: 'No device' }, ...form.items.map((x) => ({ value: x.id, label: `${x.number}: ${x.title}, ${cadExact(x.price_cents)}` }))], hint: 'It brings its name and price.' })] : []),
+      f('description', 'For'), f('quantity', 'Quantity', 'money', { value: '1' }), f('unit_cents', 'Price each, before tax', 'money'), f('hst', 'HST', 'pick', { value: String(form.hst_on), options: [{ value: 'true', label: 'Add HST' }, { value: 'false', label: 'No HST' }] })] } });
+    b.push({ t: 'form', title: 'Who it is for', act: { name: 'invoice_save', label: 'Change who, when or the note', kind: 'quiet', done: 'Saved.', values: { id }, fields: toFields(show) } });
+    if (w) b.push({ t: 'form', title: sent ? `Send version ${w.version}` : 'Send it', intro: `${cadExact(w.total_cents)}${w.to.email ? ` to ${w.to.email}` : ''}`, act: { name: 'invoice_send', label: 'Send the invoice', kind: 'primary', done: 'Sent.', confirm: `Send this invoice of ${cadExact(w.total_cents)}?`, values: { id }, fields: [f('by', 'How', 'pick', { value: 'email', options: [{ value: 'email', label: 'By email' }, { value: 'hand', label: 'I hand it over myself' }] })] } });
+    if (w && sent) b.push({ t: 'form', title: 'Drop the change', act: { name: 'invoice_change_drop', label: 'Drop the change', kind: 'quiet', done: 'Dropped.', confirm: 'Drop this change? The sent version stays.', values: { id } } });
+    if (i.status === 'sent' && d.owed_cents > 0) b.push({ t: 'form', title: 'Record a payment', intro: `${cadExact(d.owed_cents)} owed.`, act: { name: 'invoice_pay', label: 'Record a payment', kind: 'primary', done: 'Recorded.', values: { id }, fields: [f('amount_cents', 'Amount that arrived', 'money', { required: true }),
+      f('method', 'How', 'pick', { value: 'etransfer', options: opts(METHODS).filter((o) => o.value !== 'cash' || i.cash) }), f('received_on', 'Day it arrived', 'date', { value: i.today }), f('reference', 'Bank reference (optional)')] } });
+  }
+  if (i.payments.length) b.push({ t: 'list', title: 'Payments', empty: '', items: i.payments.map((p) => ({ key: p.id, title: `${cadExact(p.amount_cents)}, ${METHODS[p.method]}`, lines: [shortDay(p.received_on), ...(p.reference ? [`Reference: ${p.reference}`] : []), ...(p.by ? [`Recorded by: ${p.by}`] : []), ...(p.undone_at ? [`Undone ${stop(when(p.undone_at))} ${p.undone_why ?? ''}`] : [])], badges: p.undone_at ? [badge('undone', 'muted')] : [],
+    acts: edit && !p.undone_at ? [{ name: 'invoice_pay_undo', label: 'Undo this payment', kind: 'danger', done: 'Undone.', values: { id, payment: p.id }, fields: [f('why', 'Why', 'text', { required: true })] }] : [] })) });
+  if (edit && i.status === 'sent') b.push({ t: 'form', title: 'Email it again', act: { name: 'invoice_resend', label: 'Email it again', kind: 'quiet', done: 'Sent again.', values: { id }, fields: [f('to', 'Email', 'text', { required: true, ...(i.sent_to ?? d.to.email ? { value: (i.sent_to ?? d.to.email)! } : {}) })] } });
+  if (edit && !d.paid_cents) b.push({ t: 'form', title: 'Void it', act: { name: 'invoice_void', label: 'Void this invoice', kind: 'danger', done: 'Void.', confirm: 'Void it? This cannot be taken back.', values: { id }, fields: [f('why', 'Why', 'text', { required: true })] } });
+  b.push({ t: 'list', title: 'History', empty: '', items: i.history.map((h, n) => ({ key: `h${n}`, title: h.what, lines: [`${when(h.at)}, ${h.who}`] })) });
+  return { title: sent ? `Invoice ${d.number}` : 'Invoice, draft', ...(i.link ? { share: [{ label: 'Share the private link', filename: `${d.number}.txt`, text: origin + i.link }] } : {}),
+    pdfs: [{ label: 'Open the PDF', title: sent ? `Invoice ${d.number}` : 'Invoice, draft', what: { kind: 'invoice', id } }, ...(w && sent ? [{ label: 'PDF of the change', title: 'New version', what: { kind: 'invoice', id, version: 'draft' } }] : [])], blocks: b };
 }

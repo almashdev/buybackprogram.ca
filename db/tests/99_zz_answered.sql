@@ -33,7 +33,7 @@ insert into app.chat (id, token, status, email, waiting_since, created_at, last_
 insert into app.chat_message (chat_id, sender, body) values (test.id('an:chat'), 'visitor', 'Do you buy a cracked phone?'), (test.id('an:gone'), 'visitor', 'Hello?');
 create function pg_temp.told(p_tag text) returns bigint language sql as $$ select count(*) from app.chat_message where chat_id = test.id('an:' || p_tag) and source = 'rule' and body like 'Sorry for the wait%' $$;
 create function pg_temp.rung() returns bigint language sql as $$ select count(*) from app.notification_outbox where code = 'staff_chat_waiting' and vars ->> 'chat_id' = test.id('an:chat')::text $$;
-create function pg_temp.alerts() returns bigint language sql as $$ select count(*) from app.alert where staff_id = test.id('staff:an_ada') and url = '/staff/chats/' || test.id('an:chat') $$;
+create function pg_temp.alerts() returns bigint language sql as $$ select count(*) from app.alert where staff_id = test.id('staff:an_ada') and url = '/staff/inbox?c=chat:' || test.id('an:chat') $$;
 select app.chats_waiting_tick('2026-03-02 11:30-05');
 select test.eq('ten minutes: nothing yet', pg_temp.told('chat') + pg_temp.alerts(), 0::bigint);
 select app.chats_waiting_tick('2026-03-02 11:55-05');

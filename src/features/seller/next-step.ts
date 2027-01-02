@@ -12,13 +12,12 @@ export interface Track { carrier: string; number: string; url: string | null }
 export interface NextStep { title: string; you: Todo[]; we: string | null; by: string | null; bad?: boolean; track: Track | null; cta: StepLink | null }
 export interface ReadyStep { key: string; title: string; lines: Todo[]; done: boolean }
 export interface StepSale {
-  token: string; status: string; kind: string; title: string; route: string | null; offer_cents: number; final_cents: number | null; expired: boolean; expires_at: string | null;
+  id?: string; token: string; status: string; kind: string; title: string; route: string | null; offer_cents: number; final_cents: number | null; expired: boolean; expires_at: string | null;
   carrier: string | null; tracking: string | null; dropoff_at: string | null; dropoff_address: string | null; received_at: string | null; return_reason: string | null; return_tracking: string | null; return_days: number;
-  signed: unknown; identity: string; identity_reason?: string | null; identity_side?: 'front' | 'back' | null; id_required: boolean; payout: { status: string; amount_cents: number; sent_at: string | null; reference: string | null } | null; payout_time: string;
+  signed: unknown; /** Staff asked for a new signature and we wait for it (0178). */ sign_again?: { reason: string } | null; identity: string; identity_reason?: string | null; identity_side?: 'front' | 'back' | null; id_required: boolean; payout: { status: string; amount_cents: number; sent_at: string | null; reference: string | null } | null; payout_time: string;
   devices: Array<{ type?: string | null; missing?: boolean }>;
   answer_by?: string | null; return_due_by?: string | null; label_doc?: { id: string; pdf: boolean } | null; ready_steps?: string[]; certificate?: { code: string } | null;
 }
-const usd = (c: number | null) => (c === null ? '' : `$${Math.round(c / 100).toLocaleString('en-CA')}`);
 export const ENDED = ['declined', 'expired', 'returned', 'cancelled', 'return_due'];
 /** While the device is still with the seller (the database checks it again). */
 export const canCancel = (status: string) => ['accepted', 'label_sent', 'dropoff_booked'].includes(status);
@@ -33,7 +32,9 @@ export function trackingUrl(carrier: string | null, number: string | null): stri
   if (/fed\s*ex/.test(c)) return `https://www.fedex.com/fedextrack/?trknbr=${n}`;
   return null;
 }
-export const needsId = (s: StepSale) => s.id_required && !!s.signed && (s.identity === 'none' || s.identity === 'rejected') && !ENDED.includes(s.status) && !['paid_out', 'closed'].includes(s.status);
+/** Signed once: a new signature that is asked for does not take the other steps away. */
+const onceSigned = (s: StepSale) => !!s.signed || !!s.sign_again;
+export const needsId = (s: StepSale) => s.id_required && onceSigned(s) && (s.identity === 'none' || s.identity === 'rejected') && !ENDED.includes(s.status) && !['paid_out', 'closed'].includes(s.status);
 
 /** Which side of the ID to send now: the back only when that is the one thing we asked for. */
 export const idSide = (s: Pick<StepSale, 'identity' | 'identity_side'>): 'id_front' | 'id_back' => (s.identity === 'rejected' && s.identity_side === 'back' ? 'id_back' : 'id_front');
@@ -45,6 +46,11 @@ export const idWords = (s: Pick<StepSale, 'identity'>) => (s.identity === 'rejec
 const whyBack = (r: string | null) => (!r ? null : /^the seller declined the final offer\.?$/i.test(r) ? 'You declined the final offer, so it comes back to you at no cost.' : stop(r));
 
 export function nextStep(s: StepSale, o: { account: boolean }): NextStep {
+  if (s.sign_again && !ENDED.includes(s.status)) {
+    const n = nextStep({ ...s, signed: s.signed ?? true, sign_again: null }, o), rest = n.you.filter((t) => t.text !== 'Nothing right now.');
+    return { ...n, title: `Sign the ${s.kind === 'bulk' ? 'bulk sale agreement' : 'bill of sale'} again`, bad: false, we: 'Your earlier copy is kept and marked as replaced. Nothing is paid before you sign. The price and how you are paid stay the same.',
+      you: [{ text: `We need a new signature: ${stop(s.sign_again.reason)}`, link: o.account ? { label: 'Go to the form', to: '#sign' } : { label: 'Sign in and sign', to: `/account/sales/${s.id}` } }, ...rest] };
+  }
   const bulk = s.kind === 'bulk', it = bulk ? 'your devices' : 'your device', base = `/sale/${s.token}`;
   const out = (title: string, x: Partial<NextStep> = {}): NextStep => ({ title, you: [], we: null, by: null, track: null, cta: null, ...x });
   const id: Todo[] = needsId(s) ? [s.identity === 'rejected' ? { text: `Fix one thing on your ID. ${stop(s.identity_reason || 'Please send it again')}`, link: { label: 'Send the new picture', to: '#your-id' } } : { text: 'Add a photo of your ID. Nothing is paid before we have it.', link: { label: 'Add my ID', to: '#your-id' } }] : [];
@@ -68,14 +74,14 @@ export function nextStep(s: StepSale, o: { account: boolean }): NextStep {
       you: [{ text: `Get ${it} ready: the steps are below.` }, s.label_doc ? { text: 'Print your prepaid label and tape it to the box.', link: { label: 'Open the label', to: `/files/${s.label_doc.id}` } } : { text: 'Print your prepaid label and tape it to the box. If you do not have it, write to us below and we will send it.' },
         { text: 'Print the packing slip and put it in the box.', link: slip }, { text: `Hand the parcel to ${s.carrier ?? 'the carrier'}.` }, ...id],
       we: `Shipping is on us. We email you when ${bulk ? 'your devices arrive' : 'your device arrives'}.`, track: s.tracking ? { carrier: s.carrier ?? 'the carrier', number: s.tracking, url: trackingUrl(s.carrier, s.tracking) } : null });
-    case 'dropoff_booked': return out('Your drop-off is booked', { you: [{ text: `Get ${it} ready: the steps are below.` }, { text: `Bring ${it} and a piece of government photo ID${s.dropoff_address ? ` to ${s.dropoff_address}` : ''}.` }, { text: 'Show the packing slip on your phone.', link: slip }, ...id],
+    case 'dropoff_booked': return out('Your drop-off is booked', { you: [{ text: `Get ${it} ready: the steps are below.` }, { text: `Bring ${it} and a piece of government photo ID${s.dropoff_address ? ` to ${s.dropoff_address}` : ''}.` }, { text: 'Put the time in your calendar.', link: { label: 'Add to my calendar', to: `/calendar/sale/${s.token}` } }, { text: 'Show the packing slip on your phone.', link: slip }, ...id],
       we: 'We check it in and email you the result of the inspection.', by: s.dropoff_at ? stop(`Come on ${longWhen(s.dropoff_at)}`) : null });
     case 'received': return out(bulk ? 'Your devices are with us' : 'Your device is with us', { you: nothing, we: `${s.received_at ? `${stop(`We received it on ${longWhen(s.received_at)}`)} ` : ''}Inspection is next, usually within one business day. You get an email either way.` });
-    case 'final_offer_sent': return out(`Your final offer is ${usd(s.final_cents)}`, { you: [{ text: 'See what we found and the photos, then accept or decline.', link: { label: 'Go to the final offer', to: '#final-offer' } }, ...id],
+    case 'final_offer_sent': return out(`Your final offer is ${exact(s.final_cents)}`, { you: [{ text: 'See what we found and the photos, then accept or decline.', link: { label: 'Go to the final offer', to: '#final-offer' } }, ...id],
       we: `Accept, and we pay you ${stop(s.payout_time || 'shortly')} Decline, and we send ${bulk ? 'the devices' : 'the device'} back within ${s.return_days} days at no cost.`, by: s.answer_by ? stop(`Please answer by ${longDate(s.answer_by)}`) : null });
     case 'inspected': case 'final_offer_accepted':
       if (s.payout?.status === 'failed') return out('Your payout could not be sent', { bad: true, you: [{ text: `Check your payout details${o.account ? '' : ' by signing in to your account'}.`, link: { label: o.account ? 'Open my payout details' : 'Sign in', to: '/account/profile' } }], we: 'We send it again once they are right.' });
-      return out(`The price is settled: ${usd(s.final_cents)}`, { you: nothing, we: `${s.identity === 'pending' ? 'We are checking your ID first. ' : ''}Your payout goes out ${stop((s.payout_time || 'shortly').replace(s.status === 'inspected' ? / of you accepting the final offer/ : /$^/, ''))}` });
+      return out(`The price is settled: ${exact(s.final_cents)}`, { you: nothing, we: `${s.identity === 'pending' ? 'We are checking your ID first. ' : ''}Your payout goes out ${stop((s.payout_time || 'shortly').replace(s.status === 'inspected' ? / of you accepting the final offer/ : /$^/, ''))}` });
     case 'paid_out': case 'closed': return out(s.payout?.status === 'sent' ? `You have been paid ${exact(s.payout.amount_cents)}` : 'You have been paid', {
       you: [...(s.certificate ? [{ text: 'Keep your data-wipe certificate with your records.', link: { label: 'Download the certificate (PDF)', to: `${base}/certificate` } }] : []), { text: 'Tell other people how it went. It takes a minute.', link: { label: 'Leave a review', to: `${base}/review` } }],
       we: `${s.payout?.sent_at ? `${stop(`The money was sent on ${longWhen(s.payout.sent_at)}`)} Reference ending ${s.payout.reference}. ` : ''}${s.certificate ? '' : `We email your data-wipe certificate once ${bulk ? 'every device is' : 'the device is'} erased.`}`.trim() || null });
@@ -97,7 +103,7 @@ const LINES: Record<'back_up' | 'sign_out' | 'erase', Record<Fam, Todo>> = {
 };
 /** The steps before a device leaves the seller, worded for the kinds of device on the sale. Null once it is with us. */
 export function readySteps(s: StepSale): ReadyStep[] | null {
-  if (!s.signed || !['accepted', 'label_sent', 'dropoff_booked'].includes(s.status)) return null;
+  if (!onceSigned(s) || !['accepted', 'label_sent', 'dropoff_booked'].includes(s.status)) return null;
   const known = [...new Set(s.devices.filter((d) => !d.missing).map((d) => FAM[d.type ?? '']))];
   const fams = known.length && !known.includes(undefined) ? (known as Fam[]) : (['apple', 'mac', 'android'] as Fam[]);
   const on = new Set(s.ready_steps ?? []), step = (key: string, title: string, lines: Todo[]): ReadyStep => ({ key, title, lines, done: on.has(key) });

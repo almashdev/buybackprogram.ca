@@ -4,7 +4,7 @@ import { H1, H2, P, Row, Screen, Button, Card, Field, Note, Disclosure } from '.
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tiles, Tone, intent, useLoad, type ActionDef } from './kit';
-import { STATUS, cad, day, matches, modelPriceForm, pct, place, when } from './logic';
+import { STATUS, exact, day, matches, modelPriceForm, pct, place, when } from './logic';
 import { LiveMap } from '@almash/kit/native-app/LiveMap';
 import { SITE, api } from '../../../session';
 
@@ -21,9 +21,9 @@ export function StaffDashboard({ query }: ScreenProps) {
         <H1>Sales dashboard</H1><P quiet>From quote to payout: where sellers drop off, how fast we answer and pay, and which sources bring sales.</P>
         <Chips value={days} onPick={setDays} items={['7', '30', '90'].map((n) => ({ id: n, label: `Last ${n} days` }))} />
         <Tiles items={[{ k: 'Quotes shown', v: f.quotes ?? 0 }, { k: 'Sell requests', v: `${f.leads ?? 0}${f.quotes ? ` (${pct(f.leads ?? 0, f.quotes)})` : ''}` }, { k: 'Offers sent', v: f.offers ?? 0 }, { k: 'Accepted', v: `${f.accepted ?? 0}${f.offers ? ` (${pct(f.accepted ?? 0, f.offers)})` : ''}` }, { k: 'Received', v: f.received ?? 0 }, { k: 'Paid', v: f.paid ?? 0 },
-          { k: 'Paid to sellers', v: cad(d.paid_cents) }, { k: 'Offers expired', v: f.expired ?? 0, warn: (f.expired ?? 0) > 0 }, { k: 'Returned', v: f.returned ?? 0 }]} />
+          { k: 'Paid to sellers', v: exact(d.paid_cents) }, { k: 'Offers expired', v: f.expired ?? 0, warn: (f.expired ?? 0) > 0 }, { k: 'Returned', v: f.returned ?? 0 }]} />
         <Tiles items={[{ k: 'Average first reply', v: nd(d.avg_first_reply_minutes, ' min') }, { k: 'Average days from accepted to paid', v: nd(d.avg_days_to_payout) }, { k: 'Graded differently from the description', v: nd(d.regrade_rate_pct, '%') }]} />
-        <Section title="By person">{(d.by_person ?? []).length ? d.by_person.map((r: R) => <Row key={r.name} title={r.name} detail={`${r.offers} offers, ${r.accepted} accepted`} trailing={cad(r.paid_cents)} />) : <P quiet>No offers in this period.</P>}</Section>
+        <Section title="By person">{(d.by_person ?? []).length ? d.by_person.map((r: R) => <Row key={r.name} title={r.name} detail={`${r.offers} offers, ${r.accepted} accepted`} trailing={exact(r.paid_cents)} />) : <P quiet>No offers in this period.</P>}</Section>
         <Section title="By source">{(d.by_source ?? []).length ? d.by_source.map((r: R) => <Row key={r.source} title={r.source.startsWith("page:") ? `Own page of ${r.source.slice(5)}` : r.source.replace(/_/g, " ")} detail={`${r.leads} ${r.leads === 1 ? "lead" : "leads"}, ${r.accepted} accepted`} trailing={pct(r.accepted, r.leads)} />) : <P quiet>No leads in this period.</P>}</Section>
       </Screen>); }}</Load>
   );
@@ -37,7 +37,7 @@ export function StaffQuotes(_p: ScreenProps) {
       <Pulled data={d.rows} keyOf={(q) => q.id} reload={s.reload} searchLabel="Search quotes" search={(q, t) => matches([q.model_name, q.storage, q.condition], t)} empty={{ title: 'No quotes yet.' }}
         header={<><H1>Quotes</H1><P quiet>Every quote the estimator has shown, newest first. A quote that became a request links to its lead.</P></>}
         render={(q) => <Card onPress={q.lead_id && q.lead_open ? () => open(`/staff/leads/${q.lead_id}`) : undefined}>
-          <Row title={`${q.model_name}, ${q.storage}, ${q.condition}${q.carrier_locked ? ', locked' : ''}`} detail={`Shown ${when(q.created_at)} · held until ${when(q.valid_until)} · qty ${q.quantity}`} trailing={cad(q.unit_price_cents)} />
+          <Row title={`${q.model_name}, ${q.storage}, ${q.condition}${q.carrier_locked ? ', locked' : ''}`} detail={`Shown ${when(q.created_at)} · held until ${when(q.valid_until)} · qty ${q.quantity}`} trailing={exact(q.unit_price_cents)} />
           {q.lead_id ? <Tone tone="ok">Sell request</Tone> : q.kept_email ? <Tone tone="warm">saved by email</Tone> : <Tone>quote only</Tone>}</Card>} />
     )}</Load>
   );
@@ -55,7 +55,7 @@ export function StaffBusiness({ query }: ScreenProps) {
         header={<><H1>Business</H1><P quiet>Business enquiries and bulk deals. Start a deal from the enquiry, paste the device list on the deal, send one offer for the lot.</P>
           <Chips value={view} onPick={setView} items={[{ id: 'open', label: 'Open' }, { id: 'all', label: 'All' }]} /></>}
         render={(r) => <Card>
-          <Row onPress={r.lead_open ? () => open(`/staff/leads/${r.lead_id}`) : undefined} title={r.company ?? r.name ?? 'Company'} detail={`Asked ${when(r.at)} · ${r.devices ?? (r.count_band ? `${r.count_band} (said)` : 'no count')}${r.types ? ` · ${r.types}` : ''}`} trailing={cad(r.final_cents ?? r.offer_cents)} />
+          <Row onPress={r.lead_open ? () => open(`/staff/leads/${r.lead_id}`) : undefined} title={r.company ?? r.name ?? 'Company'} detail={`Asked ${when(r.at)} · ${r.devices ?? (r.count_band ? `${r.count_band} (said)` : 'no count')}${r.types ? ` · ${r.types}` : ''}`} trailing={exact(r.final_cents ?? r.offer_cents)} />
           <P quiet>{r.owner ?? 'Open pool'}</P>
           {r.sale_id ? <Row title={`${r.sale_code}: ${STATUS[r.sale_status ?? ''] ?? r.sale_status}`} onPress={() => open(`/staff/sales/${r.sale_id}`)} /> : <Tone tone="warm">no deal yet</Tone>}</Card>} />
     )}</Load>
@@ -87,7 +87,7 @@ export function StaffPrices({ query }: ScreenProps) {
             <Button title="Import prices" busy={busy} onPress={async () => { setBusy(true); const r = await api.post<{ message: string }>('staff', '/staff/prices/import', { csv }); setBusy(false); setMsg(r.ok ? { ok: true, t: r.data.message } : { ok: false, t: r.error }); if (r.ok) { setCsv(''); s.reload(); } }} />
             {msg ? <Note kind={msg.ok ? 'ok' : 'bad'}>{msg.t}</Note> : null}</Card> : null}</>}
         render={(r) => { const a: ActionDef = { ...d.actions.set, fields: d.actions.set.fields.map((f) => f.k === 'price_cents' ? { ...f, init: String(r.price_cents / 100) } : f.k === 'active' ? { ...f, init: !!r.active } : f) };
-          return <Card><Row title={`${r.model_name}, ${r.storage}, ${r.condition}`} detail={`Set on ${day(r.set_on)}${r.stale ? ' · review' : ''}${!r.active ? ' · paused' : ''}${r.watchers ? ` · ${r.watchers} watching this model` : ''}`} trailing={cad(r.price_cents)} />
+          return <Card><Row title={`${r.model_name}, ${r.storage}, ${r.condition}`} detail={`Set on ${day(r.set_on)}${r.stale ? ' · review' : ''}${!r.active ? ' · paused' : ''}${r.watchers ? ` · ${r.watchers} watching this model` : ''}`} trailing={exact(r.price_cents)} />
             <ActionForm key={`${r.id}-${r.price_cents}-${r.active}`} a={a} values={{ model: r.model, storage: r.storage, condition: r.condition }} quiet onDone={s.reload} /></Card>; }} />
     ); }}</Load>
   );

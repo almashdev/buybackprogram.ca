@@ -6,7 +6,7 @@ export type StaffRole = 'sales' | 'intake' | 'finance' | 'admin';
 export const STAFF: StaffRole[] = ['sales', 'intake', 'finance', 'admin'];
 export const isStaff = (roles: string[]) => roles.some((r) => (STAFF as string[]).includes(r));
 /** `badge` names a count of GET /staff/today shown on the tab. */
-export type Tab = { id: string; label: string; icon: IconName; path?: string; badge?: 'leads' | 'bench' | 'payouts' | 'ids' | 'alerts' };
+export type Tab = { id: string; label: string; icon: IconName; path?: string; badge?: 'leads' | 'inbox' | 'bench' | 'payouts' | 'ids' | 'alerts' };
 export type Portal = { id: string; label: string; role: string; about: string; icon: IconName; tabs: Tab[] };
 const more: Tab = { id: 'more', label: 'More', icon: 'grid' };
 
@@ -18,7 +18,7 @@ export const PORTALS: Portal[] = [
     { id: 'overview', label: 'Overview', icon: 'home', path: '/admin' }, { id: 'reports', label: 'Reports', icon: 'chart' }, { id: 'people', label: 'People', icon: 'users' },
     { id: 'settings', label: 'Settings', icon: 'settings', path: '/admin/settings' }, more] },
   { id: 'sales', label: 'Sales', role: 'sales', about: 'Leads, chats and offers', icon: 'inbox', tabs: [
-    { id: 'today', label: 'Today', icon: 'home', path: '/staff' }, { id: 'leads', label: 'Leads', icon: 'inbox', path: '/staff/leads', badge: 'leads' }, { id: 'chats', label: 'Chats', icon: 'chat', path: '/staff/chats' },
+    { id: 'today', label: 'Today', icon: 'home', path: '/staff' }, { id: 'leads', label: 'Leads', icon: 'inbox', path: '/staff/leads', badge: 'leads' }, { id: 'inbox', label: 'Inbox', icon: 'chat', path: '/staff/inbox', badge: 'inbox' },
     { id: 'sales', label: 'Sales', icon: 'tag', path: '/staff/sales' }, more] },
   { id: 'intake', label: 'Intake', role: 'intake', about: 'Receive, inspect and send back', icon: 'box', tabs: [
     { id: 'intake', label: 'Bench', icon: 'box', path: '/staff/intake', badge: 'bench' }, { id: 'sales', label: 'Sales', icon: 'tag', path: '/staff/sales' }, { id: 'todo', label: 'To do', icon: 'todo', path: '/staff/todos' },
@@ -50,9 +50,9 @@ const any: StaffRole[] = STAFF, S: StaffRole[] = ['sales', 'admin'], F: StaffRol
 /** Every staff page, in groups of the work it belongs to, with the roles the website shows it to. */
 export const STAFF_MENU: MenuGroup[] = [
   { title: 'Work', items: [{ to: '/staff/search', label: 'Find anything', icon: 'search', roles: any }, { to: '/staff', label: 'Today', icon: 'home', roles: any }, { to: '/staff/todos', label: 'To do', icon: 'todo', roles: any }, { to: '/staff/alerts', label: 'Alerts', icon: 'bell', roles: any }, { to: '/staff/activity', label: 'Activity', icon: 'pulse', roles: any }] },
-  { title: 'Customers', items: [{ to: '/staff/leads', label: 'Leads', icon: 'inbox', roles: S }, { to: '/staff/business', label: 'Business', icon: 'users', roles: S }, { to: '/staff/chats', label: 'Chats', icon: 'chat', roles: S }, { to: '/staff/unanswered', label: 'Unanswered', icon: 'help', roles: S }, { to: '/staff/quotes', label: 'Quotes', icon: 'doc', roles: S }, { to: '/staff/reviews', label: 'Reviews and bonus codes', icon: 'star', roles: S }, { to: '/staff/my-page', label: 'My page', icon: 'user', roles: S }] },
+  { title: 'Customers', items: [{ to: '/staff/leads', label: 'Leads', icon: 'inbox', roles: S }, { to: '/staff/calls', label: 'Calls', icon: 'phone', roles: S }, { to: '/staff/business', label: 'Business', icon: 'users', roles: S }, { to: '/staff/outreach', label: 'Outreach', icon: 'send', roles: S }, { to: '/staff/inbox', label: 'Inbox', icon: 'chat', roles: S }, { to: '/staff/quotes', label: 'Quotes', icon: 'doc', roles: S }, { to: '/staff/reviews', label: 'Reviews and bonus codes', icon: 'star', roles: S }, { to: '/staff/my-page', label: 'My page', icon: 'user', roles: S }] },
   { title: 'Sales and devices', items: [{ to: '/staff/sales', label: 'Sales', icon: 'tag', roles: any }, { to: '/staff/documents', label: 'Documents to sign', icon: 'doc', roles: any }, { to: '/staff/intake', label: 'Intake', icon: 'box', roles: ['intake', 'admin'] }, { to: '/staff/shop', label: 'Shop', icon: 'bag', roles: ['intake', 'sales', 'admin'] }, { to: '/staff/data-checks', label: 'Data checks', icon: 'todo', roles: any }, { to: '/staff/prices', label: 'Price table', icon: 'money', roles: S }, { to: '/staff/market-prices', label: 'Market prices', icon: 'trend', roles: S }] },
-  { title: 'Money', items: [{ to: '/staff/payouts', label: 'Payouts', icon: 'send', roles: F }, { to: '/staff/identity', label: 'ID checks', icon: 'shield', roles: F }, { to: '/staff/risk', label: 'Risk', icon: 'flag', roles: F }, { to: '/staff/money', label: 'Money', icon: 'money', roles: F }, { to: '/staff/accounting', label: 'Accounting', icon: 'book', roles: F }, { to: '/staff/disputes', label: 'Disputes', icon: 'flag', roles: F }, { to: '/staff/model', label: 'Finance model', icon: 'chart', roles: F }] },
+  { title: 'Money', items: [{ to: '/staff/payouts', label: 'Payouts', icon: 'send', roles: F }, { to: '/staff/identity', label: 'ID checks', icon: 'shield', roles: F }, { to: '/staff/risk', label: 'Risk', icon: 'flag', roles: F }, { to: '/staff/invoices', label: 'Invoices', icon: 'doc', roles: ['finance', 'sales', 'admin'] }, { to: '/staff/money', label: 'Money', icon: 'money', roles: F }, { to: '/staff/accounting', label: 'Accounting', icon: 'book', roles: F }, { to: '/staff/disputes', label: 'Disputes', icon: 'flag', roles: F }, { to: '/staff/model', label: 'Finance model', icon: 'chart', roles: F }] },
   { title: 'Numbers', items: [{ to: '/staff/dashboard', label: 'Dashboard', icon: 'chart', roles: S }, { to: '/staff/visitors', label: 'Live visitors', icon: 'pulse', roles: S }, { to: '/staff/live-map', label: 'Live map', icon: 'map', roles: S }, { to: '/staff/commissions', label: 'Commissions', icon: 'money', roles: S }, { to: '/staff/scorecard', label: 'Scorecard', icon: 'star', roles: any }] },
   { title: 'Learn and help', items: [{ to: '/staff/academy', label: 'Academy', icon: 'book', roles: any }, { to: '/staff/guide', label: 'Guide', icon: 'help', roles: any }, { to: '/staff/bug-reports', label: 'Bug reports', icon: 'flag', roles: any }, { to: '/staff/agents', label: 'Agents', icon: 'chat', roles: any }, { to: '/staff/account', label: 'My account', icon: 'user', roles: any }, { to: '/staff/connect', label: 'Connect an assistant', icon: 'chat', roles: any }] }
 ];
@@ -69,11 +69,12 @@ export function groupsFor(menu: MenuGroup[], roles: string[], portal?: Portal): 
 }
 
 /** The tabs that are a list or a menu: in a wide window the page of a row opens beside them. The account tab is one only for a signed-in seller. */
-const LISTS = new Set(['/devices', '/shop', '/staff/leads', '/staff/chats', '/staff/sales', '/staff/intake', '/staff/todos', '/staff/alerts', '/staff/payouts', '/staff/disputes']);
+const LISTS = new Set(['/devices', '/shop', '/staff/leads', '/staff/inbox', '/staff/sales', '/staff/intake', '/staff/todos', '/staff/alerts', '/staff/payouts', '/staff/disputes']);
 export const isList = (t: Tab, roles: string[]) => (t.path === '/account' ? roles.includes('seller') : t.path ? LISTS.has(t.path) : t.id === 'more');
 /** The list a page belongs to, when this person may open that list: "/staff/leads/12" stands beside "/staff/leads". */
 export function listOf(to: string, roles: string[]): string | null {
-  const m = /^(\/staff\/(?:leads|chats|sales|disputes|documents|bug-reports|academy)|\/account\/sales|\/guides|\/blog|\/notes|\/events|\/shop)\/[^/?#]+$/.exec(to.split(/[?#]/)[0]!);
+  if (/^\/staff\/inbox\?c=/.test(to)) return mayOpen('/staff/inbox', roles) ? '/staff/inbox' : null;
+  const m = /^(\/staff\/(?:leads|sales|disputes|documents|invoices|bug-reports|academy)|\/account\/sales|\/guides|\/blog|\/notes|\/events|\/shop)\/[^/?#]+$/.exec(to.split(/[?#]/)[0]!);
   if (!m) return null;
   if (m[1] === '/account/sales') return roles.includes('seller') ? '/account' : null;
   const row = STAFF_MENU.flatMap((g) => g.items).find((i) => i.to === m[1]);

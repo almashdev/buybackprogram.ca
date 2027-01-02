@@ -1,6 +1,6 @@
 # BuyBack go-live
 
-The steps that put buybackprogram.ca live, in order. Do not skip ahead: each step needs the one before it. Checked against the code on 2026-12-25 (schema 0109).
+The steps that put buybackprogram.ca live, in order. Do not skip ahead: each step needs the one before it. Checked against the code on 2027-01-02 (schema 0178).
 
 **State today:** the site, the database and the phone app are built. Nothing is deployed, because nobody owns the domain yet. The Almash server is running.
 
@@ -15,10 +15,10 @@ The steps that put buybackprogram.ca live, in order. Do not skip ahead: each ste
 | 5 | Owner | GitHub, this repository, Settings, Environments, `production`, secret **`APP_SECRETS`**: one `NAME='value'` line for each key | GitHub shows the secret with today's date |
 | 6 | Claude | Workflows `ses-env` (Amazon SES) and `ai-env` (the paid AI service), when another brand has not run them already | Both runs are green |
 | 7 | Claude | Merge the release to `main`. In this repository: Actions, **ci**, Run workflow on `main`, action `deploy` | The deploy job is green. It migrates, starts the new version, checks it, and goes back by itself if a check fails |
-| 8 | Claude | Workflow `server-dns`, app `buyback`: `check`, then `apply`, then `location` (the live map needs it) | `https://buybackprogram.ca/api/health` answers `ok`, with `schema` and `db_schema` both 0109 or newer and equal |
+| 8 | Claude | Workflow `server-dns`, app `buyback`: `check`, then `apply`, then `location` (the live map needs it) | `https://buybackprogram.ca/api/health` answers `ok`, with `schema` and `db_schema` both 0178 or newer and equal |
 | 9 | Claude | Workflow `ses-dns` for buybackprogram.ca | The run lists the DKIM, MX, SPF and DMARC records. Amazon SES shows the domain as verified |
 | 10 | Owner, then Claude | Cloudflare, buybackprogram.ca, Email, Email Routing, **Enable**. Then Claude runs workflow `email-routing`. Press the link in the email Cloudflare sends to the mailbox | An email to hello@buybackprogram.ca arrives in the mailbox |
-| 11 | Owner | Open hub.almash.ca, approve your BuyBack Admin membership, then open buybackprogram.ca/staff | You land on Today as an Admin |
+| 11 | Owner | Open hub.almash.ca, approve your BuyBack Admin membership, then open buybackprogram.ca/staff | You land on Today as an Admin. Then do "Before it happens" under Lost authenticator below |
 | 12 | Claude | Test email: on buybackprogram.ca, send the contact form with a mailbox you can read | The confirmation email arrives from buybackprogram.ca, not in spam |
 | 13 | Claude | Test photo: make a test sale, add one device photo on the sale page, run the deploy again, open the photo | The photo still opens after the second deploy |
 | 14 | Admin | First prices: Price table. Check each device type, correct what is wrong, press **These prices are current**. Then fill **Models with no price** (70 newer models wait for a first price) | The home page gives a price, not "ask us". Repeat every two weeks: after 14 days an unconfirmed price shows "ask us" |
@@ -59,3 +59,44 @@ Names only. The last column says what happens without it.
 **Made on the server, never by hand:** the database address, the session, tick, visitor and unsubscribe secrets, and the hub keys.
 
 > To change a secret later: a deploy never replaces a value whose name ends in `_SECRET` or `_PASSWORD` once the server has one. Change it on the server.
+
+## Lost authenticator: how to get back in
+
+Staff sign in at hub.almash.ca, so the authenticator belongs to the hub, not to this site. The hub has one owner.
+
+**Before it happens (owner, 10 minutes, once)**
+
+1. Keep the ten recovery codes the hub shows once at the first sign-in in the password manager. Each works once.
+2. Prepare the spare Admin sign-in of this site. On a computer with this repository and `npm ci` done:
+   `BREAK_GLASS_PASSWORD='a pass phrase of 16 characters or more' node scripts/break-glass.mjs sql`
+   Scan the printed address with an authenticator app on a second device. Keep the pass phrase in the password manager.
+3. On the server, `sudo almash db psql buyback`, paste the three printed lines. It stays closed until the switch below is on.
+
+**A staff member lost it**
+
+The owner opens the hub, **Staff**, the person, **Reset authenticator**. Their sessions end, and they set up a new one at the next sign-in. Only the owner sees this page. An Admin of this site cannot do it.
+
+**The owner lost it, with a recovery code**
+
+1. Sign in at the hub with the password. At the code step, type a recovery code.
+2. The hub page has no button to reset your own authenticator. Do the steps below while you have codes left.
+
+**The owner lost it, with no recovery code**
+
+1. Someone with access to the server runs `sudo almash db psql hub`, then:
+   `set default_transaction_read_only = off;`
+   `select app.second_factor_reset(id, id) from hub.staff where is_owner;`
+2. Sign in at the hub with your password. It asks you to set up a new authenticator and shows ten new recovery codes.
+3. Password lost too: run the workflow `server-job` in `almashdev/almash`, business `hub`, job `owner-link`. It emails the owner a link that works once, for 24 hours. The link sets a password only; it does not replace step 1.
+
+**The hub is down, or you cannot wait: the spare Admin sign-in of this site**
+
+1. Add the line `BREAK_GLASS='on'` to the secret `APP_SECRETS`, then run this repository's **ci** workflow on `main`, action `deploy`.
+2. Open buybackprogram.ca/sign-in/local. Type the pass phrase and the 6-digit code. Five tries in 15 minutes.
+3. It works for 30 minutes at a time as an Admin. It never prepares, approves or sends a payout, and makes no keys. Every try is in the audit log, and each use sends an alert.
+4. Afterwards change the line to `BREAK_GLASS='off'` and deploy again. Removing the line is not enough: the server keeps the last value.
+
+**Money codes of the phone app (a second, separate authenticator)**
+
+- Another Admin opens **Admin**, **Staff access**, and presses **Clear** beside the person. Then the person sets up new ones on **Help**, **My account**. Nobody clears their own.
+- With only one Admin: on the server, `sudo almash db psql buyback`, `set default_transaction_read_only = off;`, then `delete from app.money_totp where staff_id = (select id from app.staff where email = 'THE ADMIN EMAIL');`. Until then, pay from the site: it does not need these codes.

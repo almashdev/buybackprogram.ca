@@ -5,6 +5,7 @@
 const TZ = 'America/Toronto';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const FMT = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' });
 type Parts = { y: number; m: number; d: number; h: number; min: string };
 function parts(iso: string | number | Date): Parts | null {
@@ -29,5 +30,9 @@ export const shortWhen = (iso: string | number | Date | null | undefined): strin
 export const longWhen = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${MONTHS[p.m - 1]} ${p.d}, ${clock(p)}` : ''; };
 /** "Dec 25", with the year only when it is not this year */
 export const nearDay = (iso: string | number | Date | null | undefined, now: number | Date = Date.now()): string => { const p = iso == null ? null : parts(iso); return p ? `${SHORT[p.m - 1]} ${p.d}${p.y === parts(now)?.y ? '' : `, ${p.y}`}` : ''; };
+/** "Thursday, January 7": the day a person picks for a call. */
+export const weekDay = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? `${DAYS[new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()]}, ${MONTHS[p.m - 1]} ${p.d}` : ''; };
+/** "10:20 a.m." */
+export const clockTime = (iso: string | number | Date | null | undefined): string => { const p = iso == null ? null : parts(iso); return p ? clock(p) : ''; };
 /** End a sentence with one full stop: "3:05 p.m." stays as it is, and nothing stays nothing. */
 export const stop = (t: string): string => { const s = t.trim(); return !s || /[.!?]$/.test(s) ? s : `${s}.`; };

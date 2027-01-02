@@ -13,15 +13,20 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | --- | --- | --- | --- | --- |
 | `account_deleted` | seller | transactional | A seller deletes their account. | yes |
 | `account_password_reset` | seller | transactional | A seller asks to choose a new password. | yes |
-| `account_security_notice` | seller | transactional | A password or the payout details change, or a sign-in on a new device. | yes |
+| `account_security_notice` | seller | transactional | A password, the name or the payout details change, or a sign-in on a new device. | yes |
 | `account_sign_in_link` | seller | transactional | A seller asks for a sign-in link. | yes |
 | `accounts_merged` | seller | transactional | An Admin joins two accounts of the same person into one. Sent to both addresses. | yes |
 | `admin_digest` | staff_admin | transactional | Staff emails held for an Admin since the last summary (Settings, Emails to you). | yes |
-| `bill_of_sale_ready` | seller | transactional | Staff accept an offer for the seller, by phone or at the counter. | yes |
+| `bill_of_sale_ready` | seller | transactional | Staff ask the seller to sign the bill of sale again. | yes |
 | `bill_of_sale_signed` | seller | transactional | The seller signs the bill of sale. | yes |
 | `bulk_enquiry_received` | seller | transactional | A business sends the bulk enquiry form. | yes |
 | `bulk_offer_ready` | seller | transactional | Sales send the bulk offer for a company device list. | yes |
 | `bulk_statement_ready` | seller | transactional | Finance send the payout for a bulk deal. | yes |
+| `call_booked` | seller | transactional | A lead books a call, or Sales book one for them. With a calendar invite. | yes |
+| `call_cancelled` | seller | transactional | A booked call is cancelled. With a cancellation for the calendar. | yes |
+| `call_link` | seller | transactional | Sales send the link to pick a time for a call. | yes |
+| `call_moved` | seller | transactional | A booked call gets another time. With the updated invite. | yes |
+| `call_soon` | seller | transactional | A day before a booked call, and about an hour before it. | yes |
 | `chat_reply` | seller | transactional | Staff answer a chat after the visitor left the page and left an email address. | yes |
 | `chat_still_waiting` | seller | transactional | A chat waits half an hour for a person and the visitor left an email address. | yes |
 | `chat_transcript` | seller | transactional | A chat closes and the visitor left an email address in it. | yes |
@@ -44,6 +49,10 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `lead_staff_message` | seller | transactional | Our team answers a question or a request a person sent through a form. | yes |
 | `holiday_greeting` | seller | marketing | A holiday from the list in Growth. Once a person and holiday, only with consent and our mailing address set. | yes |
 | `marketing_campaign` | seller | marketing | An Admin sends a campaign to everyone who may get marketing email, paced by the daily cap. | yes |
+| `invoice_sent` | seller | transactional | Finance or an Admin sends an invoice, its new version, or the same one again. | yes |
+| `invoice_reminder` | seller | transactional | An invoice is not paid some days (setting) before or after its due date. At most the number of Settings. | yes |
+| `invoice_receipt` | seller | transactional | Finance or an Admin records a payment on an invoice. | yes |
+| `invoice_cancelled` | seller | transactional | Finance or an Admin voids an invoice that was emailed. | yes |
 | `message_received` | seller | transactional | A seller answers by email on an open sale: it arrived. Once for each wait. | yes |
 | `offer_expired` | seller | transactional | An offer passes its last day without an answer. | yes |
 | `offer_ready` | seller | transactional | Sales send the offer for a sell request. | yes |
@@ -69,7 +78,10 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_access_restored` | staff_sales | transactional | An Admin restored a suspended staff account. | yes |
 | `staff_api_access` | staff_admin | transactional | Someone makes an API key or connects an assistant. | yes |
 | `staff_approval_needed` | staff_admin | transactional | Finance prepare a payout above the Finance limit, or an Admin records a correction. | yes |
+| `staff_bill_signed_again` | staff_sales | transactional | A seller signs the bill of sale again after staff asked for it. | yes |
 | `staff_bulk_enquiry_new` | staff_sales | transactional | A bulk enquiry is saved. | yes |
+| `staff_call_booked` | staff_sales | transactional | A lead books a call with this person, or a lead with a call is given to them. | yes |
+| `staff_call_changed` | staff_sales | transactional | A booked call is moved or cancelled by the lead or a colleague. | yes |
 | `staff_chat_waiting` | staff_sales | transactional | A chat needs a person: no table price, a question the FAQ does not cover, or the visitor asked for one. | yes |
 | `staff_commission_statement` | staff_sales | transactional | An Admin locks a month of commissions. One to each person with commission that month. | yes |
 | `staff_company_statement_ready` | staff_admin | transactional | The monthly job drafts last month's company statement. | yes |
@@ -110,6 +122,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_sell_request_new` | staff_sales | transactional | A sell request is saved. | yes |
 | `staff_sell_request_waiting` | staff_sales | transactional | A lead is unclaimed after the unassigned setting (minutes). | yes |
 | `staff_seller_message` | staff_sales | transactional | A seller writes from their sale page. | yes |
+| `staff_seller_renamed` | staff_sales | transactional | A seller changes the name on the account while a sale is open. | yes |
 | `staff_site_alert` | staff_admin | transactional | A site health check fails. | yes |
 | `staff_site_recovered` | staff_admin | transactional | A failing site health check passes again. | yes |
 | `staff_suspended` | staff_sales | transactional | A staff account was suspended after days without the portal. | yes |
@@ -120,11 +133,15 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
 | `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |
 | `label_reminder` | seller | transactional | A prepaid label is not used after some days (setting), twice at most. | yes |
+| `outreach_bulk` | seller | marketing | A company on the outreach list, once an Admin approved the text. Three messages at most, off as shipped. | yes |
+| `outreach_partner` | seller | marketing | A shop on the outreach list, once an Admin approved the text. Three messages at most, off as shipped. | yes |
 | `partner_commission_changed` | seller | transactional | An Admin changes the commission of a referral partner. A lower one some days (setting) before it starts. | yes |
 | `request_declined` | seller | transactional | Sales tell a seller that we cannot buy the device. | yes |
 | `request_needs_info` | seller | transactional | Sales ask a seller for a missing detail. | yes |
 | `sale_cancelled_by_seller` | seller | transactional | A seller cancels a sale before sending the device. | yes |
 | `sell_again` | seller | marketing | Some weeks (setting) after a payout, once, when the person may get marketing email. | yes |
+| `shop_new_devices` | seller | marketing | New devices are for sale in the shop, of a kind this person asked to hear about. At most once a day, in the daytime, and only once the mailing address is in Settings. | yes |
+| `shop_news_confirm` | seller | transactional | Somebody asked in the shop to hear about new devices. The emails start with the button in this one. | yes |
 | `staff_sale_cancelled` | staff_sales | transactional | An accepted sale is cancelled, by the seller or by us. Sales, Intake and Finance get it. | yes |
 
 ## Gaps against the CarmaCars standard

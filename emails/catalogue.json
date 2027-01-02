@@ -27,7 +27,7 @@
   "code": "account_security_notice",
   "audience": "seller",
   "category": "transactional",
-  "trigger": "A password or the payout details change, or somebody signs in on a device the account never used.",
+  "trigger": "A password, the name or the payout details change, or somebody signs in on a device the account never used.",
   "timing": "At once",
   "subject": "Security notice for your BuyBack Program account",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
@@ -78,15 +78,16 @@
   "code": "bill_of_sale_ready",
   "audience": "seller",
   "category": "transactional",
-  "trigger": "Staff accept an offer for the seller, by phone or at the counter.",
-  "timing": "At once",
-  "subject": "Sign the bill of sale for your {{device_name}}",
+  "trigger": "Staff ask the seller to sign the bill of sale again.",
+  "timing": "At once, and again when staff resend it",
+  "subject": "Please sign the bill of sale for your {{device_name}} again",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "device_name",
    "first_name",
-   "offer_price",
-   "sale_token"
+   "reason",
+   "sale_code",
+   "sale_id"
   ]
  },
  {
@@ -162,6 +163,86 @@
    "missing_count",
    "sale_code",
    "sale_token"
+  ]
+ },
+ {
+  "code": "call_booked",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A lead books a call, or Sales book one for them.",
+  "timing": "At once, with a calendar invite. Never after the call starts",
+  "subject": "Your call is booked: {{call_when}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_token",
+   "call_when",
+   "call_with",
+   "first_name",
+   "phone_end"
+  ]
+ },
+ {
+  "code": "call_cancelled",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A booked call is cancelled, by the lead or by Sales.",
+  "timing": "At once, with a cancellation for the calendar. Never after the time of the call",
+  "subject": "Your call of {{call_when}} is cancelled",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "call_token",
+   "call_when",
+   "first_name"
+  ]
+ },
+ {
+  "code": "call_link",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Sales send a lead the link to pick a time for a call.",
+  "timing": "At once, not twice in ten minutes",
+  "subject": "Pick a time for a call with {{call_with}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_token",
+   "call_with",
+   "first_name"
+  ]
+ },
+ {
+  "code": "call_moved",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A booked call gets another time, by the lead or by Sales.",
+  "timing": "At once, with the updated calendar invite. Never after the call starts",
+  "subject": "Your call has a new time: {{call_when}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_token",
+   "call_when",
+   "call_with",
+   "first_name",
+   "phone_end"
+  ]
+ },
+ {
+  "code": "call_soon",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A booked call is a day away, and again about an hour before it.",
+  "timing": "Once each, only when it was booked well before. Never after the call starts",
+  "subject": "Your call is on {{call_when}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_token",
+   "call_when",
+   "call_with",
+   "first_name",
+   "phone_end"
   ]
  },
  {
@@ -275,6 +356,7 @@
   "variables": [
    "device_name",
    "dropoff_address",
+   "dropoff_moved",
    "dropoff_time",
    "sale_code",
    "sale_token"
@@ -305,6 +387,8 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "carrier",
+   "dropoff_cancelled",
+   "dropoff_time",
    "sale_code",
    "sale_token",
    "tracking"
@@ -557,6 +641,81 @@
   ]
  },
  {
+  "code": "invoice_cancelled",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Finance or an Admin voids an invoice that was emailed.",
+  "timing": "At once",
+  "subject": "Cancelled: invoice {{invoice_number}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "from_name",
+   "invoice_number",
+   "total"
+  ]
+ },
+ {
+  "code": "invoice_receipt",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Finance or an Admin records a payment on an invoice.",
+  "timing": "At once",
+  "subject": "{{#if is_paid}}Paid: invoice {{invoice_number}}{{else}}We received {{amount}} for invoice {{invoice_number}}{{/if}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "first_name",
+   "from_name",
+   "invoice_number",
+   "invoice_token",
+   "is_paid",
+   "owed",
+   "paid_on",
+   "total"
+  ]
+ },
+ {
+  "code": "invoice_reminder",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "An invoice is not paid some days (setting) before or after its due date.",
+  "timing": "Once before the due date, then every few days (setting) after it, up to a limit",
+  "subject": "{{#if late}}Late: invoice{{else}}Reminder: invoice{{/if}} {{invoice_number}}, {{owed}} to pay",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "due_on",
+   "etransfer",
+   "first_name",
+   "from_name",
+   "invoice_number",
+   "invoice_token",
+   "late",
+   "owed"
+  ]
+ },
+ {
+  "code": "invoice_sent",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Finance or an Admin sends an invoice, its new version, or the same one again.",
+  "timing": "At once",
+  "subject": "{{#if changed}}Changed: invoice{{else}}Invoice{{/if}} {{invoice_number}} from {{from_name}}, {{owed}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "changed",
+   "due_on",
+   "etransfer",
+   "first_name",
+   "from_name",
+   "invoice_number",
+   "invoice_token",
+   "owed",
+   "total",
+   "version"
+  ]
+ },
+ {
   "code": "label_reminder",
   "audience": "seller",
   "category": "transactional",
@@ -677,8 +836,40 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "device_name",
+   "dropoff_cancelled",
+   "dropoff_time",
    "reason",
    "sale_code"
+  ]
+ },
+ {
+  "code": "outreach_bulk",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "A company on the outreach list, after an Admin approved the exact text. Only to a business address the company published itself, or with the consent noted.",
+  "timing": "Weekdays in the day, at the daily limit of Settings. Two follow-ups at most, none after an answer, an unsubscribe, a bounce or a lead",
+  "subject": "{{subject}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "contact_reason",
+   "paragraphs",
+   "subject",
+   "unsubscribe_url"
+  ]
+ },
+ {
+  "code": "outreach_partner",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "A shop on the outreach list, after an Admin approved the exact text. Only to a business address the company published itself, or with the consent noted.",
+  "timing": "Weekdays in the day, at the daily limit of Settings. Two follow-ups at most, none after an answer, an unsubscribe, a bounce or a lead",
+  "subject": "{{subject}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "contact_reason",
+   "paragraphs",
+   "subject",
+   "unsubscribe_url"
   ]
  },
  {
@@ -857,6 +1048,8 @@
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "device_name",
+   "dropoff_cancelled",
+   "dropoff_time",
    "sale_code"
   ]
  },
@@ -996,6 +1189,37 @@
   ]
  },
  {
+  "code": "shop_new_devices",
+  "audience": "seller",
+  "category": "marketing",
+  "trigger": "New devices are for sale in the shop, of a kind this person asked to hear about.",
+  "timing": "At most once a day, from the hour in Settings, never at night",
+  "subject": "New in the shop: {{news_first}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "has_more",
+   "kinds_line",
+   "more_count",
+   "news_count",
+   "news_first",
+   "news_rows",
+   "unsubscribe_url"
+  ]
+ },
+ {
+  "code": "shop_news_confirm",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Somebody asked in the shop to hear of new devices, or chose other kinds. At most once a day.",
+  "timing": "At once",
+  "subject": "Start your emails about new devices",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "kinds_line",
+   "news_token"
+  ]
+ },
+ {
   "code": "staff_academy_nudge",
   "audience": "staff_sales",
   "category": "transactional",
@@ -1049,6 +1273,22 @@
   ]
  },
  {
+  "code": "staff_bill_signed_again",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A seller signs the bill of sale again after staff asked for it.",
+  "timing": "At once",
+  "subject": "Bill of sale signed again: {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "sale_code",
+   "sale_id",
+   "signed_at",
+   "signer_name"
+  ]
+ },
+ {
   "code": "staff_bulk_enquiry_new",
   "audience": "staff_sales",
   "category": "transactional",
@@ -1069,6 +1309,43 @@
    "list_total",
    "quote_price",
    "source"
+  ]
+ },
+ {
+  "code": "staff_call_booked",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A lead books a call with this person, or a lead with a call is given to them.",
+  "timing": "At once. Not for what the person did themselves",
+  "subject": "{{what}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_note",
+   "call_when",
+   "company_name",
+   "lead_id",
+   "lead_name",
+   "what"
+  ]
+ },
+ {
+  "code": "staff_call_changed",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A booked call is moved or cancelled by the lead or a colleague.",
+  "timing": "At once. Not for what the person did themselves",
+  "subject": "{{what}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_note",
+   "call_when",
+   "company_name",
+   "lead_id",
+   "lead_name",
+   "reason",
+   "what"
   ]
  },
  {
@@ -1621,6 +1898,21 @@
   "variables": [
    "device_name",
    "final_price",
+   "sale_code",
+   "sale_id"
+  ]
+ },
+ {
+  "code": "staff_seller_renamed",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A seller changes the name on the account while a sale is open.",
+  "timing": "At once",
+  "subject": "A seller changed their name: {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "new_name",
+   "old_name",
    "sale_code",
    "sale_id"
   ]

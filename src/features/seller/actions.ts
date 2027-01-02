@@ -9,7 +9,7 @@ import { refusalMessage } from '@almash/kit/db';
 import { e164 } from '@almash/kit/comms';
 import { encryptField, fieldKeysFromEnv, last4, safeNext } from '@almash/kit/security';
 import { emailForm } from '@/lib/request-safety';
-import { readBirthday } from '@/features/mobile/modules/seller-core';
+import { nameSaved, readBirthday } from '@/features/mobile/modules/seller-core';
 import { MAX_PASSWORD } from '@/lib/password';
 import { rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
@@ -26,13 +26,13 @@ const mailSoon = () => after(() => runMail().catch(() => undefined));
 // from the private link or from the signed-in seller; the database checks it again and holds every rule.
 export async function sellerAct(_prev: SellerState, f: FormData): Promise<SellerState> {
   const action = String(f.get('_action'));
-  if (!['accept', 'decline', 'final_accept', 'final_decline', 'message', 'tip', 'test_start', 'ready', 'cancel'].includes(action)) return { ok: false, message: 'That action is not available.' };
+  if (!['accept', 'sign_again', 'decline', 'final_accept', 'final_decline', 'message', 'tip', 'test_start', 'ready', 'cancel'].includes(action)) return { ok: false, message: 'That action is not available.' };
   const token = str(f, '_token', 80), id = str(f, '_id', 36);
   const seller = token ? null : await getSeller();
   if (token ? !TOKEN.test(token) : !seller || !id || !UUID.test(id)) return { ok: false, message: 'That sale was not found.' };
   const who = await clientKey();
   if (!(await allowed('seller', who.key, 40, '1 hour'))) return { ok: false, message: 'Too many tries from this connection. Wait a little, or call us.' };
-  const p: Record<string, unknown> = action === 'accept' ? {
+  const p: Record<string, unknown> = action === 'accept' || action === 'sign_again' ? {
     name: str(f, 'name', 120), signer_title: str(f, 'signer_title', 80), email: str(f, 'email', 200), route: str(f, 'route', 10), payout_method: str(f, 'payout_method', 20), payout_detail: str(f, 'payout_detail', 200),
     address: { line1: str(f, 'line1', 120), line2: str(f, 'line2', 80), city: str(f, 'city', 80), province: str(f, 'province', 2), postal: str(f, 'postal', 8) },
     declares: { owner: f.get('d_owner') === 'on', not_stolen: f.get('d_not_stolen') === 'on', signed_out: f.get('d_signed_out') === 'on', truthful: f.get('d_truthful') === 'on' },
@@ -47,7 +47,7 @@ export async function sellerAct(_prev: SellerState, f: FormData): Promise<Seller
   catch (e) { return { ok: false, message: refusalMessage(e) }; }
   if (action !== 'ready') mailSoon();
   revalidatePath('/sale', 'layout'); revalidatePath('/account', 'layout');
-  return { ok: true, message: action === 'message' ? 'Sent. We reply by email.' : action === 'accept' ? 'Signed. Thank you.' : action === 'tip' ? 'Thank you. The team will see it.' : action === 'cancel' ? 'Your sale is cancelled.' : action === 'test_start' ? 'Your test code is ready.' : action === 'final_accept' ? 'Signed. Thank you.' : 'Saved.' };
+  return { ok: true, message: action === 'message' ? 'Sent. We reply by email.' : action === 'accept' || action === 'sign_again' ? 'Signed. Thank you.' : action === 'tip' ? 'Thank you. The team will see it.' : action === 'cancel' ? 'Your sale is cancelled.' : action === 'test_start' ? 'Your test code is ready.' : action === 'final_accept' ? 'Signed. Thank you.' : 'Saved.' };
 }
 
 /** Accept a valid quote at once from the request page: makes the offer and opens the signing page. */
@@ -116,6 +116,16 @@ export async function saveProfile(_prev: SellerState, f: FormData): Promise<Sell
   catch (e) { return { ok: false, message: refusalMessage(e) }; }
   mailSoon(); revalidatePath('/account', 'layout');
   return { ok: true, message: 'Saved.' };
+}
+/** The name on the account (0178). The database keeps the old one, looks at the ID again and starts a prepared payout over. */
+export async function saveName(_prev: SellerState, f: FormData): Promise<SellerState> {
+  const s = await getSeller();
+  if (!s) return { ok: false, message: 'Sign in again.' };
+  if (!(await allowed('seller_name', s.id, 5, '1 day'))) return { ok: false, message: 'You changed your name a few times today. Try again tomorrow, or write to us.' };
+  let r: { id_again: boolean };
+  try { r = await rpc('seller_name_save', { p_seller: s.id, p_name: str(f, 'name', 120) ?? '' }); } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+  mailSoon(); revalidatePath('/account', 'layout');
+  return { ok: true, message: nameSaved(r.id_again) };
 }
 /** Direct deposit (0077): the account number is encrypted here before it reaches the database; only its last four digits
  *  are shown again. An Admin verifies it by phone before Airwallex pays it. */

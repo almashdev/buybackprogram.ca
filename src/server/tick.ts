@@ -46,6 +46,7 @@ const TORONTO_OFFSET = () => Math.round((new Date(new Date().toLocaleString('en-
 export const JOBS: Job[] = [
   // REQ-132 (0133): before the outbox, so a greeting held back from yesterday is stopped before anything is sent
   { name: 'greetings', run: () => runHolidayGreetings() },
+  { name: 'outreach', run: () => rpc('outreach_tick') },   // approved messages to shops and companies (0177), before the outbox for the same reason
   { name: 'outbox', run: async () => { const m = await runMail(); return m.stuck && !m.sent ? { ...m, idle: `${m.stuck} emails wait: the sender is not set up, is resting or is at its daily limit` } : m; } },
   { name: 'leads', run: () => rpc('leads_tick') },
   { name: 'lead_follow', every: 5, run: () => rpc('lead_follow') },   // forms left unfinished (0139)
@@ -71,10 +72,13 @@ export const JOBS: Job[] = [
   { name: 'data_health', dailyAt: '02:40', run: () => rpc('data_health_run') },
   { name: 'files_purge', every: 60, run: () => purgeFiles() },
   { name: 'purge', dailyAt: '03:30', run: () => rpc('purge_small') },
+  { name: 'invoices', dailyAt: '10:00', run: () => rpc('invoices_tick') },
   { name: 'growth', dailyAt: '10:15', run: () => rpc('growth_tick') },
   { name: 'chats', every: 15, run: () => rpc('chats_tick') },
   // 0104: a watched price that went up (by staff or the market job) emails the person who asked
   { name: 'price_watch', every: 5, run: () => rpc('price_watch_tick') },
+  // 0174: new shop devices to the people who asked, one email a day from the hour in Settings
+  { name: 'shop_news', every: 15, run: () => rpc('shop_news_tick') },
   { name: 'imei', every: 5, run: () => runImeiChecks() },
   { name: 'payouts', every: 5, run: () => sendAirwallexPayouts() },
   { name: 'retention', dailyAt: '03:45', run: () => rpc('retention_run') },
@@ -87,9 +91,12 @@ export const JOBS: Job[] = [
   { name: 'statement', dailyAt: '06:05', run: () => rpc('statement_draft_job') },
   { name: 'rewards', dailyAt: '09:10', run: () => rpc('rewards_tick') },
   { name: 'trim', dailyAt: '03:55', run: () => rpc('trim_storage') },
+  { name: 'booked_calls', run: () => rpc('calls_tick') },
   { name: 'site_calls', run: () => rpc('site_calls_tick') },
   // REQ-108 (0082): a chat message with no reply in 10 minutes opens one To do
   { name: 'reply-watch', every: 1, run: () => rpc('reply_watch') },
+  // 0173: once a day one To do for the Admins names the slowest staff pages of the day before
+  { name: 'slow_pages', every: 60, run: () => rpc('slow_pages_tick') },
   { name: 'photo_edits', every: 5, run: () => runPhotoEdits() },
   { name: 'marketing_photos', every: 10, run: () => runMarketingPhotos() },
   { name: 'drive_imports', every: 10, run: () => runDriveImports() },
@@ -130,9 +137,10 @@ export async function sendAdminDigests(): Promise<number> {
 export async function runTick(now = new Date()) {
   const did = new Map<string, Outcome>();
   const results = await tickWithHeal(JOBS.map((j) => ({ ...j, run: async (at: Date) => { did.delete(j.name); did.set(j.name, outcomeOf(await j.run(at))); } })), {
-    report: (r) => rpc<string[]>('heal_tick_report', { p: r.map((x) => ({ name: x.name, ok: x.ok, error: x.error ?? null })) }),
+    // the whole plan goes first: a failed job stays visible until its next good run, and one that is gone is forgotten
+    report: (r, plan) => rpc<string[]>('heal_tick_report', { p: [{ plan }, ...r.map((x) => ({ name: x.name, ok: x.ok, error: x.error ?? null }))] }),
     heal: () => rpc('job_heal')
-  }, now, TORONTO_OFFSET(), SLUG);
+  }, now, TORONTO_OFFSET(), SLUG, JOBS);
   if (results.length) await rpc('job_report', { p: results.map((r) => ({ name: r.name, ok: r.ok, error: r.error ?? null, ms: r.ms, ...did.get(r.name) })) }).catch(() => undefined);
   return results;
 }

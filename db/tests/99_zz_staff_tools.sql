@@ -1,4 +1,4 @@
--- 0181: what a person wrote and how hot they are reach the hub, hottest first where the list is cut, an agent's To do opens its
+-- 0180: what a person wrote and how hot they are reach the hub, hottest first where the list is cut, an agent's To do opens its
 -- record, and money keeps its cents.
 select test.suite('staff tools');
 select test.mk_staff('st_sal', 'sales'), test.mk_staff('st_int', 'intake'), test.mk_staff('st_fin', 'finance');
@@ -42,7 +42,7 @@ create function pg_temp.back(p_kind text, p_ref text) returns text language plpg
 select test.eq('a lead', pg_temp.back('lead_sell', test.id('st:words') || '@1'), '/staff/leads/' || test.id('st:words'));
 select test.eq('a follow-up of a lead', pg_temp.back('follow_up', 'lead:' || test.id('st:bulk') || '@follow-1'), '/staff/leads/' || test.id('st:bulk'));
 select test.eq('a sale', pg_temp.back('sale_message', test.id('st:sale') || '@1'), '/staff/sales/' || test.id('st:sale'));
-select test.eq('a chat', pg_temp.back('chat', test.id('st:chat') || '@1'), '/staff/chats/' || test.id('st:chat'));
+select test.eq('a chat', pg_temp.back('chat', test.id('st:chat') || '@1'), '/staff/inbox?c=chat:' || test.id('st:chat'));
 select test.eq('other work has no record to open', pg_temp.back('other', 'daily-2027-01-02'), null::text);
 
 -- money

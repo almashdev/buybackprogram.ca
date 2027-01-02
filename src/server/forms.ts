@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { addressKey, LIMITS, verifyTurnstile } from '@almash/kit/security';
 import { readPageRef } from '@almash/kit/personal-page/model';
 import { cleanLead, dedupeKey, pageField } from '@almash/kit/track';
+import { NEWS_CONSENT, readKinds } from '@/features/shop/news';
 import { kindOf } from '@/features/shop/pick';
 import { refusalMessage } from '@almash/kit/db';
 import { env } from '@/lib/env';
@@ -24,6 +25,9 @@ export const human = (token: unknown, ip: string | null) => verifyTurnstile({ se
 export const NOT_HUMAN = 'The bot check did not pass. Wait for the check to finish, then try again.';
 export type FormResult = { ok: true; token: string; id: string } | { ok: false; message: string; field?: string };
 
+/** Which campaign brought the person: our own keys only. */
+export const utmOf = (raw: Record<string, unknown>): Record<string, string> => raw.utm && typeof raw.utm === 'object' ? Object.fromEntries(Object.entries(raw.utm as Record<string, unknown>).filter(([k, v]) => /^(source|medium|campaign|term|content|ref)$/.test(k) && typeof v === 'string').map(([k, v]) => [k, String(v).slice(0, 80)])) : {};
+
 /** Every public form ends here: honeypot, rate limit, bot check, clean, then app.lead_capture (which holds the rules). */
 export async function submitLead(raw: Record<string, unknown>): Promise<FormResult> {
   if (typeof raw.website === 'string' && raw.website.trim()) return { ok: true, token: '', id: '' }; // honeypot: say thanks, save nothing
@@ -37,7 +41,7 @@ export async function submitLead(raw: Record<string, unknown>): Promise<FormResu
   // a list of devices: only which devices is read here; the database holds and checks every price
   const { items, about } = leadItems(raw, kind);
   if (items === undefined) return { ok: false, message: LIST_UNREAD };
-  const utm = raw.utm && typeof raw.utm === 'object' ? Object.fromEntries(Object.entries(raw.utm as Record<string, unknown>).filter(([k, v]) => /^(source|medium|campaign|term|content|ref)$/.test(k) && typeof v === 'string').map(([k, v]) => [k, String(v).slice(0, 80)])) : {};
+  const utm = utmOf(raw);
   const bonus = typeof raw.bonus_code === 'string' && /^[A-Za-z0-9]{6,24}$/.test(raw.bonus_code.trim()) ? raw.bonus_code.trim().toUpperCase() : null;
   try {
     const r = await rpc<{ id: string; token: string }>('lead_capture', { p: {
@@ -65,5 +69,19 @@ export async function addPriceWatch(raw: Record<string, unknown>, app = false): 
   try {
     const r = await rpc<{ device: string; days: number }>('price_watch_add', { p: { email: raw.email.slice(0, 254), model: i.model, storage: i.storage, condition: i.condition, consent_text: WATCH_CONSENT, ip_key: who.key, path: pageField(raw.path) ?? null } });
     return { ok: true, message: done(r.device, r.days) };
+  } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+}
+/** New shop devices by email (0174): the same guards as a price alert, then app.shop_news_add. */
+export async function addShopNews(raw: Record<string, unknown>, app = false): Promise<WatchResult> {
+  if (typeof raw.website === 'string' && raw.website.trim()) return { ok: true, message: 'Done.' }; // honeypot
+  const who = await clientKey();
+  if (!(await allowed(app ? 'shop_news_app' : 'shop_news', who.key, 10, '1 hour'))) return { ok: false, message: 'Too many requests from this connection. Try again in an hour.' };
+  if (!app && !(await human(raw.turnstile, who.ip))) return { ok: false, message: NOT_HUMAN };
+  const kinds = readKinds(raw.kinds);
+  if (!kinds) return { ok: false, message: 'Choose at least one kind of device.' };
+  if (typeof raw.email !== 'string' || !raw.email.trim()) return { ok: false, message: 'Enter your email address.' };
+  try {
+    await rpc('shop_news_add', { p: { email: raw.email.slice(0, 254), kinds, consent_text: NEWS_CONSENT, ip_key: who.key, path: pageField(raw.path) ?? null } });
+    return { ok: true, message: 'Thank you. We sent you an email: press the button in it to start. Already on the list with the same kinds? Then nothing changes.' };
   } catch (e) { return { ok: false, message: refusalMessage(e) }; }
 }

@@ -1,3 +1,4 @@
+import { exact } from '@/lib/cad';
 import { START, forSeller } from '@/features/mobile/modules/seller-shape';
 import Link from 'next/link';
 import { SellerGuide } from '@/features/guide-me/Help';
@@ -7,7 +8,7 @@ import { SignOutForm } from '@/features/uploads/Tray';
 import { acceptTerms, signOut } from '@/features/seller/actions';
 import { rpc } from '@/server/db';
 import { requireSeller } from '@/server/seller';
-import { dollars, longDate } from '@/server/site';
+import { longDate } from '@/server/site';
 import '@almash/kit/data-checks/data-checks.css';
 import { readIssues } from '@almash/kit/data-checks';
 import { DataCheckPopup } from '@almash/kit/data-checks/popup';
@@ -39,16 +40,16 @@ export default async function Account() {
           <div className="flex flex-wrap gap-4 items-center"><Link data-bm="primary" className="inline-block bg-amber text-navy font-semibold px-6 py-3 rounded-lg" href="/#estimator">Get a quote</Link><Link className="underline text-navy" href="/guides">Get your device ready</Link></div></section> : null}
         {h.sales.length || h.requests.length ? <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Your sales</h2>
           {h.sales.length ? <ul className="space-y-3">{h.sales.map((s) => <li key={s.id}><Link href={`/account/sales/${s.id}`} data-guide="seller-sale-open" className="block rounded-xl border border-border bg-card p-5 hover:border-amber">
-            <span className="flex flex-wrap justify-between gap-2"><span className="font-semibold text-navy">{s.title}</span><span className="font-semibold text-navy">{dollars(s.final_cents ?? s.offer_cents)}</span></span>
+            <span className="flex flex-wrap justify-between gap-2"><span className="font-semibold text-navy">{s.title}</span><span className="font-semibold text-navy">{exact(s.final_cents ?? s.offer_cents)}</span></span>
             <span className="flex flex-wrap justify-between gap-2 text-sm text-grey-text mt-1"><span>{STATUS[s.status] ?? s.status}</span><span>{s.code}, {longDate(s.created_at)}</span></span></Link></li>)}</ul>
             : <p className="text-grey-text">No sales yet. A sale starts when we answer your request below with an offer.</p>}</section> : null}
         {h.requests.length ? <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Requests waiting for our offer</h2><ul className="space-y-2">{h.requests.map((r) => <li key={r.token}><Link className="underline text-navy" href={`/my-request/${r.token}`}>{r.device ?? 'Your request'}, sent {longDate(r.created_at)}</Link></li>)}</ul></section> : null}
         {codes.length ? <section><h2 className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Your bonus codes</h2><ul className="space-y-2">{codes.map((c) => <li key={c.code} className="rounded-lg border border-amber bg-amber/10 px-4 py-3 text-sm text-navy">
-          <b>{c.code}</b>: {dollars(c.cents)} extra on your next sale{c.min_sale_cents ? ` of ${dollars(c.min_sale_cents)} or more` : ''}, good until {longDate(c.expires_at)}. It is added to your offer by itself.</li>)}</ul></section> : null}
+          <b>{c.code}</b>: {exact(c.cents)} extra on your next sale{c.min_sale_cents ? ` of ${exact(c.min_sale_cents)} or more` : ''}, good until {longDate(c.expires_at)}. It is added to your offer by itself.</li>)}</ul></section> : null}
         {watches.length ? <section aria-labelledby="watches"><h2 id="watches" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-3">Your price alerts</h2><ul className="divide-y divide-border rounded-xl border border-border bg-card px-5">{watches.map((w) => <li key={w.id} className="py-3 flex flex-wrap items-center justify-between gap-3 text-sm">
-          <span className="min-w-0"><Link className="font-semibold text-navy underline" href={`/worth/${w.model}/${w.storage.toLowerCase()}/${w.condition}#quote`}>{w.device}</Link><br /><span className="text-grey-text">{w.price_cents ? `We pay ${dollars(w.price_cents)} now. ` : ''}{w.waiting ? 'To start it, press the button in our email.' : `We tell you when it goes up, until ${longDate(w.ends_at)}.`}</span></span>
+          <span className="min-w-0"><Link className="font-semibold text-navy underline" href={`/worth/${w.model}/${w.storage.toLowerCase()}/${w.condition}#quote`}>{w.device}</Link><br /><span className="text-grey-text">{w.price_cents ? `We pay ${exact(w.price_cents)} now. ` : ''}{w.waiting ? 'To start it, press the button in our email.' : `We tell you when it goes up, until ${longDate(w.ends_at)}.`}</span></span>
           <SellerForm use="stopWatch" hidden={{ watch: w.id }} button="Stop" quiet /></li>)}</ul></section> : null}
-        <p className="text-sm text-grey-text">Paid to you so far: <b className="text-navy">{dollars(h.paid_cents)}</b>. Signed in as {h.email}.</p>
+        <p className="text-sm text-grey-text">Paid to you so far: <b className="text-navy">{exact(h.paid_cents)}</b>. Signed in as {h.email}.</p>
         <div className="flex flex-wrap gap-4 items-center">{h.sales.length ? <span className="guide-words"><SellerGuide /></span> : null}<Link className="border border-navy text-navy font-semibold px-5 py-2.5 rounded-lg" href="/account/profile">Payout details and password</Link><Link className="underline text-navy" href="/account/updates">All updates</Link><Link className="underline text-navy" href="/account/rewards">Rewards</Link><Link className="underline text-navy" href="/#estimator">Sell another device</Link>
           <SignOutForm sides={['seller', 'link']} action={signOut}><button className="underline text-grey-text">Sign out</button></SignOutForm></div>
       </div>

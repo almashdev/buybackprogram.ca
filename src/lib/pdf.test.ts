@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { certificatePdf, textPdf } from './pdf.ts';
+import { brandedPdf, textPdf } from './pdf.ts';
 import { certCode } from './wipe.ts';
 
 test('the certified copy is a well-formed PDF whose cross-reference table points at its objects', () => {
@@ -19,7 +19,7 @@ test('the certified copy is a well-formed PDF whose cross-reference table points
 });
 
 const raw = (u: Uint8Array) => Buffer.from(u).toString('latin1');
-const cert = (n: number) => certificatePdf({ title: 'Data-wipe certificate', intro: 'Intro.', facts: [['Sale', 'BB-TEST01']], head: ['No.', 'Device', 'IMEI or serial', 'How', 'Date', 'By'], widths: [28, 150, 88, 100, 82, 68],
+const cert = (n: number) => brandedPdf({ title: 'Data-wipe certificate', intro: 'Intro.', facts: [['Sale', 'BB-TEST01']], head: ['No.', 'Device', 'IMEI or serial', 'How', 'Date', 'By'], widths: [28, 150, 88, 100, 82, 68],
   rows: Array.from({ length: n }, (_, i) => [String(i + 1), 'Test Phone (large) 128GB', 'IMEI ending 1234', 'Factory reset, checked', 'December 24, 2026', 'Intake staff']), notes: ['Not covered: none.'], check: { url: 'https://example.test/certificate/X', text: 'Check it', qr: [[true, false], [false, true]] } });
 
 test('every object in a PDF is where its cross-reference table says', () => {
@@ -41,4 +41,8 @@ test('a bulk certificate runs over pages, with every device and the check code o
 test('a certificate code is read however it was typed', () => {
   assert.equal(certCode('4f7a 09c2 11ab ffee'), '4F7A-09C2-11AB-FFEE');
   assert.equal(certCode('4F7A-09C2'), null);
+});
+test('a branded page without a check has no QR code and keeps the letter of an accent', () => {
+  const t = Buffer.from(brandedPdf({ title: 'Invoice INV-1001', intro: 'Intro.', facts: [['To', 'Zo\u00eb \u0141 Test']], head: ['For'], widths: [300], rows: [['Repair']], notes: [] })).toString('latin1');
+  assert.match(t, /\(Zoe \? Test\)/); assert.ok(!t.includes('undefined') && !/ re\n.* re\n.* re\n.* re\n.* re\n.* re\nf/.test(t));
 });

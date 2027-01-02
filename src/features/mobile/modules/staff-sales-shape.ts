@@ -3,6 +3,7 @@
 // The database still decides who may do each action (staff_do checks the role), exactly as on the site.
 
 import { amountText } from '@almash/kit/native-app/typing';
+import { staffCalendarUrl, subscribeUrl } from '../../calendar/dropoff.ts';
 import { lineDetail, type QuoteLine } from '../../../lib/quote-list.ts';
 
 export type Kind = 'text' | 'long' | 'cents' | 'int' | 'bool' | 'pick' | 'date' | 'datetime';
@@ -42,6 +43,17 @@ export const ACTIONS: Record<string, ActionSpec> = {
     f('carrier_locked', 'Carrier locked', 'bool'),
     f('unit_cents', 'Price for each device in dollars (leave empty to use the quote or the table)', 'cents'), f('box', 'Original box included', 'bool'), f('charger', 'Original charger included', 'bool')], 'Saved as a draft. Send it from the sale page.', { variant: 'primary', list: true }),
   lead_outcome: A('What came of the call', { id: 'uuid', result: 'str', again: 'str', lost_why: 'str' }, [], 'Saved. The next step is set.'),
+  // booked calls (0175): a free time from the list, or any other time the two agreed
+  call_book: A('Book the call', { id: 'uuid' }, [f('slot', 'A free time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime'), f('note', 'Note (optional)', 'text', { max: 500 })], 'Booked.', { variant: 'primary' }),
+  call_link_send: A('Send them the link', { id: 'uuid' }, [], 'Sent.'),
+  call_move: A('Move the call', { id: 'uuid' }, [f('slot', 'A free time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime')], 'Moved.'),
+  call_cancel: A('Cancel the call', { id: 'uuid' }, [f('reason', 'Reason (optional, for the team)', 'text', { max: 300 })], 'Cancelled.', { variant: 'danger', confirm: 'Cancel this call? The lead gets an email when they gave an address.' }),
+  call_outcome: A('Save the result', { id: 'uuid' }, [f('result', 'How did the call go?', 'pick', { required: true, options: [{ value: 'reached', label: 'We talked' }, { value: 'no_answer', label: 'No answer' }] }), f('note', 'Note (optional)', 'text', { max: 1500 })], 'Saved.', { variant: 'primary' }),
+  call_hours_add: A('Add hours', {}, [f('staff_id', 'For', 'pick'), f('days', 'Day', 'pick', { init: 'work', options: [['work', 'Monday to Friday'], ['1', 'Monday'], ['2', 'Tuesday'], ['3', 'Wednesday'], ['4', 'Thursday'], ['5', 'Friday'], ['6', 'Saturday'], ['7', 'Sunday']].map(([value, label]) => ({ value: value!, label: label! })) }),
+    f('from', 'From (like 10:00)', 'text', { max: 5, required: true, init: '10:00' }), f('to', 'To (like 16:00)', 'text', { max: 5, required: true, init: '16:00' })], 'Added.', { variant: 'primary' }),
+  call_hours_remove: A('Remove', { id: 'uuid' }, [], 'Removed.'),
+  call_off_add: A('Add days off', {}, [f('staff_id', 'For', 'pick'), f('from_day', 'First day', 'date', { required: true }), f('to_day', 'Last day (empty for one day)', 'date'), f('reason', 'Reason (optional, for the team)', 'text', { max: 120 })], 'Saved.'),
+  call_off_remove: A('Remove', { id: 'uuid' }, [], 'Removed.'),
   lead_merge: A('Merge them into one lead', { keep: 'uuid', drop: 'uuid' }, [], 'Merged.', { confirm: 'Merge these two leads? Notes and any sale move to the older one.' }),
   lead_note_add: A('Save', { id: 'uuid' }, [f('kind', 'What was it?', 'pick', { options: [{ value: 'call', label: 'Call' }, { value: 'email', label: 'Email' }, { value: 'text', label: 'Text' }, { value: 'note', label: 'Note only' }], init: 'note' }), f('body', 'Note', 'long', { max: 2000 })], 'Logged.'),
   lead_ask_details: A('Send the question', { id: 'uuid' }, [f('question', 'What do you need to know?', 'long', { max: 1000, required: true })], 'Sent. Their answer lands on this lead.'),
@@ -61,10 +73,12 @@ export const ACTIONS: Record<string, ActionSpec> = {
   sale_contact_set: A('Save contact details', { id: 'uuid' }, [f('email', 'Email address', 'text', { max: 254 }), f('phone', 'Mobile number', 'text', { max: 30 })], 'Saved.'),
   seller_person_only: A('Only a person writes to this seller', { id: 'uuid', on: 'str' }, [], 'Saved.'),
   email_to_lead: A('This is a customer', { id: 'uuid' }, [], 'It is a lead now. They got our usual reply.'),
+  sale_sign_again: A('Ask for a new signature', { id: 'uuid' }, [f('reason', 'What is wrong with the signed copy? The seller reads this.', 'text', { max: 300, required: true })], 'Sent. The sale waits for the new signature.', { confirm: 'Ask the seller to sign the bill of sale again? The payout waits until they do.' }),
   sale_note_add: A('Add note', { id: 'uuid' }, [f('body', 'Note', 'long', { max: 2000, required: true })], 'Saved.'),
   intake_receive: A('Receive it now (the device is here)', { id: 'uuid' }, [], 'Received.', { variant: 'primary' }),
   label_set: A('Save and email the label details', { id: 'uuid' }, [f('carrier', 'Carrier', 'text', { max: 60, init: 'Canada Post' }), f('tracking', 'Tracking number of the prepaid label', 'text', { max: 40 })], 'Sent to the seller.'),
   dropoff_set: A('Book the drop-off and email the seller', { id: 'uuid' }, [f('at', 'Drop-off time (Toronto)', 'datetime')], 'Booked.'),
+  dropoff_calendar_new: A('Make my address', {}, [], 'Done.'),
   return_ship: A('Record the return and email the seller', { id: 'uuid' }, [f('tracking', 'Return tracking number', 'text', { max: 40 }), f('handed_back', 'Handed back in person (no tracking number)', 'bool')], 'Recorded.'),
   intake_missing: A('Not in the shipment', { device_id: 'uuid', missing: 'str' }, [], 'Saved.'),
   intake_grade: A('Save the grade', { device_id: 'uuid' }, [f('condition', 'Grade against the checklist', 'pick'), f('imei', 'IMEI (dial *#06#), 15 digits', 'text', { max: 20 }), f('serial', 'Serial number (when there is no IMEI)', 'text', { max: 24 }),
@@ -109,6 +123,11 @@ export function def(name: string, values: Record<string, string> = {}, over: { l
   const s = ACTIONS[name]; if (!s) throw new Error(`Unknown action ${name}`);
   return { ...s, ...(over.label ? { label: over.label } : {}), ...(over.fields ? { fields: over.fields } : {}), name, values };
 }
+/** The private calendar address of the drop-offs (0174), as Today in the app shows it. */
+export function calendarVM(d: { token: string | null; last_read_at?: string | null }, origin: string): { url: string | null; add: string | null; read_at: string | null; act: ActionDef } {
+  const url = d.token ? staffCalendarUrl(origin, d.token) : null, a = def('dropoff_calendar_new');
+  return { url, add: url ? subscribeUrl(url) : null, read_at: d.last_read_at ?? null, act: url ? { ...a, label: 'Make a new address', confirm: 'Make a new address? The old one stops at once.' } : a };
+}
 export const withOptions = (name: string, k: string, options: Opt[], init?: string): Field[] => ACTIONS[name]!.fields.map((x) => (x.k === k ? { ...x, options, ...(init ? { init } : {}) } : x));
 
 /** Dollars typed by a person to whole cents; null when empty; NaN when it is not a number. */
@@ -143,7 +162,7 @@ export function readAct(b: unknown): ActResult {
     if (fl.kind === 'int') { if (v === '') continue; const n = Number(v); if (!Number.isInteger(n)) return { ok: false, message: `${fl.label} must be a whole number.` }; p[fl.k] = n; continue; }
     if (fl.kind === 'date' && v !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return { ok: false, message: 'Enter the date like 2026-12-31.' };
     if (fl.kind === 'datetime' && v !== '' && !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}$/.test(v)) return { ok: false, message: 'Enter the time like 2026-12-31 14:30.' };
-    if (fl.kind === 'pick' && v !== '' && !/^[\w -]{1,40}$/.test(v)) return { ok: false, message: 'Choose one of the choices.' };
+    if (fl.kind === 'pick' && v !== '' && !/^[\w :+-]{1,40}$/.test(v)) return { ok: false, message: 'Choose one of the choices.' };
     if (fl.required && v === '') return { ok: false, message: `Fill in: ${fl.label}.` };
     p[fl.k] = v;
   }

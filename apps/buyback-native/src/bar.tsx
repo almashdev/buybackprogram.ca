@@ -15,7 +15,7 @@ import { isStaff } from './portals/menu';
 
 // The bar at the top of every screen (kit native-app/bar, REQ-112): the system's own on an iPhone, drawn on Android. bar-map.ts says
 // which buttons a screen has; this file says what they do, and how a page of ours tells the bar its title and its search.
-export type Counts = Partial<Record<'leads' | 'bench' | 'payouts' | 'ids' | 'alerts' | 'todos', number>>;
+export type Counts = Partial<Record<'leads' | 'inbox' | 'bench' | 'payouts' | 'ids' | 'alerts' | 'todos', number>>;
 let counts: Counts = {}; const seen = new Set<() => void>();
 /** The numbers on the tabs and on the bell. Read in the frame (Shell), shown by the bar of every page. */
 export const setCounts = (n: Counts): void => { counts = n; seen.forEach((f) => f()); };

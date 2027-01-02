@@ -2,7 +2,7 @@ import { hero, p, button } from '../components.mjs';
 import { FROM } from '../brand.mjs';
 export default {
   code: 'account_security_notice', audience: 'seller', category: 'transactional', from: FROM.sales, digest: false,
-  trigger: 'A password or the payout details change, or somebody signs in on a device the account never used.', timing: 'At once',
+  trigger: 'A password, the name or the payout details change, or somebody signs in on a device the account never used.', timing: 'At once',
   subject: 'Security notice for your BuyBack Program account',
   preheader: '{{what}}.',
   body: [

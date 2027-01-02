@@ -1,11 +1,15 @@
 // Sample values for every merge variable, used by the build (preview) and the tests. example.test data only.
 export const SAMPLES = {
+  call_when: 'Thursday, January 7 at 10:20 am', call_minutes: '20', call_with: 'Dana', call_token: 'sample-token', phone_end: '0142', call_note: 'We replace 40 phones in March.', lead_name: 'Robin Example',
+  invoice_number: 'INV-1042', invoice_token: 'sample-token', from_name: 'BuyBack Program', total: '$1,356', owed: '$856', due_on: 'January 16, 2027', etransfer: 'pay@example.test', changed: false, version: '2', late: true, amount: '$500', paid_on: 'January 5, 2027', is_paid: false,
   document_number: 'DOC-1042', document_title: 'Pickup form for Example Dental Group', sign_by: 'January 9, 2027', sign_url: 'https://buybackprogram.ca/sign/sample-link', withdrawn_why: 'The pickup is cancelled.',
+  paragraphs: [{ text: 'I am Sam from BuyBack Program. We buy used phones, tablets and laptops from companies.' }, { text: 'Reply to this email, or use the button below.' }], contact_reason: 'Example Dental Group published this address for its business on dental.example.test',
   from_day: 'January 8', stays: false, partner_name: 'Example Repair Shop', partner_token: 'sample-partner-token', to_void: 'prepaid label Canada Post 7023210039414604', who: 'The seller',
   plan_name: 'Pro', until: 'January 31', has_until: true,
   has_list: true, has_ask: true, list_total: '$915', device_rows: [{ label: 'iPhone 13, 128GB, Good x 2', amount: '$305 each', final: '$260 each' }, { label: 'iPad Air, 64GB, Like new', amount: '$305', final: 'as agreed' }, { label: 'Galaxy S22, 128GB, Fair', amount: 'Ask us', final: 'as agreed' }],
-  old_price: '$305', new_price: '$320', link_path: 'iphone-13/128gb/good', stop_token: 'sample-token', has_more: true, price_rows: [{ label: 'iPhone 13, 128GB, Good', amount: '$320 (was $305)' }, { label: 'iPad Air, 64GB, Good', amount: '$210 (was $195)' }],
-  passed: '24', failed: '1', skipped: '2', signer_name: 'Sam Example', record: 'a1b2c3d4e5f6', differences: 'Bottom speaker: the seller\'s test passed, ours failed.',
+  old_price: '$305', new_price: '$320', link_path: 'iphone-13/128gb/good', stop_token: 'sample-token', news_token: 'sample-token', kinds_line: 'iPhone, iPad', news_first: 'iPhone 13, 128GB, Blue', news_count: '3 new devices', more_count: '1', news_rows: [{ title: 'iPhone 13, 128GB, Blue', meta: 'Good condition, $450', item_path: 's1003' }, { title: 'iPad Air, 64GB', meta: 'Fair condition, $280', item_path: 's1002' }], dropoff_moved: true, dropoff_cancelled: true,
+  has_more: true, price_rows: [{ label: 'iPhone 13, 128GB, Good', amount: '$320 (was $305)' }, { label: 'iPad Air, 64GB, Good', amount: '$210 (was $195)' }],
+  passed: '24', failed: '1', skipped: '2', signer_name: 'Sam Example', old_name: 'Sam Exmaple', new_name: 'Sam Example', record: 'a1b2c3d4e5f6', differences: 'Bottom speaker: the seller\'s test passed, ours failed.',
   text_body: 'Your prepaid label is on its way by email. - Sam', retry_minutes: '30', days: '5', days_left: '2', staff_name: 'Sam Example', sections_left: '3', dispute_number: 'DP-101', dispute_id: '00000000-0000-4000-8000-000000000009', respond_by: 'November 24',
   first_name: 'Sam', device_name: 'iPhone 13', storage: '128GB', condition_label: 'Good', route_label: 'Mail it in (prepaid label)',
   has_quote: true, quote_price: '$305', quote_valid_until: 'November 20', request_token: 'sample-token', lead_id: '00000000-0000-4000-8000-000000000001',

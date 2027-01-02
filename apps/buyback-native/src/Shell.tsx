@@ -22,9 +22,9 @@ const Tabs = createBottomTabNavigator<Record<string, { hash: string; n: number }
 function useCounts(on: boolean): Counts {
   const n = useCounted();
   const load = async () => {
-    const r = await api.get<{ today: { alerts_unread?: number; leads?: { pool?: number }; sales?: { bench?: number; returns?: number }; payouts?: { due?: number }; ids_pending?: number } | null }>('staff', '/staff/today');
+    const r = await api.get<{ today: { alerts_unread?: number; leads?: { pool?: number }; inbox?: number; sales?: { bench?: number; returns?: number }; payouts?: { due?: number }; ids_pending?: number } | null }>('staff', '/staff/today');
     const t = r.ok ? r.data.today : null;
-    if (t) setCounts({ leads: t.leads?.pool ?? 0, bench: (t.sales?.bench ?? 0) + (t.sales?.returns ?? 0), payouts: t.payouts?.due ?? 0, ids: t.ids_pending ?? 0, alerts: t.alerts_unread ?? 0 });
+    if (t) setCounts({ leads: t.leads?.pool ?? 0, inbox: t.inbox ?? 0, bench: (t.sales?.bench ?? 0) + (t.sales?.returns ?? 0), payouts: t.payouts?.due ?? 0, ids: t.ids_pending ?? 0, alerts: t.alerts_unread ?? 0 });
   };
   useReturn(() => { if (on) void load(); });
   useEffect(() => { if (!on) { setCounts({}); return; } void load(); const t = setInterval(() => { void load(); }, 60_000); return () => clearInterval(t); }, [on]);

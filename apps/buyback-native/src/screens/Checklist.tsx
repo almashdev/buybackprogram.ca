@@ -8,7 +8,7 @@ import { Badge, Button, Card, Details, Field, H1, Note, P, Screen, Sheet, Skelet
 import type { ScreenProps } from './types';
 import { CheckList, CheckPage, SkipButton } from './CheckPage';
 import { WORD, differs, needOf, nextOpen } from './check';
-import { GRADE, cad } from './staff/sales/logic';
+import { GRADE, exact } from './staff/sales/logic';
 import { DataPhoto } from './staff/sales/files';
 
 /** /staff/sales/[id]/test/[device]: the intake checklist for one device: start it, answer each check with its photos, finish, see the grade.
@@ -25,8 +25,8 @@ export function Checklist({ params }: ScreenProps) {
   return (
     <Screen>
       <H1>{`Device ${d.n}: ${[d.model_name, d.storage].filter(Boolean).join(', ')}`}</H1>
-      <Card><Details rows={[['Described as', d.quoted], ['Offered', cad(d.unit_cents)], ['Accessories promised', [t.sale.box ? 'box' : '', t.sale.charger ? 'charger' : ''].filter(Boolean).join(', ') || 'none'],
-        ['Price for this grade', d.graded_at && t.run ? (d.final_unit_cents === null ? 'No table price. Enter the final offer on the sale.' : cad(d.final_unit_cents)) : null], ['Accessories cut', d.accessory_cut_cents ? cad(d.accessory_cut_cents) : null]]} /></Card>
+      <Card><Details rows={[['Described as', d.quoted], ['Offered', exact(d.unit_cents)], ['Accessories promised', [t.sale.box ? 'box' : '', t.sale.charger ? 'charger' : ''].filter(Boolean).join(', ') || 'none'],
+        ['Price for this grade', d.graded_at && t.run ? (d.final_unit_cents === null ? 'No table price. Enter the final offer on the sale.' : exact(d.final_unit_cents)) : null], ['Accessories cut', d.accessory_cut_cents ? exact(d.accessory_cut_cents) : null]]} /></Card>
       {g ? <Card><Badge kind={g.overall === 'A' || g.overall === 'B' ? 'ok' : g.overall === 'C' ? 'warn' : 'bad'}>{GRADE[g.overall ?? 'A'] ?? ''}</Badge>
         {g.blocked?.length ? <Note kind="bad">{`Cannot be bought: ${g.blocked.map((b) => `${b.label} (${b.found ?? 'failed'})`).join('; ')}.`}</Note> : null}
         {g.drivers?.length ? <><P>What lowered the grade. The seller sees each one with its photos.</P><Details rows={g.drivers.map((x) => [x.label, x.found])} /></> : <P>Every check passed.</P>}

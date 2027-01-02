@@ -1,4 +1,4 @@
--- 0181 The database part of the staff tools (almash REQ-046, REQ-141). See docs/changes/0181_staff_tools.md.
+-- 0180 The database part of the staff tools (almash REQ-046, REQ-141). See docs/changes/0180_staff_tools.md.
 -- The hub reads what a person wrote and how hot a lead is; the lead list is hottest first where it is cut; the To do of a waiting
 -- chat says their last three messages; an agent's To do opens its record; money keeps its cents. Test: db/tests/99_zz_staff_tools.sql.
 -- 0172 to 0180 belong to the release that is being finished; every change below is a patch, so either order works.
@@ -43,7 +43,7 @@ select pg_temp.patch_fn('app.reply_todo_words()'::regprocedure, $o$(select btrim
 
 -- 5. An agent's To do about a lead, a sale or a chat opens that record; it had no address.
 create function app._agent_url(p_kind text, p_ref text) returns text language sql immutable set search_path = pg_catalog, pg_temp as $$
-  select case when id is null then null when p_kind = 'chat' or p_ref like 'chat:%' then '/staff/chats/' || id
+  select case when id is null then null when p_kind = 'chat' or p_ref like 'chat:%' then '/staff/inbox?c=chat:' || id
     when p_kind = 'sale_message' or p_ref like 'sale:%' then '/staff/sales/' || id when p_kind like 'lead\_%' or p_ref like 'lead:%' then '/staff/leads/' || id end
   from (select substring(split_part(p_ref, '@', 1) from '^(?:[a-z_]+:)?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$') as id) x $$;
 revoke all on function app._agent_url(text, text) from public, anon, authenticated, service_role;
@@ -52,4 +52,4 @@ update app.todo t set url = app._agent_url(i.kind, i.source_ref)
   from (select distinct on (role, split_part(source_ref, '@', 1)) role, kind, source_ref from app.agent_item where source_ref is not null order by role, split_part(source_ref, '@', 1), created_at desc) i
  where t.done_at is null and t.url is null and t.source = left('agent_handback:' || i.role || ':' || split_part(i.source_ref, '@', 1), 200) and app._agent_url(i.kind, i.source_ref) is not null;
 
-update app.schema_marker set version = 181, applied_at = now();
+update app.schema_marker set version = 180, applied_at = now();

@@ -1,9 +1,10 @@
+import { exact } from '@/lib/cad';
 import '@almash/kit/greetings/greetings.css';
 import Link from 'next/link';
 import { GreetingsAdmin } from '@almash/kit/greetings';
 import { extra, greetingNote, type Greetings } from '@/features/greetings/words';
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Kv, Table, when } from '@/features/portal/ui';
 import { ask, requireSales } from '@/server/staff';
 
 const FROM = { site: 'from our review form', profile: 'from the business profile', outside: 'added by an Admin' } as const;
@@ -45,8 +46,8 @@ export default async function Reviews() {
           <label className="pl" htmlFor="bc-l">What it is for (shown on the offer)</label><input id="bc-l" name="label" className="pi" maxLength={80} placeholder="Thank you for coming back" />
         </ActForm>
         <Table caption="Bonus codes" rows={codes} empty="No codes yet." cols={[
-          { head: 'Code', cell: (c) => <b>{c.code}</b> }, { head: 'Bonus', num: true, cell: (c) => c.bps ? extra(c.bps, c.cents) : cad(c.cents) }, { head: 'From', cell: (c) => `${c.source}${c.has_email ? ', one person' : ''}` },
-          { head: 'Min. sale', num: true, cell: (c) => c.min_sale_cents ? cad(c.min_sale_cents) : '' }, { head: 'Used', num: true, cell: (c) => c.bps ? `${c.uses}, once a person` : `${c.uses} of ${c.max_uses}` }, { head: 'Good until', cell: (c) => when(c.expires_at) },
+          { head: 'Code', cell: (c) => <b>{c.code}</b> }, { head: 'Bonus', num: true, cell: (c) => c.bps ? extra(c.bps, c.cents) : exact(c.cents) }, { head: 'From', cell: (c) => `${c.source}${c.has_email ? ', one person' : ''}` },
+          { head: 'Min. sale', num: true, cell: (c) => c.min_sale_cents ? exact(c.min_sale_cents) : '' }, { head: 'Used', num: true, cell: (c) => c.bps ? `${c.uses}, once a person` : `${c.uses} of ${c.max_uses}` }, { head: 'Good until', cell: (c) => when(c.expires_at) },
         ]} /></Card>
       <details className="pc"><summary style={{ cursor: 'pointer', fontWeight: 700 }}>Holiday greetings</summary>
         <p className="pm" style={{ margin: '.75rem 0' }}>{greetingNote(greetings)} We buy, so the percent here is added to what we pay for one offer.</p>

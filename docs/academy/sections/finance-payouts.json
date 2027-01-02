@@ -29,6 +29,23 @@
       ]
     },
     {
+      "title": "Send an invoice",
+      "scenes": [
+        {
+          "caption": "Invoices, New invoice: who it is for, each line with its quantity and its price before tax, then Save the draft.",
+          "points": [
+            "A device sold in the shop fills in its own line"
+          ]
+        },
+        {
+          "caption": "Check it and press Email it. It gets its number then, and a sent invoice changes only as a new version."
+        },
+        {
+          "caption": "Record each payment on the day it arrives. A wrong one is undone with a reason, never deleted."
+        }
+      ]
+    },
+    {
       "title": "See it",
       "scenes": [
         {

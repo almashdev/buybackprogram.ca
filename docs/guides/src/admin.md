@@ -47,8 +47,28 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 | Minutes until Sales are told again about a chat | How often Sales get the alert again while a chat waits, between 8 am and 9 pm |
 | Most automatic texts one seller gets in a day | A cap on automatic texts per number, so nobody gets more than this in a day |
 | Days a seller's in-app updates are kept | Older updates are deleted in the nightly purge |
+| Mailing address (shown in email footers once set) | The law asks for it in marketing email. While it is empty, no marketing email leaves and the shop does not offer **Tell me about new devices** |
+| New shop devices by email: the hour, and most devices in one email | From 11 am, 12 devices. The rest goes the next day |
+| Minutes a booked drop-off takes in the calendar | 30 minutes |
 
 > Watch out: payout methods you switch on appear on the public pages and in emails at once.
+
+## Hours for booked calls {#call-hours}
+> blurb: When leads can book a call, and how long it takes.
+
+1. Open **Calls** under Customers. An Admin sees the calls and the hours of everybody in Sales.
+2. Choose the person, the day and the times, then press **Add hours**. For a holiday, choose **Everybody** under **Days off**.
+3. In **Settings**, group calls, change the length of a call, the notice, how many days ahead a lead can book, or switch booking off.
+
+> Good to know: the link to book a call shows on the business pages only while at least one time is open.
+
+## Set up invoices {#invoice-settings}
+> blurb: What an invoice needs before Finance sends the first one.
+
+1. Open **Settings** and go to **Invoices**. Type our GST/HST number, like 123456789 RT0001. Without it, an invoice that charges HST is refused.
+2. Type the e-Transfer email or the bank details. They show under **How to pay**. While both are empty, the invoice does not say how to pay.
+3. Change the days until an invoice is due, and when reminders go out. 0 days sends no reminder. **Cash** is off until you turn it on.
+4. The name on the invoice is the site name unless you type another. The address is the company address of Settings.
 
 ## Approve a payout {#approve}
 > blurb: Payouts above the Finance limit.
@@ -131,6 +151,8 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 | A check stays red on **Site health** | Fix the cause, then press **Check now**. If it is a bug, press **Report a bug** at the top of the page. |
 | Emails stop going out | Look at Scheduled jobs on **Site health** and the email settings. Sale emails never wait for quiet hours. |
 | A staff member is locked out | Their access comes from the hub. Restore it there, then ask them to sign in again. |
+| Somebody lost their authenticator | The owner opens the hub, **Staff**, and presses Reset authenticator beside the person. They set up a new one at the next sign-in. |
+| You are the owner and lost yours | Type a recovery code at the hub's code step. The other ways are in the go-live document, under Lost authenticator. |
 
 ## Growth {#growth}
 > blurb: The prize game, partners, campaigns and the assistant.
@@ -178,7 +200,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 ## Messaging apps, call backs and addresses {#apps-admin}
 > blurb: Switches for the parts added in release 3, part 5.
 
-1. Messenger, Instagram and WhatsApp messages arrive in Chats once the app keys are on the server. Switch them off in **Settings**, chat.
+1. Messenger, Instagram and WhatsApp messages arrive in **Inbox** once the app keys are on the server. Switch them off in **Settings**, chat.
 2. The call-back box under a quote and its daily limit per connection are in **Settings**, leads.
 3. Street suggestions in the address form need the address provider key on the server and stop at the daily cap on **Usage**; the province and town still fill from the postal code.
 4. Sign-in emails always go out: other mail stops the set reserve short of the daily email limit (**Settings**, email).
@@ -218,6 +240,16 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 4. **Advertising**: save a campaign, then press **Start**. Each ad links with its own tag, so its leads are counted. The daily job pauses a campaign that costs too much per lead and stops all of them at the daily cap; it drafts a campaign when a model's top price rises. Nothing is spent until the ad account keys are set.
 5. **Directories and listings**: sign up on each with the answers shown, then set the state and our listing link and press **Save**. **Add a feed** gives a partner site a price feed link of its own; **Turn off** stops it.
 
+## Approve outreach {#outreach}
+> blurb: Read each first message to a shop or a company, and decide.
+
+1. The To do that asks you to approve outreach emails opens **Outreach**, **To approve**. You see each company, its address, where the address was found, and the exact text of all three messages.
+2. Press **Leave out** on a company you do not want. Press **Approve these messages** for the rest, or write what to change and press **Send the batch back**.
+3. Change the texts in **Wording**. A change counts from the next batch: an approved message goes as you read it.
+4. Nothing leaves until you do two things in **Settings**: fill in our mailing address, and turn on outreach. The number per day, the hours and the days between messages are in the same group.
+
+> Watch out: turning the switch off also takes back the emails that wait to leave. Turn it on again and they continue.
+
 ## Guides and languages {#guide-upkeep}
 > blurb: Guide rewrites, screenshots, French openings and the CRM sync.
 
@@ -247,6 +279,8 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 2. Fix the cause, then write one line on what fixed it and press **Resolve**. Or press **Save as fix** to add the fix to the library, so the site runs it next time.
 3. A fix that fails 4 times in a row switches itself off and you get one alert. Switch it on again once the cause is fixed.
 4. A website crash becomes one To do per error, however many pages it hits. It closes by itself after a day with no new report.
+5. A scheduled job that failed stays in the list until it runs well again.
+6. Staff pages that opened slowly in the last day come as one To do with their names. Two settings in **Settings**, Site, say what counts as slow: the seconds, and how many openings a page needs.
 
 > Important: money is never fixed automatically. A failing payout, ledger or statement job always comes to you.
 

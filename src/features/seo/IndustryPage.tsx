@@ -4,6 +4,7 @@ import { redirectIfRetired } from '@almash/kit/src/seo/removed-pages-next.ts';
 import { retiredSlug } from '@/lib/seo/retired';
 import { faq as faqLd, pageMeta, placeTitle, service } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
+import { CallInvite } from '@/features/calls/CallInvite';
 import { LeadForm } from '@/features/forms/LeadForm';
 import { businessBenefits } from '@/features/home/content';
 import { SITE } from '@/lib/site-seo';
@@ -43,7 +44,7 @@ export async function IndustryPage({ type, industry, place }: { type: string; in
   return (
     <Page title={`Sell your ${d.industry.name}'s ${d.type.plural}${where}`} lead={d.industry.intro} trail={trail}>
       <VizBoard sections={sections} />
-      <aside aria-labelledby="bulk-quote" className="bg-secondary rounded-2xl border border-border p-6 sm:p-8 h-fit max-w-[45rem] mb-12"><h2 id="bulk-quote" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-4">Request a bulk quote</h2><LeadForm kind="bulk" /></aside>
+      <aside aria-labelledby="bulk-quote" className="bg-secondary rounded-2xl border border-border p-6 sm:p-8 h-fit max-w-[45rem] mb-12"><h2 id="bulk-quote" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-4">Request a bulk quote</h2><CallInvite /><LeadForm kind="bulk" /></aside>
       <VizFaq items={d.industry.faq.map((f) => ({ question: f.q, answer: f.a }))} title={`Questions ${d.industry.plural} ask`} />
       <JsonLd trail={trail} path={path} nodes={[service(SITE, { name: `${d.type.name} buyback for ${d.industry.plural}${where}`, path, serviceType: 'Bulk used device buyback', areaServed: d.place ? [d.place.name] : ['Canada'] }), faqLd(d.industry.faq.map((f) => ({ question: f.q, answer: f.a })))]} />
     </Page>

@@ -37,7 +37,8 @@ You see only the pages your role may open, so your groups can be shorter.
 3. **Show all** takes the words and the filters away. A long list opens with 50 rows, and the line below them shows the rest.
 4. The bar looks in the rows that are loaded. To look in everything, use **Find anything** at the top of the menu, or the search on **Sales**.
 5. On **Today**, **Late to arrive** (Sales and Intake) counts devices whose label went out more than 10 days ago, and drop-offs whose day is over. Press the number to open them, then contact the seller. **Drop-offs today and tomorrow** (Intake, and Sales when there is one) lists who comes in and when. Press one to open its sale.
-6. On **Today**, **Payouts late** (Finance) counts the payouts past the time we promise. Press the number to open them. The State column says what still blocks each one.
+6. **Every booked drop-off in your own calendar** (Sales, Intake and Admin): on **Today**, under the drop-offs, open **See every booked drop-off in your own calendar** and press **Make my address**. On an iPhone or Mac press the link below it. In Google Calendar choose Other calendars, From URL, and paste the address. It shows the sale code, the device and the time, never a name, a number or an amount. Keep the address to yourself. Press **Make a new address** if somebody else saw it: the old one stops at once. It also stops when your access ends.
+7. On **Today**, **Payouts late** (Finance) counts the payouts past the time we promise. Press the number to open them. The State column says what still blocks each one.
 
 ## Work a new lead {#new-lead}
 > blurb: Claim it, call first, then make the offer.
@@ -64,7 +65,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 > Watch out: you see the full number only on a lead you hold. If you need a number on a lead you do not hold, press **Ask an Admin to show the number**. An Admin gets a to-do, and you get an alert when the number is shown to you.
 
 ## Make and send an offer {#offer}
-> blurb: One offer per request, from the quote or the price table.
+> blurb: One open offer per request, from the quote or the price table.
 
 1. On the lead, find **Make the offer**. If the seller has a quote, the offer starts at that price. Otherwise choose the model, storage and condition.
 2. Leave the price empty to use the quote or the table, or type a price for each device. A phone the quote marks as carrier-locked gets the lower locked price, the same as on our site, also after its quote ended.
@@ -73,6 +74,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 5. Press **Make the offer**. A draft sale opens on **Sales**.
 6. On the sale page, check the details and send it. The seller gets an email with a private link to accept and sign.
 7. Only the seller accepts an offer, from the email. A yes on the phone? Press **Send the offer link again** and stay on the line while they sign. No email address on file, as after a phone call? Fill in **Save contact details** under **Messages with the seller** first.
+8. The sale was cancelled, the offer ran out, or the device went back? **Make the offer** is on the lead again. The lead opens by itself, and every earlier offer stays on it, newest first.
 
 | Status you see | What it means |
 | --- | --- |
@@ -142,6 +144,16 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 > Important: nobody approves a payout they prepared themselves.
 
+## Ask for a new signature {#sign-again}
+> blurb: For Sales, Finance and Admin: the signed copy has a mistake.
+
+1. A seller corrects their own name in their account. You get an alert while a sale is open, and the sale shows the earlier name. A payout that was not sent starts over, and the ID is checked again with the new name.
+2. On the sale page, find **Bill of sale** and open **Ask for a new signature**. Type what is wrong: the seller reads it. Press **Ask the seller to sign again**.
+3. The seller gets an email and signs in their account, with the name on the account. The payout waits until they do.
+4. The earlier copy stays on the sale, marked as replaced. You get an alert when the new one is signed.
+
+> Note: this works until the sale is paid out. Nobody signs for the seller.
+
 ## Holds on the risk panel {#risk}
 > blurb: For Finance and Admin: a flagged device is never paid until it is cleared.
 
@@ -171,17 +183,33 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 > Watch out: a bulk deal needs the minimum number of devices in Settings. For fewer, make a normal offer.
 
-## Answer chats {#chats}
-> blurb: For Sales: the chat button on every public page.
+## Outreach {#outreach}
+> blurb: For Sales: write first to shops that buy devices and to companies with many devices.
 
-1. Open **Chats**. Waiting chats come first and raise an urgent alert and a to-do.
-2. The assistant answers prices from the price table and common questions from our FAQ. It never makes up a price. Anything else, or a visitor who asks for a person, waits for you.
-3. Open the chat, type your reply and press **Reply**. It shows in the visitor's chat window at once. From then on the assistant stays quiet in that chat.
-4. A visitor who types an email address becomes a lead. Reply by email from the lead if they have left the page.
-5. Press **Close the chat** when you are done. A visitor who gave an email gets the transcript.
-6. A visitor who waits 30 minutes for a person is told once, in the chat and by email, that we still have the question. You get the alert again every hour between 8 am and 9 pm until somebody answers.
-7. A seller who is signed in shows with their name and email address, on the site and in the app.
-8. A waiting chat without an email address closes by itself 3 days after the visitor was last there.
+1. Open **Outreach**, then **Add**. Fill in the company, its business email, the page of its own website where the address stands, and the day you saw it. Say why our message fits their work.
+2. Read that page first. When it asks for no sales email, leave the company out. Then tick **I read the page: it does not ask for no sales email**.
+3. A free or personal address (Gmail, Outlook) is refused. Only when that person agreed to hear from us, open **A free or personal address: they agreed to hear from us** and write how and on which day.
+4. Many at once: paste a CSV list or choose the file in **Add a list** and press **Check the list**. Each line says if it can be added and why not. Then press the add button, which says how many companies go in.
+5. In **Companies**, tick the ones to write to and press **Ask an Admin to approve**. In the phone app, open a company and press the same button, or ask for every ready one of a kind.
+6. After approval the first message goes on a weekday in the daytime, and two follow-ups at most. They stop at once on an answer, an unsubscribe, an address that does not work, or a lead.
+7. An answer or a filled form makes a lead and joins it to the company. Open the company and press **Open the lead**.
+8. Press **Do not write to them** on a company to end it. Its history stays.
+
+> Watch out: a warning at the top says why nothing leaves. Never tell a seller about the shops that buy from us, and never tell a shop what we pay sellers.
+
+## Answer everybody from the inbox {#chats}
+> blurb: For Sales: chats, emails, forms and the messages on a sale, one conversation for each person.
+
+1. Open **Inbox**. **Waiting** lists everybody who waits for an answer, the longest wait marked. A number beside **Inbox** in the menu counts them. **Mine** has the conversations you took, **All** has every conversation.
+2. Press a name. You see every message of that person, on each channel, and your notes. The name opens the lead, and each sale has its own button. In a chat, **See what they looked at** opens their visit to the site.
+3. Write your answer and press **Send**. It goes back the way they wrote: in the chat, or by email. When there are two ways, choose one above the box. An email to the seller of a sale also stands on the sale and in the seller's account.
+4. **Take it** makes a conversation yours. **Give back** lets go of it. Your answer takes it too.
+5. They only said thank you? Nobody waits. Press **No answer needed** for anything else that ends without an answer. A new lead is then Contacted and leaves Unanswered, and the lead says who pressed it.
+6. A question above the messages asks if it is a person we know, when somebody wrote from the address of a seller. Press **Yes, link** only when you are sure. **Link to a customer** finds a person by name, email, phone or sale code, and **Not theirs** takes a conversation off again. Linking sends nothing.
+7. Calls first, as on the lead: with a phone number on file, call before you email. Until you hold a lead, its address and number are hidden in part.
+8. In a chat, the assistant answers prices from the price table and common questions from our FAQ. It never makes up a price. Anything else, or a visitor who asks for a person, waits for you. When you answer or take the chat, the assistant stays quiet in it.
+9. A visitor who waits 30 minutes for a person is told once, in the chat and by email, that we still have the question. You get the alert again every hour between 8 am and 9 pm until somebody answers.
+10. Done with a chat? Press **Close the chat** under the conversation. It also closes by itself a day after its last message. A visitor who gave an email gets the transcript. Write in a closed chat to open it again. A waiting chat without an email address closes 3 days after the visitor was last there.
 
 ## Reviews and bonus codes {#reviews}
 > blurb: Publish what sellers write; make a code to say thank you.
@@ -204,7 +232,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 5. No text goes to a seller between 10 pm and 8 am. One you write in the night says that it goes in the morning.
 6. For a complaint or a hard case, press **Only a person writes to this seller**. Reminders, marketing, automatic texts and agents stop for that person. Emails about a step they took still go. Press it again to start the automatic messages.
 7. Keep other people's contacts out of a message. An email address or phone number that is not ours or the seller's is refused, and the page says which one to take out. What the seller gave you, such as their payout address, is fine.
-8. We remind a seller by ourselves a day before a booked drop-off, and twice when a prepaid label is not used.
+8. We remind a seller by ourselves a day before a booked drop-off, and twice when a prepaid label is not used. The email of a booked drop-off carries a calendar invite. When you change the time the invite moves, and when the sale is cancelled or goes by mail it is taken out.
 9. A seller can cancel on their sale page while the device is still with them. When an accepted sale is cancelled, by them or by us, Sales, Intake and Finance get an alert. The email says which label or courier to void.
 
 ## Your to-dos, alerts and bug reports {#todos}
@@ -236,6 +264,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 | The estimator says Ask us for a model | The model has no current price. Set one on **Price table**. |
 | **Mark as sent** refuses the payout | It is above the Finance limit and needs an Admin's **Approve** first. |
 | "This payout is being sent through Airwallex" | Wait for Airwallex. An Admin can take it off Airwallex if it is stuck. |
+| The payout says the bill of sale is not signed | A new signature was asked for. See **Bill of sale** on the sale page for the reason. |
 | A device arrived with no code | Match it by the seller's name on **Sales**, then receive it from the sale page. |
 | The seller did not get an email | Look on **Leads** under **Not delivered**: it says why. Check their address on the sale page. Before the offer goes out you can correct it with **Save contact details**. Then send again with **Email the seller**. |
 | "Take it off the shop first" when you record how a device was erased | A device in the shop cannot be marked destroyed. Take the listing down, then try again. |
@@ -253,9 +282,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 > blurb: Where an email to one of our addresses ends up.
 
 1. A seller who answers one of our emails lands on their open sale as a message, with a To do to answer, like a message from their account. They hear at once that it arrived. Your answer is still needed.
-2. Someone with an open lead lands on the lead as a note, and Sales gets an alert.
-3. Anyone else becomes a new contact request in the lead pool. Every email is also kept in the team inbox.
-4. Newsletters, receipts, bank notices, automatic replies and sales pitches make no lead and get no answer. Find them on **Leads** under **Emails set aside**, with the reason. When it is not clear what an email is, it stays a lead.
+2. Someone with an open lead lands on that lead, and Sales gets an alert that opens the conversation. An answer to your email goes to the lead you wrote about.
+3. Anyone else becomes a new contact request in the lead pool, and waits in **Inbox**. Every email is also kept in the team inbox.
+4. Newsletters, receipts, bank notices, automatic replies and sales pitches make no lead and get no answer. Find them in **Inbox** under **Emails set aside**, with the reason. Only an Admin sees the notices of a bank. When it is not clear what an email is, it stays a lead.
 5. One of them is a customer after all? Press **This is a customer**. The person gets our usual reply. An email set aside goes away after 90 days. The words of an email with a sign-in code are never kept.
 6. When one of our emails comes back, and the person has an open lead or sale, you get a To do to call or text them. Every email of the last 30 days that did not arrive is on **Leads** under **Not delivered**.
 
@@ -269,10 +298,23 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 5. The same button is on **Live visitors**. Call or write within the first reply target, as for any lead.
 
 ## Messages from Messenger, Instagram and WhatsApp {#apps}
-> blurb: App messages land in Chats beside the website chat.
+> blurb: App messages land in the inbox beside the website chat.
 
-1. A price question gets today's table price at once, sent back through the same app. Anything else waits for a person in **Chats**, with an alert and a To do.
+1. A price question gets today's table price at once, sent back through the same app. Anything else waits for a person in **Inbox**, with an alert and a To do.
 2. Answer in the chat as usual; the answer goes back through their app. The apps allow answers within 24 hours of the person's last message. After that, ask them to write again, or use email or the phone.
+
+## Booked calls {#booked-calls}
+> blurb: A lead picks a time, and you call them then.
+
+1. Open **Calls**. Under **Weekly hours** choose the day and the times you can take calls, then press **Add hours**. All times are Toronto times. With no hours set, no lead can pick a time.
+2. Away? Under **Days off** choose the first and the last day and press **Add days off**. Calls that are already booked stay: move each one yourself.
+3. To invite a lead, open the lead, find the call card and press **Send them the link**. They pick a free time, and can move or cancel the call with the same link.
+4. On the phone with them? Open **Book it for them**, choose a time and press **Book the call**. You can also agree a time outside your hours.
+5. The lead gets an email with a calendar invite and a reminder before the call. You get an alert, and the call stands on **Today** the day before and on the day.
+6. At the time, call from the lead page. It is a normal call from the shared line: greet with your own name only.
+7. After the call, open the lead, choose **We talked** or **No answer** and press **Save the result**.
+
+> Good to know: two people can never book the same time with you. A lead with a booked call counts as answered, so no automatic follow-up is sent while the call is to come.
 
 ## Call-back requests {#callback}
 > blurb: People who asked us to call them after a quote.
@@ -339,6 +381,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 2. When you add a device by hand, write its full name in **Model** (iPhone 13, Galaxy S22). The kind comes from it.
 3. A request that says "or any iPhone at that price" came from a pick. If that device is gone, offer the next one of the kind at the same price or less.
 4. The To do "Nothing for sale in the shop under" names the kinds with no device. It closes by itself when each has one.
+5. A buyer can ask in the shop to hear about new devices, of some kinds or of all. The emails start when they press the button in our first email.
+6. Once a day, from 11 am, each person gets one email with the devices listed since their last one. A device needs a photo, and must still be for sale. So list what came in before 11 am, with its photos.
+7. **New devices by email** on the **Shop** page shows how many people wait, for which kinds, and when the last email went out. Nobody's address is shown.
 
 ## Finance model {#finance-model}
 > blurb: For Finance: the forecast and each month's real figures.
@@ -355,6 +400,19 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 3. Expenses are added on **Money** with the GST/HST on the bill and how they were paid.
 4. For anything else (a GST/HST remittance, an opening balance, a device written off), open **Manual entries**, fill in the lines so debits equal credits, and press **Post the entry**. Entries are never changed: give the entry number and press **Reverse it**.
 5. When the bank statement matches, choose a day in the month and press **Close the month**. Only an Admin can **Reopen** it. On the 1st you get the month's books by email.
+
+## Invoices {#invoices}
+> blurb: For Finance: bill a buyer, a business or a partner. Sales read the invoices of their own leads.
+
+1. Open **Invoices** and press **New invoice**. Find the lead or the partner, or type a name or a company. Then write each line: what it is for, the quantity and the price before tax. **Add a device sold in the shop** fills in its name and its price.
+2. Press **Save the draft** and check it. **Email it** sends it with a private link and gives it its number. **I hand it over myself** gives the number without an email: open the **PDF** and give it to them.
+3. An invoice with HST waits until our GST/HST number is in Settings. An Admin adds it.
+4. When money arrives, open the invoice, type the amount, how it came and the day, and press **Record the payment**. They get a receipt by email. A wrong one: open **Undo** beside it and say why. It stays in the list, crossed out.
+5. To correct a sent invoice, press **Change it**, save, then send the new version. They keep the old one until you send it. **Versions** shows each one.
+6. To cancel an invoice, open **Void it** and say why. It keeps its number. With money on it, undo the payments first.
+7. **To collect** and **Late** show what is owed. Reminders go out by themselves before and after the due date. When the last one brought nothing, you get a To do to call.
+
+In the books, a sent invoice waits under the account Invoices to collect until it is paid. A device from the shop counts once: as the shop sale. In the app, add the lines one by one on the page of the invoice.
 
 ## Join the work chats {#work-chats}
 > blurb: Everyone: the group chats and your member tag.

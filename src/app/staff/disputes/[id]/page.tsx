@@ -3,7 +3,7 @@ import { nearDay } from '@/lib/dates';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Kv, Table, when } from '@/features/portal/ui';
 import { PrintButton } from '@/features/portal/PrintButton';
 import { ask, requireStaff } from '@/server/staff';
 import { KIND, REASON } from '@/features/portal/disputes';
@@ -32,23 +32,23 @@ export default async function Dispute({ params }: { params: Promise<{ id: string
   const d = p.dispute; const sent = p.notices.filter((n) => !n.code.startsWith('staff_')); // the pack goes to a bank: our own staff mail is not evidence
   return (
     <>
-      <Head title={`Dispute ${d.number}`} purpose={`${KIND[d.kind] ?? d.kind}: ${REASON[d.reason] ?? d.reason}. ${cad(d.amount_cents)}, answer by ${nearDay(d.respond_by)}.`}><Badge tone={d.status === 'open' ? 'warm' : d.status === 'won' ? 'ok' : 'muted'}>{d.status}</Badge> <PrintButton /></Head>
+      <Head title={`Dispute ${d.number}`} purpose={`${KIND[d.kind] ?? d.kind}: ${REASON[d.reason] ?? d.reason}. ${exact(d.amount_cents)}, answer by ${nearDay(d.respond_by)}.`}><Badge tone={d.status === 'open' ? 'warm' : d.status === 'won' ? 'ok' : 'muted'}>{d.status}</Badge> <PrintButton /></Head>
       {/* density-allow: the evidence pack is printed whole, in the order a court reads it */}
       <Card title="Their claim"><p className="pm">{d.claim}</p>{d.provider_ref ? <p className="pm">Reference: {d.provider_ref}</p> : null}</Card>
       <Card title="Cover letter"><div className="pm" style={{ whiteSpace: 'pre-wrap' }}>{p.letter}</div></Card>
-      {p.sale ? <Card title={`Sale ${p.sale.code}`}><Kv rows={[['Device', p.sale.title], ['Offer accepted', cad(p.sale.offer_cents)], ['Final price', p.sale.final_cents !== null ? cad(p.sale.final_cents) : null], ['Why lower', p.sale.final_offer_reason],
+      {p.sale ? <Card title={`Sale ${p.sale.code}`}><Kv rows={[['Device', p.sale.title], ['Offer accepted', exact(p.sale.offer_cents)], ['Final price', p.sale.final_cents !== null ? exact(p.sale.final_cents) : null], ['Why lower', p.sale.final_offer_reason],
         ['Offer sent', when(p.sale.offered_at as string)], ['Accepted', when(p.sale.accepted_at as string)], ['Received', when(p.sale.received_at as string)], ['Inspected', when(p.sale.inspected_at as string)], ['Final offer answered', when(p.sale.final_decided_at as string)],
         ['Paid', when(p.sale.paid_at as string)], ['Seller', p.sale.seller as string], ['Email', p.sale.email as string], ['Open the sale', <Link key="s" href={`/staff/sales/${p.sale.id}`}>Sale page</Link>]]} /></Card> : null}
       {p.agreement ? <Card title="Signed bill of sale"><Kv rows={[['Signed by', p.agreement.signer], ['Signed', when(p.agreement.signed_at)], ['Version', String(p.agreement.version)], ['Fingerprint (SHA-256)', <code key="h">{p.agreement.sha256}</code>],
         ['Declarations', Object.entries(p.agreement.declarations).filter(([, v]) => v === true).map(([k]) => k.replace(/_/g, ' ')).join(', ')], ['Signed on', p.agreement.device], ['Network key', p.agreement.network_key],
         ['ID check', p.identity ? `${p.identity.status}, ${when(p.identity.at)}` : 'none']]} /></Card> : null}
       {p.devices.length ? <Card title="Devices, grading and checks"><Table caption="Devices" list={{ tools: false }} rows={p.devices} cols={[{ head: '#', cell: (x) => x.n }, { head: 'Device', cell: (x) => `${x.model}${x.storage ? `, ${x.storage}` : ''}` },
-        { head: 'Described / found', cell: (x) => `${x.quoted} / ${x.graded ?? 'not graded'}` }, { head: 'Offered / paid', cell: (x) => `${cad(x.offered_cents)} / ${x.final_cents !== null ? cad(x.final_cents) : ''}` }, { head: 'Found', cell: (x) => x.note ?? '' },
+        { head: 'Described / found', cell: (x) => `${x.quoted} / ${x.graded ?? 'not graded'}` }, { head: 'Offered / paid', cell: (x) => `${exact(x.offered_cents)} / ${x.final_cents !== null ? exact(x.final_cents) : ''}` }, { head: 'Found', cell: (x) => x.note ?? '' },
         { head: 'IMEI or serial', cell: (x) => x.imei ?? x.serial ?? '' }, { head: 'Blacklist and finance check', cell: (x) => `${x.imei_check}${x.imei_check_note ? `: ${x.imei_check_note}` : ''}${x.imei_checked_at ? `, ${when(x.imei_checked_at)}` : ''}` },
         { head: 'Lock', cell: (x) => x.lock_state.replace('_', ' ') }, { head: 'Erased', cell: (x) => (x.wiped ? 'yes' : 'no') }, { head: 'Graded', cell: (x) => `${when(x.graded_at)}${x.graded_by ? `, ${x.graded_by}` : ''}` }]} />
         {p.deductions ? <p className="pm" style={{ marginTop: '.5rem' }}>{p.deductions.missing_count ? <Badge tone="bad">evidence missing on {p.deductions.missing_count} price change(s)</Badge> : <Badge tone="ok">every price change has its evidence</Badge>}</p> : null}</Card> : null}
       {p.photos.length ? <Card title="Photos"><ul>{p.photos.map((f, i) => <li key={f.id} className="pm"><a href={`/files/${f.id}`} target="_blank" rel="noopener">{f.kind === 'intake_photo' ? 'Inspection' : 'Seller'} photo {i + 1}{f.device_n ? `, device ${f.device_n}` : ''}</a>, {when(f.at)}, SHA-256 <code>{f.sha256.slice(0, 16)}</code></li>)}</ul></Card> : null}
-      {p.shop_item ? <Card title="Shop sale"><Kv rows={Object.entries(p.shop_item).map(([k, v]) => [k.replace(/_/g, ' '), k.endsWith('_cents') ? cad(v as number) : k.endsWith('_at') ? when(v as string) : String(v ?? '')])} /></Card> : null}
+      {p.shop_item ? <Card title="Shop sale"><Kv rows={Object.entries(p.shop_item).map(([k, v]) => [k.replace(/_/g, ' '), k.endsWith('_cents') ? exact(v as number) : k.endsWith('_at') ? when(v as string) : String(v ?? '')])} /></Card> : null}
       {p.buyer ? <Card title="The buyer"><Kv rows={[['Name', p.buyer.name], ['Email', p.buyer.email], ['Phone', p.buyer.phone], ['First contact', when(p.buyer.created_at)]]} />{p.buyer.notes.length ? <ul>{p.buyer.notes.map((n) => <li key={n.at} className="pm">{when(n.at)} ({n.kind}): {n.body}</li>)}</ul> : null}</Card> : null}
       {p.payouts.length ? <Card title="Payouts"><Table caption="Payouts" list={{ tools: false }} rows={p.payouts} cols={[{ head: 'Kind', cell: (y) => y.kind }, { head: 'Amount', num: true, cell: (y) => exact(y.amount_cents) }, { head: 'Tip left', num: true, cell: (y) => (y.tip_cents ? exact(y.tip_cents) : '') },
         { head: 'Method', cell: (y) => y.method ?? '' }, { head: 'Status', cell: (y) => y.status }, { head: 'Reference', cell: (y) => y.reference ?? '' }, { head: 'Sent', cell: (y) => `${when(y.sent_at)}${y.sent_by ? `, ${y.sent_by}` : ''}` }, { head: 'Approved by', cell: (y) => y.approved_by ?? '' }]} /></Card> : null}

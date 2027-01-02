@@ -102,6 +102,12 @@ test('bulk offers list the devices grouped', () => {
   const d = (n: number) => ({ n, model_name: 'Test Phone', storage: '128GB', quoted: 'Good', graded: null, unit_cents: 1, final_unit_cents: null, note: null, lock_state: 'off' });
   assert.equal(grouped([d(1), d(2), d(3)]), '3 x Test Phone 128GB (Good)');
 });
+test('an offer, a final offer and what was paid show their cents', () => {
+  const h = { name: 'Sam', email: 'sam@example.test', identity: 'none', paid_cents: 28499, payout_method: null, requests: [], sales: [] };
+  assert.match(String(shapeHome(h, { first_name: 'Sam', terms_due: false, unread: 0, codes: [], watches: [] }).paid_line), /\$284\.99\./);
+  assert.match(JSON.stringify(shapeSale(sale({ offer_cents: 30050 }), ctx)), /Accept \$300\.50/);
+  assert.match(JSON.stringify(shapeSale(sale({ status: 'final_offer_sent', offer_cents: 30000, final_cents: 28499 }), ctx)), /\$284\.99/);
+});
 test('home: waiting count, unread note, id note and bonus codes', () => {
   const h = { name: 'Sam', email: 'sam@example.com', identity: 'none', paid_cents: 5000, payout_method: null, requests: [{ token: 't', created_at: '2026-01-02T15:00:00Z', device: null }],
     sales: [{ id: 'i1', code: 'BB-TEST01', title: 'Test Phone', status: 'offered', offer_cents: 25000, final_cents: null, created_at: '2026-01-02T15:00:00Z' }, { id: 'i2', code: 'BB-TEST02', title: 'Other', status: 'received', offer_cents: 10000, final_cents: 9000, created_at: '2026-01-01T15:00:00Z' }] };
@@ -181,4 +187,15 @@ test('a list of devices: each with its own price on the request, the offer and t
   const fin = shapeSale(sale({ status: 'final_offer_sent', quantity: 2, offer_cents: 45000, final_cents: 40000, devices: [d(1, { graded: 'Fair', final_unit_cents: 20000 }), d(2, { model_name: 'Test Pad', unit_cents: 20000, final_unit_cents: 20000 })] }), ctx);
   assert.deepEqual(fin.final?.rows.map((x) => x.amount), ['$200 (was $250)', '$200']);
   assert.deepEqual(shapeSale(sale(), ctx).accept?.rows, []);
+});
+test('the app asks the signed-in seller for the new signature, shows why, and keeps the earlier copy', () => {
+  const s = sale({ status: 'received', signed: null, sign_again: { reason: 'The name is wrong', asked_at: '2026-01-03T15:00:00Z', bill_text: 'The new bill.' }, replaced: [{ id: 'c1', name: 'Sam Tset', signed_at: '2026-01-02T15:00:00Z' }] });
+  const v = shapeSale(s, ctx);
+  assert.equal(v.accept, null);
+  assert.equal(v.again?.why, 'Why: The name is wrong');
+  assert.equal(v.again?.bill_text, 'The new bill.');
+  assert.equal(v.again?.declares.length, 4);
+  assert.match(v.replaced[0]!.text, /^Earlier copy, replaced: signed by Sam Tset on /);
+  assert.equal(shapeSale(s, { ...ctx, account: false }).again, null);
+  assert.equal(shapeSale(sale({ status: 'received', signed: { at: '2026-01-03T15:00:00Z', name: 'Sam Tester', sha256: 'f'.repeat(64) } }), ctx).again, null);
 });

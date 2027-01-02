@@ -11,6 +11,7 @@ export type Block =
   | { t: 'table'; head: string[]; rows: string[][] } | { t: 'stat'; items: Array<{ label: string; value: string }> }
   | { t: 'cta'; label: string; to: string; text?: string } | { t: 'estimator' }
   | { t: 'price_watch'; title: string; text: string; model: string; name: string; storages: string[]; devices?: Array<{ model: string; name: string; storages: string[] }>; conditions: Array<{ id: string; label: string }>; agree: string }
+  | { t: 'shop_news'; title: string; text: string; kinds: Array<{ code: string; label: string }>; start: string | null; agree: string }
   | { t: 'form'; id: string; title?: string; fields: FormField[]; submit: string; done: string }
   | { t: 'note'; kind: 'ok' | 'warn' | 'bad'; text: string };
 export type PageDoc = { path: string; title: string; description?: string; trail?: Cta[]; blocks: Block[]; /** a Sales person's page: a form sent within these days is theirs */ ref?: { handle: string; days: number } };
@@ -34,10 +35,14 @@ export function findModels(blocks: Block[], typed: string): Block[] {
   const hit = (label: string) => { const n = plain(nameOf(label)); return words.every((w) => ` ${n}`.includes(` ${w}`) || n.replace(/ /g, '').includes(w)); };
   return blocks.flatMap((b, i): Block[] => { const next = blocks[i + 1]; if (b.t !== 'h2' || next?.t !== 'links') return []; const items = next.items.filter((x) => hit(x.label)).sort((a, b) => nameOf(a.label).length - nameOf(b.label).length); return items.length ? [b, { t: 'links', items }] : []; });
 }
+/** The kinds asked for in the shop: every kind, or a list. A tick of one takes the other's place (the site's src/features/shop/news.ts). */
+export type Kinds = 'all' | string[];
+export const tickKind = (now: Kinds, code: string): Kinds => code === 'all' ? (now === 'all' ? [] : 'all') : now === 'all' ? [code] : now.includes(code) ? now.filter((x) => x !== code) : [...now, code];
 /** The anchor name of a block, for in-page links. */
 export function blockAnchor(b: Block): string | null {
   if (b.t === 'estimator') return 'estimator';
   if (b.t === 'price_watch') return 'price-alert';
+  if (b.t === 'shop_news') return 'shop-news';
   if (b.t === 'h2') return b.id ?? null;
   if (b.t === 'form') return `form-${b.id.split(':')[0]}`;
   return null;
