@@ -1,4 +1,4 @@
--- 0171: one inbox for Sales and Admin, mail set aside, slow pages, failed jobs.
+-- 0173: one inbox for Sales and Admin, mail set aside, slow pages, failed jobs.
 select test.suite('inbox');
 select test.mk_staff('ib_ada', 'sales'); select test.mk_staff('ib_ben', 'sales'); select test.mk_staff('ib_ivy', 'intake'); select test.mk_staff('ib_fin', 'finance'); select test.mk_staff('ib_root', 'admin');
 create function pg_temp.rd(p_who text, p jsonb) returns jsonb language sql as $$ select app.door(test.id('staff:ib_' || p_who), 'aal2', 'staff_read', 'inbox', p) $$;

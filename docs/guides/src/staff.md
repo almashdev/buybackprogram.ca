@@ -187,9 +187,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 > blurb: For Sales: write first to shops that buy devices and to companies with many devices.
 
 1. Open **Outreach**, then **Add**. Fill in the company, its business email, the page of its own website where the address stands, and the day you saw it. Say why our message fits their work.
-2. Read that page first. When it asks for no sales email, leave the company out. Then tick **I read the page**.
-3. A free or personal address (Gmail, Outlook) is refused. Only when that person agreed to hear from us, open **A free or personal address** and write how and on which day.
-4. Many at once: paste a CSV list or choose the file in **Add a list** and press **Check the list**. Each line says if it can be added and why not. Then press **Add the companies**.
+2. Read that page first. When it asks for no sales email, leave the company out. Then tick **I read the page: it does not ask for no sales email**.
+3. A free or personal address (Gmail, Outlook) is refused. Only when that person agreed to hear from us, open **A free or personal address: they agreed to hear from us** and write how and on which day.
+4. Many at once: paste a CSV list or choose the file in **Add a list** and press **Check the list**. Each line says if it can be added and why not. Then press the add button, which says how many companies go in.
 5. In **Companies**, tick the ones to write to and press **Ask an Admin to approve**. In the phone app, open a company and press the same button, or ask for every ready one of a kind.
 6. After approval the first message goes on a weekday in the daytime, and two follow-ups at most. They stop at once on an answer, an unsubscribe, an address that does not work, or a lead.
 7. An answer or a filled form makes a lead and joins it to the company. Open the company and press **Open the lead**.
@@ -412,7 +412,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 6. To cancel an invoice, open **Void it** and say why. It keeps its number. With money on it, undo the payments first.
 7. **To collect** and **Late** show what is owed. Reminders go out by themselves before and after the due date. When the last one brought nothing, you get a To do to call.
 
-In the books, a sent invoice is **Invoices to collect** until it is paid. A device from the shop counts once: as the shop sale. In the app, add the lines one by one on the page of the invoice.
+In the books, a sent invoice waits under the account Invoices to collect until it is paid. A device from the shop counts once: as the shop sale. In the app, add the lines one by one on the page of the invoice.
 
 ## Join the work chats {#work-chats}
 > blurb: Everyone: the group chats and your member tag.

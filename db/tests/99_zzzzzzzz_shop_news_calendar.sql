@@ -1,4 +1,4 @@
--- 0175: new shop devices by email (who, when, which, the stop), and drop-offs in a calendar (the invite, the move, the cancellation, the desk's address).
+-- 0174: new shop devices by email (who, when, which, the stop), and drop-offs in a calendar (the invite, the move, the cancellation, the desk's address).
 select test.suite('shop news and calendar');
 select test.mk_staff('sc_sal', 'sales'); select test.mk_staff('sc_ivy', 'intake'); select test.mk_staff('sc_fin', 'finance'); select test.mk_staff('sc_root', 'admin');
 create temp table keep_sc as select key, value from app.setting where key in ('quiet_from_hour', 'quiet_until_hour', 'company_address', 'shop_news_hour', 'shop_news_max', 'dropoff_address_text', 'marketing_per_day');

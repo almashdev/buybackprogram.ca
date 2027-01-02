@@ -136,6 +136,17 @@
     ]
   },
   {
+    "id": "2027-01-02-shop-news-and-calendar",
+    "title": "New shop devices by email, and drop-offs in a calendar",
+    "date": "2027-01-02",
+    "summary": "built and tested. A buyer who finds nothing today can ask for an email when a device of their choice is listed, so stock reaches people who are waiting for it.",
+    "points": [
+      "Buyers: Tell me about new devices in the shop, on the site and in the app. It starts with the button in our first email, sends one email a day at most, and stops in one click. It opens once our...",
+      "Sellers: a booked drop-off comes with a calendar invite that moves and cancels with it.",
+      "Sales and Intake: a private calendar address on Today with every booked drop-off. Sales and Admins see on the Shop page how many buyers wait."
+    ]
+  },
+  {
     "id": "2027-01-02-one-inbox",
     "title": "January 2, 2027: one inbox for the whole team",
     "date": "2027-01-02",

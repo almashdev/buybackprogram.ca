@@ -32,7 +32,7 @@ export async function renderEmail(code: string, vars: Record<string, unknown>, t
   const site = await siteFacts();
   // an email queued before the device list existed carries no list
   const list = { has_list: false, has_ask: false, list_total: '', device_rows: [] };
-  const invite = { dropoff_moved: false, dropoff_cancelled: false }; // and one queued before the calendar invites (0175)
+  const invite = { dropoff_moved: false, dropoff_cancelled: false }; // and one queued before the calendar invites (0174)
   // the emails about new shop devices have their own stop link (their own consent)
   const unsubscribe_url = typeof vars.news_token === 'string' ? `${env.appUrl}/shop-news/${vars.news_token}` : `${env.appUrl}/unsubscribe/${unsubscribeToken(to)}`;
   const values = { ...list, ...invite, contact_email: site.site_email, reply_time: site.reply_time_text, company_address: site.company_address, unsubscribe_url, ...vars };

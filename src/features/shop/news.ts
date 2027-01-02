@@ -1,4 +1,4 @@
-// "Tell me about new devices" (0175): the words and the reading of the form, for the site, the app and the tests. Pure. The rules are in
+// "Tell me about new devices" (0174): the words and the reading of the form, for the site, the app and the tests. Pure. The rules are in
 // the database (app.shop_news_add, app.shop_news_tick).
 export interface NewsKind { code: string; label: string; /** the type of the price table, for the page of a model */ type: string }
 /** The words agreed to. They are kept with the request, and it is a consent for these emails only. */

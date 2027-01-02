@@ -1,4 +1,4 @@
-// Outreach (0178): the shapes the database answers with and the words of the page and of the app screen. Pure.
+// Outreach (0177): the shapes the database answers with and the words of the page and of the app screen. Pure.
 import { shortDay, shortWhen } from '../../lib/dates.ts';
 
 export type Kind = 'partner' | 'bulk';

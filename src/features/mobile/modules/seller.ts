@@ -162,7 +162,7 @@ export const sellerHandlers: Handler[] = [
     const r = await guard(() => rpc<{ token: string }>('accept_now', { p_lead_token: t }));
     return { sale_token: r.token };
   } },
-  // a booked call (0176): the free times, then book, move or cancel. With a token it is the call of one lead
+  // a booked call (0175): the free times, then book, move or cancel. With a token it is the call of one lead
   ...['/seller/call', '/seller/call/:token'].map((pattern): Handler => ({ method: 'GET', pattern, auth: 'public', perMinute: 60, run: async (c) => {
     const p = await callPage(c.params.token ?? null);
     return p ? { ...p, days: slotDays(p.slots), slots: undefined } : refuse('That link does not work any more.', 'not_found');

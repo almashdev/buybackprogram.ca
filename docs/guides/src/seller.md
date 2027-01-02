@@ -35,7 +35,7 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 4. You can download the signed bill of sale as a PDF at any time from the same link.
 5. Not for you? Press **This offer is not for me**, or **Decline the offer**.
 
-**We ask you to sign again**
+We ask you to sign again
 
 1. This happens when something on the signed copy is wrong, such as a name. Our email says what, and your price stays the same.
 2. Sign in to your account and open the sale. Is the name on your account wrong? Correct it first under **Your name** in your profile.

@@ -21,6 +21,8 @@
     "/admin/growth app.social_plan_make": "the whole plan is approved on this page",
     "/staff/payouts app.payout_awx_fit": "it is about the payout account, no single payout",
     "/staff/my-page app.page_tell": "the person's own page is this page",
-    "/staff/shop app.shop_kind_watch": "nothing of this kind exists yet: it is added on this page"
+    "/staff/shop app.shop_kind_watch": "nothing of this kind exists yet: it is added on this page",
+    "/admin/self-healing app._slow_pages_todo": "it names several slow pages of the site: this page shows what is slow and what is open",
+    "/staff/outreach app.outreach_ask": "this tab holds only the batches that wait for an Admin, each with every message in full"
   }
 }

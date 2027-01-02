@@ -2,12 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ACTIONS, MONEY_ACTIONS, shapeAction } from './staff-ops-shape.ts';
 import { ADMIN_ACTIONS } from './staff-ops-admin.ts';
-import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, documentPage, documentsPage, identityPage, moneyPage, PAYOUT_VIEWS, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
-});
-import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, documentPage, documentsPage, identityPage, invoicePage, invoicesPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
+import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, documentPage, documentsPage, identityPage, invoicePage, invoicesPage, moneyPage, PAYOUT_VIEWS, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
 import type { Form as InvoiceForm, Invoice } from '../../invoices/doc.ts';
-});
-import { accountPage, alertsPage, commissionsPage, connectPage, disputesPage, documentPage, documentsPage, identityPage, moneyPage, payoutActs, payoutState, payoutsPage, riskPage, shopPage, type Payout } from './staff-ops-pages.ts';
 import { outreachCompanyPage, outreachPage } from './staff-ops-outreach.ts';
 import type { Company, Outreach, Prospect } from '../../outreach/words.ts';
 import type { Act, Block, Page } from './staff-ops-model.ts';
@@ -95,7 +91,6 @@ test('documents to sign: the list opens each one, a live one offers a reminder a
   assert.deepEqual(acts(documentPage({ ...d, state: 'signed' })), []);
 });
 test('the Payouts page of the app has the Late tab of the website', () => assert.ok(PAYOUT_VIEWS.some(([v]) => v === 'late')));
-});
 test('an invoice: Finance writes, sends and records on the phone, Sales only read', () => {
   const doc: Invoice['doc'] = { number: 'INV-1001', version: 1, state: 'partly_paid', replaced: false, sent: true, late: false, issued_on: '2027-01-02', due_on: '2027-01-16', from: { name: 'BuyBack Program', address: '', hst_number: null }, to: { name: 'Sam Test', company: null, email: 'sam@example.test', address: null }, notes: null, hst_bps: 1300,
     lines: [{ description: 'Repair', quantity: 2, unit_cents: 5050, hst: true, amount_cents: 10100 }], subtotal_cents: 10100, hst_cents: 1313, total_cents: 11413, paid_cents: 1413, owed_cents: 10000, payments: [], pay: { etransfer: null, bank: null } };

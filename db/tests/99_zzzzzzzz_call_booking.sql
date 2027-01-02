@@ -1,4 +1,4 @@
--- 0176: a call with Sales: hours, free times over a clock change, one call at a time, the link, the emails, staff, follow-up rules.
+-- 0175: a call with Sales: hours, free times over a clock change, one call at a time, the link, the emails, staff, follow-up rules.
 select test.suite('call booking');
 select test.mk_staff('cb_ada', 'sales'); select test.mk_staff('cb_ben', 'sales'); select test.mk_staff('cb_ivy', 'intake'); select test.mk_staff('cb_root', 'admin');
 create function pg_temp.by(p_who text, p_call text, p_name text, p jsonb) returns jsonb language plpgsql as $$ declare v jsonb; begin v := app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p); perform set_config('app.staff_id', '', false), set_config('app.staff_role', '', false); return v; end $$;

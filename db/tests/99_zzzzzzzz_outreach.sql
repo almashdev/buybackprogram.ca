@@ -1,4 +1,4 @@
--- 0178: outreach to shops and companies (platform REQ-150). Every time below is fixed: Tuesday January 5 2027 and the days after it.
+-- 0177: outreach to shops and companies (platform REQ-150). Every time below is fixed: Tuesday January 5 2027 and the days after it.
 select test.suite('outreach');
 select test.mk_staff('or_sam', 'sales'); select test.mk_staff('or_ivy', 'intake'); select test.mk_staff('or_root', 'admin');
 update app.staff set name = 'Robin Sample' where id = test.id('staff:or_sam');

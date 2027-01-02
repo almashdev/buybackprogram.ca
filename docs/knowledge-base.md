@@ -35,7 +35,7 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | Bulk deals (R3) | `db/migrations/0031_bulk_deals.sql`, `src/features/bulk/BulkCard.tsx`, `/staff/business`, statement `src/server/statement.ts`, `/sale/<token>/statement` |
 | Growth (R3) | `0033_growth.sql`: reviews, bonus codes, prize game (`src/features/games`, `/api/game`), partners (`/partner/<token>`), campaigns; `/staff/reviews`, `/admin/growth` |
 | Chat and AI (R3) | `0034_chat_ai.sql`, `src/server/chat.ts`, `/api/chat`, `src/features/chat`, model adapter `src/integrations/llm` (fake by default), answered in `/staff/inbox` |
-| One inbox (0171) | `app.inbox_*` (the kit's inbox with this business's hooks), `/staff/inbox`, `/api/staff/inbox`, mail comes in through `app.inbox_mail_in`; slow pages: `app.page_times`, `watchPages` in `src/instrumentation.ts` |
+| One inbox (0173) | `app.inbox_*` (the kit's inbox with this business's hooks), `/staff/inbox`, `/api/staff/inbox`, mail comes in through `app.inbox_mail_in`; slow pages: `app.page_times`, `watchPages` in `src/instrumentation.ts` |
 | Search pages (R3) | `0036_seo_r3.sql`: `app.howto` guides (`/guides`), comparisons (`/compare`), site search (`/search`) |
 | Device type pages and offer bar (REQ-012) | `/sell-iphone` and five more: `src/features/seo/type-hub.ts` (words), `TypeHub.tsx`. Every offer: `src/features/offers/offers.ts`, shown by `src/components/OfferBar.tsx` through `Page` (`offers={false}` turns it off). One page per "sell my X in city": `sellTwin` in `src/lib/seo/grid.ts` sends `/sell/<model>/<place>` to `/offer/<model>/in/<place>` |
 | Risk and retention (R4) | `0038_risk_retention.sql`, device check adapter `src/integrations/imei`, `/staff/risk`, nightly `retention_run` |
@@ -43,8 +43,8 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | R48 port (R5, 0054) | texts fall back and drop (`app.texts_due`), `app.push_lost` and `PushKeeper`, staff inactivity (`app.session_state`, `/staff-restore`, `/admin/staff-access`), Work chats (`src/features/onboarding`), deduction evidence (`app.deduction_evidence`), disputes (`/staff/disputes`), tips (`app.tip`, ledger 2220), lead source and merge (`app.lead_extras`, `app.lead_merge`) |
 | Several devices (0103) | `app.lead_item`, `app.offer_create_list`, the Devices card on `/staff/leads/<id>` |
 | Price alerts (0104, 0109) | `app.price_watch`, started only by the button in our email |
-| New shop devices by email (0175) | `app.shop_news`, `app.shop_news_tick`, `/shop-news/<token>`; closed while `company_address` is empty |
-| Drop-offs in a calendar (0175) | `app.dropoff_invite` (UID from the sale, `sale.dropoff_seq` is the SEQUENCE), `src/features/calendar/dropoff.ts`, `/calendar/sale/<token>`, `/calendar/staff/<token>.ics` |
+| New shop devices by email (0174) | `app.shop_news`, `app.shop_news_tick`, `/shop-news/<token>`; closed while `company_address` is empty |
+| Drop-offs in a calendar (0174) | `app.dropoff_invite` (UID from the sale, `sale.dropoff_seq` is the SEQUENCE), `src/features/calendar/dropoff.ts`, `/calendar/sale/<token>`, `/calendar/staff/<token>.ics` |
 | Prices | `/staff/prices` (Models with no price, Change many prices at once), 0105 adds 70 models with no price |
 | Erasure certificate (0106) | `app.wipe_certificate_try`, `/certificate/<code>` |
 | Staff menu and search (0107) | `src/features/portal/menu.ts`, `/staff/search` (`app.desk_search`) |

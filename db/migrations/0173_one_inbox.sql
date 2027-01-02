@@ -1,4 +1,4 @@
--- 0171: one inbox for Sales and Admin (chats, emails, forms, messages on a sale), with mail we set aside; slow staff pages; failed jobs stay visible.
+-- 0173: one inbox for Sales and Admin (chats, emails, forms, messages on a sale), with mail we set aside; slow staff pages; failed jobs stay visible.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
 begin
@@ -1092,4 +1092,4 @@ grant execute on function app.inbox_mail_in(jsonb), app.page_time_add(jsonb), ap
 
 -- what is older than a week does not wait on the first day
 select app.inbox_start();
-update app.schema_marker set version = 171, applied_at = now();
+update app.schema_marker set version = 173, applied_at = now();

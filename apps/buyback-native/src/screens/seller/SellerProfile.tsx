@@ -37,7 +37,7 @@ function Body() {
   );
 }
 
-/** The seller corrects their own name (0179). An older site sends no name, and the card stays away. */
+/** The seller corrects their own name (0178). An older site sends no name, and the card stays away. */
 function Name({ was, done }: { was: string; done: () => Promise<unknown> }) {
   const [name, setName] = useState(was); const d = useDo();
   return (

@@ -151,7 +151,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 | A check stays red on **Site health** | Fix the cause, then press **Check now**. If it is a bug, press **Report a bug** at the top of the page. |
 | Emails stop going out | Look at Scheduled jobs on **Site health** and the email settings. Sale emails never wait for quiet hours. |
 | A staff member is locked out | Their access comes from the hub. Restore it there, then ask them to sign in again. |
-| Somebody lost their authenticator | The owner opens the hub, **Staff**, and presses **Reset authenticator** beside the person. They set up a new one at the next sign-in. |
+| Somebody lost their authenticator | The owner opens the hub, **Staff**, and presses Reset authenticator beside the person. They set up a new one at the next sign-in. |
 | You are the owner and lost yours | Type a recovery code at the hub's code step. The other ways are in the go-live document, under Lost authenticator. |
 
 ## Growth {#growth}
@@ -243,7 +243,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 ## Approve outreach {#outreach}
 > blurb: Read each first message to a shop or a company, and decide.
 
-1. The To do **Approve ... outreach emails** opens **Outreach**, **To approve**. You see each company, its address, where the address was found, and the exact text of all three messages.
+1. The To do that asks you to approve outreach emails opens **Outreach**, **To approve**. You see each company, its address, where the address was found, and the exact text of all three messages.
 2. Press **Leave out** on a company you do not want. Press **Approve these messages** for the rest, or write what to change and press **Send the batch back**.
 3. Change the texts in **Wording**. A change counts from the next batch: an approved message goes as you read it.
 4. Nothing leaves until you do two things in **Settings**: fill in our mailing address, and turn on outreach. The number per day, the hours and the days between messages are in the same group.

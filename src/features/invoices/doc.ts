@@ -1,4 +1,4 @@
-// An invoice as the website, the phone app and the PDF show it (0177). The database counts the money and refuses what is not
+// An invoice as the website, the phone app and the PDF show it (0176). The database counts the money and refuses what is not
 // allowed; the same arithmetic is here so the form can show a total while a person types. Pure: unit tested.
 import { amountText } from '@almash/kit/native-app/typing';
 

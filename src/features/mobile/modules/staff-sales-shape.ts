@@ -43,7 +43,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
     f('carrier_locked', 'Carrier locked', 'bool'),
     f('unit_cents', 'Price for each device in dollars (leave empty to use the quote or the table)', 'cents'), f('box', 'Original box included', 'bool'), f('charger', 'Original charger included', 'bool')], 'Saved as a draft. Send it from the sale page.', { variant: 'primary', list: true }),
   lead_outcome: A('What came of the call', { id: 'uuid', result: 'str', again: 'str', lost_why: 'str' }, [], 'Saved. The next step is set.'),
-  // booked calls (0176): a free time from the list, or any other time the two agreed
+  // booked calls (0175): a free time from the list, or any other time the two agreed
   call_book: A('Book the call', { id: 'uuid' }, [f('slot', 'A free time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime'), f('note', 'Note (optional)', 'text', { max: 500 })], 'Booked.', { variant: 'primary' }),
   call_link_send: A('Send them the link', { id: 'uuid' }, [], 'Sent.'),
   call_move: A('Move the call', { id: 'uuid' }, [f('slot', 'A free time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime')], 'Moved.'),
@@ -123,7 +123,7 @@ export function def(name: string, values: Record<string, string> = {}, over: { l
   const s = ACTIONS[name]; if (!s) throw new Error(`Unknown action ${name}`);
   return { ...s, ...(over.label ? { label: over.label } : {}), ...(over.fields ? { fields: over.fields } : {}), name, values };
 }
-/** The private calendar address of the drop-offs (0175), as Today in the app shows it. */
+/** The private calendar address of the drop-offs (0174), as Today in the app shows it. */
 export function calendarVM(d: { token: string | null; last_read_at?: string | null }, origin: string): { url: string | null; add: string | null; read_at: string | null; act: ActionDef } {
   const url = d.token ? staffCalendarUrl(origin, d.token) : null, a = def('dropoff_calendar_new');
   return { url, add: url ? subscribeUrl(url) : null, read_at: d.last_read_at ?? null, act: url ? { ...a, label: 'Make a new address', confirm: 'Make a new address? The old one stops at once.' } : a };

@@ -6,7 +6,7 @@ import { Head, Table, Tabs } from '@/features/portal/ui';
 import { ask, requireSales } from '@/server/staff';
 
 export const dynamic = 'force-dynamic';
-// One inbox (0171, kit inbox): chats, emails, forms and the messages on a sale, one conversation a person, who waits first. Mail we set aside
+// One inbox (0173, kit inbox): chats, emails, forms and the messages on a sale, one conversation a person, who waits first. Mail we set aside
 // stands beside it, and nowhere else: the kit's own tab for it has no "This is a customer", so portal.css hides it.
 export default async function InboxPage({ searchParams }: { searchParams: Promise<{ view?: string; c?: string }> }) {
   const q = await searchParams, here = q.c ? `/staff/inbox?c=${encodeURIComponent(q.c)}` : '/staff/inbox';

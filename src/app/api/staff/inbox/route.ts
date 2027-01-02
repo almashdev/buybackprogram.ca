@@ -3,7 +3,7 @@ import { door } from '@/server/db';
 import { staffInbox } from '@/server/inbox';
 import { getStaff } from '@/server/staff';
 
-// The inbox of the staff portal (0171; kit inbox): the signed-in person only; the database decides what they see and may do.
+// The inbox of the staff portal (0173; kit inbox): the signed-in person only; the database decides what they see and may do.
 export const dynamic = 'force-dynamic';
 const say = (v: unknown, status = 200) => Response.json(v, { status, headers: { 'cache-control': 'private, no-store' } });
 export async function POST(req: Request) {

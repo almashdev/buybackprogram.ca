@@ -1,6 +1,6 @@
--- 0178: outreach. Sales or an Admin keeps a list of shops that buy devices and of companies with many devices, and writes to
+-- 0177: outreach. Sales or an Admin keeps a list of shops that buy devices and of companies with many devices, and writes to
 -- them; an Admin approves every batch first (almash REQ-150). Model: the reference platform's recruitment (0167), adapted.
--- See docs/changes/2027-01-02-0178_outreach.md.
+-- See docs/changes/2027-01-02-0177_outreach.md.
 --   1. Who: a company, its own published business address and where it stands (Canada's anti-spam law), or the consent noted.
 --   2. What: three messages for each kind. An Admin edits the words; each side never reads of the other.
 --   3. An Admin approves the exact text for each company. A batch holds that text, so later edits change nothing approved.
@@ -557,4 +557,4 @@ begin
 end $$;
 grant execute on function app.outreach_tick(timestamptz) to service_role;
 
-update app.schema_marker set version = 178, applied_at = now();
+update app.schema_marker set version = 177, applied_at = now();

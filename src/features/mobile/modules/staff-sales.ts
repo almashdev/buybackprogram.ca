@@ -140,7 +140,7 @@ export const staffSalesHandlers: Handler[] = [
     const models = ((person as { models?: Array<{ slug: string; name: string }> } | null)?.models) ?? [];
     return { lead: l, scripts, person, source: src, role: who.role, actions: leadActions(l, who.role, person as { sales?: Row[] } | null, models), merge: src ? [...(src.duplicate_of ? [src.duplicate_of as Row] : []), ...((src.repeats as Row[]) ?? [])].map((o) => def('lead_merge', { keep: src.duplicate_of && (o as Row).id === (src.duplicate_of as Row).id ? String((o as Row).id) : String(l.id), drop: src.duplicate_of && (o as Row).id === (src.duplicate_of as Row).id ? String(l.id) : String((o as Row).id) })) : [] };
   }),
-  // the calls leads booked, and the hours they can pick from (0176)
+  // the calls leads booked, and the hours they can pick from (0175)
   get('/staff/calls', async (c) => {
     const d = await read<{ admin: boolean; me: string; people: Array<{ id: string; name: string }>; hours: Row[]; off: Row[] } & Row>(c, 'calls_list'), people = d.people.map((p) => ({ value: p.id, label: p.name }));
     const who = (name: string, first: typeof people = []) => def(name).fields.flatMap((x) => x.k !== 'staff_id' ? [x] : d.admin ? [{ ...x, options: [...first, ...people], init: d.people.some((p) => p.id === d.me) ? d.me : '' }] : []);
@@ -228,7 +228,7 @@ export const staffSalesHandlers: Handler[] = [
     return { bulk: bulkDesk, media, upload: { intake_photo: intake && status === 'received', label: intake && pre }, checks, checks_remind, reach_notes: sales ? [noEmail(reachOf(s)), noText(reachOf(s))].filter(Boolean) : [], sale: rest, bill_url, replaced_urls, certificate_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
   }),
 
-  // one inbox (0171): the same calls as the site's page, read with GET so that a screen can keep asking
+  // one inbox (0173): the same calls as the site's page, read with GET so that a screen can keep asking
   get('/staff/inbox', async (c) => {
     const [l, aside] = await Promise.all([inbox<Row>(c, { action: 'read', what: 'list', tab: pickOf(c.query.get('tab'), ['waiting', 'mine', 'all'], 'waiting'), q: (c.query.get('q') ?? '').slice(0, 80), from: Math.max(0, Number(c.query.get('from')) || 0) }), settle(read<Row[]>(c, 'emails_set_aside'), [] as Row[])]);
     return { ...l, aside: aside.length };

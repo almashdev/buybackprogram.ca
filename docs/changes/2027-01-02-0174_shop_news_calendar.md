@@ -1,4 +1,4 @@
-# 0175: new shop devices by email, and drop-offs in a calendar
+# 0174: new shop devices by email, and drop-offs in a calendar
 
 almash REQ-150. Before: a buyer who found nothing in the shop had no way to hear of the next device. A drop-off was a line in an email, so a seller typed it into a calendar by hand, and staff saw the drop-offs of today and tomorrow only.
 

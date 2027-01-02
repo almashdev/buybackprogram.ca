@@ -71,7 +71,7 @@ export async function addPriceWatch(raw: Record<string, unknown>, app = false): 
     return { ok: true, message: done(r.device, r.days) };
   } catch (e) { return { ok: false, message: refusalMessage(e) }; }
 }
-/** New shop devices by email (0175): the same guards as a price alert, then app.shop_news_add. */
+/** New shop devices by email (0174): the same guards as a price alert, then app.shop_news_add. */
 export async function addShopNews(raw: Record<string, unknown>, app = false): Promise<WatchResult> {
   if (typeof raw.website === 'string' && raw.website.trim()) return { ok: true, message: 'Done.' }; // honeypot
   const who = await clientKey();

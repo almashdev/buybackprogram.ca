@@ -1,4 +1,4 @@
-/** How long each staff page takes to open (0171, kit page-time): its pattern and the time, no person and no number of a record. */
+/** How long each staff page takes to open (0173, kit page-time): its pattern and the time, no person and no number of a record. */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return;
   const { watchPages } = await import('@almash/kit/page-time');

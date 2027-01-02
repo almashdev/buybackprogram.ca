@@ -4,7 +4,7 @@ You are this business's Claude Code project (the owner talks to you here). Use O
 
 **Branch:** `main` is the source of truth. Work on a short branch and merge it by pull request after the checks pass.
 
-**State (checked 2027-01-02, schema 0179):** the site, the database and the phone app are built. Nothing is deployed, because nobody owns buybackprogram.ca yet. The Almash server is running. The steps to go live are in `docs/handoff/GO_LIVE.md`.
+**State (checked 2027-01-02, schema 0178):** the site, the database and the phone app are built. Nothing is deployed, because nobody owns buybackprogram.ca yet. The Almash server is running. The steps to go live are in `docs/handoff/GO_LIVE.md`.
 
 Read first, in order: `CLAUDE.md` (owner rules), `docs/knowledge-base.md` (where things live), the newest files in `docs/releases/` and `docs/changes/`, `docs/owner/requirements.md`, `docs/handoff/OPEN_QUESTIONS.md`. For history only: `SESSION_BRIEF.md`, `BUILD_PLAN.md` and `EXISTING.md` in this folder describe the plan of November 2026. Where they differ from the code, the code is right.
 

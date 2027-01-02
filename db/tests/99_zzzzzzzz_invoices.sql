@@ -1,4 +1,4 @@
--- 0177 Invoices: who writes and who sees, numbers without gaps, HST, versions, payments, void, reminders, the private page and the books.
+-- 0176 Invoices: who writes and who sees, numbers without gaps, HST, versions, payments, void, reminders, the private page and the books.
 select test.suite('invoices');
 select test.mk_staff('iv_fin', 'finance'), test.mk_staff('iv_root', 'admin'), test.mk_staff('iv_ada', 'sales'), test.mk_staff('iv_bob', 'sales'), test.mk_staff('iv_ivy', 'intake');
 create function pg_temp.by(p_who text, p_call text, p_name text, p jsonb) returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;

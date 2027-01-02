@@ -1,6 +1,6 @@
 import { shortWhen, stop } from '../../lib/dates.ts';
 
-/** What staff with the shop see of the emails about new devices (0175), on the site and in the app. Counts only, never who. */
+/** What staff with the shop see of the emails about new devices (0174), on the site and in the app. Counts only, never who. */
 export interface ShopNewsStats { open: boolean; people: number; waiting: number; kinds: Array<{ label: string; n: number }>; last_at: string | null; last_people: number }
 const people = (n: number) => (n === 1 ? '1 person' : `${n} people`);
 export function newsLines(s: ShopNewsStats): string[] {

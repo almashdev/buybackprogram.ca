@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { axe, db, newsRead, noNotice, shape, staffCookie } from './helpers';
 import type { Page } from '@playwright/test';
 
-// Invoices (0177) at 375 and 1440 with axe: Finance writes, sends, records a payment, undoes it, changes and voids; the buyer
+// Invoices (0176) at 375 and 1440 with axe: Finance writes, sends, records a payment, undoes it, changes and voids; the buyer
 // reads it by the private link with no sign-in; Sales see only what is tied to their own lead.
 const cookie = (v: string) => { const i = v.indexOf('='); return { name: v.slice(0, i), value: v.slice(i + 1), domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' as const }; };
 const sql = db();

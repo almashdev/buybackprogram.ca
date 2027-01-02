@@ -24,7 +24,7 @@ export const may = (role: string, i: Item): boolean => !i.roles || role === 'adm
 export const menuFor = (role: string): Group[] => GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => may(role, i)) })).filter((g) => g.items.length);
 /** The menu entry a page belongs to: its own, or the longest one it is under ("/staff/leads/<id>" is Leads). */
 export function currentOf(path: string): string | null {
-  if (/^\/staff\/(chats|unanswered)(\/|$)/.test(path)) return '/staff/inbox';   // the pages the inbox replaced (0171): alerts still name them
+  if (/^\/staff\/(chats|unanswered)(\/|$)/.test(path)) return '/staff/inbox';   // the pages the inbox replaced (0173): alerts still name them
   const all = [...TOP, ...GROUPS.flatMap((g) => g.items)].map((i) => i.href);
   return all.filter((h) => path === h || (h !== '/staff' && h !== '/admin' && path.startsWith(`${h}/`))).sort((a, b) => b.length - a.length)[0] ?? null;
 }

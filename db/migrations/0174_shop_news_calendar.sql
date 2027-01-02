@@ -1,4 +1,4 @@
--- 0175: new shop devices by email, and drop-offs in a calendar (almash REQ-150). See docs/changes/2027-01-02-0175_shop_news_calendar.md.
+-- 0174: new shop devices by email, and drop-offs in a calendar (almash REQ-150). See docs/changes/2027-01-02-0174_shop_news_calendar.md.
 --   1. A visitor of the shop asks to hear of new devices, of some kinds or of all. One email a day at most, only what is new to them.
 --   2. A booked, moved or cancelled drop-off carries a calendar invite. Staff who see the drop-offs get a private calendar address.
 -- Nothing goes to old rows: a drop-off booked before this gets its first invite when it is moved.
@@ -235,4 +235,4 @@ select pg_temp.patch_fn('app.staff_ended()'::regprocedure, $o$  delete from app.
 revoke all on function app.shop_kind_names(text[]), app.shop_news_form(), app.shop_news_add(jsonb), app.shop_news_open(text), app.shop_news_confirm(text), app.shop_news_end(text, text), app.shop_news_stop(text), app.shop_news_tick(timestamptz), app.shop_news_stats(),
   app.sale_dropoff_seq(), app.dropoff_invite(app.sale), app.dropoff_calendar_sale(text), app.dropoff_calendar(jsonb), app.dropoff_calendar_new(jsonb), app.staff_calendar_read(text) from public, anon, authenticated, service_role;
 grant execute on function app.shop_news_form(), app.shop_news_add(jsonb), app.shop_news_open(text), app.shop_news_confirm(text), app.shop_news_stop(text), app.shop_news_tick(timestamptz), app.dropoff_calendar_sale(text), app.staff_calendar_read(text) to service_role;
-update app.schema_marker set version = 175, applied_at = now();
+update app.schema_marker set version = 174, applied_at = now();

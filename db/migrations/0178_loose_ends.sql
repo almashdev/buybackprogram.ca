@@ -1,9 +1,8 @@
--- 0179: loose ends (almash REQ-150). See docs/changes/2027-01-02-0179_loose_ends.md.
+-- 0178: loose ends (almash REQ-150). See docs/changes/2027-01-02-0178_loose_ends.md.
 --   1. A seller corrects the name on their account. The old name is kept, an approved ID is looked at again, and a payout starts over.
 --   2. Staff ask for a new signature on the bill of sale until the sale is paid. The old copy is kept and marked replaced. Nothing is
 --      paid before the seller signs again, signed in to the account, with the name on the account.
 --   3. A request gets a new offer when its sale ended without a purchase. The old sale stays on the request.
---   4. A failed job stays visible until its next good run, and a repair that switched itself off comes back (kit 0.123.0, 0.124.0; REQ-158).
 -- Nothing goes to old rows: no email, notice or alert is made here.
 -- locks-ok: two indexes on the small sale table, and new tables.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
@@ -39,7 +38,7 @@ end $$;
 
 -- Every way a name changes comes through here: the profile, a signature on another sale, a merge.
 create function app.seller_renamed() returns trigger language plpgsql security definer set search_path = app, pg_temp as $$
-declare s app.sale; c app.identity_check; v_clear boolean;
+declare s app.sale; c app.identity_check; v_clear boolean; v_check uuid;
 begin
   if new.deleted_at is not null or nullif(btrim(coalesce(old.name, '')), '') is null or nullif(btrim(coalesce(new.name, '')), '') is null or app.name_key(old.name) = app.name_key(new.name) then return new; end if;
   v_clear := coalesce(old.id_verified_until > now(), false);
@@ -54,7 +53,8 @@ begin
     if exists (select 1 from app.document where id = c.doc_id and purged_at is null) then
       update app.document set purge_after = null where seller_id = new.id and kind in ('id_front', 'id_back') and purged_at is null;
       insert into app.identity_check (seller_id, sale_id, doc_id) values (new.id, coalesce(s.id, c.sale_id), c.doc_id) on conflict (seller_id) where status = 'pending' do nothing;
-      perform app.notify_staff('staff_identity_review', array['finance'], jsonb_build_object('sale_code', coalesce(s.code, '')), 'A seller changed their name: look at the ID again', '/staff/identity', 'normal', 'id-renamed:' || new.id || ':' || extract(epoch from clock_timestamp())::bigint);
+      select id into v_check from app.identity_check where seller_id = new.id and status = 'pending';
+      perform app.notify_staff('staff_identity_review', array['finance'], jsonb_build_object('sale_code', coalesce(s.code, '')), 'A seller changed their name: look at the ID again', '/staff/identity?on=' || v_check, 'normal', 'id-renamed:' || new.id || ':' || extract(epoch from clock_timestamp())::bigint);
     elsif s.id is not null and app.setting_bool('id_check_required', true) then
       perform app.notify('seller_identity_needed', app.sale_email(s), app.sale_vars(s), 'id-renamed:' || s.id || ':' || extract(epoch from clock_timestamp())::bigint);
     end if;
@@ -309,76 +309,6 @@ select pg_temp.patch_fn('app.my_request(text)'::regprocedure, $o$(select s.token
 select pg_temp.patch_fn('app.cx_comms(jsonb)'::regprocedure, $o$select * into v_sale from app.sale where lead_id = v_lead.id;$o$, $n$select * into v_sale from app.lead_sale(v_lead.id);$n$);
 select pg_temp.patch_fn('app.business_list(jsonb)'::regprocedure, $o$left join app.sale s on s.lead_id = l.id$o$, $n$left join lateral app.lead_sale(l.id) s on true$n$);
 
--- ---------------------------------------------------------------- 4. failed jobs stay visible, repairs come back
-select pg_temp.patch_fn('app.heal_signals(timestamptz)'::regprocedure, $o$where not t.ok and t.at > p_now - interval '2 hours' and t.job <> 'heal'$o$, $n$where not t.ok and t.job <> 'heal'$n$);
-select pg_temp.patch_fn('app.heal_signals(timestamptz)'::regprocedure, $o$a job whose latest run failed in the last 2 hours$o$, $n$a job whose latest run failed$n$);
-select pg_temp.patch_fn('app.heal_tick_report(jsonb,timestamptz)'::regprocedure, $o$    continue when coalesce(r ->> 'name', '')$o$, $n$    if jsonb_typeof(r -> 'plan') = 'array' and r -> 'plan' <> '[]' then delete from app.heal_tick_run t where not t.ok and not (r -> 'plan' ? t.job); end if;
-    continue when coalesce(r ->> 'name', '')$n$);
-delete from app.heal_tick_run where not ok and at < now() - interval '8 days';
-create table app.heal_tick_fail (
-  job  text not null,
-  hour timestamptz not null,
-  n    integer not null default 1,
-  primary key (job, hour)
-);
-alter table app.heal_tick_fail enable row level security;
-revoke all on app.heal_tick_fail from public, anon, authenticated;
-
-create function app.heal_tick_count() returns trigger
-language plpgsql set search_path = app, pg_temp as $$
-begin
-  if not new.ok and (tg_op = 'INSERT' or new.at is distinct from old.at) then
-    insert into app.heal_tick_fail as f (job, hour) values (new.job, date_trunc('hour', new.at)) on conflict (job, hour) do update set n = f.n + 1;
-    delete from app.heal_tick_fail where job = new.job and hour < new.at - interval '2 days';
-  end if;
-  new.fails_24h := coalesce((select sum(f.n) from app.heal_tick_fail f where f.job = new.job and f.hour > new.at - interval '24 hours'), 0);
-  return new;
-end $$;
-revoke all on function app.heal_tick_count() from public, anon, authenticated;
-grant execute on function app.heal_tick_count() to service_role;
--- an insert that meets an existing row goes on as its update, so the failure is counted there and not twice
-create trigger heal_tick_count_new after insert on app.heal_tick_run for each row when (not new.ok) execute function app.heal_tick_count();
-create trigger heal_tick_count before update on app.heal_tick_run for each row execute function app.heal_tick_count();
-update app.heal_tick_run set fails_24h = 0 where fails_24h <> 0;
-
--- a repair that is on again, by itself or by an Admin, asks nobody any more
-create function app.heal_on_again() returns trigger
-language plpgsql set search_path = app, pg_temp as $$
-begin
-  update app.todo set done_at = now() where source = 'heal_breaker:' || new.id and done_at is null;
-  return null;
-end $$;
-revoke all on function app.heal_on_again() from public, anon, authenticated;
-grant execute on function app.heal_on_again() to service_role;
-create trigger heal_on_again after update of enabled on app.heal_playbook for each row when (new.enabled and not old.enabled) execute function app.heal_on_again();
-update app.todo t set done_at = now() where t.done_at is null and exists (select 1 from app.heal_playbook b where b.enabled and t.source = 'heal_breaker:' || b.id);
-
-create function app.heal_tidy(p_now timestamptz default now()) returns integer
-language plpgsql security definer set search_path = app, pg_temp as $$
-declare p record; n integer := 0;
-begin
-  -- what an Admin switched off stays off
-  for p in update app.heal_playbook b set enabled = true, disabled_at = null, disabled_reason = null, updated_at = p_now,
-                  consecutive_failures = greatest((select breaker_failures from app.heal_setting) - 1, 0)
-            where not b.enabled and b.disabled_reason like '%circuit breaker%' and b.disabled_at < p_now - interval '7 days' returning b.id loop
-    perform app.heal_audit('heal_back_on', 'heal_playbook:' || p.id, '{}'::jsonb);
-    n := n + 1;
-  end loop;
-  -- a day later another build runs, and for an hour: the job closes the problem and its To do now, as it does any problem that is gone
-  update app.heal_incident h set keep_open = false, updated_at = p_now from app.heal_server_state ss
-   where h.keep_open and h.status = 'escalated' and h.escalated_at < p_now - interval '1 day' and ss.deployed_at > h.escalated_at and ss.deployed_at < p_now - interval '1 hour';
-  -- the month of a plan is over: nobody can approve it any more (the source, subject or reference names the month)
-  update app.todo t set done_at = p_now from (
-    select x.id, substring(concat_ws(' ', to_jsonb(x) ->> 'source', to_jsonb(x) ->> 'subject', to_jsonb(x) ->> 'ref') from 'social(?:_plan)?:(2[0-9]{3}-(?:0[1-9]|1[0-2]))') as ym
-      from app.todo x where x.done_at is null) m
-   where t.id = m.id and m.ym is not null and (m.ym || '-01')::date + interval '1 month' <= p_now;
-  return n;
-end $$;
-revoke all on function app.heal_tidy(timestamptz) from public, anon, authenticated;
-grant execute on function app.heal_tidy(timestamptz) to service_role;
-select pg_temp.patch_fn('app.job_heal(timestamptz)'::regprocedure, '  -- 1. the problems now: open or update their incidents', '  perform app.heal_tidy(p_now);
-  -- 1. the problems now: open or update their incidents');
-
 -- The local admin (break-glass, 0012) is a second sign-in of the same person. It never prepares, approves or sends money: with it
 -- one person could approve their own payout.
 create function app.payout_no_local_admin() returns trigger language plpgsql set search_path = app, pg_temp as $$
@@ -399,4 +329,4 @@ do $$ declare f regprocedure; begin
 end $$;
 grant execute on function app.seller_name_save(uuid, text), app.agreement_old_copy(uuid, uuid) to service_role;
 revoke all on app.seller_rename, app.agreement_replaced from public, anon, authenticated;
-update app.schema_marker set version = 179, applied_at = now();
+update app.schema_marker set version = 178, applied_at = now();
