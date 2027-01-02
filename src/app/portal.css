@@ -217,3 +217,25 @@ html, body { overflow-x: clip; }
 .pmail { border-top: 1px solid var(--p-line); } .pmail__r { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1.5rem; padding: .6rem 0; border-bottom: 1px solid var(--p-line); }
 .pmail__w { flex: 1 1 16rem; min-width: 0; } .pmail__l { display: block; font-weight: 600; } .pmail__w .pm { display: block; } .pmail__c { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; }
 .pc h2.pmail__h { margin: 1.25rem 0 .25rem; }
+/* Today head (kit ui/today, almash REQ-159) in the brand's navy and amber; on a phone a lone last tile takes the row. */
+.portal { --today-bg: var(--p-navy); --today-accent: var(--p-amber); --today-accent-ink: var(--p-navy); --today-tile: #fff; --today-tile-ink: var(--p-navy); --today-note: var(--p-mid); --today-mark: #92400E; --today-danger: var(--p-bad); --today-radius: 6px; --line: var(--p-line); --accent-text: #92400E; }
+.today-hero__title { font-family: var(--font-clash), system-ui, sans-serif; overflow-wrap: anywhere; }
+.portal a.today-hero__action:first-child { color: var(--p-navy); }
+.portal a.today-tile { color: var(--p-navy); }
+@media (max-width: 47.99rem) { .today-hero__tiles > :last-child:nth-child(3n+1) { grid-column: 1 / -1; } }
+.today-portal + .today-name { margin: -.5rem 0 1rem; }
+.today-name summary { cursor: pointer; min-height: 2.75rem; align-content: center; }
+.today-row__open--none { font-weight: 600; }
+/* a phone: a list row whose first words are its only link opens from anywhere on the row */
+@media (max-width: 53.75rem) {
+  .ptable tr:has(> td:first-child > a):not(:has(td ~ td :is(a, button, input, select, summary, textarea))) { position: relative; }
+  .ptable tr:has(> td:first-child > a):not(:has(td ~ td :is(a, button, input, select, summary, textarea))) > td:first-child > a::after { content: ""; position: absolute; inset: 0; }
+}
+.plist li:has(> a:first-child) { position: relative; min-height: 2.75rem; }
+.plist li > a:first-child::after { content: ""; position: absolute; inset: 0; }
+/* a phone: every button, view tab and to-do title is at least 44px to a finger */
+@media (max-width: 860px) {
+  .pmain .pb:not([data-testid="whats-new-link"], [data-testid="bug-report-open"]), .pmain .ptabs a, .pmain .ptabs button, .today-name summary { min-height: 2.75rem; }
+  .pmain a.pb:not([data-testid="whats-new-link"], [data-testid="bug-report-open"]), .pmain .ptabs a { display: inline-flex; align-items: center; justify-content: center; }
+  .ptable__long > a { display: inline-block; min-height: 2.75rem; align-content: center; }
+}
