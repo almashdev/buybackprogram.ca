@@ -29,5 +29,6 @@ export interface SlipVM { heading: string; lead: string; code: string; width: nu
 export interface ReviewVM { title: string; lead: string; done: string; placeholder: string }
 export interface RequestVM { sale_token: string | null; list: null | { heading: string; rows: PriceLine[]; total: string | null; note: string }; title: string; now: NowVM; rows: Array<[string, string]>; accept: null | { heading: string; text: string; button: string }; help: string; email: string | null }
 export interface SavedQuoteVM { title: string; headline: string; text: string; cta: Cta }
-export interface PartnerVM { title: string; paused: string | null; link: string; link_text: string; stats: Array<[string, string]>; earnings: Array<{ left: string; right: string }>; empty: string }
+export interface PartnerVM { title: string; paused: string | null; agree?: string; end?: { title: string; text: string; button: string; confirm: string } | null;
+  terms?: { heading: string; sign: { body: string; sha256: string; why: string } | null; copies: Array<{ label: string; line: string; url: string }> } | null; link: string; link_text: string; stats: Array<[string, string]>; earnings: Array<{ left: string; right: string }>; empty: string }
 export interface LinkVM { valid: boolean; purpose: 'sign_in' | 'reset' | 'set_password'; title: string; button: string; text: string | null; bad: string }

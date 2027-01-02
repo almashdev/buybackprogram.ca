@@ -10,6 +10,7 @@ import { rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
 import { runMail } from '@/server/mail';
 import { submitReview } from '@/server/reviews';
+import { partnerDo } from '@/server/partner';
 import { siteFacts } from '@/server/site';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { full, sellerAuthHandlers } from './seller-auth';
@@ -162,7 +163,7 @@ export const sellerHandlers: Handler[] = [
     const r = await guard(() => rpc<{ token: string }>('accept_now', { p_lead_token: t }));
     return { sale_token: r.token };
   } },
-  // a booked call (0175): the free times, then book, move or cancel. With a token it is the call of one lead
+  // a booked call (0175): the available times, then book, move or cancel. With a token it is the call of one lead
   ...['/seller/call', '/seller/call/:token'].map((pattern): Handler => ({ method: 'GET', pattern, auth: 'public', perMinute: 60, run: async (c) => {
     const p = await callPage(c.params.token ?? null);
     return p ? { ...p, days: slotDays(p.slots), slots: undefined } : refuse('That link does not work any more.', 'not_found');
@@ -176,6 +177,11 @@ export const sellerHandlers: Handler[] = [
   { method: 'GET', pattern: '/seller/partner/:token', auth: 'public', perMinute: 30, run: async (c) => {
     const t = c.params.token!;
     const p = TOKEN.test(t) ? await rpc<Parameters<typeof shapePartner>[0] | null>('partner_portal', { p_token: t }) : null;
-    return p ? shapePartner(p, env.appUrl) : refuse('That page was not found.', 'not_found');
+    return p ? shapePartner(p, env.appUrl, t) : refuse('That page was not found.', 'not_found');
+  } },
+  { method: 'POST', pattern: '/seller/partner/:token', auth: 'public', perMinute: 10, write: true, run: async (c) => {
+    const b = (c.body && typeof c.body === 'object' ? c.body : {}) as Record<string, unknown>, s = (k: string, n: number) => String(b[k] ?? '').trim().slice(0, n);
+    const r = await partnerDo(c.params.token!, s('do', 10), { name: s('name', 120), title: s('title', 80), agree: b.agree === true, sha256: s('sha256', 64) });
+    return r.ok ? { message: r.message } : refuse(r.message);
   } }
 ];

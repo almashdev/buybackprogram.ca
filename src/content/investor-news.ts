@@ -5,7 +5,7 @@ import type { DeckUpdate } from '@almash/kit/learn';
 // words are "built and tested", never "live", until the site is. investor-news.test.ts keeps build words out.
 export const investorNews: DeckUpdate[] = [
   { id: 'jan-2', title: 'Companies book a call with Sales', date: '2027-01-02', summary: 'Built and tested. A company with many devices reaches a person at a time that suits it.', points: [
-    'A company picks a free time on the site, gets a calendar invite and a reminder, and can move or cancel the call.',
+    'A company picks an available time on the site, gets a calendar invite and a reminder, and can move or cancel the call.',
     'The team sets its own hours, sees the calls of the day and saves how each one went.'] },
   { id: 'dec-25', title: 'Several devices in one sale, and proof of erasure', date: '2026-12-25', summary: 'Built and tested. More from each seller, with less work for the team.', points: [
     'A seller puts all their devices in one quote and gets one offer.',

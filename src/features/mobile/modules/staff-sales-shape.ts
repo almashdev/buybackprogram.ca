@@ -43,10 +43,10 @@ export const ACTIONS: Record<string, ActionSpec> = {
     f('carrier_locked', 'Carrier locked', 'bool'),
     f('unit_cents', 'Price for each device in dollars (leave empty to use the quote or the table)', 'cents'), f('box', 'Original box included', 'bool'), f('charger', 'Original charger included', 'bool')], 'Saved as a draft. Send it from the sale page.', { variant: 'primary', list: true }),
   lead_outcome: A('What came of the call', { id: 'uuid', result: 'str', again: 'str', lost_why: 'str' }, [], 'Saved. The next step is set.'),
-  // booked calls (0175): a free time from the list, or any other time the two agreed
-  call_book: A('Book the call', { id: 'uuid' }, [f('slot', 'A free time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime'), f('note', 'Note (optional)', 'text', { max: 500 })], 'Booked.', { variant: 'primary' }),
+  // booked calls (0175): an available time from the list, or any other time the two agreed
+  call_book: A('Book the call', { id: 'uuid' }, [f('slot', 'An available time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime'), f('note', 'Note (optional)', 'text', { max: 500 })], 'Booked.', { variant: 'primary' }),
   call_link_send: A('Send them the link', { id: 'uuid' }, [], 'Sent.'),
-  call_move: A('Move the call', { id: 'uuid' }, [f('slot', 'A free time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime')], 'Moved.'),
+  call_move: A('Move the call', { id: 'uuid' }, [f('slot', 'An available time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime')], 'Moved.'),
   call_cancel: A('Cancel the call', { id: 'uuid' }, [f('reason', 'Reason (optional, for the team)', 'text', { max: 300 })], 'Cancelled.', { variant: 'danger', confirm: 'Cancel this call? The lead gets an email when they gave an address.' }),
   call_outcome: A('Save the result', { id: 'uuid' }, [f('result', 'How did the call go?', 'pick', { required: true, options: [{ value: 'reached', label: 'We talked' }, { value: 'no_answer', label: 'No answer' }] }), f('note', 'Note (optional)', 'text', { max: 1500 })], 'Saved.', { variant: 'primary' }),
   call_hours_add: A('Add hours', {}, [f('staff_id', 'For', 'pick'), f('days', 'Day', 'pick', { init: 'work', options: [['work', 'Monday to Friday'], ['1', 'Monday'], ['2', 'Tuesday'], ['3', 'Wednesday'], ['4', 'Thursday'], ['5', 'Friday'], ['6', 'Saturday'], ['7', 'Sunday']].map(([value, label]) => ({ value: value!, label: label! })) }),

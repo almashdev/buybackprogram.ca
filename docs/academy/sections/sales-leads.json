@@ -49,7 +49,7 @@
       "title": "Booked calls",
       "scenes": [
         {
-          "caption": "Open Calls and add your weekly hours. Leads can pick only the free times in them."
+          "caption": "Open Calls and add your weekly hours. Leads can pick only the available times in them."
         },
         {
           "caption": "On a lead, press Send them the link, or open Book it for them while you talk.",

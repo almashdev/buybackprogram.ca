@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { callInvite, callMissing, slotDays } from './model.ts';
 
-test('free times stand under their Toronto day, also over midnight in UTC and a clock change', () => {
+test('available times stand under their Toronto day, also over midnight in UTC and a clock change', () => {
   const d = slotDays(['2027-03-13T01:00:00+00:00', '2027-03-13T14:00:00+00:00', '2027-03-15T13:00:00+00:00']);
   assert.deepEqual(d.map((x) => [x.day, x.times.map((t) => t.label)]), [['Friday, March 12', ['8:00 p.m.']], ['Saturday, March 13', ['9:00 a.m.']], ['Monday, March 15', ['9:00 a.m.']]]);
   assert.deepEqual(slotDays([]), []);

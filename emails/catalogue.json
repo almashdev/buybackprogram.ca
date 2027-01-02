@@ -890,6 +890,64 @@
   ]
  },
  {
+  "code": "partner_ending",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "The partner or an Admin ends the partnership, or an Admin keeps it.",
+  "timing": "At once, some days (setting) before the last day",
+  "subject": "{{#if stays}}Our partnership goes on{{else}}Our partnership ends on {{last_day}}{{/if}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "last_day",
+   "partner_name",
+   "partner_token",
+   "stays"
+  ]
+ },
+ {
+  "code": "partner_terms_reminder",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A partner has not signed the terms.",
+  "timing": "3 and 7 days (settings) after they were asked, then never again",
+  "subject": "Reminder: the partner terms wait for your signature",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "partner_name",
+   "partner_token",
+   "sign_by"
+  ]
+ },
+ {
+  "code": "partner_terms_signed",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A partner signs the partner terms.",
+  "timing": "At once",
+  "subject": "Signed: the partner program terms",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "partner_name",
+   "partner_token",
+   "terms_version"
+  ]
+ },
+ {
+  "code": "partner_terms_to_sign",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "An Admin approves the partner terms or a changed version, or adds a partner.",
+  "timing": "At once, one email for each version",
+  "subject": "{{#if again}}Our partner terms changed: please sign again{{else}}Please sign the partner program terms{{/if}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "again",
+   "partner_name",
+   "partner_token",
+   "sign_by"
+  ]
+ },
+ {
   "code": "payout_failed",
   "audience": "seller",
   "category": "transactional",
@@ -1708,6 +1766,20 @@
   "variables": [
    "first_name",
    "reason"
+  ]
+ },
+ {
+  "code": "staff_partner_ending",
+  "audience": "staff_admin",
+  "category": "transactional",
+  "trigger": "A partner ends the partnership on their page.",
+  "timing": "At once",
+  "subject": "{{partner_name}} ends the partnership",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "last_day",
+   "partner_id",
+   "partner_name"
   ]
  },
  {

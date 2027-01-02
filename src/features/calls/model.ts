@@ -1,4 +1,4 @@
-// A booked call, the parts with no screen: the free times by day, and the calendar invite. Pure, unit tested.
+// A booked call, the parts with no screen: the available times by day, and the calendar invite. Pure, unit tested.
 import { icsAttachment } from '@almash/kit/calendar';
 import { clockTime, weekDay } from '../../lib/dates.ts';
 
@@ -6,7 +6,7 @@ import { clockTime, weekDay } from '../../lib/dates.ts';
 export interface CallPageData { minutes: number; slots: string[]; first_name?: string; company?: string | null; phone_end?: string | null; has_email?: boolean;
   call?: { starts_at: string; when: string; with: string; started: boolean } | null; last?: { when: string; cancelled: boolean } | null }
 export interface SlotDay { day: string; times: Array<{ value: string; label: string }> }
-/** The free times under the day they are on in Toronto, in the order they come. */
+/** The available times under the day they are on in Toronto, in the order they come. */
 export function slotDays(slots: string[]): SlotDay[] {
   const out: SlotDay[] = [];
   for (const value of slots) {

@@ -141,6 +141,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 6. A seller paid by direct deposit whose bank account an Admin verified gets **Send through Airwallex** instead. The payout goes to their bank within minutes and is recorded as sent, with the Airwallex reference, when Airwallex pays it. If Airwallex refuses or fails it, it comes back to you with the reason: fix the details or send it by hand.
 7. If the bank returns the money, press **It came back** and contact the seller.
 8. At the end of the day, open the Days view, type the bank total and press **Save** to reconcile. **Download the ledger (CSV)** gives the full list.
+9. **Owed to partners** shows what a partner can be paid now, and what waits and why. Money waits when the partner has not signed the partner terms. It is paid once they sign; an Admin records it on Growth.
 
 > Important: nobody approves a payout they prepared themselves.
 
@@ -308,7 +309,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. Open **Calls**. Under **Weekly hours** choose the day and the times you can take calls, then press **Add hours**. All times are Toronto times. With no hours set, no lead can pick a time.
 2. Away? Under **Days off** choose the first and the last day and press **Add days off**. Calls that are already booked stay: move each one yourself.
-3. To invite a lead, open the lead, find the call card and press **Send them the link**. They pick a free time, and can move or cancel the call with the same link.
+3. To invite a lead, open the lead, find the call card and press **Send them the link**. They pick an available time, and can move or cancel the call with the same link.
 4. On the phone with them? Open **Book it for them**, choose a time and press **Book the call**. You can also agree a time outside your hours.
 5. The lead gets an email with a calendar invite and a reminder before the call. You get an alert, and the call stands on **Today** the day before and on the day.
 6. At the time, call from the lead page. It is a normal call from the shared line: greet with your own name only.

@@ -44,7 +44,7 @@ export default async function Marketing() {
           { head: '', cell: (e) => <>{e.status !== 'published' ? <ActForm call="admin_do" name="event_status" hidden={{ id: e.id, status: 'published' }} label="Publish" inline done="Published." /> : null}
             {e.status !== 'cancelled' ? <ActForm call="admin_do" name="event_status" hidden={{ id: e.id, status: 'cancelled' }} label="Cancel" inline confirm="Cancel this event? Its page stops showing." done="Cancelled." /> : null}</> }]} /></Card>
 
-      <Card title="Short videos"><p className="pm" style={{ marginBottom: '.5rem' }}>A vertical video for a model from today&apos;s price table: the hook, the top and lowest price, the steps and the ask. Once rendered, schedule it into the next free slot{d.next_slot ? ` (next: ${when(d.next_slot)})` : ''}. Slots are in Settings, media.</p>
+      <Card title="Short videos"><p className="pm" style={{ marginBottom: '.5rem' }}>A vertical video for a model from today&apos;s price table: the hook, the top and lowest price, the steps and the ask. Then schedule it into the next available slot{d.next_slot ? ` (next: ${when(d.next_slot)})` : ''}. Slots are in Settings, media.</p>
         <ActForm call="admin_do" name="video_draft" label="Make the video" done="Queued for rendering.">
           <label className="pl" htmlFor="vd-m">Model</label><Models id="vd-m" list={d.models} />
           <label className="pl" htmlFor="vd-s">Length</label><select id="vd-s" name="seconds" className="pi" defaultValue="20">{[15, 20, 30, 45, 60].map((n) => <option key={n} value={n}>{n} seconds</option>)}</select></ActForm>

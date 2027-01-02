@@ -13,7 +13,7 @@ import { UUID } from '../contract';
 import type { DocRow, DocView } from '@almash/kit/sign-docs';
 import type { AgentOverview } from '@almash/kit/agents';
 import { accountingPage, agentsPage, alertsPage, dataChecksPage, type CheckRow, commissionsPage, connectPage, accountPage, type AccountData, disputePage, disputesPage, documentPage, documentsPage, identityPage, invoicePage, invoicesPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
-  type AlertRow, type ApiKey, type Banks, type Code, type CommissionsData, type DisputeRow, type IdCheck, type MoneyData, type Pack, type PayoutsData, type Review, type RiskRow, type ShopData, type Tips } from './staff-ops-pages';
+  type AlertRow, type ApiKey, type Banks, type Code, type CommissionsData, type DisputeRow, type IdCheck, type MoneyData, type Pack, type PartnerOwed, type PayoutsData, type Review, type RiskRow, type ShopData, type Tips } from './staff-ops-pages';
 import { companiesCsv } from '@/features/outreach/csv';
 import { viewOf, type Company, type Outreach } from '@/features/outreach/words';
 import { outreachCompanyPage, outreachPage } from './staff-ops-outreach';
@@ -39,10 +39,11 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
   },
   payouts: async (c) => {
     const view = PAYOUT_VIEWS.some(([v]) => v === q(c, 'view')) ? q(c, 'view')! : 'open';
-    const [me, d, banks, all] = await Promise.all([whoami(c), c.asStaff<PayoutsData>('staff_read', 'payouts_list', { view: view === 'days' || view === 'banks' ? 'sent' : view }),
+    const [me, d, banks, all, partners] = await Promise.all([whoami(c), c.asStaff<PayoutsData>('staff_read', 'payouts_list', { view: view === 'days' || view === 'banks' ? 'sent' : view }),
       view === 'banks' ? c.asStaff<Banks>('staff_read', 'payout_banks') : Promise.resolve(null),
-      view === 'open' ? c.asStaff<{ rows: Array<Record<string, string | number | null>> }>('staff_read', 'payouts_list', { view: 'all' }).catch(() => null) : Promise.resolve(null)]);
-    return payoutsPage(d, view, banks, all ? payoutsCsv(all.rows) : null, { id: me.id, role: me.role });
+      view === 'open' ? c.asStaff<{ rows: Array<Record<string, string | number | null>> }>('staff_read', 'payouts_list', { view: 'all' }).catch(() => null) : Promise.resolve(null),
+      view === 'open' ? c.asStaff<PartnerOwed[]>('staff_read', 'payout_partners') : Promise.resolve([])]);
+    return payoutsPage(d, view, banks, all ? payoutsCsv(all.rows) : null, { id: me.id, role: me.role }, partners);
   },
   commissions: async (c) => {
     const month = isMonth(q(c, 'month')) ? q(c, 'month')! : monthOf(new Date());
