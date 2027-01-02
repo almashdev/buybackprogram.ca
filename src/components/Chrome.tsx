@@ -48,7 +48,7 @@ export function Navigation() {
 /** The seller side's footer. The shop is the buying side and is not linked here (REQ-082, menu.ts BUYER_SIDE; menu.test.ts holds it). */
 export async function Footer() {
   const s = await siteFacts();
-  const links = [['Devices we buy', '/devices'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Your account', '/account'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Cancel a sale', '/cancellation'], ['Notes', '/notes']] as const;
+  const links = [['Devices we buy', '/devices'], ['Broken devices', '/sell-broken'], ['Sell for a business', '/business'], ['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact'], ['Your account', '/account'], ['Guides', '/guides'], ['Sell or trade in?', '/compare'], ['Blog', '/blog'], ['Careers', '/careers'], ['Events', '/events'], ['Français', '/fr'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms'], ['Cancel a sale', '/cancellation'], ['Notes', '/notes']] as const;
   return (
     <footer id="site-footer" className="bg-navy py-10 px-6">
       <div className="max-w-[68.75rem] mx-auto flex flex-col gap-6">
