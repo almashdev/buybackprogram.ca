@@ -40,9 +40,9 @@ test('Today says what is late, and each number is the list it opens', async ({ p
   for (const [role, title, href] of [['intake', 'Late to arrive', '/staff/sales?view=late'], ['finance', 'Payouts late', '/staff/payouts?view=late']] as const) {
     await page.context().clearCookies(); await as(page, role);
     await page.goto('/staff');
-    const tile = page.locator('.pt__i').filter({ hasText: title }), said = Number(await tile.locator('b').innerText());
+    const tile = page.locator('.today-tile').filter({ hasText: title }), said = Number(await tile.locator('.today-tile__value').innerText());
     expect(said).toBeGreaterThanOrEqual(2);
-    await expect(page.locator('.pt__i').filter({ hasText: role === 'intake' ? 'Payouts late' : 'Late to arrive' })).toHaveCount(0);
+    await expect(page.locator('.today-tile').filter({ hasText: role === 'intake' ? 'Payouts late' : 'Late to arrive' })).toHaveCount(0);
     await axe(page, `Today for ${role}`); await shape(page, `Today for ${role}`);
     await tile.click(); await expect(page).toHaveURL((u) => u.pathname + u.search === href);
     await expect(page.locator('.ptable tbody > tr')).toHaveCount(said);
