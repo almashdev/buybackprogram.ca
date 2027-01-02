@@ -51,7 +51,7 @@ Get paid | By Interac e-Transfer once the final offer is settled.
 1. Before you send it: back up, sign out of your account, turn off Find My or the lock, and take out the SIM.
 2. Print the packing slip from your sale page and put it in the box. It carries your sale code.
 3. Mail it with the prepaid label we email you. We remind you when it is not here after a few days.
-4. Dropping it off? We remind you a day before.
+4. Dropping it off? The email with your time carries a calendar invite. You can also press **Add to my calendar** on your sale page. If the time changes or the drop-off is cancelled, we email you again and the invite changes with it. We remind you a day before.
 5. Changed your mind? While you still have the device, open your sale page, press **I changed my mind**, tick that you still have it and press **Cancel the sale**. It costs nothing.
 
 ## Test your phone before you send it {#self-test}

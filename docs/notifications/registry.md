@@ -125,6 +125,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `request_needs_info` | seller | transactional | Sales ask a seller for a missing detail. | yes |
 | `sale_cancelled_by_seller` | seller | transactional | A seller cancels a sale before sending the device. | yes |
 | `sell_again` | seller | marketing | Some weeks (setting) after a payout, once, when the person may get marketing email. | yes |
+| `shop_new_devices` | seller | marketing | New devices are for sale in the shop, of a kind this person asked to hear about. At most once a day, in the daytime, and only once the mailing address is in Settings. | yes |
+| `shop_news_confirm` | seller | transactional | Somebody asked in the shop to hear about new devices. The emails start with the button in this one. | yes |
 | `staff_sale_cancelled` | staff_sales | transactional | An accepted sale is cancelled, by the seller or by us. Sales, Intake and Finance get it. | yes |
 
 ## Gaps against the CarmaCars standard

@@ -4,6 +4,7 @@ import { pageMeta } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
 import { KindTiles } from '@almash/kit/by-category/KindTiles';
 import { PICK_LEAD, PICK_TITLE, PICK_WORDS } from '@/features/shop/pick';
+import { ShopNewsBox } from '@/features/shop/ShopNewsBox';
 import { ShopCard } from '@/features/shop/ShopCard';
 import { SITE } from '@/lib/site-seo';
 import { shopKinds, shopList } from '@/server/shop';
@@ -21,6 +22,7 @@ export default async function Shop() {
       {items.length
         ? <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">{items.map((i) => <li key={i.number}><ShopCard item={i} /></li>)}</ul>
         : <div className="text-center py-16 border border-dashed border-border rounded-2xl"><p className="text-lg text-navy mb-2">No devices for sale right now.</p><p className="text-grey-text">We add devices as they pass inspection. Selling one instead? <Link className="underline text-navy" href="/devices">See what we pay</Link>.</p></div>}
+      <ShopNewsBox />
       <p className="text-grey-text mt-10">Pick a device and ask to buy it. A person on the team confirms it is yours, how you pay and how you get it. Want to sell a device? <Link className="underline text-navy" href="/#estimator">Get an instant quote</Link>.</p>
       <JsonLd trail={trail} path="/shop" />
     </Page>

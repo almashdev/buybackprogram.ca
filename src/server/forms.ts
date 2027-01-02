@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { addressKey, LIMITS, verifyTurnstile } from '@almash/kit/security';
 import { readPageRef } from '@almash/kit/personal-page/model';
 import { cleanLead, dedupeKey, pageField } from '@almash/kit/track';
+import { NEWS_CONSENT, readKinds } from '@/features/shop/news';
 import { kindOf } from '@/features/shop/pick';
 import { refusalMessage } from '@almash/kit/db';
 import { env } from '@/lib/env';
@@ -65,5 +66,19 @@ export async function addPriceWatch(raw: Record<string, unknown>, app = false): 
   try {
     const r = await rpc<{ device: string; days: number }>('price_watch_add', { p: { email: raw.email.slice(0, 254), model: i.model, storage: i.storage, condition: i.condition, consent_text: WATCH_CONSENT, ip_key: who.key, path: pageField(raw.path) ?? null } });
     return { ok: true, message: done(r.device, r.days) };
+  } catch (e) { return { ok: false, message: refusalMessage(e) }; }
+}
+/** New shop devices by email (0175): the same guards as a price alert, then app.shop_news_add. */
+export async function addShopNews(raw: Record<string, unknown>, app = false): Promise<WatchResult> {
+  if (typeof raw.website === 'string' && raw.website.trim()) return { ok: true, message: 'Done.' }; // honeypot
+  const who = await clientKey();
+  if (!(await allowed(app ? 'shop_news_app' : 'shop_news', who.key, 10, '1 hour'))) return { ok: false, message: 'Too many requests from this connection. Try again in an hour.' };
+  if (!app && !(await human(raw.turnstile, who.ip))) return { ok: false, message: NOT_HUMAN };
+  const kinds = readKinds(raw.kinds);
+  if (!kinds) return { ok: false, message: 'Choose at least one kind of device.' };
+  if (typeof raw.email !== 'string' || !raw.email.trim()) return { ok: false, message: 'Enter your email address.' };
+  try {
+    await rpc('shop_news_add', { p: { email: raw.email.slice(0, 254), kinds, consent_text: NEWS_CONSENT, ip_key: who.key, path: pageField(raw.path) ?? null } });
+    return { ok: true, message: 'Thank you. We sent you an email: press the button in it to start. Already on the list with the same kinds? Then nothing changes.' };
   } catch (e) { return { ok: false, message: refusalMessage(e) }; }
 }

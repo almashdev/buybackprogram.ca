@@ -6,6 +6,7 @@ import { JsonLd, Page } from '@/components/Chrome';
 import { LeadForm } from '@/features/forms/LeadForm';
 import { SITE } from '@/lib/site-seo';
 import { kindOf, pickedText } from '@/features/shop/pick';
+import { ShopNewsBox } from '@/features/shop/ShopNewsBox';
 import { shopItem, shopPath, shopPick } from '@/server/shop';
 import { dollars } from '@/server/site';
 
@@ -57,6 +58,7 @@ export default async function ShopDevice({ params, searchParams }: { params: Pro
         <p className="text-grey-text mb-6">Send your details. A person on the team confirms the device is yours, how you pay and how you get it.</p>
         <LeadForm kind="buy" item={i.number} pick={pick} />
       </section>
+      <ShopNewsBox kind={i.kind} />
       <JsonLd trail={trail} path={path} nodes={[product(SITE, { name: `Used ${name}`, path, description: `${i.condition_label} condition. ${i.condition_summary}`, images: i.photos.map((p) => `/shop-photo/${p}`), sku: i.number, priceCents: i.price_cents, currency: 'CAD', inStock: i.status === 'listed' })]} />
     </Page>
   );

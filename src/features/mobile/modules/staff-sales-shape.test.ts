@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, byCity, def, dollarsToCents, htmlBlocks, parsePriceCsv, pickOf, portalRoles, readAct } from './staff-sales-shape.ts';
+import { ACTIONS, byCity, calendarVM, def, dollarsToCents, htmlBlocks, parsePriceCsv, pickOf, portalRoles, readAct } from './staff-sales-shape.ts';
 
 const ID = '123e4567-e89b-42d3-a456-426614174000';
 test('portalRoles', () => {
@@ -80,4 +80,9 @@ test('the bulk desk and touch-ups send what the website forms send', () => {
 });
 test('no action form asks for the same field twice', () => {
   for (const [name, a] of Object.entries(ACTIONS)) assert.equal(new Set(a.fields.map((x) => x.k)).size, a.fields.length, name);
+});
+test('the calendar of the drop-offs: no address at first, then one to share with a renewal that asks first', () => {
+  const none = calendarVM({ token: null }, 'https://x.test'), t = 'a'.repeat(64), one = calendarVM({ token: t, last_read_at: null }, 'https://x.test');
+  assert.equal(none.url, null); assert.equal(none.add, null); assert.equal(none.act.confirm, undefined);
+  assert.equal(one.url, `https://x.test/calendar/staff/${t}.ics`); assert.equal(one.add, `webcal://x.test/calendar/staff/${t}.ics`); assert.match(one.act.confirm ?? '', /old one stops/);
 });

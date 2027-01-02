@@ -47,6 +47,9 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 | Minutes until Sales are told again about a chat | How often Sales get the alert again while a chat waits, between 8 am and 9 pm |
 | Most automatic texts one seller gets in a day | A cap on automatic texts per number, so nobody gets more than this in a day |
 | Days a seller's in-app updates are kept | Older updates are deleted in the nightly purge |
+| Mailing address (shown in email footers once set) | The law asks for it in marketing email. While it is empty, no marketing email leaves and the shop does not offer **Tell me about new devices** |
+| New shop devices by email: the hour, and most devices in one email | From 11 am, 12 devices. The rest goes the next day |
+| Minutes a booked drop-off takes in the calendar | 30 minutes |
 
 > Watch out: payout methods you switch on appear on the public pages and in emails at once.
 
