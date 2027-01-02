@@ -39,3 +39,6 @@ select test.eq('the draft is rejected', (select status from app.seo_draft where 
 select test.ok('the decision is in the audit log as from the hub', exists (select 1 from app.audit_log where action = 'hub_decline' and detail ->> 'via' = 'hub'));
 select test.throws('a payout is decided in the portal', $$select app.internal_approval_decide(test.id('staff:hubowner'), 'payout:' || gen_random_uuid(), true, null)$$, 'portal');
 select test.throws('a picture is checked in the portal', $$select app.internal_approval_decide(test.id('staff:hubowner'), 'other:' || gen_random_uuid(), true, null)$$, 'picture');
+
+-- 0172: pages the hub could not show yet
+select test.eq('the hub lists the pages of 0172', (select count(*)::int from app.hub_door_allow where call like '%\_read' and name in ('data_checks')), 1);

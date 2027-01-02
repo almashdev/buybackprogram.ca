@@ -398,3 +398,12 @@ Each item: ID (REQ-###), Status, Proof, Test, Asked, Owner (his words, or record
 - Owner: "we need a feature across all Almash builds and even Karma Cars to have a book or purchase by category. So, for example, for Zillions, it would be t-shirt, and you can just pick the cheapest t-shirt. We'll pick it for you."
 - Rule: a buyer picks a kind (iPhone, Samsung phone, Google Pixel, Android phone, iPad, MacBook) and lands on the device of that kind with the lowest price that works and is free: never one sold as broken, never one that is reserved, never a case. The price shows on the kind and on the device before they ask. Their request says that another one of the kind at that price is fine, so if the device sells first, Sales offers the next one. A kind with nothing for sale says so, and Sales gets one To do that closes by itself. Selling to us is by kind already (the estimator).
 - Done when: merged, deployed, and on the live site and in the app a kind opens the cheapest device of it, and a request from there shows "or any iPhone at that price" on the lead.
+
+### REQ-159 The staff portal's first screen looks and works as well as the best one (platform REQ-159)
+- Status: built, not live
+- Proof: src/app/staff/page.tsx (the kit's Today head in this brand's navy and amber); src/app/portal.css; src/features/portal/Todos.tsx
+- Test: tests/e2e/lists.spec.ts (a figure on Today is the list it opens); tests/e2e/pages.spec.ts (every role, 375 and 1440, axe)
+- Asked: Jan 2 2027
+- Owner: "Yes, roll it out" (the new Today screen on every staff portal, each brand in its own colours, then check each live).
+- Rule: shared parts come from the kit, the brand keeps its own name, colours and voice.
+- Done when: merged, deployed, and the live staff portal was looked at on a phone and a computer as each role.

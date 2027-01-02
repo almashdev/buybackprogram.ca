@@ -8,6 +8,8 @@ import { typePaths } from '@/features/seo/type-hub';
 export const FIXED_PAGES: Array<{ path: string; name: string; note: string }> = [
   { path: '/', name: 'Home and instant quote', note: 'The estimator: pick a model, storage and condition and see the current quote.' },
   { path: '/devices', name: 'Devices we buy', note: 'Every model we buy, with a link to its current offer, and how we grade condition.' },
+  { path: '/sell-broken', name: 'Sell a broken device', note: 'What counts as broken or cracked, what we cannot buy and the price page of every model.' },
+  { path: '/in', name: 'Places', note: 'Where we buy, by province.' },
   { path: '/shop', name: 'Shop used devices', note: 'Inspected, wiped and IMEI checked devices for sale, with photos and a price.' },
   { path: '/business', name: 'Business and bulk sales', note: 'One quote, collection and payment for a company selling many devices.' },
   { path: '/compare', name: 'Compare', note: 'Selling each model to us next to a trade-in or a private sale, with our own prices.' },
