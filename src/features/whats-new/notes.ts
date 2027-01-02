@@ -2,6 +2,14 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-inbox-repairs', date: '2027-01-02', summary: 'The inbox shows who has what, and one answer is enough.',
+    items: [
+      'Sales: a lead you claimed, a chat you took and a sale you have are yours in Inbox too. Take it and Give back change them everywhere.',
+      'Sales: answer somebody one way, and no agent writes them a second answer another way.',
+      'Sales: search by name, words or sale code. An email address or a phone number is found when you type all of it.',
+      'Intake and Finance: a To do about a message on your sale opens the sale.',
+      'Finance: a payout that came back and is sent again is in the books each time, with its bank fee.'
+    ] },
   { release: 'p2027-01-02-email-choices', date: '2027-01-02', summary: 'Choose the emails you get, with an evening and a weekly digest.',
     items: [
       'My account has Your emails: untick what you do not want. The foot of every email opens the same choices.',
