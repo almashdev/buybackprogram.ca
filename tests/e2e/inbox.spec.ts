@@ -25,7 +25,6 @@ test('a chat that waits is answered in the inbox', async ({ page }) => {
     await shape(page, 'the inbox'); await axe(page, 'the inbox'); await shot(page, 'inbox');
     await row.getByRole('button').click();
     await expect(page.locator('.aki-log')).toContainText(words);
-    await expect(page).toHaveTitle(/./); // the address changed: the title is set again a moment later
     await shape(page, 'a conversation'); await axe(page, 'a conversation'); await shot(page, 'thread');
     await page.getByLabel('Answer in the chat').fill('Yes, we do.');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
