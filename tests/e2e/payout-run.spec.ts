@@ -43,7 +43,7 @@ test('a partner statement is checked, approved and paid with the payout run by t
   // an Admin who did not check it
   await adm.page.goto(at);
   await adm.page.getByRole('button', { name: 'Approve it' }).click();
-  await expect(adm.page.getByText('to pay', { exact: true })).toBeVisible();
+  await expect(adm.page.locator('.pg').getByText('To pay', { exact: true })).toBeVisible();
   await seen(adm.page, 'an approved statement');
   // the partner
   await partner.page.reload();
@@ -69,7 +69,7 @@ test('a partner statement is checked, approved and paid with the payout run by t
   await adm.page.goto('/staff/payout-run');
   await seen(adm.page, 'a run to approve');
   await adm.page.getByRole('button', { name: 'Approve $60.00' }).click();
-  await expect(adm.page.getByText('to pay', { exact: true })).toBeVisible();
+  await expect(adm.page.locator('.pg').getByText('To pay', { exact: true })).toBeVisible();
   await fin.page.reload();
   const row = fin.page.getByRole('row').filter({ hasText: name });
   await row.getByLabel('Payment reference').fill('CA-E2E-1');
