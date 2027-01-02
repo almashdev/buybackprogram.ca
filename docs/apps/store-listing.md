@@ -46,7 +46,7 @@ Tracking: **No**. Data used to track you: none. The same list is in `apps/buybac
 | Other Diagnostic Data | No | App error reports, with emails and long numbers masked |
 | Other Data Types | Yes | Government ID (inside the ID photo); birthday month and day, optional |
 
-Third-party AI (App Store guideline 5.1.2(i)): chat text is read by AI services that Cloudflare and Anthropic run for us. The privacy page names both. Do not submit before the chat asks first (kit 0.127.1, `useAiAsk`).
+Third-party AI (App Store guideline 5.1.2(i)): chat text is read by AI services that Cloudflare and Anthropic run for us. The app asks before the first chat words leave the phone, and the privacy page names both.
 
 Not collected: location, contacts, health, browsing history, search history, product interaction, advertising data.
 

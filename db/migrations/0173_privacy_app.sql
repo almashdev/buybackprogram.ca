@@ -1,9 +1,9 @@
--- 0172 REQ-120: the privacy policy says who reads chat text, and what the ID photo, bank details, alerts and app error reports are.
+-- 0173 REQ-120: the privacy policy says who reads chat text, and what the ID photo, bank details, alerts and app error reports are.
 -- A new version that waits for an Admin's approval in Settings, like every legal text.
 insert into app.legal_text (code, version, title, body_md)
 select code, version + 1, title, replace(body_md, $o$## Your choices$o$, $n$## Chat answered with help from AI
 
-What you write in our chat may be read by AI services that Cloudflare and Anthropic run for us, so an answer can be written. Our team reads the chat too.
+What you write in our chat may be read by AI services that Cloudflare and Anthropic run for us, so an answer can be written. Our team reads the chat too. Our app asks you before your first words are sent.
 
 ## Photo of your ID
 
@@ -27,4 +27,4 @@ do $$ begin
   if (select body_md from app.legal_text where code = 'privacy' order by version desc limit 1) not like '%## Chat answered with help from AI%' then raise exception 'the privacy text has no part on the chat'; end if;
 end $$;
 
-update app.schema_marker set version = 172, applied_at = now();
+update app.schema_marker set version = 173, applied_at = now();

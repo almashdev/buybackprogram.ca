@@ -68,7 +68,7 @@ async function final() {
     say(`KEYS ${name}: "${s.label}" ends at ${end}, the keyboard starts at ${k}`); if (k === null) say(`FAULT ${name}: the keyboard did not come`); else if (end > k) say(`FAULT ${name}: the keyboard covers the field`); else if (docked && k - end > 60) say(`FAULT ${name}: ${k - end} empty points between the field and the keyboard`); };
   for (const look of ['light', 'dark']) {
     await ui('appearance', look); say(`== ${look}`); rate(); await tell({ store: plan.anon.store }); await tell({ path: '/contact' }); await keys(`${look}/1-contact-form`, 'A question about two phones'); await tell({ closeKeys: true });
-    await tell({ path: '/app/chat' }); await keys(`${look}/2-live-chat`, 'What is my iPhone 13 worth?', true); const no = await said({ press: 'Send' }); if (no) say(`FAULT live chat: ${no}`); await wait(3000); await shot(`${look}/3-live-chat-answered`); await tell({ closeKeys: true }); await shot(`${look}/4-live-chat-keyboard-gone`);
+    await tell({ path: '/app/chat' }); await keys(`${look}/2-live-chat`, 'What is my iPhone 13 worth?', true); const no = await said({ press: 'Send' }); if (no) say(`FAULT live chat: ${no}`); await wait(700); await shot(`${look}/2b-live-chat-ai-question`); await said({ press: 'Allow and send' }); /* asked once: the second look has no question */ await wait(3000); await shot(`${look}/3-live-chat-answered`); await tell({ closeKeys: true }); await shot(`${look}/4-live-chat-keyboard-gone`);
     rate(); await tell({ store: plan.seller.store }); await tell({ path: '/account/profile' }); await keys(`${look}/5-profile-form`, 'Avery'); await tell({ closeKeys: true });
     const had = await sent(); await tell({ path: `/account/sales/${mine}` }); await shot(`${look}/6-sale-before-photo`); const shut = await said({ press: 'Choose photos' }); if (shut) say(`FAULT photo: ${shut}`);
     let there = false; for (let t = 0; t < 45 && !there; t++) { await wait(1000); there = (await sent()) > had; } say(there ? `PHOTO ${look}: the site has it` : `FAULT ${look}: the photo did not reach the site in 45 seconds`); await quiet(); await shot(`${look}/7-sale-after-photo`);
@@ -77,7 +77,7 @@ async function final() {
     if (!(await said({ words: 'Weak or no signal' }))) say(`FAULT ${look}: a page opened before does not open with no signal`); await tell({ offline: false }); await tell({ store: plan.seller.store }); away = false;
     rate(); await tell({ store: plan.sales.store }); for (const p of ['/staff/commissions', '/staff/bug-reports', '/staff/reviews', '/staff/business', chat]) { await tell({ path: p }); await wait(800); await shot(`${look}/9-list-${slug(p)}`); }
     await keys(`${look}/a-staff-chat-reply`, 'Yes, we are open today.'); await tell({ closeKeys: true });
-    await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); const walk = await said({ press: 'Walk-in sale' }); if (walk) say(`FAULT walk-in: ${walk}`); await wait(1200); await shot(`${look}/b-sheet`); await keys(`${look}/c-sheet-form`, 'Counter'); await tell({ closeKeys: true });
+    await tell({ store: plan.sales.store }); await tell({ path: '/staff/sales' }); const walk = await said({ press: 'Walk-in sale' }); if (walk) say(`FAULT walk-in: ${walk}`); await wait(1200); await shot(`${look}/b-sheet`); await keys(`${look}/c-sheet-form`, '+15555550134'); await tell({ closeKeys: true });
   }
   await ui('appearance', 'light');
   // large words: a tab's name stands whole beside its buttons
