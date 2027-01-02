@@ -108,7 +108,7 @@
      "tool": "business_facts",
      "call": "own_read",
      "name": "business_facts",
-     "about": "What an Admin sets and may change, and what is free for the seller: how sellers are paid and how soon, how long quotes and offers hold, the drop-off area, when a device goes back, the bulk minimum and the reply time. Read it before you state any of them.",
+     "about": "What an Admin sets and may change, and what we pay for the seller: how sellers are paid and how soon, how long quotes and offers hold, the drop-off area, when a device goes back, the bulk minimum and the reply time. Read it before you state any of them.",
      "params": {},
      "required": [],
      "tag": "facts"
@@ -312,7 +312,16 @@
       "id": "11111111-1111-4111-8111-111111111111",
       "staff_id": "11111111-1111-4111-8111-111111111111"
      },
-     "undo": {"table": "app.lead", "label": "name", "path": "/staff/leads/{id}", "cols": ["owner_id", "claimed_at"]}
+     "undo": {
+      "table": "app.lead",
+      "label": "name",
+      "path": "/staff/leads/{id}",
+      "cols": [
+       "owner_id",
+       "claimed_at"
+      ]
+     },
+     "preview": false
     },
     {
      "tool": "bug_update",
@@ -350,7 +359,17 @@
       "status": "triaged",
       "note": "Seen on the sales page."
      },
-     "undo": {"table": "app.bug_report", "label": "number", "path": "/staff/bug-reports/{id}", "cols": ["status", "status_changed_at", "status_changed_by"]}
+     "undo": {
+      "table": "app.bug_report",
+      "label": "number",
+      "path": "/staff/bug-reports/{id}",
+      "cols": [
+       "status",
+       "status_changed_at",
+       "status_changed_by"
+      ]
+     },
+     "preview": false
     },
     {
      "tool": "lead_note",
@@ -381,7 +400,12 @@
       "id": "11111111-1111-4111-8111-111111111111",
       "body": "Asked for the storage size."
      },
-     "undo": {"table": "app.lead", "label": "name", "path": "/staff/leads/{id}"}
+     "undo": {
+      "table": "app.lead",
+      "label": "name",
+      "path": "/staff/leads/{id}"
+     },
+     "preview": false
     },
     {
      "tool": "sale_note",
@@ -408,7 +432,8 @@
      "sample": {
       "id": "11111111-1111-4111-8111-111111111111",
       "body": "Checked, waiting for the seller."
-     }
+     },
+     "preview": false
     },
     {
      "tool": "todo_add",
@@ -444,13 +469,14 @@
       "detail": "No arrival after ten days.",
       "due": "2030-01-15",
       "priority": 2
-     }
+     },
+     "preview": false
     },
     {
      "tool": "todo_close",
      "call": "staff_do",
      "name": "todo_close",
-     "about": "Close a To do you opened with todo_get that is finished. Never close one because it is old.",
+     "about": "Close a To do about answering a person (a chat, a message, a lead), of any role, once our records show the answer. Open it with todo_get first. Never close one because it is old. Every other To do is closed by a person or by itself.",
      "params": {
       "id": {
        "type": "string",
@@ -466,7 +492,8 @@
      "sample": {
       "id": "11111111-1111-4111-8111-111111111111"
      },
-     "undo": {"table": "app.todo", "label": "title", "path": "/staff/todos", "cols": ["done_at"]}
+     "undo": {"table": "app.todo", "label": "title", "path": "/staff/todos", "cols": ["done_at"]},
+     "preview": false
     },
     {
      "tool": "todo_later",
@@ -496,7 +523,8 @@
       "id": "11111111-1111-4111-8111-111111111111",
       "days": 2
      },
-     "undo": {"table": "app.todo", "label": "title", "path": "/staff/todos", "cols": ["snoozed_until"]}
+     "undo": {"table": "app.todo", "label": "title", "path": "/staff/todos", "cols": ["snoozed_until"]},
+     "preview": false
     }
    ]
   },
@@ -625,7 +653,7 @@
      "tool": "business_facts",
      "call": "own_read",
      "name": "business_facts",
-     "about": "What an Admin sets and may change, and what is free for the seller: how sellers are paid and how soon, how long quotes and offers hold, the drop-off area, when a device goes back, the bulk minimum and the reply time. Read it before you state any of them.",
+     "about": "What an Admin sets and may change, and what we pay for the seller: how sellers are paid and how soon, how long quotes and offers hold, the drop-off area, when a device goes back, the bulk minimum and the reply time. Read it before you state any of them.",
      "params": {},
      "required": [],
      "tag": "facts"
@@ -689,7 +717,12 @@
      "sample": {
       "id": "11111111-1111-4111-8111-111111111111"
      },
-     "undo": {"table": "app.chat", "label": "contact_name", "path": "/staff/chats/{id}", "sent": true}
+     "undo": {
+      "table": "app.chat",
+      "label": "contact_name",
+      "path": "/staff/chats/{id}",
+      "sent": true
+     }
     },
     {
      "tool": "lead_email",
@@ -750,7 +783,11 @@
       "id": "11111111-1111-4111-8111-111111111111",
       "body": "Asked for the storage size."
      },
-     "undo": {"table": "app.lead", "label": "name", "path": "/staff/leads/{id}"}
+     "undo": {
+      "table": "app.lead",
+      "label": "name",
+      "path": "/staff/leads/{id}"
+     }
     },
     {
      "tool": "lead_status",
@@ -788,7 +825,17 @@
       "id": "11111111-1111-4111-8111-111111111111",
       "status": "qualified"
      },
-     "undo": {"table": "app.lead", "label": "name", "path": "/staff/leads/{id}", "cols": ["status", "outcome_reason", "closed_at", "follow_up_at"]}
+     "undo": {
+      "table": "app.lead",
+      "label": "name",
+      "path": "/staff/leads/{id}",
+      "cols": [
+       "status",
+       "outcome_reason",
+       "closed_at",
+       "follow_up_at"
+      ]
+     }
     },
     {
      "tool": "offer_prepare",
@@ -1050,6 +1097,369 @@
    ]
   },
   {
+   "role": "support",
+   "label": "Customer service",
+   "tools": [
+    {
+     "tool": "find",
+     "call": "own_read",
+     "name": "find",
+     "about": "Find sales, and leads when your role works leads, by a name, a sale code such as BB-1234, a device or an id. Gives at most 10 of each with the id, the state and the date. For an inbox item it gives only the records of the person who waits, and for a chat none. Search before you say that something does not exist.",
+     "params": {
+      "q": {
+       "type": "string",
+       "description": "A name, a sale code, part of a device name, or an id. At least 2 characters."
+      }
+     },
+     "required": [
+      "q"
+     ],
+     "tag": "records",
+     "sample": {
+      "q": "BB-"
+     }
+    },
+    {
+     "tool": "chat_get",
+     "call": "staff_read",
+     "name": "chat_get",
+     "about": "Read one chat from the first message to the last, with who wrote each line, and the lead it belongs to.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The chat id."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "chat",
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111"
+     }
+    },
+    {
+     "tool": "sale_get",
+     "call": "staff_read",
+     "name": "sale_get",
+     "about": "Open one sale: its state, devices, messages, texts, notes, what still blocks the payout, and its history. Amounts are in cents.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The sale id. Give the id or the code."
+      },
+      "code": {
+       "type": "string",
+       "description": "The sale code, for example BB-1234."
+      }
+     },
+     "required": [],
+     "tag": "sale",
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111"
+     }
+    },
+    {
+     "tool": "lead_get",
+     "call": "staff_read",
+     "name": "lead_get",
+     "about": "Open one lead: what the person wrote, the device, the quote, who holds it, the notes and the last contact. The phone number and email are hidden from you; has_phone and has_email say if there is one.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The lead id."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "lead",
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111"
+     }
+    },
+    {
+     "tool": "prices",
+     "call": "staff_read",
+     "name": "prices_list",
+     "about": "Today's price table for one model: every storage size and condition with price_cents (divide by 100 for dollars). A row with stale true is out of date: do not quote it.",
+     "params": {
+      "model": {
+       "type": "string",
+       "description": "The model in short form, small letters with dashes, for example iphone-13 or galaxy-s22."
+      }
+     },
+     "required": [
+      "model"
+     ],
+     "tag": "records",
+     "sample": {
+      "model": "iphone-13"
+     }
+    },
+    {
+     "tool": "business_facts",
+     "call": "own_read",
+     "name": "business_facts",
+     "about": "What an Admin sets and may change, and what we pay for the seller: how sellers are paid and how soon, how long quotes and offers hold, the drop-off area, when a device goes back, the bulk minimum and the reply time. Read it before you state any of them.",
+     "params": {},
+     "required": [],
+     "tag": "facts"
+    },
+    {
+     "tool": "common_answers",
+     "call": "staff_read",
+     "name": "call_scripts",
+     "about": "Our approved answers to common questions (which devices we buy, broken devices, how long a quote holds) and the steps for common calls.",
+     "params": {},
+     "required": [],
+     "tag": "facts"
+    },
+    {
+     "tool": "chat_reply",
+     "call": "staff_do",
+     "name": "chat_reply",
+     "about": "Answer in a chat on our site or app. The person reads it at once, signed as our team. Answer what they asked in plain words. An amount must be a current price you read with prices in this item, in digits. Never ask for an ID here.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The chat id."
+      },
+      "body": {
+       "type": "string",
+       "description": "The answer. At most 2,000 characters."
+      }
+     },
+     "required": [
+      "id",
+      "body"
+     ],
+     "needs": [
+      "chat",
+      "facts"
+     ],
+     "body_key": "body",
+     "target_key": "id",
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "body": "Yes, we buy cracked phones. Which model is it?"
+     }
+    },
+    {
+     "tool": "chat_close",
+     "call": "staff_do",
+     "name": "chat_close",
+     "about": "Close a chat that is finished, when the person said goodbye or got the full answer. If they left an email address, it sends them a copy. Refused while the person waits for an answer.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The chat id."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "needs": [
+      "chat"
+     ],
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111"
+     },
+     "undo": {
+      "table": "app.chat",
+      "label": "contact_name",
+      "path": "/staff/chats/{id}",
+      "sent": true
+     }
+    },
+    {
+     "tool": "sale_message",
+     "call": "staff_do",
+     "name": "sale_message_send",
+     "about": "Write to the seller of a sale. It goes by email and shows on their sale page, signed as our team. Say only what the sale shows. An amount must be the offer that already went out, or a current price you read. A reminder goes only for an open offer, when nobody wrote for three days. Never ask for an ID here: the seller adds it on their sale page.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The sale id."
+      },
+      "body": {
+       "type": "string",
+       "description": "The message without a greeting and without a signature. At most 2,000 characters."
+      }
+     },
+     "required": [
+      "id",
+      "body"
+     ],
+     "needs": [
+      "sale"
+     ],
+     "body_key": "body",
+     "target_key": "id",
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "body": "We have your message and are looking into it."
+     }
+    },
+    {
+     "tool": "lead_email",
+     "call": "own_do",
+     "name": "lead_email",
+     "about": "Email a person who wrote through a form and did not leave a phone number, or who was already called. It is saved on the lead. A reply comes back to our inbox. An amount must be the quote on the lead or a current price you read.",
+     "params": {
+      "lead_id": {
+       "type": "string",
+       "description": "The lead id."
+      },
+      "body": {
+       "type": "string",
+       "description": "The message without a greeting and without a signature: the email adds both. At most 2,000 characters."
+      }
+     },
+     "required": [
+      "lead_id",
+      "body"
+     ],
+     "needs": [
+      "lead",
+      "facts"
+     ],
+     "body_key": "body",
+     "target_key": "lead_id",
+     "sample": {
+      "lead_id": "11111111-1111-4111-8111-111111111111",
+      "body": "Thank you for writing to us. Which storage size does your phone have?"
+     }
+    },
+    {
+     "tool": "sale_note",
+     "call": "staff_do",
+     "name": "sale_note_add",
+     "about": "Add a note for the team on a sale. The seller never sees it. Say what you found and what is next.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The sale id."
+      },
+      "body": {
+       "type": "string",
+       "description": "The note."
+      }
+     },
+     "required": [
+      "id",
+      "body"
+     ],
+     "needs": [
+      "sale"
+     ],
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "body": "Checked, waiting for the seller."
+     }
+    },
+    {
+     "tool": "lead_note",
+     "call": "staff_do",
+     "name": "lead_note_add",
+     "about": "Add a note for the team on a lead. The person never sees it. Say what you found and what is next.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The lead id."
+      },
+      "body": {
+       "type": "string",
+       "description": "The note."
+      }
+     },
+     "required": [
+      "id",
+      "body"
+     ],
+     "fixed": {
+      "kind": "note"
+     },
+     "needs": [
+      "lead"
+     ],
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "body": "Asked for the storage size."
+     },
+     "undo": {
+      "table": "app.lead",
+      "label": "name",
+      "path": "/staff/leads/{id}"
+     }
+    },
+    {
+     "tool": "dropoff_book",
+     "call": "staff_do",
+     "name": "dropoff_set",
+     "about": "Book the time the seller brings the device in. It emails the seller the time and the address. Only with a day and time the seller wrote, for an accepted sale with no drop-off yet, between 08:00 and 20:59.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The sale id."
+      },
+      "at": {
+       "type": "string",
+       "description": "The local Toronto time, as YYYY-MM-DDTHH:MM."
+      }
+     },
+     "required": [
+      "id",
+      "at"
+     ],
+     "needs": [
+      "sale"
+     ],
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "at": "2030-01-15T14:00"
+     },
+     "undo": {"sent": true}
+    },
+    {
+     "tool": "todo_add",
+     "call": "staff_do",
+     "name": "todo_add",
+     "about": "Open a To do for the team, for work only a person can do. One To do for each thing, at most five in one item. Refused when one with the same title is open.",
+     "params": {
+      "title": {
+       "type": "string",
+       "description": "What to do, with the sale code. At most 200 characters."
+      },
+      "detail": {
+       "type": "string",
+       "description": "What you found, the record id and why it matters."
+      },
+      "due": {
+       "type": "string",
+       "description": "The day it is due, as YYYY-MM-DD."
+      },
+      "priority": {
+       "type": "integer",
+       "description": "1 urgent, 2 normal, 3 can wait.",
+       "minimum": 1,
+       "maximum": 3
+      }
+     },
+     "required": [
+      "title",
+      "detail"
+     ],
+     "sample": {
+      "title": "Check the tracking of BB-1234",
+      "detail": "No arrival after ten days.",
+      "due": "2030-01-15",
+      "priority": 2
+     }
+    }
+   ]
+  },
+  {
    "role": "intake",
    "label": "Intake",
    "preview_only": false,
@@ -1211,7 +1621,7 @@
      "tool": "business_facts",
      "call": "own_read",
      "name": "business_facts",
-     "about": "What an Admin sets and may change, and what is free for the seller: how sellers are paid and how soon, how long quotes and offers hold, the drop-off area, when a device goes back, the bulk minimum and the reply time. Read it before you state any of them.",
+     "about": "What an Admin sets and may change, and what we pay for the seller: how sellers are paid and how soon, how long quotes and offers hold, the drop-off area, when a device goes back, the bulk minimum and the reply time. Read it before you state any of them.",
      "params": {},
      "required": [],
      "tag": "facts"
@@ -1621,7 +2031,7 @@
      "tool": "business_facts",
      "call": "own_read",
      "name": "business_facts",
-     "about": "What an Admin sets and may change, and what is free for the seller: how sellers are paid and how soon, how long quotes and offers hold, the drop-off area, when a device goes back, the bulk minimum and the reply time. Read it before you state any of them.",
+     "about": "What an Admin sets and may change, and what we pay for the seller: how sellers are paid and how soon, how long quotes and offers hold, the drop-off area, when a device goes back, the bulk minimum and the reply time. Read it before you state any of them.",
      "params": {},
      "required": [],
      "tag": "facts"
@@ -1838,6 +2248,226 @@
       "amount_cents": 5000,
       "respond_by": "2030-01-15",
       "claim": "The price changed after inspection."
+     }
+    },
+    {
+     "tool": "todo_add",
+     "call": "staff_do",
+     "name": "todo_add",
+     "about": "Open a To do for the team, for work only a person can do. One To do for each thing, at most five in one item. Refused when one with the same title is open.",
+     "params": {
+      "title": {
+       "type": "string",
+       "description": "What to do, with the sale code. At most 200 characters."
+      },
+      "detail": {
+       "type": "string",
+       "description": "What you found, the record id and why it matters."
+      },
+      "due": {
+       "type": "string",
+       "description": "The day it is due, as YYYY-MM-DD."
+      },
+      "priority": {
+       "type": "integer",
+       "description": "1 urgent, 2 normal, 3 can wait.",
+       "minimum": 1,
+       "maximum": 3
+      }
+     },
+     "required": [
+      "title",
+      "detail"
+     ],
+     "sample": {
+      "title": "Check the tracking of BB-1234",
+      "detail": "No arrival after ten days.",
+      "due": "2030-01-15",
+      "priority": 2
+     }
+    }
+   ]
+  },
+  {
+   "role": "growth",
+   "label": "Growth",
+   "tools": [
+    {
+     "tool": "business_facts",
+     "call": "own_read",
+     "name": "business_facts",
+     "about": "What an Admin sets and may change, and what we pay for the seller: how sellers are paid and how soon, how long quotes and offers hold, the drop-off area, when a device goes back, the bulk minimum and the reply time. Read it before you state any of them.",
+     "params": {},
+     "required": [],
+     "tag": "facts"
+    },
+    {
+     "tool": "social_posts",
+     "call": "own_read",
+     "name": "social_posts",
+     "about": "The posts of one month of our social plan: id, channel, day, subject, words and status (draft, approved, rejected, posted). Without a month: the first month that still has drafts.",
+     "params": {
+      "month": {
+       "type": "string",
+       "description": "The first day of the month, YYYY-MM-DD."
+      }
+     },
+     "required": [],
+     "tag": "posts"
+    },
+    {
+     "tool": "social_post",
+     "call": "own_read",
+     "name": "social_post",
+     "about": "One post of the social plan. Read it before you write it again.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the post, from social_posts."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "post",
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111"
+     }
+    },
+    {
+     "tool": "page_drafts",
+     "call": "own_read",
+     "name": "page_drafts",
+     "about": "The openings of our device and business pages that wait for a person: the id, the page, the words and the facts they were written from.",
+     "params": {},
+     "required": [],
+     "tag": "drafts"
+    },
+    {
+     "tool": "page_draft",
+     "call": "own_read",
+     "name": "page_draft",
+     "about": "One waiting opening of a page, with its facts. Read it before you write it again.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the draft, from page_drafts."
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "tag": "draft",
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111"
+     }
+    },
+    {
+     "tool": "search_figures",
+     "call": "own_read",
+     "name": "search_figures",
+     "about": "What Google Search shows of our site: clicks and views by page and by the words people typed, and the pages whose words are due for a rewrite.",
+     "params": {},
+     "required": [],
+     "tag": "search"
+    },
+    {
+     "tool": "leads_figures",
+     "call": "staff_read",
+     "name": "lead_dashboard",
+     "about": "Leads of a period by source: how many came in, were answered, got an offer and sold us a device.",
+     "params": {
+      "range": {
+       "type": "string",
+       "description": "The period in days, or today or all.",
+       "enum": [
+        "today",
+        "7",
+        "30",
+        "90",
+        "all"
+       ]
+      }
+     },
+     "required": [
+      "range"
+     ],
+     "tag": "figures",
+     "sample": {
+      "range": "7"
+     }
+    },
+    {
+     "tool": "campaigns",
+     "call": "own_read",
+     "name": "campaigns",
+     "about": "Our marketing emails: the subject, who it was for, when it went out and how many got it. Reading only: a person writes and sends one.",
+     "params": {},
+     "required": [],
+     "tag": "campaigns"
+    },
+    {
+     "tool": "todos_open",
+     "call": "own_read",
+     "name": "todos_open",
+     "about": "The open To dos of your role and the ones agents opened, at most 40, with the id, the title, the detail and the record. yours says which one you may put off. Open one with todo_get before you change it.",
+     "params": {},
+     "required": [],
+     "tag": "todos"
+    },
+    {
+     "tool": "social_write",
+     "call": "own_do",
+     "name": "social_write",
+     "about": "Writes the words of one draft post again. It stays a draft: a person decides and posts it. No amount, no percentage, no name of a seller.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the post, from social_posts."
+      },
+      "words": {
+       "type": "string",
+       "description": "The new words of the post, 40 to 900 characters."
+      }
+     },
+     "required": [
+      "id",
+      "words"
+     ],
+     "needs": [
+      "post"
+     ],
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "words": "An old phone in a drawer is worth less every month. Which one is in yours?"
+     },
+     "undo": {"table": "app.social_plan_post", "label": "pillar", "path": "/admin/growth", "cols": ["caption"]}
+    },
+    {
+     "tool": "page_write",
+     "call": "own_do",
+     "name": "page_write",
+     "about": "Writes one waiting opening of a page again, from its facts only. It keeps waiting: a person decides and puts it on the site. No amount.",
+     "params": {
+      "id": {
+       "type": "string",
+       "description": "The id of the draft, from page_drafts."
+      },
+      "words": {
+       "type": "string",
+       "description": "The new opening, 40 to 700 characters."
+      }
+     },
+     "required": [
+      "id",
+      "words"
+     ],
+     "needs": [
+      "draft"
+     ],
+     "sample": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "words": "We buy this phone in every condition, also with a cracked screen. Answer a few questions to see what we pay for yours."
      }
     },
     {

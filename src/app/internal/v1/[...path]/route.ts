@@ -1,4 +1,4 @@
-import { ApiFailure, APPROVAL_ACTIONS, bridgeFailure, createInternalHandler, parseApprovalAction, parseDoorCall, decodeCursor, healthPayload, LEAD_STATUSES_V1, once, page, REQUIRED_ACTIONS, type Route, textStopsRoute, type RouteContext } from '@/server/internal-kit';
+import { ApiFailure, APPROVAL_ACTIONS, bridgeFailure, callStepsRoute, createInternalHandler, parseApprovalAction, parseDoorCall, decodeCursor, healthPayload, LEAD_STATUSES_V1, once, page, REQUIRED_ACTIONS, type Route, textStopsRoute, type RouteContext } from '@/server/internal-kit';
 import { isoDay } from '@almash/kit/time';
 import { SLUG, env } from '@/lib/env';
 import { SCHEMA_MARKER } from '@/lib/schema-marker';
@@ -75,6 +75,8 @@ const routes: Record<string, Route> = {
     return { data: await rpc('customer_lookup', { p_phone: phone }) };
   } },
   // the whole list of numbers on STOP from the shared line: their marketing email stops too (0143, almash REQ-132)
+  // what was agreed in a call on the shared line becomes the work of the agent who has that person (kit internal/call-steps.ts, 0192)
+  'POST /calls/steps': callStepsRoute((steps) => rpc('_agent_call_steps', { p: steps })),
   'POST /comms/stops': textStopsRoute((numbers) => rpc('text_stops_set', { p_numbers: numbers })),
   'POST /comms/missed-call': { async handle(c) {
     const phone = String((c.body as { phone?: unknown } | null)?.phone ?? '');

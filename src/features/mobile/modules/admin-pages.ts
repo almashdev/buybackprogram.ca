@@ -12,7 +12,7 @@ import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model
 import { ago, HEALTH_WORDS, replyHealth, type ReplyChannelRow } from '@almash/kit/reply-watch/model';
 import { ACTION_WORDS, SOCIAL_EMPTY, SOCIAL_INTRO, STATE_WORDS, channelName, formatName, monthName, planSummary, postActions, type SocialPlan } from '@almash/kit/social/model';
 import { SAMPLE_CONDITIONS, sourceMix, type MarketRow } from '../../../lib/market-words.ts';
-import { agentState, changeRows, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
+import { agentName, agentState, changeRows, desksOf, knownParts, SOURCE_WORDS, STATUS_WORDS, type AgentKnowledge, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
 import type { StaffPagesData } from '../../staff-pages/model.ts';
 import type { Act, AdminPage, Block, Field, Row, Tone } from './admin-shape.ts';
@@ -363,14 +363,28 @@ export function replyChannelsPage(list: ReplyChannelRow[], now: Date): AdminPage
 }
 
 // ------------------------------------------------------------------ Agents (REQ-050, same words as the website page)
+/** What we tell customers: one list for every agent and the website. What waits for an Admin comes first, what was taken away last. */
+function knownCard(k: AgentKnowledge): Block {
+  const { differ, asks, topics, off } = knownParts(k);
+  const act = (key: 'agent_know_on' | 'agent_know_off', label: string, id: string): Act => ({ key, label, hidden: { id }, done: AGENT_DONE[key.slice(6)]! });
+  return card('What we tell customers', [
+    rows(topics.length ? '' : 'Nothing yet. The agents add what your team answers.', [
+      ...differ.map((r): Row => ({ title: r.ask, badge: { text: 'two answers', tone: 'warn' }, lines: lines(`New: ${r.answer}`, r.instead_of ? `In use now: ${r.instead_of}` : null), acts: [act('agent_know_on', 'Use the new answer', r.id), act('agent_know_off', 'Keep the one in use', r.id)] })),
+      ...asks.map((r): Row => ({ title: r.ask, badge: { text: 'for the website too?', tone: 'warn' }, lines: [r.answer], acts: [act('agent_know_on', 'Yes', r.id), act('agent_know_off', 'No, take it away', r.id)] })),
+      ...topics.flatMap(([topic, list]) => list.filter((r) => !r.asks).map((r): Row => ({ title: r.ask, lines: [r.answer, `${topic}, ${r.website ? 'agents and website' : 'agents only'}`], acts: [act('agent_know_off', 'Take away', r.id)] }))),
+      ...off.map((r): Row => ({ title: r.ask, badge: { text: 'taken away', tone: 'muted' }, lines: [r.answer], acts: [act('agent_know_on', 'Put it back', r.id)] }))]),
+    form('known', { key: 'agent_know_add', label: 'Add', done: AGENT_DONE.know_add, fields: [text('topic', 'Topic', { required: true, max: 40 }), text('ask', 'What a customer asks', { required: true, max: 200 }), text('answer', 'What we answer', { kind: 'long', required: true, max: 500 }), { name: 'website', label: 'The website says it too', kind: 'bool', value: true }] })]);
+}
 export function agentsPage(d: AgentOverview): AdminPage {
-  const on = d.roles.filter((r) => r.enabled), label = (role: string) => d.roles.find((r) => r.role === role)?.label ?? role;
-  return { title: 'Agent settings', purpose: 'An assistant for each staff role. Ask one for help, and see what it did.', blocks: [
-    ...(on.length ? [form('ask', { key: 'agent_ask', label: 'Ask an agent', done: AGENT_DONE.ask, fields: [pick('role', 'Agent', on.map((r): [string, string] => [r.role, r.label])), text('title', 'What should it do', { required: true, max: 200 }), text('detail', 'Details (optional)', { kind: 'long', max: 4000 })] })]
+  const on = d.roles.filter((r) => r.enabled).flatMap(desksOf), label = (role: string) => agentName(d.roles, role);
+  return { title: 'Agent settings', purpose: 'Five agents, each for one part of the work. Ask one for help, and see what it did.', blocks: [
+    ...(on.length ? [form('ask', { key: 'agent_ask', label: 'Ask an agent', done: AGENT_DONE.ask, fields: [pick('role', 'Agent', on.map((r): [string, string] => [r.role, label(r.role)])), text('title', 'What should it do', { required: true, max: 200 }), text('detail', 'Details (optional)', { kind: 'long', max: 4000 })] })]
       : [p('No agent is switched on. Switch one on below when it has passed its academy.')]),
-    ...d.roles.map((r) => card(r.label, [p(`${agentState(r)}.`), p(`Last 7 days: ${r.done_7d} done, ${r.handed_back_7d} given to a person, ${r.failed_7d} failed.${r.waiting !== null ? ` Waiting now: ${r.waiting}.` : ''}${r.preview_only ? ' It prepares changes and never makes them.' : ''}`),
-      ...(r.enabled || (r.has_key && r.academy.trained) ? [{ t: 'btn' as const, act: { key: 'agent_switch', label: `Switch the ${r.label} agent ${r.enabled ? 'off' : 'on'}`, hidden: { role: r.role, on: !r.enabled }, done: AGENT_DONE.switch } }] : []),
-      form(`note-${r.role}`, { key: 'agent_note', label: 'Save extra instructions', hidden: { role: r.role }, done: AGENT_DONE.note, fields: [text('note', `For the ${r.label} agent`, { kind: 'long', max: 2000, value: r.note ?? '' })] })])),
+    ...d.roles.map((r) => card(r.name ? `${r.name}, ${r.label}` : r.label, [p(`${agentState(r)}.`), p(`Last 7 days: ${r.done_7d} done, ${r.handed_back_7d} given to a person, ${r.failed_7d} failed.${r.waiting !== null ? ` Waiting now: ${r.waiting}.` : ''}${r.preview_only ? ' It prepares changes and never makes them.' : ''}`),
+      ...(desksOf(r).length > 1 ? desksOf(r).map((k) => p(`${k.label}: ${k.done_7d} done, ${k.handed_back_7d} given to a person.${k.waiting ? ` Waiting now: ${k.waiting}.` : ''}`)) : []),
+      ...(r.enabled || (r.has_key && r.academy.trained) ? [{ t: 'btn' as const, act: { key: 'agent_switch', label: `Switch ${r.name ?? `the ${r.label} agent`} ${r.enabled ? 'off' : 'on'}`, hidden: { role: r.role, on: !r.enabled }, done: AGENT_DONE.switch } }] : []),
+      ...desksOf(r).map((k) => form(`note-${k.role}`, { key: 'agent_note', label: 'Save extra instructions', hidden: { role: k.role }, done: AGENT_DONE.note, fields: [text('note', `For ${r.name ? label(k.role) : `the ${k.label} agent`}`, { kind: 'long', max: 2000, value: k.note ?? '' })] }))])),
+    ...(d.knowledge ? [knownCard(d.knowledge)] : []),
     card('What the agents did', [rows('Nothing yet.', d.items.map((i): Row => ({ title: i.title, badge: { text: STATUS_WORDS[i.status], tone: (i.status === 'done' ? 'ok' : i.status === 'handed_back' || i.status === 'failed' ? 'bad' : 'muted') as Tone },
       lines: lines(`${i.number}, ${label(i.role)}, ${SOURCE_WORDS[i.source]}${i.asked_by ? ` (${i.asked_by})` : ''}, ${when(i.finished_at ?? i.created_at)}`, i.outcome),
       acts: [...(i.status === 'queued' || i.status === 'running' ? [{ key: 'agent_cancel', label: 'Cancel', hidden: { id: i.id }, done: AGENT_DONE.cancel }] : []), ...(i.status === 'failed' || i.status === 'handed_back' ? [{ key: 'agent_retry', label: 'Run again', hidden: { id: i.id }, done: AGENT_DONE.retry }] : [])] })))]),

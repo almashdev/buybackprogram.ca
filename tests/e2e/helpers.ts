@@ -9,9 +9,10 @@ import { cookieName, newSession, seal } from '@almash/kit/src/sso/session.ts';
 export const db = () => postgres(process.env.SMOKE_PGURL ?? process.env.DATABASE_URL ?? '', { max: 1, onnotice: () => undefined });
 const run = Date.now().toString(36);
 
-/** No WCAG 2.1 A or AA violation on the page as it stands (finite entrance animations are let finish first). */
+/** No WCAG 2.1 A or AA violation on the page as it stands (finite entrance animations are let finish first;
+ *  one inside a closed details is not on the screen, and the browser never ends it). */
 export async function axe(page: Page, name: string) {
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().iterations !== Infinity && (a.effect as KeyframeEffect).target?.checkVisibility()).map((a) => a.finished.catch(() => null))));
   // the title is checked by itself, with a wait: when a live page reads itself again the framework takes the title out and puts it back about
   // 4 ms later (measured), and axe looks once
   await expect(page, `the title on ${name}`).toHaveTitle(/\S/);

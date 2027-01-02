@@ -3,10 +3,10 @@
 select test.suite('agents always answer');
 select app._agent_setup_make((select jsonb_object_agg(role, md5(role) || md5(role)) from app.agent_role));
 insert into app.academy_attempt (staff_id, section_id, correct, total, score_bps, passed, answers)
-  select distinct r.staff_id, ps.section_id, 1, 1, 10000, true, '[]'::jsonb from app.agent_role r join app.academy_path p on r.role = any (p.roles) join app.academy_path_section ps on ps.path_code = p.code;
-select app._agent_switch(role, true) from app.agent_role;
+  select distinct r.staff_id, ps.section_id, 1, 1, 10000, true, '[]'::jsonb from app.agent_role r join app.academy_path p on app._agent_staff_role(r.role) = any (p.roles) join app.academy_path_section ps on ps.path_code = p.code;
+select app._agent_switch(role, true) from app.agent_role where gone_to is null and split_from is null;
 update app.agent_role set max_per_day = 500, max_per_hour = 120 where true;
-create function pg_temp.op(p_role text, p_op text, p_args jsonb default '{}') returns jsonb language sql as $$ select app.agent_op(md5(p_role) || md5(p_role), p_op, p_args) $$;
+create function pg_temp.op(p_role text, p_op text, p_args jsonb default '{}') returns jsonb language sql as $$ select app.agent_op((select md5(g.k) || md5(g.k) from (select coalesce(gone_to, role) as k from app.agent_role where role = p_role) g), p_op, p_args) $$;
 create function pg_temp.start(p_role text, p_ref text) returns uuid language plpgsql as $$
 declare v uuid; begin
   update app.agent_setting set swept_at = null; perform pg_temp.op(p_role, 'sweep');
