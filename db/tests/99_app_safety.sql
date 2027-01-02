@@ -99,7 +99,7 @@ update app.staff set suspended_at = now() where id = test.id('staff:as_intake');
 select test.ok('days away end the key and the alerts of the phone as well', (select app.api_auth(app.token_hash(t), true) ->> 'status' from pk where w = 'as_intake') = '401'
   and not exists (select 1 from app.push_device where staff_id = test.id('staff:as_intake')));
 select test.eq('the key of an Admin still works', (select app.api_auth(app.token_hash(t), true) ->> 'ok' from pk where w = 'as_admin'), 'true');
--- staff access follows the hub's list (0172): the message as the hub sends it
+-- staff access follows the hub's list (0173): the message as the hub sends it
 select test.mk_staff('sl_fin', 'finance');
 create function pg_temp.hub(p jsonb) returns boolean language sql as $$ select app.staff_sync(jsonb_build_object('staff_id', test.id('staff:sl_fin'), 'email', 'sl_fin@example.test', 'name', 'Fin Test', 'role', 'finance', 'functions', '[]'::jsonb, 'mv', 4) || p) $$;
 create function pg_temp.sl_in(p_sid text) returns void language sql as $$
@@ -117,6 +117,17 @@ select test.eq('ended at the hub: known here', pg_temp.hub('{"status": "ended"}'
 select test.eq('and out', pg_temp.sl_state('sl-2'), 'true 0 0 false');
 select pg_temp.hub('{"status": "active", "role": "sales"}');
 select test.eq('let back in with the role of now, and they sign in again', pg_temp.sl_state('sl-2') || (select role from app.staff where id = test.id('staff:sl_fin')), 'true 0 0 truesales');
+create function pg_temp.sl_is() returns text language sql as $$ select concat_ws(' ', role, active::text, email, hub_mv) from app.staff where id = test.id('staff:sl_fin') $$;
+select pg_temp.hub('{"status": "ended", "mv": 3}');
+select test.eq('the message before the last one changes nothing', pg_temp.sl_is(), 'sales true sl_fin@example.test 4');
+select pg_temp.hub('{"status": "ended", "mv": 5, "email": "other@example.test"}');
+select test.eq('an end changes that only, not the email', pg_temp.sl_is(), 'sales false sl_fin@example.test 5');
+select pg_temp.hub('{"status": "active", "role": "sales", "mv": 5}');
+select pg_temp.sl_in('sl-new'), app.phone_key_new(test.id('staff:sl_fin'), 'New phone');
+insert into app.audit_log (actor, action, subject, detail, at) values (test.id('staff:sl_fin')::text, 'sign_in', 'sso', '{"sid": "sl-old"}', now() - interval '2 hours');
+select app.staff_sessions_end(test.id('staff:sl_fin'), now() - interval '1 hour');
+select test.eq('a new authenticator ends the sessions from before it only', pg_temp.sl_state('sl-old') || ' / ' || pg_temp.sl_state('sl-new'), 'true 1 1 true / false 1 1 true');
+update app.staff set hub_mv = 4, role = 'sales' where id = test.id('staff:sl_fin');
 select pg_temp.hub('{"status": "active", "role": "pilot"}');
 select test.eq('a role this business does not have opens nothing', (select role || active from app.staff where id = test.id('staff:sl_fin')), 'salesfalse');
 select test.eq('somebody who never signed in here gets no row', pg_temp.hub(jsonb_build_object('status', 'active', 'staff_id', gen_random_uuid())), false);
@@ -125,6 +136,7 @@ select pg_temp.sl_in('sl-3');
 select test.ok('Finance opens an ID picture', app.document_open(test.id('sl-doc'), test.id('staff:sl_fin'), null, null) is not null);
 update app.staff set suspended_at = now() where id = test.id('staff:sl_fin');
 select test.ok('a person whose access is paused opens no file', app.document_open(test.id('sl-doc'), test.id('staff:sl_fin'), null, null) is null);
+select test.throws('reads no bug report', $$select app.bug_reports_read(test.id('staff:sl_fin'))$$, 'Bug reports are for staff');
 select test.throws('and adds no phone', $$select app.push_register(jsonb_build_object('staff_id', test.id('staff:sl_fin'), 'platform', 'ios', 'token', 'tok-list-paused-aaaaaaaaaaaa'))$$, 'Sign in to continue');
 select pg_temp.hub('{"status": "active"}');
 select test.ok('the hub does not lift a pause for days away', (select suspended_at is not null from app.staff where id = test.id('staff:sl_fin')));

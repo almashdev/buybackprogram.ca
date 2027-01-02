@@ -86,14 +86,14 @@ const routes: Record<string, Route> = {
   'POST /staff/sync': { async handle(c) {
     const b = (c.body ?? {}) as Record<string, unknown>;
     if (!UUID.test(String(b.staff_id)) || (b.status !== 'active' && b.status !== 'ended')) throw new ApiFailure(400, 'bad_request', 'staff_id and status are required.');
-    return { data: { known: await rpc<boolean>('staff_sync', { p: { staff_id: b.staff_id, status: b.status, role: b.role, name: b.name, email: b.email } }) } };
+    return { data: { known: await rpc<boolean>('staff_sync', { p: { staff_id: b.staff_id, status: b.status, role: b.role, name: b.name, email: b.email, mv: Number.isInteger(b.mv) ? b.mv : null } }) } };
   } },
   'POST /staff/revoke': { async handle(c) {
-    const b = (c.body ?? {}) as { sid?: unknown; staff_id?: unknown; reason?: unknown };
+    const b = (c.body ?? {}) as { sid?: unknown; staff_id?: unknown; reason?: unknown; before?: unknown };
     const one = typeof b.sid === 'string' && b.sid !== '', all = typeof b.staff_id === 'string' && UUID.test(b.staff_id);
     if (!one && !all) throw new ApiFailure(400, 'bad_request', 'sid or staff_id is required.');
     if (one) await rpc('session_revoke', { p_sid: String(b.sid).slice(0, 80), p_reason: typeof b.reason === 'string' ? b.reason : 'hub' });
-    if (all) await rpc('staff_sessions_end', { p_staff: b.staff_id });   // every session of the person, website and app
+    if (all) await rpc('staff_sessions_end', { p_staff: b.staff_id, p_before: typeof b.before === 'string' && Number.isFinite(Date.parse(b.before)) ? b.before : null });   // every session of the person, website and app; before: a new authenticator, only those from before that moment
     return { data: { ok: true } };
   } },
   // the actor is checked first (401, by the kit handler: an action always runs as a named person), then the

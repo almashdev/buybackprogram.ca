@@ -587,6 +587,8 @@ await sql`update app.staff set suspended_at = now() where id = ${finance.id}`;
 const paused = await inside();
 ok('a person whose access is paused gets no page and no live updates, and sees the restore page', before === '200 200' && paused === '307 401' && (await get('/staff-restore', { cookie: finance.cookie })).status === 200, `${before} / ${paused}`);
 await sql`update app.staff set suspended_at = null where id = ${finance.id}`;
+const old = [await hubSays('sync', { ...person, status: 'active' }), await hubSays('sync', { ...person, mv: 1, status: 'ended' }), await hubSays('revoke', { staff_id: finance.id, before: '2026-01-01T00:00:00.123456+00:00' })].join(' '), still = await inside();
+ok('an older message, and a revoke of the sessions from before a moment, leave a newer session alone', old === '200 200 200' && still === '200 200', `${old} / ${still}`);
 const back = await inside(), out = await hubSays('sync', { ...person, status: 'ended' }), after = await inside();
 ok('a person the hub ended is out on the next request', back === '200 200' && out === 200 && after === '307 401', `${back} / ${out} ${after}`);
 ok('the hub lets them back in', (await hubSays('sync', { ...person, status: 'active' })) === 200 && (await sql`select active from app.staff where id = ${finance.id}`)[0].active === true);
