@@ -19,3 +19,8 @@ test('a session due for its check asks the hub', async () => {
   assert.equal(await stepUpOf(s, never, T), 'hub_unavailable');
 });
 test('the link asks the hub for a fresh second step and comes back', () => assert.equal(stepUpHref('/staff/account'), '/sso/start?fresh=1&next=%2Fstaff%2Faccount'));
+
+test('the local admin of the break-glass sign-in never passes: no keys, no codes, no money', async () => {
+  const now = 1_800_000_000, s = newSession({ sid: 'x', sub: '00000000-0000-4000-8000-00000000b6b6', role: 'admin', functions: [], aal: 'aal2', sfa: now, mv: 0 }, now);
+  assert.equal(await stepUpOf(s, async () => ({ active: true }), now), 'step_up');
+});

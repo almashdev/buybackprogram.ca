@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import '@almash/kit/social/social.css';
 import { SocialPlanView, SOCIAL_INTRO, type SocialFormProps, type SocialPlan } from '@almash/kit/social';
 import '@almash/kit/greetings/greetings.css';
@@ -5,12 +6,14 @@ import { GreetingsAdmin } from '@almash/kit/greetings';
 import { GREETING_SAID, greetingNote, type Greetings } from '@/features/greetings/words';
 import { saveGreeting } from '@/server/actions/greetings';
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Head, Kv, Table, Tabs, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Kv, Table, Tabs, when } from '@/features/portal/ui';
+import { endsLine, termsLine, type PartnerTerms } from '@/features/partner/words';
+import { cadExact, exact } from '@/lib/cad';
 import { env } from '@/lib/env';
 import { ask, requireAdmin } from '@/server/staff';
 
 interface Prize { id: string; label: string; short: string; cents: number; min_sale_cents: number; weight: number; active: boolean; odds_pct: number | null }
-interface Partner { id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; active: boolean; next_cents: number | null; next_from: string | null; token: string; leads: number; sales_paid: number; owed_cents: number; paid_cents: number }
+interface Partner extends PartnerTerms { id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; held_cents: number; held_why: string | null; next_cents: number | null; next_from: string | null; token: string; leads: number; sales_paid: number; owed_cents: number; to_pay_cents: number; paid_cents: number }
 interface Campaign { id: string; subject: string; audience: string; status: string; created_at: string; sent_at: string | null; queued: number; sent: number }
 interface Post { id: string; body: string; link: string | null; channels: string[]; publish_at: string; status: string; error: string | null; pillar: string | null }
 interface Usage { today: Array<{ feature: string; calls: number; cents: number; refused: number; paused: boolean }>; days: Array<{ day: string; feature: string; cents: number }>; cap_cents: number; enabled: boolean }
@@ -51,7 +54,7 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
     <>
       <Head title="Growth" purpose="Prize game, partners, campaigns and the assistant. Every amount is paid on top of a sale." />
       <Tabs items={TABS} current="/admin/growth" />
-      <Card title="Prize game"><Kv rows={[['Games shown and played, 30 days', String(g.stats.plays_30d)], ['Codes claimed, 30 days', String(g.stats.claims_30d)], ['Codes used on a sale', String(g.stats.codes_used)], ['Bonus paid out', cad(g.stats.bonus_paid_cents)]]} />
+      <Card title="Prize game"><Kv rows={[['Games shown and played, 30 days', String(g.stats.plays_30d)], ['Codes claimed, 30 days', String(g.stats.claims_30d)], ['Codes used on a sale', String(g.stats.codes_used)], ['Bonus paid out', exact(g.stats.bonus_paid_cents)]]} />
         <p className="pm" style={{ margin: '.5rem 0' }}>The database draws each prize by its weight. Turn the game on or off, and set when it shows, in Settings, games. A weight of 0 takes a prize off the wheel.</p>
         <Table caption="Prizes" rows={g.prizes} cols={[{ head: 'Prize', cell: (p) => p.label }, { head: 'Chance', num: true, cell: (p) => p.odds_pct !== null ? `${p.odds_pct}%` : 'off' },
           { head: 'Change', cell: (p) => <ActForm call="admin_do" name="game_prize_save" hidden={{ id: p.id }} label="Save" inline done="Saved.">
@@ -75,17 +78,19 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
       <Card title="Social plan"><p className="pm" style={{ marginBottom: '.5rem' }}>{SOCIAL_INTRO} An approved post goes to the Facebook page at its time by itself.</p>
         <SocialPlanView plan={plan} origin={env.appUrl} monthHref={(m) => `/admin/growth?month=${m}`} Form={SocialForm} /></Card>
 
-      <Card title="Referral partners"><p className="pm" style={{ marginBottom: '.5rem' }}>A request within 30 days of a partner&apos;s link is theirs, and each paid sale earns their commission per device. Their private page shows no seller details.</p>
+      <Card title="Referral partners"><p className="pm" style={{ marginBottom: '.5rem' }}>A request within 30 days of a partner&apos;s link is theirs. They sign the <Link className="underline" href="/admin/settings#partner-terms">terms</Link> first. They are paid by an approved <Link className="underline" href="/staff/partner-statements">statement</Link>, with the <Link className="underline" href="/staff/payout-run">payout run</Link>.</p>
         <ActForm call="admin_do" name="partner_save" label="Add or update a partner" done="Saved.">
           <label className="pl" htmlFor="pt-n">Name</label><input id="pt-n" name="name" className="pi" maxLength={80} />
           <label className="pl" htmlFor="pt-s">Link name (letters, digits, dashes)</label><input id="pt-s" name="slug" className="pi" maxLength={40} placeholder="for-example-repair-shop" />
           <label className="pl" htmlFor="pt-e">Contact email</label><input id="pt-e" name="contact_email" type="email" className="pi" />
           <label className="pl" htmlFor="pt-c">Commission per paid device, in dollars</label><input id="pt-c" name="$:commission_cents" className="pi" inputMode="decimal" style={{ width: '6rem' }} />
         </ActForm>
-        <Table caption="Partners" rows={partners} empty="No partners yet." cols={[{ head: 'Partner', cell: (p) => <>{p.name}<br /><span className="pm">{env.appUrl}/?ref={p.slug}</span></> },
-          { head: 'For each device', num: true, cell: (p) => <>{cad(p.commission_cents)}{p.next_cents !== null ? <><br /><span className="pm">{cad(p.next_cents)} from {p.next_from}</span></> : null}</> }, { head: 'Leads', num: true, cell: (p) => p.leads }, { head: 'Paid sales', num: true, cell: (p) => p.sales_paid }, { head: 'Owed', num: true, cell: (p) => cad(p.owed_cents) }, { head: 'Paid', num: true, cell: (p) => cad(p.paid_cents) },
-          { head: 'Their page', cell: (p) => <a href={`/partner/${p.token}`} target="_blank" rel="noopener">Open</a> },
-          { head: 'Pay', cell: (p) => p.owed_cents ? <ActForm call="admin_do" name="partner_pay" hidden={{ id: p.id }} label="Mark paid" inline done="Recorded."><label className="sr-only" htmlFor={`pp-${p.id}`}>Reference</label><input id={`pp-${p.id}`} name="reference" className="pi" placeholder="Payment reference" maxLength={80} /></ActForm> : null }]} /></Card>
+        <Table caption="Partners" rows={partners} empty="No partners yet." cols={[{ head: 'Partner', cell: (p) => <>{p.name}{endsLine(p) ? <> <Badge>{endsLine(p)}</Badge></> : null}<br /><span className="pm">{env.appUrl}/?ref={p.slug}</span><br /><a href={`/partner/${p.token}`} target="_blank" rel="noopener">Their page</a></> },
+          { head: 'For each device', num: true, cell: (p) => <>{exact(p.commission_cents)}{p.next_cents !== null ? <><br /><span className="pm">{exact(p.next_cents)} from {p.next_from}</span></> : null}</> }, { head: 'Leads', num: true, cell: (p) => p.leads }, { head: 'Paid sales', num: true, cell: (p) => p.sales_paid }, { head: 'Owed', num: true, cell: (p) => exact(p.owed_cents) }, { head: 'Paid', num: true, cell: (p) => exact(p.paid_cents) },
+          { head: 'Terms', cell: (p) => { const t = termsLine(p); return <>{t ? <Badge tone={t.tone}>{t.text}</Badge> : null}{p.terms?.copies[0] ? <> <a href={`/partner/${p.token}/terms`} target="_blank" rel="noopener">Signed copy</a></> : null}</>; } },
+          { head: 'Do', cell: (p) => <>{p.held_why ? <p className="pf__err">{cadExact(p.held_cents)} waits. {p.held_why}</p> : null}{p.to_pay_cents ? <ActForm call="admin_do" name="partner_pay" hidden={{ id: p.id }} label={`Mark ${cadExact(p.to_pay_cents)} paid`} inline done="Recorded."><label className="sr-only" htmlFor={`pp-${p.id}`}>Reference</label><input id={`pp-${p.id}`} name="reference" className="pi" placeholder="Payment reference" maxLength={80} style={{ width: '10rem' }} /></ActForm> : null}
+            {p.active && !p.ends_on ? <ActForm call="admin_do" name="partner_end" hidden={{ id: p.id }} label="End it" inline confirm={`End the partnership with ${p.name}? They get an email with the last day, after the notice set in Settings, partners.`} done="They get an email with the last day." />
+            : <ActForm call="admin_do" name="partner_keep" hidden={{ id: p.id }} label={p.active ? 'Keep it' : 'Start again'} inline done="The partnership goes on. They get an email." />}</> }]} /></Card>
 
       <Card title="Email campaigns"><p className="pm" style={{ marginBottom: '.5rem' }}>Sent only to people who may get marketing email from BuyBack Program, each with a one-click unsubscribe. At most {c.per_day} a day: a larger list goes out over the following days by itself.</p>
         <Kv rows={Object.entries(c.reach).map(([k, n]) => [AUD[k] ?? k, String(n)])} />
@@ -100,7 +105,7 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
         <Table caption="Campaigns" rows={c.rows} empty="No campaigns yet." cols={[{ head: 'Subject', cell: (x) => x.subject }, { head: 'To', cell: (x) => AUD[x.audience] ?? x.audience },
           { head: 'Status', cell: (x) => x.status === 'draft' ? <ActForm call="admin_do" name="campaign_send" hidden={{ id: x.id }} label="Send" inline confirm="Send this campaign now? It goes out over the next days at the daily pace." done="Queued." /> : <>{x.sent} of {x.queued} sent, {when(x.sent_at)}</> }]} /></Card>
 
-      <Card title="Assistant (chat answers)"><Kv rows={[['Status', ai.enabled ? <Badge tone="ok">on</Badge> : <Badge>off</Badge>], ['Daily allowance per feature', cad(ai.cap_cents)]]} />
+      <Card title="Assistant (chat answers)"><Kv rows={[['Status', ai.enabled ? <Badge tone="ok">on</Badge> : <Badge>off</Badge>], ['Daily allowance per feature', exact(ai.cap_cents)]]} />
         <Table caption="AI use today" list={{ tools: false }} rows={ai.today} empty="No use today." cols={[{ head: 'Feature', cell: (u) => u.feature }, { head: 'Calls', num: true, cell: (u) => u.calls }, { head: 'Cost', num: true, cell: (u) => `$${(u.cents / 100).toFixed(2)}` },
           { head: 'Refused', num: true, cell: (u) => u.refused }, { head: 'State', cell: (u) => u.paused ? <Badge tone="warm">paused</Badge> : <Badge tone="ok">running</Badge> }]} />
         <p className="pm" style={{ marginTop: '.5rem' }}>Prices in chat always come from the price table. The assistant only words answers from the FAQ; anything else goes to Sales.</p></Card>

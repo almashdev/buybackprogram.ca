@@ -2,17 +2,17 @@
 // a few folded groups (REQ-1187: a short menu); Admin sees everything.
 export type Role = 'admin' | 'sales' | 'intake' | 'finance';
 /** `n`: which count of app.today() stands beside it. */
-export interface Item { href: string; label: string; roles?: Role[]; n?: 'pool' | 'bench' | 'due' | 'ids' | 'alerts' | 'todos' }
+export interface Item { href: string; label: string; roles?: Role[]; n?: 'pool' | 'bench' | 'due' | 'ids' | 'alerts' | 'todos' | 'inbox' }
 export interface Group { title: string; items: Item[] }
 const S: Role[] = ['sales'], I: Role[] = ['intake'], F: Role[] = ['finance'], A: Role[] = [];
 export const TOP: Item[] = [{ href: '/staff', label: 'Today' }, { href: '/staff/todos', label: 'To do', n: 'todos' }];
 export const GROUPS: Group[] = [
-  { title: 'Customers', items: [{ href: '/staff/leads', label: 'Leads', roles: S, n: 'pool' }, { href: '/staff/chats', label: 'Chats', roles: S }, { href: '/staff/unanswered', label: 'Unanswered', roles: S }, { href: '/staff/business', label: 'Business', roles: S },
+  { title: 'Customers', items: [{ href: '/staff/inbox', label: 'Inbox', roles: S, n: 'inbox' }, { href: '/staff/leads', label: 'Leads', roles: S, n: 'pool' }, { href: '/staff/calls', label: 'Calls', roles: S }, { href: '/staff/business', label: 'Business', roles: S }, { href: '/staff/outreach', label: 'Outreach', roles: S },
     { href: '/staff/quotes', label: 'Quotes', roles: S }, { href: '/staff/reviews', label: 'Reviews', roles: S }, { href: '/staff/visitors', label: 'Live visitors', roles: S }, { href: '/staff/live-map', label: 'Live map', roles: S }, { href: '/staff/my-page', label: 'My page', roles: S }] },
   { title: 'Devices', items: [{ href: '/staff/sales', label: 'Sales' }, { href: '/staff/documents', label: 'Documents to sign' }, { href: '/staff/intake', label: 'Intake', roles: I, n: 'bench' }, { href: '/staff/shop', label: 'Shop', roles: ['sales', 'intake'] },
     { href: '/staff/prices', label: 'Price table', roles: S }, { href: '/staff/market-prices', label: 'Market prices', roles: S }, { href: '/admin/market-prices', label: 'Market price rules', roles: A }] },
-  { title: 'Money', items: [{ href: '/staff/payouts', label: 'Payouts', roles: F, n: 'due' }, { href: '/staff/identity', label: 'ID checks', roles: F, n: 'ids' }, { href: '/staff/risk', label: 'Risk', roles: F }, { href: '/staff/disputes', label: 'Disputes', roles: F },
-    { href: '/staff/money', label: 'Money', roles: F }, { href: '/staff/accounting', label: 'Accounting', roles: F }, { href: '/staff/model', label: 'Finance model', roles: F }, { href: '/staff/commissions', label: 'Commissions', roles: S }] },
+  { title: 'Money', items: [{ href: '/staff/payouts', label: 'Payouts', roles: F, n: 'due' }, { href: '/staff/payout-run', label: 'Payout run', roles: F }, { href: '/staff/partner-statements', label: 'Partner statements', roles: F }, { href: '/staff/identity', label: 'ID checks', roles: F, n: 'ids' }, { href: '/staff/risk', label: 'Risk', roles: F }, { href: '/staff/disputes', label: 'Disputes', roles: F },
+    { href: '/staff/invoices', label: 'Invoices', roles: ['finance', 'sales'] }, { href: '/staff/money', label: 'Money', roles: F }, { href: '/staff/accounting', label: 'Accounting', roles: F }, { href: '/staff/model', label: 'Finance model', roles: F }, { href: '/staff/commissions', label: 'Commissions', roles: S }] },
   { title: 'Reports', items: [{ href: '/admin', label: 'Overview', roles: A }, { href: '/staff/dashboard', label: 'Dashboard', roles: S }, { href: '/admin/kpis', label: 'KPIs', roles: A }, { href: '/staff/scorecard', label: 'Scorecard' },
     { href: '/staff/activity', label: 'Activity' }, { href: '/staff/data-checks', label: 'Data checks' }, { href: '/admin/lens', label: 'Lens', roles: A }] },
   { title: 'Growth', items: [{ href: '/admin/seo', label: 'Search', roles: A }, { href: '/admin/growth', label: 'Growth', roles: A }, { href: '/admin/marketing', label: 'Marketing', roles: A }, { href: '/admin/staff-pages', label: 'Staff pages', roles: A }, { href: '/admin/deck', label: 'Investor deck', roles: A }, { href: '/admin/investors', label: 'Investors', roles: A }] },
@@ -24,6 +24,7 @@ export const may = (role: string, i: Item): boolean => !i.roles || role === 'adm
 export const menuFor = (role: string): Group[] => GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => may(role, i)) })).filter((g) => g.items.length);
 /** The menu entry a page belongs to: its own, or the longest one it is under ("/staff/leads/<id>" is Leads). */
 export function currentOf(path: string): string | null {
+  if (/^\/staff\/(chats|unanswered)(\/|$)/.test(path)) return '/staff/inbox';   // the pages the inbox replaced (0174): alerts still name them
   const all = [...TOP, ...GROUPS.flatMap((g) => g.items)].map((i) => i.href);
   return all.filter((h) => path === h || (h !== '/staff' && h !== '/admin' && path.startsWith(`${h}/`))).sort((a, b) => b.length - a.length)[0] ?? null;
 }

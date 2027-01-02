@@ -8,7 +8,7 @@ export interface Act { name: string; label: string; kind?: 'primary' | 'quiet' |
   /** An Admin action: runs as admin_do on /staff/ops/admin/do. */ admin?: true;
   /** Moves money out: the app asks for Face ID and the authenticator code first, then runs it on /staff/ops/money/do. */ money?: true }
 export interface Img { id: string; alt: string; shop?: boolean }
-export interface Item { key: string; title: string; lines?: string[]; badges?: Array<{ text: string; tone: Tone }>; to?: string; acts?: Act[]; images?: Img[]; /** A Shop device the person may add photos to (its id). */ photoFor?: string; /** The most photos it may have. */ photoMax?: number }
+export interface Item { key: string; title: string; lines?: string[]; badges?: Array<{ text: string; tone: Tone }>; to?: string; acts?: Act[]; images?: Img[]; /** A Shop device the person may add photos to (its id). */ photoFor?: string; /** The most photos it may have. */ photoMax?: number; /** An expense that may get a receipt: its id, and the receipt it has now. */ receipt?: { expense: string; doc?: { id: string; pdf: boolean } } }
 export type Block =
   | { t: 'tiles'; items: Array<{ k: string; v: string; warn?: boolean }> }
   | { t: 'kv'; title?: string; rows: Array<[string, string]> }

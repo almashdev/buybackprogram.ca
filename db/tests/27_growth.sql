@@ -53,6 +53,15 @@ update app.sale set status = 'inspected', final_cents = offer_cents where token 
 update app.sale set status = 'paid_out', paid_at = now() where token = (select t from pt);
 select test.eq('a paid sale earns the partner their commission, once', (select sum(cents) from app.partner_earning where partner_id = (select id from app.partner where slug = 'example-repair-shop'))::integer, 1000);
 select test.ok('the partner page shows what is owed and no seller details', (select app.partner_portal(token) ->> 'owed_cents' = '1000' and app.partner_portal(token)::text not like '%pat@example.test%' and app.partner_portal(token)::text not like '%Partner%Pat%' from app.partner where slug = 'example-repair-shop'));
+-- a partner is paid by an approved statement (0184): the payment of the sale is sent, Finance checks it, an Admin approves it
+select test.throws('without an approved statement nothing is paid', format($$select pg_temp.door('admin', 'admin_do', 'partner_pay', %L)$$, jsonb_build_object('id', (select id from app.partner where slug = 'example-repair-shop'), 'reference', 'ET-1234')), 'approved statement');
+update app.payout set status = 'sent', sent_at = now(), reference = 'ET-1233' where sale_id = (select id from app.sale where token = (select t from pt));
+select test.mk_staff('partner_fin', 'finance');
+update app.setting set value = '0' where key = 'partner_min_payout_cents';
+insert into app.partner_statement (partner_id, month) select id, date_trunc('month', now() at time zone 'America/Toronto')::date from app.partner where slug = 'example-repair-shop';
+select app.door(test.id('staff:partner_fin'), 'aal2', 'staff_do', 'partner_statement_check', jsonb_build_object('id', (select id from app.partner_statement)));
+select pg_temp.door('admin', 'admin_do', 'partner_statement_approve', jsonb_build_object('id', (select id from app.partner_statement)));
+update app.setting set value = '2500' where key = 'partner_min_payout_cents';
 select pg_temp.door('admin', 'admin_do', 'partner_pay', jsonb_build_object('id', (select id from app.partner where slug = 'example-repair-shop'), 'reference', 'ET-1234'));
 select test.eq('paying the partner clears what is owed', (select app.partner_portal(token) ->> 'owed_cents' from app.partner where slug = 'example-repair-shop'), '0');
 -- campaigns: consent only, unsubscribed never, paced, with the unsubscribe link

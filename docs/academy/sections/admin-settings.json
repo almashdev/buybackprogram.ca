@@ -91,6 +91,17 @@
           }
         }
       ]
+    },
+    {
+      "title": "Partner terms",
+      "scenes": [
+        {
+          "caption": "Settings has the partner program terms. Approve a version only after the lawyer has read it."
+        },
+        {
+          "caption": "Every partner then signs on their own page. Growth shows who did, and what waits until they do."
+        }
+      ]
     }
   ],
   "questions": [

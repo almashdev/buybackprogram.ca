@@ -8,7 +8,7 @@ import { Badge, Button, Card, Chips, Details, Empty, Field, H1, H2, Note, OverSh
 import { space } from '../../../theme';
 import { dayWords } from '../sales/logic';
 import { later } from '../../../uploads';
-import { PdfButtons, PhotoAdd, PhotoRemove, useChanged } from './files';
+import { PdfButtons, PhotoAdd, PhotoRemove, ReceiptPart, useChanged } from './files';
 import { actValues, doPath, filterBlocks, missing, pagePath, type Act, type Block, type Img, type Item, type Page } from './model';
 
 // One screen for every staff page that is made of words, tables, lists and forms (Money, Payouts, Disputes and the rest). The
@@ -74,6 +74,7 @@ function ItemCard({ it, i, run }: { it: Item; i: number; run: (a: Act) => void }
         <Lines lines={it.lines ?? []} />
         {(it.images ?? []).map((m) => <View key={m.id} style={{ gap: space.s }}><Pic img={m} />{m.shop && it.photoFor ? <PhotoRemove id={m.id} /> : null}</View>)}
         {it.photoFor ? <PhotoAdd itemId={it.photoFor} already={(it.images ?? []).filter((m) => m.shop).length} max={it.photoMax ?? 8} /> : null}
+        {it.receipt ? <ReceiptPart expense={it.receipt.expense} doc={it.receipt.doc} /> : null}
         {it.to ? <Button kind="quiet" title="Open" onPress={() => open(it.to!)} /> : null}
         {(it.acts ?? []).map((a) => <Button key={a.name + a.label} title={a.label} kind={a.kind === 'primary' ? 'accent' : a.kind ?? (it.acts!.some((x) => x.kind === 'primary') ? 'quiet' : 'primary')} onPress={() => run(a)} />)}
       </Card>

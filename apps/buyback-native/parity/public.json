@@ -59,11 +59,13 @@
   "/sell/[model]/[place]": "ModelPage",
   "/shop": "Shop",
   "/shop/[number]": "Shop",
+  "/invoice/[token]": "none: a buyer's private link from an email opens in the browser, where the invoice is read, printed or saved as a PDF",
   "/sign-in": "SignIn",
   "/sign/[token]": "none: a signer's private link from an email opens in the browser, where the PDF is read, filled in and signed",
   "/sign-in/local": "none: break-glass local admin sign-in, a deploy switch page that is a 404 while the switch is off",
   "/terms": "InfoPage",
   "/trade-in/[...slug]": "ModelPage",
   "/worth/[model]": "ModelPage",
-  "/worth/[model]/[storage]/[condition]": "ModelPage"
+  "/worth/[model]/[storage]/[condition]": "ModelPage",
+  "/book-a-call": "SellerCall"
 }

@@ -1,8 +1,9 @@
+import { exact } from '@/lib/cad';
 import { nearDay } from '@/lib/dates';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Head, Table, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Table, when } from '@/features/portal/ui';
 import { ask, requireStaff } from '@/server/staff';
 import { KIND, REASON } from '@/features/portal/disputes';
 
@@ -30,7 +31,7 @@ export default async function Disputes() {
       <Card title="All disputes">
         <Table caption="Disputes" rows={rows} empty="No disputes. Good." cols={[
           { head: 'Dispute', cell: (r) => <Link href={`/staff/disputes/${r.id}`}>{r.number}</Link> }, { head: 'Kind', cell: (r) => KIND[r.kind] ?? r.kind }, { head: 'Reason', cell: (r) => REASON[r.reason] ?? r.reason },
-          { head: 'Sale or item', cell: (r) => r.ref ?? '' }, { head: 'Amount', num: true, cell: (r) => cad(r.amount_cents) },
+          { head: 'Sale or item', cell: (r) => r.ref ?? '' }, { head: 'Amount', num: true, cell: (r) => exact(r.amount_cents) },
           { head: 'Answer by', cell: (r) => <>{nearDay(r.respond_by)}{r.status === 'open' && new Date(r.respond_by).getTime() - Date.now() < 3 * 86400e3 ? <> <Badge tone="hot">soon</Badge></> : null}</> },
           { head: 'Status', cell: (r) => <Badge tone={r.status === 'won' ? 'ok' : r.status === 'lost' ? 'bad' : r.status === 'open' ? 'warm' : 'muted'}>{r.status}</Badge> }, { head: 'Opened', cell: (r) => when(r.opened_at) }]} />
       </Card>

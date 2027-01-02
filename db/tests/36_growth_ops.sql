@@ -41,7 +41,7 @@ select test.ok('a video script uses only table prices', (select script -> 1 ->> 
 select test.throws('an unrendered video cannot be scheduled', format($$select pg_temp.d('go_admin', 'admin_do', 'video_schedule', '{"id":"%s"}')$$, (select id from app.social_video order by created_at desc limit 1)), 'rendered');
 select app.video_result(jsonb_build_object('id', (select id from app.social_video order by created_at desc limit 1), 'ok', true, 'url', 'https://video.example.test/v.mp4'));
 select pg_temp.d('go_admin', 'admin_do', 'video_schedule', jsonb_build_object('id', (select id from app.social_video order by created_at desc limit 1)));
-select test.ok('a rendered video takes the next free slot as a social post', (select v.status = 'scheduled' and p.video_url is not null and p.publish_at > now() from app.social_video v join app.social_post p on p.id = v.post_id order by v.created_at desc limit 1));
+select test.ok('a rendered video takes the next available slot as a social post', (select v.status = 'scheduled' and p.video_url is not null and p.publish_at > now() from app.social_video v join app.social_post p on p.id = v.post_id order by v.created_at desc limit 1));
 select test.throws('Sales cannot make videos', $$select pg_temp.d('go_sales', 'admin_do', 'video_draft', '{"model":"iphone-13"}')$$, '');
 
 -- events

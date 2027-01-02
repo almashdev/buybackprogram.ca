@@ -4,7 +4,7 @@ const a = (id: string, title: string, symbol: string, path: string): QuickAction
 const todos = a('todos', 'To do', 'checklist', '/staff/todos'), sales = a('sales', 'Sales', 'tag', '/staff/sales');
 export const QUICK: ReadonlyArray<readonly [string, readonly QuickAction[]]> = [
   ['admin', [a('today', 'Today', 'house', '/staff'), a('leads', 'Leads', 'tray', '/staff/leads'), a('payouts', 'Payouts', 'paperplane', '/staff/payouts'), todos]],
-  ['sales', [a('leads', 'Leads', 'tray', '/staff/leads'), a('chats', 'Chats', 'bubble.left', '/staff/chats'), sales, todos]],
+  ['sales', [a('leads', 'Leads', 'tray', '/staff/leads'), a('inbox', 'Inbox', 'bubble.left', '/staff/inbox'), sales, todos]],
   ['intake', [a('bench', 'Bench', 'shippingbox', '/staff/intake'), sales, todos]],
   ['finance', [a('payouts', 'Payouts', 'paperplane', '/staff/payouts'), a('ids', 'ID checks', 'person.text.rectangle', '/staff/identity'), a('money', 'Money', 'dollarsign.circle', '/staff/money'), todos]],
   ['seller', [a('account', 'Your sales', 'iphone', '/account'), a('updates', 'Updates', 'bell', '/account/updates'), a('devices', 'Sell a device', 'plus.circle', '/devices')]],

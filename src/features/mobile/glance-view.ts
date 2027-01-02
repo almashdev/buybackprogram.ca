@@ -92,6 +92,7 @@ function seller(f: Extract<GlanceFacts, { kind: 'seller' }>, now: number, v: Voc
 }
 
 const WORK: Record<Waiting['what'], { note: Key; icon: GlanceIcon; path: (id: string) => string; title?: Key }> = {
+  // a widget takes plain addresses only, and this one opens the chat in the inbox
   lead: { note: 'lead', icon: 'person', path: (id) => `/staff/leads/${id}` }, chat: { note: 'chatRow', icon: 'chat', path: (id) => `/staff/chats/${id}`, title: 'chat' },
   price: { note: 'price', icon: 'alert', path: (id) => `/staff/sales/${id}` }, check: { note: 'check', icon: 'box', path: (id) => `/staff/sales/${id}` },
   return: { note: 'back', icon: 'route', path: (id) => `/staff/sales/${id}` }, arrange: { note: 'arrange', icon: 'print', path: (id) => `/staff/sales/${id}` },

@@ -136,6 +136,19 @@
     ]
   },
   {
+    "id": "2027-01-02-turns-and-payout-run",
+    "title": "Leads in turns, one payout run a week, and emails people choose",
+    "date": "2027-01-02",
+    "summary": "built and tested. Every new lead has one person who answers it, all money goes out in one weekly run that a second person approves, and referral partners sign their terms and get a monthly statement.",
+    "points": [
+      "Everybody: choose which emails you get, from the account, the app or the footer of any email. Staff get a morning, an evening and a weekly digest (0181).",
+      "Sales: new leads go round in turns, one message can go to everybody who waits, and a lead with only a phone number is followed up too (0182, 0183). The inbox is faster and nobody is answered twice...",
+      "Finance: one weekly payout run, monthly partner statements, expense receipts, costs paid back and monthly costs that wait for a yes (0184, 0185).",
+      "Intake and Sales: a wrong step on a sale is set right, with the reason kept (0185).",
+      "Partners: terms signed on their own page, and 14 days of notice to end (0186)."
+    ]
+  },
+  {
     "id": "2027-01-02-today",
     "title": "January 2, 2027: new Today screen for staff",
     "date": "2027-01-02",
@@ -143,6 +156,30 @@
     "points": [
       "Today: what needs a person, the pages each role uses most and one tile for each figure, in the brand's navy and amber.",
       "Phone: list rows open from anywhere on the row, and buttons are at least 44 px tall."
+    ]
+  },
+  {
+    "id": "2027-01-02-staff-tools",
+    "title": "January 2, 2027: who to call first, in their own words",
+    "date": "2027-01-02",
+    "summary": "The one list of everybody who waits now shows what each person wrote and who to call first.",
+    "points": [
+      "The company's list of new leads and sales shows what the person wrote, and how hot a lead is.",
+      "Leads shows the hottest first, on the website and in the app.",
+      "A To do for a waiting chat shows the last three messages, and one from an agent opens its record.",
+      "Payouts, offers, tips and every other amount paid or due show their cents when there are any.",
+      "Change record: docs/changes/0188_staff_tools.md."
+    ]
+  },
+  {
+    "id": "2027-01-02-shop-news-and-calendar",
+    "title": "New shop devices by email, and drop-offs in a calendar",
+    "date": "2027-01-02",
+    "summary": "built and tested. A buyer who finds nothing today can ask for an email when a device of their choice is listed, so stock reaches people who are waiting for it.",
+    "points": [
+      "Buyers: Tell me about new devices in the shop, on the site and in the app. It starts with the button in our first email, sends one email a day at most, and stops in one click. It opens once our...",
+      "Sellers: a booked drop-off comes with a calendar invite that moves and cancels with it.",
+      "Sales and Intake: a private calendar address on Today with every booked drop-off. Sales and Admins see on the Shop page how many buyers wait."
     ]
   },
   {
@@ -154,6 +191,19 @@
       "In the app, the photo for your own page goes through the upload queue. The pick returns at once, a lost connection tries again and a refused file is said. A photo sent twice is stored once.",
       "On a phone, Ask the assistant stands at the end of each staff page, so it covers no row.",
       "The French pages have a French footer. Where there is no French page, the link opens the English one."
+    ]
+  },
+  {
+    "id": "2027-01-02-one-inbox",
+    "title": "January 2, 2027: one inbox for the whole team",
+    "date": "2027-01-02",
+    "summary": "The team answers every seller from one inbox, on the website and in the phone app, so no question waits unseen.",
+    "points": [
+      "One conversation a person: chats, emails, forms and the messages on a sale stand together. Who waits comes first.",
+      "On the chat: Close the chat sends the transcript, and See what they looked at opens the visit.",
+      "Take it, Give back and No answer needed change the lead and the chat too, so nothing waits twice.",
+      "The right person: two leads are one conversation only when a person merged them. The same number or email is a question, not an answer.",
+      "Slow pages: an Admin gets one To do when a staff page opens slowly."
     ]
   },
   {

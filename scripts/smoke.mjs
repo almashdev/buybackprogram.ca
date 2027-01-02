@@ -20,6 +20,8 @@ const ok = (name, cond, detail = '') => { if (cond) passed++; else { failed++; c
 const get = (path, headers = {}) => fetch(BASE + path, { redirect: 'manual', headers: { 'user-agent': UA, ...headers } });
 const post = (path, body, headers = {}) => fetch(BASE + path, { method: 'POST', redirect: 'manual', headers: { 'user-agent': UA, 'content-type': 'application/json', origin: BASE, ...headers }, body: JSON.stringify(body) });
 const sql = postgres(e.SMOKE_PGURL ?? e.DATABASE_URL, { max: 1, onnotice: () => undefined });
+// this script works every lead at once: no turns in Sales (0182, tested in tests/e2e/lead-waves.spec.ts)
+await sql`update app.setting set value = '0'::jsonb where key = 'lead_turn_minutes'`;
 const run = Date.now().toString(36);
 
 // 1. health and the security layer
@@ -335,6 +337,8 @@ ok('shop: a sold device leaves the shop and its photo is private', (await get(sh
 // 10. bulk deals (release 3): the business inbox for Sales, a bulk deal priced from a pasted list, the company's page and statement
 for (const [who, c] of [['Admin', admin], ['Sales', sales]]) ok(`${who}: /staff/business answers 200`, (await get('/staff/business', { cookie: c.cookie })).status === 200);
 ok('Intake: /staff/business is closed', [302, 307].includes((await get('/staff/business', { cookie: intake.cookie })).status));
+for (const [who, c] of [['Admin', admin], ['Sales', sales]]) ok(`${who}: /staff/outreach answers 200 and says why nothing leaves`, /Nothing leaves: /.test(await (await get('/staff/outreach', { cookie: c.cookie })).text()));
+ok('Intake: /staff/outreach is closed', [302, 307].includes((await get('/staff/outreach', { cookie: intake.cookie })).status));
 const bulkLead = await post('/api/lead', { kind: 'bulk', name: 'Pat Office', email: `bulkdeal-${run}@example.test`, company: 'Example Clinic', device_count: '26 to 50', device_types: 'iPhones' });
 const bulkLeadId = (await sql`select id from app.lead where email = ${`bulkdeal-${run}@example.test`} and kind = 'bulk'`)[0]?.id;
 ok('bulk: the business form makes a bulk lead', bulkLead.status === 201 && !!bulkLeadId, String(bulkLead.status));
@@ -350,8 +354,8 @@ const bulkPub = await (await get(`/sale/${bulkSale.token}`)).text();
 ok('bulk: the company page asks for the signer\'s role and shows the grouped list', bulkPub.includes('Your role at Example Clinic') && bulkPub.includes('12 x iPhone 13 128GB (Good)'));
 ok('bulk: there is no statement before inspection', (await get(`/sale/${bulkSale.token}/statement`)).status === 404);
 // 11. growth (release 3): staff and admin pages by role, the chat answers a price from the table, the game, reviews, partners
-for (const [who, c] of [['Admin', admin], ['Sales', sales]]) for (const p of ['/staff/chats', '/staff/reviews']) ok(`${who}: ${p} answers 200`, (await get(p, { cookie: c.cookie })).status === 200);
-for (const p of ['/staff/chats', '/staff/reviews']) ok(`Intake: ${p} is closed`, [302, 307].includes((await get(p, { cookie: intake.cookie })).status));
+for (const [who, c] of [['Admin', admin], ['Sales', sales]]) for (const p of ['/staff/inbox', '/staff/inbox/write', '/staff/reviews']) ok(`${who}: ${p} answers 200`, (await get(p, { cookie: c.cookie })).status === 200);
+for (const p of ['/staff/inbox', '/staff/inbox/write', '/staff/reviews']) ok(`Intake: ${p} is closed`, [302, 307].includes((await get(p, { cookie: intake.cookie })).status));
 ok('Admin: /admin/growth answers 200; Sales cannot', (await get('/admin/growth', { cookie: admin.cookie })).status === 200 && [302, 307].includes((await get('/admin/growth', { cookie: sales.cookie })).status));
 const chatCfg = await (await get('/api/chat')).json();
 ok('chat: the public chat is on with its greeting', chatCfg.on === true && chatCfg.greeting.length > 10);
@@ -491,7 +495,7 @@ ok('the trial balance CSV balances', tb.status === 200 && tot.split(',')[2] === 
 const lpdf = await get('/staff/accounting/export?view=tax&format=pdf', { cookie: finance.cookie });
 ok('the GST/HST return PDF is a PDF', lpdf.status === 200 && (await lpdf.text()).startsWith('%PDF'));
 ok('Sales cannot download the books', (await get('/staff/accounting/export?view=tb', { cookie: sales.cookie })).status === 404);
-ok('every paid payout is in the books', (await sql`select count(*)::int n from app.payout y where y.kind = 'payout' and y.status = 'sent' and not exists (select 1 from app.journal j where j.source_key = 'payout_sent:' || y.id)`)[0].n === 0);
+ok('every paid payout is in the books', (await sql`select count(*)::int n from app.payout y where y.kind = 'payout' and y.status = 'sent' and not exists (select 1 from app.journal j where j.source_key = 'payout_sent:' || app.payout_key(y.id, y.back_n))`)[0].n === 0);
 
 // 19b. documents to sign (REQ-112): a PDF goes up and out, is signed by its private link, and comes back with its certificate
 { const pdf = await samplePdf(), own = { cookie: intake.cookie }, to = `wes-${run}@example.test`, form = () => { const f = new FormData(); f.set('file', new Blob([Buffer.from(pdf)], { type: 'application/pdf' }), 'pickup.pdf'); f.set('title', `Pickup form ${run}`); f.set('signers', JSON.stringify([{ name: 'Wes Writer', email: to, party_kind: 'other' }])); return f; };

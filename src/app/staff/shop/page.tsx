@@ -3,13 +3,14 @@ import { redirect } from 'next/navigation';
 import { ActForm, Live } from '@/features/portal/Act';
 import { Badge, Card, Head, Records, cad, when } from '@/features/portal/ui';
 import { ShopPhotos } from '@/features/shop/ShopPhotos';
+import { newsLines, type ShopNewsStats } from '@/features/shop/news-stats';
 import { StepForm } from '@/features/uploads/parts';
 import { shopPath } from '@/server/shop';
 import { ask, requireStaff } from '@/server/staff';
 
 interface Item { id: string; number: string; title: string; storage: string | null; condition: string; condition_label: string; colour: string | null; description: string | null;
   price_cents: number; status: 'draft' | 'listed' | 'reserved' | 'sold'; from_sale: boolean; updated_at: string; photos: Array<{ id: string }> }
-interface Data { items: Item[]; ready: Array<{ id: string; model_name: string; storage: string | null; condition: string; sale_code: string }>; conditions: Array<{ id: string; label: string }>; photos_max: number }
+interface Data { items: Item[]; ready: Array<{ id: string; model_name: string; storage: string | null; condition: string; sale_code: string }>; conditions: Array<{ id: string; label: string }>; photos_max: number; news: ShopNewsStats }
 const TONE = { draft: 'muted', listed: 'ok', reserved: 'warm', sold: 'muted' } as const;
 const NEXT: Record<Item['status'], Array<[Item['status'], string]>> = { draft: [['listed', 'List in the shop']], listed: [['reserved', 'Reserve'], ['sold', 'Mark sold'], ['draft', 'Take off the shop']], reserved: [['sold', 'Mark sold'], ['listed', 'Back to listed']], sold: [] };
 
@@ -24,6 +25,7 @@ export default async function ShopStaff() {
     <>
       <Live topics={['shop']} />
       <Head title="Shop" purpose="A device is listed once it has a photo. A request to buy arrives in Leads." />
+      <Card title="New devices by email">{newsLines(d.news).map((l) => <p key={l} className="pm">{l}</p>)}</Card>
       {d.ready.length ? <Card title="Bought devices ready to sell">
         <ActForm call="staff_do" name="resale_save" label="Add to the shop list" done="Added as a draft. Add photos, then list it.">
           <label className="pl" htmlFor="r-dev">Device</label>

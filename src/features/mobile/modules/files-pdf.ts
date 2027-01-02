@@ -4,6 +4,10 @@ import { env } from '@/lib/env';
 import { door, rpc } from '@/server/db';
 import { store } from '@/server/files';
 import { investorDeps } from '@/server/investor';
+import type { Invoice } from '@/features/invoices/doc';
+import { invoicePdf } from '@/server/invoices';
+import type { StaffStatement } from '@/features/partner-statements/doc';
+import { partnerStatementPdf } from '@/server/partner-statement';
 import { accountingPdf, pdfResponse, statementPdf, type StatementData } from '@/server/staff-pdf';
 import { isDay, isView } from '@/features/ledger/ledger';
 import { MobileError, type Handler } from '../registry';
@@ -28,7 +32,16 @@ export async function makePdf(staffId: string, what: PdfWhat): Promise<Response>
     if (!d || !f || d.content_type !== 'application/pdf') return new Response('Not found', { status: 404 });
     return new Response(f.body as BodyInit, { headers: { 'content-type': 'application/pdf', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' } });
   }
+  if (what.k === 'invoice') {
+    // Sales too, for an invoice of their own lead: the database says who may open it
+    const i = await door({ id: staffId, aal: 'aal2' }, 'staff_read', 'invoice', { id: what.id }).catch(() => null) as unknown as Invoice | null;
+    return i ? invoicePdf(what.version === 'draft' && i.draft ? i.draft : i.doc) : new Response('Not found', { status: 404 });
+  }
   if (!(await finance(staffId))) return new Response('Not found', { status: 404 });
+  if (what.k === 'partner_statement') {
+    const s = await door({ id: staffId, aal: 'aal2' }, 'staff_read', 'partner_statement_get', { id: what.id }) as unknown as StaffStatement | null;
+    return s ? partnerStatementPdf(s, s.partner) : new Response('Not found', { status: 404 });
+  }
   const as = (name: string, p: Record<string, unknown>) => door({ id: staffId, aal: 'aal2' }, 'staff_read', name, p);
   if (what.k === 'statement') return pdfResponse(statementPdf(await as('money_view', { month: what.month }) as unknown as StatementData, what.month));
   const view = isView(what.view) ? what.view : 'tb';
@@ -58,7 +71,7 @@ export const filesHandlers: Handler[] = [
     }
     const what = readPdfWhat(b);
     if (!what) throw new MobileError('Choose a month or a view first.', 'bad_request', 400);
-    if (what.k !== 'sale_file' && !(await finance(staffId))) throw new MobileError('This is for Finance and Admin.', 'refused', 403);
+    if (what.k !== 'sale_file' && what.k !== 'invoice' && !(await finance(staffId))) throw new MobileError('This is for Finance and Admin.', 'refused', 403);
     const t = signPdf(staffId, what, env.sessionSecret);
     if (!t) throw new MobileError('Files are not turned on yet. Ask an Admin.', 'refused', 422);
     return { kind: 'pdf', url: `${env.appUrl}/api/m/v1/files/pdf?t=${encodeURIComponent(t)}` };

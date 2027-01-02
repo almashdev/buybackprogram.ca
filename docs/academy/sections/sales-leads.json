@@ -15,6 +15,24 @@
       ]
     },
     {
+      "title": "Your turn, and everybody who waits",
+      "scenes": [
+        {
+          "caption": "A new lead has turns. When the alert says Your turn, you have five minutes alone. Then everybody in Sales can take it.",
+          "points": [
+            "In a colleague's turn you can read it and write a note"
+          ]
+        },
+        {
+          "caption": "Many leads wait? Open Inbox, then Write to everybody who waits. Read the list and the text, then send.",
+          "points": [
+            "Each person gets one message",
+            "Who said no, or has a person working on it, is left out with the reason"
+          ]
+        }
+      ]
+    },
+    {
       "title": "Log and release",
       "scenes": [
         {
@@ -32,16 +50,33 @@
       "title": "Emails and chats that wait",
       "scenes": [
         {
-          "caption": "Newsletters, receipts and sales pitches make no lead. Leads, Emails set aside shows them with the reason.",
+          "caption": "Newsletters, receipts and sales pitches make no lead. Inbox, Emails set aside shows them with the reason.",
           "points": [
             "A customer after all? Press This is a customer"
           ]
         },
         {
-          "caption": "A chat that waits is announced to you again every hour in the day. Open Chats and answer: after 30 minutes the visitor was told that we still have the question."
+          "caption": "A chat that waits is announced to you again every hour in the day. Open Inbox and answer: after 30 minutes the visitor was told that we still have the question."
         },
         {
           "caption": "A complaint? On the sale, press Only a person writes to this seller. The automatic messages stop."
+        }
+      ]
+    },
+    {
+      "title": "Booked calls",
+      "scenes": [
+        {
+          "caption": "Open Calls and add your weekly hours. Leads can pick only the available times in them."
+        },
+        {
+          "caption": "On a lead, press Send them the link, or open Book it for them while you talk.",
+          "points": [
+            "They can move or cancel with the same link"
+          ]
+        },
+        {
+          "caption": "After the call, choose We talked or No answer and press Save the result."
         }
       ]
     },
@@ -141,6 +176,20 @@
               }
             ]
           }
+        }
+      ]
+    },
+    {
+      "title": "Write first: outreach",
+      "scenes": [
+        {
+          "caption": "Open Outreach, then Add. Use only an address that the company published on its own website, and keep the page and the day.",
+          "points": [
+            "A free or personal address needs their consent"
+          ]
+        },
+        {
+          "caption": "Tick the companies and press Ask an Admin to approve. Three messages go at most, and an answer stops them."
         }
       ]
     }

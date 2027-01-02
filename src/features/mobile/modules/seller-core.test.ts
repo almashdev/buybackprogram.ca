@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACT_DONE, ACTIONS, appToken, bearerRaw, linkPurpose, newRaw, readAct, readBank, readBirthday, readDeleteWord, readLinkUse, readReview, readSignIn, sha } from './seller-core.ts';
+import { ACT_DONE, ACTIONS, appToken, bearerRaw, linkPurpose, newRaw, readAct, readBank, readBirthday, readDeleteWord, readLinkUse, readName, readReview, readSignIn, sha } from './seller-core.ts';
 
 test('a session token is the raw value the database holds the SHA-256 of', () => {
   const raw = newRaw();
@@ -79,4 +79,11 @@ test('delete needs the word delete; birthday needs a real month and day; review 
   assert.equal(readReview({ rating: 5, body: 'good' }).ok, true);
   assert.equal(readReview({ rating: 6 }).ok, false);
   assert.equal(readReview({}).ok, false);
+});
+test('signing again sends what accept sends, and a name is trimmed', () => {
+  const who = { key: 'k', ua: 'u' }, b = { name: 'Sam Tester', payout_method: 'etransfer', payout_detail: 'sam@example.com', declares: { owner: true, not_stolen: true, signed_out: true, truthful: true } };
+  const x = readAct({ action: 'sign_again', ...b }, who), y = readAct({ action: 'accept', ...b }, who);
+  assert.ok(x.ok && y.ok); if (x.ok && y.ok) assert.deepEqual(x.p, y.p);
+  assert.equal(readName({ name: '  Sam Tester ' }), 'Sam Tester');
+  assert.equal(readName({ name: 7 }), '');
 });

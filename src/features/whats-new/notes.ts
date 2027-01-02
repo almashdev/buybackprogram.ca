@@ -14,6 +14,110 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'A figure in red waits for a person.',
       'Your to-dos are rows. Press a row to open it, or press Done or Tomorrow beside it.'
     ] },
+  { release: 'p2027-01-02-inbox-repairs', date: '2027-01-02', summary: 'The inbox shows who has what, and one answer is enough.',
+    items: [
+      'Sales: a lead you claimed, a chat you took and a sale you have are yours in Inbox too. Take it and Give back change them everywhere.',
+      'Sales: answer somebody one way, and no agent writes them a second answer another way.',
+      'Sales: search by name, words or sale code. An email address or a phone number is found when you type all of it.',
+      'Intake and Finance: a To do about a message on your sale opens the sale.',
+      'Finance: a payout that came back and is sent again is in the books each time, with its bank fee.'
+    ] },
+  { release: 'p2027-01-02-email-choices', date: '2027-01-02', summary: 'Choose the emails you get, with an evening and a weekly digest.',
+    items: [
+      'My account has Your emails: untick what you do not want. The foot of every email opens the same choices.',
+      'A new digest at 6 pm says what happened today and what is still open. One on Monday at 8 am gives last week in numbers and what is stuck. Each line opens the thing it is about.',
+      'Sellers and investors choose theirs too. Emails about security, agreements, a sale or money always come, so a seller cannot have switched those off.',
+      'Admins: Settings shows what people may switch off and how many did. The hours of the digests are in the group email.'
+    ] },
+  { release: 'p2027-01-02-turns', date: '2027-01-02', summary: 'New leads go round Sales in turns, and one message reaches everybody who waits.',
+    items: [
+      'Sales: a new lead is offered to one person at work first. Your alert says Your turn and until when. Then everybody in Sales can take it, then an Admin hears of it.',
+      'Sales: nobody can claim or answer a lead that a colleague has, is on a call with, or has the turn for.',
+      'Sales: Inbox has Write to everybody who waits. Read who and what, take people out, then send once. They stay in the inbox until somebody answers.',
+      'Admins: the minutes of a turn, who counts as working and the words of the message are in Settings, Leads and timers. 0 minutes switches the turns off.'
+    ] },
+  { release: 'p2027-01-02-payout-run', date: '2027-01-02', summary: 'One payout run a week, and a monthly statement for each partner.',
+    items: [
+      'Finance: Payout run is in the Money group. It collects what is due to sellers, partners and staff. Read each row, leave one out with a reason, and send it on.',
+      'Admins: approve the whole run once. The person who prepared it cannot. A payment that changes after that drops out, and Finance is told.',
+      'Finance: send each payment from the bank, then tick it off with its reference. Pay a seller on Payouts any day: the 24 hours stay the promise.',
+      'Finance and Admins: Partner statements has a draft for each partner early in the month. One checks it, an Admin approves it, and the partner gets it by email with a PDF.',
+      'Admins: a partner is paid only by an approved statement. The smallest payment and the day are in Settings, partners.',
+      'Sales: Commissions shows when a locked month was paid.'
+    ] },
+  { release: 'p2027-01-02-partner-terms', date: '2027-01-02', summary: 'Partners sign the partner terms on their own page.',
+    items: [
+      'Admins: read and change the partner terms in Settings. The text waits for the lawyer; once you approve it, every partner gets an email to sign.',
+      'Admins: Growth shows who signed, with the signed copy. Reminders go after 3 and 7 days, then you get a To do.',
+      'Admins: end a partnership with notice on the partner\'s row. A partner can end it on their page too, and you get an alert.',
+      'Finance: Payouts shows what is owed to partners, and what waits because the terms are not signed.'
+    ] },
+  { release: 'p2027-01-02-staff-tools', date: '2027-01-02', summary: 'The hottest leads on top, and amounts to the cent.',
+    items: [
+      'Sales and Admins: Leads shows the hottest first, also an old one that is still hot. Closed leads stay newest first.',
+      'Sales and Admins: a To do for a waiting chat shows the last three messages, so you read the question and not only "hello?".',
+      'Everyone: offers, payouts, tips and emails show the cents when there are any.',
+      'Everyone: a To do that an agent hands back opens the lead, the sale or the chat it is about.'
+    ] },
+  { release: 'p2027-01-02-inbox', date: '2027-01-02', summary: 'One inbox for chats, emails, forms and messages on a sale.',
+    items: [
+      'Sales: Inbox takes the place of Chats and Unanswered. Who waits comes first, and one conversation has everything a person wrote.',
+      'Sales: answer there and it goes back the way they wrote. An email to a seller also stands on their sale.',
+      'Sales: Take it, Give back and No answer needed say who has a conversation and when it is done.',
+      'Sales: Emails set aside moved from Leads to Inbox. Press This is a customer when one is.',
+      'Sales: a sale shows everything with its seller: messages, updates and visits.',
+      'Admins: once a day a To do names staff pages that open slowly. A scheduled job that failed stays on Self-healing until it runs well again.'
+    ] },
+  { release: 'p2027-01-02-shop-calendar', date: '2027-01-02', summary: 'Buyers hear about new shop devices by email, and drop-offs go in a calendar.',
+    items: [
+      'Sales: buyers can ask in the shop to hear about new devices. One email a day at most, from 11 am, with what was listed since the last one. The Shop page shows how many people wait.',
+      'Sales and Intake: on Today, make your own calendar address and see every booked drop-off in your calendar. It shows no names, numbers or amounts.',
+      'Sellers get a calendar invite with a booked drop-off. It moves with a new time and goes when the drop-off is cancelled.',
+      'Admins: the emails about new devices start once our mailing address is in Settings, site. The hour and the number of devices are in Settings, shop.'
+    ] },
+  { release: 'p2027-01-02-phone-leads', date: '2027-01-02', summary: 'Leads with only a phone number are followed up too, and an agent sends what you ask it to send.',
+    items: [
+      'Sales: a lead who left only a phone number and does not answer is tried four times in all. You get a To do for each call, or the site sends a text when it may.',
+      'Sales: a follow-up call that waits more than a day goes to the top of your To dos and says Late.',
+      'Everyone: a message you ask an agent to send goes out, also to your own lead. It never goes to a person who asked us to stop.',
+      'Admins: the number of tries and the words of the text are in Settings, leads.'
+    ] },
+  { release: 'p2027-01-02-receipts-steps', date: '2027-01-02', summary: 'Receipts on expenses, and a wrong step on a sale set right.',
+    items: [
+      'Intake, Sales and Admin: the sale page has Set a wrong step right. Undo the last step or correct its time on the same day; later an Admin does it. Nobody is told.',
+      'Finance: an expense takes its receipt, a photo or a PDF, on the website and in the app.',
+      'Finance: say who paid with their own money, and record the day they were paid back.',
+      'Finance: a monthly cost comes back by itself and waits for you to confirm it. One To do on the first working day lists what is missing.'
+    ] },
+  { release: 'p2027-01-02-loose-ends', date: '2027-01-02', summary: 'Ask for a new signature, and make a second offer after a sale that ended.',
+    items: [
+      'Sales and Finance: the sale page has Ask for a new signature under Bill of sale. Say what is wrong: the seller signs again and the payout waits for it.',
+      'A seller corrects their own name in their account. You get an alert while a sale is open, and the ID is checked again with the new name.',
+      'Sales: a request whose sale was cancelled, ran out or went back takes a new offer. The lead shows every offer, newest first.',
+      'Finance: the Payouts page in the app has the Late tab.'
+    ] },
+  { release: 'p2027-01-02-calls', date: '2027-01-02', summary: 'Leads can book a call with you at a time you set.',
+    items: [
+      'Sales: open Calls and add your weekly hours and days off. Leads can book only once hours are set.',
+      'Sales: on a lead, send the link to pick a time, or book the call for them while you talk. They can move or cancel it with the same link.',
+      'Sales: a booked call stands on Today, and you get an alert when it is booked, moved or cancelled. Save how it went on the lead.',
+      'Admins: set the hours of anybody in Sales under Calls. The length, the notice and the days ahead are in Settings, calls.'
+    ] },
+  { release: 'p2027-01-02-invoices', date: '2027-01-02', summary: 'Write, send and collect invoices.',
+    items: [
+      'Finance: Invoices is in the Money group. Write one to any person or company, email it, and record each payment.',
+      'Finance: a sent invoice changes as a new version. A payment is undone with a reason, and a void invoice keeps its number.',
+      'Finance: reminders go out by themselves. You get a To do when they brought nothing.',
+      'Sales: you see the invoices of your own leads, on the lead and under Invoices.',
+      'Admins: add our GST/HST number and how to pay in Settings, Invoices. Without the number, an invoice with HST is not sent.'
+    ] },
+  { release: 'p2027-01-02-outreach', date: '2027-01-02', summary: 'Outreach: write first to shops and to companies with many devices.',
+    items: [
+      'Sales: Outreach keeps your list of shops and companies. Add one by hand or paste a list, then ask an Admin to approve.',
+      'Sales: use only an address that the company published on its own website. Keep the page and the day.',
+      'Sales: an answer or a filled form makes a lead and stops the messages.',
+      'Admins: you read every message before it goes. Outreach is off until you turn it on in Settings and fill in our mailing address.'
+    ] },
   { release: 'p2027-01-01-gaps', date: '2027-01-01', summary: 'Only the seller accepts an offer, and you see who drops off today.',
     items: [
       'Sales: Accepted by phone is gone. Press Send the offer link again, and the seller accepts and signs from the email.',

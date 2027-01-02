@@ -3,7 +3,7 @@ import { refusalMessage } from '@almash/kit/db';
 import { adminSaveDocument } from '@almash/kit/investor';
 import { apiWho } from '@/server/api-access';
 import { door } from '@/server/db';
-import { saveUpload, type Saved } from '@/server/files';
+import { saveReceipt, saveUpload, type Saved } from '@/server/files';
 import { allowed } from '@/server/forms';
 import { investorDeps } from '@/server/investor';
 import { isRefusal } from '@/server/uploads';
@@ -88,6 +88,16 @@ export async function saleFile(staffId: string, b: Record<string, unknown>, head
     if (!(await as('sale_get', { id: sale }))) return bad('That sale was not found.', 'not_found', 404);
     const file = photoOf(b, 'Choose a file to upload.');
     return file instanceof Response ? file : saved(await saveUpload(file, kind, sale, { staffId, deviceId: device, item: typeof b.item === 'string' && b.item ? b.item : null, headers }));
+  } catch (e) { return bad(refusalMessage(e), 'refused', isRefusal(e) ? 422 : 503); }
+}
+
+/** The receipt of an expense, a photo or a PDF: the website's rules (saveReceipt), with this person's database door. */
+export async function receiptFile(staffId: string, b: Record<string, unknown>, headers: Headers): Promise<Response> {
+  const expense = String(b.expense_id ?? '');
+  if (!UUID.test(expense)) return bad('That expense was not found.', 'not_found', 404);
+  try {
+    const file = photoOf(b, 'Choose a file to upload.');
+    return file instanceof Response ? file : saved(await saveReceipt(file, expense, { staffId, headers, run: (name, p) => door({ id: staffId, aal: 'aal2' }, 'staff_do', name, p) }));
   } catch (e) { return bad(refusalMessage(e), 'refused', isRefusal(e) ? 422 : 503); }
 }
 

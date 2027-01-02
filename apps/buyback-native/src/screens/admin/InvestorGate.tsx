@@ -46,7 +46,7 @@ export function InvestorSignInView({ onDone, prefill }: { onDone: () => void; pr
 
 /** A signed-in investor page (home, documents, updates), or the sign-in when there is no session. */
 export function InvestorPage({ pageKey }: { pageKey: 'home' | 'documents' | 'updates' }) {
-  const { refresh } = useMe(); const { openPdf } = useNav();
+  const { refresh } = useMe(); const { open, openPdf } = useNav();
   const [token, setToken] = useState<string | null | undefined>(undefined);
   useEffect(() => { getInvestorToken().then(setToken); }, []);
   const [bad, setBad] = useState(false);
@@ -65,6 +65,6 @@ export function InvestorPage({ pageKey }: { pageKey: 'home' | 'documents' | 'upd
   const out = async () => { await clearInvestor(); setToken(null); refresh(); };
   if (token === undefined) return <Screen><Skeleton lines={4} /></Screen>;
   if (!token) return <>{bad ? <Screen><Note kind="bad">Sign in again. Your session ended.</Note></Screen> : null}<InvestorSignInView onDone={() => { setBad(false); getInvestorToken().then(setToken); refresh(); }} /></>;
-  const footer: ReactNode = <Button title="Sign out" kind="quiet" onPress={out} />;
+  const footer: ReactNode = <><Button title="Choose your emails" kind="quiet" onPress={() => open('/investor/emails')} /><Button title="Sign out" kind="quiet" onPress={out} /></>;
   return <PageView load={load} openDoc={openDoc} footer={footer} run={async () => ({ ok: false, error: 'Nothing to change here.' })} />;
 }

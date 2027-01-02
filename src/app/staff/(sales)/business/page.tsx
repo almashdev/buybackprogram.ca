@@ -1,6 +1,7 @@
+import { exact } from '@/lib/cad';
 import Link from 'next/link';
 import { STATUS } from '@/features/portal/sales';
-import { Badge, Card, Head, Table, Tabs, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Table, Tabs, when } from '@/features/portal/ui';
 import { ask, requireStaff } from '@/server/staff';
 
 interface Row { lead_id: string; lead_open: boolean; at: string; company: string | null; name: string | null; count_band: string | null; types: string | null; lead_status: string; owner: string | null;
@@ -22,7 +23,7 @@ export default async function Business({ searchParams }: { searchParams: Promise
           { head: 'Devices', cell: (r) => r.devices ?? (r.count_band ? `${r.count_band} (said)` : '') },
           { head: 'Types', cell: (r) => r.types ?? '' },
           { head: 'Deal', cell: (r) => r.sale_id ? <><Link href={`/staff/sales/${r.sale_id}`}>{r.sale_code}</Link> <Badge>{STATUS[r.sale_status ?? ''] ?? r.sale_status}</Badge></> : <Badge tone="warm">no deal yet</Badge> },
-          { head: 'Value', num: true, cell: (r) => cad(r.final_cents ?? r.offer_cents) },
+          { head: 'Value', num: true, cell: (r) => exact(r.final_cents ?? r.offer_cents) },
           { head: 'Owner', cell: (r) => r.owner ?? 'Open pool' },
         ]} />
       </Card>

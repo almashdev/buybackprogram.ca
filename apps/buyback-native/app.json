@@ -75,6 +75,16 @@
             {
               "scheme": "https",
               "host": "buybackprogram.ca",
+              "pathPrefix": "/call/"
+            },
+            {
+              "scheme": "https",
+              "host": "buybackprogram.ca",
+              "pathPrefix": "/book-a-call"
+            },
+            {
+              "scheme": "https",
+              "host": "buybackprogram.ca",
               "pathPrefix": "/partner"
             },
             {

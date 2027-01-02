@@ -1,4 +1,5 @@
 import 'server-only';
+import { appChoices, readPicked, type Choices } from '@/features/email-choices/model';
 import { rpc } from '@/server/db';
 import { store } from '@/server/files';
 import { shopPhotoResponse } from '@/server/shop';
@@ -6,14 +7,21 @@ import { signDocs } from '@/server/sign-docs';
 import { once, ownerOf } from '@/server/uploads';
 import { env } from '@/lib/env';
 import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/ledger/ledger';
+import { isView as isInvoiceView, type Form as InvoiceForm, type Invoice, type List as InvoiceList } from '@/features/invoices/doc';
 import { STAFF_TOPICS, topicLabel } from '@/features/push/topics';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { UUID } from '../contract';
 import type { DocRow, DocView } from '@almash/kit/sign-docs';
 import type { AgentOverview } from '@almash/kit/agents';
-import { accountingPage, agentsPage, alertsPage, dataChecksPage, type CheckRow, commissionsPage, connectPage, accountPage, type AccountData, disputePage, disputesPage, documentPage, documentsPage, identityPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
-  type AlertRow, type ApiKey, type Banks, type Code, type CommissionsData, type DisputeRow, type IdCheck, type MoneyData, type Pack, type PayoutsData, type Review, type RiskRow, type ShopData, type Tips } from './staff-ops-pages';
+import { accountingPage, agentsPage, alertsPage, dataChecksPage, type CheckRow, commissionsPage, connectPage, accountPage, type AccountData, disputePage, disputesPage, documentPage, documentsPage, identityPage, invoicePage, invoicesPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
+  type AlertRow, type ApiKey, type Banks, type Code, type CommissionsData, type DisputeRow, type IdCheck, type MoneyData, type Pack, type PartnerOwed, type PayoutsData, type Review, type RiskRow, type ShopData, type Tips } from './staff-ops-pages';
+import { companiesCsv } from '@/features/outreach/csv';
+import { viewOf, type Company, type Outreach } from '@/features/outreach/words';
+import { outreachCompanyPage, outreachPage } from './staff-ops-outreach';
 import { isMonth, monthOf, shapeAction } from './staff-ops-shape';
+import { isView as isStatementView, type List as StatementList, type StaffStatement } from '@/features/partner-statements/doc';
+import type { View as RunView } from '@/features/payout-run/run';
+import { payoutRunPage, statementPage, statementsPage } from './staff-ops-payrun';
 import type { Page } from './staff-ops-model';
 import { elevateHandlers } from './elevate-routes';
 
@@ -31,14 +39,15 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
   money: async (c) => {
     const month = isMonth(q(c, 'month')) ? q(c, 'month')! : monthOf(new Date());
     const [d, tips, me] = await Promise.all([c.asStaff<MoneyData>('staff_read', 'money_view', { month }), c.asStaff<Tips>('staff_read', 'tips_report').catch(() => ({ people: [], rows: [] }) as Tips), whoami(c)]);
-    return moneyPage(d, tips, month, new Date(), { id: me.id, role: me.role });
+    return moneyPage(d, tips, month, new Date(), { id: me.id, role: me.role }, q(c, 'show') === 'check' && !isMonth(q(c, 'month')));
   },
   payouts: async (c) => {
     const view = PAYOUT_VIEWS.some(([v]) => v === q(c, 'view')) ? q(c, 'view')! : 'open';
-    const [me, d, banks, all] = await Promise.all([whoami(c), c.asStaff<PayoutsData>('staff_read', 'payouts_list', { view: view === 'days' || view === 'banks' ? 'sent' : view }),
+    const [me, d, banks, all, partners] = await Promise.all([whoami(c), c.asStaff<PayoutsData>('staff_read', 'payouts_list', { view: view === 'days' || view === 'banks' ? 'sent' : view }),
       view === 'banks' ? c.asStaff<Banks>('staff_read', 'payout_banks') : Promise.resolve(null),
-      view === 'open' ? c.asStaff<{ rows: Array<Record<string, string | number | null>> }>('staff_read', 'payouts_list', { view: 'all' }).catch(() => null) : Promise.resolve(null)]);
-    return payoutsPage(d, view, banks, all ? payoutsCsv(all.rows) : null, { id: me.id, role: me.role });
+      view === 'open' ? c.asStaff<{ rows: Array<Record<string, string | number | null>> }>('staff_read', 'payouts_list', { view: 'all' }).catch(() => null) : Promise.resolve(null),
+      view === 'open' ? c.asStaff<PartnerOwed[]>('staff_read', 'payout_partners') : Promise.resolve([])]);
+    return payoutsPage(d, view, banks, all ? payoutsCsv(all.rows) : null, { id: me.id, role: me.role }, partners);
   },
   commissions: async (c) => {
     const month = isMonth(q(c, 'month')) ? q(c, 'month')! : monthOf(new Date());
@@ -59,11 +68,31 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
     if (!id || !UUID.test(id)) throw noPage();
     return documentPage(await c.asStaff<DocView>('staff_read', 'sign_doc', { id }));
   },
+  // Finance and Admin write them; Sales read the ones of their own leads (the database decides which)
+  invoices: async (c) => {
+    const view = isInvoiceView(q(c, 'view')) ? q(c, 'view')! : 'all', d = await c.asStaff<InvoiceList>('staff_read', 'invoices', { view });
+    return invoicesPage(d, view, d.may_write ? await c.asStaff<InvoiceForm>('staff_read', 'invoice_form', {}) : null);
+  },
+  invoice: async (c) => {
+    const id = q(c, 'id');
+    if (!id || !UUID.test(id)) throw noPage();
+    const i = await c.asStaff<Invoice>('staff_read', 'invoice', { id });
+    return invoicePage(i, i.may_write ? await c.asStaff<InvoiceForm>('staff_read', 'invoice_form', { id }) : null, env.appUrl);
+  },
+  partner_statements: async (c) => { const view = isStatementView(q(c, 'view')) ? q(c, 'view')! : 'open'; return statementsPage(await c.asStaff<StatementList>('staff_read', 'partner_statements', { view }), view); },
+  partner_statement: async (c) => {
+    const id = q(c, 'id'), [me, s] = await Promise.all([whoami(c), id && UUID.test(id) ? c.asStaff<StaffStatement | null>('staff_read', 'partner_statement_get', { id }) : null]);
+    if (!s) throw noPage();
+    return statementPage(s, me.role, env.appUrl);
+  },
+  payout_run: async (c) => payoutRunPage(await c.asStaff<RunView>('staff_read', 'payout_run_view', UUID.test(q(c, 'run') ?? '') ? { run: q(c, 'run') } : {})),
   risk: async (c) => riskPage(await c.asStaff<{ rows: RiskRow[]; flagged: number; waiting: number }>('staff_read', 'risk_list')),
   reviews: async (c) => {
     const [me, r, codes] = await Promise.all([whoami(c), c.asStaff<{ rows: Review[]; stats: { published: number; pending: number; hidden: number; average: number | null; asked: number } }>('staff_read', 'reviews_list'), c.asStaff<Code[]>('staff_read', 'bonus_codes_list')]);
     return reviewsPage(r, codes, { id: me.id, role: me.role });
   },
+  outreach: async (c) => { const view = viewOf(q(c, 'view')); const [me, d] = await Promise.all([whoami(c), c.asStaff<Outreach>('staff_read', 'outreach_board', { view })]); return outreachPage(d, view, me.role === 'admin'); },
+  outreach_company: async (c) => { const id = q(c, 'id'), p = id && UUID.test(id) ? await c.asStaff<Company | null>('staff_read', 'outreach_get', { id }) : null; if (!p) throw noPage(); return outreachCompanyPage(p); },
   data_checks: async (c) => { const [me, d] = await Promise.all([whoami(c), c.asStaff<{ sellers: CheckRow[]; sales: CheckRow[] }>('staff_read', 'data_checks')]); return dataChecksPage(d, me.role !== 'intake'); },
   agents: async (c) => agentsPage(await rpc<AgentOverview>('agent_overview', { p_staff: c.staff!.staff_id })),
   shop: async (c) => shopPage(await c.asStaff<ShopData>('staff_read', 'resale_list')),
@@ -92,6 +121,12 @@ export const staffOpsHandlers: Handler[] = [
   // One action from a staff form: only the actions in staff-ops-shape.ts ACTIONS, with their values shaped like the website's forms.
   { method: 'POST', pattern: '/staff/ops/do', auth: 'staff', perMinute: 60, write: true, run: async (c) => {
     const b = (c.body && typeof c.body === 'object' ? c.body : {}) as { name?: unknown; values?: unknown };
+    // a pasted list is longer than a text field and is read here, as the website does (0178)
+    if (b.name === 'outreach_import_look') {
+      const v = (b.values && typeof b.values === 'object' ? b.values : {}) as { csv?: unknown; checked?: unknown }, r = companiesCsv(String(v.csv ?? '').slice(0, 400_000), v.checked === true);
+      if (!r.ok) throw new MobileError(r.message, 'bad_request', 400);
+      return c.asStaff('staff_do', b.name, { rows: r.rows });
+    }
     const s = shapeAction(typeof b.name === 'string' ? b.name : '', b.values);
     if (!s.ok) throw new MobileError(s.message, 'bad_request', 400);
     if (b.name === 'agent_ask' || b.name === 'agent_cancel') return rpc('agent_desk_do', { p_staff: c.staff!.staff_id, p_action: b.name.slice(6), p: s.params });
@@ -134,6 +169,13 @@ export const staffOpsHandlers: Handler[] = [
     const topics = Array.isArray(t) ? t.filter((x): x is string => typeof x === 'string' && (STAFF_TOPICS as readonly string[]).includes(x)).slice(0, 12) : null;
     if (!topics) throw new MobileError('Choose the alerts you want.', 'bad_request', 400);
     return rpc('push_set_topics', { p: { staff_id: c.staff!.staff_id, topics } });
+  } },
+  // the emails this staff member chooses (0181), through the door like the website
+  { method: 'GET', pattern: '/staff/ops/emails', auth: 'staff', perMinute: 60, run: async (c) => appChoices(await c.asStaff<Choices>('staff_read', 'my_emails')) },
+  { method: 'POST', pattern: '/staff/ops/emails', auth: 'staff', perMinute: 60, run: async (c) => {
+    const choices = readPicked((c.body as { choices?: unknown } | null)?.choices);
+    if (!choices) throw new MobileError('Choose from the list.', 'bad_request', 400);
+    return appChoices(await c.asStaff<Choices>('staff_do', 'my_emails_save', { choices, from: 'app' }));
   } },
   { method: 'POST', pattern: '/staff/ops/push-device-remove', auth: 'staff', perMinute: 30, run: async (c) => {
     const id = (c.body as { id?: unknown } | null)?.id;

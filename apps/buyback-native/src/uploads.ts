@@ -63,6 +63,8 @@ const PHOTO = { box: uploads, alone: true, maxMb: 12 } as const;
 export const salePhotos = (sale: string, device?: string, item?: string) => ({ ...PHOTO, group: item ? `check:${sale}:${device}:${item}` : `sale:${sale}:${device ?? 'all'}`, sender: 'sale',
   args: { as: 'staff', kind: 'intake_photo', sale_id: sale, ...(device ? { device_id: device } : {}), ...(item ? { item } : {}) }, max: item ? 12 : 40 });
 export const labelFile = (sale: string) => ({ ...PHOTO, group: `label:${sale}`, sender: 'sale', args: { as: 'staff', kind: 'label', sale_id: sale }, max: 1 });
+/** The receipt of an expense: one photo or PDF. A new one has its own group, so replacing it starts clean. */
+export const receiptFile = (expense: string, current?: string) => ({ ...PHOTO, group: `receipt:${expense}:${current ?? 'new'}`, sender: 'sale', args: { as: 'staff', kind: 'receipt', expense_id: expense }, max: 1 });
 export const shopPhotos = (item: string) => ({ ...PHOTO, group: `shop:${item}`, sender: 'shop', args: { as: 'staff', item_id: item } });
 /** The one photo of a person's own page. */
 export const pagePhoto = { ...PHOTO, group: 'page-photo', sender: 'page', args: { as: 'staff' }, max: 1 };

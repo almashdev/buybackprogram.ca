@@ -65,7 +65,7 @@ function Home() {
           {h.codes?.length ? <><H2>Your bonus codes</H2>{h.codes.map((x) => <Card key={x}><P>{x}</P></Card>)}</> : null}
           {h.watches?.length ? <><H2>Your price alerts</H2>{h.watches.map((x) => <Card key={x.id}><Text style={{ color: c.text, fontWeight: '600' }}>{x.device}</Text><P quiet>{x.text}</P>
             <Button kind="quiet" title="Get my price now" onPress={() => open(x.to)} /><Button kind="quiet" title="Stop this alert" busy={w.busy} onPress={async () => { if (await w.run(() => api.post('seller', `/seller/watches/${x.id}/stop`, {}))) await st.reload(); }} /></Card>)}<Msg m={w.msg} /></> : null}
-          <Group title="Your account" items={[{ title: 'Payout details and password', icon: 'user', onPress: () => open('/account/profile') }, { title: 'Updates', icon: 'bell', onPress: () => open('/account/updates') }, { title: 'Rewards', icon: 'star', onPress: () => open('/account/rewards') }, { title: 'Sell another device', icon: 'tag', onPress: () => open('/#estimator') }]} />
+          <Group title="Your account" items={[{ title: 'Payout details and password', icon: 'user', onPress: () => open('/account/profile') }, { title: 'Updates', icon: 'bell', onPress: () => open('/account/updates') }, { title: 'Emails and texts', icon: 'send', onPress: () => open('/account/emails') }, { title: 'Rewards', icon: 'star', onPress: () => open('/account/rewards') }, { title: 'Sell another device', icon: 'tag', onPress: () => open('/#estimator') }]} />
           <P quiet>{h.paid_line}</P>
           <Button kind="quiet" title="Sign out" busy={o.busy} onPress={() => { Alert.alert('Sign out?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', onPress: signOut }]); }} />
         </View>

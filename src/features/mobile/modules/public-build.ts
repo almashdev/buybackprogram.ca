@@ -24,7 +24,7 @@ import { seoPage } from '@/features/seo/data';
 import type { Block, PageDoc } from '../doc';
 import { classify, contactLinks, eyebrow, htmlBlocks, leadForm, mdBlocks, page, type PageAnswer, type Route } from './public-doc';
 import { buildFamily, priceWatchAny } from './public-build-seo';
-import { buyHub } from './public-buy';
+import { buyHub, newsBlock } from './public-buy';
 
 // REQ-094: the public pages of the site as docs for the native app. Each builder reads what the site page reads (same functions, same
 // settings), so the words match. A page the site answers with a 404 is null here; a page the site redirects is { redirect }.
@@ -204,6 +204,7 @@ async function shop(): Promise<PageDoc> {
     ...(kinds.some((k) => k.open) ? [{ t: 'h2', text: PICK_TITLE } as Block, { t: 'p', text: PICK_LEAD } as Block, { t: 'links', items: kinds.filter((k) => k.open).map((k) => ({ label: `${k.label}: ${kindLine(k, PICK_WORDS).replace('From', 'from')}`, to: k.href })) } as Block, { t: 'h2', text: 'Every device' } as Block] : []),
     ...(items.length ? [{ t: 'cards', items: items.map((i) => ({ title: i.title, text: `${[i.storage, i.colour].filter(Boolean).join(', ')}${[i.storage, i.colour].some(Boolean) ? '. ' : ''}${dollars(i.price_cents)} CAD`, to: shopPath(i.number), badge: i.status === 'reserved' ? `${i.condition_label}, Reserved` : i.condition_label, image: i.photos[0] ? photo(i.photos[0]) : '', alt: `${i.title}${i.storage ? `, ${i.storage}` : ''}` })) } as Block]
       : [{ t: 'h2', text: 'No devices for sale right now.' } as Block, { t: 'p', text: 'We add devices as they pass inspection. Selling one instead? See what we pay.' } as Block, { t: 'links', items: [{ label: 'See what we pay', to: '/devices' }] } as Block]),
+    ...await newsBlock(),
     { t: 'p', text: 'Pick a device and ask to buy it. A person on the team confirms it is yours, how you pay and how you get it. Want to sell a device?' }, { t: 'links', items: [{ label: 'Get an instant quote', to: '/' }] }]);
 }
 async function shopDevice(n: string, picked?: ShopItem): Promise<PageDoc | null> {
@@ -217,7 +218,7 @@ async function shopDevice(n: string, picked?: ShopItem): Promise<PageDoc | null>
     { t: 'h2', text: 'Details' }, { t: 'list', items: ([['Model', i.title], ['Storage', i.storage], ['Colour', i.colour], ['Condition', `${i.condition_label}: ${i.condition_summary}`], ['Shop number', i.number]] as const).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`) },
     ...(i.description ? [{ t: 'h2', text: 'About this device' } as Block, { t: 'p', text: i.description } as Block] : []),
     { t: 'links', items: [{ label: 'How we grade condition', to: '/devices#conditions' }, { label: 'Back to the shop', to: '/shop' }] },
-    { t: 'h2', text: 'Ask to buy this device' }, { t: 'p', text: 'Send your details. A person on the team confirms the device is yours, how you pay and how you get it.' }, leadForm('buy', { item: i.number, pick: picked ? i.kind! : undefined })]);
+    { t: 'h2', text: 'Ask to buy this device' }, { t: 'p', text: 'Send your details. A person on the team confirms the device is yours, how you pay and how you get it.' }, leadForm('buy', { item: i.number, pick: picked ? i.kind! : undefined }), ...await newsBlock({ kind: i.kind })]);
 }
 
 async function broken(): Promise<PageDoc> {

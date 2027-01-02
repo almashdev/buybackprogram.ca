@@ -1,15 +1,30 @@
-import { Linking } from 'react-native';
+import { Linking, Platform, Share } from 'react-native';
 import { Button, Card, Disclosure, H1, Note, P, Row, Screen } from '../../../ui';
+import { stop } from '@almash/kit/time';
 import { useNav } from '../../../nav';
 import type { ScreenProps } from '../../types';
 import { ActionForm, Load, Section, Tiles, useLoad, type ActionDef } from './kit';
-import { cad, day, when, KIND } from './logic';
+import { exact, day, when, KIND } from './logic';
+import { CallLine, type CallRow } from './calls';
 import { mayOpen } from '../../../portals/menu';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>;
-interface Today { role: string; name: string | null; greeting: { name: string; set: boolean; part: string } | null; counts_ok: boolean; today: R | null; todos: R[]; news?: { release: string; summary: string; items: string[]; act: ActionDef } | null; work_chats?: Chats | null; actions: { greeting: ActionDef; todo_close: ActionDef } }
+interface Today { role: string; name: string | null; greeting: { name: string; set: boolean; part: string } | null; counts_ok: boolean; today: R | null; todos: R[]; news?: { release: string; summary: string; items: string[]; act: ActionDef } | null; work_chats?: Chats | null; calendar?: Cal | null; actions: { greeting: ActionDef; todo_close: ActionDef } }
 
+type Cal = { url: string | null; add: string | null; read_at: string | null; act: ActionDef };
+/** Under the drop-offs: the private address of this person's calendar. */
+function DropoffCalendar({ k, done }: { k: Cal; done: () => void }) {
+  return (
+    <Disclosure title="See every booked drop-off in your own calendar">
+      <P quiet>{k.url ? `This address is yours alone. It shows the sale code, the device and the time. ${k.read_at ? stop(`Your calendar read it ${when(k.read_at)}`) : 'No calendar has read it yet.'}` : 'You get a private address for your calendar app. It shows the sale code, the device and the time.'}</P>
+      {k.url && Platform.OS === 'ios' ? <Button kind="quiet" title="Add it to the calendar of this phone" onPress={() => { Linking.openURL(k.add!).catch(() => {}); }} /> : null}
+      {k.url ? <Button kind="quiet" title="Share or copy the address" onPress={() => { Share.share({ message: k.url! }).catch(() => {}); }} /> : null}
+      {k.url ? <P quiet>In Google Calendar on a computer, choose Other calendars, From URL, and paste the address.</P> : null}
+      <ActionForm a={k.act} quiet onDone={done} />
+    </Disclosure>
+  );
+}
 type Chats = { tag: string; groups: Array<{ grp: string; title: string; url: string | null; act: ActionDef }> };
 /** The Work chats step of onboarding, shown until every group is confirmed. */
 function WorkChats({ w, done }: { w: Chats; done: () => void }) {
@@ -44,11 +59,13 @@ export function StaffToday(_p: ScreenProps) {
           <Tiles items={[
             ...(sales ? [{ k: 'Offers out', v: S.offers ?? 0, to: '/staff/sales' }, { k: 'Final offers waiting', v: S.final_offers ?? 0, to: '/staff/sales?view=here' }] : []),
             ...(intake ? [{ k: 'On their way', v: S.coming ?? 0, to: '/staff/intake' }, { k: 'On the bench', v: S.bench ?? 0, to: '/staff/intake', warn: (S.bench ?? 0) > 0 }, { k: 'To send back', v: S.returns ?? 0, to: '/staff/intake', warn: (S.returns ?? 0) > 0 }] : []),
-            ...(fin ? [{ k: 'Payouts to send', v: `${Y.due ?? 0} (${cad(Y.due_cents ?? 0)})`, to: '/staff/payouts', warn: (Y.due ?? 0) > 0 }, { k: 'IDs to review', v: t.ids_pending ?? 0, to: '/staff/identity', warn: (t.ids_pending ?? 0) > 0 }, { k: 'Paid in 7 days', v: cad(Y.sent_7d_cents ?? 0) }] : []),
+            ...(fin ? [{ k: 'Payouts to send', v: `${Y.due ?? 0} (${exact(Y.due_cents ?? 0)})`, to: '/staff/payouts', warn: (Y.due ?? 0) > 0 }, { k: 'IDs to review', v: t.ids_pending ?? 0, to: '/staff/identity', warn: (t.ids_pending ?? 0) > 0 }, { k: 'Paid in 7 days', v: exact(Y.sent_7d_cents ?? 0) }] : []),
             ...(admin ? [{ k: 'Payouts to approve', v: Y.to_approve ?? 0, to: '/staff/payouts?view=approve', warn: (Y.to_approve ?? 0) > 0 }] : []),
             ...(!sales ? [{ k: 'To-dos open', v: t.todos_open ?? 0, to: '/staff/todos' }] : [])]} />
-          {intake || (t.dropoffs ?? []).length ? <Section title="Drop-offs today and tomorrow">
+          {sales && (t.calls ?? []).length ? <Section title="Calls today and tomorrow">{(t.calls as CallRow[]).map((x) => <CallLine key={x.id} x={x} admin={admin} />)}</Section> : null}
+          {sales || intake ? <Section title="Drop-offs today and tomorrow">
             {(t.dropoffs ?? []).length === 0 ? <P quiet>None booked.</P> : (t.dropoffs as R[]).map((x) => <Row key={x.id} title={`${x.day}, ${x.time}${x.past ? ' (not here yet)' : ''}`} detail={[`${x.code}: ${x.title}`, x.seller_name].filter(Boolean).join(' \u00b7 ')} onPress={() => open(`/staff/sales/${x.id}`)} />)}
+            {d.calendar ? <DropoffCalendar k={d.calendar} done={done} /> : null}
           </Section> : null}
           {sales ? <Section title="Newest leads">
             {(t.newest ?? []).length === 0 ? <P quiet>No new leads. New requests appear here by themselves.</P> : (t.newest as R[]).map((l) => <Row key={l.id} title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={`${when(l.created_at)} · ${l.status}${l.owner_id && !l.mine ? ` · with ${l.owner_name ?? 'a colleague'}` : ''}`} onPress={admin || !l.owner_id || l.mine ? () => open(`/staff/leads/${l.id}`) : undefined} />)}

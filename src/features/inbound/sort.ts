@@ -6,7 +6,7 @@ export type Aside = 'automatic' | 'code' | 'receipt' | 'bank' | 'job' | 'pitch';
 export interface Mail { from: string; subject: string; text: string; headers?: Record<string, string> }
 
 /** The headers the email worker passes on (infra/cloudflare/email-forwarder/worker.js). */
-export const HEADERS = ['auto-submitted', 'precedence', 'list-id', 'list-unsubscribe', 'x-autoreply', 'x-autorespond'] as const;
+export const HEADERS = ['auto-submitted', 'precedence', 'list-id', 'list-unsubscribe', 'x-autoreply', 'x-autorespond', 'in-reply-to', 'references'] as const;
 
 // a person who writes to us from a company's group address: the mail carries a list's headers and is no newsletter
 const OFFERS = /\b(i|we)\b[^.!?\n]{0,60}\b(sell|selling|get rid of|trade in)\b|\bhow much (do|would|can|will) you (pay|give|offer)\b/i;
@@ -45,4 +45,4 @@ export function sortMail(m: Mail): Aside | null {
   return PITCH.test(words) ? 'pitch' : null;
 }
 
-export const WHY: Record<string, string> = { automatic: 'Automatic email or newsletter', code: 'Sign-in code', receipt: 'Receipt or invoice', bank: 'Bank notice', job: 'Job application', pitch: 'Sales pitch', spam: 'Marked as spam before' };
+export const WHY: Record<string, string> = { automatic: 'Automatic email or newsletter', code: 'Sign-in code', receipt: 'Receipt or invoice', bank: 'Bank notice', job: 'Job application', pitch: 'Sales pitch', spam: 'Marked as spam before', stop: 'Asked for no more email' };

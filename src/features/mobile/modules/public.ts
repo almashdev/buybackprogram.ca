@@ -7,7 +7,7 @@ import { chatSend, chatView } from '@/server/chat';
 import { sellerFrom } from './seller-auth';
 import { rpc } from '@/server/db';
 import { cleanItems, WATCH_CONSENT } from '@/lib/quote-list';
-import { addPriceWatch, allowed, clientKey } from '@/server/forms';
+import { addPriceWatch, addShopNews, allowed, clientKey } from '@/server/forms';
 import { runMail } from '@/server/mail';
 import { siteFacts } from '@/server/site';
 import { siteSearch } from '@/server/howto';
@@ -66,6 +66,12 @@ export const publicHandlers: Handler[] = [
   // "Tell me when this price goes up".
   { method: 'POST', pattern: '/price-watch', auth: 'public', perMinute: 10, write: true, run: async (c) => {
     const r = await addPriceWatch(obj(c.body), true);
+    if (!r.ok) throw new MobileError(r.message, 'refused', 422);
+    return { message: r.message };
+  } },
+  // "Tell me about new devices" in the shop.
+  { method: 'POST', pattern: '/shop-news', auth: 'public', perMinute: 10, write: true, run: async (c) => {
+    const r = await addShopNews(obj(c.body), true);
     if (!r.ok) throw new MobileError(r.message, 'refused', 422);
     return { message: r.message };
   } },

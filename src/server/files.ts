@@ -66,6 +66,17 @@ export async function saveUpload(file: File, kind: UploadKind, saleId: string, o
     (key) => rpc<{ id: string }>('document_add', { p: { kind, sale_id: saleId, device_id: opts.deviceId ?? null, key, content_type: c.contentType, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), staff_id: opts.staffId ?? null, item: opts.item ?? null } }));
 }
 
+/** The receipt of an expense, from the website or the app: the same size cap, type from the bytes and server-made key as every other paper. `run` is this person's own door: the database checks the role. */
+export async function saveReceipt(file: File, expenseId: string, opts: { staffId: string; headers?: Headers; run: (name: string, p: Record<string, unknown>) => Promise<unknown> }): Promise<Saved> {
+  const rule = RULES.document;
+  if (file.size > rule.maxBytes) return { ok: false, status: 422, message: `The file is larger than ${Math.round(rule.maxBytes / 1024 / 1024)} MB.` };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const c = checkUpload(bytes, rule);
+  if (!c.ok) return { ok: false, status: 422, message: c.message };
+  return storeFile({ headers: opts.headers, owner: ownerOf.staff(opts.staffId), place: 'receipt', about: expenseId, prefix: 'receipts', ext: c.ext, bytes, contentType: c.contentType },
+    (key) => opts.run('expense_receipt_add', { id: expenseId, key, content_type: c.contentType, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }) as Promise<{ id: string }>);
+}
+
 /** The purge job: files past their date (ID images after review, a deleted account's files) leave storage for good. */
 export async function purgeFiles(): Promise<number> {
   const due = await rpc<Array<{ id: string; key: string }>>('documents_purge_take', { p_limit: 100 });

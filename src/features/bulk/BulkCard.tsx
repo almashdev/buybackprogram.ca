@@ -1,5 +1,6 @@
+import { exact } from '@/lib/cad';
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Kv, Table, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Kv, Table, when } from '@/features/portal/ui';
 import { ask } from '@/server/staff';
 
 export interface BulkLine { id: string; n: number; raw: string; model: string | null; model_found: boolean; storage: string | null; condition: string | null; quantity: number; imei: string | null;
@@ -25,15 +26,15 @@ export async function BulkCard({ id, status, token, admin, sales }: { id: string
           <textarea id="bl-text" name="text" rows={6} className="pi" placeholder={'iPhone 13, 128GB, Good, 30\nGalaxy S22, 256GB, Fair, 12'} />
         </ActForm>
       </Card> : null}
-      {b.lines.length ? <Card title={`List: ${b.devices} devices, ${cad(b.total_cents)}`}>
+      {b.lines.length ? <Card title={`List: ${b.devices} devices, ${exact(b.total_cents)}`}>
         <Kv rows={[['Flagged lines', b.flagged ? <Badge tone="bad">{b.flagged} to fix or remove</Badge> : <Badge tone="ok">none</Badge>],
           ['Bulk minimum', `${b.min_devices} devices${b.devices < b.min_devices ? ` (this list has ${b.devices})` : ''}`], ['Collection', b.devices >= b.pickup_min ? 'Free courier pickup' : `Prepaid labels (pickup from ${b.pickup_min} devices)`]]} />
         <Table caption="Device list lines" rows={b.lines} cols={[
           { head: '#', cell: (l) => l.n },
           { head: 'Line', cell: (l) => <>{l.model_found ? l.model : <s>{l.model}</s>}{l.storage ? `, ${l.storage}` : ''}{l.condition ? `, ${COND[l.condition] ?? l.condition}` : ''}{l.imei ? `, IMEI ${l.imei}` : ''}{l.problem ? <><br /><Badge tone="bad">{l.problem}</Badge> <span className="pm">{l.raw}</span></> : null}</> },
           { head: 'Qty', num: true, cell: (l) => l.quantity },
-          { head: 'Each', num: true, cell: (l) => <>{cad(l.unit_cents)}{l.by_hand ? ' (by hand)' : ''}</> },
-          { head: 'Line total', num: true, cell: (l) => cad(l.unit_cents === null ? null : l.unit_cents * l.quantity) },
+          { head: 'Each', num: true, cell: (l) => <>{exact(l.unit_cents)}{l.by_hand ? ' (by hand)' : ''}</> },
+          { head: 'Line total', num: true, cell: (l) => exact(l.unit_cents === null ? null : l.unit_cents * l.quantity) },
           { head: 'Fix', cell: (l) => editable ? <details><summary className="pm" style={{ cursor: 'pointer' }}>{l.problem ? 'Fix' : 'Change'}</summary>
             <ActForm call="staff_do" name="bulk_line_set" hidden={{ id: l.id }} label="Save the line" done="Saved.">
               <label className="pl" htmlFor={`m-${l.id}`}>Model (name or price table code)</label><input id={`m-${l.id}`} name="model" className="pi" defaultValue={l.model ?? ''} maxLength={80} />
@@ -47,7 +48,7 @@ export async function BulkCard({ id, status, token, admin, sales }: { id: string
         {editable ? <p className="pm" style={{ marginTop: '.5rem' }}>When nothing is flagged, send the offer with the button at the top. The company gets one price for the whole list.</p> : null}
       </Card> : null}
       {b.statement ? <Card title="Statement">
-        <Kv rows={[['Offered', cad(b.statement.offered_cents)], ['Final', cad(b.statement.final_cents)], ['Paid', b.statement.paid_cents ? `${cad(b.statement.paid_cents)}, ${when(b.statement.paid_at)}` : 'not yet'],
+        <Kv rows={[['Offered', exact(b.statement.offered_cents)], ['Final', exact(b.statement.final_cents)], ['Paid', b.statement.paid_cents ? `${exact(b.statement.paid_cents)}, ${when(b.statement.paid_at)}` : 'not yet'],
           ['Repriced', b.statement.lowered ? `${b.statement.lowered} devices` : 'none'], ['Not in the shipment', b.statement.missing ? `${b.statement.missing} devices` : 'none'], ['Erased', `${b.statement.wiped} of ${b.statement.devices.length - b.statement.missing}`],
           ['Signed by', b.statement.signer ? `${b.statement.signer}${b.statement.signer_title ? `, ${b.statement.signer_title}` : ''}` : null]]} />
         {token ? <p className="pm" style={{ marginTop: '.5rem' }}><a href={`/sale/${token}/statement`} target="_blank" rel="noopener">Open the statement (PDF)</a>. The company gets it by email once the payout is sent.</p> : null}

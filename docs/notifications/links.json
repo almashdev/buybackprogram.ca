@@ -2,5 +2,29 @@
   "ignore": {
     "/staff/social": "only used when the social settings have no path; they always do"
   },
-  "datesAfter": "0167"
+  "datesAfter": "0167",
+  "pages": {
+    "/staff/money app.expenses_tick": "one To do for the whole month: the page shows only the expenses and costs that wait",
+    "/admin/health app.site_checks_run": "it is about the site: the page shows each check",
+    "/staff/leads app.missed_call": "the caller is not a lead yet: one is made on this page",
+    "/admin/settings app.texts_result": "the text line is set on this page",
+    "/admin/health app.data_health_run": "it is about the data as a whole: the page lists what it found",
+    "/account app.push_test": "it only says that alerts work, there is nothing to open",
+    "/staff app.push_test": "it only says that alerts work, there is nothing to open",
+    "/admin/usage app.usage_set": "the limits are on this page",
+    "/admin/api app.api_token_new": "the keys are on this page, newest first",
+    "/admin/marketing app.ads_tick": "it is about all advertising, no single ad",
+    "/admin/guides app.guide_shot_result": "the failed pictures are listed on this page",
+    "/staff/accounting app.ledger_sweep": "the payment never reached the books, so it has no row there: the page lists what waits",
+    "/staff/academy app.academy_nudge_run": "the next section opens from this page",
+    "/staff/scorecard app.sale_tip": "a tip counts on the scorecard, which is this page",
+    "/admin/self-healing app.heal_alert_admins": "it is about the site as a whole: the page shows what was fixed and what is open",
+    "/admin/growth app.social_plan_make": "the whole plan is approved on this page",
+    "/staff/payouts app.payout_awx_fit": "it is about the payout account, no single payout",
+    "/staff/my-page app.page_tell": "the person's own page is this page",
+    "/staff/shop app.shop_kind_watch": "nothing of this kind exists yet: it is added on this page",
+    "/admin/self-healing app._slow_pages_todo": "it names several slow pages of the site: this page shows what is slow and what is open",
+    "/staff/partner-statements app.partner_statement_draft": "this tab holds only the statements of the month that wait, one for each partner",
+    "/staff/outreach app.outreach_ask": "this tab holds only the batches that wait for an Admin, each with every message in full"
+  }
 }
