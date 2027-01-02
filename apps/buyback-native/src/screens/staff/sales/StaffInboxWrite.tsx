@@ -33,7 +33,7 @@ export function StaffInboxWrite(_p: ScreenProps) {
           <P quiet>Read who gets it and the words. Switch a person off to leave them out. Then send once.</P>
           {said?.ok ? <Done tap={false}>{said.text}</Done> : null}
           {d.rows.length ? <P>{d.count > d.rows.length ? `The first ${d.rows.length} of ${d.count}, the longest wait first.` : `${people(d.count)}, the longest wait first.`}</P>
-            : <P>{`Nobody of the last ${d.days} days waits without an answer, a person, an agent or an email today.`}</P>}
+            : <P>{`Nobody to write to now. Everybody who wrote in the last ${d.days} days has an answer, or is with a person or an agent, or had an email from us today.`}</P>}
           {d.rows.map((r) => <Card key={r.id}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: HIT }}>
               <View style={{ flex: 1 }}><Row title={r.name || r.email} detail={`${KIND[r.kind] ?? 'Message'}, ${r.email}, waits since ${when(r.since)}`} last /></View>

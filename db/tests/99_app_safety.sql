@@ -137,7 +137,8 @@ create function pg_temp.sl_late(p_id uuid, p_mv integer) returns text language s
 select test.eq('ended before the first sign-in: kept as ended', pg_temp.hub(jsonb_build_object('staff_id', test.id('sl-late'), 'status', 'ended', 'mv', 7, 'email', 'Late@example.test')), true);
 select test.eq('so the sign-in under way is refused, with the old count and with the same', concat_ws(' ', pg_temp.sl_late(test.id('sl-late'), 6), pg_temp.sl_late(test.id('sl-late'), 7)), 'true true');
 select test.eq('and nothing opened', app.session_ended('sl-late', test.id('sl-late')), true);
-select test.eq('let back in: the next sign-in works and keeps the count', coalesce(pg_temp.sl_late(test.id('sl-late'), 8), 'in') || (select ' ' || active || ' ' || hub_mv from app.staff where id = test.id('sl-late')), 'in true 8');
+select test.ok('let back in: the next sign-in works', pg_temp.sl_late(test.id('sl-late'), 8) is null);
+select test.eq('and keeps the count', (select active || ' ' || hub_mv from app.staff where id = test.id('sl-late')), 'true 8');
 select test.eq('an end from before that sign-in changes nothing', pg_temp.hub(jsonb_build_object('staff_id', test.id('sl-late'), 'status', 'ended', 'mv', 7)) and not app.session_ended('sl-late', test.id('sl-late')), true);
 update app.staff set active = false where id = test.id('sl-late');
 select test.throws('a message without a status is refused', $$select pg_temp.hub('{}')$$, 'active or ended');

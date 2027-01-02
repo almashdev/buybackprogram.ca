@@ -6,7 +6,7 @@ import { useMoney } from '../../../useMoney';
 import { useNav, useReturn } from '../../../nav';
 import { Badge, Button, Card, Chips, Details, Empty, Field, H1, H2, Note, OverSheets, P, Photo, Pick, PullActionsList, Reveal, Row, Screen, ListSearch, Sheet, Skeleton, Toast, Trouble, success, useTheme } from '../../../ui';
 import { space } from '../../../theme';
-import { dayWords } from '../sales/logic';
+import { dayWords, upFirst } from '../sales/logic';
 import { later } from '../../../uploads';
 import { PdfButtons, PhotoAdd, PhotoRemove, ReceiptPart, useChanged } from './files';
 import { actValues, doPath, filterBlocks, missing, pagePath, type Act, type Block, type Img, type Item, type Page } from './model';
@@ -70,7 +70,7 @@ function ItemCard({ it, i, run }: { it: Item; i: number; run: (a: Act) => void }
     <Reveal i={i}>
       <Card>
         <Text accessibilityRole="header" style={{ fontWeight: '700', fontSize: 16, color: c.text }}>{it.title}</Text>
-        {(it.badges ?? []).map((b) => (b.tone === 'quiet' ? <P key={b.text} quiet>{b.text}</P> : <Badge key={b.text} kind={b.tone}>{b.text}</Badge>))}
+        {(it.badges ?? []).map((b) => (b.tone === 'quiet' ? <P key={b.text} quiet>{b.text}</P> : <Badge key={b.text} kind={b.tone}>{upFirst(b.text)}</Badge>))}
         <Lines lines={it.lines ?? []} />
         {(it.images ?? []).map((m) => <View key={m.id} style={{ gap: space.s }}><Pic img={m} />{m.shop && it.photoFor ? <PhotoRemove id={m.id} /> : null}</View>)}
         {it.photoFor ? <PhotoAdd itemId={it.photoFor} already={(it.images ?? []).filter((m) => m.shop).length} max={it.photoMax ?? 8} /> : null}
@@ -134,7 +134,8 @@ export function OpsPage({ name, query = {}, id, footer }: { name: string; query?
   const prim = page?.primary ? (page.blocks.find((b) => b.t === 'form' && b.title === page.primary) as Extract<Block, { t: 'form' }> | undefined) : undefined;
   const actions = [...(prim ? [{ id: 'new', label: 'New' }] : []), ...(page?.share?.length ? [{ id: 'share', label: 'Share' }] : [])];
   const onAction = (a: string) => { if (a === 'new' && prim) run(prim.act); else if (a === 'share' && page?.share?.[0]) void Share.share({ message: page.share[0].text, title: page.share[0].filename }); };
-  const many = (page?.blocks ?? []).reduce((n, b) => n + (b.t === 'list' ? b.items.length : b.t === 'table' ? b.rows.length : 0), 0) > 8;
+  // the page of one record has no search: beside its list there would be two, and the list keeps its own
+  const many = !id && (page?.blocks ?? []).reduce((n, b) => n + (b.t === 'list' ? b.items.length : b.t === 'table' ? b.rows.length : 0), 0) > 8;
   const header = (
     <View style={{ gap: space.m, padding: space.l, paddingBottom: space.s }}>
       {page ? <><H1>{page.title}</H1>{page.purpose ? <P quiet>{dayWords(page.purpose)}</P> : null}</> : null}

@@ -42,9 +42,9 @@ end $$;
 -- With a moment (a new authenticator), only those from before it.
 create function app.staff_sessions_end(p_staff uuid, p_before timestamptz default null) returns void language sql security definer set search_path = app, pg_temp as $$
   insert into app.revoked_sessions (sid, reason)
-  select distinct detail ->> 'sid', 'hub' from app.audit_log where actor = p_staff::text and action = 'sign_in' and detail ->> 'sid' is not null and at > now() - interval '40 days' and at <= coalesce(p_before, now()) on conflict (sid) do nothing;
-  update app.api_key set revoked_at = now() where staff_id = p_staff and revoked_at is null and created_at <= coalesce(p_before, now());
-  delete from app.push_device where staff_id = p_staff and created_at <= coalesce(p_before, now()); $$;
+  select distinct detail ->> 'sid', 'hub' from app.audit_log where actor = p_staff::text and action = 'sign_in' and detail ->> 'sid' is not null and at > now() - interval '40 days' and at <= coalesce(p_before, clock_timestamp()) on conflict (sid) do nothing;
+  update app.api_key set revoked_at = now() where staff_id = p_staff and revoked_at is null and created_at <= coalesce(p_before, clock_timestamp());
+  delete from app.push_device where staff_id = p_staff and created_at <= coalesce(p_before, clock_timestamp()); $$;
 
 -- A sign-in with an older membership than the one kept here is refused: the hub ended it while the person was signing in.
 create or replace function app.staff_sign_in(p jsonb) returns jsonb language plpgsql security definer set search_path = app, pg_temp as $$

@@ -1,6 +1,8 @@
 // How a window is used, from its size and its safe area, worked out again at every drawing: a phone, a folded or opened iPhone Duo, a window
 // beside another app and an iPad all come through here. Pure, tested with npm test. No device names and no "is it a tablet" checks.
 export type Insets = { left: number; right: number };
+/** The count on a tab's icon: a wider number hangs further out on the right, so the icon stays readable. */
+export const badgeAt = (n: number, side: boolean) => { const minWidth = n > 99 ? 32 : n > 9 ? 26 : 18; return { minWidth, end: -3 - (minWidth - 18) - (side ? 5 : 0), top: side ? -5 : -3 }; };
 /** The width of the tabs when they stand at the side. */
 export const BAR = 88;
 /** A list and the page of one of its rows stand side by side from this much free width. */

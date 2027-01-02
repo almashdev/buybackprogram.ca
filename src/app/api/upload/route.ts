@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   if (kind === 'receipt') {
     const staff = await getStaff();
     if (!staff) return no('Your session ended. Sign in again, then press Retry.', 401);
-    if (staff.suspended || (staff.role !== 'admin' && staff.role !== 'finance')) return no('Receipts are added by Finance.', 403);
+    if (staff.role !== 'admin' && staff.role !== 'finance') return no('Receipts are added by Finance.', 403);
     if (!/^[0-9a-f-]{36}$/.test(s('expense_id') ?? '')) return no('That expense was not found.', 404);
     const r = await saveReceipt(file, s('expense_id')!, { staffId: staff.id, headers: req.headers, run: (name, p) => ask('staff_do', name, p) });
     return Response.json(r, { status: r.ok ? 201 : r.status, headers: { 'cache-control': 'no-store' } });

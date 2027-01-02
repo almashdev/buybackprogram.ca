@@ -13,7 +13,7 @@ export default async function WritePage() {
     <>
       <Head title="Write to everybody who waits" purpose="Read who gets it and the words. Take the tick away to leave a person out. Then send once."><Link className="pb pb--ghost btn--sm" href="/staff/inbox">Back to the inbox</Link></Head>
       <Card title={d.count ? `Who gets it: ${d.count > d.rows.length ? `the first ${d.rows.length} of ${d.count}` : d.count}` : 'Nobody to write to'}>
-        <p className="pm" style={{ marginBottom: '.5rem' }}>{d.count ? 'The longest wait is first. They keep their place in the inbox until somebody answers them.' : `Nobody of the last ${d.days} days waits without an answer, a person, an agent or an email today.`}{me.role === 'admin' ? <> The words are in <Link className="underline" href="/admin/settings">Settings</Link>, Leads and timers.</> : null}</p>
+        <p className="pm" style={{ marginBottom: '.5rem' }}>{d.count ? 'The longest wait is first. They keep their place in the inbox until somebody answers them.' : `Everybody who wrote in the last ${d.days} days has an answer, or is with a person or an agent, or had an email from us today.`}{me.role === 'admin' ? <> The words are in <Link className="underline" href="/admin/settings">Settings</Link>, Leads and timers.</> : null}</p>
         <WaitsWrite d={d} rows={d.rows.map((r) => ({ id: r.id, who: r.name || r.email, line: `${KIND[r.kind] ?? 'Message'}, ${r.email}, waits since ${when(r.since)}`, text: r.text }))} />
       </Card>
       <Card title="Left out"><Table caption="Left out" rows={d.out} empty="Nobody is left out." cols={[

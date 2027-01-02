@@ -5,6 +5,8 @@ export interface TermsState { version: number | null; wait: boolean; again: bool
 export interface PartnerTerms { active: boolean; ends_on?: string | null; end_days?: number; held_cents?: number; terms?: TermsState | null }
 
 const money = (cents: number) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
+/** What one device earns. No amount agreed yet: never "$0". */
+export const earns = (cents: number): string => (cents > 0 ? `You earn ${money(cents)} for each device we buy and pay for.` : 'We agree with you what each device we buy and pay for earns.');
 /** What the partner reads on top of their page: nothing while all is well. */
 export const partnerNotice = (p: PartnerTerms): string | null =>
   !p.active ? (p.ends_on ? `This partnership ended. The last day was ${p.ends_on}. What you earned until then is still paid.` : 'This partnership is paused. Your link still works, but new sales do not earn a commission.')

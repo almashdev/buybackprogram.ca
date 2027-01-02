@@ -7,6 +7,10 @@ create temp table ch1 as select app.chat_send('{"visitor":"chat-visitor-1","body
 select test.eq('a price question with model, storage and condition gets the table price', (select (j #>> '{answer,price_cents}')::integer from ch1),
   (select dp.price_cents from app.device_price dp join app.device_model m on m.id = dp.model_id where m.slug = 'iphone-13' and dp.storage = '128GB' and dp.condition = 'good'));
 select test.ok('the answer names that price and no other number is made up', (select j #>> '{answer,text}' like '%' || app.money((j #>> '{answer,price_cents}')::integer) || '%' and (j ->> 'needs_ai')::boolean = false from ch1));
+-- asked again: the same price is not said twice in a row (0173)
+select app.chat_send(jsonb_build_object('token', j ->> 'token', 'body', 'How much is an iPhone 13 128GB in good condition worth?')) ->> 'needs_ai' as again from ch1 \gset
+select test.eq('the same price question again goes to the next step', :'again' || ' ' || (select count(*) from app.chat_message where chat_id = (select id from app.chat where token = (select j ->> 'token' from ch1)) and source = 'price_table'), 'true 1');
+select test.ok('another price is still answered at once', (select not (app.chat_send(jsonb_build_object('token', j ->> 'token', 'body', 'How much is an iPhone 14 Pro Max?')) ->> 'needs_ai')::boolean from ch1));
 select test.eq('a model alone gets the range of its current prices', (select app.chat_price_answer('what do you pay for an iphone 14 pro max') ->> 'kind'), 'range');
 select test.eq('the longest model name wins', (select app.chat_price_answer('selling my iPhone 14 Pro Max 256gb') ->> 'model'), 'iphone-14-pro-max');
 update app.device_price set active = false where model_id = (select id from app.device_model where slug = 'iphone-12');

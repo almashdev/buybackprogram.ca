@@ -28,7 +28,7 @@ export function EmailChoices({ load, save }: { load: () => Promise<Answer<Choice
   return (
     <>
       <Card>
-        <H2>Emails and texts you choose</H2><P quiet>{`For ${d.to}.`}</P>
+        <H2>{d.choose.some((r) => r.switches.some((s) => s.channel === 'text')) ? 'Emails and texts you choose' : 'Emails you choose'}</H2><P quiet>{`For ${d.to}.`}</P>
         {d.choose.map((r) => (
           <View key={r.code} style={{ gap: space.xs, paddingVertical: space.s, borderTopWidth: 1, borderTopColor: c.line }}>
             <Text style={{ color: c.text, fontWeight: '700' }}>{r.label}</Text><P quiet>{r.help}</P>

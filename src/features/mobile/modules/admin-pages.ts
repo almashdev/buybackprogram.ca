@@ -1,7 +1,7 @@
 // REQ-094, Admin slice: one builder per Admin page. Each takes what the website page reads from the database (same door
 // names, same shapes) and returns the page model the app draws, with the website's own words. Pure code, unit tested.
 import { KIND } from '../../../lib/lead-kinds.ts';
-import { stop } from '../../../lib/dates.ts';
+import { stop, upFirst } from '../../../lib/dates.ts';
 import { greetingDay } from '@almash/kit/greetings/model';
 import { extra, greetingNote, type Greetings } from '../../greetings/words.ts';
 import { cadExact, exact } from '../../../lib/cad.ts';
@@ -87,7 +87,6 @@ export interface Setting { key: string; value: string | number | boolean; label:
 export interface LegalRow { code: string; version: number; title: string; status: string; body_md?: string; sign_by?: string | null }
 export interface EmailRule { template: string; label: string | null; default: 'now' | 'digest' | 'off'; mine: 'now' | 'digest' | 'off' | null; locked: boolean }
 export const GROUPS: Record<string, string> = { site: 'Site facts and promises', pricing: 'Pricing rules', leads: 'Leads and timers', sales: 'Offers, routes and returns', payout: 'Payout methods and limits', identity: 'ID checks and seller accounts', email: 'Email', search: 'Search', bulk: 'Bulk deals', careers: 'Careers', chat: 'Chat and the assistant', reviews: 'Reviews', games: 'Prize game', partners: 'Referral partners', outreach: 'Outreach', shop: 'Shop', risk: 'Risk and data retention', usage: 'Usage guard', access: 'Sign-in and API access' };
-const upFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export function settingsPage(rowsIn: Setting[], legal: LegalRow[], emailRules: EmailRule[], choices: ChoiceAdmin[] = []): AdminPage {
   const groups: Array<[string, string]> = [...Object.entries(GROUPS), ...[...new Set(rowsIn.map((r) => r.grp))].filter((g) => !(g in GROUPS)).map((g): [string, string] => [g, upFirst(g)])];
   const one = (r: Setting): Row => {

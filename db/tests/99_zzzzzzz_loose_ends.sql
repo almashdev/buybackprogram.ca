@@ -77,6 +77,19 @@ select test.throws('also when a payout is approved already', format($$select pg_
 update app.payout set status = 'due', prepared_by = null, approved_by = null where id = :'p1';
 select test.ok('the seller and staff both see what is waited for', app.seller_sale(:'x1', :'s1') #>> '{sign_again,reason}' like 'The last name%' and app.seller_sale(:'x1', :'s1') #>> '{sign_again,bill_text}' like '%replaces the one signed by Lee Exmaple%'
   and pg_temp.door('fin', 'staff_read', 'sale_get', jsonb_build_object('id', :'s1')) #>> '{sign_again,by}' is not null);
+-- nobody signs: two reminders by day, then a To do for Sales
+select (date_trunc('day', now() at time zone 'America/Toronto') + interval '11 hours') at time zone 'America/Toronto' as noon \gset
+create function pg_temp.asked_again(p_sale text) returns bigint language sql as $$ select count(*) from app.notification_outbox where code = 'bill_of_sale_ready' and vars ->> 'sale_id' = p_sale $$;
+select app.sign_again_tick(:'noon'::timestamptz + interval '2 days');
+select test.eq('no reminder in the first days', pg_temp.asked_again(:'s1'), 1);
+select app.sign_again_tick(:'noon'::timestamptz + interval '4 days' + interval '11 hours');
+select test.eq('none at night', pg_temp.asked_again(:'s1'), 1);
+select app.sign_again_tick(:'noon'::timestamptz + interval '4 days'), app.sign_again_tick(:'noon'::timestamptz + interval '4 days' + interval '1 hour');
+select test.eq('one after three days, once', pg_temp.asked_again(:'s1'), 2);
+select app.intake_followups(:'noon'::timestamptz + interval '8 days'); select app.sign_again_tick(:'noon'::timestamptz + interval '9 days');
+select test.eq('one more after seven, from the minute job', pg_temp.asked_again(:'s1') || ' ' || (select count(*) from app.todo where source = 'sale_sign_again:' || :'s1'), '3 0');
+select app.sign_again_tick(:'noon'::timestamptz + interval '11 days'), app.sign_again_tick(:'noon'::timestamptz + interval '12 days');
+select test.eq('then a person calls: one To do, no email', pg_temp.asked_again(:'s1') || ' ' || (select count(*) || ' ' || min(role) from app.todo where source = 'sale_sign_again:' || :'s1' and done_at is null), '3 1 sales');
 select test.throws('the private link alone does not sign', format($$select app.seller_act(%L, null, null, 'sign_again', pg_temp.form('Lee Example'))$$, :'t1'), 'Sign in to your account');
 select test.throws('nor does the first form', format($$select app.seller_act(%L, null, null, 'accept', pg_temp.form('Lee Example'))$$, :'t1'), '%');
 select test.throws('another seller cannot sign', format($$select app.seller_act(null, %L, %L, 'sign_again', pg_temp.form('Lee Example'))$$, (select id from app.seller where id <> :'x1' and deleted_at is null limit 1), :'s1'), 'not found');
@@ -85,6 +98,8 @@ select test.throws('every declaration is needed', format($$select app.seller_act
 select test.throws('and an address', format($$select app.seller_act(null, %L, %L, 'sign_again', pg_temp.form('Lee Example', '{"address": {}}'))$$, :'x1', :'s1'), 'postal code');
 select app.seller_act(null, :'x1', :'s1', 'sign_again', pg_temp.form('lee example', '{"payout_method": "cheque", "payout_detail": "x"}'));
 select test.ok('the new copy is signed, says what it replaces and has its fingerprint', (select signer_name = 'lee example' and body like '%replaces the one signed by Lee Exmaple%' and sha256 = encode(sha256(convert_to(body, 'UTF8')), 'hex') and body not like '%{{%' and signer_email = 'one@loose.example.test' from app.agreement where sale_id = :'s1'));
+select app.sign_again_tick();
+select test.ok('signed: the To do closes', not exists (select 1 from app.todo where source = 'sale_sign_again:' || :'s1' and done_at is null));
 select test.eq('the way to be paid did not move', (select payout_method || ' ' || payout_detail from app.seller where id = :'x1'), 'etransfer pay@loose.example.test');
 select test.throws('it is signed once', format($$select app.seller_act(null, %L, %L, 'sign_again', pg_temp.form('Lee Example'))$$, :'x1', :'s1'), 'Nothing waits');
 select test.ok('the seller gets the copy and staff are told', exists (select 1 from app.notification_outbox where code = 'bill_of_sale_signed' and dedupe_key like 'bos-signed-again:%' and to_address = 'one@loose.example.test') and exists (select 1 from app.notification_outbox where code = 'staff_bill_signed_again' and vars ->> 'sale_code' = :'c1'));

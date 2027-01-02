@@ -2,6 +2,7 @@ import { pageField } from '@almash/kit/track';
 import 'server-only';
 import { refusalMessage } from '@almash/kit/db';
 import { answerEach, escalationFor, isOwnCase, siteAnswer as kitAnswer } from '@almash/kit/chat';
+import { notAgain, turnsBefore } from '@/features/chat/again';
 import { buybackChat } from '@/features/chat/brand';
 import { HOLD, siteAnswer } from '@/features/chat/topics';
 import { fakeAnswer, type Faq } from '@/integrations/llm/fake';
@@ -27,7 +28,7 @@ export async function chatSend(b: { token?: unknown; body?: unknown; visitor?: u
     const why = r.needs_ai ? escalationFor(body) : null;
     if (why && why !== 'problem') { if (HOLD[why]) await rpc('chat_bot_say', { p_token: r.token, p_body: HOLD[why], p_source: 'faq' }); await rpc('chat_handoff', { p_token: r.token, p_why: `instant reply: ${why}` }); }
     else if (r.needs_ai) {
-      await answer(r.token, body, r.faq ?? []);
+      await answer(r.token, body, r.faq ?? [], seller);
     }
     return { ok: true, token: r.token };
   } catch (e) { return { ok: false, message: refusalMessage(e) }; }
@@ -35,12 +36,12 @@ export async function chatSend(b: { token?: unknown; body?: unknown; visitor?: u
 
 /** Each question of the message: the site's own answer, the database's FAQ, then the website's AI. What is still open goes on to an agent or
  *  a person, under the answers we have (REQ-142). */
-async function answer(token: string, body: string, faq: Faq[]): Promise<void> {
-  const s = await siteFacts(), code: string[] = [], ai: string[] = [];
+async function answer(token: string, body: string, faq: Faq[], seller: { id: string } | null): Promise<void> {
+  const [s, chat] = await Promise.all([siteFacts(), chatView(token, seller).catch(() => null)]), history = turnsBefore(chat?.messages ?? []), code: string[] = [], ai: string[] = [];
   const { open } = await answerEach(body, async (q, whole) => {
-    const known = isOwnCase(whole) ? null : siteAnswer(q, s), said = known ?? fakeAnswer(q, faq);
+    const known = isOwnCase(whole) ? null : siteAnswer(q, s), said = notAgain(history, known ?? fakeAnswer(q, faq));
     if (said !== 'NO_ANSWER') { code.push(said); return said; }
-    const a = await Promise.resolve(siteAi()).then((m) => kitAnswer(buybackChat(s, faq), m, { text: q, whole, waits: true })).catch(() => null);
+    const a = await Promise.resolve(siteAi()).then((m) => kitAnswer(buybackChat(s, faq), m, { text: q, whole, history, waits: true })).catch(() => null);
     if (a) ai.push(a.reply);
     return a?.reply ?? null;
   });

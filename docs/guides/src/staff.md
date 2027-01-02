@@ -187,7 +187,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. A seller corrects their own name in their account. You get an alert while a sale is open, and the sale shows the earlier name. A payout that was not sent starts over, and the ID is checked again with the new name.
 2. On the sale page, find **Bill of sale** and open **Ask for a new signature**. Type what is wrong: the seller reads it. Press **Ask the seller to sign again**.
-3. The seller gets an email and signs in their account, with the name on the account. The payout waits until they do.
+3. The seller gets an email and signs in their account, with the name on the account. The payout waits until they do. No signature after 3 and 7 days: the site reminds them each time. Three days after that Sales gets a To do to call.
 4. The earlier copy stays on the sale, marked as replaced. You get an alert when the new one is signed.
 
 > Note: this works until the sale is paid out. Nobody signs for the seller.

@@ -1,7 +1,7 @@
 // Seller pages for the native app: the data of each site page, shaped into the words the site shows. Pure (unit tested).
 import { lineDetail, priceRows, type QuoteList } from '../../../lib/quote-list.ts';
 import { CONSENT_TEXT } from '@almash/kit/esign';
-import { endView, partnerNotice, TERMS_BOX, termsView, type PartnerTerms } from '../../partner/words.ts';
+import { earns, endView, partnerNotice, TERMS_BOX, termsView, type PartnerTerms } from '../../partner/words.ts';
 import { STATUS, cap, longDate, longWhen } from './seller-core.ts';
 import { KINDS, monthLabel, outcome, sums, type Statement } from '../../partner-statements/doc.ts';
 import { cadExact, exact } from '../../../lib/cad.ts';
@@ -270,7 +270,7 @@ interface PortalIn extends PartnerTerms { name: string; slug: string; commission
 export function shapePartner(p: PortalIn, appUrl: string, token = '') {
   const link = `${appUrl}/?ref=${p.slug}`;
   return { title: `${p.name}: your partner page`, paused: partnerNotice(p), terms: termsView(p, appUrl, token), agree: `${TERMS_BOX} ${CONSENT_TEXT}`, end: endView(p), link,
-    link_text: `Share it with people who have a phone, tablet or laptop to sell. A request made within 30 days of opening your link is yours. You earn ${exact(p.commission_cents)} for each device we buy and pay for.${typeof p.next_cents === 'number' ? ` From ${p.next_from} it is ${exact(p.next_cents)}.` : ''}`,
+    link_text: `Share it with people who have a phone, tablet or laptop to sell. A request made within 30 days of opening your link is yours. ${earns(p.commission_cents)}${typeof p.next_cents === 'number' ? ` From ${p.next_from} it is ${exact(p.next_cents)}.` : ''}`,
     stats: [['Requests, 30 days', String(p.leads_30d)], ['Requests in all', String(p.leads)], ['Owed to you', cadExact(p.owed_cents)], ['Paid to you', cadExact(p.paid_cents)]] as Array<[string, string]>,
     statements: (p.statements ?? []).map((s) => ({ title: monthLabel(s.month), text: outcome(s), pdf: `${appUrl}/partner/${token}/statement/${s.month.slice(0, 7)}/pdf`,
       rows: [...s.lines.map((l) => ({ left: `${l.label}, ${longDate(l.on)}${l.kind === 'earning' ? '' : `, ${KINDS[l.kind].toLowerCase()}`}${l.why ? `: ${l.why}` : ''}`, right: cadExact(l.cents) })), ...sums(s).map(([left, right]) => ({ left, right }))] })),

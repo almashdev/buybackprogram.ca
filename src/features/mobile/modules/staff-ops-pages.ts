@@ -1,7 +1,7 @@
 // The staff pages of the website as app pages (staff-ops-model.ts): the same titles, words, tables and forms, built from the
 // same database reads. Pure: no server import, so each builder is unit tested with sample data.
 import { extra } from '../../greetings/words.ts';
-import { shortDay, stop } from '../../../lib/dates.ts';
+import { shortDay, stop, upFirst } from '../../../lib/dates.ts';
 import { STATE_WORD, stateLine, type DocRow, type DocView } from '@almash/kit/sign-docs';
 import { agentState, SOURCE_WORDS, STATUS_WORDS, type AgentOverview } from '@almash/kit/agents';
 import { DONE as AGENT_DONE } from '../../agents/words.ts';
@@ -398,7 +398,7 @@ export function invoicePage(i: Invoice, form: InvoiceForm | null, origin: string
   const d = i.doc, w = i.draft, sent = i.versions.length > 0, show = w ?? d, id = i.id, edit = i.may_write && i.status !== 'void' && !!form, b: Block[] = [];
   if (w && sent) b.push({ t: 'note', kind: 'warn', text: `Version ${w.version} waits to be sent. They still have version ${d.version}, ${cadExact(d.total_cents)}.` });
   if (w?.hst_cents && form && !form.hst_ready) b.push({ t: 'note', kind: 'bad', text: 'It charges HST, and our GST/HST number is not in Settings yet. An Admin adds it, or take HST off the lines.' });
-  b.push({ t: 'kv', rows: kv([['For', [show.to.company, show.to.name].filter(Boolean).join(', ')], ['Email', show.to.email], ['State', d.late ? 'late' : STATES[d.state]], ['Date', shortDay(d.issued_on)], ['Due', shortDay(show.due_on)], ['Before tax', show.hst_cents ? cadExact(show.subtotal_cents) : null], [taxLabel(show.hst_bps), show.hst_cents ? cadExact(show.hst_cents) : null],
+  b.push({ t: 'kv', rows: kv([['For', [show.to.company, show.to.name].filter(Boolean).join(', ')], ['Email', show.to.email], ['State', upFirst(d.late ? 'late' : STATES[d.state])], ['Date', shortDay(d.issued_on)], ['Due', shortDay(show.due_on)], ['Before tax', show.hst_cents ? cadExact(show.subtotal_cents) : null], [taxLabel(show.hst_bps), show.hst_cents ? cadExact(show.hst_cents) : null],
     ['Total', cadExact(show.total_cents)], ['Paid', d.paid_cents ? cadExact(d.paid_cents) : null], ['Still owed', i.status === 'sent' ? cadExact(d.owed_cents) : null], ['Note', show.notes], ['Lead', i.lead?.name], ['Partner', i.partner], ['Shop devices', i.shop.join(', ')], ['Emailed', i.mailed_at ? `${when(i.mailed_at)} to ${i.sent_to}` : null],
     ['Reminders', i.reminders ? `${i.reminders}, last ${shortDay(i.reminded_on)}` : null], ['Void', i.void_reason]]) });
   b.push({ t: 'list', title: 'Lines', empty: 'No lines yet.', items: show.lines.map((l, n) => ({ key: `l${n + 1}`, title: l.description, lines: [`${l.quantity} x ${cadExact(l.unit_cents)}: ${cadExact(l.amount_cents)}`, l.hst ? 'HST added' : 'No HST'],
