@@ -4,6 +4,7 @@ export const SAMPLES = {
   invoice_number: 'INV-1042', invoice_token: 'sample-token', from_name: 'BuyBack Program', total: '$1,356', owed: '$856', due_on: 'January 16, 2027', etransfer: 'pay@example.test', changed: false, version: '2', late: true, amount: '$500', paid_on: 'January 5, 2027', is_paid: false,
   document_number: 'DOC-1042', document_title: 'Pickup form for Example Dental Group', sign_by: 'January 9, 2027', sign_url: 'https://buybackprogram.ca/sign/sample-link', withdrawn_why: 'The pickup is cancelled.',
   paragraphs: [{ text: 'I am Sam from BuyBack Program. We buy used phones, tablets and laptops from companies.' }, { text: 'Reply to this email, or use the button below.' }], contact_reason: 'Example Dental Group published this address for its business on dental.example.test',
+  words: 'You wrote to us about selling your iPhone 13, and we have not answered yet. We are sorry for the wait. A person on our team reads what you sent and answers you. Do you want to add something? Reply to this email.',
   from_day: 'January 8', stays: false, partner_name: 'Example Repair Shop', partner_token: 'sample-partner-token', to_void: 'prepaid label Canada Post 7023210039414604', who: 'The seller',
   plan_name: 'Pro', until: 'January 31', has_until: true,
   has_list: true, has_ask: true, list_total: '$915', device_rows: [{ label: 'iPhone 13, 128GB, Good x 2', amount: '$305 each', final: '$260 each' }, { label: 'iPad Air, 64GB, Like new', amount: '$305', final: 'as agreed' }, { label: 'Galaxy S22, 128GB, Fair', amount: 'Ask us', final: 'as agreed' }],

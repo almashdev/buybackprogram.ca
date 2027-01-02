@@ -57,6 +57,7 @@
   "final_offer_signed": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert", "card", "widget"], "opens": "/account/sales/:id"},
   "game_code": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/account"},
   "game_code_reminder": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing: email only"},
+  "lead_still_waiting": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/account"},
   "lead_staff_message": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/account"},
   "holiday_greeting": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing: email only"},
   "outreach_bulk": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing to a company without an account: email only"},

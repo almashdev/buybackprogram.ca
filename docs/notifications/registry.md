@@ -136,6 +136,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `outreach_bulk` | seller | marketing | A company on the outreach list, once an Admin approved the text. Three messages at most, off as shipped. | yes |
 | `outreach_partner` | seller | marketing | A shop on the outreach list, once an Admin approved the text. Three messages at most, off as shipped. | yes |
 | `partner_commission_changed` | seller | transactional | An Admin changes the commission of a referral partner. A lower one some days (setting) before it starts. | yes |
+| `lead_still_waiting` | seller | transactional | Staff press Write to everybody who waits, after they read who and what. | yes |
 | `request_declined` | seller | transactional | Sales tell a seller that we cannot buy the device. | yes |
 | `request_needs_info` | seller | transactional | Sales ask a seller for a missing detail. | yes |
 | `sale_cancelled_by_seller` | seller | transactional | A seller cancels a sale before sending the device. | yes |

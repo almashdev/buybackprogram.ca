@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
 import { CallButton } from '@/features/portal/CallButton';
-import { KIND, SELLS, what, type Lead, whoOf } from '@/features/portal/leads';
+import { KIND, SELLS, turnOf, what, type Lead, whoOf } from '@/features/portal/leads';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
 import { mayOffer, ownSales } from '@/lib/lead-sales';
 import { cadExact } from '@/lib/cad';
@@ -39,15 +39,17 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   const canAnswer = open && !!l.email && offer && SELLS.includes(l.kind);
   const hidden = (l.phone_people ?? []).filter((p) => !(l.phone_unlocks ?? []).some((u) => u.staff_id === p.id));
   const full = l.phone && !l.phone.includes('•');
+  const turn = turnOf(l), theirs = !!turn && !l.offered_mine && me.role !== 'admin'; // in the turn of a colleague nobody else takes it
   const next = nextLine({ status: l.status, follow_up_at: src?.follow_up_at });
   return (
     <>
       <Head title={`${KIND[l.kind] ?? 'Lead'}: ${whoOf(l)}`} purpose={what(l) || undefined}>
         {l.kind !== 'unfinished' && l.kind !== 'game' ? <Link className="pb" href={`/staff/inbox?c=lead:${id}`}>Conversation</Link> : null}
-        {open && !l.owner_id ? <ActForm call="staff_do" name="lead_claim" guide="lead-claim" hidden={{ id }} label="Claim this lead" variant="primary" done="It is yours." /> : null}
+        {open && !l.owner_id && !theirs ? <ActForm call="staff_do" name="lead_claim" guide="lead-claim" hidden={{ id }} label="Claim this lead" variant="primary" done="It is yours." /> : null}
         {open && l.mine ? <ActForm call="staff_do" name="lead_release" hidden={{ id }} label="Release to the pool" /> : null}
-        {open ? <ActForm call="staff_do" name="lead_hold" hidden={{ id }} label="Hold: I am on a call" done="Held for you." /> : null}
+        {open && !theirs ? <ActForm call="staff_do" name="lead_hold" hidden={{ id }} label="Hold: I am on a call" done="Held for you." /> : null}
       </Head>
+      {turn ? <p className="pm" role="status" style={{ marginBottom: '1rem' }} data-testid="turn"><b>{turn}.</b> After that everybody in Sales can take it.</p> : null}
       {(await searchParams).call === 'no' ? <p className="pm" role="alert" style={{ marginBottom: '1rem' }}><b>The call result was not saved. The lead may have changed: look at its status, then try again.</b></p> : null}
       {open && l.kind === 'unfinished' ? <p className="pm" style={{ marginBottom: '1rem' }} data-testid="unfinished">They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</p> : null}
       <div className="pgrid">

@@ -13,6 +13,7 @@
   "/staff/sales/[id]": "StaffSale",
   "/staff/sales/[id]/test/[device]": "StaffDeviceTest",
   "/staff/inbox": "StaffInbox",
+  "/staff/inbox/write": "StaffInboxWrite",
   "/staff/chats": "StaffInbox",
   "/staff/chats/[id]": "StaffInbox",
   "/staff/unanswered": "StaffInbox",

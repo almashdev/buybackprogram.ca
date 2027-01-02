@@ -127,6 +127,7 @@
   "/staff/guide": "StaffGuide",
   "/staff/identity": "Identity",
   "/staff/inbox": "StaffInbox",
+  "/staff/inbox/write": "StaffInboxWrite",
   "/staff/intake": "Board",
   "/staff/invoices": "Invoices",
   "/staff/invoices/[id]": "Invoice",

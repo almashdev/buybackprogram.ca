@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-turns', date: '2027-01-02', summary: 'New leads go round Sales in turns, and one message reaches everybody who waits.',
+    items: [
+      'Sales: a new lead is offered to one person at work first. Your alert says Your turn and until when. Then everybody in Sales can take it, then an Admin hears of it.',
+      'Sales: nobody can claim or answer a lead that a colleague has, is on a call with, or has the turn for.',
+      'Sales: Inbox has Write to everybody who waits. Read who and what, take people out, then send once. They stay in the inbox until somebody answers.',
+      'Admins: the minutes of a turn, who counts as working and the words of the message are in Settings, Leads and timers. 0 minutes switches the turns off.'
+    ] },
   { release: 'p2027-01-02-inbox', date: '2027-01-02', summary: 'One inbox for chats, emails, forms and messages on a sale.',
     items: [
       'Sales: Inbox takes the place of Chats and Unanswered. Who waits comes first, and one conversation has everything a person wrote.',

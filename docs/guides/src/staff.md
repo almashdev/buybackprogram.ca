@@ -58,6 +58,8 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 > Good to know: **Unfinished form** means that the person typed their contact in a form and left without sending it. The lead comes ten minutes later. Nothing is sent to them by itself. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.
 
+> Good to know: a new lead has turns. First one Sales person at work gets it, **Your turn** in the alert, for five minutes. Then everybody in Sales can take it. Ten minutes later an Admin hears of it. You are at work when you used the site or the app in the last half hour, or inside your call hours, and not on a day off. In the turn of a colleague you can read the lead and write a note, but not claim or answer it. With one person in Sales there are no turns.
+
 > Good to know: a new lead that nobody takes alerts Sales again after an hour, then after two, four and more, five times at most, between 8 am and 9 pm.
 
 > Tip: a seller who left a phone number gets a call first. The lead page says so until the first reply is logged.
@@ -210,6 +212,13 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 8. In a chat, the assistant answers prices from the price table and common questions from our FAQ. It never makes up a price. Anything else, or a visitor who asks for a person, waits for you. When you answer or take the chat, the assistant stays quiet in it.
 9. A visitor who waits 30 minutes for a person is told once, in the chat and by email, that we still have the question. You get the alert again every hour between 8 am and 9 pm until somebody answers.
 10. Done with a chat? Press **Close the chat** under the conversation. It also closes by itself a day after its last message. A visitor who gave an email gets the transcript. Write in a closed chat to open it again. A waiting chat without an email address closes 3 days after the visitor was last there.
+
+**Write to everybody who waits**
+
+1. In **Inbox**, press **Write to everybody who waits**. Nothing is sent yet.
+2. Read who gets it and the exact email for each person. Take the tick away to leave a person out. In the app, switch them off.
+3. Press **Send**. Each person gets it once, and each lead has it in its history. It is no answer: they stay in **Inbox** until somebody answers them.
+4. **Left out** says why the others get nothing: they asked for no email, were written to today, have a person or an agent on it, or left only a phone number. Call those with a number.
 
 ## Reviews and bonus codes {#reviews}
 > blurb: Publish what sellers write; make a code to say thank you.
