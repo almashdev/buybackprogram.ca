@@ -148,6 +148,29 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 > Important: nobody approves a payout they prepared themselves.
 
+## Run the week's payouts {#payout-run}
+> blurb: For Finance and Admins: sellers, partners and staff on one page, one approval.
+
+1. Open **Payout run**. Once a week it collects by itself what is due to sellers, partners and staff. Press **Start a run now** to make one on another day.
+2. Read each row: who, how much, where it goes and why it is due. A row with something in its way says what it is and waits for the next run. To hold one back, open **Leave it out** and say why.
+3. Press **Checked: send on**. When something changed since it was collected, press **Collect again** first.
+4. An Admin who did not prepare it presses **Approve**. One approval counts for every row.
+5. Send each payment from the bank, type its reference on the row and press **Paid**. Sellers hear about it as always. A payment that Airwallex has is ticked off by itself.
+6. When an amount, a name or where the money goes changes after the approval, the row drops out and you get an alert. Do not pay it: it comes again with the next run.
+7. To stop early, open **End this run** and say why. What is not paid comes again.
+
+> Important: sellers are promised their money in 24 hours. Do not hold a seller back for the weekly run: pay them on **Payouts**, and the row is ticked off here.
+
+## Partner statements {#partner-statements}
+> blurb: For Finance and Admins: what each referral partner earned in a month.
+
+1. Open **Partner statements**. Early each month a draft is made for each partner who earned something. **Draft what is missing** makes one now.
+2. Open a statement and read its lines. Each sale counts once. **Not counted yet** means that the sale behind it is not settled: it comes on a later statement.
+3. Something is wrong: use **Add a correction**. Choose **Take it off** or **Add it**, type the amount and say what it corrects. The partner reads that.
+4. Press **Checked**. An Admin who did not check it, and made no correction on it, presses **Approve it**. The partner then gets an email, and the statement with its PDF stands on their page.
+5. An amount under the smallest payment is carried to the next statement. The rest is paid with the **Payout run**.
+6. An approved statement does not change. Before it is paid, an Admin can open **Void it**: a new draft takes its place. After that, add a correction to the next one.
+
 ## Ask for a new signature {#sign-again}
 > blurb: For Sales, Finance and Admin: the signed copy has a mistake.
 
@@ -357,7 +380,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 1. Open **Commissions**. Every paid device on a sale you own counts; the more devices in the month, the higher the amount for all of them (the tiers are listed on the page).
 2. A payout corrected down after it was sent takes the same share back, shown on its line.
-3. When an Admin locks the month you get your statement by email.
+3. When an Admin locks the month you get your statement by email. It is paid with the next payout run, and the page then shows the day.
 
 ## Money {#money}
 > blurb: For Finance: expenses and the monthly statement.

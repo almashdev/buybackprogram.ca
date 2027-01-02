@@ -165,8 +165,8 @@ test('partner page', () => {
   const p = shapePartner({ name: 'Test Partner', slug: 'test-partner', commission_cents: 1000, active: false, leads_30d: 2, leads: 5, owed_cents: 3000, paid_cents: 2000, earnings: [{ at: '2026-01-02T15:00:00Z', cents: 1000, paid_at: null, device: 'Test Phone' }] }, 'https://example.test');
   assert.equal(p.link, 'https://example.test/?ref=test-partner');
   assert.ok(p.paused);
-  assert.equal(p.earnings[0]?.right, '$10 (owed)');
-  assert.equal(p.stats[2]?.[1], '$30');
+  assert.equal(p.earnings[0]?.right, '$10.00 (owed)');
+  assert.equal(p.stats[2]?.[1], '$30.00');
 });
 
 test('a list of devices: each with its own price on the request, the offer and the final offer', () => {

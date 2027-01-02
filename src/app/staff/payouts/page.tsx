@@ -25,7 +25,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
   const [d, b] = await Promise.all([ask<D>('staff_read', 'payouts_list', { view: view === 'days' || view === 'banks' ? 'sent' : view }), view === 'banks' ? ask<Banks>('staff_read', 'payout_banks') : null]);
   return (
     <>
-      <Head title="Payouts" purpose={`Finance sends up to ${cad(d.limit_cents)} alone. Above that, an Admin who did not prepare it approves first.`}><form action="/staff/payouts/export" method="get"><button className="pb">Download the ledger (CSV)</button></form></Head>
+      <Head title="Payouts" purpose={`Finance sends up to ${cad(d.limit_cents)} alone. Above that, an Admin who did not prepare it approves first.`}><Link className="pb" href="/staff/payout-run">Payout run</Link><form action="/staff/payouts/export" method="get"><button className="pb">Download the ledger (CSV)</button></form></Head>
       <Tiles items={[{ k: 'To pay', v: <>{d.totals.due_count} <small>{cad(d.totals.due_cents)}</small></>, warn: d.totals.due_count > 0 }, { k: 'To approve', v: d.totals.to_approve, warn: d.totals.to_approve > 0, href: '/staff/payouts?view=approve' }, { k: 'Sent today', v: cad(d.totals.sent_today_cents) }, { k: 'Sent in 30 days', v: cad(d.totals.sent_30d_cents) }]} />
       <Tabs current={`/staff/payouts?view=${view}`} items={VIEWS.map(([v, l]) => [`/staff/payouts?view=${v}`, l] as [string, string])} />
       {view === 'banks' && b ? <>

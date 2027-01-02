@@ -9,6 +9,7 @@ import { newsLines, type ShopNewsStats } from '../../shop/news-stats.ts';
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model';
 import { cad, csvCell, monthLabel, monthOf, when } from './staff-ops-shape.ts';
 import { cadExact } from '../../../lib/cad.ts';
+import { commissionPaid } from '../../payout-run/run.ts';
 import { LIST_VIEWS, METHODS, STATES, TONE, personLabel, taxLabel, type Form as InvoiceForm, type Invoice, type List as InvoiceList } from '../../invoices/doc.ts';
 import { bankVerifyAct, banksSwitch, commissionAdmin, moneyAdmin, payoutAdminActs, reviewAdmin, type Me } from './staff-ops-admin.ts';
 
@@ -133,14 +134,14 @@ export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, c
 }
 
 // ---- Commissions
-export interface CommissionsData { month: string; locked: boolean; rows: Array<{ staff_id: string; name: string; devices: number; per_device: number; cents: number; taken_back: number }>; tiers: Array<{ min_devices: number; per_device_cents: number }>;
+export interface CommissionsData { month: string; locked: boolean; paid?: Record<string, { cents: number; paid_at: string | null }>; rows: Array<{ staff_id: string; name: string; devices: number; per_device: number; cents: number; taken_back: number }>; tiers: Array<{ min_devices: number; per_device_cents: number }>;
   lines: Array<{ sale_code: string; sale_id: string; devices: number; cents: number; kind: string; note: string | null; at: string }> }
 export function commissionsPage(d: CommissionsData, month: string, me: { id: string; role: string }): Page {
   const mine = d.rows.find((r) => r.staff_id === me.id);
   const blocks: Block[] = [];
-  if (mine) blocks.push({ t: 'kv', title: `${monthLabel(month)}${d.locked ? ' (locked)' : ''}`, rows: [['Paid devices', String(mine.devices)], ['Per device this month', cad(mine.per_device)], ['Taken back', cad(-mine.taken_back)], ['Commission', cad(mine.cents)]] });
+  if (mine) blocks.push({ t: 'kv', title: `${monthLabel(month)}${d.locked ? ' (locked)' : ''}`, rows: [['Paid devices', String(mine.devices)], ['Per device this month', cad(mine.per_device)], ['Taken back', cad(-mine.taken_back)], ['Commission', cad(mine.cents)], ...(d.paid?.[mine.staff_id] ? [['Paid', commissionPaid(d.paid[mine.staff_id])] as [string, string]] : [])] });
   else if (me.role === 'sales') blocks.push({ t: 'text', title: `${monthLabel(month)}${d.locked ? ' (locked)' : ''}`, text: 'No paid devices on your sales yet this month.' });
-  if (me.role === 'admin') blocks.push({ t: 'table', title: `${monthLabel(month)}${d.locked ? ' (locked)' : ''}`, head: ['Person', 'Devices', 'Per device', 'Taken back', 'Commission'], empty: 'No commissions this month.', rows: d.rows.map((r) => [r.name, String(r.devices), cad(r.per_device), cad(-r.taken_back), cad(r.cents)]) });
+  if (me.role === 'admin') blocks.push({ t: 'table', title: `${monthLabel(month)}${d.locked ? ' (locked)' : ''}`, head: ['Person', 'Devices', 'Per device', 'Taken back', 'Commission', 'Paid'], empty: 'No commissions this month.', rows: d.rows.map((r) => [r.name, String(r.devices), cad(r.per_device), cad(-r.taken_back), cad(r.cents), commissionPaid(d.paid?.[r.staff_id])]) });
   blocks.push({ t: 'list', title: 'Your sales behind it', empty: 'Nothing yet.', items: d.lines.map((l, i) => ({ key: `${l.sale_id}-${i}`, title: l.sale_code, to: `/staff/sales/${l.sale_id}`, lines: [...(l.note ? [l.note] : []), when(l.at)], badges: [l.kind === 'earned' ? badge(`${l.devices} paid devices`, 'ok') : badge(`${cad(-l.cents)} taken back`, 'warm')] })) });
   blocks.push({ t: 'table', title: 'Tiers', head: ['From devices in the month', 'Per device'], empty: 'Nothing here yet.', rows: d.tiers.map((t) => [String(t.min_devices), cad(t.per_device_cents)]) });
   blocks.push(...commissionAdmin(d.locked, month, me));

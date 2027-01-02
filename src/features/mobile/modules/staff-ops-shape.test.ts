@@ -41,7 +41,7 @@ test('words and csv cells match the website', () => {
   assert.equal(isMonth('2026-12-05'), false);
 });
 test('money out is shaped only on its own list, with the website form fields', () => {
-  assert.deepEqual(Object.keys(MONEY_ACTIONS).sort(), ['payout_awx_queue', 'payout_fail', 'payout_send']);
+  assert.deepEqual(Object.keys(MONEY_ACTIONS).sort(), ['payout_awx_queue', 'payout_fail', 'payout_run_approve', 'payout_run_pay', 'payout_send']);
   const r = shapeAction('payout_send', { id: ID, reference: ' REF-1 ', amount_cents: 5, extra: 'x' }, MONEY_ACTIONS);
   assert.deepEqual(r.ok && r.params, { id: ID, reference: 'REF-1' });
   assert.deepEqual((shapeAction('payout_fail', { id: ID, reason: 'Bounced' }, MONEY_ACTIONS) as { params: unknown }).params, { id: ID, reason: 'Bounced' });

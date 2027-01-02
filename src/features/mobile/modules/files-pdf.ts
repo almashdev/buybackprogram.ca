@@ -6,6 +6,8 @@ import { store } from '@/server/files';
 import { investorDeps } from '@/server/investor';
 import type { Invoice } from '@/features/invoices/doc';
 import { invoicePdf } from '@/server/invoices';
+import type { StaffStatement } from '@/features/partner-statements/doc';
+import { partnerStatementPdf } from '@/server/partner-statement';
 import { accountingPdf, pdfResponse, statementPdf, type StatementData } from '@/server/staff-pdf';
 import { isDay, isView } from '@/features/ledger/ledger';
 import { MobileError, type Handler } from '../registry';
@@ -36,6 +38,10 @@ export async function makePdf(staffId: string, what: PdfWhat): Promise<Response>
     return i ? invoicePdf(what.version === 'draft' && i.draft ? i.draft : i.doc) : new Response('Not found', { status: 404 });
   }
   if (!(await finance(staffId))) return new Response('Not found', { status: 404 });
+  if (what.k === 'partner_statement') {
+    const s = await door({ id: staffId, aal: 'aal2' }, 'staff_read', 'partner_statement_get', { id: what.id }) as unknown as StaffStatement | null;
+    return s ? partnerStatementPdf(s, s.partner) : new Response('Not found', { status: 404 });
+  }
   const as = (name: string, p: Record<string, unknown>) => door({ id: staffId, aal: 'aal2' }, 'staff_read', name, p);
   if (what.k === 'statement') return pdfResponse(statementPdf(await as('money_view', { month: what.month }) as unknown as StatementData, what.month));
   const view = isView(what.view) ? what.view : 'tb';

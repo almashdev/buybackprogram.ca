@@ -180,6 +180,6 @@ export const sellerHandlers: Handler[] = [
   { method: 'GET', pattern: '/seller/partner/:token', auth: 'public', perMinute: 30, run: async (c) => {
     const t = c.params.token!;
     const p = TOKEN.test(t) ? await rpc<Parameters<typeof shapePartner>[0] | null>('partner_portal', { p_token: t }) : null;
-    return p ? shapePartner(p, env.appUrl) : refuse('That page was not found.', 'not_found');
+    return p ? shapePartner(p, env.appUrl, t) : refuse('That page was not found.', 'not_found');
   } }
 ];

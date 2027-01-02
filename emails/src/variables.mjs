@@ -27,5 +27,6 @@ export const SAMPLES = {
   other_email: 'robin.old@example.test', service_label: 'Texts sent', used_text: '170 texts', limit_text: '200 texts', pct: '85', money_text: '$2.55', has_money: true, at_limit: false,
   what_happens: 'Nothing stops; this is a heads up.', month_label: 'October 2026', income: '$4,120', expenses: '$3,385', net: '$735', net_tax: '$474', owed: '$1,260', month: '2026-10-01', devices: '62', per_device: '$3', taken_back: '$4', has_taken_back: true,
   greeting: 'Happy Thanksgiving', hello: 'Hi Robin,', greeting_code: 'THANKSGIVINGGIFT27', extra: '5% more, up to $50', code_last_day: 'Mon, Oct 25, 2027', has_code: true, has_offer: true,
+  pays: true, carries: false, carried: '$12', owes: false, minimum: '$25', waits: true, waiting: '$10', to_approve: false, collected: true, to_pay: false, dropped: false, statement_id: '00000000-0000-4000-8000-000000000002', run_id: '00000000-0000-4000-8000-000000000001', count: '4', row_amount: '$260', drop_why: 'The amount or the person changed after the approval',
   tier_label: 'Platinum', perk_text: 'You get a bonus of $10 on your birthday and in the holiday season.', bonus: '$10', reason_text: 'Happy birthday from all of us. It is added to your next sale.', key_label: 'Weekly report sheet', scope_label: 'read only',
 };
