@@ -14,7 +14,7 @@ export default async function Risk() {
     <>
       <Head title="Risk" purpose="Nothing is paid for a device on hold until an Admin clears it on the sale, with a reason." />
       <Card title="Now"><Kv rows={[['On hold', d.flagged ? <Badge tone="bad">{d.flagged}</Badge> : '0'], ['Waiting for the check', String(d.waiting)]]} /></Card>
-      <Card title="Devices"><Table caption="Risk" list={{ filters: ['Check'] }} rows={d.rows} empty="Nothing on hold and nothing waiting." cols={[
+      <Card title="Devices"><Table caption="Risk" rowKey={(r) => r.device_id} list={{ filters: ['Check'] }} rows={d.rows} empty="Nothing on hold and nothing waiting." cols={[
         { head: 'Sale', cell: (r) => <Link href={`/staff/sales/${r.sale_id}`}>{r.sale_code}</Link> },
         { head: 'Device', cell: (r) => <>{r.model}{r.imei_tail ? `, IMEI ending ${r.imei_tail}` : r.serial_tail ? `, serial ending ${r.serial_tail}` : ''}</> },
         { head: 'Check', cell: (r) => <Badge tone={r.check === 'flagged' ? 'bad' : r.check === 'clear' ? 'ok' : 'warm'}>{r.check === 'clear' && r.cleared_at ? 'hold lifted' : r.check}</Badge> },
