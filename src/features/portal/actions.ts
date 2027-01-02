@@ -43,7 +43,7 @@ const STEPS = ['intake_finish', 'intake_test_finish', 'resale_status'];
 export async function doorStep(name: string, fields: Record<string, string>, key: string): Promise<ActState> {
   const s = await getStaff();
   if (!s) return { ok: false, message: 'Your session ended. Sign in again, then press Try again.' };
-  if (s.suspended || !STEPS.includes(name)) return { ok: false, message: 'That action is not available.' };
+  if (!STEPS.includes(name)) return { ok: false, message: 'That action is not available.' };
   const f = new FormData(); for (const [k, v] of Object.entries(fields ?? {})) f.set(k, String(v));
   const p = params(f);
   if (typeof p === 'string') return { ok: false, message: p };
