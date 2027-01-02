@@ -1,4 +1,4 @@
--- 0187 The database part of the staff tools (almash REQ-046, REQ-141). See docs/changes/2027-01-02-0187_staff_tools.md.
+-- 0188 The database part of the staff tools (almash REQ-046, REQ-141). See docs/changes/2027-01-02-0188_staff_tools.md.
 -- The hub reads what a person wrote and how hot a lead is; the lead list is hottest first where it is cut; the To do of a waiting
 -- chat says their last three messages; an agent's To do opens its record; money keeps its cents. Test: db/tests/99_zz_staff_tools.sql.
 create or replace function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $patch$
@@ -51,4 +51,4 @@ update app.todo t set url = app._agent_url(i.kind, i.source_ref)
   from (select distinct on (role, split_part(source_ref, '@', 1)) role, kind, source_ref from app.agent_item where source_ref is not null order by role, split_part(source_ref, '@', 1), created_at desc) i
  where t.done_at is null and t.url is null and t.source = left('agent_handback:' || i.role || ':' || split_part(i.source_ref, '@', 1), 200) and app._agent_url(i.kind, i.source_ref) is not null;
 
-update app.schema_marker set version = 187, applied_at = now();
+update app.schema_marker set version = 188, applied_at = now();

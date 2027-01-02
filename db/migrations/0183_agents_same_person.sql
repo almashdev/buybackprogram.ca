@@ -1,5 +1,5 @@
--- 0182: what the team asks an agent to send goes out, no agent writes in the evening, and a lead that left only a phone number is followed up
--- (platform REQ-150, REQ-145). See docs/changes/2027-01-02-0182_agents_same_person.md. No switch is turned on: the agents stay as they are.
+-- 0183: what the team asks an agent to send goes out, no agent writes in the evening, and a lead that left only a phone number is followed up
+-- (platform REQ-150, REQ-145). See docs/changes/2027-01-02-0183_agents_same_person.md. No switch is turned on: the agents stay as they are.
 -- locks-ok: a new table, a few settings, and functions.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
@@ -185,4 +185,4 @@ do $$ declare f regprocedure; begin
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
   end loop;
 end $$;
-update app.schema_marker set version = 182, applied_at = now();
+update app.schema_marker set version = 183, applied_at = now();

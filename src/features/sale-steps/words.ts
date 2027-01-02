@@ -1,5 +1,5 @@
 import { shortWhen } from '../../lib/dates.ts';
-// A wrong step on a sale: what may be undone or moved by this person, in the same words on the website and in the app. The database decides (0184). Pure.
+// A wrong step on a sale: what may be undone or moved by this person, in the same words on the website and in the app. The database decides (0185). Pure.
 export interface Step { step: string; name: string; at: string; last: boolean; /** why this person may not change it */ closed: string | null; /** why it cannot be undone */ stays: string | null }
 export interface StepFix { at: string; by: string; undo: boolean; name: string; reason: string; was: string | null; now: string | null }
 export interface HistoryRow { to: string; at: string; by: string; undone?: string | null }

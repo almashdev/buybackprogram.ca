@@ -25,7 +25,7 @@ export const shopList = (): Promise<ShopItem[]> => shopRead().catch(() => []);
 export const shopItem = (n: string): Promise<ShopItem | null> => (/^s[0-9]{4,8}$/i.test(n) ? rpc<ShopItem | null>('shop_item', { p_number: n.toUpperCase() }) : Promise.resolve(null));
 /** The kinds of device with the price each starts from; none when the read fails, and the shop shows its list as always. */
 export const shopKinds = (): Promise<Kind[]> => rpc<Kind[]>('shop_kinds').catch(() => []);
-/** The form for new devices by email (0174): closed while there is no mailing address in Settings, or when the read fails. */
+/** The form for new devices by email (0175): closed while there is no mailing address in Settings, or when the read fails. */
 export const shopNewsForm = (): Promise<{ open: boolean; kinds: NewsKind[] }> => rpc<{ open: boolean; kinds: NewsKind[] }>('shop_news_form').catch(() => ({ open: false, kinds: [] }));
 /** The device we pick of a kind: the lowest price that works and is available, or null. */
 export const shopPick = (kind: string): Promise<ShopItem | null> => (kindOf(kind) ? rpc<ShopItem | null>('shop_pick', { p_kind: kind }) : Promise.resolve(null));

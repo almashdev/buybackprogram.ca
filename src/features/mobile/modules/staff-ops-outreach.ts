@@ -1,4 +1,4 @@
-// Outreach (0177) as app pages: the same reads, words and actions as /staff/outreach on the website.
+// Outreach (0178) as app pages: the same reads, words and actions as /staff/outreach on the website.
 import { CHECKED, KIND, LIST_HELP, PURPOSE, STEP, VIEWS, batchTitle, blockWords, canChange, canReturn, canStop, messageWord, paceWords, sourceWords, statusTone, statusWord, type Batch, type Company, type Outreach, type Prospect } from '../../outreach/words.ts';
 import { stop } from '../../../lib/dates.ts';
 import type { Act, Block, Field, Item, Page, Tone } from './staff-ops-model.ts';

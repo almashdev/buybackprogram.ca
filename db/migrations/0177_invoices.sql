@@ -1,5 +1,5 @@
--- 0176 Invoices (almash REQ-150; from the reference platform's 0547_partner_invoices). Finance and an Admin write an invoice to any
--- person or company: a resale buyer, a business, a partner. docs/changes/2027-01-02-0176_invoices.md. Test: db/tests/99_zzzzzzzz_invoices.sql.
+-- 0177 Invoices (almash REQ-150; from the reference platform's 0547_partner_invoices). Finance and an Admin write an invoice to any
+-- person or company: a resale buyer, a business, a partner. docs/changes/2027-01-02-0177_invoices.md. Test: db/tests/99_zzzzzzzz_invoices.sql.
 --   app.invoice           one invoice: its number (given when it is first sent, with no gaps), its private link, draft, sent or void
 --   app.invoice_version   what it says. A sent version never changes: a change is a new version beside it, and the old one stays
 --   app.invoice_line      the lines of a version; a line may name a shop device that was sold
@@ -60,7 +60,7 @@ create index invoice_newest on app.invoice (created_at desc);
 create index invoice_lead on app.invoice (lead_id);
 create index invoice_partner on app.invoice (partner_id);
 create index invoice_created_by on app.invoice (created_by, created_at);
-comment on table app.invoice is 'An invoice to a buyer, a business or a partner (0176). Never deleted: a wrong one is void.';
+comment on table app.invoice is 'An invoice to a buyer, a business or a partner (0177). Never deleted: a wrong one is void.';
 
 create table app.invoice_version (
   id             uuid primary key default gen_random_uuid(),
@@ -91,7 +91,7 @@ create table app.invoice_version (
 create unique index invoice_version_open on app.invoice_version (invoice_id) where issued_at is null;
 create index invoice_version_saved_by on app.invoice_version (saved_by);
 create index invoice_version_issued_by on app.invoice_version (issued_by);
-comment on table app.invoice_version is 'What an invoice says (0176). A sent version is frozen; a change is the next version.';
+comment on table app.invoice_version is 'What an invoice says (0177). A sent version is frozen; a change is the next version.';
 
 create table app.invoice_line (
   id           bigint generated always as identity primary key,
@@ -106,7 +106,7 @@ create table app.invoice_line (
   unique (version_id, n)
 );
 create index invoice_line_item on app.invoice_line (item_id) where item_id is not null;
-comment on table app.invoice_line is 'The lines of an invoice version (0176). item_id: a device sold in the shop, so the books count that sale once.';
+comment on table app.invoice_line is 'The lines of an invoice version (0177). item_id: a device sold in the shop, so the books count that sale once.';
 
 create table app.invoice_payment (
   id           uuid primary key default gen_random_uuid(),
@@ -125,7 +125,7 @@ create table app.invoice_payment (
 create index invoice_payment_invoice on app.invoice_payment (invoice_id, received_on);
 create index invoice_payment_recorded_by on app.invoice_payment (recorded_by);
 create index invoice_payment_undone_by on app.invoice_payment (undone_by);
-comment on table app.invoice_payment is 'Money received on an invoice (0176). A mistake is undone with a reason and stays in the list.';
+comment on table app.invoice_payment is 'Money received on an invoice (0177). A mistake is undone with a reason and stays in the list.';
 
 -- ---------------------------------------------------------------- what never changes
 create function app.invoice_guard() returns trigger language plpgsql set search_path = app, pg_temp as $$
@@ -530,7 +530,7 @@ begin
     else perform app.ledger_post(p_key, 'invoice_paid', y.received_on, app.invoice_no(i), 'Payment on ' || app.invoice_no(i) || ' (' || y.method || ')', jsonb_build_array(jsonb_build_object('a', app.ledger_cash(y.method), 'cents', y.amount_cents), jsonb_build_object('a', '1100', 'party', i.id, 'cents', -y.amount_cents))); end if;
   end if;
 end $$;
-select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$    order by 2 limit v_lim$o$, $n$    -- 0176: what an invoice says now, what it said before, and the money received on it
+select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$    order by 2 limit v_lim$o$, $n$    -- 0177: what an invoice says now, what it said before, and the money received on it
     union all select 'invoice_back:' || v.id, 13, v.id::text from app.invoice_version v join app.invoice i on i.id = v.invoice_id where v.issued_at is not null and (i.status = 'void' or v.version < i.version) and exists (select 1 from app.journal j where j.source_key = 'invoice:' || v.id)
       and not exists (select 1 from app.journal j where j.source_key = 'invoice_back:' || v.id)
     union all select 'invoice:' || v.id, 14, v.id::text from app.invoice_version v join app.invoice i on i.id = v.invoice_id and i.version = v.version where i.status = 'sent' and not exists (select 1 from app.journal j where j.source_key = 'invoice:' || v.id)
@@ -595,4 +595,4 @@ do $$ declare f regprocedure; t text; begin
 end $$;
 grant execute on function app.invoice_page(text), app.invoices_tick() to service_role;
 
-update app.schema_marker set version = 176, applied_at = now();
+update app.schema_marker set version = 177, applied_at = now();

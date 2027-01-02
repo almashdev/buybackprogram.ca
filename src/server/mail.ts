@@ -24,10 +24,10 @@ export async function renderEmail(code: string, vars: Record<string, unknown>, t
   const site = await siteFacts();
   // an email queued before the device list existed carries no list
   const list = { has_list: false, has_ask: false, list_total: '', device_rows: [] };
-  const invite = { dropoff_moved: false, dropoff_cancelled: false }; // and one queued before the calendar invites (0174)
+  const invite = { dropoff_moved: false, dropoff_cancelled: false }; // and one queued before the calendar invites (0175)
   // the emails about new shop devices have their own stop link (their own consent)
   const unsubscribe_url = typeof vars.news_token === 'string' ? `${env.appUrl}/shop-news/${vars.news_token}` : `${env.appUrl}/unsubscribe/${unsubscribeToken(to)}`;
-  const choices_url = `${env.appUrl}/email-choices/${unsubscribeToken(to)}`; // the person's own page of choices, no sign-in (0180)
+  const choices_url = `${env.appUrl}/email-choices/${unsubscribeToken(to)}`; // the person's own page of choices, no sign-in (0181)
   const values = { ...list, ...invite, contact_email: site.site_email, reply_time: site.reply_time_text, company_address: site.company_address, unsubscribe_url, choices_url, ...vars };
   // a price alert has its own stop link (its own consent), never the one for offers and news
   const stop = t.category === 'marketing' ? values.unsubscribe_url : typeof vars.stop_token === 'string' ? `${env.appUrl}/price-alerts/${vars.stop_token}` : null;
@@ -86,7 +86,7 @@ async function mailRound(): Promise<{ rendered: number; sent: number; held: numb
   const byFrom = new Map<string, { from: string; file: Attach | null; rows: OutboxRow[] }>();
   // sign-in mail is kept apart: everything else stops the reserve short of the daily limit, so a seller can always sign in.
   // Staff notices and marketing stop earlier still, so a customer's own email is never the one that waits for tomorrow.
-  // shop news has its own yes and its own stop (0174): a general unsubscribe of before does not hold it back
+  // shop news has its own yes and its own stop (0175): a general unsubscribe of before does not hold it back
   for (const r of due.rows) {
     const from = r.from ?? SALES, k = `${r.news ? 'N' : r.signin ? 'S' : r.category === 'transactional' ? 'C' : 'O'}${from}${r.invite || r.call ? ` ${r.id}` : ''}`;
     const g = byFrom.get(k) ?? { from, file: fileOf(r), rows: [] };

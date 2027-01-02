@@ -20,7 +20,7 @@ const ok = (name, cond, detail = '') => { if (cond) passed++; else { failed++; c
 const get = (path, headers = {}) => fetch(BASE + path, { redirect: 'manual', headers: { 'user-agent': UA, ...headers } });
 const post = (path, body, headers = {}) => fetch(BASE + path, { method: 'POST', redirect: 'manual', headers: { 'user-agent': UA, 'content-type': 'application/json', origin: BASE, ...headers }, body: JSON.stringify(body) });
 const sql = postgres(e.SMOKE_PGURL ?? e.DATABASE_URL, { max: 1, onnotice: () => undefined });
-// this script works every lead at once: no turns in Sales (0181, tested in tests/e2e/lead-waves.spec.ts)
+// this script works every lead at once: no turns in Sales (0182, tested in tests/e2e/lead-waves.spec.ts)
 await sql`update app.setting set value = '0'::jsonb where key = 'lead_turn_minutes'`;
 const run = Date.now().toString(36);
 

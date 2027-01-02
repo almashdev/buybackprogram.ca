@@ -1,8 +1,8 @@
--- 0186: repairs of the one inbox (0173, 0181), and a payout that came back is posted again when it is sent again (almash REQ-150). See docs/changes/2027-01-02-0186_inbox_repairs.md.
+-- 0187: repairs of the one inbox (0174, 0182), and a payout that came back is posted again when it is sent again (almash REQ-150). See docs/changes/2027-01-02-0187_inbox_repairs.md.
 --   1. Calls first, also for an email from the inbox. 2. One answer is an answer: no agent writes a second one. 3. One truth for who has a conversation.
 --   4. and 5. The number in the menu and the list of a large inbox are fast. 6. A To do opens for the person it is for. 7. A reply sent twice is one
 --   message. 8. Sales find a hidden address or number only when they know all of it. 9. Messages of the same moment keep one order.
---   10. The books: a payout sent, back and sent again, any number of times; paid back expenses are posted again (0183 and 0184 had taken the same number).
+--   10. The books: a payout sent, back and sent again, any number of times; paid back expenses are posted again (0184 and 0185 had taken the same number).
 -- locks-ok: new columns without a rewrite, and indexes on tables of a shop that is not open yet: milliseconds.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
@@ -311,4 +311,4 @@ do $$ declare f regprocedure; begin
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
   end loop;
 end $$;
-update app.schema_marker set version = 186, applied_at = now();
+update app.schema_marker set version = 187, applied_at = now();

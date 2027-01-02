@@ -1,4 +1,4 @@
-// A drop-off as a calendar event (0174): the invite an email carries, the file of "Add to my calendar", and the private feed of a staff
+// A drop-off as a calendar event (0175): the invite an email carries, the file of "Add to my calendar", and the private feed of a staff
 // member. The database says what is in it (app.dropoff_invite, app.staff_calendar_read); the kit writes the iCalendar text. Pure.
 import { buildIcs, VTIMEZONE, type IcsEvent, type IcsMethod } from '@almash/kit/calendar';
 

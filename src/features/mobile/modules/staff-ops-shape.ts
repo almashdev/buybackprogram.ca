@@ -29,7 +29,7 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   bonus_code_make: { cents: 'cents', min_sale_cents: 'cents', email: 'text', days: 'text', max_uses: 'text', label: 'text' },
   resale_save: { id: 'uuid', device_id: 'uuid', title: 'text', storage: 'text', condition: 'text', colour: 'text', price_cents: 'cents', description: 'long' },
   resale_status: { id: 'uuid', to: ['draft', 'listed', 'reserved', 'sold'] },
-  // invoices (0176): a sent invoice that changes becomes a new version, line by line here, at once on the website
+  // invoices (0177): a sent invoice that changes becomes a new version, line by line here, at once on the website
   invoice_save: { id: 'uuid', party: 'uuid', to_name: 'text', to_company: 'text', to_email: 'text', to_address: 'text', due_on: 'date', notes: 'long' },
   invoice_line_set: { id: 'uuid', description: 'text', quantity: 'num', unit_cents: 'cents', hst: 'bool', item_id: 'uuid', drop: 'text' },
   invoice_change_drop: { id: 'uuid' },
@@ -38,7 +38,7 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   invoice_pay: { id: 'uuid', method: ['etransfer', 'bank', 'cash'], amount_cents: 'cents', received_on: 'date', reference: 'text' },
   invoice_pay_undo: { id: 'uuid', payment: 'uuid', why: 'text' },
   invoice_void: { id: 'uuid', why: 'text' },
-  // partner statements and the payout run (0183): the approvals of a statement are ADMIN_ACTIONS, what pays is MONEY_ACTIONS
+  // partner statements and the payout run (0184): the approvals of a statement are ADMIN_ACTIONS, what pays is MONEY_ACTIONS
   partner_statement_draft: {},
   partner_statement_check: { id: 'uuid', net_cents: 'num' },
   partner_statement_reopen: { id: 'uuid' },
@@ -54,7 +54,7 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   ledger_period: { month: 'date', action: ['reopen'] },
   data_check_answer: { key: 'text', subject_id: 'uuid', answer: ['later', 'correct'], reason: 'text' },
   data_check_remind: { id: 'uuid', subject: ['seller', 'sale'] },
-  // outreach (0177). A pasted list is read in staff-ops.ts
+  // outreach (0178). A pasted list is read in staff-ops.ts
   outreach_save: { id: 'uuid', kind: ['bulk', 'partner'], company: 'text', place: 'text', website: 'text', email: 'text', found_url: 'text', found_on: 'date', fits: 'text', no_refusal: 'bool', consent_note: 'text', consent_on: 'date' },
   outreach_import_look: { csv: 'long', checked: 'bool' },
   outreach_import_add: { drop: 'bool' },

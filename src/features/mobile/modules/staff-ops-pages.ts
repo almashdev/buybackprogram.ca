@@ -384,7 +384,7 @@ export function agentsPage(d: AgentOverview): Page {
       acts: i.status === 'queued' || i.status === 'running' ? [{ name: 'agent_cancel', label: 'Cancel', kind: 'quiet', done: AGENT_DONE.cancel!, values: { id: i.id } }] : [] })) }] };
 }
 
-// ---- Invoices (0176)
+// ---- Invoices (0177)
 const toFields = (d?: Invoice['doc']): Field[] => { const v = (x: string | null | undefined) => (x ? { value: x } : {}); return [f('to_name', 'Name', 'text', v(d?.to.name)), f('to_company', 'Company', 'text', v(d?.to.company)), f('to_email', 'Email', 'text', v(d?.to.email)), f('to_address', 'Address (optional)', 'long', v(d?.to.address)), f('due_on', 'Due date (optional)', 'date', v(d?.due_on)), f('notes', 'Note on the invoice (optional)', 'long', v(d?.notes))]; };
 export function invoicesPage(d: InvoiceList, view: string, form: InvoiceForm | null): Page {
   const blocks: Block[] = [{ t: 'tiles', items: [{ k: 'Owed to us', v: cadExact(d.totals.owed_cents) }, { k: 'Late', v: cadExact(d.totals.late_cents), warn: d.totals.late > 0 }, { k: 'Drafts', v: String(d.totals.drafts) }, { k: 'Received, 30 days', v: cadExact(d.totals.paid_30d_cents) }] }];

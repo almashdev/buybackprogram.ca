@@ -4,7 +4,7 @@ import type { Answer } from '../api';
 import { Card, H2, Note, P, Skeleton, Trouble, useTheme } from '../ui';
 import { space } from '../theme';
 
-// The emails and texts a person gets (0180): the site's page, with a switch for each. One part for the seller's account, the
+// The emails and texts a person gets (0181): the site's page, with a switch for each. One part for the seller's account, the
 // staff account and the investor portal. Every switch saves at once; a refusal puts it back and says why.
 export interface ChoiceVM { code: string; label: string; help: string; stop: string | null; switches: Array<{ channel: 'email' | 'text'; word: string; on: boolean }> }
 export interface ChoicesVM { to: string; choose: ChoiceVM[]; always_title: string; always_words: string; always: Array<{ label: string; help: string }> }

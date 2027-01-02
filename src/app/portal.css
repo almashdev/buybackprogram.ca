@@ -208,12 +208,12 @@ html, body { overflow-x: clip; }
 /* a link in a table or a line of text is at least 24px tall to a finger; padding on an inline link moves nothing */
 .ptable td a:not(.pb), .pm a { padding-block: .2rem; }
 
-/* The inbox and the history of a seller (kit inbox, 0173) in the colours of the portal. Mail set aside has its own view beside it, with
+/* The inbox and the history of a seller (kit inbox, 0174) in the colours of the portal. Mail set aside has its own view beside it, with
    "This is a customer": the kit's tab for it, the last one, stays away (pinned in src/features/portal/inbox.test.ts). */
 .aki, .aki-history { --brand: #0F1B2D; --on-brand: #fff; --surface: #fff; --line: #D1D5DB; --soft: #F3F4F6; --text: #0F1B2D; --muted: #4B5563; }
 .aki-list > .aki-tabs button:last-child { display: none; }
 .inbox-chat { display: flex; justify-content: flex-end; margin-bottom: .75rem; }
-/* The emails a person chooses, on My account (0181): words on the left, the switches on the right, under each other on a phone. */
+/* The emails a person chooses, on My account (0182): words on the left, the switches on the right, under each other on a phone. */
 .pmail { border-top: 1px solid var(--p-line); } .pmail__r { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1.5rem; padding: .6rem 0; border-bottom: 1px solid var(--p-line); }
 .pmail__w { flex: 1 1 16rem; min-width: 0; } .pmail__l { display: block; font-weight: 600; } .pmail__w .pm { display: block; } .pmail__c { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; }
 .pc h2.pmail__h { margin: 1.25rem 0 .25rem; }

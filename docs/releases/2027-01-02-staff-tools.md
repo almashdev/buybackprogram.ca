@@ -1,6 +1,6 @@
 # January 2, 2027: who to call first, in their own words
 
-Built 2027-01-02 (migrations 0187 and 0181, almash REQ-046 and REQ-141).
+Built 2027-01-02 (migrations 0188 and 0182, almash REQ-046 and REQ-141).
 
 Investor update: The one list of everybody who waits now shows what each person wrote and who to call first.
 
@@ -8,4 +8,4 @@ Investor update: The one list of everybody who waits now shows what each person 
 - Leads shows the hottest first, on the website and in the app.
 - A To do for a waiting chat shows the last three messages, and one from an agent opens its record.
 - Payouts, offers, tips and every other amount paid or due show their cents when there are any.
-- Change record: `docs/changes/0187_staff_tools.md`.
+- Change record: `docs/changes/0188_staff_tools.md`.

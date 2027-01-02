@@ -7,7 +7,7 @@ import { COLUMNS, KIND, LIST_HELP, PURPOSE, STEP, VIEWS, batchTitle, blockWords,
 import { stop } from '@/lib/dates';
 import { ask, requireSales } from '@/server/staff';
 
-// Outreach (0177): who we write to, the approval of an Admin, and the words. The database holds every rule.
+// Outreach (0178): who we write to, the approval of an Admin, and the words. The database holds every rule.
 export default async function OutreachPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const me = await requireSales('/staff/outreach'), admin = me.role === 'admin';
   const view = viewOf((await searchParams).view);

@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { axe, db, noNotice, shape, staffCookie } from './helpers';
 
-// A payout above the Finance limit, pressed through by every person who has a part in it (0178): the seller corrects their name and
+// A payout above the Finance limit, pressed through by every person who has a part in it (0179): the seller corrects their name and
 // signs the bill of sale again, accepts the final offer, Finance prepares, another person approves, Finance marks it as sent with the
 // bank's reference, the seller is told and the sale is Paid out. Once on the website, once with the calls the phone app makes.
 // SHOTS_DIR=<folder> also saves a picture of each screen.

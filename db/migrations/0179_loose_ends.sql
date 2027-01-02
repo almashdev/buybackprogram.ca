@@ -1,4 +1,4 @@
--- 0178: loose ends (almash REQ-150). See docs/changes/2027-01-02-0178_loose_ends.md.
+-- 0179: loose ends (almash REQ-150). See docs/changes/2027-01-02-0179_loose_ends.md.
 --   1. A seller corrects the name on their account. The old name is kept, an approved ID is looked at again, and a payout starts over.
 --   2. Staff ask for a new signature on the bill of sale until the sale is paid. The old copy is kept and marked replaced. Nothing is
 --      paid before the seller signs again, signed in to the account, with the name on the account.
@@ -342,4 +342,4 @@ do $$ declare f regprocedure; begin
 end $$;
 grant execute on function app.seller_name_save(uuid, text), app.agreement_old_copy(uuid, uuid) to service_role;
 revoke all on app.seller_rename, app.agreement_replaced from public, anon, authenticated;
-update app.schema_marker set version = 178, applied_at = now();
+update app.schema_marker set version = 179, applied_at = now();

@@ -1,4 +1,4 @@
--- 0178: the name on the account, the bill of sale signed again, a new offer after a sale that ended, the whole payout path.
+-- 0179: the name on the account, the bill of sale signed again, a new offer after a sale that ended, the whole payout path.
 select test.suite('99 loose ends');
 select test.mk_staff('le_sal', 'sales'); select test.mk_staff('le_int', 'intake'); select test.mk_staff('le_fin', 'finance'); select test.mk_staff('le_fin2', 'finance'); select test.mk_staff('le_adm', 'admin'); select test.mk_staff('le_adm2', 'admin');
 create temp table keep as select key, value from app.setting where key in ('device_test_required', 'id_check_required', 'payout_finance_limit_cents');

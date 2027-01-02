@@ -183,7 +183,7 @@ function helpLine(email) {
   return '**Help:** reply to this email. We reply {{reply_time}}.';
 }
 const companyLine = () => 'BuyBack Program';
-// the signed page where the person chooses (0180); it needs no sign-in
+// the signed page where the person chooses (0181); it needs no sign-in
 const CHOICES_LINE = 'Choose which emails you get';
 const CONTACT_LINE = 'Questions: {{contact_email}}. We reply {{reply_time}}.';
 function reason(email) {

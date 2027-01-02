@@ -4,7 +4,7 @@ import type { ScreenProps } from '../../types';
 import { ActionForm, Load, Section, useLoad, type ActionDef } from './kit';
 import { day } from './logic';
 
-// Booked calls (0175): the page with the calls and the hours, the line on Today and the part of a lead's page.
+// Booked calls (0176): the page with the calls and the hours, the line on Today and the part of a lead's page.
 export interface CallRow { id: string; lead_id: string; name: string; company: string | null; staff: string; mine: boolean; when: string; day: string; time: string; minutes: number; status: 'booked' | 'cancelled' | 'done' | 'no_answer'; note: string | null; reason: string | null; by: 'lead' | 'staff'; started: boolean; over: boolean }
 const state = (x: CallRow) => x.status === 'booked' ? (x.over ? 'say how it went' : x.started ? 'now' : null) : x.status === 'done' ? 'we talked' : x.status === 'no_answer' ? 'no answer' : 'cancelled';
 /** One call as a line that opens its lead. */

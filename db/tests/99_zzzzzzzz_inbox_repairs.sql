@@ -1,4 +1,4 @@
--- 0186: calls first from the inbox, one answer, who has a conversation, the fast list, links, a reply sent twice, the search, one order, and a payout that is sent again.
+-- 0187: calls first from the inbox, one answer, who has a conversation, the fast list, links, a reply sent twice, the search, one order, and a payout that is sent again.
 select test.suite('inbox repairs');
 select test.mk_staff('ir_ada', 'sales'); select test.mk_staff('ir_ben', 'sales'); select test.mk_staff('ir_ivy', 'intake'); select test.mk_staff('ir_fin', 'finance'); select test.mk_staff('ir_root', 'admin');
 create function pg_temp.door(p_who text, p_call text, p_name text, p jsonb default '{}') returns jsonb language sql as $$ select app.door(test.id('staff:ir_' || p_who), 'aal2', p_call, p_name, p) $$;

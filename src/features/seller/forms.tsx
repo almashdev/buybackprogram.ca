@@ -40,7 +40,7 @@ export function SellerForm({ use, action, target, hidden = {}, button, children,
 const PROVINCES = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'NT', 'YT', 'NU'];
 export interface Method { id: string; label: string; detail_label: string | null }
 // Accept and sign on one page. It lists what is missing beside the button and keeps what was typed. again: the same
-// form without the way to send and to be paid, for a bill of sale that is signed once more (0178).
+// form without the way to send and to be paid, for a bill of sale that is signed once more (0179).
 export function AcceptForm({ again, target, bulk, company, price, methods, route, dropoff, email, billText, saved }: { again?: boolean; saved?: Saved | null; target: Target; bulk?: boolean; company?: string | null; price: string; methods: Method[]; route: string | null; dropoff: boolean; email: string | null; billText: string }) {
   const [state, run, pending] = useActionState(sellerAct, START);
   const [missing, setMissing] = useState<string[]>([]);

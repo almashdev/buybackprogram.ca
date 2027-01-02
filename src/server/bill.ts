@@ -4,7 +4,7 @@ import { rpc } from './db';
 import { textPdf } from '@/lib/pdf';
 
 /** The certified copy of a signed bill of sale: the signed wording, then who signed, when, and the text's fingerprint. copy: an earlier one that was signed again
- *  (0178); each page says that it is replaced. */
+ *  (0179); each page says that it is replaced. */
 export async function billOfSalePdf(saleId: string, s: SaleData, copy: string | null = null): Promise<Response> {
   type Copy = { body: string; sha256: string; signer_name: string; signed_at: string; replaced_at?: string } | null;
   const a = copy ? await rpc<Copy>('agreement_old_copy', { p_sale: saleId, p_id: copy }) : await rpc<Copy>('agreement_copy', { p_sale: saleId });

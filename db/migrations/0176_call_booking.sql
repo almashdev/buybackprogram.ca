@@ -1,4 +1,4 @@
--- 0175: book a call with Sales (platform REQ-150). See docs/changes/2027-01-02-0175_call_booking.md.
+-- 0176: book a call with Sales (platform REQ-150). See docs/changes/2027-01-02-0176_call_booking.md.
 -- From the meetings of the reference platform (hours per person, a private link, one person in one call at a time). Here the call is a normal
 -- phone call over the shared line: we call the lead. New here: days off, emails that stop when the call starts, a call follows its lead.
 -- Nothing is sent and no old row changes. Until a Sales person sets hours, no time is open and the site shows no link to the page.
@@ -528,4 +528,4 @@ do $$ declare f regprocedure; begin
 end $$;
 grant execute on function app.call_page(text), app.call_act(jsonb), app.call_book_new(jsonb), app.calls_tick() to service_role;
 
-update app.schema_marker set version = 175, applied_at = now();
+update app.schema_marker set version = 176, applied_at = now();

@@ -141,11 +141,11 @@
     "date": "2027-01-02",
     "summary": "built and tested. Every new lead has one person who answers it, all money goes out in one weekly run that a second person approves, and referral partners sign their terms and get a monthly statement.",
     "points": [
-      "Everybody: choose which emails you get, from the account, the app or the footer of any email. Staff get a morning, an evening and a weekly digest (0180).",
-      "Sales: new leads go round in turns, one message can go to everybody who waits, and a lead with only a phone number is followed up too (0181, 0182). The inbox is faster and nobody is answered twice...",
-      "Finance: one weekly payout run, monthly partner statements, expense receipts, costs paid back and monthly costs that wait for a yes (0183, 0184).",
-      "Intake and Sales: a wrong step on a sale is set right, with the reason kept (0184).",
-      "Partners: terms signed on their own page, and 14 days of notice to end (0185)."
+      "Everybody: choose which emails you get, from the account, the app or the footer of any email. Staff get a morning, an evening and a weekly digest (0181).",
+      "Sales: new leads go round in turns, one message can go to everybody who waits, and a lead with only a phone number is followed up too (0182, 0183). The inbox is faster and nobody is answered twice...",
+      "Finance: one weekly payout run, monthly partner statements, expense receipts, costs paid back and monthly costs that wait for a yes (0184, 0185).",
+      "Intake and Sales: a wrong step on a sale is set right, with the reason kept (0185).",
+      "Partners: terms signed on their own page, and 14 days of notice to end (0186)."
     ]
   },
   {
@@ -158,7 +158,7 @@
       "Leads shows the hottest first, on the website and in the app.",
       "A To do for a waiting chat shows the last three messages, and one from an agent opens its record.",
       "Payouts, offers, tips and every other amount paid or due show their cents when there are any.",
-      "Change record: docs/changes/0187_staff_tools.md."
+      "Change record: docs/changes/0188_staff_tools.md."
     ]
   },
   {

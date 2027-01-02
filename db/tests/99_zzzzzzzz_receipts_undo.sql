@@ -1,4 +1,4 @@
--- 0184: receipts, who paid and paid back, repeating costs, the monthly To do; a wrong step on a sale set right.
+-- 0185: receipts, who paid and paid back, repeating costs, the monthly To do; a wrong step on a sale set right.
 select test.suite('99 receipts and undo');
 select test.mk_staff('ru_sal', 'sales'); select test.mk_staff('ru_int', 'intake'); select test.mk_staff('ru_fin', 'finance'); select test.mk_staff('ru_fin2', 'finance'); select test.mk_staff('ru_adm', 'admin');
 create temp table keep as select key, value from app.setting where key in ('device_test_required', 'id_check_required', 'dropoff_address_text');

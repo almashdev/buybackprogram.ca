@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { axe, db, newsRead, noNotice, shape, staffCookie } from './helpers.ts';
 
-// 0181: a lead in the turn of a colleague cannot be claimed, and one message goes to everybody who waits except who is left out.
+// 0182: a lead in the turn of a colleague cannot be claimed, and one message goes to everybody who waits except who is left out.
 test('the turn of a colleague, and a message to everybody who waits', async ({ browser }) => {
   const sql = db(), use = test.info().project.use, tag = `${Date.now().toString(36)}${use.viewport?.width}`;
   const c = await browser.newContext({ ...use, extraHTTPHeaders: { cookie: await staffCookie('sales') } }); await newsRead('sales');

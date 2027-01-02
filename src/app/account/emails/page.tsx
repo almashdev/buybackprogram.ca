@@ -5,7 +5,7 @@ import { TITLE } from '@/features/email-choices/model';
 import { readChoices } from '@/server/email-choices';
 import { requireSeller } from '@/server/seller';
 
-// The seller (or the business seller) chooses which emails and texts they get (0180). What a sale, money, security or the law needs always comes.
+// The seller (or the business seller) chooses which emails and texts they get (0181). What a sale, money, security or the law needs always comes.
 export default async function SellerEmails() {
   const me = await requireSeller('/account/emails');
   const d = await readChoices(me.email, ['seller']);

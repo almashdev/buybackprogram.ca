@@ -14,7 +14,7 @@ export interface ReadyStep { key: string; title: string; lines: Todo[]; done: bo
 export interface StepSale {
   id?: string; token: string; status: string; kind: string; title: string; route: string | null; offer_cents: number; final_cents: number | null; expired: boolean; expires_at: string | null;
   carrier: string | null; tracking: string | null; dropoff_at: string | null; dropoff_address: string | null; received_at: string | null; return_reason: string | null; return_tracking: string | null; return_days: number;
-  signed: unknown; /** Staff asked for a new signature and we wait for it (0178). */ sign_again?: { reason: string } | null; identity: string; identity_reason?: string | null; identity_side?: 'front' | 'back' | null; id_required: boolean; payout: { status: string; amount_cents: number; sent_at: string | null; reference: string | null } | null; payout_time: string;
+  signed: unknown; /** Staff asked for a new signature and we wait for it (0179). */ sign_again?: { reason: string } | null; identity: string; identity_reason?: string | null; identity_side?: 'front' | 'back' | null; id_required: boolean; payout: { status: string; amount_cents: number; sent_at: string | null; reference: string | null } | null; payout_time: string;
   devices: Array<{ type?: string | null; missing?: boolean }>;
   answer_by?: string | null; return_due_by?: string | null; label_doc?: { id: string; pdf: boolean } | null; ready_steps?: string[]; certificate?: { code: string } | null;
 }

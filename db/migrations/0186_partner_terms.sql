@@ -1,7 +1,7 @@
--- 0185 The partner program terms (almash REQ-150, line supplier-agreements-terms): a partner signs on their own private page, signs a changed
+-- 0186 The partner program terms (almash REQ-150, line supplier-agreements-terms): a partner signs on their own private page, signs a changed
 -- version again before a day an Admin sets, and nothing new is paid without it. Either side ends the partnership with notice. Plus the word
 -- "available" for a time nobody has taken. Copied from the owner agreement of a sister site and the bill of sale here.
--- docs/changes/2027-01-02-0185_partner_terms.md. Test: db/tests/99_zzzzzzzz_partner_terms.sql.
+-- docs/changes/2027-01-02-0186_partner_terms.md. Test: db/tests/99_zzzzzzzz_partner_terms.sql.
 -- locks-ok: one new row and one column on a table of a few rows.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void language plpgsql as $$
 declare d text := pg_get_functiondef(p_sig);
@@ -266,7 +266,7 @@ select pg_temp.patch_fn('app.partners_list(jsonb)'::regprocedure, $o$'active', p
 -- the sale that is paid on the last day still earns, the one after it does not
 select pg_temp.patch_fn('app.partner_earn()'::regprocedure, $o$    perform app.partner_commission_start();$o$, $n$    perform app.partner_commission_start();
     perform app.partner_ends_start();$n$);
--- what is earned without current signed terms waits on the statement (0183) like a sale that is not settled: never checked, approved or paid before they sign
+-- what is earned without current signed terms waits on the statement (0184) like a sale that is not settled: never checked, approved or paid before they sign
 select pg_temp.patch_fn('app.partner_earning_wait(uuid)'::regprocedure, $o$  select case$o$, $n$  select case
     when exists (select 1 from app.partner_earning e join app.partner pt on pt.id = e.partner_id where e.sale_id = p_sale and e.paid_at is null and e.earned_at >= app.partner_held_from(pt)) then 'The partner program terms are not signed yet'$n$);
 select pg_temp.patch_fn('app.partner_pay(jsonb)'::regprocedure, $o$  if n = 0 then raise$o$, $n$  if n = 0 and (select app.partner_held_cents(pt) > 0 from app.partner pt where pt.id = (p ->> 'id')::uuid) then
@@ -296,4 +296,4 @@ end $$;
 grant execute on function app.partner_act(text, text, jsonb), app.partner_terms_copy(text, integer) to service_role;
 revoke all on app.partner_signature from public, anon, authenticated;
 
-update app.schema_marker set version = 185, applied_at = now();
+update app.schema_marker set version = 186, applied_at = now();

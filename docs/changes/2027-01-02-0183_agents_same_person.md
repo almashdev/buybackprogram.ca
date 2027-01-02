@@ -1,4 +1,4 @@
-# 0182: an agent sends what the team asks, and a lead with only a phone number is followed up
+# 0183: an agent sends what the team asks, and a lead with only a phone number is followed up
 
 Platform REQ-150, REQ-145. 0166 already let a message the team asks for pass the "a colleague wrote within two hours" rule, and took unfinished follow-ups off the list at 8 in the evening. This adds what was missing.
 

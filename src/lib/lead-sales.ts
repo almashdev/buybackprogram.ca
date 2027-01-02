@@ -1,4 +1,4 @@
-// The sales of one request (0178): several when an earlier one ended without a purchase. The database decides again
+// The sales of one request (0179): several when an earlier one ended without a purchase. The database decides again
 // (app.sale_over, app.lead_offer_again); the website and the app show the same. Pure (unit tested).
 export const SALE_OVER = ['cancelled', 'declined', 'expired', 'returned'];
 export interface LeadSale { id: string; code: string; status: string; lead?: boolean }

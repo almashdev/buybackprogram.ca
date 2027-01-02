@@ -1,4 +1,4 @@
-// A partner's monthly statement as the website, the phone app and the PDF show it (0183). The database counts the money; here are
+// A partner's monthly statement as the website, the phone app and the PDF show it (0184). The database counts the money; here are
 // the words and the order. Pure: unit tested.
 import { cadExact } from '../../lib/cad.ts';
 import { longDate, monthYear } from '../../lib/dates.ts';

@@ -46,7 +46,7 @@ const TORONTO_OFFSET = () => Math.round((new Date(new Date().toLocaleString('en-
 export const JOBS: Job[] = [
   // REQ-132 (0133): before the outbox, so a greeting held back from yesterday is stopped before anything is sent
   { name: 'greetings', run: () => runHolidayGreetings() },
-  { name: 'outreach', run: () => rpc('outreach_tick') },   // approved messages to shops and companies (0177), before the outbox for the same reason
+  { name: 'outreach', run: () => rpc('outreach_tick') },   // approved messages to shops and companies (0178), before the outbox for the same reason
   { name: 'outbox', run: async () => { const m = await runMail(); return m.stuck && !m.sent ? { ...m, idle: `${m.stuck} emails wait: the sender is not set up, is resting or is at its daily limit` } : m; } },
   { name: 'leads', run: () => rpc('leads_tick') },
   { name: 'lead_follow', every: 5, run: () => rpc('lead_follow') },   // forms left unfinished (0139)
@@ -69,7 +69,7 @@ export const JOBS: Job[] = [
   { name: 'social_plan', dailyAt: '07:15', run: () => rpc('social_plan_job') },
   { name: 'market', dailyAt: '05:20', run: () => runMarket() },
   { name: 'digests', dailyAt: '07:45', run: () => rpc('digests_send') },
-  { name: 'digests_later', every: 15, run: () => rpc('digests_tick', {}) },   // the evening and the weekly digest at the hours in Settings (0180)
+  { name: 'digests_later', every: 15, run: () => rpc('digests_tick', {}) },   // the evening and the weekly digest at the hours in Settings (0181)
   { name: 'data_health', dailyAt: '02:40', run: () => rpc('data_health_run') },
   { name: 'files_purge', every: 60, run: () => purgeFiles() },
   { name: 'purge', dailyAt: '03:30', run: () => rpc('purge_small') },
@@ -80,7 +80,7 @@ export const JOBS: Job[] = [
   { name: 'chats', every: 15, run: () => rpc('chats_tick') },
   // 0104: a watched price that went up (by staff or the market job) emails the person who asked
   { name: 'price_watch', every: 5, run: () => rpc('price_watch_tick') },
-  // 0174: new shop devices to the people who asked, one email a day from the hour in Settings
+  // 0175: new shop devices to the people who asked, one email a day from the hour in Settings
   { name: 'shop_news', every: 15, run: () => rpc('shop_news_tick') },
   { name: 'imei', every: 5, run: () => runImeiChecks() },
   { name: 'payouts', every: 5, run: () => sendAirwallexPayouts() },
@@ -99,7 +99,7 @@ export const JOBS: Job[] = [
   { name: 'site_calls', run: () => rpc('site_calls_tick') },
   // REQ-108 (0082): a chat message with no reply in 10 minutes opens one To do
   { name: 'reply-watch', every: 1, run: () => rpc('reply_watch') },
-  // 0173: once a day one To do for the Admins names the slowest staff pages of the day before
+  // 0174: once a day one To do for the Admins names the slowest staff pages of the day before
   { name: 'slow_pages', every: 60, run: () => rpc('slow_pages_tick') },
   { name: 'photo_edits', every: 5, run: () => runPhotoEdits() },
   { name: 'marketing_photos', every: 10, run: () => runMarketingPhotos() },

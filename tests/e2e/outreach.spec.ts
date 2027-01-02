@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { axe, db, newsRead, noNotice, shape, staffCookie } from './helpers.ts';
 
-// Outreach (0177): Sales add companies and ask, an Admin reads and approves, and the message stands in the queue of the fake mail provider.
+// Outreach (0178): Sales add companies and ask, an Admin reads and approves, and the message stands in the queue of the fake mail provider.
 test('companies are added, approved by an Admin and written to', async ({ browser }) => {
   const sql = db(), id = `${Date.now().toString(36)}${test.info().project.use.viewport?.width}`, use = test.info().project.use;
   const open = async (role: 'sales' | 'admin') => { const c = await browser.newContext({ ...use, extraHTTPHeaders: { cookie: await staffCookie(role) } }); await newsRead(role); const p = await c.newPage(); await noNotice(p); return p; };

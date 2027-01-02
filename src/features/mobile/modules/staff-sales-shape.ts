@@ -43,7 +43,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
     f('carrier_locked', 'Carrier locked', 'bool'),
     f('unit_cents', 'Price for each device in dollars (leave empty to use the quote or the table)', 'cents'), f('box', 'Original box included', 'bool'), f('charger', 'Original charger included', 'bool')], 'Saved as a draft. Send it from the sale page.', { variant: 'primary', list: true }),
   lead_outcome: A('What came of the call', { id: 'uuid', result: 'str', again: 'str', lost_why: 'str' }, [], 'Saved. The next step is set.'),
-  // booked calls (0175): an available time from the list, or any other time the two agreed
+  // booked calls (0176): an available time from the list, or any other time the two agreed
   call_book: A('Book the call', { id: 'uuid' }, [f('slot', 'An available time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime'), f('note', 'Note (optional)', 'text', { max: 500 })], 'Booked.', { variant: 'primary' }),
   call_link_send: A('Send them the link', { id: 'uuid' }, [], 'Sent.'),
   call_move: A('Move the call', { id: 'uuid' }, [f('slot', 'An available time', 'pick'), f('at', 'Or another time (Toronto)', 'datetime')], 'Moved.'),
@@ -74,7 +74,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   seller_person_only: A('Only a person writes to this seller', { id: 'uuid', on: 'str' }, [], 'Saved.'),
   email_to_lead: A('This is a customer', { id: 'uuid' }, [], 'It is a lead now. They got our usual reply.'),
   sale_sign_again: A('Ask for a new signature', { id: 'uuid' }, [f('reason', 'What is wrong with the signed copy? The seller reads this.', 'text', { max: 300, required: true })], 'Sent. The sale waits for the new signature.', { confirm: 'Ask the seller to sign the bill of sale again? The payout waits until they do.' }),
-  // a wrong step (0184): the last one is undone, or a step gets its right time
+  // a wrong step (0185): the last one is undone, or a step gets its right time
   sale_step_undo: A('Undo the step', { id: 'uuid', step: 'str' }, [f('reason', 'What was wrong with it?', 'text', { max: 300, required: true })], 'Undone. Nobody was told.', { variant: 'danger', confirm: 'Undo this step? The sale goes back one step. Nobody is told.' }),
   sale_step_move: A('Correct the time', { id: 'uuid' }, [f('step', 'Step', 'pick', { required: true }), f('at', 'When it really happened (Toronto)', 'datetime', { required: true }), f('reason', 'Why does it change?', 'text', { max: 300, required: true })], 'Corrected. Nobody was told.'),
   sale_note_add: A('Add note', { id: 'uuid' }, [f('body', 'Note', 'long', { max: 2000, required: true })], 'Saved.'),
@@ -126,7 +126,7 @@ export function def(name: string, values: Record<string, string> = {}, over: { l
   const s = ACTIONS[name]; if (!s) throw new Error(`Unknown action ${name}`);
   return { ...s, ...(over.label ? { label: over.label } : {}), ...(over.fields ? { fields: over.fields } : {}), name, values };
 }
-/** The private calendar address of the drop-offs (0174), as Today in the app shows it. */
+/** The private calendar address of the drop-offs (0175), as Today in the app shows it. */
 export function calendarVM(d: { token: string | null; last_read_at?: string | null }, origin: string): { url: string | null; add: string | null; read_at: string | null; act: ActionDef } {
   const url = d.token ? staffCalendarUrl(origin, d.token) : null, a = def('dropoff_calendar_new');
   return { url, add: url ? subscribeUrl(url) : null, read_at: d.last_read_at ?? null, act: url ? { ...a, label: 'Make a new address', confirm: 'Make a new address? The old one stops at once.' } : a };

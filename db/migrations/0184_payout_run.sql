@@ -1,4 +1,4 @@
--- 0183: partner statements and the weekly payout run (almash REQ-150). See docs/changes/2027-01-02-0183_payout_run.md.
+-- 0184: partner statements and the weekly payout run (almash REQ-150). See docs/changes/2027-01-02-0184_payout_run.md.
 --   1. A partner gets one statement a month: drafted by the tick, checked by Finance, approved by an Admin who did not check it.
 --      Each earning is on one statement. What is under the minimum is carried to the next one. What is not settled yet waits and is shown.
 --   2. One run collects what is due to sellers, partners and staff. Finance prepares it, an Admin who did not prepare it approves it once.
@@ -533,7 +533,7 @@ begin
   select x.* into u from app.payout_run x join app.payout_run_row y on y.run_id = x.id where y.id = p_row for update of x;
   update app.payout_run_row set state = 'dropped', why = p_why, by_id = null where id = p_row and state in ('in', 'paid') returning * into r;
   if r.id is null then return; end if;
-  -- Airwallex never took it yet: it comes off, as with a new bank account (0077). One it took stays for an Admin to check there (0178)
+  -- Airwallex never took it yet: it comes off, as with a new bank account (0077). One it took stays for an Admin to check there (0179)
   update app.payout set awx_queued_at = null, awx_queued_by = null, bank_id = null where id = r.payout_id and awx_queued_at is not null and request_id is null and transfer_id is null;
   perform app.payout_run_tell(u, 'dropped', array['finance'], 'A payment dropped out of the payout run: ' || r.who, jsonb_build_object('who', r.who, 'row_amount', app.money_exact(r.cents), 'drop_why', p_why));
   perform app.payout_run_settle(u.id);
@@ -738,7 +738,7 @@ create function app.payout_run_view(p jsonb) returns jsonb language sql stable s
 
 -- ---------------------------------------------------------------- 4. the books
 update app.ledger_account set note = 'Commissions of locked months, paid with the payout run' where code = '2210';
-select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$    union all select 'expense:' || e.id, 11,$o$, $n$    -- 0183: a partner correction an Admin approved and when it was paid, and staff commission paid
+select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$    union all select 'expense:' || e.id, 11,$o$, $n$    -- 0184: a partner correction an Admin approved and when it was paid, and staff commission paid
     union all select 'partner_fix:' || c.id, 17, c.id::text from app.partner_correction c where c.approved_at is not null and not exists (select 1 from app.journal j where j.source_key = 'partner_fix:' || c.id)
     union all select 'partner_fix_paid:' || c.id, 18, c.id::text from app.partner_correction c where c.paid_at is not null and not exists (select 1 from app.journal j where j.source_key = 'partner_fix_paid:' || c.id)
     union all select 'commission_paid:' || d.month || ':' || d.staff_id, 19, d.month || ':' || d.staff_id from app.commission_due d where d.paid_at is not null and not exists (select 1 from app.journal j where j.source_key = 'commission_paid:' || d.month || ':' || d.staff_id)
@@ -786,4 +786,4 @@ do $$ declare t text; f regprocedure; begin
   end loop;
 end $$;
 grant execute on function app.partner_statement_page(text, text), app.partner_statement_tick(), app.payout_run_tick() to service_role;
-update app.schema_marker set version = 183, applied_at = now();
+update app.schema_marker set version = 184, applied_at = now();

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 0183: the payout run never pays twice. Real sessions side by side on the test database (scripts/test-db.sh calls this last).
+# 0184: the payout run never pays twice. Real sessions side by side on the test database (scripts/test-db.sh calls this last).
 # The first session keeps its transaction open for a second, so the second one has to wait for it, then finds the work done.
 #   db/tests/payout_run_two_at_once.sh postgresql://.../buyback_test
 set -euo pipefail

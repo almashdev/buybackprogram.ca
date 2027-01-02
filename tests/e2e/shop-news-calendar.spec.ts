@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { axe, db, newsRead, noNotice, shape, staffCookie } from './helpers';
 
-// 0174: a buyer asks to hear about new devices, and a drop-off goes in a calendar.
+// 0175: a buyer asks to hear about new devices, and a drop-off goes in a calendar.
 const cookie = (v: string) => { const i = v.indexOf('='); return { name: v.slice(0, i), value: v.slice(i + 1), domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' as const }; };
 /** Some settings for one test, put back afterwards. */
 async function withSettings(values: Record<string, string>, run: (sql: ReturnType<typeof db>) => Promise<void>) {
