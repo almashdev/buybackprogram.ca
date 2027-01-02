@@ -387,6 +387,19 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 4. For anything else (a GST/HST remittance, an opening balance, a device written off), open **Manual entries**, fill in the lines so debits equal credits, and press **Post the entry**. Entries are never changed: give the entry number and press **Reverse it**.
 5. When the bank statement matches, choose a day in the month and press **Close the month**. Only an Admin can **Reopen** it. On the 1st you get the month's books by email.
 
+## Invoices {#invoices}
+> blurb: For Finance: bill a buyer, a business or a partner. Sales read the invoices of their own leads.
+
+1. Open **Invoices** and press **New invoice**. Find the lead or the partner, or type a name or a company. Then write each line: what it is for, the quantity and the price before tax. **Add a device sold in the shop** fills in its name and its price.
+2. Press **Save the draft** and check it. **Email it** sends it with a private link and gives it its number. **I hand it over myself** gives the number without an email: open the **PDF** and give it to them.
+3. An invoice with HST waits until our GST/HST number is in Settings. An Admin adds it.
+4. When money arrives, open the invoice, type the amount, how it came and the day, and press **Record the payment**. They get a receipt by email. A wrong one: open **Undo** beside it and say why. It stays in the list, crossed out.
+5. To correct a sent invoice, press **Change it**, save, then send the new version. They keep the old one until you send it. **Versions** shows each one.
+6. To cancel an invoice, open **Void it** and say why. It keeps its number. With money on it, undo the payments first.
+7. **To collect** and **Late** show what is owed. Reminders go out by themselves before and after the due date. When the last one brought nothing, you get a To do to call.
+
+In the books, a sent invoice is **Invoices to collect** until it is paid. A device from the shop counts once: as the shop sale. In the app, add the lines one by one on the page of the invoice.
+
 ## Join the work chats {#work-chats}
 > blurb: Everyone: the group chats and your member tag.
 

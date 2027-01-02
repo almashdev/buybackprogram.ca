@@ -4,3 +4,5 @@ export const cad = (cents: number | null | undefined): string => {
   const d = Math.round(cents / 100);
   return `${d < 0 ? '-' : ''}$${Math.abs(d).toLocaleString('en-CA')}`;
 };
+/** Cents as they are, for a bill or a payment: "$1,250.00", "-$0.50". */
+export const cadExact = (cents: number): string => `${cents < 0 ? '-' : ''}$${(Math.abs(cents) / 100).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

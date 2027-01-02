@@ -62,6 +62,14 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 
 > Good to know: the link to book a call shows on the business pages only while at least one time is open.
 
+## Set up invoices {#invoice-settings}
+> blurb: What an invoice needs before Finance sends the first one.
+
+1. Open **Settings** and go to **Invoices**. Type our GST/HST number, like 123456789 RT0001. Without it, an invoice that charges HST is refused.
+2. Type the e-Transfer email or the bank details. They show under **How to pay**. While both are empty, the invoice does not say how to pay.
+3. Change the days until an invoice is due, and when reminders go out. 0 days sends no reminder. **Cash** is off until you turn it on.
+4. The name on the invoice is the site name unless you type another. The address is the company address of Settings.
+
 ## Approve a payout {#approve}
 > blurb: Payouts above the Finance limit.
 

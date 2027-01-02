@@ -4,8 +4,8 @@ import { STATUS } from '@/features/portal/sales';
 import { Badge, Card, Head } from '@/features/portal/ui';
 import { ask, requireStaff } from '@/server/staff';
 
-export interface Hit { kind: 'sale' | 'lead' | 'model' | 'seller' | 'dispute'; title: string; detail: string | null; status?: string; url: string }
-const KINDS: Array<[Hit['kind'], string]> = [['sale', 'Sales'], ['lead', 'Leads'], ['seller', 'Sellers'], ['dispute', 'Disputes'], ['model', 'Models']];
+export interface Hit { kind: 'sale' | 'lead' | 'model' | 'seller' | 'dispute' | 'invoice'; title: string; detail: string | null; status?: string; url: string }
+const KINDS: Array<[Hit['kind'], string]> = [['sale', 'Sales'], ['lead', 'Leads'], ['seller', 'Sellers'], ['dispute', 'Disputes'], ['invoice', 'Invoices'], ['model', 'Models']];
 // One search for the desk. The database returns only what this role may open (app.desk_search).
 export default async function DeskSearch({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const me = await requireStaff('/staff/search');

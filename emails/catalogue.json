@@ -641,6 +641,81 @@
   ]
  },
  {
+  "code": "invoice_cancelled",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Finance or an Admin voids an invoice that was emailed.",
+  "timing": "At once",
+  "subject": "Cancelled: invoice {{invoice_number}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "from_name",
+   "invoice_number",
+   "total"
+  ]
+ },
+ {
+  "code": "invoice_receipt",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Finance or an Admin records a payment on an invoice.",
+  "timing": "At once",
+  "subject": "{{#if is_paid}}Paid: invoice {{invoice_number}}{{else}}We received {{amount}} for invoice {{invoice_number}}{{/if}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "amount",
+   "first_name",
+   "from_name",
+   "invoice_number",
+   "invoice_token",
+   "is_paid",
+   "owed",
+   "paid_on",
+   "total"
+  ]
+ },
+ {
+  "code": "invoice_reminder",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "An invoice is not paid some days (setting) before or after its due date.",
+  "timing": "Once before the due date, then every few days (setting) after it, up to a limit",
+  "subject": "{{#if late}}Late: invoice{{else}}Reminder: invoice{{/if}} {{invoice_number}}, {{owed}} to pay",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "due_on",
+   "etransfer",
+   "first_name",
+   "from_name",
+   "invoice_number",
+   "invoice_token",
+   "late",
+   "owed"
+  ]
+ },
+ {
+  "code": "invoice_sent",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Finance or an Admin sends an invoice, its new version, or the same one again.",
+  "timing": "At once",
+  "subject": "{{#if changed}}Changed: invoice{{else}}Invoice{{/if}} {{invoice_number}} from {{from_name}}, {{owed}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "changed",
+   "due_on",
+   "etransfer",
+   "first_name",
+   "from_name",
+   "invoice_number",
+   "invoice_token",
+   "owed",
+   "total",
+   "version"
+  ]
+ },
+ {
   "code": "label_reminder",
   "audience": "seller",
   "category": "transactional",

@@ -1,7 +1,7 @@
 import 'server-only';
 import { ORIGIN } from '@/lib/site-seo';
 import { longDate } from '@/lib/dates';
-import { certificatePdf } from '@/lib/pdf';
+import { brandedPdf } from '@/lib/pdf';
 import { CERT_CODE, WIPE, WIPE_ROLE, certCode } from '@/lib/wipe';
 import { qrMatrix } from '@/portable/checklist/qr';
 import { rpc } from './db';
@@ -14,7 +14,7 @@ export async function wipeCertificatePdf(token: string): Promise<Response> {
   const c = await rpc<Copy | null>('wipe_certificate_copy', { p_token: token });
   if (!c) return new Response('Not found', { status: 404 });
   const url = `${ORIGIN}/certificate/${c.code}`;
-  const pdf = certificatePdf({
+  const pdf = brandedPdf({
     title: 'Data-wipe certificate', intro: 'BuyBack Program confirms that each device below was erased in the way and on the day shown.',
     facts: [['Sale', c.sale_code], ['Issued', longDate(c.issued_at)], ['Devices erased', String(c.devices.length)], ['Verification code', c.code]],
     head: ['No.', 'Device', 'IMEI or serial', 'How it was erased', 'Date', 'Recorded by'], widths: [26, 122, 92, 116, 92, 68],

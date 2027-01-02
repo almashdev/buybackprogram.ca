@@ -6,12 +6,13 @@ import { signDocs } from '@/server/sign-docs';
 import { once, ownerOf } from '@/server/uploads';
 import { env } from '@/lib/env';
 import { VIEWS, isDay, isView, ledgerCsv, ledgerTables } from '@/features/ledger/ledger';
+import { isView as isInvoiceView, type Form as InvoiceForm, type Invoice, type List as InvoiceList } from '@/features/invoices/doc';
 import { STAFF_TOPICS, topicLabel } from '@/features/push/topics';
 import { MobileError, type Ctx, type Handler } from '../registry';
 import { UUID } from '../contract';
 import type { DocRow, DocView } from '@almash/kit/sign-docs';
 import type { AgentOverview } from '@almash/kit/agents';
-import { accountingPage, agentsPage, alertsPage, dataChecksPage, type CheckRow, commissionsPage, connectPage, accountPage, type AccountData, disputePage, disputesPage, documentPage, documentsPage, identityPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
+import { accountingPage, agentsPage, alertsPage, dataChecksPage, type CheckRow, commissionsPage, connectPage, accountPage, type AccountData, disputePage, disputesPage, documentPage, documentsPage, identityPage, invoicePage, invoicesPage, moneyPage, payoutsCsv, payoutsPage, reviewsPage, riskPage, shopPage, PAYOUT_VIEWS,
   type AlertRow, type ApiKey, type Banks, type Code, type CommissionsData, type DisputeRow, type IdCheck, type MoneyData, type Pack, type PayoutsData, type Review, type RiskRow, type ShopData, type Tips } from './staff-ops-pages';
 import { isMonth, monthOf, shapeAction } from './staff-ops-shape';
 import type { Page } from './staff-ops-model';
@@ -58,6 +59,17 @@ const PAGES: Record<string, (c: Ctx) => Promise<Page>> = {
     const id = q(c, 'id');
     if (!id || !UUID.test(id)) throw noPage();
     return documentPage(await c.asStaff<DocView>('staff_read', 'sign_doc', { id }));
+  },
+  // Finance and Admin write them; Sales read the ones of their own leads (the database decides which)
+  invoices: async (c) => {
+    const view = isInvoiceView(q(c, 'view')) ? q(c, 'view')! : 'all', d = await c.asStaff<InvoiceList>('staff_read', 'invoices', { view });
+    return invoicesPage(d, view, d.may_write ? await c.asStaff<InvoiceForm>('staff_read', 'invoice_form', {}) : null);
+  },
+  invoice: async (c) => {
+    const id = q(c, 'id');
+    if (!id || !UUID.test(id)) throw noPage();
+    const i = await c.asStaff<Invoice>('staff_read', 'invoice', { id });
+    return invoicePage(i, i.may_write ? await c.asStaff<InvoiceForm>('staff_read', 'invoice_form', { id }) : null, env.appUrl);
   },
   risk: async (c) => riskPage(await c.asStaff<{ rows: RiskRow[]; flagged: number; waiting: number }>('staff_read', 'risk_list')),
   reviews: async (c) => {

@@ -49,6 +49,10 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `lead_staff_message` | seller | transactional | Our team answers a question or a request a person sent through a form. | yes |
 | `holiday_greeting` | seller | marketing | A holiday from the list in Growth. Once a person and holiday, only with consent and our mailing address set. | yes |
 | `marketing_campaign` | seller | marketing | An Admin sends a campaign to everyone who may get marketing email, paced by the daily cap. | yes |
+| `invoice_sent` | seller | transactional | Finance or an Admin sends an invoice, its new version, or the same one again. | yes |
+| `invoice_reminder` | seller | transactional | An invoice is not paid some days (setting) before or after its due date. At most the number of Settings. | yes |
+| `invoice_receipt` | seller | transactional | Finance or an Admin records a payment on an invoice. | yes |
+| `invoice_cancelled` | seller | transactional | Finance or an Admin voids an invoice that was emailed. | yes |
 | `message_received` | seller | transactional | A seller answers by email on an open sale: it arrived. Once for each wait. | yes |
 | `offer_expired` | seller | transactional | An offer passes its last day without an answer. | yes |
 | `offer_ready` | seller | transactional | Sales send the offer for a sell request. | yes |

@@ -132,6 +132,8 @@ export interface AppFunctions {
   internal_money: { args: ['p_from', 'p_to', 'p_by_day']; returns: 'jsonb' };
   internal_orders: { args: ['p_limit', 'p_after_at', 'p_after_id', 'p']; returns: 'jsonb' };
   investor: { args: ['p_name', 'p']; returns: 'jsonb' };
+  invoice_page: { args: ['p_token']; returns: 'jsonb' };
+  invoices_tick: { args: []; returns: 'jsonb' };
   job_heal: { args: ['p_now']; returns: 'jsonb' };
   job_report: { args: ['p']; returns: 'void' };
   lead_capture: { args: ['p']; returns: 'jsonb' };

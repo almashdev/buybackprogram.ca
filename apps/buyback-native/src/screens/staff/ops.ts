@@ -14,6 +14,8 @@ import { Disputes } from './ops/Disputes';
 import { Dispute } from './ops/Dispute';
 import { Documents } from './ops/Documents';
 import { DocumentToSign } from './ops/DocumentToSign';
+import { Invoices } from './ops/Invoices';
+import { Invoice } from './ops/Invoice';
 import { Risk } from './ops/Risk';
 import { Reviews } from './ops/Reviews';
 import { StaffShop } from './ops/StaffShop';
@@ -22,4 +24,4 @@ import { Agents } from './ops/Agents';
 import { StaffAccount } from './ops/StaffAccount';
 
 /** The staff operations screens by the names parity/staff-ops.json uses. */
-export const opsScreens: Record<string, ScreenComponent> = { Board, Sale, Checklist, Connect, Settings, Alerts, Identity, Money, Payouts, Commissions, Accounting, Disputes, Dispute, Documents, DocumentToSign, Risk, Reviews, StaffShop, DataChecks, Agents, StaffAccount };
+export const opsScreens: Record<string, ScreenComponent> = { Board, Sale, Checklist, Connect, Settings, Alerts, Identity, Money, Payouts, Commissions, Accounting, Disputes, Dispute, Documents, DocumentToSign, Invoices, Invoice, Risk, Reviews, StaffShop, DataChecks, Agents, StaffAccount };

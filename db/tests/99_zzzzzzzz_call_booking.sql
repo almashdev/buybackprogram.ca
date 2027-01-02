@@ -105,7 +105,7 @@ select test.eq('an email with an old time does not go', (select count(*) from ap
 select test.throws('a call that started is not moved by the link', (select pg_temp.act(jsonb_build_object('do', 'move', 'token', token, 'at', pg_temp.free(3))) from t where k = 'one'), 'already started');
 insert into t select 'inv', pg_temp.new('1004', s), s from (select pg_temp.free(230) s) x;
 update app.notification_outbox set rendered_at = now(), subject = 's', html = 'h', body_text = 'b' where code = 'call_booked' and to_address = 'cb-1004@people.example';
-select test.ok('the invite travels with the email', (select r -> 'invite' ->> 'seq' = '0' and (r -> 'invite' ->> 'starts')::timestamptz = t.at::timestamptz and r -> 'invite' ->> 'cancel' = 'false' from t, jsonb_array_elements(app.outbox_due(100) -> 'rows') r where t.k = 'inv' and r ->> 'to' = 'cb-1004@people.example'));
+select test.ok('the invite travels with the email', (select r -> 'call' ->> 'seq' = '0' and (r -> 'call' ->> 'starts')::timestamptz = t.at::timestamptz and r -> 'call' ->> 'cancel' = 'false' from t, jsonb_array_elements(app.outbox_due(100) -> 'rows') r where t.k = 'inv' and r ->> 'to' = 'cb-1004@people.example'));
 
 -- a result for every call
 update app.call_booking set starts_at = now() - interval '2 hours', ends_at = now() - interval '100 minutes' where id = (select (pg_temp.call(token)).id from t where k = 'one');

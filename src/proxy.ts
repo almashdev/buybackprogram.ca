@@ -11,7 +11,7 @@ import { goneResponse, modelSlugOf, retiredModelPage } from '@/server/gone';
 
 // Before every page and route: the nonce CSP and security headers, the cross-site write guard (webhooks and the
 // internal API are signed and check their own signature), and the bot shield (crawlers get no portal pages).
-const shield = createShield({ portalSegments: ['admin', 'staff', 'sso', 'sign-in', 'my-request', 'call', 'sale', 'sign', 'test', 'account', 'files', 'unsubscribe', 'oauth'], queryViewPattern: /^\/(sell|worth|business|sell-[a-z]+(?:-[a-z]+)?)\// }).shield;
+const shield = createShield({ portalSegments: ['admin', 'staff', 'sso', 'sign-in', 'my-request', 'call', 'sale', 'invoice', 'sign', 'test', 'account', 'files', 'unsubscribe', 'oauth'], queryViewPattern: /^\/(sell|worth|business|sell-[a-z]+(?:-[a-z]+)?)\// }).shield;
 const dev = process.env.NODE_ENV !== 'production';
 // the same rules as server/page-store.mjs (PROGRAMMATIC, SESSION_COOKIE); its unit test keeps them equal
 const PROGRAMMATIC = /^\/(sell|worth|business|sell-[a-z]+(?:-[a-z]+)?)\/[a-z0-9][a-z0-9/-]{0,200}$/;

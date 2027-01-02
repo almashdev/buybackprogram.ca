@@ -4,7 +4,7 @@ import { amountText } from '@almash/kit/native-app/typing';
 import { cad } from '../../../lib/cad.ts';
 import { shortWhen } from '../../../lib/dates.ts';
 
-export type FieldType = 'uuid' | 'text' | 'long' | 'cents' | 'bool' | 'date' | readonly string[];
+export type FieldType = 'uuid' | 'text' | 'long' | 'cents' | 'num' | 'bool' | 'date' | readonly string[];
 const DISPUTE_KIND = ['payout', 'chargeback', 'small_claims'] as const;
 const DISPUTE_REASON = ['not_received', 'deduction', 'wrong_amount', 'fraud', 'not_recognized', 'not_as_described', 'credit_not_processed', 'duplicate', 'other'] as const;
 const ACCOUNTS = ['account_1', 'account_2', 'account_3', 'account_4', 'debit_1', 'debit_2', 'debit_3', 'debit_4', 'credit_1', 'credit_2', 'credit_3', 'credit_4'];
@@ -23,6 +23,15 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   bonus_code_make: { cents: 'cents', min_sale_cents: 'cents', email: 'text', days: 'text', max_uses: 'text', label: 'text' },
   resale_save: { id: 'uuid', device_id: 'uuid', title: 'text', storage: 'text', condition: 'text', colour: 'text', price_cents: 'cents', description: 'long' },
   resale_status: { id: 'uuid', to: ['draft', 'listed', 'reserved', 'sold'] },
+  // invoices (0177): a sent invoice that changes becomes a new version, line by line here, at once on the website
+  invoice_save: { id: 'uuid', party: 'uuid', to_name: 'text', to_company: 'text', to_email: 'text', to_address: 'text', due_on: 'date', notes: 'long' },
+  invoice_line_set: { id: 'uuid', description: 'text', quantity: 'num', unit_cents: 'cents', hst: 'bool', item_id: 'uuid', drop: 'text' },
+  invoice_change_drop: { id: 'uuid' },
+  invoice_send: { id: 'uuid', by: ['email', 'hand'] },
+  invoice_resend: { id: 'uuid', to: 'text' },
+  invoice_pay: { id: 'uuid', method: ['etransfer', 'bank', 'cash'], amount_cents: 'cents', received_on: 'date', reference: 'text' },
+  invoice_pay_undo: { id: 'uuid', payment: 'uuid', why: 'text' },
+  invoice_void: { id: 'uuid', why: 'text' },
   ledger_entry: { posted_on: 'date', memo: 'text', ref: 'text', action: ['reverse'], id: 'text', ...Object.fromEntries(ACCOUNTS.map((k) => [k, 'text' as const])) },
   ledger_period: { month: 'date', action: ['reopen'] },
   data_check_answer: { key: 'text', subject_id: 'uuid', answer: ['later', 'correct'], reason: 'text' },
@@ -61,6 +70,7 @@ export function shapeAction(name: string, values: unknown, table: Record<string,
     const label = k.replace(/_cents$/, '').replace(/_/g, ' ');
     if (type === 'uuid') { if (!UUID36.test(t)) return { ok: false, message: 'That item was not found.' }; params[k] = t; }
     else if (type === 'cents') { const c = dollarsToCents(t); if (c === null) return { ok: false, message: 'Enter the price in dollars.' }; params[k] = c; }
+    else if (type === 'num') { const n = Number(amountText(t)); if (!Number.isFinite(n)) return { ok: false, message: `Write the ${label} as a number, like 2.` }; params[k] = n; }
     else if (type === 'date') { if (!DAY.test(t)) return { ok: false, message: `Write the ${label} as a date, like 2026-12-31.` }; params[k] = t; }
     else if (type === 'long') params[k] = t.slice(0, 2000);
     else if (type === 'text') params[k] = t.slice(0, 300);
