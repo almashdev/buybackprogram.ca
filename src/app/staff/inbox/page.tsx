@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Inbox } from '@almash/kit/inbox/Inbox';
 import '@almash/kit/inbox/inbox.css';
 import { InboxChat } from '@/features/portal/InboxChat';
@@ -14,7 +15,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const aside = q.view === 'aside', mail = await ask<Aside[]>('staff_read', 'emails_set_aside');
   return (
     <>
-      <Head title="Inbox" />
+      <Head title="Inbox"><Link className="pb pb--ghost btn--sm" href="/staff/inbox/write">Write to everybody who waits</Link></Head>
       <Tabs current={aside ? '/staff/inbox?view=aside' : '/staff/inbox'} items={[['/staff/inbox', 'Conversations'], ['/staff/inbox?view=aside', 'Emails set aside', mail.length]]} />
       {aside ? <><p className="pm" style={{ marginBottom: '.75rem' }}>Newsletters, receipts, codes and sales pitches. They make no lead and get no answer. One is a customer? Press the button: they get our usual reply.</p>
         <Table caption="Emails set aside" rows={mail} cols={asideCols} empty="No email is set aside." /></>

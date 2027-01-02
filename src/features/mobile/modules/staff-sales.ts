@@ -1,4 +1,5 @@
 import { staffInbox } from '@/server/inbox';
+import { sentWords, waitsParams, type WaitsSent } from '@/features/portal/waits';
 import { mayOffer, mayReopen, maySignAgain, ownSales, type LeadSale } from '@/lib/lead-sales';
 import { foundWords } from '@/lib/found-words';
 import { contactOpen, noEmail, noText } from '@/lib/seller-reach';
@@ -44,9 +45,10 @@ const modelOpts = (cat: Catalogue, first: string) => [{ value: '', label: first 
 function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null, models: Array<{ slug: string; name: string }>): ActionDef[] {
   const id = String(l.id), open = !['won', 'lost', 'spam'].includes(String(l.status)), out: ActionDef[] = [];
   const offer = mayOffer(String(l.status), ownSales(person?.sales as unknown as LeadSale[] | undefined));
-  if (open && !l.owner_id) out.push(def('lead_claim', { id }));
+  const theirs = !!l.offered_until && !l.offered_mine && role !== 'admin'; // the turn of a colleague (0182)
+  if (open && !l.owner_id && !theirs) out.push(def('lead_claim', { id }));
   if (open && l.mine) out.push(def('lead_release', { id }));
-  if (open) out.push(def('lead_hold', { id }));
+  if (open && !theirs) out.push(def('lead_hold', { id }));
   const full = typeof l.phone === 'string' && !l.phone.includes('•');
   if (!full && l.phone && role === 'sales' && !l.phone_ask_open) out.push(def('lead_phone_ask', { id }));
   if (offer && l.kind === 'bulk') out.push(def('bulk_deal_create', { lead_id: id }));
@@ -233,6 +235,12 @@ export const staffSalesHandlers: Handler[] = [
     const [l, aside] = await Promise.all([inbox<Row>(c, { action: 'read', what: 'list', tab: pickOf(c.query.get('tab'), ['waiting', 'mine', 'all'], 'waiting'), q: (c.query.get('q') ?? '').slice(0, 80), from: Math.max(0, Number(c.query.get('from')) || 0) }), settle(read<Row[]>(c, 'emails_set_aside'), [] as Row[])]);
     return { ...l, aside: aside.length };
   }, 120),
+  // write to everybody who waits (0182): the same preview and the same send as the site
+  get('/staff/inbox/write', async (c) => read(c, 'waits_write_look')),
+  { method: 'POST', pattern: '/staff/inbox/write', auth: 'staff', perMinute: 20, write: true, run: async (c) => {
+    const r = await c.asStaff<WaitsSent>('staff_do', 'waits_write', waitsParams(c.body));
+    return { ok: true, message: sentWords(r) };
+  } },
   get('/staff/inbox/thread', async (c) => { const t = await inbox<Row>(c, { action: 'read', what: 'thread', c: c.query.get('c') ?? '' }); return { ...t, close: ((t.chats ?? []) as string[]).map((id) => def('chat_close', { id })) }; }, 120),
   get('/staff/inbox/find', async (c) => ({ rows: await inbox<Row[]>(c, { action: 'read', what: 'find', q: (c.query.get('q') ?? '').slice(0, 80) }) })),
   get('/staff/inbox/history', async (c) => inbox(c, { action: 'read', what: 'history', person: c.query.get('person') ?? '', only: c.query.get('only') ?? '', before: c.query.get('before') ?? '' })),

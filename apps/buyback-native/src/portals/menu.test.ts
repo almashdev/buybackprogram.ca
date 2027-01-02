@@ -13,7 +13,8 @@ test('at most five tabs and seven menu groups, for every role', () => {
 });
 test('every staff and Admin page of the site is a tab or a menu row', () => {
   const extra = ['/admin/staff-access', '/admin/usage', '/admin/kpis', '/admin/growth', // the People and Reports tabs hold these
-    '/staff/chats', '/staff/unanswered']; // old addresses of the inbox
+    '/staff/chats', '/staff/unanswered', // old addresses of the inbox
+    '/staff/inbox/write']; // a button of the inbox
   const shown = new Set([...PORTALS.flatMap((p) => p.tabs.map((t) => t.path)), ...[...STAFF_MENU, ...ADMIN_MENU].flatMap((g) => g.items.map((i) => i.to)), ...extra]);
   const pages = Object.entries(parity).filter(([k, v]) => /^\/(staff|admin)(\/|$)/.test(k) && !k.includes('[') && !v.startsWith('none:')).map(([k]) => k);
   assert.deepEqual(pages.filter((p) => !shown.has(p)), []);

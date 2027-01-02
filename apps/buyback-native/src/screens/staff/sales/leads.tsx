@@ -12,6 +12,9 @@ import { KIND, cad, lateLead, matches, when } from './logic';
 type R = Record<string, any>;
 const what = (l: R) => l.kind === 'bulk' ? [l.company, l.device?.device_count ? `${l.device.device_count} devices` : null].filter(Boolean).join(', ') : [l.device?.model_name, l.device?.storage, l.device?.condition_label].filter(Boolean).join(', ');
 
+/** Whose turn it is to take a new lead, or null. */
+const turnOf = (l: R): string | null => !l.offered_until ? null : l.offered_mine ? `Your turn until ${when(l.offered_until)}` : `Offered to ${l.offered_name ?? 'a colleague'} until ${when(l.offered_until)}`;
+
 /** /staff/leads: every enquiry from the site, newest first. Pull down to search or switch the view. */
 export function StaffLeads({ query }: ScreenProps) {
   const [scope, setScope] = useState(['pool', 'mine', 'open', 'closed', 'undelivered'].includes(query.scope ?? '') ? query.scope! : query.view === 'undelivered' ? 'undelivered' : 'open');
@@ -27,7 +30,7 @@ export function StaffLeads({ query }: ScreenProps) {
         render={(l) => (
           <Card onPress={() => open(`/staff/leads/${l.id}`)}>
             <Row title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={[what(l), l.value_cents ? cad(l.value_cents) : null, l.source_channel].filter(Boolean).join(' · ')} trailing={when(l.created_at)} />
-            <P quiet>{l.status.charAt(0).toUpperCase() + l.status.slice(1)}{l.owner_name ? ` · ${l.owner_name}` : ' · open pool'}{l.next_step ? ` · ${l.next_step}` : ''}</P>
+            <P quiet>{l.status.charAt(0).toUpperCase() + l.status.slice(1)}{l.owner_name ? ` · ${l.owner_name}` : ` · ${turnOf(l) ?? 'open pool'}`}{l.next_step ? ` · ${l.next_step}` : ''}</P>
             {intent(l.intent_level, l.intent_score)}{lateLead(l) ? <Tone tone="bad">reply overdue</Tone> : null}
           </Card>)} />
     )}</Load>
@@ -67,6 +70,7 @@ export function StaffLead({ params }: ScreenProps) {
           <H1>{`${KIND[l.kind] ?? 'Lead'}: ${l.name ?? 'No name'}`}</H1>
           {what(l) ? <P quiet>{what(l)}</P> : null}
           {l.kind !== 'unfinished' && l.kind !== 'game' ? <Button kind="quiet" title="Conversation" onPress={() => open(`/staff/inbox?c=lead:${l.id}`)} /> : null}
+          {turnOf(l) ? <P>{`${turnOf(l)}. After that everybody in Sales can take it.`}</P> : null}
           {['lead_claim', 'lead_release', 'lead_hold'].flatMap(act).map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
           {l.kind === 'unfinished' && !['won', 'lost', 'spam'].includes(l.status) ? <P>They left their contact in a form and did not send it. Reach out once: say who you are, ask if something was unclear, and offer to finish it with them.</P> : null}
           <LeadCall l={l} acts={d.actions.filter((a) => a.name.startsWith('call_'))} done={done} />

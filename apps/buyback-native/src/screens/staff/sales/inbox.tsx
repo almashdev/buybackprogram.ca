@@ -29,7 +29,8 @@ function List({ start }: { start: Tab }) {
   const s = useLoad<InboxList & { aside: number }>(`/staff/inbox?tab=${tab === 'aside' ? 'waiting' : tab}&from=${from}${find ? `&q=${enc(find)}` : ''}`, 10000);
   const pick = (id: string) => { setTab(id as Tab); setFrom(0); setQ(''); };
   const head = (n: InboxList['counts'] | null, aside: number) => <><H1>Inbox</H1>
-    <Chips value={tab} onPick={pick} items={[{ id: 'waiting', label: 'Waiting', n: n?.waiting }, { id: 'mine', label: 'Mine', n: n?.mine }, { id: 'all', label: 'All' }, { id: 'aside', label: 'Emails set aside', n: aside }]} /></>;
+    <Chips value={tab} onPick={pick} items={[{ id: 'waiting', label: 'Waiting', n: n?.waiting }, { id: 'mine', label: 'Mine', n: n?.mine }, { id: 'all', label: 'All' }, { id: 'aside', label: 'Emails set aside', n: aside }]} />
+    {tab === 'waiting' ? <Button kind="quiet" title="Write to everybody who waits" onPress={() => open('/staff/inbox/write')} /> : null}</>;
   if (tab === 'aside') return <SetAside head={head(s.data?.counts ?? null, s.data?.aside ?? 0)} done={() => { void s.reload(); }} />;
   return (
     <Load s={s}>{(d) => (

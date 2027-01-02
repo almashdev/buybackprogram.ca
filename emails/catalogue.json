@@ -792,6 +792,20 @@
   ]
  },
  {
+  "code": "lead_still_waiting",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Staff press Write to everybody who waits, after they read who and what. The words are a setting. Never to a person who asked for no email, was written to today, or has a person or an agent working on it.",
+  "timing": "At once, by day",
+  "subject": "{{subject}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "first_name",
+   "subject",
+   "words"
+  ]
+ },
+ {
   "code": "marketing_campaign",
   "audience": "seller",
   "category": "marketing",
