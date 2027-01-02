@@ -10,7 +10,7 @@ import type { RequestVM, SavedQuoteVM } from './types';
 /** /my-request/[token]: the page from the confirmation email. When the offer exists it shows the sale. */
 export function SellerRequest({ params }: ScreenProps) {
   const { open } = useNav(); const token = params.token ?? '';
-  const st = useLoad(() => api.get<{ request?: RequestVM; quote?: SavedQuoteVM }>('public', `/seller/request/${encodeURIComponent(token)}`), [token]);
+  const st = useLoad(() => api.get<{ request?: RequestVM; talk?: { heading: string; text: string; button: string } | null; quote?: SavedQuoteVM }>('public', `/seller/request/${encodeURIComponent(token)}`), [token]);
   const d = useDo();
   const r = st.data?.request;
   if (r?.sale_token) return <SaleBody by={{ token: r.sale_token }} />;
@@ -34,6 +34,7 @@ export function SellerRequest({ params }: ScreenProps) {
               <Msg m={d.msg} />
             </Section>
           ) : null}
+          {x.talk ? <Section i={3} title={x.talk.heading}><P quiet>{x.talk.text}</P><Button kind="quiet" title={x.talk.button} onPress={() => open(`/call/${token}`)} /></Section> : null}
           <P quiet>{x.request!.help}</P>
           {x.request!.email ? <Button kind="quiet" title="Write to us" onPress={() => open(`mailto:${x.request!.email}`)} /> : null}
         </>

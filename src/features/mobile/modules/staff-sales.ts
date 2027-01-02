@@ -64,6 +64,12 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
     if (hidden.length) out.push(def('lead_phone_unlock', { id }, { fields: def('lead_phone_unlock').fields.map((x) => x.k === 'to' ? { ...x, options: hidden.map((p) => ({ value: p.id, label: p.name })) } : x) }));
   }
   if (open && full) for (const t of CALL_TAPS) out.push(def('lead_outcome', { id, result: t.result, again: t.again, lost_why: t.lost_why }, { label: `${t.label}: ${t.next.charAt(0).toLowerCase()}${t.next.slice(1)}` }));
+  const calls = l.calls as { next: Row | null; open: Row | null; slots: Array<{ value: string; label: string }> } | undefined, next = calls?.next, slots = calls?.slots ?? [];
+  const times = (name: string) => def(name).fields.flatMap((x) => x.k !== 'slot' ? [slots.length ? x : { ...x, label: x.label.replace('Or another time', 'Time') }] : slots.length ? [{ ...x, options: [{ value: '', label: 'Choose a time' }, ...slots] }] : []);
+  const over = next?.started ? next : next ? null : calls?.open;
+  if (over) out.push(def('call_outcome', { id: String(over.id) }));
+  else if (next) out.push(def('call_move', { id: String(next.id) }, { fields: times('call_move') }), def('call_cancel', { id: String(next.id) }));
+  else if (open && l.has_phone) { if (l.has_email && slots.length) out.push(def('call_link_send', { id })); out.push(def('call_book', { id }, { fields: times('call_book') })); }
   out.push(def('lead_note_add', { id }, { fields: def('lead_note_add').fields.map((x) => x.k === 'kind' ? { ...x, init: l.has_phone && !l.first_reply_at ? 'call' : 'note' } : x) }));
   if (open && l.email && offer && ['sell', 'bulk', 'ask_us'].includes(String(l.kind))) out.push(def('lead_ask_details', { id }), def('lead_decline', { id }));
   if (open) out.push(def('lead_set_status', { id }, { fields: def('lead_set_status').fields.map((x) => x.k === 'status' ? { ...x, init: String(l.status) } : x) }));
@@ -116,7 +122,7 @@ export const staffSalesHandlers: Handler[] = [
     // a step that waited for its photos carries a key (REQ-112): the same one sent twice is done once
     return once(c.headers.get('idempotency-key'), ownerOf.staff(c.staff!.staff_id), 'step', async () => {
       const r = await c.asStaff<Row>(a.admin ? 'admin_do' : 'staff_do', a.name, a.p);
-      return { ok: true, message: a.done, result: r && typeof r === 'object' ? r : {} };
+      return { ok: true, message: a.name.startsWith('call_') && typeof r?.message === 'string' ? r.message : a.done, result: r && typeof r === 'object' ? r : {} };
     });
   } },
 
@@ -133,6 +139,12 @@ export const staffSalesHandlers: Handler[] = [
     if (!l) throw new MobileError('That lead was not found.', 'not_found', 404);
     const models = ((person as { models?: Array<{ slug: string; name: string }> } | null)?.models) ?? [];
     return { lead: l, scripts, person, source: src, role: who.role, actions: leadActions(l, who.role, person as { sales?: Row[] } | null, models), merge: src ? [...(src.duplicate_of ? [src.duplicate_of as Row] : []), ...((src.repeats as Row[]) ?? [])].map((o) => def('lead_merge', { keep: src.duplicate_of && (o as Row).id === (src.duplicate_of as Row).id ? String((o as Row).id) : String(l.id), drop: src.duplicate_of && (o as Row).id === (src.duplicate_of as Row).id ? String(l.id) : String((o as Row).id) })) : [] };
+  }),
+  // the calls leads booked, and the hours they can pick from (0176)
+  get('/staff/calls', async (c) => {
+    const d = await read<{ admin: boolean; me: string; people: Array<{ id: string; name: string }>; hours: Row[]; off: Row[] } & Row>(c, 'calls_list'), people = d.people.map((p) => ({ value: p.id, label: p.name }));
+    const who = (name: string, first: typeof people = []) => def(name).fields.flatMap((x) => x.k !== 'staff_id' ? [x] : d.admin ? [{ ...x, options: [...first, ...people], init: d.people.some((p) => p.id === d.me) ? d.me : '' }] : []);
+    return { ...d, actions: { hours: def('call_hours_add', {}, { fields: who('call_hours_add') }), off: def('call_off_add', {}, { fields: who('call_off_add', [{ value: 'all', label: 'Everybody' }]) }), hours_remove: def('call_hours_remove'), off_remove: def('call_off_remove') } };
   }),
   get('/staff/dashboard', async (c) => { const days = Number(pickOf(c.query.get('days'), DAYS, '30')); return { days, ...(await read(c, 'sales_dashboard', { days })) }; }),
   get('/staff/quotes', async (c) => ({ rows: await read<Row[]>(c, 'quotes_list') })),

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { pageMeta, placeTitle, service } from '@almash/kit/seo';
 import { JsonLd, Page } from '@/components/Chrome';
+import { CallInvite } from '@/features/calls/CallInvite';
 import { LeadForm } from '@/features/forms/LeadForm';
 import { businessBenefits, payoutShort } from '@/features/home/content';
 import { SITE } from '@/lib/site-seo';
@@ -41,7 +42,7 @@ export async function BusinessPage({ place }: { place?: string }) {
   return (
     <Page title={`Sell your company's devices in bulk${p ? ` in ${p.name}` : ''}`} lead="Phones, tablets and laptops from offices, retail, healthcare, construction and schools." trail={trail}>
       <VizBoard sections={sections} />
-      <aside aria-labelledby="bulk-quote" className="bg-secondary rounded-2xl border border-border p-6 sm:p-8 h-fit max-w-[45rem]"><h2 id="bulk-quote" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-4">Request a bulk quote</h2><LeadForm kind="bulk" /></aside>
+      <aside aria-labelledby="bulk-quote" className="bg-secondary rounded-2xl border border-border p-6 sm:p-8 h-fit max-w-[45rem]"><h2 id="bulk-quote" className="font-[var(--font-clash)] text-navy text-xl font-semibold mb-4">Request a bulk quote</h2><CallInvite /><LeadForm kind="bulk" /></aside>
       <JsonLd trail={trail} path={path} nodes={[service(SITE, { name: 'Bulk device buyback for businesses', path, serviceType: 'Bulk used device buyback', areaServed: p ? [p.name] : ['Canada'] })]} />
     </Page>
   );

@@ -14,8 +14,9 @@ import { CallResult } from '@almash/kit/leads/call';
 import { nextLine } from '@almash/kit/leads';
 import '@almash/kit/leads/leads.css';
 import { callResult } from '@/features/portal/call-action';
+import { LeadCall, type LeadCalls } from '@/features/calls/StaffCalls';
 
-type Full = Lead & { message: string | null; ai_intent?: { readiness: string; deadline: boolean; devices: number; summary: string | null; source: string } | null; models_seen?: Array<{ slug: string; name: string; views: number }>; quote: { unit_price_cents: number; quantity: number; valid_until: string; expired: boolean; carrier_locked: boolean } | null; list?: QuoteList | null; notes: Array<{ id: string; body: string; kind: string; at: string; author: string | null }> };
+type Full = Lead & { message: string | null; ai_intent?: { readiness: string; deadline: boolean; devices: number; summary: string | null; source: string } | null; models_seen?: Array<{ slug: string; name: string; views: number }>; quote: { unit_price_cents: number; quantity: number; valid_until: string; expired: boolean; carrier_locked: boolean } | null; list?: QuoteList | null; calls: LeadCalls; notes: Array<{ id: string; body: string; kind: string; at: string; author: string | null }> };
 interface Person { leads: Array<{ id: string; kind: string; status: string; created_at: string; device: string | null }>; sales: Array<{ id: string; code: string; title: string; status: string; final_cents: number; created_at: string; lead?: boolean }>; consent: string | null; models: Array<{ slug: string; name: string }> }
 interface Script { kind: 'situation' | 'faq'; code: string; title: string; body: { steps?: string[]; a?: string } }
 // Where the lead came from and the same person's other open leads (ported from CarmaCars release 48)
@@ -61,6 +62,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
               ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Why now', src?.hot], ['Visitor history', l.visitor ? <Link href={`/staff/visitors?vid=${l.visitor}`}>See what they looked at</Link> : null], ['Closed because', l.outcome_reason]]} />
           </Card>
           {open && full ? <Card title="After the call">{next ? <p className="pm" style={{ marginBottom: '.5rem' }}>{next}.</p> : null}<CallResult id={id} act={callResult} /></Card> : null}
+          {(open && l.has_phone) || l.calls.next || l.calls.open ? <Card title="Booked call" id="call"><LeadCall id={id} c={l.calls} hasEmail={!!l.has_email} open={open} /></Card> : null}
           {l.list ? <Card title={`Devices (${l.list.devices})`}><Table caption="Devices in this request" rows={l.list.lines} cols={[
             { head: 'Line', num: true, cell: (x) => x.n }, { head: 'Device', cell: (x) => <><b>{x.model_name}</b><br /><span className="pm">{lineDetail(x)}</span></> }, { head: 'Count', num: true, cell: (x) => x.quantity },
             { head: 'Each', num: true, cell: (x) => x.unit_price_cents ? <>{cad(x.unit_price_cents)}{x.expired ? <> <Badge tone="warm">past its last day</Badge></> : null}</> : <Badge tone="warm">ask us</Badge> }, { head: 'Line total', num: true, cell: (x) => x.unit_price_cents ? cad(x.unit_price_cents * x.quantity) : '' }]} />

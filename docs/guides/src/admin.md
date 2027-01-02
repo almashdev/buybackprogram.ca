@@ -53,6 +53,15 @@ As an Admin you see every staff page plus the Admin pages. They sit in the same 
 
 > Watch out: payout methods you switch on appear on the public pages and in emails at once.
 
+## Hours for booked calls {#call-hours}
+> blurb: When leads can book a call, and how long it takes.
+
+1. Open **Calls** under Customers. An Admin sees the calls and the hours of everybody in Sales.
+2. Choose the person, the day and the times, then press **Add hours**. For a holiday, choose **Everybody** under **Days off**.
+3. In **Settings**, group calls, change the length of a call, the notice, how many days ahead a lead can book, or switch booking off.
+
+> Good to know: the link to book a call shows on the business pages only while at least one time is open.
+
 ## Approve a payout {#approve}
 > blurb: Payouts above the Finance limit.
 

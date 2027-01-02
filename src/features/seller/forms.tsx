@@ -89,7 +89,7 @@ export function AcceptForm({ again, target, bulk, company, price, methods, route
         <label className="flex gap-3 py-0.5"><input type="checkbox" name="d_truthful" /> {bulk ? 'The device list is true, and I accept the bulk sale agreement above for the company.' : 'What I told you about the device is true, and I accept the bill of sale above.'}</label>
       </fieldset>
       <div className="flex flex-wrap items-center gap-4"><button className={primary} disabled={pending} title={pending ? 'One moment: this is still working.' : undefined}>{pending ? 'Signing' : again ? 'Sign again' : `Accept ${price} and sign`}</button>
-        <div>{missing.length ? <ul role="alert" className="text-sm text-destructive">{missing.map((x) => <li key={x}>{x} is missing.</li>)}</ul> : <Msg s={state} />}</div></div>
+        <div>{missing.length ? <div role="alert"><ul className="text-sm text-destructive">{missing.map((x) => <li key={x}>{x} is missing.</li>)}</ul></div> : <Msg s={state} />}</div></div>
     </form>
   );
 }

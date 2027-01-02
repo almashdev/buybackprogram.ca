@@ -28,6 +28,10 @@ export interface AppFunctions {
   api_preview_new: { args: ['p_key', 'p_tool', 'p_args']; returns: 'uuid' };
   api_preview_use: { args: ['p_key', 'p_id', 'p_tool', 'p_args']; returns: 'boolean' };
   assistant_context: { args: ['p_staff']; returns: 'jsonb' };
+  call_act: { args: ['p']; returns: 'jsonb' };
+  call_book_new: { args: ['p']; returns: 'jsonb' };
+  call_page: { args: ['p_token']; returns: 'jsonb' };
+  calls_tick: { args: []; returns: 'jsonb' };
   catalogue: { args: []; returns: 'jsonb' };
   channel_feed: { args: ['p_token']; returns: 'jsonb' };
   chat_bot_say: { args: ['p_token', 'p_body', 'p_source']; returns: 'void' };

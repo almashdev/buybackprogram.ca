@@ -7,7 +7,7 @@ export interface Group { title: string; items: Item[] }
 const S: Role[] = ['sales'], I: Role[] = ['intake'], F: Role[] = ['finance'], A: Role[] = [];
 export const TOP: Item[] = [{ href: '/staff', label: 'Today' }, { href: '/staff/todos', label: 'To do', n: 'todos' }];
 export const GROUPS: Group[] = [
-  { title: 'Customers', items: [{ href: '/staff/inbox', label: 'Inbox', roles: S, n: 'inbox' }, { href: '/staff/leads', label: 'Leads', roles: S, n: 'pool' }, { href: '/staff/business', label: 'Business', roles: S },
+  { title: 'Customers', items: [{ href: '/staff/inbox', label: 'Inbox', roles: S, n: 'inbox' }, { href: '/staff/leads', label: 'Leads', roles: S, n: 'pool' }, { href: '/staff/calls', label: 'Calls', roles: S }, { href: '/staff/business', label: 'Business', roles: S },
     { href: '/staff/quotes', label: 'Quotes', roles: S }, { href: '/staff/reviews', label: 'Reviews', roles: S }, { href: '/staff/visitors', label: 'Live visitors', roles: S }, { href: '/staff/live-map', label: 'Live map', roles: S }, { href: '/staff/my-page', label: 'My page', roles: S }] },
   { title: 'Devices', items: [{ href: '/staff/sales', label: 'Sales' }, { href: '/staff/documents', label: 'Documents to sign' }, { href: '/staff/intake', label: 'Intake', roles: I, n: 'bench' }, { href: '/staff/shop', label: 'Shop', roles: ['sales', 'intake'] },
     { href: '/staff/prices', label: 'Price table', roles: S }, { href: '/staff/market-prices', label: 'Market prices', roles: S }, { href: '/admin/market-prices', label: 'Market price rules', roles: A }] },

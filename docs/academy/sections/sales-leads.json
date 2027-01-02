@@ -46,6 +46,23 @@
       ]
     },
     {
+      "title": "Booked calls",
+      "scenes": [
+        {
+          "caption": "Open Calls and add your weekly hours. Leads can pick only the free times in them."
+        },
+        {
+          "caption": "On a lead, press Send them the link, or open Book it for them while you talk.",
+          "points": [
+            "They can move or cancel with the same link"
+          ]
+        },
+        {
+          "caption": "After the call, choose We talked or No answer and press Save the result."
+        }
+      ]
+    },
+    {
       "title": "The live map",
       "scenes": [
         {

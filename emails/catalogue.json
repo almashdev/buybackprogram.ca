@@ -166,6 +166,86 @@
   ]
  },
  {
+  "code": "call_booked",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A lead books a call, or Sales book one for them.",
+  "timing": "At once, with a calendar invite. Never after the call starts",
+  "subject": "Your call is booked: {{call_when}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_token",
+   "call_when",
+   "call_with",
+   "first_name",
+   "phone_end"
+  ]
+ },
+ {
+  "code": "call_cancelled",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A booked call is cancelled, by the lead or by Sales.",
+  "timing": "At once, with a cancellation for the calendar. Never after the time of the call",
+  "subject": "Your call of {{call_when}} is cancelled",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "call_token",
+   "call_when",
+   "first_name"
+  ]
+ },
+ {
+  "code": "call_link",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "Sales send a lead the link to pick a time for a call.",
+  "timing": "At once, not twice in ten minutes",
+  "subject": "Pick a time for a call with {{call_with}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_token",
+   "call_with",
+   "first_name"
+  ]
+ },
+ {
+  "code": "call_moved",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A booked call gets another time, by the lead or by Sales.",
+  "timing": "At once, with the updated calendar invite. Never after the call starts",
+  "subject": "Your call has a new time: {{call_when}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_token",
+   "call_when",
+   "call_with",
+   "first_name",
+   "phone_end"
+  ]
+ },
+ {
+  "code": "call_soon",
+  "audience": "seller",
+  "category": "transactional",
+  "trigger": "A booked call is a day away, and again about an hour before it.",
+  "timing": "Once each, only when it was booked well before. Never after the call starts",
+  "subject": "Your call is on {{call_when}}",
+  "from": "BuyBack Program <sales@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_token",
+   "call_when",
+   "call_with",
+   "first_name",
+   "phone_end"
+  ]
+ },
+ {
   "code": "chat_reply",
   "audience": "seller",
   "category": "transactional",
@@ -1124,6 +1204,43 @@
    "list_total",
    "quote_price",
    "source"
+  ]
+ },
+ {
+  "code": "staff_call_booked",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A lead books a call with this person, or a lead with a call is given to them.",
+  "timing": "At once. Not for what the person did themselves",
+  "subject": "{{what}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_note",
+   "call_when",
+   "company_name",
+   "lead_id",
+   "lead_name",
+   "what"
+  ]
+ },
+ {
+  "code": "staff_call_changed",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A booked call is moved or cancelled by the lead or a colleague.",
+  "timing": "At once. Not for what the person did themselves",
+  "subject": "{{what}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "call_minutes",
+   "call_note",
+   "call_when",
+   "company_name",
+   "lead_id",
+   "lead_name",
+   "reason",
+   "what"
   ]
  },
  {

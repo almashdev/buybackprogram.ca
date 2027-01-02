@@ -22,6 +22,11 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `bulk_enquiry_received` | seller | transactional | A business sends the bulk enquiry form. | yes |
 | `bulk_offer_ready` | seller | transactional | Sales send the bulk offer for a company device list. | yes |
 | `bulk_statement_ready` | seller | transactional | Finance send the payout for a bulk deal. | yes |
+| `call_booked` | seller | transactional | A lead books a call, or Sales book one for them. With a calendar invite. | yes |
+| `call_cancelled` | seller | transactional | A booked call is cancelled. With a cancellation for the calendar. | yes |
+| `call_link` | seller | transactional | Sales send the link to pick a time for a call. | yes |
+| `call_moved` | seller | transactional | A booked call gets another time. With the updated invite. | yes |
+| `call_soon` | seller | transactional | A day before a booked call, and about an hour before it. | yes |
 | `chat_reply` | seller | transactional | Staff answer a chat after the visitor left the page and left an email address. | yes |
 | `chat_still_waiting` | seller | transactional | A chat waits half an hour for a person and the visitor left an email address. | yes |
 | `chat_transcript` | seller | transactional | A chat closes and the visitor left an email address in it. | yes |
@@ -71,6 +76,8 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_approval_needed` | staff_admin | transactional | Finance prepare a payout above the Finance limit, or an Admin records a correction. | yes |
 | `staff_bill_signed_again` | staff_sales | transactional | A seller signs the bill of sale again after staff asked for it. | yes |
 | `staff_bulk_enquiry_new` | staff_sales | transactional | A bulk enquiry is saved. | yes |
+| `staff_call_booked` | staff_sales | transactional | A lead books a call with this person, or a lead with a call is given to them. | yes |
+| `staff_call_changed` | staff_sales | transactional | A booked call is moved or cancelled by the lead or a colleague. | yes |
 | `staff_chat_waiting` | staff_sales | transactional | A chat needs a person: no table price, a question the FAQ does not cover, or the visitor asked for one. | yes |
 | `staff_commission_statement` | staff_sales | transactional | An Admin locks a month of commissions. One to each person with commission that month. | yes |
 | `staff_company_statement_ready` | staff_admin | transactional | The monthly job drafts last month's company statement. | yes |

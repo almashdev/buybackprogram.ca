@@ -4,6 +4,8 @@ import { refusalMessage } from '@almash/kit/db';
 import { encryptField, fieldKeysFromEnv, last4 } from '@almash/kit/security';
 import { env } from '@/lib/env';
 import { qrMatrix } from '@/portable/checklist/qr';
+import { slotDays } from '@/features/calls/model';
+import { callPage, submitCall } from '@/server/calls';
 import { rpc } from '@/server/db';
 import { allowed, clientKey } from '@/server/forms';
 import { runMail } from '@/server/mail';
@@ -149,8 +151,9 @@ export const sellerHandlers: Handler[] = [
       return q ? { quote: shapeSavedQuote(q) } : refuse('That request was not found.', 'not_found');
     }
     if (!TOKEN.test(t)) return refuse('That request was not found.', 'not_found');
-    const [r, site] = await Promise.all([rpc<Parameters<typeof shapeRequest>[0] | null>('my_request', { p_token: t }), siteFacts()]);
-    return r ? { request: shapeRequest(r, { email: site.site_email, reply: site.reply_time_text }) } : refuse('That request was not found.', 'not_found');
+    const [r, site, call] = await Promise.all([rpc<Parameters<typeof shapeRequest>[0] | null>('my_request', { p_token: t }), siteFacts(), callPage(t).catch(() => null)]);
+    const talk = call?.call ? { heading: 'Your call', text: `We call you on ${call.call.when}.`, button: 'Move or cancel the call' } : r?.status !== 'closed' && call?.slots.length ? { heading: 'Would you rather talk?', text: `Pick a time and we call you. It takes about ${call.minutes} minutes.`, button: 'Pick a time for a call' } : null;
+    return r ? { request: shapeRequest(r, { email: site.site_email, reply: site.reply_time_text }), talk } : refuse('That request was not found.', 'not_found');
   } },
   { method: 'POST', pattern: '/seller/request/:token/accept', auth: 'public', perMinute: 10, write: true, run: async (c) => {
     const t = c.params.token!;
@@ -158,6 +161,17 @@ export const sellerHandlers: Handler[] = [
     if (!(await allowed('seller', (await clientKey()).key, 40, '1 hour'))) return refuse('Too many tries from this connection. Wait a little, or call us.', 'rate');
     const r = await guard(() => rpc<{ token: string }>('accept_now', { p_lead_token: t }));
     return { sale_token: r.token };
+  } },
+  // a booked call (0176): the free times, then book, move or cancel. With a token it is the call of one lead
+  ...['/seller/call', '/seller/call/:token'].map((pattern): Handler => ({ method: 'GET', pattern, auth: 'public', perMinute: 60, run: async (c) => {
+    const p = await callPage(c.params.token ?? null);
+    return p ? { ...p, days: slotDays(p.slots), slots: undefined } : refuse('That link does not work any more.', 'not_found');
+  } })),
+  { method: 'POST', pattern: '/seller/call', auth: 'public', perMinute: 20, write: true, run: async (c) => {
+    const r = await submitCall((c.body && typeof c.body === 'object' ? c.body : {}) as Record<string, unknown>, true);
+    if (!r.ok) return refuse(r.message);
+    mailSoon();
+    return { token: r.token ?? null };
   } },
   { method: 'GET', pattern: '/seller/partner/:token', auth: 'public', perMinute: 30, run: async (c) => {
     const t = c.params.token!;
