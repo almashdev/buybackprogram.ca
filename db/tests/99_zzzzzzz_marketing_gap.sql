@@ -2,7 +2,7 @@
 select test.suite('99 marketing gap');
 create function pg_temp.mail(p_to text, p_subject text, p_template text default null, p_category text default 'marketing') returns void language sql as $$
   insert into app.notification_outbox (to_address, subject, html, body_text, category, template, unsubscribe_url, rendered_at, created_at, send_after)
-  values (p_to, p_subject, 'x', 'x', p_category, p_template, 'https://buybackprogram.ca/unsubscribe/gap', now(), now() - interval '1 hour', now() - interval '1 hour') $$;
+  values (p_to, p_subject, 'x', 'x', p_category, p_template, 'https://buybackprogram.ca/unsubscribe/gap', now(), now() - interval '1 hour', now() - interval '1 hour' + case when p_subject = 'b' then interval '1 minute' else interval '0' end) $$;
 create function pg_temp.look(p_to text) returns text language sql as $$
   select string_agg(subject || ' ' || status || case when send_after > now() then ' waits ' || round(extract(epoch from send_after - now()) / 86400.0, 1) else '' end, ', ' order by subject) from app.notification_outbox where to_address = p_to $$;
 select pg_temp.mail('gap1@people.example', 'a'), pg_temp.mail('Gap1@people.example', 'b'), pg_temp.mail('gap1@people.example', 'c', null, 'transactional');
@@ -23,6 +23,9 @@ select pg_temp.mail('gap3@people.example', 'a news'), pg_temp.mail('gap3@people.
 update app.notification_outbox set status = 'sent', sent_at = now() - interval '1 day' where to_address = 'gap3@people.example' and subject = 'a news';
 select app.marketing_gap();
 select test.eq('somebody who just had one gets no greeting', pg_temp.look('gap3@people.example'), 'a news sent, greeting suppressed');
+update app.notification_outbox set status = 'queued', template = null, code = 'game_code_reminder', last_error = null where to_address = 'gap3@people.example' and subject = 'greeting';
+select app.marketing_gap();
+select test.eq('nor the reminder of a code, which would come after its last day', pg_temp.look('gap3@people.example'), 'a news sent, greeting suppressed');
 select pg_temp.mail('gap4@people.example', 'a'), pg_temp.mail('gap4@people.example', 'b');
 update app.notification_outbox set claimed_at = now() where to_address = 'gap4@people.example' and subject = 'a';
 select app.marketing_gap();
