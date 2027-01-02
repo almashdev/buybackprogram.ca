@@ -4,7 +4,7 @@ import { CONSENT_TEXT } from '@almash/kit/esign';
 import { endView, partnerNotice, TERMS_BOX, termsView, type PartnerTerms } from '../../partner/words.ts';
 import { STATUS, cap, dollars, longDate, longWhen } from './seller-core.ts';
 import { KINDS, monthLabel, outcome, sums, type Statement } from '../../partner-statements/doc.ts';
-import { cadExact } from '../../../lib/cad.ts';
+import { exact } from '../../../lib/cad.ts';
 import { ENDED, canCancel, idSide, idWords, needsId, nextForRequest, nextStep, readySteps, stop, type NextStep, type StepLink } from '../../seller/next-step.ts';
 
 export interface Method { id: string; label: string; detail_label: string | null }
@@ -271,10 +271,10 @@ export function shapePartner(p: PortalIn, appUrl: string, token = '') {
   const link = `${appUrl}/?ref=${p.slug}`;
   return { title: `${p.name}: your partner page`, paused: partnerNotice(p), terms: termsView(p, appUrl, token), agree: `${TERMS_BOX} ${CONSENT_TEXT}`, end: endView(p), link,
     link_text: `Share it with people who have a phone, tablet or laptop to sell. A request made within 30 days of opening your link is yours. You earn ${dollars(p.commission_cents)} for each device we buy and pay for.${typeof p.next_cents === 'number' ? ` From ${p.next_from} it is ${dollars(p.next_cents)}.` : ''}`,
-    stats: [['Requests, 30 days', String(p.leads_30d)], ['Requests in all', String(p.leads)], ['Owed to you', cadExact(p.owed_cents)], ['Paid to you', cadExact(p.paid_cents)]] as Array<[string, string]>,
+    stats: [['Requests, 30 days', String(p.leads_30d)], ['Requests in all', String(p.leads)], ['Owed to you', exact(p.owed_cents)], ['Paid to you', exact(p.paid_cents)]] as Array<[string, string]>,
     statements: (p.statements ?? []).map((s) => ({ title: monthLabel(s.month), text: outcome(s), pdf: `${appUrl}/partner/${token}/statement/${s.month.slice(0, 7)}/pdf`,
-      rows: [...s.lines.map((l) => ({ left: `${l.label}, ${longDate(l.on)}${l.kind === 'earning' ? '' : `, ${KINDS[l.kind].toLowerCase()}`}${l.why ? `: ${l.why}` : ''}`, right: cadExact(l.cents) })), ...sums(s).map(([left, right]) => ({ left, right }))] })),
-    earnings: p.earnings.map((e) => ({ left: `${longDate(e.at)}${e.device ? `, ${e.device}` : ''}`, right: `${cadExact(e.cents)} ${e.paid_at ? `(paid ${longDate(e.paid_at)})` : '(owed)'}` })), empty: 'Nothing yet. Earnings show here once a sale from your link is paid.' };
+      rows: [...s.lines.map((l) => ({ left: `${l.label}, ${longDate(l.on)}${l.kind === 'earning' ? '' : `, ${KINDS[l.kind].toLowerCase()}`}${l.why ? `: ${l.why}` : ''}`, right: exact(l.cents) })), ...sums(s).map(([left, right]) => ({ left, right }))] })),
+    earnings: p.earnings.map((e) => ({ left: `${longDate(e.at)}${e.device ? `, ${e.device}` : ''}`, right: `${exact(e.cents)} ${e.paid_at ? `(paid ${longDate(e.paid_at)})` : '(owed)'}` })), empty: 'Nothing yet. Earnings show here once a sale from your link is paid.' };
 }
 export function shapeReview(s: Pick<SaleIn, 'first_name' | 'title'>) {
   return { title: `${s.first_name === 'there' ? 'Hello' : s.first_name}, how did we do?`, lead: `You sold us your ${s.title}. Your review helps other people decide where to sell. We publish every honest review, high or low.`,

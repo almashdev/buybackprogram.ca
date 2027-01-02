@@ -40,6 +40,13 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Admins: end a partnership with notice on the partner\'s row. A partner can end it on their page too, and you get an alert.',
       'Finance: Payouts shows what is owed to partners, and what waits because the terms are not signed.'
     ] },
+  { release: 'p2027-01-02-staff-tools', date: '2027-01-02', summary: 'The hottest leads on top, and amounts to the cent.',
+    items: [
+      'Sales and Admins: Leads shows the hottest first, also an old one that is still hot. Closed leads stay newest first.',
+      'Sales and Admins: a To do for a waiting chat shows the last three messages, so you read the question and not only "hello?".',
+      'Everyone: offers, payouts, tips and emails show the cents when there are any.',
+      'Everyone: a To do that an agent hands back opens the lead, the sale or the chat it is about.'
+    ] },
   { release: 'p2027-01-02-inbox', date: '2027-01-02', summary: 'One inbox for chats, emails, forms and messages on a sale.',
     items: [
       'Sales: Inbox takes the place of Chats and Unanswered. Who waits comes first, and one conversation has everything a person wrote.',

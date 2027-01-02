@@ -1,6 +1,7 @@
+import { exact } from '@/lib/cad';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Kv, Table, when } from '@/features/portal/ui';
 import { ask, requireStaff } from '@/server/staff';
 
 interface Row { device_id: string; sale_id: string; sale_code: string; sale_status: string; model: string; imei_tail: string | null; serial_tail: string | null; check: 'pending' | 'clear' | 'flagged'; note: string | null; source: string | null; lock: string; at: string | null; cleared_reason: string | null; cleared_at: string | null; held_cents: number | null }
@@ -19,7 +20,7 @@ export default async function Risk() {
         { head: 'Device', cell: (r) => <>{r.model}{r.imei_tail ? `, IMEI ending ${r.imei_tail}` : r.serial_tail ? `, serial ending ${r.serial_tail}` : ''}</> },
         { head: 'Check', cell: (r) => <Badge tone={r.check === 'flagged' ? 'bad' : r.check === 'clear' ? 'ok' : 'warm'}>{r.check === 'clear' && r.cleared_at ? 'hold lifted' : r.check}</Badge> },
         { head: 'What was found', cell: (r) => <>{r.note ?? ''}{r.source ? ` (${r.source === 'provider' ? 'device check provider' : 'staff'})` : ''}{r.cleared_reason ? <><br /><span className="pm">Lifted {when(r.cleared_at)}: {r.cleared_reason}</span></> : null}</> },
-        { head: 'Held', num: true, cell: (r) => r.check === 'flagged' ? cad(r.held_cents) : '' },
+        { head: 'Held', num: true, cell: (r) => r.check === 'flagged' ? exact(r.held_cents) : '' },
         { head: 'When', cell: (r) => when(r.at) },
       ]} /></Card>
     </>

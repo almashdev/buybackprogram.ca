@@ -1,6 +1,7 @@
+import { exact } from '@/lib/cad';
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Kv, Table, when } from '@/features/portal/ui';
 import { commissionPaid } from '@/features/payout-run/run';
 import { ask, requireStaff } from '@/server/staff';
 
@@ -21,12 +22,12 @@ export default async function Commissions({ searchParams }: { searchParams: Prom
     <>
       <Head title="Commissions" purpose="Paid for every paid device on your sales. More devices in the month pay more for each."><a className="pb" href={`/staff/commissions?month=${monthOf(prev)}`}>Previous month</a></Head>
       <Card title={`${new Date(`${month}T12:00:00`).toLocaleDateString('en-CA', { month: 'long', year: 'numeric' })}${d.locked ? ' (locked)' : ''}`}>
-        {mine ? <Kv rows={[['Paid devices', String(mine.devices)], ['Per device this month', cad(mine.per_device)], ['Taken back', cad(-mine.taken_back)], ['Commission', <b key="c">{cad(mine.cents)}</b>], ['Paid', paid(mine.staff_id)]]} /> : me.role === 'sales' ? <p className="pm">No paid devices on your sales yet this month.</p> : null}
-        {me.role === 'admin' ? <Table caption="Commissions by person" list={{ tools: false }} rows={d.rows} empty="No commissions this month." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Devices', num: true, cell: (r) => r.devices }, { head: 'Per device', num: true, cell: (r) => cad(r.per_device) }, { head: 'Taken back', num: true, cell: (r) => cad(-r.taken_back) }, { head: 'Commission', num: true, cell: (r) => cad(r.cents) }, { head: 'Paid', cell: (r) => paid(r.staff_id) }]} /> : null}
+        {mine ? <Kv rows={[['Paid devices', String(mine.devices)], ['Per device this month', exact(mine.per_device)], ['Taken back', exact(-mine.taken_back)], ['Commission', <b key="c">{exact(mine.cents)}</b>], ['Paid', paid(mine.staff_id)]]} /> : me.role === 'sales' ? <p className="pm">No paid devices on your sales yet this month.</p> : null}
+        {me.role === 'admin' ? <Table caption="Commissions by person" list={{ tools: false }} rows={d.rows} empty="No commissions this month." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Devices', num: true, cell: (r) => r.devices }, { head: 'Per device', num: true, cell: (r) => exact(r.per_device) }, { head: 'Taken back', num: true, cell: (r) => exact(-r.taken_back) }, { head: 'Commission', num: true, cell: (r) => exact(r.cents) }, { head: 'Paid', cell: (r) => paid(r.staff_id) }]} /> : null}
         {me.role === 'admin' && !d.locked ? <ActForm call="admin_do" name="commission_lock" hidden={{ month }} label="Lock the month and send statements" confirm="Lock this month? Each person gets their statement by email." done="Locked. Statements sent." /> : null}
       </Card>
-      <Card title="Your sales behind it"><Table caption="Commission lines" rows={d.lines} empty="Nothing yet." cols={[{ head: 'Sale', cell: (l) => <a href={`/staff/sales/${l.sale_id}`}>{l.sale_code}</a> }, { head: 'What', cell: (l) => l.kind === 'earned' ? <Badge tone="ok">{l.devices} paid devices</Badge> : <Badge tone="warm">{cad(-l.cents)} taken back</Badge> }, { head: 'Why', cell: (l) => l.note ?? '' }, { head: 'When', cell: (l) => when(l.at) }]} /></Card>
-      <Card title="Tiers"><Table caption="Commission tiers" list={{ tools: false }} rows={d.tiers} cols={[{ head: 'From devices in the month', num: true, cell: (t) => t.min_devices }, { head: 'Per device', num: true, cell: (t) => cad(t.per_device_cents) }]} />
+      <Card title="Your sales behind it"><Table caption="Commission lines" rows={d.lines} empty="Nothing yet." cols={[{ head: 'Sale', cell: (l) => <a href={`/staff/sales/${l.sale_id}`}>{l.sale_code}</a> }, { head: 'What', cell: (l) => l.kind === 'earned' ? <Badge tone="ok">{l.devices} paid devices</Badge> : <Badge tone="warm">{exact(-l.cents)} taken back</Badge> }, { head: 'Why', cell: (l) => l.note ?? '' }, { head: 'When', cell: (l) => when(l.at) }]} /></Card>
+      <Card title="Tiers"><Table caption="Commission tiers" list={{ tools: false }} rows={d.tiers} cols={[{ head: 'From devices in the month', num: true, cell: (t) => t.min_devices }, { head: 'Per device', num: true, cell: (t) => exact(t.per_device_cents) }]} />
         {me.role === 'admin' ? <ActForm call="admin_do" name="commission_tier_set" label="Save the tier" done="Saved.">
           <label className="pl" htmlFor="ct-m">From devices in the month</label><input id="ct-m" name="min_devices" className="pi" inputMode="numeric" style={{ width: '7rem' }} />
           <label className="pl" htmlFor="ct-c">Per device, in dollars</label><input id="ct-c" name="$:per_device_cents" className="pi" inputMode="decimal" style={{ width: '7rem' }} /></ActForm> : null}</Card>

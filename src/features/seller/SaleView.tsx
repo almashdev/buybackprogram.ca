@@ -1,5 +1,6 @@
+import { exact } from '@/lib/cad';
 import Link from 'next/link';
-import { dollars, longDate } from '@/server/site';
+import { longDate } from '@/server/site';
 import { longWhen } from '@/lib/dates';
 import { priceRows } from '@/lib/quote-list';
 import type { Statement } from '@/features/bulk/BulkCard';
@@ -35,7 +36,7 @@ const box = 'rounded-xl border border-border bg-card p-6';
 /** An online sale of several devices: each group with its own price (and its final price once inspected). */
 function DeviceList({ ds, final }: { ds: SaleData['devices']; final?: boolean }) {
   return <ul className="my-4 divide-y divide-border border-y border-border text-sm" aria-label="Your devices and their prices">{priceRows(ds, final).map((r, i) => <li key={i} className="py-2.5 flex justify-between gap-4"><span className="min-w-0 text-navy"><b>{r.name}</b><br /><span className="text-grey-text">{r.detail}</span></span>
-    <span className="text-right text-navy font-semibold whitespace-nowrap">{r.was_cents !== null ? <><s className="text-grey-text font-normal">{dollars(r.was_cents)}</s> </> : null}{dollars(r.cents)}{r.each ? <span className="text-grey-text font-normal"> each</span> : null}</span></li>)}</ul>;
+    <span className="text-right text-navy font-semibold whitespace-nowrap">{r.was_cents !== null ? <><s className="text-grey-text font-normal">{exact(r.was_cents)}</s> </> : null}{exact(r.cents)}{r.each ? <span className="text-grey-text font-normal"> each</span> : null}</span></li>)}</ul>;
 }
 const h2 = 'font-[var(--font-clash)] text-navy text-xl font-semibold mb-3';
 const when = (iso: string | null) => longWhen(iso);
@@ -69,12 +70,12 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
 
       {canSign ? <section className={box} id="sign">
         <p className="text-xs uppercase tracking-wider text-grey-text mb-1">Our offer</p>
-        <p className="font-[var(--font-clash)] text-navy text-4xl font-bold">{dollars(s.offer_cents)}</p>
-        <p className="text-grey-text text-sm mt-1 mb-2">{[stop(described), s.bonus_cents ? `Includes ${dollars(s.bonus_cents)} for the accessories.` : '', s.expires_at && s.status === 'offered' ? `Held until ${longDate(s.expires_at)}.` : ''].filter(Boolean).join(' ')}</p>
+        <p className="font-[var(--font-clash)] text-navy text-4xl font-bold">{exact(s.offer_cents)}</p>
+        <p className="text-grey-text text-sm mt-1 mb-2">{[stop(described), s.bonus_cents ? `Includes ${exact(s.bonus_cents)} for the accessories.` : '', s.expires_at && s.status === 'offered' ? `Held until ${longDate(s.expires_at)}.` : ''].filter(Boolean).join(' ')}</p>
         {!bulk && s.devices.length > 1 ? <DeviceList ds={s.devices} /> : null}
         <p className="text-grey-text text-sm mb-5">The offer is based on the condition you described. We confirm it when we inspect {s.devices.length > 1 ? 'each device' : 'the device'}. If the condition differs you get a revised offer, which you can accept, or decline and have {s.devices.length > 1 ? 'the devices' : 'the device'} sent back free.</p>
         <h2 className={h2}>{s.status === 'accepted' ? 'Sign the bill of sale' : 'Accept and sign'}</h2>
-        <AcceptForm target={target} bulk={bulk} company={s.company ?? null} price={dollars(s.offer_cents)} methods={bulk || dropoffOffered ? s.methods : s.methods.filter((x) => x.id !== 'cash')} route={s.route} dropoff={dropoffOffered} email={s.email} billText={s.bill_text ?? ''} saved={s.saved} />
+        <AcceptForm target={target} bulk={bulk} company={s.company ?? null} price={exact(s.offer_cents)} methods={bulk || dropoffOffered ? s.methods : s.methods.filter((x) => x.id !== 'cash')} route={s.route} dropoff={dropoffOffered} email={s.email} billText={s.bill_text ?? ''} saved={s.saved} />
         {s.status === 'offered' ? <details className="mt-6 text-sm"><summary className="cursor-pointer text-grey-text underline">This offer is not for me</summary><div className="mt-3"><SellerForm use="act" action="decline" target={target} button="Decline the offer" quiet><label className={label} htmlFor="dec-reason">Tell us why (optional)</label><input id="dec-reason" name="reason" className={input} maxLength={300} /></SellerForm></div></details> : null}
       </section> : null}
 
@@ -82,12 +83,12 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
         <h2 className={h2}>{bulk ? 'Sign the bulk sale agreement again' : 'Sign the bill of sale again'}</h2>
         <p className="text-navy mb-2 break-words"><b>Why:</b> {s.sign_again.reason}</p>
         <p className="text-grey-text text-sm mb-5">Sign with the name on your account{s.saved?.name ? <>: <b>{s.saved.name}</b></> : null}. Is that name wrong? <Link className="underline" href="/account/profile#name">Correct your name first</Link>.</p>
-        <AcceptForm again target={target} bulk={bulk} company={s.company ?? null} price={dollars(s.offer_cents)} methods={[]} route={null} dropoff={false} email={s.email ?? 'account'} billText={s.sign_again.bill_text} saved={s.saved} />
+        <AcceptForm again target={target} bulk={bulk} company={s.company ?? null} price={exact(s.offer_cents)} methods={[]} route={null} dropoff={false} email={s.email ?? 'account'} billText={s.sign_again.bill_text} saved={s.saved} />
       </section> : null}
 
       {s.status === 'final_offer_sent' ? <section className={`${box} border-amber`} id={readOnly ? undefined : 'final-offer'}>
-        <h2 className={h2}>Your final offer: {dollars(s.final_cents)}</h2>
-        <p className="text-grey-text mb-2">{s.devices.length > 1 ? 'We inspected each device, and the condition differs from what was described.' : 'We inspected your device and its condition differs from what was described.'} The first offer was {dollars(s.offer_cents)}.</p>
+        <h2 className={h2}>Your final offer: {exact(s.final_cents)}</h2>
+        <p className="text-grey-text mb-2">{s.devices.length > 1 ? 'We inspected each device, and the condition differs from what was described.' : 'We inspected your device and its condition differs from what was described.'} The first offer was {exact(s.offer_cents)}.</p>
         <p className="text-navy mb-4"><b>What we found:</b> {s.final_offer_reason}</p>
         {s.devices.some((d) => d.graded || d.missing) ? <ul className="text-sm text-grey-text mb-4 list-disc pl-5">{s.devices.filter((d) => !bulk || d.missing || (d.final_unit_cents ?? d.unit_cents) < d.unit_cents).map((d) => <li key={d.n}>{bulk ? `${d.n}. ` : ''}{d.model_name}: {d.missing ? 'not in the shipment' : <>described as {d.quoted}, graded {d.graded ?? d.quoted}{d.note ? ` (${d.note})` : ''}</>}</li>)}</ul> : null}
         {!bulk && s.devices.length > 1 ? <DeviceList ds={s.devices} final /> : null}
@@ -95,7 +96,7 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
         <PhotoGrid ids={photos('intake_photo').map((p) => p.id)} q={q} name="Inspection photo" className="mb-5" />
         {s.tests?.some((t) => t.staff) ? <p className="text-sm text-navy mb-4">Every test result and photo behind this price is under "What our tests found" below.</p> : null}
         {!readOnly ? <div className="space-y-5">
-          <SellerForm use="act" action="final_accept" target={target} button={`Sign and accept ${dollars(s.final_cents)}`}>
+          <SellerForm use="act" action="final_accept" target={target} button={`Sign and accept ${exact(s.final_cents)}`}>
             {s.price_change_text ? <details className="rounded-lg border border-border p-4" open><summary className="cursor-pointer font-semibold text-navy text-sm">What you are signing</summary><pre className="whitespace-pre-wrap text-xs text-grey-text mt-3 font-sans" data-testid="price-change-text">{s.price_change_text}</pre></details> : null}
             <div><label className={label} htmlFor="fa-name">Full legal name (this is your signature)</label><input id="fa-name" name="name" className={input} autoComplete="name" maxLength={120} required /></div>
             <label className="flex gap-3 text-sm text-navy"><input type="checkbox" name="d_seen" required /> I have seen the test results and photos, and I accept the price changes listed above.</label>
@@ -110,7 +111,7 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
           {bulk && s.statement ? <li><b>Your statement:</b> every device, its final price and its erasure record. <a className="underline" href={`${base}/statement`}>Download the statement (PDF)</a></li> : null}
           {s.signed ? <li>Signed by {s.signed.name}{s.signer_title ? `, ${s.signer_title}` : ''} on {stop(when(s.signed.at))} <a className="underline" href={`${base}/bill-of-sale`}>Download the signed {bulk ? 'bulk sale agreement' : 'bill of sale'} (PDF)</a></li> : null}
           {(s.replaced ?? []).map((r) => <li key={r.id} data-testid="replaced-copy">Earlier copy, replaced: signed by {r.name} on {stop(when(r.signed_at))} <a className="underline" href={`${base}/bill-of-sale?copy=${r.id}`}>Download the earlier copy (PDF)</a></li>)}
-          {s.price_change_signed ? <li data-testid="price-change-signed">You signed for the final offer of {dollars(s.final_cents)} as {s.price_change_signed.name} on {stop(when(s.price_change_signed.at))} Record {s.price_change_signed.sha256.slice(0, 12)}.</li> : null}
+          {s.price_change_signed ? <li data-testid="price-change-signed">You signed for the final offer of {exact(s.final_cents)} as {s.price_change_signed.name} on {stop(when(s.price_change_signed.at))} Record {s.price_change_signed.sha256.slice(0, 12)}.</li> : null}
         </ul>
         {!readOnly && s.payout && ['due', 'ready'].includes(s.payout.status) ? <TipCard target={target} /> : null}</section> : null}
 

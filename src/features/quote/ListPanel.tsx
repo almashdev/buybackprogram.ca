@@ -1,7 +1,8 @@
 'use client';
+import { exact as cash } from '@/lib/cad';
 import { lineDetail, type QuoteList } from '@/lib/quote-list';
 
-export const cash = (cents: number) => `$${Math.round(cents / 100).toLocaleString('en-CA')}`;
+export { cash };
 // The quote as a list: each device with its own price, the total, and Change and Remove. Used on the dark quote card.
 export function ListPanel({ list, busy, onChange, onRemove }: { list: QuoteList; busy: boolean; onChange: (i: number) => void; onRemove: (i: number) => void }) {
   return (

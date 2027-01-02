@@ -6,7 +6,7 @@ import type { ScreenProps } from '../../types';
 import { nextLine } from '@almash/kit/leads';
 import { ActionForm, Chips, Kv, Load, Pulled, Section, Tone, intent, useLoad, type ActionDef } from './kit';
 import { LeadCall } from './calls';
-import { KIND, cad, lateLead, matches, when } from './logic';
+import { KIND, exact, lateLead, matches, when } from './logic';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>;
@@ -15,7 +15,7 @@ const what = (l: R) => l.kind === 'bulk' ? [l.company, l.device?.device_count ? 
 /** Whose turn it is to take a new lead, or null. */
 const turnOf = (l: R): string | null => !l.offered_until ? null : l.offered_mine ? `Your turn until ${when(l.offered_until)}` : `Offered to ${l.offered_name ?? 'a colleague'} until ${when(l.offered_until)}`;
 
-/** /staff/leads: every enquiry from the site, newest first. Pull down to search or switch the view. */
+/** /staff/leads: every enquiry from the site, the hottest first (closed ones newest first). Pull down to search or switch the view. */
 export function StaffLeads({ query }: ScreenProps) {
   const [scope, setScope] = useState(['pool', 'mine', 'open', 'closed', 'undelivered'].includes(query.scope ?? '') ? query.scope! : query.view === 'undelivered' ? 'undelivered' : 'open');
   const s = useLoad<{ rows: R[]; counts: R }>(`/staff/leads?scope=${scope === 'undelivered' ? 'open' : scope}`, 30000); const { open } = useNav();
@@ -25,11 +25,11 @@ export function StaffLeads({ query }: ScreenProps) {
       <Pulled data={d.rows} keyOf={(l) => l.id} reload={s.reload} searchLabel="Search leads" search={(l, q) => matches([l.name, l.email, l.company, what(l), l.owner_name, l.next_step], q)}
         actions={[{ id: 'pool', label: 'Open pool' }, { id: 'mine', label: 'Mine' }, { id: 'open', label: 'All open' }]} onAction={setScope}
         empty={{ title: 'No leads in this view.' }}
-        header={<><H1>Leads</H1><P quiet>Newest first. Claim one, call first, then log the contact.</P>
+        header={<><H1>Leads</H1><P quiet>{`${scope === 'closed' ? 'Newest' : 'Hottest'} first. Claim one, call first, then log the contact.`}</P>
           <Chips value={scope} onPick={setScope} items={[{ id: 'open', label: 'All open', n: d.counts.open }, { id: 'pool', label: 'Open pool', n: d.counts.pool }, { id: 'mine', label: 'Mine', n: d.counts.mine }, { id: 'closed', label: 'Closed' }, { id: 'undelivered', label: 'Not delivered' }]} /></>}
         render={(l) => (
           <Card onPress={() => open(`/staff/leads/${l.id}`)}>
-            <Row title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={[what(l), l.value_cents ? cad(l.value_cents) : null, l.source_channel].filter(Boolean).join(' · ')} trailing={when(l.created_at)} />
+            <Row title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={[what(l), l.value_cents ? exact(l.value_cents) : null, l.source_channel].filter(Boolean).join(' · ')} trailing={when(l.created_at)} />
             <P quiet>{l.status.charAt(0).toUpperCase() + l.status.slice(1)}{l.owner_name ? ` · ${l.owner_name}` : ` · ${turnOf(l) ?? 'open pool'}`}{l.next_step ? ` · ${l.next_step}` : ''}</P>
             {intent(l.intent_level, l.intent_score)}{lateLead(l) ? <Tone tone="bad">reply overdue</Tone> : null}
           </Card>)} />
@@ -77,10 +77,10 @@ export function StaffLead({ params }: ScreenProps) {
           {act('lead_outcome').length ? <Section title="After the call">{again ? <P>{`${again}.`}</P> : null}{act('lead_outcome').map((a) => <ActionForm key={a.label} a={a} quiet onDone={done} />)}</Section> : null}
           <Section title="Request">
             <Kv rows={[['Received', when(l.created_at)], ['Status', `${l.status}${l.held_by_other ? ' (held for a colleague on a call)' : ''}`], ['Held by', l.owner_name ?? 'Open pool'], ['Next step', l.next_step], ['Phone', l.phone ? `${l.phone}${full ? '' : '. Claim the lead to see the number'}` : null], ['Email', l.email], ['Device', what(l)],
-              ['Quote', q ? `${cad(q.unit_price_cents)}${q.quantity > 1 ? ` each, ${q.quantity} devices` : ''}, held until ${when(q.valid_until)}${q.carrier_locked ? ', carrier locked' : ''}` : null], ['Route', l.device?.route === 'dropoff' ? 'Drop-off' : l.device?.route === 'mail' ? 'Mail-in' : null], ['Message', l.message],
+              ['Quote', q ? `${exact(q.unit_price_cents)}${q.quantity > 1 ? ` each, ${q.quantity} devices` : ''}, held until ${when(q.valid_until)}${q.carrier_locked ? ', carrier locked' : ''}` : null], ['Route', l.device?.route === 'dropoff' ? 'Drop-off' : l.device?.route === 'mail' ? 'Mail-in' : null], ['Message', l.message],
               ['Intent', `${l.intent_level} (${l.intent_score})${l.ai_intent ? `. Read from their words: ${l.ai_intent.summary || l.ai_intent.readiness}` : ''}`], ['Looked at', (l.models_seen ?? []).map((m: R) => `${m.name} (${m.views})`).join(', ') || null],
               ['Came from', [l.utm?.source ? `${l.utm.source} / ${l.utm.medium ?? ''}` : null, l.referrer, l.heard_from ? `said: ${l.heard_from}` : null].filter(Boolean).join(' · ') || 'Direct'], ['Page', l.path],
-              ['Watching the price of', (src?.watching ?? []).map((w: R) => `${w.device}${w.price_cents ? ` (${cad(w.price_cents)} now)` : ''}`).join('; ') || null],
+              ['Watching the price of', (src?.watching ?? []).map((w: R) => `${w.device}${w.price_cents ? ` (${exact(w.price_cents)} now)` : ''}`).join('; ') || null],
               ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Why now', src?.hot], ['Closed because', l.outcome_reason]]} />
             {l.phone && full ? <Button kind="quiet" title={`Call ${l.phone}`} onPress={() => open(`tel:${String(l.phone).replace(/[^+\d]/g, '')}`)} /> : null}
             {act('lead_phone_ask').map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
@@ -89,12 +89,12 @@ export function StaffLead({ params }: ScreenProps) {
             {l.phone_ask_open ? <P quiet>You asked an Admin to show the number.</P> : null}
             {l.visitor ? <Button kind="quiet" title="See what they looked at" onPress={() => open(`/staff/visitors?vid=${l.visitor}`)} /> : null}
           </Section>
-          {l.list ? <Section title={`Devices (${l.list.devices})`}>{l.list.lines.map((x: R) => <Row key={x.n} title={`${x.n}. ${x.model_name}${x.quantity > 1 ? ` x ${x.quantity}` : ''}`} detail={[x.storage, x.condition_label, x.carrier_locked ? 'carrier locked' : null, x.expired ? 'quote past its last day' : null].filter(Boolean).join(', ')} trailing={x.unit_price_cents ? `${cad(x.unit_price_cents)}${x.quantity > 1 ? ' each' : ''}` : 'ask us'} />)}
-            <P>{`Total quoted: ${cad(l.list.total_cents)}${l.list.ask_us_devices ? ` (${l.list.ask_us_devices} without a price, not in the total)` : ''}${l.list.valid_until ? `, held until ${when(l.list.valid_until)}` : ''}`}</P></Section> : null}
-          {own.length ? <Section title={own.length > 1 ? 'Offers on this request' : 'Offer'}>{own.map((x) => <Row key={x.id} title={`${x.code}, ${cad(x.final_cents)}, ${String(x.status).replace(/_/g, ' ')}`} detail={when(x.created_at)} onPress={() => open(`/staff/sales/${x.id}`)} />)}
+          {l.list ? <Section title={`Devices (${l.list.devices})`}>{l.list.lines.map((x: R) => <Row key={x.n} title={`${x.n}. ${x.model_name}${x.quantity > 1 ? ` x ${x.quantity}` : ''}`} detail={[x.storage, x.condition_label, x.carrier_locked ? 'carrier locked' : null, x.expired ? 'quote past its last day' : null].filter(Boolean).join(', ')} trailing={x.unit_price_cents ? `${exact(x.unit_price_cents)}${x.quantity > 1 ? ' each' : ''}` : 'ask us'} />)}
+            <P>{`Total quoted: ${exact(l.list.total_cents)}${l.list.ask_us_devices ? ` (${l.list.ask_us_devices} without a price, not in the total)` : ''}${l.list.valid_until ? `, held until ${when(l.list.valid_until)}` : ''}`}</P></Section> : null}
+          {own.length ? <Section title={own.length > 1 ? 'Offers on this request' : 'Offer'}>{own.map((x) => <Row key={x.id} title={`${x.code}, ${exact(x.final_cents)}, ${String(x.status).replace(/_/g, ' ')}`} detail={when(x.created_at)} onPress={() => open(`/staff/sales/${x.id}`)} />)}
             {act('offer_create').length || act('bulk_deal_create').length ? <P quiet>It ended without a purchase. Make a new offer below. The earlier one stays here.</P> : null}</Section> : null}
           <>{act('bulk_deal_create').map((a) => <Section key={a.name} title="Start the bulk deal"><P quiet>{`Turns this enquiry into one bulk sale for ${l.company ?? 'the company'}. ${l.list ? 'Their device list is filled in for you: check the flagged lines and send one offer for the lot.' : 'On the sale page you paste their device list, check the flagged lines and send one offer for the lot.'}`}</P><ActionForm a={a} quiet onDone={done} /></Section>)}
-              {act('offer_create').map((a) => <Section key={a.name} title="Make the offer"><P quiet>{l.list ? "Each device starts at the seller's quote, or at the price table when the quote has passed its last day. Enter a price only to change it." : q && !q.expired ? `The offer starts at the seller's quote of ${cad(q.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One open offer per request. It is saved as a draft; you send it from the sale page.</P><ActionForm a={a} quiet onDone={() => { s.reload(); open('/staff/sales'); }} /></Section>)}</>
+              {act('offer_create').map((a) => <Section key={a.name} title="Make the offer"><P quiet>{l.list ? "Each device starts at the seller's quote, or at the price table when the quote has passed its last day. Enter a price only to change it." : q && !q.expired ? `The offer starts at the seller's quote of ${exact(q.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One open offer per request. It is saved as a draft; you send it from the sale page.</P><ActionForm a={a} quiet onDone={() => { s.reload(); open('/staff/sales'); }} /></Section>)}</>
           {src ? <Section title="Where they came from"><Kv rows={[['Source', src.source_channel ?? 'Direct'], ['Search words', src.search_terms ?? 'not sent by the search engine'], ['Landing page', src.landing_path], ['Came from', src.referrer]]} />
             {src.merged_into ? <Row title="Merged into the other lead" onPress={() => open(`/staff/leads/${src.merged_into}`)} /> : null}
             {[...(src.duplicate_of ? [src.duplicate_of] : []), ...(src.repeats ?? [])].map((o: R, i: number) => <Card key={o.id}><Tone tone="warm">same person</Tone><Row title={`${o.name ?? 'Lead'} of ${when(o.created_at)} (${o.status})`} onPress={() => open(`/staff/leads/${o.id}`)} />{d.merge[i] ? <ActionForm a={d.merge[i]!} quiet onDone={done} /> : null}</Card>)}</Section> : null}
@@ -108,7 +108,7 @@ export function StaffLead({ params }: ScreenProps) {
             <Disclosure title="We cannot buy it">{act('lead_decline').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}</Disclosure></Section> : null}
           {act('lead_set_status').map((a) => <Section key={a.name} title="Status"><ActionForm a={a} quiet onDone={done} /></Section>)}
           <Section title="The whole person">
-            {person && (person.leads.length || person.sales.length) ? <>{person.sales.map((x: R) => <Row key={x.id} title={`${x.code}: ${x.title}`} detail={`${String(x.status).replace(/_/g, ' ')}, ${cad(x.final_cents)}`} onPress={() => open(`/staff/sales/${x.id}`)} />)}
+            {person && (person.leads.length || person.sales.length) ? <>{person.sales.map((x: R) => <Row key={x.id} title={`${x.code}: ${x.title}`} detail={`${String(x.status).replace(/_/g, ' ')}, ${exact(x.final_cents)}`} onPress={() => open(`/staff/sales/${x.id}`)} />)}
               {person.leads.map((x: R) => <Row key={x.id} title={`${KIND[x.kind] ?? x.kind}: ${x.device ?? ''} ${x.status}`} detail={when(x.created_at)} onPress={() => open(`/staff/leads/${x.id}`)} />)}</> : <P quiet>Nothing else under this email address or phone number.</P>}
             {person?.consent ? <P quiet>{`Marketing email: ${person.consent}`}</P> : null}
           </Section>

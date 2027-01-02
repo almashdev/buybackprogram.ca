@@ -1,8 +1,9 @@
+import { exact } from '@/lib/cad';
 import Link from 'next/link';
 import { leadCols, type Lead } from '@/features/portal/leads';
 import { ActForm } from '@/features/portal/Act';
 import { Todos, type Todo } from '@/features/portal/Todos';
-import { Badge, Card, Head, Table, Tiles, cad } from '@/features/portal/ui';
+import { Badge, Card, Head, Table, Tiles } from '@/features/portal/ui';
 import { ask, requireStaff } from '@/server/staff';
 import { StaffCalendar, type StaffCalendarData } from '@/features/calendar/StaffCalendar';
 import { env } from '@/lib/env';
@@ -35,9 +36,9 @@ export default async function StaffToday() {
       {sales && t.calls.length ? <Card title="Calls today and tomorrow"><CallTable caption="Calls today and tomorrow" rows={t.calls} admin={admin} empty="None booked." /></Card> : null}
       {desk ? <Card title="Drop-offs today and tomorrow"><Table caption="Drop-offs today and tomorrow" rows={t.dropoffs} empty="None booked." cols={[
         { head: 'When', cell: (d) => <>{d.day}, {d.time}{d.past ? <> <Badge tone="warm">not here yet</Badge></> : null}</> }, { head: 'Device', cell: (d) => <Link href={`/staff/sales/${d.id}`}>{d.code}: {d.title}</Link> }, { head: 'Seller', cell: (d) => d.seller_name ?? '' }]} />{cal ? <StaffCalendar d={cal} origin={env.appUrl} /> : null}</Card> : null}
-      {finance ? <Tiles title="Sellers to pay" items={[{ k: 'Payouts to send', v: <>{t.payouts.due} <small>{cad(t.payouts.due_cents)}</small></>, href: '/staff/payouts', warn: t.payouts.due > 0 }, { k: 'Payouts late', v: t.payouts.late, href: '/staff/payouts?view=late', warn: t.payouts.late > 0 },
+      {finance ? <Tiles title="Sellers to pay" items={[{ k: 'Payouts to send', v: <>{t.payouts.due} <small>{exact(t.payouts.due_cents)}</small></>, href: '/staff/payouts', warn: t.payouts.due > 0 }, { k: 'Payouts late', v: t.payouts.late, href: '/staff/payouts?view=late', warn: t.payouts.late > 0 },
         ...(admin ? [{ k: 'Payouts to approve', v: t.payouts.to_approve, href: '/staff/payouts?view=approve', warn: t.payouts.to_approve > 0 }] : []), { k: 'IDs to review', v: t.ids_pending, href: '/staff/identity', warn: t.ids_pending > 0 }]} /> : null}
-      {sales || finance ? <p className="pm" style={{ marginBottom: '1rem' }}>{sales ? <>Today: {t.leads_today} {t.leads_today === 1 ? 'lead' : 'leads'}, <Link href="/staff/quotes">{t.quotes_today} {t.quotes_today === 1 ? 'quote' : 'quotes'}</Link>, <Link href="/staff/live-map">{t.visitors_live} {t.visitors_live === 1 ? 'visitor' : 'visitors'} now</Link>. </> : null}{finance ? `Paid in 7 days: ${cad(t.payouts.sent_7d_cents)}.` : null}</p> : null}
+      {sales || finance ? <p className="pm" style={{ marginBottom: '1rem' }}>{sales ? <>Today: {t.leads_today} {t.leads_today === 1 ? 'lead' : 'leads'}, <Link href="/staff/quotes">{t.quotes_today} {t.quotes_today === 1 ? 'quote' : 'quotes'}</Link>, <Link href="/staff/live-map">{t.visitors_live} {t.visitors_live === 1 ? 'visitor' : 'visitors'} now</Link>. </> : null}{finance ? `Paid in 7 days: ${exact(t.payouts.sent_7d_cents)}.` : null}</p> : null}
       {sales ? <Card title="Newest leads"><Table caption="Newest leads" rows={t.newest} cols={leadCols} empty="No new leads. New requests appear here by themselves." /></Card> : null}
       <Card title={`To do (${t.todos_open})`}>
         <Todos role={me.role} caption="Open to-dos" list={{ tools: false }} rows={todos.filter((x) => !x.done_at).slice(0, 10)} empty="Nothing to do right now." />

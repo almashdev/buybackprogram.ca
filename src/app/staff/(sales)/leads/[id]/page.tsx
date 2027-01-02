@@ -1,9 +1,10 @@
+import { exact } from '@/lib/cad';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
 import { CallButton } from '@/features/portal/CallButton';
 import { KIND, SELLS, turnOf, what, type Lead, whoOf } from '@/features/portal/leads';
-import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Kv, Table, when } from '@/features/portal/ui';
 import { mayOffer, ownSales } from '@/lib/lead-sales';
 import { cadExact } from '@/lib/cad';
 import { STATES, type List } from '@/features/invoices/doc';
@@ -60,8 +61,8 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
               ['Phone', l.phone ? <>{l.phone} {full ? <><CallButton id={l.id} /></> : <span className="pm">Claim the lead to see the number</span>}</> : null],
               ['', !full && l.phone && me.role === 'sales' ? (l.phone_ask_open ? <span className="pm">You asked an Admin to show the number.</span>
                 : <ActForm call="staff_do" name="lead_phone_ask" hidden={{ id }} label="Ask an Admin to show the number" done="An Admin has a to-do to show it to you." inline />) : null], ['Email', l.email ? <LeadEmailBox key="em" to={l.email} send={emailLead.bind(null, l.id)} /> : null],
-              ['Device', what(l)], ['Quote', l.quote ? `${cad(l.quote.unit_price_cents)}${l.quote.quantity > 1 ? ` each, ${l.quote.quantity} devices` : ''}, held until ${when(l.quote.valid_until)}${l.quote.carrier_locked ? ', carrier locked' : ''}` : null],
-              ['Route', l.device.route === 'dropoff' ? 'Drop-off' : l.device.route === 'mail' ? 'Mail-in' : null], ['Message', l.message], ['Watching the price of', (src?.watching ?? []).map((w) => `${w.device}${w.price_cents ? ` (${cad(w.price_cents)} now)` : ''}`).join('; ') || null], ['Intent', `${l.intent_level} (${l.intent_score})${l.ai_intent ? `. Read from their words: ${l.ai_intent.summary || l.ai_intent.readiness}` : ''}`], ['Looked at', (l.models_seen ?? []).map((m) => `${m.name} (${m.views})`).join(', ') || null],
+              ['Device', what(l)], ['Quote', l.quote ? `${exact(l.quote.unit_price_cents)}${l.quote.quantity > 1 ? ` each, ${l.quote.quantity} devices` : ''}, held until ${when(l.quote.valid_until)}${l.quote.carrier_locked ? ', carrier locked' : ''}` : null],
+              ['Route', l.device.route === 'dropoff' ? 'Drop-off' : l.device.route === 'mail' ? 'Mail-in' : null], ['Message', l.message], ['Watching the price of', (src?.watching ?? []).map((w) => `${w.device}${w.price_cents ? ` (${exact(w.price_cents)} now)` : ''}`).join('; ') || null], ['Intent', `${l.intent_level} (${l.intent_score})${l.ai_intent ? `. Read from their words: ${l.ai_intent.summary || l.ai_intent.readiness}` : ''}`], ['Looked at', (l.models_seen ?? []).map((m) => `${m.name} (${m.views})`).join(', ') || null],
               ['Came from', [l.utm.source ? `${l.utm.source} / ${l.utm.medium ?? ''}` : null, l.referrer, l.heard_from ? `said: ${l.heard_from}` : null].filter(Boolean).join(' · ') || 'Direct'], ['Page', l.path],
               ['First reply', l.first_reply_at ? when(l.first_reply_at) : l.first_reply_due_at ? `due ${when(l.first_reply_due_at)}` : null], ['Why now', src?.hot], ['Visitor history', l.visitor ? <Link href={`/staff/visitors?vid=${l.visitor}`}>See what they looked at</Link> : null], ['Closed because', l.outcome_reason]]} />
           </Card>
@@ -69,16 +70,16 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
           {(open && l.has_phone) || l.calls.next || l.calls.open ? <Card title="Booked call" id="call"><LeadCall id={id} c={l.calls} hasEmail={!!l.has_email} open={open} /></Card> : null}
           {l.list ? <Card title={`Devices (${l.list.devices})`}><Table caption="Devices in this request" rows={l.list.lines} cols={[
             { head: 'Line', num: true, cell: (x) => x.n }, { head: 'Device', cell: (x) => <><b>{x.model_name}</b><br /><span className="pm">{lineDetail(x)}</span></> }, { head: 'Count', num: true, cell: (x) => x.quantity },
-            { head: 'Each', num: true, cell: (x) => x.unit_price_cents ? <>{cad(x.unit_price_cents)}{x.expired ? <> <Badge tone="warm">past its last day</Badge></> : null}</> : <Badge tone="warm">ask us</Badge> }, { head: 'Line total', num: true, cell: (x) => x.unit_price_cents ? cad(x.unit_price_cents * x.quantity) : '' }]} />
-            <p className="pm" style={{ marginTop: '.5rem' }}><b>Total quoted: {cad(l.list.total_cents)}</b>{l.list.ask_us_devices ? ` (${l.list.ask_us_devices} without a price, not in the total)` : ''}{l.list.valid_until ? `, held until ${when(l.list.valid_until)}` : ''}</p></Card> : null}
-          {own.length ? <Card title={own.length > 1 ? 'Offers on this request' : 'Offer'}><ul>{own.map((x) => <li key={x.id} className="pm" data-testid="lead-sale"><Link href={`/staff/sales/${x.id}`}>{x.code}, {cad(x.final_cents)}, {x.status.replace(/_/g, ' ')}</Link>, {when(x.created_at)}</li>)}</ul>
+            { head: 'Each', num: true, cell: (x) => x.unit_price_cents ? <>{exact(x.unit_price_cents)}{x.expired ? <> <Badge tone="warm">past its last day</Badge></> : null}</> : <Badge tone="warm">ask us</Badge> }, { head: 'Line total', num: true, cell: (x) => x.unit_price_cents ? exact(x.unit_price_cents * x.quantity) : '' }]} />
+            <p className="pm" style={{ marginTop: '.5rem' }}><b>Total quoted: {exact(l.list.total_cents)}</b>{l.list.ask_us_devices ? ` (${l.list.ask_us_devices} without a price, not in the total)` : ''}{l.list.valid_until ? `, held until ${when(l.list.valid_until)}` : ''}</p></Card> : null}
+          {own.length ? <Card title={own.length > 1 ? 'Offers on this request' : 'Offer'}><ul>{own.map((x) => <li key={x.id} className="pm" data-testid="lead-sale"><Link href={`/staff/sales/${x.id}`}>{x.code}, {exact(x.final_cents)}, {x.status.replace(/_/g, ' ')}</Link>, {when(x.created_at)}</li>)}</ul>
             {offer ? <p className="pm" style={{ marginTop: '.5rem' }}>It ended without a purchase. Make a new offer below. The earlier one stays here.</p> : null}</Card> : null}
           {offer && l.kind === 'bulk' ? <Card title="Start the bulk deal">
               <p className="pm" style={{ marginBottom: '.5rem' }}>Turns this enquiry into one bulk sale for {l.company ?? 'the company'}. {l.list ? 'Their device list is filled in for you: check the flagged lines and send one offer for the lot.' : 'On the sale page you paste their device list, check the flagged lines and send one offer for the lot.'}</p>
               <ActForm call="staff_do" name="bulk_deal_create" hidden={{ lead_id: id }} label="Start the bulk deal" variant="primary" done="Started. Open it from the Offer card above." />
             </Card>
             : offer && l.kind !== 'contact' ? <Card title="Make the offer">
-              <p className="pm" style={{ marginBottom: '.5rem' }}>{l.list ? 'Each device starts at the seller\'s quote, or at the price table when the quote has passed its last day. Enter a price only to change it.' : l.quote && !l.quote.expired ? `The offer starts at the seller's quote of ${cad(l.quote.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One open offer per request. It is saved as a draft; you send it from the sale page.</p>
+              <p className="pm" style={{ marginBottom: '.5rem' }}>{l.list ? 'Each device starts at the seller\'s quote, or at the price table when the quote has passed its last day. Enter a price only to change it.' : l.quote && !l.quote.expired ? `The offer starts at the seller's quote of ${exact(l.quote.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One open offer per request. It is saved as a draft; you send it from the sale page.</p>
               <ActForm call="staff_do" name="offer_create" guide="offer-create" hidden={{ lead_id: id }} label="Make the offer" variant="primary" go="/staff/sales">
                 {l.list ? l.list.lines.map((x) => <div key={x.n} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '.35rem .75rem', borderTop: '1px solid var(--p-line)', padding: '.5rem 0' }}><label className="pl" style={{ flexBasis: '100%', margin: 0 }} htmlFor={`o-p${x.n}`}>{x.n}. {x.model_name}, {lineDetail(x)}{x.quantity > 1 ? ` x ${x.quantity}` : ''}: price for each in dollars</label><input id={`o-p${x.n}`} name={`$:price_${x.n}`} className="pi" inputMode="decimal" style={{ width: '8rem' }} placeholder={x.unit_price_cents && !x.expired ? String(x.unit_price_cents / 100) : x.unit_price_cents ? 'table price' : 'needed'} />{l.list!.lines.length > 1 ? <label className="pm"><input type="checkbox" name={`b:skip_${x.n}`} /> Leave this line out</label> : null}</div>) : null}
                 {!l.quote && !l.list ? <><label className="pl" htmlFor="o-model">Model</label><select id="o-model" name="model" className="pi" defaultValue={l.device.model ?? ''}><option value="">Choose the model</option>{(person?.models ?? []).map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}</select>
@@ -131,7 +132,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
             </ActForm>
           </Card> : null}
           <Card title="The whole person">
-            {person && (leads.length || person.sales.length) ? <ul>{person.sales.map((x) => <li key={x.id} className="pm"><Link href={`/staff/sales/${x.id}`}>{x.code}</Link>: {x.title}, {x.status.replace(/_/g, ' ')}, {cad(x.final_cents)}</li>)}
+            {person && (leads.length || person.sales.length) ? <ul>{person.sales.map((x) => <li key={x.id} className="pm"><Link href={`/staff/sales/${x.id}`}>{x.code}</Link>: {x.title}, {x.status.replace(/_/g, ' ')}, {exact(x.final_cents)}</li>)}
               {leads.map((x) => <li key={x.id} className="pm"><Link href={`/staff/leads/${x.id}`}>{KIND[x.kind] ?? x.kind}</Link>: {x.device ?? ''} {x.status}, {when(x.created_at)}</li>)}</ul> : <p className="pm">Nothing else under this email address or phone number.</p>}
             {person?.consent ? <p className="pm" style={{ marginTop: '.4rem' }}>Marketing email: {person.consent}</p> : null}
           </Card>

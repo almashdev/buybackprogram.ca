@@ -1,3 +1,4 @@
+import { exact } from '@/lib/cad';
 import { shortDay, stop } from '@/lib/dates';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -5,7 +6,7 @@ import { History } from '@almash/kit/inbox/History';
 import '@almash/kit/inbox/inbox.css';
 import { ActForm } from '@/features/portal/Act';
 import { STATUS, StatusBadge, type SaleRow } from '@/features/portal/sales';
-import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Kv, Table, when } from '@/features/portal/ui';
 import { LabelFile, SalePhotos, StepForm } from '@/features/uploads/parts';
 import { BulkCard } from '@/features/bulk/BulkCard';
 import { SaleMedia } from '@/features/media/SaleMedia';
@@ -76,13 +77,13 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
 
           {s.devices.length ? <Card id="devices" title={s.status === 'received' ? 'Inspect and grade' : 'Devices'}>
             {s.devices.map((d) => <div key={d.id} style={{ padding: '.6rem 0', borderBottom: '1px solid var(--p-line)' }}>
-              <p style={{ fontWeight: 600 }}>{s.devices.length > 1 ? `${d.n}. ` : ''}{d.model_name}{d.storage ? `, ${d.storage}` : ''} <span className="pm">described as {d.quoted_condition}, offered {cad(d.unit_cents)}</span>{d.missing ? <> <Badge tone="bad">not in the shipment</Badge></> : null}</p>
+              <p style={{ fontWeight: 600 }}>{s.devices.length > 1 ? `${d.n}. ` : ''}{d.model_name}{d.storage ? `, ${d.storage}` : ''} <span className="pm">described as {d.quoted_condition}, offered {exact(d.unit_cents)}</span>{d.missing ? <> <Badge tone="bad">not in the shipment</Badge></> : null}</p>
               {d.graded_at && !d.missing ? <p className="pm">Graded {d.graded_condition} by {d.graded_by ?? 'the team'}, {stop(when(d.graded_at))} {d.imei ? `IMEI ${d.imei}. ` : ''}{d.serial ? `Serial ${d.serial}. ` : ''}Lock: {d.lock_state.replace('_', ' ')}. {d.wipe_method ? `${WIPE[d.wipe_method]}${d.wiped_by ? ` by ${d.wiped_by}` : ''}, ${stop(when(d.wiped_at))} ` : d.wiped ? 'Marked erased, but not how. ' : 'Not erased yet. '}{stop(d.note ?? '')}
-                {' '}Price for this grade: {d.final_unit_cents === null ? (s.status === 'received' ? 'no table price, enter the final offer below' : 'no table price') : cad(d.final_unit_cents)}. <Badge tone={d.imei_check === 'clear' ? 'ok' : d.imei_check === 'flagged' ? 'bad' : 'warm'}>IMEI check {d.imei_check}</Badge> {d.imei_check_note ?? ''}</p> : null}
+                {' '}Price for this grade: {d.final_unit_cents === null ? (s.status === 'received' ? 'no table price, enter the final offer below' : 'no table price') : exact(d.final_unit_cents)}. <Badge tone={d.imei_check === 'clear' ? 'ok' : d.imei_check === 'flagged' ? 'bad' : 'warm'}>IMEI check {d.imei_check}</Badge> {d.imei_check_note ?? ''}</p> : null}
               {intake && s.kind === 'bulk' && ['received', 'inspected'].includes(s.status) ? <div style={{ marginTop: '.4rem' }}><ActForm call="staff_do" name="intake_missing" hidden={{ device_id: d.id, missing: d.missing ? 'false' : 'true' }} inline
                 label={d.missing ? 'It turned up: clear missing' : 'Not in the shipment'} done="Saved." /></div> : null}
               {d.self_test ? <p className="pm">Seller's own test{d.self_test.status === 'done' ? '' : ' (not finished)'}: {d.self_test.pass} passed, {d.self_test.fail} failed, {d.self_test.skipped} skipped.</p> : null}
-              {d.accessory_cut_cents ? <p className="pm">Accessories promised and not in the box: {cad(d.accessory_cut_cents)} less.</p> : null}
+              {d.accessory_cut_cents ? <p className="pm">Accessories promised and not in the box: {exact(d.accessory_cut_cents)} less.</p> : null}
               {intake && d.test_needed && s.status === 'received' ? <p style={{ marginTop: '.5rem' }}><Link className="pb pb--primary" href={`/staff/sales/${id}/test/${d.id}`}>{d.test_done ? 'Open the device test' : 'Test this device'}</Link></p> : null}
               {!intake && d.test_done ? <p className="pm">The device test is on file.</p> : null}
               {intake && !d.missing && !d.test_needed && ['received', 'inspected'].includes(s.status) ? <details open={!d.graded_at} style={{ marginTop: '.5rem' }}><summary className="pl" style={{ cursor: 'pointer' }}>{d.graded_at ? 'Change the grade' : 'Grade this device'}</summary>
@@ -120,7 +121,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           {ev && ev.devices.length ? <Card id="evidence" title="Evidence for each price change" warn={ev.missing_count > 0}>
             <p className="pm" style={{ marginBottom: '.5rem' }}>Every device paid less than offered needs photos of that device, what was found, the IMEI check and the lock check. The inspection cannot finish until each one has it.</p>
             <ul>{ev.devices.map((e) => <li key={e.device_id} className="pm" style={{ padding: '.4rem 0', borderTop: '1px solid var(--p-line)' }}>
-              <b>{ev.devices.length > 1 || s.devices.length > 1 ? `${e.n}. ` : ''}{e.model_name}</b>: {cad(e.deduction_cents)} less ({e.quoted} described, {e.graded} found). {e.photos >= e.photos_needed ? `${e.photos} ${e.photos === 1 ? 'photo' : 'photos'}` : `Photos ${e.photos} of ${e.photos_needed}`}. IMEI check {e.imei_check}. Lock: {e.lock_state.replace('_', ' ')}.{e.note ? ` Found: ${e.note}` : ''}
+              <b>{ev.devices.length > 1 || s.devices.length > 1 ? `${e.n}. ` : ''}{e.model_name}</b>: {exact(e.deduction_cents)} less ({e.quoted} described, {e.graded} found). {e.photos >= e.photos_needed ? `${e.photos} ${e.photos === 1 ? 'photo' : 'photos'}` : `Photos ${e.photos} of ${e.photos_needed}`}. IMEI check {e.imei_check}. Lock: {e.lock_state.replace('_', ' ')}.{e.note ? ` Found: ${e.note}` : ''}
               {e.missing.length ? <><br /><Badge tone="bad">needs</Badge> {e.missing.join(', ')}</> : <> <Badge tone="ok">complete</Badge></>}</li>)}</ul>
           </Card> : null}
 
@@ -146,7 +147,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
         </div>
         <div>
           <Card title="Sale">
-            <Kv rows={[['Offer', `${cad(s.offer_cents)}${s.bonus_cents ? ` (includes ${cad(s.bonus_cents)} for accessories)` : ''}`], ['Final price', s.final_cents !== null ? cad(s.final_cents) : null], ['Seller', s.seller_name], ['Email', s.email], ['Phone', s.phone],
+            <Kv rows={[['Offer', `${exact(s.offer_cents)}${s.bonus_cents ? ` (includes ${exact(s.bonus_cents)} for accessories)` : ''}`], ['Final price', s.final_cents !== null ? exact(s.final_cents) : null], ['Seller', s.seller_name], ['Email', s.email], ['Phone', s.phone],
               ['Address', s.address?.line1 ? [s.address.line1, s.address.city, s.address.province, s.address.postal].filter(Boolean).join(', ') : null], ['Route', s.route === 'dropoff' ? 'Drop-off' : s.route === 'pickup' ? 'Courier pickup' : 'Mail-in'],
               ['Offer sent', when(s.offered_at)], ['Offer ends', s.status === 'offered' ? when(s.expires_at) : null], ['Accepted', s.accepted_at ? `${when(s.accepted_at)}${s.accepted_by === 'seller' ? ', online by the seller' : ', by staff'}` : null],
               ['Bill of sale', s.signed ? <>Signed by {s.signed.name}, {stop(when(s.signed.at))} {s.token ? <a href={`/sale/${s.token}/bill-of-sale`}>Certified copy (PDF)</a> : null}</> : s.accepted_at ? <Badge tone="warm">not signed yet</Badge> : null],
@@ -157,7 +158,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
               ['Same request', s.same_request.length ? <>{s.same_request.map((o, i) => <span key={o.id}>{i ? ', ' : ''}<Link href={`/staff/sales/${o.id}`}>{o.code}</Link> ({STATUS[o.status] ?? o.status})</span>)}</> : null], ['Lead', s.lead_id && sales ? <Link href={`/staff/leads/${s.lead_id}`}>Open the lead</Link> : null],
               ['Seller view', admin && s.seller_id ? <Link href={`/admin/sellers/${s.seller_id}`}>See the portal as this seller (read only)</Link> : null]]} />
           </Card>
-          {finance && s.payouts.length ? <Card title="Payouts"><Table caption="Payouts" rows={s.payouts} cols={[{ head: 'Kind', cell: (y) => y.kind }, { head: 'Amount', num: true, cell: (y) => cad(y.amount_cents) }, { head: 'Status', cell: (y) => <>{y.status}{y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}</> }, { head: 'Reference', cell: (y) => y.reference ?? y.fail_reason ?? '' }]} />
+          {finance && s.payouts.length ? <Card title="Payouts"><Table caption="Payouts" rows={s.payouts} cols={[{ head: 'Kind', cell: (y) => y.kind }, { head: 'Amount', num: true, cell: (y) => exact(y.amount_cents) }, { head: 'Status', cell: (y) => <>{y.status}{y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}</> }, { head: 'Reference', cell: (y) => y.reference ?? y.fail_reason ?? '' }]} />
             <p className="pm" style={{ marginTop: '.5rem' }}><Link href="/staff/payouts">Open payouts</Link></p></Card> : null}
           {s.certificate && (intake || finance) ? <Card title="Data-wipe certificate" warn={s.certificate.waiting > 0}>
             {s.certificate.ready && s.certificate.code ? <p className="pm">Issued {stop(when(s.certificate.issued_at))} Code <b>{s.certificate.code}</b>. <Link href={`/certificate/${s.certificate.code}`} target="_blank">Open the public check</Link>{s.token ? <>. <a href={`/sale/${s.token}/certificate`} target="_blank" rel="noopener">Open the certificate (PDF)</a></> : null}</p>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { WHY } from '@/features/inbound/sort';
+import { KIND } from '@/lib/lead-kinds';
 import { ActForm } from './Act';
 import { Badge, cad, when } from './ui';
 
@@ -10,7 +11,7 @@ export interface Lead {
   owner_id: string | null; owner_name: string | null; mine: boolean; claimed_at: string | null; first_reply_due_at: string | null; first_reply_at: string | null; last_contact_at: string | null; next_step: string | null;
   hold_until: string | null; held_by_other: boolean; /** the turn (0181): who a new lead is offered to, and until when */ offered_until?: string | null; offered_name?: string | null; offered_mine?: boolean | null; outcome_reason: string | null; visitor: string | null; path: string | null;
 }
-export const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call', unfinished: 'Unfinished form' };
+export { KIND };
 /** Kinds of a person who wants to sell: the ones we can refuse or ask for a detail (app._lead_to_answer checks it again). */
 export const SELLS = ['sell', 'bulk', 'ask_us'];
 export const what = (l: Lead) => l.kind === 'bulk' ? [l.company, l.device.device_count ? `${l.device.device_count} devices` : null].filter(Boolean).join(', ') : [l.device.model_name, l.device.storage, l.device.condition_label].filter(Boolean).join(', ');

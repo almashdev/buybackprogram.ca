@@ -1,8 +1,9 @@
+import { exact } from '@/lib/cad';
 import { monthYear } from '@/lib/dates';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActForm } from '@/features/portal/Act';
-import { Badge, Card, Head, Table, cad, when } from '@/features/portal/ui';
+import { Badge, Card, Head, Table, when } from '@/features/portal/ui';
 import { settle } from '@/lib/settle';
 import { ExpenseCheck, ExpensesCard } from '@/features/expenses/Expenses';
 import type { ExpenseView } from '@/features/expenses/words';
@@ -29,16 +30,16 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
         <a className="pb" href={`/staff/money/export?month=${month}`}>Statement CSV</a> <a className="pb" href={`/staff/money/export?month=${month}&what=expenses`}>Expenses CSV</a> <a className="pb" href={`/staff/money/pdf?month=${month}`}>Statement PDF</a></Head>
       <ExpenseCheck v={d} />
       <Card title={`${label}: ${d.status === 'live' ? 'so far' : d.status}`}>
-        <Table caption="Company statement" list={{ tools: false }} rows={d.statement.lines} cols={[{ head: 'Account', cell: (l) => l.gl }, { head: 'Line', cell: (l) => l.label }, { head: 'Items', num: true, cell: (l) => l.count }, { head: 'In', num: true, cell: (l) => l.side === 'in' ? cad(l.cents) : '' }, { head: 'Out', num: true, cell: (l) => l.side === 'out' ? cad(l.cents) : '' }]} />
-        <p className="pm" style={{ marginTop: '.5rem' }}>In {cad(d.statement.in_cents)}, out {cad(d.statement.out_cents)}. Device purchases are stock until resold, so this is cash for the month, not profit.</p>
+        <Table caption="Company statement" list={{ tools: false }} rows={d.statement.lines} cols={[{ head: 'Account', cell: (l) => l.gl }, { head: 'Line', cell: (l) => l.label }, { head: 'Items', num: true, cell: (l) => l.count }, { head: 'In', num: true, cell: (l) => l.side === 'in' ? exact(l.cents) : '' }, { head: 'Out', num: true, cell: (l) => l.side === 'out' ? exact(l.cents) : '' }]} />
+        <p className="pm" style={{ marginTop: '.5rem' }}>In {exact(d.statement.in_cents)}, out {exact(d.statement.out_cents)}. Device purchases are stock until resold, so this is cash for the month, not profit.</p>
         {me.role === 'admin' && d.status !== 'final' && month < monthOf(new Date()) ? <ActForm call="admin_do" name="statement_finalise" hidden={{ month }} label="Finalise this month" confirm="Finalise? The month then takes no more expenses." done="Final." /> : null}
         {d.months.length ? <p className="pm" style={{ marginTop: '.5rem' }}>Statements: {d.months.map((m) => <a key={m.month} href={`/staff/money?month=${m.month}`} style={{ marginRight: '.6rem' }}>{monthYear(m.month)} <Badge tone={m.status === 'final' ? 'ok' : 'warm'}>{m.status}</Badge></a>)}</p> : null}
       </Card>
       <ExpensesCard v={d} final={d.status === 'final'} />
       <Card title="Tips from sellers">
         <p className="pm" style={{ marginBottom: '.5rem' }}>Taken from the seller's payout and owed to staff (Tips payable, 2220), paid with pay.</p>
-        <Table caption="Tips by person" list={{ tools: false }} rows={tips.people} empty="No tips yet." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Tips', num: true, cell: (r) => r.n }, { head: 'Total', num: true, cell: (r) => cad(r.cents) }]} />
-        {tips.rows.length ? <Table caption="Latest tips" rows={tips.rows.slice(0, 20)} cols={[{ head: 'Sale', cell: (r) => r.code }, { head: 'Tip', num: true, cell: (r) => cad(r.cents) }, { head: 'Split', cell: (r) => (r.shares ?? []).map((x) => `${x.name} ${cad(x.cents)}`).join(', ') }, { head: 'When', cell: (r) => when(r.at) }]} /> : null}
+        <Table caption="Tips by person" list={{ tools: false }} rows={tips.people} empty="No tips yet." cols={[{ head: 'Person', cell: (r) => r.name }, { head: 'Tips', num: true, cell: (r) => r.n }, { head: 'Total', num: true, cell: (r) => exact(r.cents) }]} />
+        {tips.rows.length ? <Table caption="Latest tips" rows={tips.rows.slice(0, 20)} cols={[{ head: 'Sale', cell: (r) => r.code }, { head: 'Tip', num: true, cell: (r) => exact(r.cents) }, { head: 'Split', cell: (r) => (r.shares ?? []).map((x) => `${x.name} ${exact(x.cents)}`).join(', ') }, { head: 'When', cell: (r) => when(r.at) }]} /> : null}
       </Card>
     </>
   );

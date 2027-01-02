@@ -1,6 +1,7 @@
 // "What happens now" on a sale: what the seller does, what we do and by when. One set of words for the website (SaleView)
 // and the phone app (seller-shape). Dates and times come from the sale and the settings; nothing is promised that is not in
 // one of them. Pure (unit tested).
+import { exact } from '../../lib/cad.ts';
 import { longDate, longWhen, stop } from '../../lib/dates.ts';
 export { stop };
 
@@ -17,7 +18,6 @@ export interface StepSale {
   devices: Array<{ type?: string | null; missing?: boolean }>;
   answer_by?: string | null; return_due_by?: string | null; label_doc?: { id: string; pdf: boolean } | null; ready_steps?: string[]; certificate?: { code: string } | null;
 }
-const usd = (c: number | null) => (c === null ? '' : `$${Math.round(c / 100).toLocaleString('en-CA')}`);
 export const ENDED = ['declined', 'expired', 'returned', 'cancelled', 'return_due'];
 /** While the device is still with the seller (the database checks it again). */
 export const canCancel = (status: string) => ['accepted', 'label_sent', 'dropoff_booked'].includes(status);
@@ -77,12 +77,12 @@ export function nextStep(s: StepSale, o: { account: boolean }): NextStep {
     case 'dropoff_booked': return out('Your drop-off is booked', { you: [{ text: `Get ${it} ready: the steps are below.` }, { text: `Bring ${it} and a piece of government photo ID${s.dropoff_address ? ` to ${s.dropoff_address}` : ''}.` }, { text: 'Put the time in your calendar.', link: { label: 'Add to my calendar', to: `/calendar/sale/${s.token}` } }, { text: 'Show the packing slip on your phone.', link: slip }, ...id],
       we: 'We check it in and email you the result of the inspection.', by: s.dropoff_at ? stop(`Come on ${longWhen(s.dropoff_at)}`) : null });
     case 'received': return out(bulk ? 'Your devices are with us' : 'Your device is with us', { you: nothing, we: `${s.received_at ? `${stop(`We received it on ${longWhen(s.received_at)}`)} ` : ''}Inspection is next, usually within one business day. You get an email either way.` });
-    case 'final_offer_sent': return out(`Your final offer is ${usd(s.final_cents)}`, { you: [{ text: 'See what we found and the photos, then accept or decline.', link: { label: 'Go to the final offer', to: '#final-offer' } }, ...id],
+    case 'final_offer_sent': return out(`Your final offer is ${exact(s.final_cents)}`, { you: [{ text: 'See what we found and the photos, then accept or decline.', link: { label: 'Go to the final offer', to: '#final-offer' } }, ...id],
       we: `Accept, and we pay you ${stop(s.payout_time || 'shortly')} Decline, and we send ${bulk ? 'the devices' : 'the device'} back within ${s.return_days} days at no cost.`, by: s.answer_by ? stop(`Please answer by ${longDate(s.answer_by)}`) : null });
     case 'inspected': case 'final_offer_accepted':
       if (s.payout?.status === 'failed') return out('Your payout could not be sent', { bad: true, you: [{ text: `Check your payout details${o.account ? '' : ' by signing in to your account'}.`, link: { label: o.account ? 'Open my payout details' : 'Sign in', to: '/account/profile' } }], we: 'We send it again once they are right.' });
-      return out(`The price is settled: ${usd(s.final_cents)}`, { you: nothing, we: `${s.identity === 'pending' ? 'We are checking your ID first. ' : ''}Your payout goes out ${stop((s.payout_time || 'shortly').replace(s.status === 'inspected' ? / of you accepting the final offer/ : /$^/, ''))}` });
-    case 'paid_out': case 'closed': return out(s.payout?.status === 'sent' ? `You have been paid ${usd(s.payout.amount_cents)}` : 'You have been paid', {
+      return out(`The price is settled: ${exact(s.final_cents)}`, { you: nothing, we: `${s.identity === 'pending' ? 'We are checking your ID first. ' : ''}Your payout goes out ${stop((s.payout_time || 'shortly').replace(s.status === 'inspected' ? / of you accepting the final offer/ : /$^/, ''))}` });
+    case 'paid_out': case 'closed': return out(s.payout?.status === 'sent' ? `You have been paid ${exact(s.payout.amount_cents)}` : 'You have been paid', {
       you: [...(s.certificate ? [{ text: 'Keep your data-wipe certificate with your records.', link: { label: 'Download the certificate (PDF)', to: `${base}/certificate` } }] : []), { text: 'Tell other people how it went. It takes a minute.', link: { label: 'Leave a review', to: `${base}/review` } }],
       we: `${s.payout?.sent_at ? `${stop(`The money was sent on ${longWhen(s.payout.sent_at)}`)} Reference ending ${s.payout.reference}. ` : ''}${s.certificate ? '' : `We email your data-wipe certificate once ${bulk ? 'every device is' : 'the device is'} erased.`}`.trim() || null });
     case 'return_due': return out(`We are sending ${it} back`, { you: [{ text: 'Nothing. It costs you nothing.' }], we: whyBack(s.return_reason), by: s.return_due_by ? stop(`It ships by ${longDate(s.return_due_by)}`) : `It ships within ${s.return_days} days.` });

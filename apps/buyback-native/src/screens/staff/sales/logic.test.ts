@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cad, lateLead, matches, modelPriceForm, waitWords, when, dayWords, pageProblem, typedHandle } from './logic.ts';
+import { cad, exact, lateLead, matches, modelPriceForm, waitWords, when, dayWords, pageProblem, typedHandle } from './logic.ts';
 
-test('cad and waitWords match the site', () => { assert.equal(cad(125000), '$1,250'); assert.equal(cad(null), ''); assert.equal(waitWords(5), '5 min'); assert.equal(waitWords(125), '2 h 5 min'); assert.equal(waitWords(1500), '1 d 1 h'); });
+test('cad and waitWords match the site', () => { assert.equal(cad(125000), '$1,250'); assert.equal(cad(null), ''); assert.equal(exact(2001), '$20.01'); assert.equal(exact(2000), '$20'); assert.equal(waitWords(5), '5 min'); assert.equal(waitWords(125), '2 h 5 min'); assert.equal(waitWords(1500), '1 d 1 h'); });
 test('when is Toronto time', () => { assert.match(when('2026-12-07T19:30:00Z'), /Dec/); assert.equal(when(null), ''); assert.equal(when('nope'), ''); });
 test('search and late', () => { assert.ok(matches(['iPhone 13'], 'phone')); assert.ok(!matches(['a'], 'b')); assert.ok(lateLead({ status: 'new', first_reply_at: null, first_reply_due_at: '2020-01-01' })); assert.ok(!lateLead({ status: 'won', first_reply_at: null, first_reply_due_at: '2020-01-01' })); });
 test('the price form of a model shows only what has no price yet', () => {

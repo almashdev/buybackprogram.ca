@@ -102,6 +102,12 @@ test('bulk offers list the devices grouped', () => {
   const d = (n: number) => ({ n, model_name: 'Test Phone', storage: '128GB', quoted: 'Good', graded: null, unit_cents: 1, final_unit_cents: null, note: null, lock_state: 'off' });
   assert.equal(grouped([d(1), d(2), d(3)]), '3 x Test Phone 128GB (Good)');
 });
+test('an offer, a final offer and what was paid show their cents', () => {
+  const h = { name: 'Sam', email: 'sam@example.test', identity: 'none', paid_cents: 28499, payout_method: null, requests: [], sales: [] };
+  assert.match(String(shapeHome(h, { first_name: 'Sam', terms_due: false, unread: 0, codes: [], watches: [] }).paid_line), /\$284\.99\./);
+  assert.match(JSON.stringify(shapeSale(sale({ offer_cents: 30050 }), ctx)), /Accept \$300\.50/);
+  assert.match(JSON.stringify(shapeSale(sale({ status: 'final_offer_sent', offer_cents: 30000, final_cents: 28499 }), ctx)), /\$284\.99/);
+});
 test('home: waiting count, unread note, id note and bonus codes', () => {
   const h = { name: 'Sam', email: 'sam@example.com', identity: 'none', paid_cents: 5000, payout_method: null, requests: [{ token: 't', created_at: '2026-01-02T15:00:00Z', device: null }],
     sales: [{ id: 'i1', code: 'BB-TEST01', title: 'Test Phone', status: 'offered', offer_cents: 25000, final_cents: null, created_at: '2026-01-02T15:00:00Z' }, { id: 'i2', code: 'BB-TEST02', title: 'Other', status: 'received', offer_cents: 10000, final_cents: 9000, created_at: '2026-01-01T15:00:00Z' }] };

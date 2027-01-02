@@ -1,9 +1,10 @@
 // REQ-094, Admin slice: one builder per Admin page. Each takes what the website page reads from the database (same door
 // names, same shapes) and returns the page model the app draws, with the website's own words. Pure code, unit tested.
+import { KIND } from '../../../lib/lead-kinds.ts';
 import { stop } from '../../../lib/dates.ts';
 import { greetingDay } from '@almash/kit/greetings/model';
 import { extra, greetingNote, type Greetings } from '../../greetings/words.ts';
-import { cad, cadExact } from '../../../lib/cad.ts';
+import { cadExact, exact } from '../../../lib/cad.ts';
 import { endsLine, TERMS_HELP, termsLine as termsOf, type PartnerTerms } from '../../partner/words.ts';
 import { longDate, shortDay, shortWhen } from '../../../lib/dates.ts';
 import { sourceName } from '../../../lib/source-words.ts';
@@ -20,7 +21,7 @@ import { ADMIN_TITLE, ADMIN_WORDS, offWords, ruleWords, whoGets, type ChoiceAdmi
 import { ruleName } from '../../../lib/rule-name.ts';
 
 export const when = (iso: string | null | undefined): string => shortWhen(iso);
-export { cad };
+export { exact };
 const dollars = (cents: number | null | undefined): string => (cents === null || cents === undefined ? '' : String(cents / 100));
 const ln = (head: string, v: unknown): string | null => (v === null || v === undefined || v === '' || v === false ? null : `${head}: ${String(v)}`);
 const lines = (...a: Array<string | null>): string[] => a.filter((x): x is string => x !== null);
@@ -38,7 +39,6 @@ const pick = (name: string, label: string, options: Array<[string, string]>, val
 export interface Lead { id: string; created_at: string; kind: string; status: string; name: string | null; device: Record<string, string | undefined>; company: string | null; value_cents: number | null; intent_score: number; intent_level: string; owner_name: string | null; next_step: string | null; first_reply_at: string | null; first_reply_due_at: string | null }
 export interface Today { leads: { pool: number; open: number; unanswered: number }; leads_today: number; leads_7d: number; quotes_today: number; quotes_7d: number; quote_people_7d: number; quote_requests_7d: number; todos_open: number; visitors_live: number; checks_failing: number; by_source: Array<{ source: string; leads: number; won: number }>; newest: Lead[] }
 export interface StaffRow { id: string; name: string; role: string; active: boolean; last_sign_in_at: string | null }
-const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call', unfinished: 'Unfinished form' };
 const what = (l: Lead) => (l.kind === 'bulk' ? [l.company, l.device.device_count ? `${l.device.device_count} devices` : null].filter(Boolean).join(', ') : [l.device.model_name, l.device.storage, l.device.condition_label].filter(Boolean).join(', '));
 export function overviewPage(t: Today, staff: StaffRow[], now = Date.now()): AdminPage {
   return { title: 'Overview', purpose: 'The business at a glance: quotes, leads, where they come from, and whether the site is healthy.', blocks: [
@@ -48,7 +48,7 @@ export function overviewPage(t: Today, staff: StaffRow[], now = Date.now()): Adm
     card('Newest leads', [rows('No new leads.', t.newest.map((l) => {
       const overdue = l.status === 'new' && !l.first_reply_at && !!l.first_reply_due_at && new Date(l.first_reply_due_at).getTime() < now;
       return { title: `${when(l.created_at)}, ${l.name ?? 'No name'}`, to: `/staff/leads/${l.id}`, ...(overdue ? { badge: { text: 'reply overdue', tone: 'bad' as Tone } } : {}),
-        lines: lines(ln('Type', KIND[l.kind] ?? l.kind), ln('What', what(l)), ln('Value', cad(l.value_cents)), ln('Intent', `${l.intent_level} ${l.intent_score}`), ln('Status', l.status), ln('Held by', l.owner_name ?? 'open pool'), ln('Next step', l.next_step)) };
+        lines: lines(ln('Type', KIND[l.kind] ?? l.kind), ln('What', what(l)), ln('Value', exact(l.value_cents)), ln('Intent', `${l.intent_level} ${l.intent_score}`), ln('Status', l.status), ln('Held by', l.owner_name ?? 'open pool'), ln('Next step', l.next_step)) };
     }))]),
     card('Staff', [p('People are added, given roles and suspended in the Almash hub. A suspended person loses access here on their next click.'),
       rows('Nobody has signed in yet.', staff.map((s) => ({ title: s.name, lines: lines(ln('Role', s.role), ln('Active', s.active ? 'Yes' : 'Suspended'), ln('Last sign-in', shortDay(s.last_sign_in_at))) })))])
@@ -60,12 +60,12 @@ export interface SellerView { home: { name: string | null; email: string; identi
 export function sellerPage(id: string, d: SellerView): AdminPage {
   const h = d.home!;
   return { title: `Viewing as ${h.name ?? 'seller'}`, purpose: 'Read only. This is what the seller sees in their account. Nothing here can be changed, and this view is recorded in the audit log.', blocks: [
-    card('Account', [{ t: 'kv', rows: ([['Email', h.email], ['ID check', h.identity], ['Payout method', h.payout_method ?? ''], ['Paid so far', cad(h.paid_cents)]] as Array<[string, string]>).filter(([, v]) => v !== '') }]),
+    card('Account', [{ t: 'kv', rows: ([['Email', h.email], ['ID check', h.identity], ['Payout method', h.payout_method ?? ''], ['Paid so far', exact(h.paid_cents)]] as Array<[string, string]>).filter(([, v]) => v !== '') }]),
     card('Join another account into this one', [p('For one person with two accounts. Their sales, ID check, payouts and updates move here, and both addresses sign in to this account. Both addresses get an email saying so. This cannot be undone from the portal.'),
       form('merge', { key: 'seller_merge', label: 'Join the accounts', hidden: { keep_id: id }, confirm: 'Move everything from that account into this one?', done: 'Joined.',
         fields: [text('merge_email', 'Email address of the other account', { kind: 'email', required: true }), text('reason', 'Why they are the same person', { required: true, max: 300, hint: 'The seller asked by phone and confirmed both addresses' })] })]),
-    ...d.sales.map((s) => card(`${s.code}: ${s.title}`, [{ t: 'kv', rows: ([['Status', upFirst(String(s.status).replace(/_/g, ' '))], ['Devices', String(s.quantity)], ['Offer', cad(s.offer_cents)], ['Bonus', s.bonus_cents ? cad(s.bonus_cents) : ''], ['Final', s.final_cents === null ? '' : cad(s.final_cents)], ['Route', s.route ?? ''], ['Offered', when(s.offered_at)], ['Accepted', when(s.accepted_at)], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Paid', when(s.paid_at)],
-      ['Payout', s.payout ? `${s.payout.status}, ${cad(s.payout.amount_cents)}${s.payout.method ? `, ${s.payout.method}` : ''}${s.payout.sent_at ? `, ${when(s.payout.sent_at)}` : ''}` : '']] as Array<[string, string]>).filter(([, v]) => v !== '') },
+    ...d.sales.map((s) => card(`${s.code}: ${s.title}`, [{ t: 'kv', rows: ([['Status', upFirst(String(s.status).replace(/_/g, ' '))], ['Devices', String(s.quantity)], ['Offer', exact(s.offer_cents)], ['Bonus', s.bonus_cents ? exact(s.bonus_cents) : ''], ['Final', s.final_cents === null ? '' : exact(s.final_cents)], ['Route', s.route ?? ''], ['Offered', when(s.offered_at)], ['Accepted', when(s.accepted_at)], ['Received', when(s.received_at)], ['Inspected', when(s.inspected_at)], ['Paid', when(s.paid_at)],
+      ['Payout', s.payout ? `${s.payout.status}, ${exact(s.payout.amount_cents)}${s.payout.method ? `, ${s.payout.method}` : ''}${s.payout.sent_at ? `, ${when(s.payout.sent_at)}` : ''}` : '']] as Array<[string, string]>).filter(([, v]) => v !== '') },
       rows('', s.devices.map((x) => ({ title: `${x.n}. ${x.model_name}${x.storage ? ` ${x.storage}` : ''}`, lines: lines(ln('Quoted', x.quoted), ln('Graded', x.graded)) }))),
       rows('', s.messages.map((m) => ({ title: `${m.sender === 'staff' ? 'Staff' : 'Seller'}, ${when(m.at)}`, lines: [m.body] })))]))
   ] };
@@ -139,7 +139,7 @@ export function growthPage(d: GrowthData, appUrl: string): AdminPage {
   const { g, partners, c, ai, social, plan, greetings } = d, gift = greetings.settings;
   const drafts = plan.rows.filter((x) => x.status === 'draft');
   return { title: 'Growth', purpose: 'The prize game, referral partners, campaigns and the assistant. Every amount here is paid on top of a sale, never instead of one.', blocks: [
-    card('Prize game', [{ t: 'kv', rows: [['Games shown and played, 30 days', String(g.stats.plays_30d)], ['Codes claimed, 30 days', String(g.stats.claims_30d)], ['Codes used on a sale', String(g.stats.codes_used)], ['Bonus paid out', cad(g.stats.bonus_paid_cents)]] },
+    card('Prize game', [{ t: 'kv', rows: [['Games shown and played, 30 days', String(g.stats.plays_30d)], ['Codes claimed, 30 days', String(g.stats.claims_30d)], ['Codes used on a sale', String(g.stats.codes_used)], ['Bonus paid out', exact(g.stats.bonus_paid_cents)]] },
       p('The database draws each prize by its weight. Turn the game on or off, and set when it shows, in Settings, games. A weight of 0 takes a prize off the wheel.'),
       rows('Nothing here yet.', g.prizes.map((x) => ({ title: x.label, lines: [`Chance: ${x.odds_pct !== null ? `${x.odds_pct}%` : 'off'}`], acts: [{ key: 'game_prize_save', label: 'Save', hidden: { id: x.id }, done: 'Saved.',
         fields: [text('cents', 'Bonus in dollars', { kind: 'money', value: dollars(x.cents) }), text('min_sale_cents', 'Smallest sale in dollars', { kind: 'money', value: dollars(x.min_sale_cents) }), text('weight', 'Weight', { kind: 'number', value: String(x.weight) })] }] })))]),
@@ -160,7 +160,7 @@ export function growthPage(d: GrowthData, appUrl: string): AdminPage {
       }))]),
     card('Referral partners', [p('Off until you add one. A partner shares their link; a request that arrives through it within 30 days is tied to them, and each paid sale earns their commission per device. They see their own page by private link, with no seller details. They sign the partner terms there once you approve a version in Settings, Legal texts. A partner is paid by an approved monthly statement, with the payout run.'),
       form('partner', { key: 'partner_save', label: 'Add or update a partner', done: 'Saved.', fields: [text('name', 'Name', { max: 80 }), text('slug', 'Link name (letters, digits, dashes)', { max: 40, hint: 'for-example-repair-shop' }), text('contact_email', 'Contact email', { kind: 'email' }), text('commission_cents', 'Commission per paid device, in dollars', { kind: 'money' })] }),
-      rows('No partners yet.', partners.map((x) => ({ title: x.name, lines: lines(`${appUrl}/?ref=${x.slug}`, ln('For each device', `${cad(x.commission_cents)}${typeof x.next_cents === 'number' ? `, ${cad(x.next_cents)} from ${x.next_from}` : ''}`), ln('Leads', x.leads), ln('Paid sales', x.sales_paid), ln('Owed', cad(x.owed_cents)), ln('Paid', cad(x.paid_cents)), ln('Terms', termsOf(x)?.text), endsLine(x), x.held_why ? `${cadExact(x.held_cents ?? 0)} waits. ${x.held_why}` : null),
+      rows('No partners yet.', partners.map((x) => ({ title: x.name, lines: lines(`${appUrl}/?ref=${x.slug}`, ln('For each device', `${exact(x.commission_cents)}${typeof x.next_cents === 'number' ? `, ${exact(x.next_cents)} from ${x.next_from}` : ''}`), ln('Leads', x.leads), ln('Paid sales', x.sales_paid), ln('Owed', exact(x.owed_cents)), ln('Paid', exact(x.paid_cents)), ln('Terms', termsOf(x)?.text), endsLine(x), x.held_why ? `${cadExact(x.held_cents ?? 0)} waits. ${x.held_why}` : null),
         ...(x.held_why || (termsOf(x)?.tone ?? 'ok') !== 'ok' ? { badge: { text: x.held_why ? 'money waits' : 'to sign', tone: x.held_why ? 'bad' as Tone : 'warn' as Tone } } : {}),
         acts: [...(x.to_pay_cents ? [{ key: 'partner_pay', label: `Mark ${cadExact(x.to_pay_cents)} paid`, money: true as const, hidden: { id: x.id }, done: 'Recorded.', fields: [text('reference', 'Payment reference', { max: 80 })] }] : []),
           x.active && !x.ends_on ? { key: 'partner_end', label: 'End the partnership', danger: true, hidden: { id: x.id }, confirm: `End the partnership with ${x.name}? They get an email with the last day, after the notice set in Settings, partners.`, done: 'They get an email with the last day.' }
@@ -173,7 +173,7 @@ export function growthPage(d: GrowthData, appUrl: string): AdminPage {
     card('Holiday greetings', [p(`${greetingNote(greetings)} Change the gift, the words and the days on the website, under Growth.`),
       { t: 'kv', rows: [['Status', gift.enabled ? 'on' : 'off'], ['Bonus code', gift.discount_bps ? `${extra(gift.discount_bps, gift.max_discount_cents)}, good for ${gift.valid_days} days` : 'none']] },
       rows('No holidays left.', greetings.rows.filter((x) => x.enabled && x.next_on).slice(0, 5).map((x) => ({ title: x.name, lines: lines(greetingDay(x.next_on!), x.greeting, x.last ? `Last: ${x.last.queued} of ${x.last.people} people` : null) })))]),
-    card('Assistant (chat answers)', [{ t: 'kv', rows: [['Status', ai.enabled ? 'on' : 'off'], ['Daily allowance per feature', cad(ai.cap_cents)]] },
+    card('Assistant (chat answers)', [{ t: 'kv', rows: [['Status', ai.enabled ? 'on' : 'off'], ['Daily allowance per feature', exact(ai.cap_cents)]] },
       rows('No use today.', ai.today.map((u) => ({ title: u.feature, badge: u.paused ? { text: 'paused', tone: 'warn' as Tone } : { text: 'running', tone: 'ok' as Tone }, lines: [`Calls: ${u.calls}`, `Cost: $${(u.cents / 100).toFixed(2)}`, `Refused: ${u.refused}`] }))),
       p('Prices in chat always come from the price table. The assistant only words answers from the FAQ; anything else goes to Sales.')])
   ] };
@@ -211,10 +211,10 @@ export function marketingPage(d: Marketing, appUrl: string): AdminPage {
       ...(d.imports.length ? [p(`Imports: ${d.imports.map((i) => `${when(i.created_at)} ${i.status}${i.status === 'done' ? `, ${i.added} of ${i.found} added` : ''}${i.error ? ` (${i.error})` : ''}`).join('; ')}`)] : []),
       rows('No photos yet.', d.photos.map((x) => ({ title: x.label, badge: { text: x.status, tone: tone(x.status) }, lines: lines(ln('From', x.source), ln('Error', x.error)),
         ...(x.status === 'done' ? { acts: [a('marketing_photo_decide', 'Approve', { id: x.id, approve: 'true' }, { done: 'Approved.' }), a('marketing_photo_decide', 'Reject', { id: x.id, approve: 'false' }, { done: 'Rejected.' })] } : {}) })))]),
-    card('Advertising', [{ t: 'kv', rows: [['Most all campaigns spend in a day', cad(d.ads_rules.cap)], ['Pause above this cost per lead (7 days)', cad(d.ads_rules.max_per_lead)], ["Draft a campaign when a model's top price rises by", `${d.ads_rules.rise_pct}%`]] },
+    card('Advertising', [{ t: 'kv', rows: [['Most all campaigns spend in a day', exact(d.ads_rules.cap)], ['Pause above this cost per lead (7 days)', exact(d.ads_rules.max_per_lead)], ["Draft a campaign when a model's top price rises by", `${d.ads_rules.rise_pct}%`]] },
       p('Each ad links to our page with its campaign tag, so its leads are counted here. The daily job pauses a campaign that costs too much per lead and stops everything at the daily cap. Rules are in Settings, ads; nothing is spent until the ad account keys are set on the server.'),
       form('ad', { key: 'ad_save', label: 'Save the campaign (as a draft)', done: 'Saved. Start it below.', fields: [pick('channel', 'Channel', [['google', 'Google'], ['meta', 'Facebook and Instagram']]), pick('kind', 'Kind', [['model', 'One model'], ['brand', 'BuyBack Program'], ['business', 'Business sellers']]), pick('model', 'Model (for one model)', models), text('headline', 'Headline', { max: 90, required: true }), text('body', 'Text', { kind: 'long', max: 300, required: true }), text('daily_cents', 'Daily budget in dollars', { kind: 'money', required: true })] }),
-      rows('No campaigns yet.', d.ads.map((x) => ({ title: x.headline, badge: { text: x.status, tone: tone(x.status) }, lines: lines(`${x.channel}, ${x.kind}, tag ${x.code}`, ln('A day', cad(x.daily_cents)), ln('Spent, 7 days', cad(x.spend7)), ln('Leads, 7 days', x.leads7), ln('Why paused', x.paused_reason)),
+      rows('No campaigns yet.', d.ads.map((x) => ({ title: x.headline, badge: { text: x.status, tone: tone(x.status) }, lines: lines(`${x.channel}, ${x.kind}, tag ${x.code}`, ln('A day', exact(x.daily_cents)), ln('Spent, 7 days', exact(x.spend7)), ln('Leads, 7 days', x.leads7), ln('Why paused', x.paused_reason)),
         acts: [x.status !== 'active' ? a('ad_status', 'Start', { id: x.id, status: 'active' }, { done: 'Started.' }) : a('ad_status', 'Pause', { id: x.id, status: 'paused' }, { done: 'Paused.' }), a('ad_status', 'End', { id: x.id, status: 'ended' }, { confirm: 'End this campaign?', done: 'Ended.' })] })))]),
     card('Directories and listings', [p('Sign up once on each, with the same answers below (name, address, phone and website must match everywhere). Mark each one as you go.'),
       { t: 'kv', rows: Object.entries(d.answers).map(([k, v]): [string, string] => [k.charAt(0).toUpperCase() + k.slice(1), v]) },
@@ -398,7 +398,7 @@ export function marketPricesPage(list: MarketRow[], models: Array<[string, strin
       p('Offer is the market median times the offer factor, listing is the median times the listing factor (both are Admin settings). A row with too few samples is marked and the daily job leaves its table price alone. Pin a table price to stop the job changing it.'),
       rows('No market prices yet. The daily job fills this in, or add a sample below.', list.map((r): Row => ({ title: `${r.model}, ${r.storage}, ${r.condition}`,
         ...(r.pinned ? { badge: { text: 'Pinned', tone: 'ok' as Tone } } : !r.enough ? { badge: { text: 'Few samples', tone: 'warn' as Tone } } : {}),
-        lines: lines(`Market median ${cad(r.median_cents)}`, `Samples ${r.samples} (${sourceMix(r.sources)})`, `Updated ${when(r.updated_at)}`, `Offer ${cad(r.offer_cents)}, listing ${cad(r.listing_cents)}`, `In the table: ${r.price_cents === null ? 'not set' : cad(r.price_cents)}`),
+        lines: lines(`Market median ${exact(r.median_cents)}`, `Samples ${r.samples} (${sourceMix(r.sources)})`, `Updated ${when(r.updated_at)}`, `Offer ${exact(r.offer_cents)}, listing ${exact(r.listing_cents)}`, `In the table: ${r.price_cents === null ? 'not set' : exact(r.price_cents)}`),
         ...(r.price_cents === null ? {} : { acts: [{ key: 'market_pin', label: r.pinned ? 'Unpin' : 'Pin', ...(r.pinned ? { confirm: 'Unpin this price? The daily job may change it again.' } : {}), hidden: { model: r.slug, storage: r.storage, condition: r.condition, pinned: !r.pinned }, done: r.pinned ? 'Unpinned.' : 'Pinned.' }] }) })))]),
     card('Add a Marketplace sample', [
       p('A price you saw on Marketplace or anywhere else. It counts with the other samples at the next daily run.'),

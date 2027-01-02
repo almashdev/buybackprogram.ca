@@ -45,7 +45,7 @@ You see only the pages your role may open, so your groups can be shorter.
 
 A lead is a sell request, a bulk enquiry or a contact message. Until someone claims it, it sits in the open pool and the phone number shows masked.
 
-1. Open **Leads**. New leads in the open pool are at the top.
+1. Open **Leads**. The hottest leads are at the top of the list: the number beside each one says how close they are to selling. Of two as hot, the newest comes first.
 2. Open the lead and press **Claim this lead**. It is yours now and the full number shows.
 3. If you are about to phone, press **Hold: I am on a call** so a colleague does not call at the same time.
 4. Press **Call**. The call opens in the Almash hub and goes out from the shared number.
