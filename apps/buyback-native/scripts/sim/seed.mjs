@@ -19,17 +19,23 @@ const raw = () => randomBytes(32).toString('base64url');
 const seller = await person('seller', 'avery@example.test', 'Avery Example'), st = raw(); await sql`select app.seller_session_open(${seller},${sha(st)},'walk')`;
 const inv = await person('investor', 'ivy@example.test', 'Ivy Example'), it = raw(); await sql`insert into app.investor_session(investor_id,token_sha256,expires_at) values(${inv},${sha(it)},now()+interval '5 days')`;
 for (const s of ['offered', 'accepted', 'label_sent', 'received', 'inspected', 'final_offer_sent', 'final_offer_accepted', 'paid_out', 'returned']) if (!(await one(sql`select id from app.sale where seller_id=${seller} and status=${s}`)).id) await sql`update app.sale set seller_id=${seller} where id=(select id from app.sale where status=${s} order by (kind='online') desc, created_at desc limit 1)`;
+// a photo is asked for only on a signed sale: the seller's sale on its way is always one (Jan 2: it was not, and the walk found no button)
+const way = await one(sql`select s.id from app.sale s join app.agreement a on a.sale_id=s.id where s.status='label_sent' and s.kind='online' order by (s.seller_id=${seller}) desc nulls last, s.created_at limit 1`);
+await sql`update app.sale set seller_id=${seller} where id=${way.id}`;
 // the database tests leave sales with no device: such an offer cannot be signed, and its page looks empty
 await sql`insert into app.sale_device(sale_id,n,model_name,storage,quoted_condition,unit_cents) select s.id,1,'iPhone 13','128GB','good',coalesce(s.offer_cents,20000) from app.sale s where s.kind='online' and not exists (select 1 from app.sale_device d where d.sale_id=s.id)`;
 await sql`update app.sale set expires_at=now()+interval '5 days' where seller_id=${seller} and status='offered'`;
-const sales = await sql`select distinct on (status) id,status,token from app.sale where seller_id=${seller} order by status`, all = await sql`select distinct on (status) id,status from app.sale order by status`, at = (s) => sales.find((x) => x.status === s);
+const sales = await sql`select distinct on (status) id,status,token from app.sale where seller_id=${seller} order by status, (id=${way.id}) desc, created_at desc`, all = await sql`select distinct on (status) id,status from app.sale order by status`, at = (s) => sales.find((x) => x.status === s);
 // the film of the seller: the price it is given is the offer it signs, and the phone it photographs
 for (const { id: one13 } of [at('offered'), at('label_sent')]) {
   await sql`update app.sale set title='iPhone 13, 128GB', offer_cents=30500, quantity=1 where id=${one13}`; await sql`update app.sale_device set model_name='iPhone 13', storage='128GB', quoted_condition='good', unit_cents=30500, model_id=(select id from app.device_model where slug='iphone-13') where sale_id=${one13} and n=1`; }
 const self = await one(sql`select app.self_test_start(${at('label_sent').id}, '{"n":1}'::jsonb) r`).catch(() => ({}));
 await sql`update app.resale_item set status='listed', listed_at=now(), sold_at=null, model_id=(select id from app.device_model where slug='iphone-13') where id=(select id from app.resale_item order by number limit 1)`;
 await sql`update app.bug_report set reporter_id=${staff.sales.id} where id=(select id from app.bug_report order by number limit 1)`;
-const lead = await one(sql`select id,token from app.lead where kind='sell' and status='new' and owner_id is null limit 1`), dev = await one(sql`select d.id,d.sale_id from app.sale_device d join app.sale s on s.id=d.sale_id where s.status='received' and d.model_name like 'iPhone%' order by (d.imei='490154203237518') desc nulls last, s.code limit 1`);
+// a fresh lead nobody has: the database tests close or claim their own
+const made = (await one(sql`select app.lead_capture(jsonb_build_object('kind','sell','name','Robin Example','email','robin-walk@example.test','phone','+15550100177','dedupe_key','walk-lead','device','{"route":"mail"}'::jsonb,'quote_id',app.quote_make('{"model":"iphone-13","storage":"128GB","condition":"good"}') ->> 'quote_id')) r`)).r;
+await sql`update app.lead set owner_id=null, status='new' where token=${made.token}`;
+const lead = await one(sql`select id,token from app.lead where token=${made.token} and status='new' and owner_id is null`), dev = await one(sql`select d.id,d.sale_id from app.sale_device d join app.sale s on s.id=d.sale_id where s.status='received' and d.model_name like 'iPhone%' order by (d.imei='490154203237518') desc nulls last, s.code limit 1`);
 // the intake film opens this device's checklist at its first check, always the same one
 await sql`delete from app.checklist_run where subject_kind='sale_device' and subject_id=${dev.id} and stage='staff'`;
 await sql.begin(async (q) => { await q`select set_config('app.staff_id', ${staff.intake.id}, true)`; await q`select app.intake_test_start(${sql.json({ device_id: dev.id })})`; });
@@ -47,6 +53,7 @@ const S = {
 const core = [/^\/$/, /^\/(devices|shop|search|faq|account|investor|admin|staff)$/, /^\/worth\/[^/]+$/, /^\/sell\/[^/]+$/, /^\/sale\/\w+$/, /^\/account\/(profile|sign-in|sales)/, /^\/staff\/(leads|sales|inbox|payouts|intake|disputes|todos|guide)/, /^\/admin\/(settings|kpis|health|staff-access)$/];
 const stores = { anon: {}, seller: { 'buyback.seller': 'bbs_' + st }, investor: { 'buyback.investor': 'bbi_' + it }, ...Object.fromEntries(Object.entries(staff).map(([r, s]) => [r, { 'buyback.key': s.key }])) };
 const plan = Object.fromEntries(Object.entries(S).map(([r, ps]) => [r, { store: stores[r], paths: ps.filter(Boolean), core: ps.filter((p) => p && core.some((c) => c.test(p))) }]));
+const lost = Object.values(plan).flatMap((r) => r.paths).filter((x) => /undefined|null/.test(x)); if (lost.length) throw new Error(`The test data has nothing for: ${[...new Set(lost)].join(', ')}`);
 plan.film = { photo: (at('label_sent') ?? at('accepted')).id, received: dev.sale_id }; // the sales its films work on
 // ---- the files: a phone from the front, the back and the side, and an ID that is plainly a sample
 const FILES = process.argv[3], svg = (w, h, body) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`)).jpeg({ quality: 82 }).toBuffer();

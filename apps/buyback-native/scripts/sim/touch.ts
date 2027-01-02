@@ -83,5 +83,7 @@ export async function typeLowest(text: string, high: number, /** whether the key
   h.focus(); await wait(1600); let late = false; for (let n = 0; n < 24 && !shown(); n++) { late = true; await wait(250); } if (late) await wait(1500); // the first keyboard of a fresh Simulator takes seconds, and the page moves after it
   const set = up(f, (x) => typeof props(x).onChangeText === 'function'); if (!set) throw new Error('the field takes no text');
   (props(set).onChangeText as (t: string) => void)(text); await wait(700);
-  return { label: String(props(f).accessibilityLabel ?? ''), field: await box(h) };
+  // where the field stands once the page has stopped moving: on a busy Mac the glide after the first keyboard was still on its way
+  let at = await box(h); for (let n = 0, same = 0; n < 12 && same < 3; n++) { await wait(300); const now = await box(h); same = now.y === at.y && now.height === at.height ? same + 1 : 0; at = now; }
+  return { label: String(props(f).accessibilityLabel ?? ''), field: at };
 }
