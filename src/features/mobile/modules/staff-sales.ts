@@ -21,6 +21,8 @@ import { catalogue, type Catalogue } from '@/server/site';
 import { pagesLike } from '@/features/portal/menu';
 import { filesHandlers } from './files-pdf';
 import { staffOpsAdminHandlers } from './staff-ops-admin-routes';
+import { shortWhen } from '@/lib/dates';
+import { fieldTime, fixLine, INTRO as STEP_INTRO, lastStep, open as openSteps, shut, TITLE as STEP_TITLE, type Step, type StepFix } from '../../sale-steps/words.ts';
 import { BUG_STATUSES, BUSINESS_VIEWS, DAYS, LEAD_SCOPES, SALE_VIEWS, byCity, calendarVM, def, htmlBlocks, offerListFields, parsePriceCsv, pickOf, portalRoles, readAct, withOptions, type ActionDef } from './staff-sales-shape';
 
 // REQ-094: the Sales desk and the pages every staff member shares (home, leads, chats, to-dos, sales, scorecard, academy, guide).
@@ -79,6 +81,15 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
 }
 
 const reachOf = (s: Row) => ({ status: String(s.status), email: (s.email as string | null) ?? null, phone: (s.phone as string | null) ?? null, seller_id: (s.seller_id as string | null) ?? null });
+/** Set a wrong step right, as on the website's sale page: what this person may do, in words and forms. */
+function stepFix(s: Row, role: string) {
+  if (!['admin', 'sales', 'intake'].includes(role)) return null;
+  const id = String(s.id), steps = s.steps as Step[] | undefined, fixes = ((s.step_fixes ?? []) as StepFix[]).map(fixLine), may = openSteps(steps), last = lastStep(steps);
+  if (!steps?.length && !fixes.length) return null;
+  return { title: STEP_TITLE, intro: may.length ? STEP_INTRO : shut(steps), stays: last?.stays ? `${last.name}: ${last.stays}` : null, fixes, acts: [
+    ...(last && !last.stays ? [def('sale_step_undo', { id, step: last.step }, { label: `Undo "${last.name}"` })] : []),
+    ...(may.length ? [def('sale_step_move', { id }, { fields: withOptions('sale_step_move', 'step', may.map((x) => ({ value: x.step, label: `${x.name}, ${shortWhen(x.at)}` })), may[0]!.step).map((x) => (x.k === 'at' ? { ...x, init: fieldTime(may[0]!.at).replace('T', ' ') } : x)) })] : [])] };
+}
 function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
   const id = String(s.id), status = String(s.status), admin = role === 'admin', sales = admin || role === 'sales', intake = admin || role === 'intake';
   const out: ActionDef[] = [];
@@ -227,7 +238,7 @@ export const staffSalesHandlers: Handler[] = [
     const media = { reads, touch_ups: intake ? photos.map((p) => ({ id: p.id, ask: def('photo_edit_request', { doc_id: p.id }),
       edits: edits.filter((e) => e.doc_id === p.id).map((e) => ({ ...e, approve: e.status === 'done' ? def('photo_edit_approve', { id: String(e.id), approve: 'true' }) : null, reject: e.status === 'done' ? def('photo_edit_reject', { id: String(e.id), approve: 'false' }) : null })) })) : [] };
     const pre = ['accepted', 'label_sent', 'dropoff_booked'].includes(status) && !!s.signed;
-    return { bulk: bulkDesk, media, upload: { intake_photo: intake && status === 'received', label: intake && pre }, checks, checks_remind, reach_notes: sales ? [noEmail(reachOf(s)), noText(reachOf(s))].filter(Boolean) : [], sale: rest, bill_url, replaced_urls, certificate_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
+    return { bulk: bulkDesk, media, upload: { intake_photo: intake && status === 'received', label: intake && pre }, checks, checks_remind, reach_notes: sales ? [noEmail(reachOf(s)), noText(reachOf(s))].filter(Boolean) : [], sale: rest, bill_url, replaced_urls, certificate_url, evidence: ev, role: who.role, step_fix: stepFix(s, who.role), actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
   }),
 
   // one inbox (0173): the same calls as the site's page, read with GET so that a screen can keep asking

@@ -4,6 +4,7 @@
   },
   "datesAfter": "0167",
   "pages": {
+    "/staff/money app.expenses_tick": "one To do for the whole month: the page shows only the expenses and costs that wait",
     "/admin/health app.site_checks_run": "it is about the site: the page shows each check",
     "/staff/leads app.missed_call": "the caller is not a lead yet: one is made on this page",
     "/admin/settings app.texts_result": "the text line is set on this page",

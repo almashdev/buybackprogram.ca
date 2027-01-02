@@ -48,6 +48,13 @@ export const STAFF_NOTES: ReleaseNote[] = [
       'Everyone: a message you ask an agent to send goes out, also to your own lead. It never goes to a person who asked us to stop.',
       'Admins: the number of tries and the words of the text are in Settings, leads.'
     ] },
+  { release: 'p2027-01-02-receipts-steps', date: '2027-01-02', summary: 'Receipts on expenses, and a wrong step on a sale set right.',
+    items: [
+      'Intake, Sales and Admin: the sale page has Set a wrong step right. Undo the last step or correct its time on the same day; later an Admin does it. Nobody is told.',
+      'Finance: an expense takes its receipt, a photo or a PDF, on the website and in the app.',
+      'Finance: say who paid with their own money, and record the day they were paid back.',
+      'Finance: a monthly cost comes back by itself and waits for you to confirm it. One To do on the first working day lists what is missing.'
+    ] },
   { release: 'p2027-01-02-loose-ends', date: '2027-01-02', summary: 'Ask for a new signature, and make a second offer after a sale that ended.',
     items: [
       'Sales and Finance: the sale page has Ask for a new signature under Bill of sale. Say what is wrong: the seller signs again and the payout waits for it.',

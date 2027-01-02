@@ -21,6 +21,11 @@ export function LabelFile({ saleId }: { saleId: string }) {
   return <MultiPhoto box={box('staff')} group={`label:${saleId}`} sender="file" args={{ kind: 'label', sale_id: saleId }} alone accept={PAPER} maxMb={15} max={1} shrink={false} camera={false}
     label="Label file (PDF or image)" chooseLabel="Attach the label file" buttonClass={staffBtn} testId="label-file" />;
 }
+/** Finance: the receipt of an expense, one photo or PDF. A new one takes the place of the old one. */
+export function ReceiptFile({ expenseId, current }: { expenseId: string; /** the receipt it replaces */ current?: string }) {
+  return <MultiPhoto box={box('staff')} group={`receipt:${expenseId}:${current ?? 'new'}`} sender="file" args={{ kind: 'receipt', expense_id: expenseId }} alone accept={PAPER} maxMb={15} max={1}
+    label="Receipt" chooseLabel="Choose a photo or PDF" buttonClass={staffBtn} testId="receipt-file" />;
+}
 /** Staff: photos of a device for sale. */
 export function ShopPicker({ itemId, already, max }: { itemId: string; already: number; max: number }) {
   return <MultiPhoto box={box('staff')} group={`shop:${itemId}`} sender="shop" args={{ item_id: itemId }} alone accept={PICTURES} maxMb={12} already={already} max={max} label="Add photos" hint={`Up to ${max} in all.`} buttonClass={staffBtn} testId="shop-photos" />;

@@ -148,6 +148,7 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 | Problem | What to do |
 | --- | --- |
 | Finance says a payout is stuck | It is above the limit. Open **Payouts** and press **Approve**, or raise the limit in **Settings**. |
+| A wrong step on a sale from an earlier day | Open the sale, **Set a wrong step right**. Only an Admin can after the day of the step. To undo an inspection with a prepared payout, you take the payout back too: Finance gets a To do. |
 | A seller sees a payout method you do not offer | Switch it off in **Settings**. |
 | The sitemap has no sell pages | Expected until sellers from a place are paid and the province's shipping days are confirmed. |
 | A check stays red on **Site health** | Fix the cause, then press **Check now**. If it is a bug, press **Report a bug** at the top of the page. |
@@ -225,8 +226,9 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 
 1. Open **KPIs** to see each person's scorecard this month. Change a target on its row and press **Save**.
 2. On **Commissions**, set the amount per device for each tier, and after a month ends press **Lock the month and send statements**. What is locked is paid with the next payout run.
-3. On **Money**, check the draft for last month (you get an email and a To do on the 1st), add any missing expense, then press **Finalise this month**.
+3. On **Money**, check the draft for last month (you get an email and a To do on the 1st), confirm the repeating costs that wait, add any missing expense, then press **Finalise this month**.
 4. Approve the week's payments on **Payout run**: read the rows and the total, then press **Approve**. Another person has to prepare it. The day it is collected, and the switch for it, are in Settings, payout methods and limits.
+5. The To do about receipts, and how many months back it looks, are in **Settings**, accounting.
 
 ## Stuck help and storage {#stuck-admin}
 > blurb: Thresholds for the help panel, and the nightly trim.

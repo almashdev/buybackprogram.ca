@@ -4,7 +4,7 @@ import { useNav } from '../../../nav';
 import { MultiPhoto } from '@almash/kit/native-app/upload-parts';
 import { useUploads } from '@almash/kit/uploads';
 import { choosePdf } from '../../../pickers';
-import { labelFile, uploads } from '../../../uploads';
+import { labelFile, receiptFile, uploads } from '../../../uploads';
 import { Button, Card, Details, Disclosure, Note, P, Photo, Row, Sheet } from '../../../ui';
 import { ActionForm, Section, Tone, type ActionDef } from './kit';
 import { when } from './logic';
@@ -44,12 +44,14 @@ export function SaleFiles({ docs }: { docs: SaleDoc[] }) {
   );
 }
 
-/** The label file of a sale: one photo or PDF, sent while the work goes on. */
-export function LabelAdd({ sale }: { sale: string }) {
-  const [msg, setMsg] = useState<string | null>(null); const o = labelFile(sale); useUploads(uploads);
+/** One paper, a photo or a PDF, sent while the work goes on (a label, a receipt). */
+export function PaperAdd({ o, label }: { o: ReturnType<typeof labelFile> | ReturnType<typeof receiptFile>; label: string }) {
+  const [msg, setMsg] = useState<string | null>(null); useUploads(uploads);
   const pdf = async () => { const p = await choosePdf(); if (p) setMsg(uploads.add({ group: o.group, sender: o.sender, args: o.args, alone: true, shrink: false, name: p.name, file: { uri: p.uri, name: p.name, type: p.type, size: p.size || 1 }, limit: { bytes: 15 * 1024 * 1024 } }) ? null : uploads.words.signIn); };
-  return <><MultiPhoto {...o} label="Label file (PDF or photo)" chooseLabel="Choose a photo" />{uploads.group(o.group).length ? null : <Button kind="quiet" title="Choose a PDF" onPress={pdf} />}{msg ? <Note kind="bad">{msg}</Note> : null}</>;
+  return <><MultiPhoto {...o} label={label} chooseLabel="Choose a photo" />{uploads.group(o.group).length ? null : <Button kind="quiet" title="Choose a PDF" onPress={pdf} />}{msg ? <Note kind="bad">{msg}</Note> : null}</>;
 }
+
+export const LabelAdd = ({ sale }: { sale: string }) => <PaperAdd o={labelFile(sale)} label="Label file (PDF or photo)" />;
 
 /** What the photos say (it helps the person checking, it never approves) and the touch-ups for the shop listing. */
 export function SaleMedia({ m, done }: { m: Media; done: () => void }) {

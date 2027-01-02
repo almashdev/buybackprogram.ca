@@ -171,6 +171,16 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 5. An amount under the smallest payment is carried to the next statement. The rest is paid with the **Payout run**.
 6. An approved statement does not change. Before it is paid, an Admin can open **Void it**: a new draft takes its place. After that, add a correction to the next one.
 
+## Set a wrong step right {#wrong-step}
+> blurb: For Intake, Sales (the label) and Admin: undo a step on a sale or correct its time.
+
+1. Open the sale and go to **Set a wrong step right**. It covers label sent, received, drop-off done, inspected and device returned.
+2. To take the last step back, say what was wrong and press **Undo**. The sale goes back one step.
+3. To keep the step and change only its time, choose the step, the right time and why, then press **Correct the time**.
+4. Nobody is emailed or texted. A message about the wrong step that still waits is stopped. Do the right step next: its message goes out again.
+5. You can do this on the day of the step. After that day an Admin does it.
+6. When it cannot be undone, the card says why: money was paid, the seller signed again after it, or a later step stands on it. Undo the later step first.
+
 ## Ask for a new signature {#sign-again}
 > blurb: For Sales, Finance and Admin: the signed copy has a mistake.
 
@@ -302,6 +312,7 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 | A device arrived with no code | Match it by the seller's name on **Sales**, then receive it from the sale page. |
 | The seller did not get an email | Look on **Leads** under **Not delivered**: it says why. Check their address on the sale page. Before the offer goes out you can correct it with **Save contact details**. Then send again with **Email the seller**. |
 | "Take it off the shop first" when you record how a device was erased | A device in the shop cannot be marked destroyed. Take the listing down, then try again. |
+| You pressed the wrong step on a sale | Open **Set a wrong step right** on the sale page. |
 | A page shows an error | Reload the page once. If it stays, press **Report a bug** at the top of the page. |
 
 ## Connect an assistant {#connect}
@@ -383,11 +394,15 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 3. When an Admin locks the month you get your statement by email. It is paid with the next payout run, and the page then shows the day.
 
 ## Money {#money}
-> blurb: For Finance: expenses and the monthly statement.
+> blurb: For Finance: expenses, receipts, paid back and the monthly statement.
 
 1. Open **Money**. Add each expense with the date paid, the category, the amount and who was paid, then press **Add the expense**.
-2. The statement shows money in and out by ledger account for the month. **Statement CSV**, **Expenses CSV** and **Statement PDF** are for the bookkeeper.
-3. Last month's statement is drafted on the 1st; once an Admin finalises it, that month takes no more changes.
+2. In the list, press **Add the receipt**: take a photo or choose a PDF. With no receipt, say why under **There is no receipt**.
+3. If a person paid with their own money, choose them under **Who paid**. When you have sent their money, press **Record the pay back** with the day. This only records it. Nobody records their own pay back.
+4. Tick **It comes back every month** for a monthly cost. The next one waits under **Expenses to check**: press **Confirm**, or **Not this month**. It is in the books only after **Confirm**. **Stop** ends it.
+5. On the first working day of the month you get one To do. It opens the list of expenses without a receipt and repeating costs that wait. It closes by itself when nothing waits.
+6. The statement shows money in and out by ledger account for the month. **Statement CSV**, **Expenses CSV** and **Statement PDF** are for the bookkeeper.
+7. Last month's statement is drafted on the 1st; once an Admin finalises it, that month takes no more changes.
 
 ## Stuck on a page {#stuck}
 > blurb: The help that appears when a task is not going through.

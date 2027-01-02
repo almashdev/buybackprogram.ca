@@ -1,8 +1,8 @@
 import { rpc } from '@/server/db';
-import { saveUpload, type UploadKind } from '@/server/files';
+import { saveReceipt, saveUpload, type UploadKind } from '@/server/files';
 import { allowed, clientKey } from '@/server/forms';
 import { getSeller } from '@/server/seller';
-import { getStaff } from '@/server/staff';
+import { ask, getStaff } from '@/server/staff';
 
 export const dynamic = 'force-dynamic';
 const SELLER_KINDS = ['id_front', 'id_back', 'device_photo'], STAFF_KINDS = ['intake_photo', 'label', 'return_label', 'other', 'device_photo'];
@@ -18,6 +18,14 @@ export async function POST(req: Request) {
   if (!f || !(file instanceof File)) return no('Choose a file to upload.', 400);
   const kind = String(f.get('kind'));
   const s = (k: string) => { const v = f.get(k); return typeof v === 'string' && v ? v : null; };
+  if (kind === 'receipt') {
+    const staff = await getStaff();
+    if (!staff) return no('Your session ended. Sign in again, then press Retry.', 401);
+    if (staff.suspended || (staff.role !== 'admin' && staff.role !== 'finance')) return no('Receipts are added by Finance.', 403);
+    if (!/^[0-9a-f-]{36}$/.test(s('expense_id') ?? '')) return no('That expense was not found.', 404);
+    const r = await saveReceipt(file, s('expense_id')!, { staffId: staff.id, headers: req.headers, run: (name, p) => ask('staff_do', name, p) });
+    return Response.json(r, { status: r.ok ? 201 : r.status, headers: { 'cache-control': 'no-store' } });
+  }
   if (s('sale_id')) {
     const staff = await getStaff();
     if (!staff) return no('Your session ended. Sign in again, then press Retry.', 401);

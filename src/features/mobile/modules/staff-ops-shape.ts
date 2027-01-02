@@ -12,7 +12,13 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   alerts_read: {},
   api_key_revoke: { id: 'uuid' },
   identity_review: { id: 'uuid', approve: 'bool', fix: 'text', reason: 'text' },
-  expense_add: { spent_on: 'date', category: 'text', amount_cents: 'cents', tax_cents: 'cents', paid_from: ['1010', '1020'], vendor: 'text', note: 'text' },
+  expense_add: { spent_on: 'date', category: 'text', amount_cents: 'cents', tax_cents: 'cents', paid_from: ['1010', '1020'], vendor: 'text', note: 'text', paid_by: 'uuid', repeat: 'bool' },
+  expense_paid_back: { id: 'uuid', on: 'date', from: ['1010', '1020'] },
+  expense_paid_back_undo: { id: 'uuid' },
+  expense_no_receipt: { id: 'uuid', why: 'text' },
+  expense_draft_confirm: { id: 'uuid', spent_on: 'date', amount_cents: 'cents', tax_cents: 'cents' },
+  expense_draft_skip: { id: 'uuid' },
+  expense_repeat_stop: { id: 'uuid' },
   expense_remove: { id: 'uuid' },
   payout_prepare: { id: 'uuid' },
   payout_approve: { id: 'uuid' },
@@ -88,7 +94,7 @@ export function shapeAction(name: string, values: unknown, table: Record<string,
     if (type === 'bool') { params[k] = raw === true || raw === 'true' || raw === 'on'; continue; }
     const t = typeof raw === 'string' ? raw.trim() : typeof raw === 'number' ? String(raw) : '';
     if (t === '') continue;
-    const label = k.replace(/_cents$/, '').replace(/_/g, ' ');
+    const label = k === 'on' ? 'day' : k.replace(/_cents$/, '').replace(/_/g, ' ');
     if (type === 'uuid') { if (!UUID36.test(t)) return { ok: false, message: 'That item was not found.' }; params[k] = t; }
     else if (type === 'cents') { const c = dollarsToCents(t); if (c === null) return { ok: false, message: 'Enter the price in dollars.' }; params[k] = c; }
     else if (type === 'num') { const n = Number(amountText(t)); if (!Number.isFinite(n)) return { ok: false, message: `Write the ${label} as a number, like 2.` }; params[k] = n; }

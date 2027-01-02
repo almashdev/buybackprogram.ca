@@ -92,6 +92,7 @@ export const JOBS: Job[] = [
   { name: 'social', every: 5, run: () => runSocial() },
   { name: 'seo_drafts', every: 15, run: () => runSeoDrafts() },
   { name: 'statement', dailyAt: '06:05', run: () => rpc('statement_draft_job') },
+  { name: 'expenses', dailyAt: '08:30', run: () => rpc('expenses_tick') },
   { name: 'rewards', dailyAt: '09:10', run: () => rpc('rewards_tick') },
   { name: 'trim', dailyAt: '03:55', run: () => rpc('trim_storage') },
   { name: 'booked_calls', run: () => rpc('calls_tick') },
