@@ -207,3 +207,9 @@ html, body { overflow-x: clip; }
 @media (max-width: 39.99rem) { .portal .lm-pulse { flex-direction: column; align-items: flex-start; } }
 /* a link in a table or a line of text is at least 24px tall to a finger; padding on an inline link moves nothing */
 .ptable td a:not(.pb), .pm a { padding-block: .2rem; }
+
+/* The inbox and the history of a seller (kit inbox, 0171) in the colours of the portal. Mail set aside has its own view beside it, with
+   "This is a customer": the kit's tab for it, the last one, stays away (pinned in src/features/portal/inbox.test.ts). */
+.aki, .aki-history { --brand: #0F1B2D; --on-brand: #fff; --surface: #fff; --line: #D1D5DB; --soft: #F3F4F6; --text: #0F1B2D; --muted: #4B5563; }
+.aki-list > .aki-tabs button:last-child { display: none; }
+.inbox-chat { display: flex; justify-content: flex-end; margin-bottom: .75rem; }

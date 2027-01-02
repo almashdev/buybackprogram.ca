@@ -24,7 +24,7 @@ export const PATHS = {
   price_alerts: '/price-alerts/{{stop_token}}',
   worth_model: '/worth/{{model_slug}}',
   staff_reviews: '/staff/reviews',
-  staff_chat: '/staff/chats/{{chat_id}}',
+  staff_chat: '/staff/inbox?c=chat:{{chat_id}}',
   account: '/account',
   account_in: '/account/link/{{link_token}}?p=in',
   account_reset: '/account/link/{{link_token}}?p=reset',

@@ -171,17 +171,19 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 
 > Watch out: a bulk deal needs the minimum number of devices in Settings. For fewer, make a normal offer.
 
-## Answer chats {#chats}
-> blurb: For Sales: the chat button on every public page.
+## Answer everybody from the inbox {#chats}
+> blurb: For Sales: chats, emails, forms and the messages on a sale, one conversation for each person.
 
-1. Open **Chats**. Waiting chats come first and raise an urgent alert and a to-do.
-2. The assistant answers prices from the price table and common questions from our FAQ. It never makes up a price. Anything else, or a visitor who asks for a person, waits for you.
-3. Open the chat, type your reply and press **Reply**. It shows in the visitor's chat window at once. From then on the assistant stays quiet in that chat.
-4. A visitor who types an email address becomes a lead. Reply by email from the lead if they have left the page.
-5. Press **Close the chat** when you are done. A visitor who gave an email gets the transcript.
-6. A visitor who waits 30 minutes for a person is told once, in the chat and by email, that we still have the question. You get the alert again every hour between 8 am and 9 pm until somebody answers.
-7. A seller who is signed in shows with their name and email address, on the site and in the app.
-8. A waiting chat without an email address closes by itself 3 days after the visitor was last there.
+1. Open **Inbox**. **Waiting** lists everybody who waits for an answer, the longest wait marked. A number beside **Inbox** in the menu counts them. **Mine** has the conversations you took, **All** has every conversation.
+2. Press a name. You see every message of that person, on each channel, and your notes. The name opens the lead, and each sale has its own button. In a chat, **See what they looked at** opens their visit to the site.
+3. Write your answer and press **Send**. It goes back the way they wrote: in the chat, or by email. When there are two ways, choose one above the box. An email to the seller of a sale also stands on the sale and in the seller's account.
+4. **Take it** makes a conversation yours. **Give back** lets go of it. Your answer takes it too.
+5. They only said thank you? Nobody waits. Press **No answer needed** for anything else that ends without an answer. A new lead is then Contacted and leaves Unanswered, and the lead says who pressed it.
+6. A question above the messages asks if it is a person we know, when somebody wrote from the address of a seller. Press **Yes, link** only when you are sure. **Link to a customer** finds a person by name, email, phone or sale code, and **Not theirs** takes a conversation off again. Linking sends nothing.
+7. Calls first, as on the lead: with a phone number on file, call before you email. Until you hold a lead, its address and number are hidden in part.
+8. In a chat, the assistant answers prices from the price table and common questions from our FAQ. It never makes up a price. Anything else, or a visitor who asks for a person, waits for you. When you answer or take the chat, the assistant stays quiet in it.
+9. A visitor who waits 30 minutes for a person is told once, in the chat and by email, that we still have the question. You get the alert again every hour between 8 am and 9 pm until somebody answers.
+10. Done with a chat? Press **Close the chat** under the conversation. It also closes by itself a day after its last message. A visitor who gave an email gets the transcript. Write in a closed chat to open it again. A waiting chat without an email address closes 3 days after the visitor was last there.
 
 ## Reviews and bonus codes {#reviews}
 > blurb: Publish what sellers write; make a code to say thank you.
@@ -253,9 +255,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 > blurb: Where an email to one of our addresses ends up.
 
 1. A seller who answers one of our emails lands on their open sale as a message, with a To do to answer, like a message from their account. They hear at once that it arrived. Your answer is still needed.
-2. Someone with an open lead lands on the lead as a note, and Sales gets an alert.
-3. Anyone else becomes a new contact request in the lead pool. Every email is also kept in the team inbox.
-4. Newsletters, receipts, bank notices, automatic replies and sales pitches make no lead and get no answer. Find them on **Leads** under **Emails set aside**, with the reason. When it is not clear what an email is, it stays a lead.
+2. Someone with an open lead lands on that lead, and Sales gets an alert that opens the conversation. An answer to your email goes to the lead you wrote about.
+3. Anyone else becomes a new contact request in the lead pool, and waits in **Inbox**. Every email is also kept in the team inbox.
+4. Newsletters, receipts, bank notices, automatic replies and sales pitches make no lead and get no answer. Find them in **Inbox** under **Emails set aside**, with the reason. Only an Admin sees the notices of a bank. When it is not clear what an email is, it stays a lead.
 5. One of them is a customer after all? Press **This is a customer**. The person gets our usual reply. An email set aside goes away after 90 days. The words of an email with a sign-in code are never kept.
 6. When one of our emails comes back, and the person has an open lead or sale, you get a To do to call or text them. Every email of the last 30 days that did not arrive is on **Leads** under **Not delivered**.
 
@@ -269,9 +271,9 @@ A lead is a sell request, a bulk enquiry or a contact message. Until someone cla
 5. The same button is on **Live visitors**. Call or write within the first reply target, as for any lead.
 
 ## Messages from Messenger, Instagram and WhatsApp {#apps}
-> blurb: App messages land in Chats beside the website chat.
+> blurb: App messages land in the inbox beside the website chat.
 
-1. A price question gets today's table price at once, sent back through the same app. Anything else waits for a person in **Chats**, with an alert and a To do.
+1. A price question gets today's table price at once, sent back through the same app. Anything else waits for a person in **Inbox**, with an alert and a To do.
 2. Answer in the chat as usual; the answer goes back through their app. The apps allow answers within 24 hours of the person's last message. After that, ask them to write again, or use email or the phone.
 
 ## Call-back requests {#callback}

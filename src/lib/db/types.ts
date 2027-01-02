@@ -111,6 +111,7 @@ export interface AppFunctions {
   imei_auto_result: { args: ['p']; returns: 'jsonb' };
   imei_auto_take: { args: ['p_limit']; returns: 'jsonb' };
   inbound_email_take: { args: ['p']; returns: 'jsonb' };
+  inbox_mail_in: { args: ['p']; returns: 'jsonb' };
   indexnow_done: { args: ['p']; returns: 'void' };
   indexnow_take: { args: ['p_limit']; returns: 'jsonb' };
   industries_public: { args: []; returns: 'jsonb' };
@@ -202,6 +203,7 @@ export interface AppFunctions {
   page_live_paths: { args: []; returns: 'jsonb' };
   page_public: { args: ['p']; returns: 'jsonb' };
   page_route: { args: ['p_host', 'p_via']; returns: 'jsonb' };
+  page_time_add: { args: ['p']; returns: 'integer' };
   partner_portal: { args: ['p_token']; returns: 'jsonb' };
   payout_awx_beneficiary: { args: ['p_id', 'p_beneficiary']; returns: 'void' };
   payout_awx_claim: { args: ['p_id']; returns: 'jsonb' };
@@ -333,6 +335,7 @@ export interface AppFunctions {
   site_error_log: { args: ['p']; returns: 'text' };
   site_search: { args: ['p_q']; returns: 'jsonb' };
   site_words_error: { args: ['p_body']; returns: 'text' };
+  slow_pages_tick: { args: ['p_now']; returns: 'integer' };
   social_due: { args: []; returns: 'jsonb' };
   social_plan_job: { args: []; returns: 'jsonb' };
   social_result: { args: ['p']; returns: 'void' };

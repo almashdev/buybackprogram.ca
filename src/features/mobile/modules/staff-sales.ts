@@ -1,3 +1,4 @@
+import { staffInbox } from '@/server/inbox';
 import { foundWords } from '@/lib/found-words';
 import { contactOpen, noEmail, noText } from '@/lib/seller-reach';
 import 'server-only';
@@ -29,6 +30,11 @@ const get = (pattern: string, run: Handler['run'], perMinute = 60): Handler => (
 const read = <T = Row>(c: Ctx, name: string, p: Record<string, unknown> = {}) => c.asStaff<T>('staff_read', name, p);
 const settle = async <T>(p: Promise<T>, fallback: T): Promise<T> => { try { return await p; } catch { return fallback; } };
 const uuid = (c: Ctx, k = 'id') => { const v = c.params[k]; if (!v || !UUID.test(v)) throw new MobileError('That was not found.', 'not_found', 404); return v; };
+const inbox = async <T = Row>(c: Ctx, body: Row): Promise<T> => {
+  const r = await staffInbox(c.staff!.staff_id, (call, name, p) => c.asStaff(call, name, p), body);
+  if (!r.ok) throw new MobileError(String(r.error ?? 'That did not work. Try again.'));
+  return r.data as T;
+};
 const me = (c: Ctx) => read<{ name: string | null; role: string; owner?: boolean }>(c, 'whoami');
 const learnId = (c: Ctx) => c.staff!.staff_id;
 
@@ -206,6 +212,20 @@ export const staffSalesHandlers: Handler[] = [
     return { bulk: bulkDesk, media, upload: { intake_photo: intake && status === 'received', label: intake && pre }, checks, checks_remind, reach_notes: sales ? [noEmail(reachOf(s)), noText(reachOf(s))].filter(Boolean) : [], sale: rest, bill_url, certificate_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
   }),
 
+  // one inbox (0171): the same calls as the site's page, read with GET so that a screen can keep asking
+  get('/staff/inbox', async (c) => {
+    const [l, aside] = await Promise.all([inbox<Row>(c, { action: 'read', what: 'list', tab: pickOf(c.query.get('tab'), ['waiting', 'mine', 'all'], 'waiting'), q: (c.query.get('q') ?? '').slice(0, 80), from: Math.max(0, Number(c.query.get('from')) || 0) }), settle(read<Row[]>(c, 'emails_set_aside'), [] as Row[])]);
+    return { ...l, aside: aside.length };
+  }, 120),
+  get('/staff/inbox/thread', async (c) => { const t = await inbox<Row>(c, { action: 'read', what: 'thread', c: c.query.get('c') ?? '' }); return { ...t, close: ((t.chats ?? []) as string[]).map((id) => def('chat_close', { id })) }; }, 120),
+  get('/staff/inbox/find', async (c) => ({ rows: await inbox<Row[]>(c, { action: 'read', what: 'find', q: (c.query.get('q') ?? '').slice(0, 80) }) })),
+  get('/staff/inbox/history', async (c) => inbox(c, { action: 'read', what: 'history', person: c.query.get('person') ?? '', only: c.query.get('only') ?? '', before: c.query.get('before') ?? '' })),
+  { method: 'POST', pattern: '/staff/inbox', auth: 'staff', perMinute: 60, write: true, run: async (c) => {
+    const b = c.body as Row | null;
+    if (!b || typeof b !== 'object' || Array.isArray(b) || (b.action !== 'do' && b.action !== 'email')) throw new MobileError('That did not work. Try again.', 'bad_request', 400);
+    return { ok: true, data: (await inbox<Row | undefined>(c, b)) ?? {} };
+  } },
+  // builds of the app from before the inbox still ask for these
   get('/staff/chats', async (c) => read(c, 'chats_list')),
   get('/staff/chats/:id', async (c) => {
     const id = uuid(c); const ch = await read<Row | null>(c, 'chat_get', { id });

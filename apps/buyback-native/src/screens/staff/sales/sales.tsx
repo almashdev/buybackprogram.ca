@@ -8,6 +8,7 @@ import { STATUS, cad, day, when } from './logic';
 import { MultiPhoto } from '@almash/kit/native-app/upload-parts';
 import { later, salePhotos, useArrived } from '../../../uploads';
 import { LabelAdd, SaleFiles, SaleMedia, type Media, type SaleDoc } from './files';
+import { PersonHistory } from './inbox';
 import { BulkDesk, type Bulk } from './bulk';
 import { readyState, type ReadyLine } from '@almash/kit/ready/model';
 
@@ -113,6 +114,8 @@ export function StaffSale({ params }: ScreenProps) {
             {act('sale_contact_set').map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
             {x.person_only ? <P quiet>Only a person writes to this seller: no reminders, marketing, automatic texts or agents. Emails about a step they took still go.</P> : null}
             {act('seller_person_only').map((a) => <ActionForm key={a.name} a={a} onDone={done} quiet />)}
+            {sales && x.messages.length ? <Button kind="quiet" title="Open the conversation" onPress={() => open(`/staff/inbox?c=sale:${x.id}`)} /> : null}
+            {sales && (x.seller_id || x.lead_id) ? <Disclosure title="Everything with this seller"><PersonHistory person={x.seller_id ? `seller:${x.seller_id}` : `lead:${x.lead_id}`} /></Disclosure> : null}
           </Section>
           {fin && x.payouts?.length ? <Section title="Payouts">{x.payouts.map((y: R, i: number) => <Row key={y.id ?? i} title={`${y.kind}: ${cad(y.amount_cents)}`} detail={`${y.status}${y.needs_approval && y.status === 'ready' ? ' (needs approval)' : ''}${y.reference || y.fail_reason ? ` · ${y.reference ?? y.fail_reason}` : ''}`} />)}<Button kind="quiet" title="Open payouts" onPress={() => open('/staff/payouts')} /></Section> : null}
           {act('payout_correct').length ? <Section title="Correction after payout"><P quiet>For money that must be paid or taken back after a payout. A second person approves it.</P>{act('payout_correct').map((a) => <ActionForm key={a.name} a={a} quiet onDone={done} />)}</Section> : null}

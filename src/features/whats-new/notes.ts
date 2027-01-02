@@ -2,6 +2,15 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-inbox', date: '2027-01-02', summary: 'One inbox for chats, emails, forms and messages on a sale.',
+    items: [
+      'Sales: Inbox takes the place of Chats and Unanswered. Who waits comes first, and one conversation has everything a person wrote.',
+      'Sales: answer there and it goes back the way they wrote. An email to a seller also stands on their sale.',
+      'Sales: Take it, Give back and No answer needed say who has a conversation and when it is done.',
+      'Sales: Emails set aside moved from Leads to Inbox. Press This is a customer when one is.',
+      'Sales: a sale shows everything with its seller: messages, updates and visits.',
+      'Admins: once a day a To do names staff pages that open slowly. A scheduled job that failed stays on Self-healing until it runs well again.'
+    ] },
   { release: 'p2027-01-01-gaps', date: '2027-01-01', summary: 'Only the seller accepts an offer, and you see who drops off today.',
     items: [
       'Sales: Accepted by phone is gone. Press Send the offer link again, and the seller accepts and signs from the email.',

@@ -34,7 +34,8 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | Security audit (R5, 0057) | `docs/security/AUDIT-2026-11-20.md`, DB test `40_security_audit.sql`, `src/lib/request-safety.ts` |
 | Bulk deals (R3) | `db/migrations/0031_bulk_deals.sql`, `src/features/bulk/BulkCard.tsx`, `/staff/business`, statement `src/server/statement.ts`, `/sale/<token>/statement` |
 | Growth (R3) | `0033_growth.sql`: reviews, bonus codes, prize game (`src/features/games`, `/api/game`), partners (`/partner/<token>`), campaigns; `/staff/reviews`, `/admin/growth` |
-| Chat and AI (R3) | `0034_chat_ai.sql`, `src/server/chat.ts`, `/api/chat`, `src/features/chat`, model adapter `src/integrations/llm` (fake by default), `/staff/chats` |
+| Chat and AI (R3) | `0034_chat_ai.sql`, `src/server/chat.ts`, `/api/chat`, `src/features/chat`, model adapter `src/integrations/llm` (fake by default), answered in `/staff/inbox` |
+| One inbox (0171) | `app.inbox_*` (the kit's inbox with this business's hooks), `/staff/inbox`, `/api/staff/inbox`, mail comes in through `app.inbox_mail_in`; slow pages: `app.page_times`, `watchPages` in `src/instrumentation.ts` |
 | Search pages (R3) | `0036_seo_r3.sql`: `app.howto` guides (`/guides`), comparisons (`/compare`), site search (`/search`) |
 | Device type pages and offer bar (REQ-012) | `/sell-iphone` and five more: `src/features/seo/type-hub.ts` (words), `TypeHub.tsx`. Every offer: `src/features/offers/offers.ts`, shown by `src/components/OfferBar.tsx` through `Page` (`offers={false}` turns it off). One page per "sell my X in city": `sellTwin` in `src/lib/seo/grid.ts` sends `/sell/<model>/<place>` to `/offer/<model>/in/<place>` |
 | Risk and retention (R4) | `0038_risk_retention.sql`, device check adapter `src/integrations/imei`, `/staff/risk`, nightly `retention_run` |
