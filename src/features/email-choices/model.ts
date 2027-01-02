@@ -1,4 +1,4 @@
-// The emails and texts a person chooses (0181): the words and the form, shared by the account page, the staff page, the investor
+// The emails and texts a person chooses (0180): the words and the form, shared by the account page, the staff page, the investor
 // portal, the signed page of an email and the app. No server import. The database decides what may be switched off.
 export interface Choice { code: string; label: string; help: string; always: boolean; email: boolean | null; text: boolean | null; stop: string | null }
 export type Audience = 'seller' | 'shop' | 'investor' | 'staff';

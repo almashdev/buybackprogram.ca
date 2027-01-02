@@ -1,4 +1,4 @@
--- 0186: the partner terms: approve, ask, remind, a To do, sign, a changed version, what is held and what is paid, the end with notice.
+-- 0185: the partner terms: approve, ask, remind, a To do, sign, a changed version, what is held and what is paid, the end with notice.
 select test.suite('partner terms');
 select test.mk_staff('pt_root', 'admin'); select test.mk_staff('pt_fin', 'finance'); select test.mk_staff('pt_sal', 'sales');
 create function pg_temp.by(p_who text, p_call text, p_name text, p jsonb) returns jsonb language sql as $$ select app.door(test.id('staff:' || p_who), 'aal2', p_call, p_name, p) $$;
@@ -46,7 +46,7 @@ select pg_temp.by_days('old', 3); select pg_temp.by_days('old', 4); select test.
 select pg_temp.by_days('old', 7); select pg_temp.by_days('old', 8); select test.ok('two after 7, no To do yet', pg_temp.sent('partner_terms_reminder', 'old') = 2 and pg_temp.todo('old') is null);
 select pg_temp.by_days('old', 10); select pg_temp.by_days('old', 11); select test.ok('then one To do and no third reminder', pg_temp.todo('old') like 'Old Shop has not signed%' and pg_temp.sent('partner_terms_reminder', 'old') = 2);
 
--- a partner is paid by a statement (0184): Finance check it, an Admin approves it, then it is paid. Each on a month of its own here
+-- a partner is paid by a statement (0183): Finance check it, an Admin approves it, then it is paid. Each on a month of its own here
 update app.setting set value = '0' where key = 'partner_min_payout_cents';
 create function pg_temp.pay(p_who text, p_ref text) returns void language plpgsql as $$
 declare v uuid; v_partner uuid := (pg_temp.pt(p_who)).id;

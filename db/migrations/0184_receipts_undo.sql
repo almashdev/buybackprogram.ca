@@ -1,4 +1,4 @@
--- 0185: receipts, paid back and repeating costs; a wrong step on a sale set right (almash REQ-150). See docs/changes/2027-01-02-0185_receipts_undo.md.
+-- 0184: receipts, paid back and repeating costs; a wrong step on a sale set right (almash REQ-150). See docs/changes/2027-01-02-0184_receipts_undo.md.
 --   1. An expense carries a receipt (a photo or a PDF), who paid it, and the day that person was paid back. A monthly cost comes back by
 --      itself as a draft that Finance confirm. On the first working day of a month one To do says what is missing.
 --   2. Staff undo a step of a sale, or correct its time, with a reason: label sent, received, inspected, device returned.
@@ -443,4 +443,4 @@ do $$ declare f regprocedure; begin
   end loop;
 end $$;
 grant execute on function app.expenses_tick(timestamptz) to service_role;
-update app.schema_marker set version = 185, applied_at = now();
+update app.schema_marker set version = 184, applied_at = now();

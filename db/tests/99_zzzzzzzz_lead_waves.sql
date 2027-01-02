@@ -1,4 +1,4 @@
--- 0182: a new lead goes round Sales in turns, nobody takes or answers the lead of a colleague, and one message to everybody who waits.
+-- 0181: a new lead goes round Sales in turns, nobody takes or answers the lead of a colleague, and one message to everybody who waits.
 select test.suite('lead waves');
 select test.mk_staff('lw_ada', 'sales'); select test.mk_staff('lw_ben', 'sales'); select test.mk_staff('lw_cy', 'sales'); select test.mk_staff('lw_ivy', 'intake'); select test.mk_staff('lw_root', 'admin');
 -- only these three take turns here; the test before this one left others

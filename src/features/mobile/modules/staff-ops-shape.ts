@@ -38,7 +38,7 @@ export const ACTIONS: Record<string, Record<string, FieldType>> = {
   invoice_pay: { id: 'uuid', method: ['etransfer', 'bank', 'cash'], amount_cents: 'cents', received_on: 'date', reference: 'text' },
   invoice_pay_undo: { id: 'uuid', payment: 'uuid', why: 'text' },
   invoice_void: { id: 'uuid', why: 'text' },
-  // partner statements and the payout run (0184): the approvals of a statement are ADMIN_ACTIONS, what pays is MONEY_ACTIONS
+  // partner statements and the payout run (0183): the approvals of a statement are ADMIN_ACTIONS, what pays is MONEY_ACTIONS
   partner_statement_draft: {},
   partner_statement_check: { id: 'uuid', net_cents: 'num' },
   partner_statement_reopen: { id: 'uuid' },

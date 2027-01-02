@@ -1,4 +1,4 @@
-// Partner statements and the payout run in the phone app (0184): the same words and the same rules for who sees which action as the
+// Partner statements and the payout run in the phone app (0183): the same words and the same rules for who sees which action as the
 // website's pages (features/partner-statements, features/payout-run). Pure: unit tested.
 import { cadExact } from '../../../lib/cad.ts';
 import { shortDay, shortWhen } from '../../../lib/dates.ts';

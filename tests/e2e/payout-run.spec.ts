@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { axe, db, newsRead, noNotice, sellerWithSale, shape, staffCookie } from './helpers';
 
-// Partner statements and the payout run (0184) at 375 and 1440 with axe: Finance checks a statement, an Admin approves it, the partner
+// Partner statements and the payout run (0183) at 375 and 1440 with axe: Finance checks a statement, an Admin approves it, the partner
 // reads it by the private link; then one run with that partner in it is prepared, approved by the other person, paid and done.
 // SHOTS_DIR=<folder> also saves a picture of each screen.
 test.setTimeout(240_000);

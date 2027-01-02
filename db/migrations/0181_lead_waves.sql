@@ -1,5 +1,5 @@
--- 0182_lead_waves: a new lead goes to Sales in turns, and one message to everybody who waits (platform REQ-150).
--- See docs/changes/2027-01-02-0182_lead_waves.md.
+-- 0181_lead_waves: a new lead goes to Sales in turns, and one message to everybody who waits (platform REQ-150).
+-- See docs/changes/2027-01-02-0181_lead_waves.md.
 --   1. Turns: the Sales person whose turn it is, then everybody in Sales, then an Admin. Nobody takes or answers the lead of a colleague.
 --   2. Everybody who waits: staff read who and what first, take people out, then send once. Who waits stays on the list until a real answer.
 -- locks-ok: new nullable columns and columns with a constant default on app.lead.
@@ -246,4 +246,4 @@ do $$ declare f record; begin
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
   end loop;
 end $$;
-update app.schema_marker set version = 182, applied_at = now();
+update app.schema_marker set version = 181, applied_at = now();

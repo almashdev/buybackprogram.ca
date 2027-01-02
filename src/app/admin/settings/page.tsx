@@ -36,9 +36,9 @@ export default async function Settings() {
           ))}
         </Card>
       ))}
-      <Card id="legal" title={ADMIN_TITLE} id="email-choices"><p className="pm" style={{ marginBottom: '.5rem' }}>{ADMIN_WORDS}</p>
+      <Card title={ADMIN_TITLE} id="email-choices"><p className="pm" style={{ marginBottom: '.5rem' }}>{ADMIN_WORDS}</p>
         <Table caption="Kinds of email" rows={choices} rowKey={(r) => r.code} cols={[{ head: 'Kind', cell: (r) => <><b>{r.label}</b><br /><span className="pm">{r.emails.join(', ') || r.help}</span></> }, { head: 'Who gets it', cell: whoGets }, { head: 'Rule', cell: ruleWords }, { head: 'Switched off', cell: offWords }]} /></Card>
-      <Card title="Legal texts"><p className="pm" style={{ marginBottom: '.5rem' }}>The site shows the newest approved version. A draft is shown until one is approved. Approve only after the lawyer has reviewed the wording.</p>
+      <Card id="legal" title="Legal texts"><p className="pm" style={{ marginBottom: '.5rem' }}>The site shows the newest approved version. A draft is shown until one is approved. Approve only after the lawyer has reviewed the wording.</p>
         {legal.map((l) => <div key={`${l.code}${l.version}`} style={{ display: 'flex', flexWrap: 'wrap', gap: '.5rem 1rem', alignItems: 'center', padding: '.4rem 0' }}><span>{l.title}, version {l.version}</span><Badge tone={l.status === 'approved' ? 'ok' : 'warm'}>{l.code === 'partner_terms' ? (l.sign_by ? `approved, sign by ${longDate(l.sign_by)}` : 'draft, waits for the lawyer') : l.status}</Badge>
           {l.code === 'partner_terms' ? null : l.status === 'draft' ? <ActForm call="admin_do" name="legal_approve" hidden={{ code: l.code, 'n:version': String(l.version) }} label="Approve" inline confirm="Approve this wording for the public site?" /> : null}</div>)}</Card>
       {terms ? <PartnerTermsCard t={terms} /> : null}

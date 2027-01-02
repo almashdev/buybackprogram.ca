@@ -6,7 +6,7 @@ import type { NotWritten, WaitsLook } from '@/features/portal/waits';
 import { ask, requireSales } from '@/server/staff';
 
 export const dynamic = 'force-dynamic';
-// One message to everybody who waits (0182): first who and what, then Send. It is no answer: they stay in the inbox.
+// One message to everybody who waits (0181): first who and what, then Send. It is no answer: they stay in the inbox.
 export default async function WritePage() {
   const me = await requireSales('/staff/inbox/write'), d = await ask<WaitsLook>('staff_read', 'waits_write_look');
   return (

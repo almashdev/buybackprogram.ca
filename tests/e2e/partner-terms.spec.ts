@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { axe, db, newsRead, noNotice, shape, staffCookie } from './helpers';
 
-// The partner terms (0186) at 375 and 1440 with axe: an Admin approves the draft, the partner signs on the private page and opens the
+// The partner terms (0185) at 375 and 1440 with axe: an Admin approves the draft, the partner signs on the private page and opens the
 // PDF, Finance reads why money waits, and the partner ends the partnership.
 const cookie = (v: string) => { const i = v.indexOf('='); return { name: v.slice(0, i), value: v.slice(i + 1), domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' as const }; };
 const sql = db();

@@ -4,7 +4,7 @@ import { readChoices, saveChoices } from '@/server/email-choices';
 import { allowed, clientKey } from '@/server/forms';
 import { readUnsubscribeToken } from '@/server/mail';
 
-// The link "Choose which emails you get" in the footer of every email (0181). It is signed for one address, so it needs no
+// The link "Choose which emails you get" in the footer of every email (0180). It is signed for one address, so it needs no
 // sign-in; GET changes nothing. The page is neutral: a buyer and a seller each see only what they get.
 type At = { params: Promise<{ token: string }> };
 const invalid = () => plainPage('This link is not valid', '<p>Open the link from your latest email.</p>', 404);

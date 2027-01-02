@@ -1,4 +1,4 @@
--- 0184: partner statements (each earning once, carried, waiting, corrections, two people) and the weekly payout run
+-- 0183: partner statements (each earning once, carried, waiting, corrections, two people) and the weekly payout run
 -- (one at a time, two people, a change after approval drops a row, each payment once, the books, the local admin).
 -- Two sessions at once: payout_run_two_at_once.sh.
 select test.suite('payout run');

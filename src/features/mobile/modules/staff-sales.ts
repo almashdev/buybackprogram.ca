@@ -47,7 +47,7 @@ const modelOpts = (cat: Catalogue, first: string) => [{ value: '', label: first 
 function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null, models: Array<{ slug: string; name: string }>): ActionDef[] {
   const id = String(l.id), open = !['won', 'lost', 'spam'].includes(String(l.status)), out: ActionDef[] = [];
   const offer = mayOffer(String(l.status), ownSales(person?.sales as unknown as LeadSale[] | undefined));
-  const theirs = !!l.offered_until && !l.offered_mine && role !== 'admin'; // the turn of a colleague (0182)
+  const theirs = !!l.offered_until && !l.offered_mine && role !== 'admin'; // the turn of a colleague (0181)
   if (open && !l.owner_id && !theirs) out.push(def('lead_claim', { id }));
   if (open && l.mine) out.push(def('lead_release', { id }));
   if (open && !theirs) out.push(def('lead_hold', { id }));
@@ -246,7 +246,7 @@ export const staffSalesHandlers: Handler[] = [
     const [l, aside] = await Promise.all([inbox<Row>(c, { action: 'read', what: 'list', tab: pickOf(c.query.get('tab'), ['waiting', 'mine', 'all'], 'waiting'), q: (c.query.get('q') ?? '').slice(0, 80), from: Math.max(0, Number(c.query.get('from')) || 0) }), settle(read<Row[]>(c, 'emails_set_aside'), [] as Row[])]);
     return { ...l, aside: aside.length };
   }, 120),
-  // write to everybody who waits (0182): the same preview and the same send as the site
+  // write to everybody who waits (0181): the same preview and the same send as the site
   get('/staff/inbox/write', async (c) => read(c, 'waits_write_look')),
   { method: 'POST', pattern: '/staff/inbox/write', auth: 'staff', perMinute: 20, write: true, run: async (c) => {
     const r = await c.asStaff<WaitsSent>('staff_do', 'waits_write', waitsParams(c.body));

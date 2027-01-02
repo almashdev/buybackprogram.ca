@@ -1,4 +1,4 @@
-// The weekly payout run as the website and the phone app show it (0184). The database decides who may do what; here are the words,
+// The weekly payout run as the website and the phone app show it (0183). The database decides who may do what; here are the words,
 // and which action a row or the run offers. Pure: unit tested.
 import { cadExact } from '../../lib/cad.ts';
 import { shortDay } from '../../lib/dates.ts';

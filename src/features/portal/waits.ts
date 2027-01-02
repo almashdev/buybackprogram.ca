@@ -1,4 +1,4 @@
-// Write to everybody who waits (0182): the words and shapes the site and the phone app share. The database decides who gets it.
+// Write to everybody who waits (0181): the words and shapes the site and the phone app share. The database decides who gets it.
 export interface Waiting { id: string; name: string | null; email: string; kind: string; since: string; text: string }
 export interface NotWritten { id: string; name: string | null; kind: string; since: string; why: string }
 export interface WaitsLook { subject: string; version: string; night: boolean; max: number; days: number; count: number; rows: Waiting[]; out: NotWritten[] }

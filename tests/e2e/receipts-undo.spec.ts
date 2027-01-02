@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { axe, db, idCard, newsRead, noNotice, shape, staffCookie } from './helpers';
 
-// 0185: an expense gets its receipt and its pay back, a repeating cost waits for Finance, and a wrong step on a sale is undone without a message.
+// 0184: an expense gets its receipt and its pay back, a repeating cost waits for Finance, and a wrong step on a sale is undone without a message.
 const cookie = (v: string) => { const i = v.indexOf('='); return { name: v.slice(0, i), value: v.slice(i + 1), domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' as const }; };
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(new Date());
 

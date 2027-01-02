@@ -15,7 +15,7 @@ import { requireAdmin } from '@/server/staff';
 // and news only. The database decides everything through app.investor(p_name, p).
 export const BUSINESS = 'BuyBack Program';
 const SISTERS = ['CarmaCars', 'Ajar', 'EJAR', 'Boook', 'BuyBack', 'CleanGuys', 'Clean Guys', 'TokenRocket', 'PiggyBank', 'Zillions', 'AdRunners', 'Almash'].filter((b) => b !== 'BuyBack');
-/** Every investor email carries the signed link to their own choices (0181). The kit names the investor by id; the address is read here. */
+/** Every investor email carries the signed link to their own choices (0180). The kit names the investor by id; the address is read here. */
 async function linked(name: string, p: Record<string, unknown>): Promise<Record<string, unknown>> {
   const link = (email: string) => `${env.appUrl}/email-choices/${unsubscribeToken(email)}`;
   if (name === 'sign_in_request' && typeof p.email === 'string') return withLink(p, link(p.email));

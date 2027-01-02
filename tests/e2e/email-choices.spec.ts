@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { axe, db, newsRead, noNotice, sellerWithSale, shape, staffCookie } from './helpers';
 
-// Each person's own choices of emails and texts (0181): on the seller's account, from the signed link with no sign-in, for
+// Each person's own choices of emails and texts (0180): on the seller's account, from the signed link with no sign-in, for
 // staff and for an investor. What must come has no switch, and a change is there on every one of these pages.
 const put = (page: Page, baseURL: string, c: string) => { const i = c.indexOf('='); return page.context().addCookies([{ name: c.slice(0, i), value: c.slice(i + 1), domain: new URL(baseURL).hostname, path: '/', httpOnly: true, secure: true, sameSite: 'Lax' as const }]); };
 const SHOTS = process.env.E2E_SHOTS;

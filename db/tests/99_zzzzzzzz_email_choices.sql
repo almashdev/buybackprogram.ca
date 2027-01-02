@@ -1,4 +1,4 @@
--- 0181: each person chooses their emails and texts, the database refuses to switch off what must come, and the evening and weekly digests.
+-- 0180: each person chooses their emails and texts, the database refuses to switch off what must come, and the evening and weekly digests.
 select test.suite('email choices');
 select test.mk_staff('ec_sal', 'sales'); select test.mk_staff('ec_ivy', 'intake'); select test.mk_staff('ec_fin', 'finance'); select test.mk_staff('ec_root', 'admin');
 create temp table keep_ec as select key, value from app.setting where key in ('company_address', 'shop_news_hour', 'digest_evening_on', 'digest_evening_hour', 'digest_weekly_on', 'digest_weekly_hour', 'digest_rows', 'notify_text_urgent', 'notify_texts_per_day');

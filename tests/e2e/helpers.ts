@@ -35,7 +35,7 @@ export async function staffCookie(role: 'admin' | 'sales' | 'intake' | 'finance'
   try {
     const id = (await sql`select md5(${`e2e:${role}:${run}`})::uuid id`)[0]!.id as string;
     await sql`select app.staff_sign_in(${sql.json({ id, email: `e2e-${role}-${run}@example.test`, name: `E2E ${role}`, role, sid: `e2e-${role}-${run}` })})`;
-    // each run makes its own people: without this a new lead is the turn of somebody of an earlier run (0182, lead-waves.spec.ts switches it on)
+    // each run makes its own people: without this a new lead is the turn of somebody of an earlier run (0181, lead-waves.spec.ts switches it on)
     await sql`update app.setting set value = '0'::jsonb where key = 'lead_turn_minutes'`;
     const now = Math.floor(Date.now() / 1000);
     return `${cookieName('buyback')}=${await seal(newSession({ sid: `e2e-${role}-${run}`, sub: id, role, functions: [], aal: 'aal2', sfa: now, mv: 1 }), process.env.SESSION_SECRET ?? '')}`;

@@ -1,4 +1,4 @@
--- 0184: partner statements and the weekly payout run (almash REQ-150). See docs/changes/2027-01-02-0184_payout_run.md.
+-- 0183: partner statements and the weekly payout run (almash REQ-150). See docs/changes/2027-01-02-0183_payout_run.md.
 --   1. A partner gets one statement a month: drafted by the tick, checked by Finance, approved by an Admin who did not check it.
 --      Each earning is on one statement. What is under the minimum is carried to the next one. What is not settled yet waits and is shown.
 --   2. One run collects what is due to sellers, partners and staff. Finance prepares it, an Admin who did not prepare it approves it once.
@@ -724,7 +724,7 @@ create function app.payout_run_view(p jsonb) returns jsonb language sql stable s
 
 -- ---------------------------------------------------------------- 4. the books
 update app.ledger_account set note = 'Commissions of locked months, paid with the payout run' where code = '2210';
-select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$    union all select 'expense:' || e.id, 11,$o$, $n$    -- 0184: a partner correction an Admin approved and when it was paid, and staff commission paid
+select pg_temp.patch_fn('app.ledger_sweep(jsonb)'::regprocedure, $o$    union all select 'expense:' || e.id, 11,$o$, $n$    -- 0183: a partner correction an Admin approved and when it was paid, and staff commission paid
     union all select 'partner_fix:' || c.id, 17, c.id::text from app.partner_correction c where c.approved_at is not null and not exists (select 1 from app.journal j where j.source_key = 'partner_fix:' || c.id)
     union all select 'partner_fix_paid:' || c.id, 18, c.id::text from app.partner_correction c where c.paid_at is not null and not exists (select 1 from app.journal j where j.source_key = 'partner_fix_paid:' || c.id)
     union all select 'commission_paid:' || d.month || ':' || d.staff_id, 19, d.month || ':' || d.staff_id from app.commission_due d where d.paid_at is not null and not exists (select 1 from app.journal j where j.source_key = 'commission_paid:' || d.month || ':' || d.staff_id)
@@ -772,4 +772,4 @@ do $$ declare t text; f regprocedure; begin
   end loop;
 end $$;
 grant execute on function app.partner_statement_page(text, text), app.partner_statement_tick(), app.payout_run_tick() to service_role;
-update app.schema_marker set version = 184, applied_at = now();
+update app.schema_marker set version = 183, applied_at = now();

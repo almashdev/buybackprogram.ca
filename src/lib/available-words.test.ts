@@ -23,7 +23,7 @@ test('no page, app screen, guide, email or new migration calls a time, a device 
   };
   const code = (f: string) => /\.(tsx?|mjs|md|json)$/.test(f) && !f.endsWith('available-words.test.ts');
   for (const d of ['src', 'apps/buyback-native/src', 'emails/src', 'docs/guides/src']) read(d, code);
-  // what is on main is never edited; what its functions say is changed by a later one (0186), and the made guides follow their source
+  // what is on main is never edited; what its functions say is changed by a later one (0185), and the made guides follow their source
   read('db/migrations', (f) => Number(/\/(\d{4})_/.exec(f)?.[1]) > 185 && !/learn_content/.test(f));
   assert.deepEqual(found, []);
 });

@@ -170,7 +170,7 @@ export const staffOpsHandlers: Handler[] = [
     if (!topics) throw new MobileError('Choose the alerts you want.', 'bad_request', 400);
     return rpc('push_set_topics', { p: { staff_id: c.staff!.staff_id, topics } });
   } },
-  // the emails this staff member chooses (0181), through the door like the website
+  // the emails this staff member chooses (0180), through the door like the website
   { method: 'GET', pattern: '/staff/ops/emails', auth: 'staff', perMinute: 60, run: async (c) => appChoices(await c.asStaff<Choices>('staff_read', 'my_emails')) },
   { method: 'POST', pattern: '/staff/ops/emails', auth: 'staff', perMinute: 60, run: async (c) => {
     const choices = readPicked((c.body as { choices?: unknown } | null)?.choices);

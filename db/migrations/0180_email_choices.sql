@@ -1,4 +1,4 @@
--- 0181_email_choices: each person chooses the emails and texts they get (sellers, business sellers, investors, staff), and
+-- 0180_email_choices: each person chooses the emails and texts they get (sellers, business sellers, investors, staff), and
 -- staff get an evening and a weekly digest beside the morning one (platform REQ-150). See docs/changes.
 create function pg_temp.patch_fn(p_sig regprocedure, p_old text, p_new text) returns void
 language plpgsql as $$
@@ -358,4 +358,4 @@ begin
 end $$;
 grant execute on function app.mail_choices(text, text[]), app.mail_choices_save(text, text[], jsonb, text), app.digests_tick(timestamptz) to service_role;
 
-update app.schema_marker set version = 181, applied_at = now();
+update app.schema_marker set version = 180, applied_at = now();
