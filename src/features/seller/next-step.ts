@@ -47,7 +47,7 @@ const whyBack = (r: string | null) => (!r ? null : /^the seller declined the fin
 
 export function nextStep(s: StepSale, o: { account: boolean }): NextStep {
   if (s.sign_again && !ENDED.includes(s.status)) {
-    const n = nextStep({ ...s, signed: s.signed ?? true, sign_again: null }, o), rest = n.you.filter((t) => t.text !== 'Nothing right now.');
+    const n = nextStep({ ...s, signed: s.signed ?? true, sign_again: null }, o), rest = n.you.filter((t) => t.text !== 'Nothing right now.' && !t.link?.to.endsWith('/slip')); // the slip prints the signed name: it opens after the new signature
     return { ...n, title: `Sign the ${s.kind === 'bulk' ? 'bulk sale agreement' : 'bill of sale'} again`, bad: false, we: 'Your earlier copy is kept and marked as replaced. Nothing is paid before you sign. The price and how you are paid stay the same.',
       you: [{ text: `We need a new signature: ${stop(s.sign_again.reason)}`, link: o.account ? { label: 'Go to the form', to: '#sign' } : { label: 'Sign in and sign', to: `/account/sales/${s.id}` } }, ...rest] };
   }
