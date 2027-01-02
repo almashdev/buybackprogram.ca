@@ -62,7 +62,7 @@ export default async function StaffToday() {
     <>
       <div className="today-portal">
         <TodayHero link={Link} eyebrow={at({ weekday: 'long', month: 'long', day: 'numeric' })} title={hi?.name ? `${part}, ${hi.name}` : part} lead={lead}
-          actions={ACTIONS[me.role as keyof typeof ACTIONS].map(([label, href]) => ({ label, href }))} tiles={tiles} />
+          actions={(ACTIONS[me.role as keyof typeof ACTIONS] ?? []).map(([label, href]) => ({ label, href }))} tiles={tiles} />
       </div>
       <details className="today-name"><summary className="pm">{hi?.set ? 'Change the name we greet you by' : 'Choose the name we greet you by'}</summary>
         <ActForm call="staff_do" name="greeting_set" label="Save" inline done="Saved."><label className="sr-only" htmlFor="gr-n">Name to greet you by</label><input id="gr-n" name="greeting_name" className="pi" maxLength={40} defaultValue={hi?.name ?? ''} /></ActForm></details>
@@ -71,8 +71,8 @@ export default async function StaffToday() {
       {today.ok && (sales || finance) ? <Tiles title="So far" items={[
         ...(sales ? [{ k: 'Leads today', v: t.leads_today }, { k: 'Quotes today', v: t.quotes_today, href: '/staff/quotes' }, { k: 'Visitors now', v: t.visitors_live, href: '/staff/live-map' }] : []),
         ...(finance ? [{ k: 'Paid in 7 days', v: cad(t.payouts.sent_7d_cents) }] : [])]} /> : null}
-      {today.ok && (intake || t.dropoffs.length) ? <Card title="Drop-offs today and tomorrow"><Table caption="Drop-offs today and tomorrow" rows={t.dropoffs} empty="None booked." cols={[
-        { head: 'Device', cell: (d) => <Link href={`/staff/sales/${d.id}`}>{d.code}: {d.title}</Link> }, { head: 'When', cell: (d) => <>{d.day}, {d.time}{d.past ? <> <Badge tone="warm">not here yet</Badge></> : null}</> }, { head: 'Seller', cell: (d) => d.seller_name ?? '' }]} /></Card> : null}
+      {intake || t.dropoffs.length ? <Card title="Drop-offs today and tomorrow"><Table caption="Drop-offs today and tomorrow" rows={t.dropoffs} empty={today.ok ? 'None booked.' : 'The drop-offs could not load just now.'} cols={[
+        { head: 'When', cell: (d) => <>{d.day}, {d.time}{d.past ? <> <Badge tone="warm">not here yet</Badge></> : null}</> }, { head: 'Device', cell: (d) => <Link href={`/staff/sales/${d.id}`}>{d.code}: {d.title}</Link> }, { head: 'Seller', cell: (d) => d.seller_name ?? '' }]} /></Card> : null}
       {today.ok && sales ? <Card title="Newest leads"><Table caption="Newest leads" rows={t.newest} cols={leadCols} empty="No new leads. New requests appear here by themselves." /></Card> : null}
       <Card title={today.ok ? `To do (${t.todos_open})` : 'To do'}>
         {todos.ok ? <TodoRows role={me.role} rows={todos.value.filter((x) => !x.done_at).slice(0, 10)} empty="Nothing to do right now." />
