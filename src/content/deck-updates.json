@@ -136,6 +136,19 @@
     ]
   },
   {
+    "id": "2027-01-02-staff-tools",
+    "title": "January 2, 2027: who to call first, in their own words",
+    "date": "2027-01-02",
+    "summary": "The one list of everybody who waits now shows what each person wrote and who to call first.",
+    "points": [
+      "The company's list of new leads and sales shows what the person wrote, and how hot a lead is.",
+      "Leads shows the hottest first, on the website and in the app.",
+      "A To do for a waiting chat shows the last three messages, and one from an agent opens its record.",
+      "Amounts in emails, alerts and on pages show their cents when there are any.",
+      "Change record: docs/changes/0181_staff_tools.md."
+    ]
+  },
+  {
     "id": "2027-01-01-small-gaps",
     "title": "Told in time, and only the seller accepts (2027-01-01)",
     "date": "2027-01-01",

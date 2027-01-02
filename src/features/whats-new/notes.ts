@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-staff-tools', date: '2027-01-02', summary: 'The hottest leads on top, and amounts to the cent.',
+    items: [
+      'Sales and Admins: Leads shows the hottest first, also an old one that is still hot. Closed leads stay newest first.',
+      'Sales and Admins: a To do for a waiting chat shows the last three messages, so you read the question and not only "hello?".',
+      'Everyone: tips, payouts and emails show the cents when there are any.',
+      'Everyone: a To do that an agent hands back opens the lead, the sale or the chat it is about.'
+    ] },
   { release: 'p2027-01-01-gaps', date: '2027-01-01', summary: 'Only the seller accepts an offer, and you see who drops off today.',
     items: [
       'Sales: Accepted by phone is gone. Press Send the offer link again, and the seller accepts and signs from the email.',

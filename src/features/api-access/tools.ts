@@ -9,7 +9,7 @@ const S = (description: string, extra: Json = {}) => ({ type: 'string', descript
 
 export const TOOLS: Tool[] = [
   { name: 'today', title: 'Today at a glance', description: 'Counts for the day: leads in the pool, To dos, alerts, devices on the intake bench and payouts due.', call: 'staff_read', door: 'today', write: false, input: {} },
-  { name: 'leads_list', title: 'List leads', description: 'Leads, newest first. scope: mine (default), pool (unclaimed) or all (Admin).', call: 'staff_read', door: 'leads_list', write: false, input: { scope: S('mine, pool or all', { enum: ['mine', 'pool', 'all'] }) } },
+  { name: 'leads_list', title: 'List leads', description: 'Leads, hottest first. scope: mine (default), pool (unclaimed) or all (Admin).', call: 'staff_read', door: 'leads_list', write: false, input: { scope: S('mine, pool or all', { enum: ['mine', 'pool', 'all'] }) } },
   { name: 'lead_get', title: 'Read one lead', description: 'One lead with its device, quote, notes and history.', call: 'staff_read', door: 'lead_get', write: false, input: { id }, required: ['id'] },
   { name: 'sales_list', title: 'List sales', description: 'Sales, newest first. view: open (default) or done; q searches the code, name or email.', call: 'staff_read', door: 'sales_list', write: false, input: { view: S('open or done', { enum: ['open', 'done'] }), q: S('Search text') } },
   { name: 'sale_get', title: 'Read one sale', description: 'One sale with its devices, offer, messages and status.', call: 'staff_read', door: 'sale_get', write: false, input: { id }, required: ['id'] },

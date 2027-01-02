@@ -4,6 +4,7 @@ import { stop } from '../../../lib/dates.ts';
 import { greetingDay } from '@almash/kit/greetings/model';
 import { extra, greetingNote, type Greetings } from '../../greetings/words.ts';
 import { cad, exact } from '../../../lib/cad.ts';
+import { KIND } from '../../../lib/lead-kinds.ts';
 import { shortDay, shortWhen } from '../../../lib/dates.ts';
 import { sourceName } from '../../../lib/source-words.ts';
 import { CHANNEL_LABEL, pageName, type LensDevice } from '@almash/kit/lens/model';
@@ -36,7 +37,6 @@ const pick = (name: string, label: string, options: Array<[string, string]>, val
 export interface Lead { id: string; created_at: string; kind: string; status: string; name: string | null; device: Record<string, string | undefined>; company: string | null; value_cents: number | null; intent_score: number; intent_level: string; owner_name: string | null; next_step: string | null; first_reply_at: string | null; first_reply_due_at: string | null }
 export interface Today { leads: { pool: number; open: number; unanswered: number }; leads_today: number; leads_7d: number; quotes_today: number; quotes_7d: number; quote_people_7d: number; quote_requests_7d: number; todos_open: number; visitors_live: number; checks_failing: number; by_source: Array<{ source: string; leads: number; won: number }>; newest: Lead[] }
 export interface StaffRow { id: string; name: string; role: string; active: boolean; last_sign_in_at: string | null }
-const KIND: Record<string, string> = { sell: 'Sell request', bulk: 'Bulk enquiry', contact: 'Message', ask_us: 'Price question', call: 'Call', unfinished: 'Unfinished form' };
 const what = (l: Lead) => (l.kind === 'bulk' ? [l.company, l.device.device_count ? `${l.device.device_count} devices` : null].filter(Boolean).join(', ') : [l.device.model_name, l.device.storage, l.device.condition_label].filter(Boolean).join(', '));
 export function overviewPage(t: Today, staff: StaffRow[], now = Date.now()): AdminPage {
   return { title: 'Overview', purpose: 'The business at a glance: quotes, leads, where they come from, and whether the site is healthy.', blocks: [

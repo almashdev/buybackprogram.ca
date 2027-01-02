@@ -11,7 +11,6 @@ import { learn } from '@/features/learn/server';
 import { store } from '@/server/files';
 import { env } from '@/lib/env';
 import { WHY } from '@/features/inbound/sort';
-import { hottestFirst } from '@/lib/lead-order';
 import { rpc } from '@/server/db';
 import { once, ownerOf } from '@/server/uploads';
 import { askLiveMap, liveMap } from '@/server/live-map';
@@ -114,8 +113,7 @@ export const staffSalesHandlers: Handler[] = [
 
   get('/staff/leads', async (c) => {
     const scope = pickOf(c.query.get('scope'), LEAD_SCOPES, 'open');
-    const d = await read<{ rows: Row[]; counts: Row }>(c, 'leads_list', { scope });
-    return { scope, ...d, rows: scope === 'closed' ? d.rows : hottestFirst(d.rows) };
+    return { scope, ...(await read<{ rows: Row[]; counts: Row }>(c, 'leads_list', { scope })) };
   }),
   // emails nobody selling a device writes (0148): no lead, unless Sales say it is a customer
   get('/staff/leads-aside', async (c) => ({ rows: (await read<Row[]>(c, 'emails_set_aside')).map((e) => ({ ...e, why_text: WHY[String(e.why)] ?? String(e.why), act: e.why === 'code' ? null : def('email_to_lead', { id: String(e.id) }) })) })),
