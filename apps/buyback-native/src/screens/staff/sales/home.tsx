@@ -47,6 +47,9 @@ export function StaffToday(_p: ScreenProps) {
             ...(fin ? [{ k: 'Payouts to send', v: `${Y.due ?? 0} (${cad(Y.due_cents ?? 0)})`, to: '/staff/payouts', warn: (Y.due ?? 0) > 0 }, { k: 'IDs to review', v: t.ids_pending ?? 0, to: '/staff/identity', warn: (t.ids_pending ?? 0) > 0 }, { k: 'Paid in 7 days', v: cad(Y.sent_7d_cents ?? 0) }] : []),
             ...(admin ? [{ k: 'Payouts to approve', v: Y.to_approve ?? 0, to: '/staff/payouts?view=approve', warn: (Y.to_approve ?? 0) > 0 }] : []),
             ...(!sales ? [{ k: 'To-dos open', v: t.todos_open ?? 0, to: '/staff/todos' }] : [])]} />
+          {intake || (t.dropoffs ?? []).length ? <Section title="Drop-offs today and tomorrow">
+            {(t.dropoffs ?? []).length === 0 ? <P quiet>None booked.</P> : (t.dropoffs as R[]).map((x) => <Row key={x.id} title={`${x.day}, ${x.time}${x.past ? ' (not here yet)' : ''}`} detail={[`${x.code}: ${x.title}`, x.seller_name].filter(Boolean).join(' \u00b7 ')} onPress={() => open(`/staff/sales/${x.id}`)} />)}
+          </Section> : null}
           {sales ? <Section title="Newest leads">
             {(t.newest ?? []).length === 0 ? <P quiet>No new leads. New requests appear here by themselves.</P> : (t.newest as R[]).map((l) => <Row key={l.id} title={`${l.name ?? 'No name'}: ${KIND[l.kind] ?? l.kind}`} detail={`${when(l.created_at)} · ${l.status}${l.owner_id && !l.mine ? ` · with ${l.owner_name ?? 'a colleague'}` : ''}`} onPress={admin || !l.owner_id || l.mine ? () => open(`/staff/leads/${l.id}`) : undefined} />)}
           </Section> : null}

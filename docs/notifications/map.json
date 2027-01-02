@@ -11,6 +11,7 @@
   "request_needs_info": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/account"},
   "sale_cancelled_by_seller": {"roles": ["seller"], "channels": ["email", "push", "inbox"], "surfaces": ["alert", "card", "widget"], "opens": "/account/sales/:id"},
   "sell_again": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "marketing: email only"},
+  "message_received": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "answers an email the person just sent; an alert would say it twice"},
   "partner_commission_changed": {"roles": ["seller"], "channels": ["email"], "surfaces": [], "opens": null, "why": "a partner has a private page, no account in the app"},
   "staff_sale_cancelled": {"roles": ["sales", "intake", "finance", "admin"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/staff/sales/:id"},
   "staff_document_signed": {"roles": ["sales", "intake", "finance", "admin"], "channels": ["email", "push", "inbox"], "surfaces": ["alert"], "opens": "/staff/documents/:id"},

@@ -19,8 +19,8 @@ type Side = 'staff' | 'seller';
 const ended = new Set<(who: Side) => Promise<void>>();
 /** Told when a sign-in ends or another one takes its place, so nothing of that person waits on this phone (src/uploads.ts). */
 export const onEnded = (l: (who: Side) => Promise<void>): void => { ended.add(l); };
-/** The old sign-in goes first, then what waited for it, and only then the new one is there: nothing goes out in another name. */
-async function replace(who: Side, v: string | null): Promise<void> { const was = await get(K[who === 'staff' ? 'key' : 'seller']); if (was) await saved.forget(was); await put(K[who === 'staff' ? 'key' : 'seller'], null); for (const l of ended) await l(who); if (v) await put(K[who === 'staff' ? 'key' : 'seller'], v); }
+/** The old sign-in goes first with the chat it wrote, then what waited for it, and only then the new one is there: nothing goes out in another name. */
+async function replace(who: Side, v: string | null): Promise<void> { const was = await get(K[who === 'staff' ? 'key' : 'seller']); if (was) await saved.forget(was); if (was && who === 'seller') await put(K.chat, null); await put(K[who === 'staff' ? 'key' : 'seller'], null); for (const l of ended) await l(who); if (v) await put(K[who === 'staff' ? 'key' : 'seller'], v); }
 export const saveKey = (key: string) => replace('staff', key.trim());
 export const hasSeller = async () => (await get(K.seller)) !== null;
 /** `same`: the same person with a new token, after a new password. */

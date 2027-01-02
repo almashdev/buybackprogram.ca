@@ -117,7 +117,7 @@ export function kpisPage(d: { targets: Target[]; people: Score[] }): AdminPage {
 
 // ------------------------------------------------------------------ Growth
 export interface Prize { id: string; label: string; short: string; cents: number; min_sale_cents: number; weight: number; active: boolean; odds_pct: number | null }
-export interface Partner { id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; active: boolean; token: string; leads: number; sales_paid: number; owed_cents: number; paid_cents: number }
+export interface Partner { id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; active: boolean; next_cents?: number | null; next_from?: string | null; token: string; leads: number; sales_paid: number; owed_cents: number; paid_cents: number }
 export interface Campaign { id: string; subject: string; audience: string; status: string; created_at: string; sent_at: string | null; queued: number; sent: number }
 export interface Post { id: string; body: string; link: string | null; channels: string[]; publish_at: string; status: string; error: string | null }
 export interface AiUsage { today: Array<{ feature: string; calls: number; cents: number; refused: number; paused: boolean }>; days: unknown[]; cap_cents: number; enabled: boolean }
@@ -149,7 +149,7 @@ export function growthPage(d: GrowthData, appUrl: string): AdminPage {
       }))]),
     card('Referral partners', [p('Off until you add one. A partner shares their link; a request that arrives through it within 30 days is tied to them, and each paid sale earns their commission per device. They see their own page by private link, with no seller details.'),
       form('partner', { key: 'partner_save', label: 'Add or update a partner', done: 'Saved.', fields: [text('name', 'Name', { max: 80 }), text('slug', 'Link name (letters, digits, dashes)', { max: 40, hint: 'for-example-repair-shop' }), text('contact_email', 'Contact email', { kind: 'email' }), text('commission_cents', 'Commission per paid device, in dollars', { kind: 'money' })] }),
-      rows('No partners yet.', partners.map((x) => ({ title: x.name, lines: lines(`${appUrl}/?ref=${x.slug}`, ln('Leads', x.leads), ln('Paid sales', x.sales_paid), ln('Owed', cad(x.owed_cents)), ln('Paid', cad(x.paid_cents))),
+      rows('No partners yet.', partners.map((x) => ({ title: x.name, lines: lines(`${appUrl}/?ref=${x.slug}`, ln('For each device', `${cad(x.commission_cents)}${typeof x.next_cents === 'number' ? `, ${cad(x.next_cents)} from ${x.next_from}` : ''}`), ln('Leads', x.leads), ln('Paid sales', x.sales_paid), ln('Owed', cad(x.owed_cents)), ln('Paid', cad(x.paid_cents))),
         ...(x.owed_cents ? { acts: [{ key: 'partner_pay', label: 'Mark paid', money: true, hidden: { id: x.id }, done: 'Recorded.', fields: [text('reference', 'Payment reference', { max: 80 })] }] } : {}) })))]),
     card('Email campaigns', [p(`Sent only to people who may get marketing email from BuyBack Program, each with a one-click unsubscribe. At most ${c.per_day} a day: a larger list goes out over the following days by itself.`),
       { t: 'kv', rows: Object.entries(c.reach).map(([k, n]): [string, string] => [AUD[k] ?? k, String(n)]) },

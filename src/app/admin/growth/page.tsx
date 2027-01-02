@@ -10,7 +10,7 @@ import { env } from '@/lib/env';
 import { ask, requireAdmin } from '@/server/staff';
 
 interface Prize { id: string; label: string; short: string; cents: number; min_sale_cents: number; weight: number; active: boolean; odds_pct: number | null }
-interface Partner { id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; active: boolean; token: string; leads: number; sales_paid: number; owed_cents: number; paid_cents: number }
+interface Partner { id: string; name: string; slug: string; contact_email: string | null; commission_cents: number; active: boolean; next_cents: number | null; next_from: string | null; token: string; leads: number; sales_paid: number; owed_cents: number; paid_cents: number }
 interface Campaign { id: string; subject: string; audience: string; status: string; created_at: string; sent_at: string | null; queued: number; sent: number }
 interface Post { id: string; body: string; link: string | null; channels: string[]; publish_at: string; status: string; error: string | null; pillar: string | null }
 interface Usage { today: Array<{ feature: string; calls: number; cents: number; refused: number; paused: boolean }>; days: Array<{ day: string; feature: string; cents: number }>; cap_cents: number; enabled: boolean }
@@ -83,7 +83,7 @@ export default async function Growth({ searchParams }: { searchParams: Promise<{
           <label className="pl" htmlFor="pt-c">Commission per paid device, in dollars</label><input id="pt-c" name="$:commission_cents" className="pi" inputMode="decimal" style={{ width: '6rem' }} />
         </ActForm>
         <Table caption="Partners" rows={partners} empty="No partners yet." cols={[{ head: 'Partner', cell: (p) => <>{p.name}<br /><span className="pm">{env.appUrl}/?ref={p.slug}</span></> },
-          { head: 'Leads', num: true, cell: (p) => p.leads }, { head: 'Paid sales', num: true, cell: (p) => p.sales_paid }, { head: 'Owed', num: true, cell: (p) => cad(p.owed_cents) }, { head: 'Paid', num: true, cell: (p) => cad(p.paid_cents) },
+          { head: 'For each device', num: true, cell: (p) => <>{cad(p.commission_cents)}{p.next_cents !== null ? <><br /><span className="pm">{cad(p.next_cents)} from {p.next_from}</span></> : null}</> }, { head: 'Leads', num: true, cell: (p) => p.leads }, { head: 'Paid sales', num: true, cell: (p) => p.sales_paid }, { head: 'Owed', num: true, cell: (p) => cad(p.owed_cents) }, { head: 'Paid', num: true, cell: (p) => cad(p.paid_cents) },
           { head: 'Their page', cell: (p) => <a href={`/partner/${p.token}`} target="_blank" rel="noopener">Open</a> },
           { head: 'Pay', cell: (p) => p.owed_cents ? <ActForm call="admin_do" name="partner_pay" hidden={{ id: p.id }} label="Mark paid" inline done="Recorded."><label className="sr-only" htmlFor={`pp-${p.id}`}>Reference</label><input id={`pp-${p.id}`} name="reference" className="pi" placeholder="Payment reference" maxLength={80} /></ActForm> : null }]} /></Card>
 

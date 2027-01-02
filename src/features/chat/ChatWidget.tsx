@@ -5,6 +5,7 @@ import { MessageCircle } from 'lucide-react';
 import { ChatNudge } from '@almash/kit/chat/nudge';
 import { track, visitorId } from '@/features/track/Beacon';
 import { chatLines } from './chat-lines';
+import { CHAT_KEY, onChatEnd } from './chat-key';
 
 // The public chat. Prices are answered from the price table by the database; other questions are answered from our
 // FAQ, and anything else goes to a person, who replies here or by email. The chat is kept on this device by its token.
@@ -24,15 +25,19 @@ export default function ChatWidget() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const list = useRef<HTMLOListElement>(null);
-  useEffect(() => { void fetch('/api/chat').then((r) => r.json()).then((c: { on: boolean; greeting: string }) => { setKnown(read('bb_chat') !== null); setOn(c.on); setGreeting(c.greeting); }).catch(() => undefined); }, []);
+  useEffect(() => { void fetch('/api/chat').then((r) => r.json()).then((c: { on: boolean; greeting: string }) => { setKnown(read(CHAT_KEY) !== null); setOn(c.on); setGreeting(c.greeting); }).catch(() => undefined); }, []);
   const load = useCallback(async () => {
-    const t = read('bb_chat'); if (!t) return;
+    const t = read(CHAT_KEY); if (!t) return;
     const r = await fetch(`/api/chat?t=${t}`, { cache: 'no-store' }).catch(() => null);
-    if (!r || r.status === 404) { write('bb_chat', null); setMsgs([]); return; }
+    if (read(CHAT_KEY) !== t) return;   // signed out while it was on its way
+    if (r?.status === 404) { write(CHAT_KEY, null); setMsgs([]); setStatus('open'); return; }
+    if (!r?.ok) return;   // the next read in a few seconds tries again
     const v = (await r.json()) as { status: 'open' | 'waiting' | 'closed'; messages: Msg[] };
-    if (v.status === 'closed') { write('bb_chat', null); }
+    if (v.status === 'closed') { write(CHAT_KEY, null); }
     setStatus(v.status); setMsgs(v.messages);
   }, []);
+  // signed out, here or in another tab: nothing of that person stays on the page
+  useEffect(() => onChatEnd(() => { setMsgs([]); setStatus('open'); setOpen(false); }), []);
   useEffect(() => { if (!open) return; const first = setTimeout(() => void load(), 0); const i = setInterval(() => { if (!document.hidden) void load(); }, 5000); return () => { clearTimeout(first); clearInterval(i); }; }, [open, load]);
   useEffect(() => { list.current?.lastElementChild?.scrollIntoView({ block: 'end' }); }, [msgs]);
   useEffect(() => { if (!open) return; const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc); }, [open]);
@@ -41,12 +46,12 @@ export default function ChatWidget() {
     const f = e.currentTarget; const body = String(new FormData(f).get('body') ?? '').trim();
     if (!body) return;
     setBusy(true); setErr('');
-    const r = (await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: read('bb_chat'), body, visitor: visitorId(), path: location.pathname }) })
+    const r = (await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: read(CHAT_KEY), body, visitor: visitorId(), path: location.pathname }) })
       .then((x) => x.json()).catch(() => ({ ok: false, message: 'We could not reach the chat. Check your connection.' }))) as { ok: boolean; token?: string; message?: string };
     setBusy(false);
     if (!r.ok || !r.token) { setErr(r.message ?? 'That did not go through.'); return; }
-    if (!read('bb_chat')) track('step', { step: 'chat_started' });
-    write('bb_chat', r.token); f.reset(); await load();
+    if (!read(CHAT_KEY)) track('step', { step: 'chat_started' });
+    write(CHAT_KEY, r.token); f.reset(); await load();
   }
   if (!on) return null;
   return (

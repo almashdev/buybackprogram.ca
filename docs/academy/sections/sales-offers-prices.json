@@ -18,7 +18,7 @@
         {
           "caption": "The offer is saved as a draft. You send it from the sale page; the seller signs from the emailed link.",
           "points": [
-            "Accepted by phone still needs the signed bill of sale"
+            "Only the seller accepts. On the phone, press Send the offer link again"
           ]
         }
       ]
@@ -156,7 +156,7 @@
         "Finance pays at once"
       ],
       "answer": 0,
-      "explain": "Accepted by phone records it; the signature still comes from the seller."
+      "explain": "Only the seller accepts. Press Send the offer link again and stay on the line while they sign."
     },
     {
       "prompt": "A model has no current price. What do sellers see?",

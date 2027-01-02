@@ -47,11 +47,12 @@ export async function newsRead(role: string): Promise<void> {
 }
 
 /** A seller with one sale, and their account cookie. */
+let sellers = 0;
 export async function sellerWithSale(): Promise<{ cookie: string; saleId: string; code: string }> {
-  const sql = db();
+  const sql = db(), email = `e2e-seller-${run}-${++sellers}@example.test`;
   try {
-    const sellerId = (await sql`insert into app.seller (email, name) values (${`e2e-seller-${run}@example.test`}, 'Avery Example') returning id`)[0]!.id as string;
-    const s = (await sql`insert into app.sale (code, title, offer_cents, status, seller_id, expires_at, offered_at, contact) values (app.sale_code(), 'iPhone 13', 30500, 'offered', ${sellerId}, now() + interval '5 days', now(), ${sql.json({ name: 'Avery Example', email: `e2e-seller-${run}@example.test` })}) returning id, code`)[0]!;
+    const sellerId = (await sql`insert into app.seller (email, name) values (${email}, 'Avery Example') returning id`)[0]!.id as string;
+    const s = (await sql`insert into app.sale (code, title, offer_cents, status, seller_id, expires_at, offered_at, contact) values (app.sale_code(), 'iPhone 13', 30500, 'offered', ${sellerId}, now() + interval '5 days', now(), ${sql.json({ name: 'Avery Example', email })}) returning id, code`)[0]!;
     const raw = randomBytes(32).toString('base64url');
     await sql`select app.seller_session_open(${sellerId}, ${createHash('sha256').update(raw).digest('hex')}, 'e2e')`;
     return { cookie: `bb_seller=${raw}`, saleId: s.id as string, code: s.code as string };

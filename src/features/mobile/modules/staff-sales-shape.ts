@@ -54,7 +54,7 @@ export const ACTIONS: Record<string, ActionSpec> = {
   sale_walk_in: A('Start the sale', {}, [f('name', "Seller's full name", 'text', { max: 120 }), f('email', 'Email address', 'text', { max: 200 }), f('phone', 'Mobile number (optional, with +1)', 'text', { max: 30 }), f('model', 'Model', 'pick', { required: true }),
     f('storage', 'Storage', 'pick', { options: SIZES.map((x) => ({ value: x, label: x })), init: '128GB' }), f('condition', 'Condition', 'pick', { options: COND, init: 'like-new' }), f('carrier_locked', 'Carrier locked', 'bool')], 'Started. Open it from Offers out.'),
   offer_send: A('Send the offer', { id: 'uuid' }, [], 'Sent.', { variant: 'primary' }),
-  offer_accept_staff: A('Accepted by phone', { id: 'uuid' }, [], 'Accepted. The seller signs from the emailed link.', { confirm: 'Mark this offer as accepted for the seller? They get the link to sign the bill of sale.' }),
+  offer_resend: A('Send the offer link again', { id: 'uuid' }, [], 'Sent. The seller accepts and signs from the email.'),
   offer_withdraw: A('Cancel this sale', { id: 'uuid' }, [f('reason', 'Reason (the seller reads this)', 'text', { max: 300 })], 'Saved.', { variant: 'danger', confirm: 'Cancel this sale? The seller is told.' }),
   sale_message_send: A('Email the seller', { id: 'uuid' }, [f('body', 'Message (sent in the BuyBack email design, saved here)', 'long', { max: 4000, required: true })], 'Sent.'),
   sale_text_send: A('Text the seller', { id: 'uuid' }, [f('body', 'Text (signed with your first name; do not name the business)', 'text', { max: 400, required: true })], 'Queued.'),

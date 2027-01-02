@@ -254,11 +254,11 @@ export function shapeRequest(r: ReqIn, site: { email: string | null; reply: stri
     accept: r.can_accept_now && (r.quote || l) ? { heading: 'Ready to sell? Accept your quote now', text: `Take ${dollars(l ? l.total_cents : r.quote!.unit_price_cents * r.quote!.quantity)} today without waiting for our reply. You sign the bill of sale on the next page, then we send your prepaid label. We confirm the price when we inspect ${l && l.devices > 1 ? 'the devices' : 'the device'}.`, button: 'Accept this quote' } : null,
     help: `Questions? Reply to our email${site.email ? ` or write to ${site.email}` : ''}. We reply ${site.reply ?? 'soon'}.`, email: site.email };
 }
-interface PortalIn { name: string; slug: string; commission_cents: number; active: boolean; leads_30d: number; leads: number; owed_cents: number; paid_cents: number; earnings: Array<{ at: string; cents: number; paid_at: string | null; device: string | null }> }
+interface PortalIn { name: string; slug: string; commission_cents: number; active: boolean; next_cents?: number | null; next_from?: string | null; leads_30d: number; leads: number; owed_cents: number; paid_cents: number; earnings: Array<{ at: string; cents: number; paid_at: string | null; device: string | null }> }
 export function shapePartner(p: PortalIn, appUrl: string) {
   const link = `${appUrl}/?ref=${p.slug}`;
   return { title: `${p.name}: your partner page`, paused: p.active ? null : 'This partnership is paused. Your link still works, but new sales do not earn a commission.', link,
-    link_text: `Share it with people who have a phone, tablet or laptop to sell. A request made within 30 days of opening your link is yours. You earn ${dollars(p.commission_cents)} for each device we buy and pay for.`,
+    link_text: `Share it with people who have a phone, tablet or laptop to sell. A request made within 30 days of opening your link is yours. You earn ${dollars(p.commission_cents)} for each device we buy and pay for.${typeof p.next_cents === 'number' ? ` From ${p.next_from} it is ${dollars(p.next_cents)}.` : ''}`,
     stats: [['Requests, 30 days', String(p.leads_30d)], ['Requests in all', String(p.leads)], ['Owed to you', dollars(p.owed_cents)], ['Paid to you', dollars(p.paid_cents)]] as Array<[string, string]>,
     earnings: p.earnings.map((e) => ({ left: `${longDate(e.at)}${e.device ? `, ${e.device}` : ''}`, right: `${dollars(e.cents)} ${e.paid_at ? `(paid ${longDate(e.paid_at)})` : '(owed)'}` })), empty: 'Nothing yet. Earnings show here once a sale from your link is paid.' };
 }

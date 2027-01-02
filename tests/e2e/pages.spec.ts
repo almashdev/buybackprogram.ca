@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { axe, newsRead, noNotice, sellerWithSale, shape, staffCookie } from './helpers.ts';
+import { axe, db, newsRead, noNotice, sellerWithSale, shape, staffCookie } from './helpers.ts';
 
 const PUBLIC = ['/', '/worth/iphone-13', '/devices', '/how-it-works', '/about', '/faq', '/contact', '/business', '/privacy', '/terms', '/cancellation', '/account/sign-in', '/sign-in', '/blog', '/careers',
   '/buy', '/buy/iphone-13', '/compare', '/compare/sell-vs-trade-in/iphone-13', '/shop', '/guides', '/events', '/sell-iphone', '/sell-other-android', '/sell-iphone/toronto', '/sell/iphone-13/clarington', '/offer/iphone-13/in/canada-ontario-toronto', '/in/canada-ontario-toronto', '/fr', '/fr/valeur/iphone-13', '/investor/sign-in', '/notes'];
@@ -47,6 +47,46 @@ test.describe('seller account', () => {
     const page = await ctx.newPage();
     await noNotice(page);
     for (const p of ['/account', `/account/sales/${s.saleId}`, '/account/profile']) await check(page, p);
+    await ctx.close();
+  });
+  test('the next person on a shared device does not read the chat of the seller before', async ({ browser, baseURL }) => {
+    const [name, value] = (await sellerWithSale()).cookie.split('=') as [string, string];
+    const ctx = await browser.newContext({ ...test.info().project.use });
+    await ctx.addCookies([{ name, value, url: baseURL! }]);
+    const page = await ctx.newPage();
+    await noNotice(page);
+    await page.goto('/faq');
+    await page.getByRole('button', { name: 'Chat with us' }).click();
+    await page.getByLabel('Your message').fill('Where is my parcel now?');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByText('Where is my parcel now?')).toBeVisible();
+    const key = await page.evaluate(() => localStorage.getItem('bb_chat'));
+    await page.goto('/account');
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.waitForURL('**/account/sign-in');
+    expect(await page.evaluate(() => localStorage.getItem('bb_chat'))).toBeNull();
+    await page.goto('/faq');
+    await page.getByRole('button', { name: 'Chat with us' }).click();
+    await expect(page.getByText('Where is my parcel now?')).toHaveCount(0);
+    // the old key in hand, signed out: nothing
+    expect((await page.request.get(`/api/chat?t=${key}`)).status()).toBe(404);
+    await ctx.close();
+  });
+  test('a deleted account takes its chat key from the device', async ({ browser, baseURL }) => {
+    const s = await sellerWithSale(), sql = db();
+    await sql`update app.sale set status = 'declined' where id = ${s.saleId}`; await sql.end();
+    const [name, value] = s.cookie.split('=') as [string, string];
+    const ctx = await browser.newContext({ ...test.info().project.use });
+    await ctx.addCookies([{ name, value, url: baseURL! }]);
+    const page = await ctx.newPage();
+    await noNotice(page);
+    page.on('dialog', (d) => void d.accept());
+    await page.goto('/account/profile');
+    await page.evaluate(() => localStorage.setItem('bb_chat', 'a'.repeat(64)));
+    await page.locator('#del').fill('delete');
+    await page.getByRole('button', { name: 'Delete my account' }).click();
+    await page.waitForURL('**/?account=deleted');
+    expect(await page.evaluate(() => localStorage.getItem('bb_chat'))).toBeNull();
     await ctx.close();
   });
 });

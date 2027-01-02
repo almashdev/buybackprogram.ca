@@ -13,7 +13,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | --- | --- | --- | --- | --- |
 | `account_deleted` | seller | transactional | A seller deletes their account. | yes |
 | `account_password_reset` | seller | transactional | A seller asks to choose a new password. | yes |
-| `account_security_notice` | seller | transactional | A password or the payout details change. | yes |
+| `account_security_notice` | seller | transactional | A password or the payout details change, or a sign-in on a new device. | yes |
 | `account_sign_in_link` | seller | transactional | A seller asks for a sign-in link. | yes |
 | `accounts_merged` | seller | transactional | An Admin joins two accounts of the same person into one. Sent to both addresses. | yes |
 | `admin_digest` | staff_admin | transactional | Staff emails held for an Admin since the last summary (Settings, Emails to you). | yes |
@@ -44,6 +44,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `lead_staff_message` | seller | transactional | Our team answers a question or a request a person sent through a form. | yes |
 | `holiday_greeting` | seller | marketing | A holiday from the list in Growth. Once a person and holiday, only with consent and our mailing address set. | yes |
 | `marketing_campaign` | seller | marketing | An Admin sends a campaign to everyone who may get marketing email, paced by the daily cap. | yes |
+| `message_received` | seller | transactional | A seller answers by email on an open sale: it arrived. Once for each wait. | yes |
 | `offer_expired` | seller | transactional | An offer passes its last day without an answer. | yes |
 | `offer_ready` | seller | transactional | Sales send the offer for a sell request. | yes |
 | `offer_reminder` | seller | transactional | An offer is still open a set number of hours before its last day. | yes |
@@ -119,7 +120,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `investor_invite` | investor | account | Staff invite an investor | yes (kit investor/email.ts) |
 | `investor_document_updated` | investor | transactional | An investor document is updated | yes (kit investor/email.ts) |
 | `label_reminder` | seller | transactional | A prepaid label is not used after some days (setting), twice at most. | yes |
-| `partner_commission_changed` | seller | transactional | An Admin changes the commission of a referral partner. | yes |
+| `partner_commission_changed` | seller | transactional | An Admin changes the commission of a referral partner. A lower one some days (setting) before it starts. | yes |
 | `request_declined` | seller | transactional | Sales tell a seller that we cannot buy the device. | yes |
 | `request_needs_info` | seller | transactional | Sales ask a seller for a missing detail. | yes |
 | `sale_cancelled_by_seller` | seller | transactional | A seller cancels a sale before sending the device. | yes |
