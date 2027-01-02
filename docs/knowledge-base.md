@@ -29,7 +29,7 @@ Admin, Sales, Intake, Finance (staff, through the Almash hub single sign-on with
 | Staff portal | `src/app/staff`, `src/app/admin`, `src/features/portal/` |
 | Hub contract | `src/app/internal/v1/[...path]/route.ts`, `src/app/sso/*` |
 | Server modules | `src/server/` (db, staff, site, mail, tick, forms, hub) |
-| Database | `db/migrations/0001` to `0118`, tests in `db/tests/` |
+| Database | `db/migrations/` (numbered; `src/lib/schema-marker.ts` names the newest), tests in `db/tests/` |
 | Device tests (R5, 0056) | The checklist engine (`app.checklist_*`, reusable: no phone or sale column), the phone template, the seller self-test `/test/<link>` (`src/features/device-test`, `src/portable/checklist`, `/api/device-test`), the staff device test `/staff/sales/<id>/test/<device>`, grading through `app.intake_test_finish`, the seller's signature for price changes (`app.deduction_acceptance`), browser test `tests/e2e/self-test.mjs` |
 | Security audit (R5, 0057) | `docs/security/AUDIT-2026-11-20.md`, DB test `40_security_audit.sql`, `src/lib/request-safety.ts` |
 | Bulk deals (R3) | `db/migrations/0031_bulk_deals.sql`, `src/features/bulk/BulkCard.tsx`, `/staff/business`, statement `src/server/statement.ts`, `/sale/<token>/statement` |

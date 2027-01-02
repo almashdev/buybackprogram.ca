@@ -4,6 +4,7 @@ import { signRequest } from '@almash/kit/internal';
 import { applySecurity, createShield, crossSiteRefusal, crossSiteWriteRefused, shieldResponse } from '@almash/kit/security';
 import { HANDLE_RE, pageRefCookie } from '@almash/kit/personal-page/model';
 import { foreignHost } from '@/features/staff-pages/model';
+import { localSession } from '@/lib/local-admin';
 import { ORIGIN } from '@/lib/site-seo';
 import { pageRoute } from '@/server/page-host';
 import { goneResponse, modelSlugOf, retiredModelPage } from '@/server/gone';
@@ -35,6 +36,8 @@ async function staffCookie(req: NextRequest): Promise<string | null> {
   if (!secret || !raw) return null;
   const s = await open(raw, secret).catch(() => null);
   if (!s) return clearCookieHeader('buyback');
+  const local = localSession(s, E('BREAK_GLASS') === 'on');
+  if (local) return local === 'end' ? clearCookieHeader('buyback') : null;
   const st = standing(s, false);
   if (st.state === 'ended') return clearCookieHeader('buyback');
   if (st.state !== 'check') return null;

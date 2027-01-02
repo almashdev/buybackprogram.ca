@@ -81,3 +81,8 @@ test('the bulk desk and touch-ups send what the website forms send', () => {
 test('no action form asks for the same field twice', () => {
   for (const [name, a] of Object.entries(ACTIONS)) assert.equal(new Set(a.fields.map((x) => x.k)).size, a.fields.length, name);
 });
+test('asking for a new signature needs the reason the seller reads', () => {
+  const r = readAct({ name: 'sale_sign_again', hidden: { id: ID }, values: { reason: 'The name is wrong' } });
+  assert.ok(r.ok); if (r.ok) assert.deepEqual(r.p, { id: ID, reason: 'The name is wrong' });
+  assert.equal(readAct({ name: 'sale_sign_again', hidden: { id: ID }, values: { reason: ' ' } }).ok, false);
+});

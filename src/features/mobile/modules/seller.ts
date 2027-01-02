@@ -14,7 +14,7 @@ import { full, sellerAuthHandlers } from './seller-auth';
 import { sellerGoogleHandlers } from './seller-google';
 import { sellerPushHandlers } from './seller-push';
 import { sellerFileHandlers } from './seller-files';
-import { ACT_DONE, TOKEN, UUID, readAct, readBank, readBirthday, readDeleteWord, readProfile, readReview } from './seller-core';
+import { ACT_DONE, TOKEN, UUID, nameSaved, readAct, readBank, readBirthday, readDeleteWord, readName, readProfile, readReview } from './seller-core';
 import { matrixRows, shapeHome, shapePartner, shapeProfile, shapeRequest, shapeReview, shapeRewards, shapeSale, shapeSavedQuote, shapeSlip, shapeUpdates, type SaleIn, type TipIn } from './seller-shape';
 
 const mailSoon = () => after(() => runMail().catch(() => undefined));
@@ -83,6 +83,12 @@ export const sellerHandlers: Handler[] = [
     await guard(() => rpc('seller_profile_save', { p_seller: c.seller!.id, p: readProfile(c.body) }));
     mailSoon();
     return { message: 'Saved.' };
+  } },
+  { method: 'POST', pattern: '/seller/name', auth: 'seller', perMinute: 5, write: true, run: async (c) => {
+    if (!(await allowed('seller_name', c.seller!.id, 5, '1 day'))) return refuse('You changed your name a few times today. Try again tomorrow, or write to us.', 'rate');
+    const r = await guard(() => rpc<{ id_again: boolean }>('seller_name_save', { p_seller: c.seller!.id, p_name: readName(c.body) }));
+    mailSoon();
+    return { message: nameSaved(r.id_again) };
   } },
   // Direct deposit: the account number is encrypted here before it reaches the database, as on the site. Never returned.
   { method: 'POST', pattern: '/seller/bank', auth: 'seller', perMinute: 10, write: true, run: async (c) => {

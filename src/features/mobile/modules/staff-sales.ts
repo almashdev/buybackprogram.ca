@@ -1,3 +1,4 @@
+import { mayOffer, mayReopen, maySignAgain, ownSales, type LeadSale } from '@/lib/lead-sales';
 import { foundWords } from '@/lib/found-words';
 import { contactOpen, noEmail, noText } from '@/lib/seller-reach';
 import 'server-only';
@@ -36,14 +37,14 @@ const modelOpts = (cat: Catalogue, first: string) => [{ value: '', label: first 
 
 function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null, models: Array<{ slug: string; name: string }>): ActionDef[] {
   const id = String(l.id), open = !['won', 'lost', 'spam'].includes(String(l.status)), out: ActionDef[] = [];
-  const sale = (person?.sales ?? []).find((x) => x.lead);
+  const offer = mayOffer(String(l.status), ownSales(person?.sales as unknown as LeadSale[] | undefined));
   if (open && !l.owner_id) out.push(def('lead_claim', { id }));
   if (open && l.mine) out.push(def('lead_release', { id }));
   if (open) out.push(def('lead_hold', { id }));
   const full = typeof l.phone === 'string' && !l.phone.includes('•');
   if (!full && l.phone && role === 'sales' && !l.phone_ask_open) out.push(def('lead_phone_ask', { id }));
-  if (!sale && open && l.kind === 'bulk') out.push(def('bulk_deal_create', { lead_id: id }));
-  else if (!sale && open && l.kind !== 'contact') {
+  if (offer && l.kind === 'bulk') out.push(def('bulk_deal_create', { lead_id: id }));
+  else if (offer && l.kind !== 'contact') {
     const q = l.quote as Row | null; const d = (l.device ?? {}) as Record<string, string | undefined>;
     let fields = def('offer_create').fields;
     const lines = (l.list as QuoteList | null | undefined)?.lines ?? [];
@@ -58,7 +59,7 @@ function leadActions(l: Row, role: string, person: { sales?: Array<Row> } | null
   }
   if (open && full) for (const t of CALL_TAPS) out.push(def('lead_outcome', { id, result: t.result, again: t.again, lost_why: t.lost_why }, { label: `${t.label}: ${t.next.charAt(0).toLowerCase()}${t.next.slice(1)}` }));
   out.push(def('lead_note_add', { id }, { fields: def('lead_note_add').fields.map((x) => x.k === 'kind' ? { ...x, init: l.has_phone && !l.first_reply_at ? 'call' : 'note' } : x) }));
-  if (open && l.email && !sale && ['sell', 'bulk', 'ask_us'].includes(String(l.kind))) out.push(def('lead_ask_details', { id }), def('lead_decline', { id }));
+  if (open && l.email && offer && ['sell', 'bulk', 'ask_us'].includes(String(l.kind))) out.push(def('lead_ask_details', { id }), def('lead_decline', { id }));
   if (open) out.push(def('lead_set_status', { id }, { fields: def('lead_set_status').fields.map((x) => x.k === 'status' ? { ...x, init: String(l.status) } : x) }));
   return out;
 }
@@ -67,7 +68,7 @@ const reachOf = (s: Row) => ({ status: String(s.status), email: (s.email as stri
 function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
   const id = String(s.id), status = String(s.status), admin = role === 'admin', sales = admin || role === 'sales', intake = admin || role === 'intake';
   const out: ActionDef[] = [];
-  if (sales && ['requested', 'expired', 'declined'].includes(status)) out.push(def('offer_send', { id }, { label: status === 'requested' ? 'Send the offer' : 'Reopen and send again' }));
+  if (sales && ['requested', 'expired', 'declined'].includes(status) && mayReopen(s.same_request as Array<{ status: string; newer: boolean }>)) out.push(def('offer_send', { id }, { label: status === 'requested' ? 'Send the offer' : 'Reopen and send again' }));
   if (sales && status === 'offered') out.push(def('offer_resend', { id }));
   if (intake && ['accepted', 'label_sent', 'dropoff_booked'].includes(status) && s.signed) {
     out.push(def('label_set', { id }, { fields: def('label_set').fields.map((x) => x.k === 'carrier' ? { ...x, init: String(s.carrier ?? 'Canada Post') } : x.k === 'tracking' ? { ...x, init: String(s.tracking ?? '') } : x) }), def('dropoff_set', { id }), def('intake_receive', { id }));
@@ -81,6 +82,7 @@ function saleActions(s: Row, role: string, evMissing: number): ActionDef[] {
   if (sales && !noEmail(reach)) out.push(def('sale_message_send', { id }));
   if (sales && !noText(reach)) out.push(def('sale_text_send', { id }));
   if (sales && s.seller_id) out.push(def('seller_person_only', { id, on: s.person_only ? 'false' : 'true' }, s.person_only ? { label: 'Let the automatic messages start again' } : {}));
+  if (maySignAgain(role, { status, signed: s.signed, sign_again: s.sign_again })) out.push(def('sale_sign_again', { id }, s.sign_again ? { label: 'Send the link again', fields: [] } : {}));
   out.push(def('sale_note_add', { id }));
   if (admin && ['paid_out', 'closed'].includes(status)) out.push(def('payout_correct', { sale_id: id }));
   if (sales && ['requested', 'offered', 'accepted', 'label_sent', 'dropoff_booked'].includes(status)) out.push(def('offer_withdraw', { id }));
@@ -167,7 +169,8 @@ export const staffSalesHandlers: Handler[] = [
     const [s, ev, who] = await Promise.all([read<Row | null>(c, 'sale_get', { id }), read<{ missing_count: number; devices: Row[] }>(c, 'deduction_evidence', { sale_id: id }).catch(() => null), me(c)]);
     if (!s) throw new MobileError('That sale was not found.', 'not_found', 404);
     const { token: _t, ...rest } = s; // the seller's own page link (a capability) stays on the site; only the signed bill's PDF address goes out, as the site's staff page shows it
-    const bill_url = s.signed && typeof _t === 'string' && /^[\w-]{20,}$/.test(_t) ? `${env.appUrl}/sale/${_t}/bill-of-sale` : null;
+    const pdf_url = typeof _t === 'string' && /^[\w-]{20,}$/.test(_t) ? `${env.appUrl}/sale/${_t}/bill-of-sale` : null, bill_url = s.signed ? pdf_url : null;
+    const replaced_urls = pdf_url ? Object.fromEntries(((s.replaced as Array<{ id: string }>) ?? []).map((r) => [r.id, `${pdf_url}?copy=${r.id}`])) : {};
     const admin = who.role === 'admin', intake = admin || who.role === 'intake', status = String(s.status);
     const devs = ((s.devices as Row[]) ?? []);
     const grades = ((s.grades as Array<{ id: string; label: string }>) ?? []);
@@ -203,7 +206,7 @@ export const staffSalesHandlers: Handler[] = [
     const media = { reads, touch_ups: intake ? photos.map((p) => ({ id: p.id, ask: def('photo_edit_request', { doc_id: p.id }),
       edits: edits.filter((e) => e.doc_id === p.id).map((e) => ({ ...e, approve: e.status === 'done' ? def('photo_edit_approve', { id: String(e.id), approve: 'true' }) : null, reject: e.status === 'done' ? def('photo_edit_reject', { id: String(e.id), approve: 'false' }) : null })) })) : [] };
     const pre = ['accepted', 'label_sent', 'dropoff_booked'].includes(status) && !!s.signed;
-    return { bulk: bulkDesk, media, upload: { intake_photo: intake && status === 'received', label: intake && pre }, checks, checks_remind, reach_notes: sales ? [noEmail(reachOf(s)), noText(reachOf(s))].filter(Boolean) : [], sale: rest, bill_url, certificate_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
+    return { bulk: bulkDesk, media, upload: { intake_photo: intake && status === 'received', label: intake && pre }, checks, checks_remind, reach_notes: sales ? [noEmail(reachOf(s)), noText(reachOf(s))].filter(Boolean) : [], sale: rest, bill_url, replaced_urls, certificate_url, evidence: ev, role: who.role, actions: saleActions(s, who.role, ev?.missing_count ?? 0), device_actions: deviceActions, test_link: intake && status === 'received' };
   }),
 
   get('/staff/chats', async (c) => read(c, 'chats_list')),

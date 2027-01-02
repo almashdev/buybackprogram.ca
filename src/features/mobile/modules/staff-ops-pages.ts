@@ -76,7 +76,7 @@ export interface Payout { id: string; sale_id: string; sale_code: string; title:
 export interface PayoutsData { limit_cents: number; me: string; awx_on: boolean; rows: Payout[]; totals: { due_cents: number; due_count: number; to_approve: number; sent_today_cents: number; sent_30d_cents: number };
   days: Array<{ day: string; ledger_cents: number; count: number; bank_cents: number | null; matched: boolean | null; note: string | null }> }
 export interface Banks { on: boolean; banks: Array<{ id: string; seller_id: string; seller_name: string; holder: string; institution_no: string; transit_no: string; last4: string; verified: boolean; verified_name: string | null; created_at: string; phone: string | null }> }
-export const PAYOUT_VIEWS = [['open', 'To pay'], ['approve', 'To approve'], ['sent', 'Sent'], ['days', 'Days and reconciliation'], ['banks', 'Bank accounts']] as const;
+export const PAYOUT_VIEWS = [['open', 'To pay'], ['late', 'Late'], ['approve', 'To approve'], ['sent', 'Sent'], ['days', 'Days and reconciliation'], ['banks', 'Bank accounts']] as const;
 const awx = (a: NonNullable<Payout['awx']>): string => (a.queued ? (a.transfer_id ? `Airwallex is sending it (${(a.status ?? 'made').toLowerCase()})` : a.error ? `Airwallex: ${a.error}` : 'On Airwallex: sends within minutes') : a.error ?? '');
 /** The state line the website shows for a payout. */
 export function payoutState(y: Payout): string {
@@ -88,11 +88,10 @@ export function payoutState(y: Payout): string {
   if (y.status === 'approved') return `Approved by ${y.approved_name}`;
   return y.status;
 }
-/** The actions on one payout. Approving a payout above the Finance limit stays on the website (a second person, an Admin). */
+/** The actions on one payout for Finance and Admin. An Admin's own (approve, take off Airwallex): payoutAdminActs. */
 export function payoutActs(y: Payout, awxOn: boolean): Act[] {
   // Same order as the website's Payouts table. Sending, marking sent or failed and the Airwallex queue move money out: the app runs
-  // them only after Face ID and the authenticator code (money: true). Approving above the Finance limit and taking a payout off
-  // Airwallex stay on the website; the database still needs a second person above the limit.
+  // them only after Face ID and the authenticator code (money: true). Above the limit the database needs a second person, an Admin.
   if (y.status === 'sent') return [{ name: 'payout_fail', label: 'It came back', kind: 'danger', money: true, confirm: 'Mark this payout as failed? The seller is asked to check their payout details.', done: 'Marked as failed.', values: { id: y.id }, fields: [{ key: 'reason', label: 'Reason', kind: 'text' }] }];
   if (y.blockers.length) return [];
   if (y.status === 'due' || y.status === 'failed') return [{ name: 'payout_prepare', label: 'Checked: ready to send', done: 'Ready.', values: { id: y.id } }];
@@ -119,7 +118,7 @@ export function payoutsPage(d: PayoutsData, view: string, banks: Banks | null, c
       badges: [x.matched === null ? badge('not reconciled', 'warm') : x.matched ? badge('matches', 'ok') : badge('does not match', 'bad')],
       acts: [{ name: 'payout_day_reconcile', label: 'Reconcile', done: 'Saved.', values: { day: x.day }, fields: [f('bank_cents', 'Bank total in dollars', 'money', { required: true })] }] })) });
   } else {
-    blocks.push({ t: 'list', title: PAYOUT_VIEWS.find(([x]) => x === v)![1], empty: v === 'open' ? 'Nothing to pay right now.' : 'Nothing here.', items: d.rows.map((y) => ({
+    blocks.push({ t: 'list', title: PAYOUT_VIEWS.find(([x]) => x === v)![1], empty: v === 'open' ? 'Nothing to pay right now.' : v === 'late' ? 'Every payout is inside the promised time.' : 'Nothing here.', items: d.rows.map((y) => ({
       key: y.id, title: y.sale_code, to: `/staff/sales/${y.sale_id}`,
       badges: [...(y.kind === 'correction' ? [{ text: 'correction', tone: 'quiet' as Tone }] : []), ...(y.late ? [badge('late', 'bad')] : [])],
       lines: [...(y.seller_name ? [y.seller_name] : []), `Amount: ${cad(y.amount_cents)}`, ...([y.method, y.detail].filter(Boolean).length ? [`Pay by ${PAY_BY[String(y.method)] ?? y.method}${y.detail ? `: ${y.detail}` : ''}`] : []), payoutState(y), ...(y.status === 'ready' && y.needs_approval ? ['Needs an Admin who did not prepare it'] : [])],

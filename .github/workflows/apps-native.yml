@@ -15,6 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/buyback-native/package-lock.json }
+      - name: Store numbers (only a run that submits)
+        if: ${{ inputs.submit }}
+        run: node scripts/check-submit.mjs ${{ inputs.platform }}
       - run: npm ci --no-audit --no-fund
       - name: Firebase files
         env: { GJ: '${{ secrets.GOOGLE_SERVICES_JSON }}', GP: '${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}' }

@@ -108,18 +108,18 @@ The existing repo has already been read: `docs/handoff/EXISTING.md` in this pack
 
 ## Apps (owner rule)
 
-Owner decision 2026-11-13: every Almash business ships real iOS and Android apps. BuyBack's apps are built by copying the CarmaCars store app (Capacitor shell, inventory row "Store app (Capacitor)": `apps/carmacars/`, `wf/apps.yml`, `docs/apps/`, `web/src/lib/native/`, mig `0390`), never written from scratch, and ship in release R2A, right after R2 gives sellers accounts.
+Owner decision 2026-11-13: every Almash business ships real iOS and Android apps. BuyBack's app is fully native: `apps/buyback-native` (Expo, React Native), with its screens from `@almash/kit/native` and its data from the site's mobile API (`/api/m/v1`, `src/features/mobile`). It replaced the older Capacitor shell in `apps/buyback`, which is not built any more (only its `assets` are used).
 
-- One app for every role: sellers by default, an Intake mode for Intake staff. The shell opens the site's `/app`, so every web release reaches the app with no store update.
+- One app for every role: sellers by default, and Sales, Intake, Finance and Admin with their own phone key. Every new page or action on the site comes to the app in the same work; `apps/buyback-native/parity.json` lists them and CI checks it. A change in the app itself needs a new store build; a change behind the mobile API does not.
 - BuyBack branding throughout (name, icon, splash, colours), bundle and package id `ca.buybackprogram.app`, universal links and app links for `buybackprogram.ca`, push notifications for every time-sensitive seller notice (offer ready, offer expiring, label ready, device received, final offer, payout sent), native camera for device and ID photos, biometric unlock.
 - Store listing copy, keywords and screenshots written for BuyBack. Apple guideline 4.3: each Almash app must carry real native value, as they publish from one developer account.
-- Developer accounts: Almash Corp's Apple Developer Program and Google Play Console (default, OPEN_QUESTIONS 6). Keys and signing files go to GitHub secrets, never the repo. Owner steps are in SETUP.md.
+- Developer accounts: Almash Corp's Apple Developer Program and Google Play Console (default, OPEN_QUESTIONS 6). Keys and signing files go to GitHub secrets, never the repo. Owner steps are in `docs/apps/native-publish.md`.
 
 ## Stack
 
 - Next.js (App Router), TypeScript, Node 22, `output: 'standalone'`, one Docker container on the Almash server behind Caddy, Cloudflare free proxy in front (hub spec D1, section 1).
 - Postgres 17: own database `buyback`, role prefix `bb_` (`infra/businesses.conf`). Slim Supabase set: auth, rest, storage. No Kong, Studio or Edge Functions runtime: outside calls run from the minute tick (`/api/tick`).
-- Vitest for unit tests, SQL test files for the database, Playwright for e2e (375 and 1440 wide, with axe).
+- `node --test` for unit tests, SQL test files for the database, Playwright for e2e (375 and 1440 wide, with axe).
 - `@almash/kit` as a git dependency pinned to a tag: `"@almash/kit": "git+https://github.com/almashdev/almash.git#kit-vX.Y.Z"` (installed into node_modules, never copied into this repo).
 - Build a feature once and reuse it everywhere (owner, Dec 6: "Don't rebuild a feature everywhere it has to be used."). A feature two or more Almash businesses need lives in the kit (almashdev/almash packages/kit) and this repo only configures it (words, colours, settings, data). Never copy kit files or another brand's feature into this repo; change the kit, publish it with that repo's `scripts/kit-release.sh` (tag kit-vX.Y.Z) and bump the version here (almash REQ-078).
 - Payouts to sellers by Interac e-Transfer recorded in the payout ledger (OPEN_QUESTIONS 2); no card payments in, so no Stripe account is needed at launch. Amazon SES for every email, Quo through the hub, Cloudflare Turnstile, Google Search Console, first-party analytics (no third-party trackers).

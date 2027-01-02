@@ -27,7 +27,7 @@
   "code": "account_security_notice",
   "audience": "seller",
   "category": "transactional",
-  "trigger": "A password or the payout details change, or somebody signs in on a device the account never used.",
+  "trigger": "A password, the name or the payout details change, or somebody signs in on a device the account never used.",
   "timing": "At once",
   "subject": "Security notice for your BuyBack Program account",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
@@ -78,15 +78,16 @@
   "code": "bill_of_sale_ready",
   "audience": "seller",
   "category": "transactional",
-  "trigger": "Staff accept an offer for the seller, by phone or at the counter.",
-  "timing": "At once",
-  "subject": "Sign the bill of sale for your {{device_name}}",
+  "trigger": "Staff ask the seller to sign the bill of sale again.",
+  "timing": "At once, and again when staff resend it",
+  "subject": "Please sign the bill of sale for your {{device_name}} again",
   "from": "BuyBack Program <sales@buybackprogram.ca>",
   "variables": [
    "device_name",
    "first_name",
-   "offer_price",
-   "sale_token"
+   "reason",
+   "sale_code",
+   "sale_id"
   ]
  },
  {
@@ -1049,6 +1050,22 @@
   ]
  },
  {
+  "code": "staff_bill_signed_again",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A seller signs the bill of sale again after staff asked for it.",
+  "timing": "At once",
+  "subject": "Bill of sale signed again: {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "device_name",
+   "sale_code",
+   "sale_id",
+   "signed_at",
+   "signer_name"
+  ]
+ },
+ {
   "code": "staff_bulk_enquiry_new",
   "audience": "staff_sales",
   "category": "transactional",
@@ -1621,6 +1638,21 @@
   "variables": [
    "device_name",
    "final_price",
+   "sale_code",
+   "sale_id"
+  ]
+ },
+ {
+  "code": "staff_seller_renamed",
+  "audience": "staff_sales",
+  "category": "transactional",
+  "trigger": "A seller changes the name on the account while a sale is open.",
+  "timing": "At once",
+  "subject": "A seller changed their name: {{sale_code}}",
+  "from": "BuyBack Program <notices@buybackprogram.ca>",
+  "variables": [
+   "new_name",
+   "old_name",
    "sale_code",
    "sale_id"
   ]

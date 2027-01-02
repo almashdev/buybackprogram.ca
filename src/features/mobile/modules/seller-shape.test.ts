@@ -182,3 +182,14 @@ test('a list of devices: each with its own price on the request, the offer and t
   assert.deepEqual(fin.final?.rows.map((x) => x.amount), ['$200 (was $250)', '$200']);
   assert.deepEqual(shapeSale(sale(), ctx).accept?.rows, []);
 });
+test('the app asks the signed-in seller for the new signature, shows why, and keeps the earlier copy', () => {
+  const s = sale({ status: 'received', signed: null, sign_again: { reason: 'The name is wrong', asked_at: '2026-01-03T15:00:00Z', bill_text: 'The new bill.' }, replaced: [{ id: 'c1', name: 'Sam Tset', signed_at: '2026-01-02T15:00:00Z' }] });
+  const v = shapeSale(s, ctx);
+  assert.equal(v.accept, null);
+  assert.equal(v.again?.why, 'Why: The name is wrong');
+  assert.equal(v.again?.bill_text, 'The new bill.');
+  assert.equal(v.again?.declares.length, 4);
+  assert.match(v.replaced[0]!.text, /^Earlier copy, replaced: signed by Sam Tset on /);
+  assert.equal(shapeSale(s, { ...ctx, account: false }).again, null);
+  assert.equal(shapeSale(sale({ status: 'received', signed: { at: '2026-01-03T15:00:00Z', name: 'Sam Tester', sha256: 'f'.repeat(64) } }), ctx).again, null);
+});

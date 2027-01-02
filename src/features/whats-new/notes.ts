@@ -2,6 +2,13 @@ import type { ReleaseNote } from '@almash/kit/whatsnew';
 
 // What staff see once after a release (newest by date). Add a note when a release changes what staff do; the release name is unique.
 export const STAFF_NOTES: ReleaseNote[] = [
+  { release: 'p2027-01-02-loose-ends', date: '2027-01-02', summary: 'Ask for a new signature, and make a second offer after a sale that ended.',
+    items: [
+      'Sales and Finance: the sale page has Ask for a new signature under Bill of sale. Say what is wrong: the seller signs again and the payout waits for it.',
+      'A seller corrects their own name in their account. You get an alert while a sale is open, and the ID is checked again with the new name.',
+      'Sales: a request whose sale was cancelled, ran out or went back takes a new offer. The lead shows every offer, newest first.',
+      'Finance: the Payouts page in the app has the Late tab.'
+    ] },
   { release: 'p2027-01-01-gaps', date: '2027-01-01', summary: 'Only the seller accepts an offer, and you see who drops off today.',
     items: [
       'Sales: Accepted by phone is gone. Press Send the offer link again, and the seller accepts and signs from the email.',

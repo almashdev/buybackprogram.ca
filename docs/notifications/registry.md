@@ -13,11 +13,11 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | --- | --- | --- | --- | --- |
 | `account_deleted` | seller | transactional | A seller deletes their account. | yes |
 | `account_password_reset` | seller | transactional | A seller asks to choose a new password. | yes |
-| `account_security_notice` | seller | transactional | A password or the payout details change, or a sign-in on a new device. | yes |
+| `account_security_notice` | seller | transactional | A password, the name or the payout details change, or a sign-in on a new device. | yes |
 | `account_sign_in_link` | seller | transactional | A seller asks for a sign-in link. | yes |
 | `accounts_merged` | seller | transactional | An Admin joins two accounts of the same person into one. Sent to both addresses. | yes |
 | `admin_digest` | staff_admin | transactional | Staff emails held for an Admin since the last summary (Settings, Emails to you). | yes |
-| `bill_of_sale_ready` | seller | transactional | Staff accept an offer for the seller, by phone or at the counter. | yes |
+| `bill_of_sale_ready` | seller | transactional | Staff ask the seller to sign the bill of sale again. | yes |
 | `bill_of_sale_signed` | seller | transactional | The seller signs the bill of sale. | yes |
 | `bulk_enquiry_received` | seller | transactional | A business sends the bulk enquiry form. | yes |
 | `bulk_offer_ready` | seller | transactional | Sales send the bulk offer for a company device list. | yes |
@@ -69,6 +69,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_access_restored` | staff_sales | transactional | An Admin restored a suspended staff account. | yes |
 | `staff_api_access` | staff_admin | transactional | Someone makes an API key or connects an assistant. | yes |
 | `staff_approval_needed` | staff_admin | transactional | Finance prepare a payout above the Finance limit, or an Admin records a correction. | yes |
+| `staff_bill_signed_again` | staff_sales | transactional | A seller signs the bill of sale again after staff asked for it. | yes |
 | `staff_bulk_enquiry_new` | staff_sales | transactional | A bulk enquiry is saved. | yes |
 | `staff_chat_waiting` | staff_sales | transactional | A chat needs a person: no table price, a question the FAQ does not cover, or the visitor asked for one. | yes |
 | `staff_commission_statement` | staff_sales | transactional | An Admin locks a month of commissions. One to each person with commission that month. | yes |
@@ -110,6 +111,7 @@ Source: this repo's email catalogue plus the kit investor emails. Reference: the
 | `staff_sell_request_new` | staff_sales | transactional | A sell request is saved. | yes |
 | `staff_sell_request_waiting` | staff_sales | transactional | A lead is unclaimed after the unassigned setting (minutes). | yes |
 | `staff_seller_message` | staff_sales | transactional | A seller writes from their sale page. | yes |
+| `staff_seller_renamed` | staff_sales | transactional | A seller changes the name on the account while a sale is open. | yes |
 | `staff_site_alert` | staff_admin | transactional | A site health check fails. | yes |
 | `staff_site_recovered` | staff_admin | transactional | A failing site health check passes again. | yes |
 | `staff_suspended` | staff_sales | transactional | A staff account was suspended after days without the portal. | yes |

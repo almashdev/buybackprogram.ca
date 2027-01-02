@@ -11,6 +11,7 @@ Only what a person must click. The order, and how to see that each step worked, 
 | Make the keys and save them in the secret `APP_SECRETS` | GO_LIVE steps 4 and 5 |
 | Turn on Email Routing | GO_LIVE step 10 |
 | Approve your own Admin membership in the hub | GO_LIVE step 11 |
+| Save your ten recovery codes of the hub, and prepare the spare Admin sign-in | GO_LIVE, "Lost authenticator" |
 | In the business bank, set the e-Transfer limit high enough for a day of payouts, and add each Finance person with their own login | Your bank |
 | Open a carrier business account (Canada Post or another), so Intake can make prepaid labels | The carrier's site |
 
@@ -41,5 +42,7 @@ Only what a person must click. The order, and how to see that each step worked, 
 
 The accounts (Apple, Google Play, Expo, Firebase) and their keys: `docs/apps/native-publish.md`.
 
-- **Money out from the app.** Each Finance or Admin person who pays from the phone needs an authenticator code. Claude makes it on the server as the database owner with `app.money_totp_enroll`, and the person scans it. Never send the code in a message.
-- **Phone keys for staff: not ready.** The app signs staff in with a phone key. Today **API and connector** makes a key only for the Admin who presses the button. There is no page yet that makes one for an Intake, Sales or Finance person. This must be built before staff use the app.
+Each person does these two alone, on the site: **Help**, **My account**.
+
+- **Phone key.** It signs the person in to the app. It is shown once.
+- **Money codes** (Finance and Admins who pay from the phone). The person scans the code with an authenticator app. Never send a key or a code in a message.

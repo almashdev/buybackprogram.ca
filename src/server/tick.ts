@@ -130,9 +130,10 @@ export async function sendAdminDigests(): Promise<number> {
 export async function runTick(now = new Date()) {
   const did = new Map<string, Outcome>();
   const results = await tickWithHeal(JOBS.map((j) => ({ ...j, run: async (at: Date) => { did.delete(j.name); did.set(j.name, outcomeOf(await j.run(at))); } })), {
-    report: (r) => rpc<string[]>('heal_tick_report', { p: r.map((x) => ({ name: x.name, ok: x.ok, error: x.error ?? null })) }),
+    // the plan goes first (0179): a failed job stays on the list until its next good run, and a job that left the plan is forgotten
+    report: (r, plan) => rpc<string[]>('heal_tick_report', { p: [{ plan }, ...r.map((x) => ({ name: x.name, ok: x.ok, error: x.error ?? null }))] }),
     heal: () => rpc('job_heal')
-  }, now, TORONTO_OFFSET(), SLUG);
+  }, now, TORONTO_OFFSET(), SLUG, JOBS);
   if (results.length) await rpc('job_report', { p: results.map((r) => ({ name: r.name, ok: r.ok, error: r.error ?? null, ms: r.ms, ...did.get(r.name) })) }).catch(() => undefined);
   return results;
 }

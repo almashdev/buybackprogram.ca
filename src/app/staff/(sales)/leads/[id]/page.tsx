@@ -4,6 +4,7 @@ import { ActForm } from '@/features/portal/Act';
 import { CallButton } from '@/features/portal/CallButton';
 import { KIND, SELLS, what, type Lead, whoOf } from '@/features/portal/leads';
 import { Badge, Card, Head, Kv, Table, cad, when } from '@/features/portal/ui';
+import { mayOffer, ownSales } from '@/lib/lead-sales';
 import { lineDetail, type QuoteList } from '@/lib/quote-list';
 import { ask, requireSales } from '@/server/staff';
 import { emailLead } from '@/features/portal/lead-email-action';
@@ -26,12 +27,13 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [l, scripts, person, src] = await Promise.all([ask<Full | null>('staff_read', 'lead_get', { id }), ask<Script[]>('staff_read', 'call_scripts'), ask<Person | null>('staff_read', 'lead_person', { id }),
     ask<Source | null>('staff_read', 'lead_extras', { id }).catch(() => null)]);
-  const sale = person?.sales.find((x) => x.lead) ?? null;
+  const own = ownSales(person?.sales);
   if (!l) notFound();
   // a lead linked under Where they came from is not linked again under The whole person
   const linked = [src?.merged_into, src?.duplicate_of?.id, ...(src?.repeats ?? []).map((x) => x.id)], leads = (person?.leads ?? []).filter((x) => !linked.includes(x.id));
   const open = !['won', 'lost', 'spam'].includes(l.status);
-  const canAnswer = open && !!l.email && !sale && SELLS.includes(l.kind);
+  const offer = mayOffer(l.status, own); // also on a closed lead whose sale ended without a purchase
+  const canAnswer = open && !!l.email && offer && SELLS.includes(l.kind);
   const hidden = (l.phone_people ?? []).filter((p) => !(l.phone_unlocks ?? []).some((u) => u.staff_id === p.id));
   const full = l.phone && !l.phone.includes('•');
   const next = nextLine({ status: l.status, follow_up_at: src?.follow_up_at });
@@ -62,13 +64,14 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
             { head: 'Line', num: true, cell: (x) => x.n }, { head: 'Device', cell: (x) => <><b>{x.model_name}</b><br /><span className="pm">{lineDetail(x)}</span></> }, { head: 'Count', num: true, cell: (x) => x.quantity },
             { head: 'Each', num: true, cell: (x) => x.unit_price_cents ? <>{cad(x.unit_price_cents)}{x.expired ? <> <Badge tone="warm">past its last day</Badge></> : null}</> : <Badge tone="warm">ask us</Badge> }, { head: 'Line total', num: true, cell: (x) => x.unit_price_cents ? cad(x.unit_price_cents * x.quantity) : '' }]} />
             <p className="pm" style={{ marginTop: '.5rem' }}><b>Total quoted: {cad(l.list.total_cents)}</b>{l.list.ask_us_devices ? ` (${l.list.ask_us_devices} without a price, not in the total)` : ''}{l.list.valid_until ? `, held until ${when(l.list.valid_until)}` : ''}</p></Card> : null}
-          {sale ? <Card title="Offer"><p className="pm">This request has its offer: <Link href={`/staff/sales/${sale.id}`}>{sale.code}, {cad(sale.final_cents)}, {sale.status.replace(/_/g, ' ')}</Link>.</p></Card>
-            : open && l.kind === 'bulk' ? <Card title="Start the bulk deal">
+          {own.length ? <Card title={own.length > 1 ? 'Offers on this request' : 'Offer'}><ul>{own.map((x) => <li key={x.id} className="pm" data-testid="lead-sale"><Link href={`/staff/sales/${x.id}`}>{x.code}, {cad(x.final_cents)}, {x.status.replace(/_/g, ' ')}</Link>, {when(x.created_at)}</li>)}</ul>
+            {offer ? <p className="pm" style={{ marginTop: '.5rem' }}>It ended without a purchase. Make a new offer below. The earlier one stays here.</p> : null}</Card> : null}
+          {offer && l.kind === 'bulk' ? <Card title="Start the bulk deal">
               <p className="pm" style={{ marginBottom: '.5rem' }}>Turns this enquiry into one bulk sale for {l.company ?? 'the company'}. {l.list ? 'Their device list is filled in for you: check the flagged lines and send one offer for the lot.' : 'On the sale page you paste their device list, check the flagged lines and send one offer for the lot.'}</p>
               <ActForm call="staff_do" name="bulk_deal_create" hidden={{ lead_id: id }} label="Start the bulk deal" variant="primary" done="Started. Open it from the Offer card above." />
             </Card>
-            : open && l.kind !== 'contact' ? <Card title="Make the offer">
-              <p className="pm" style={{ marginBottom: '.5rem' }}>{l.list ? 'Each device starts at the seller\'s quote, or at the price table when the quote has passed its last day. Enter a price only to change it.' : l.quote && !l.quote.expired ? `The offer starts at the seller's quote of ${cad(l.quote.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One offer per request. It is saved as a draft; you send it from the sale page.</p>
+            : offer && l.kind !== 'contact' ? <Card title="Make the offer">
+              <p className="pm" style={{ marginBottom: '.5rem' }}>{l.list ? 'Each device starts at the seller\'s quote, or at the price table when the quote has passed its last day. Enter a price only to change it.' : l.quote && !l.quote.expired ? `The offer starts at the seller's quote of ${cad(l.quote.unit_price_cents)}.` : 'The price comes from the price table for the model, storage and condition below.'} One open offer per request. It is saved as a draft; you send it from the sale page.</p>
               <ActForm call="staff_do" name="offer_create" guide="offer-create" hidden={{ lead_id: id }} label="Make the offer" variant="primary" go="/staff/sales">
                 {l.list ? l.list.lines.map((x) => <div key={x.n} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '.35rem .75rem', borderTop: '1px solid var(--p-line)', padding: '.5rem 0' }}><label className="pl" style={{ flexBasis: '100%', margin: 0 }} htmlFor={`o-p${x.n}`}>{x.n}. {x.model_name}, {lineDetail(x)}{x.quantity > 1 ? ` x ${x.quantity}` : ''}: price for each in dollars</label><input id={`o-p${x.n}`} name={`$:price_${x.n}`} className="pi" inputMode="decimal" style={{ width: '8rem' }} placeholder={x.unit_price_cents && !x.expired ? String(x.unit_price_cents / 100) : x.unit_price_cents ? 'table price' : 'needed'} />{l.list!.lines.length > 1 ? <label className="pm"><input type="checkbox" name={`b:skip_${x.n}`} /> Leave this line out</label> : null}</div>) : null}
                 {!l.quote && !l.list ? <><label className="pl" htmlFor="o-model">Model</label><select id="o-model" name="model" className="pi" defaultValue={l.device.model ?? ''}><option value="">Choose the model</option>{(person?.models ?? []).map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}</select>

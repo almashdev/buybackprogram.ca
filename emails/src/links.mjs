@@ -26,6 +26,7 @@ export const PATHS = {
   staff_reviews: '/staff/reviews',
   staff_chat: '/staff/chats/{{chat_id}}',
   account: '/account',
+  account_sale: '/account/sales/{{sale_id}}',
   account_in: '/account/link/{{link_token}}?p=in',
   account_reset: '/account/link/{{link_token}}?p=reset',
   account_set: '/account/link/{{link_token}}?p=set',

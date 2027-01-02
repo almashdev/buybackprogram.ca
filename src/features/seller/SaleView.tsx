@@ -24,6 +24,7 @@ export interface SaleData {
   payout: { status: string; amount_cents: number; method: string | null; sent_at: string | null; reference: string | null } | null; payout_method: string | null; methods: Method[]; payout_time: string; return_days: number; bill_text: string | null;
   devices: Array<{ n: number; model_name: string; storage: string | null; quoted: string; graded: string | null; unit_cents: number; final_unit_cents: number | null; note: string | null; lock_state: string; missing?: boolean; wiped?: boolean; type?: string | null }>;
   answer_by?: string | null; return_due_by?: string | null; label_doc?: { id: string; pdf: boolean } | null; ready_steps?: string[]; certificate?: { code: string; issued_at: string; devices: number } | null;
+  sign_again?: { reason: string; asked_at: string; bill_text: string } | null; replaced?: Array<{ id: string; name: string; signed_at: string; replaced_at: string }>;
   company?: string | null; statement?: Statement | null; signer_title?: string | null;
   tests?: DeviceTests[]; price_change_text?: string | null; price_change_signed?: { at: string; name: string; sha256: string } | null;
   photos: Array<{ id: string; kind: string }>; messages: Array<{ id: string; sender: 'staff' | 'seller'; body: string; at: string; staff: string }>;
@@ -47,7 +48,7 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
   const base = `/sale/${s.token}`;
   const ended = ENDED.includes(s.status);
   const step = AT[s.status] ?? 0;
-  const canSign = !readOnly && !s.signed && !s.expired && ['offered', 'accepted'].includes(s.status);
+  const canSign = !readOnly && !s.signed && !s.sign_again && !s.expired && ['offered', 'accepted'].includes(s.status);
   const q = target.token ? `?t=${target.token}` : '';
   const bulk = s.kind === 'bulk';
   const needId = needsId(s);
@@ -77,6 +78,13 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
         {s.status === 'offered' ? <details className="mt-6 text-sm"><summary className="cursor-pointer text-grey-text underline">This offer is not for me</summary><div className="mt-3"><SellerForm use="act" action="decline" target={target} button="Decline the offer" quiet><label className={label} htmlFor="dec-reason">Tell us why (optional)</label><input id="dec-reason" name="reason" className={input} maxLength={300} /></SellerForm></div></details> : null}
       </section> : null}
 
+      {s.sign_again && account && !readOnly && !ended ? <section className={`${box} border-amber`} id="sign">
+        <h2 className={h2}>{bulk ? 'Sign the bulk sale agreement again' : 'Sign the bill of sale again'}</h2>
+        <p className="text-navy mb-2 break-words"><b>Why:</b> {s.sign_again.reason}</p>
+        <p className="text-grey-text text-sm mb-5">Sign with the name on your account{s.saved?.name ? <>: <b>{s.saved.name}</b></> : null}. Is that name wrong? <Link className="underline" href="/account/profile#name">Correct your name first</Link>.</p>
+        <AcceptForm again target={target} bulk={bulk} company={s.company ?? null} price={dollars(s.offer_cents)} methods={[]} route={null} dropoff={false} email={s.email ?? 'account'} billText={s.sign_again.bill_text} saved={s.saved} />
+      </section> : null}
+
       {s.status === 'final_offer_sent' ? <section className={`${box} border-amber`} id={readOnly ? undefined : 'final-offer'}>
         <h2 className={h2}>Your final offer: {dollars(s.final_cents)}</h2>
         <p className="text-grey-text mb-2">{s.devices.length > 1 ? 'We inspected each device, and the condition differs from what was described.' : 'We inspected your device and its condition differs from what was described.'} The first offer was {dollars(s.offer_cents)}.</p>
@@ -96,11 +104,12 @@ export function SaleView({ s, target, dropoffOffered, readOnly, account }: { s: 
         <p className="text-grey-text text-sm mt-4">If you decline, we send the device back to you within {s.return_days} days at no cost.</p>
       </section> : null}
 
-      {(s.signed || s.price_change_signed) && !ended ? <section className={box}><h2 className={h2}>Your documents</h2>
+      {(s.signed || s.price_change_signed || s.replaced?.length) && !ended ? <section className={box}><h2 className={h2}>Your documents</h2>
         <ul className="space-y-3 text-sm text-navy">
           {s.certificate ? <li><b>Data-wipe certificate:</b> {s.certificate.devices === 1 ? 'your device was erased' : `${s.certificate.devices} devices were erased`}. <a className="underline" href={`${base}/certificate`} data-testid="certificate-link">Download the certificate (PDF)</a></li> : null}
           {bulk && s.statement ? <li><b>Your statement:</b> every device, its final price and its erasure record. <a className="underline" href={`${base}/statement`}>Download the statement (PDF)</a></li> : null}
           {s.signed ? <li>Signed by {s.signed.name}{s.signer_title ? `, ${s.signer_title}` : ''} on {stop(when(s.signed.at))} <a className="underline" href={`${base}/bill-of-sale`}>Download the signed {bulk ? 'bulk sale agreement' : 'bill of sale'} (PDF)</a></li> : null}
+          {(s.replaced ?? []).map((r) => <li key={r.id} data-testid="replaced-copy">Earlier copy, replaced: signed by {r.name} on {stop(when(r.signed_at))} <a className="underline" href={`${base}/bill-of-sale?copy=${r.id}`}>Download the earlier copy (PDF)</a></li>)}
           {s.price_change_signed ? <li data-testid="price-change-signed">You signed for the final offer of {dollars(s.final_cents)} as {s.price_change_signed.name} on {stop(when(s.price_change_signed.at))} Record {s.price_change_signed.sha256.slice(0, 12)}.</li> : null}
         </ul>
         {!readOnly && s.payout && ['due', 'ready'].includes(s.payout.status) ? <TipCard target={target} /> : null}</section> : null}

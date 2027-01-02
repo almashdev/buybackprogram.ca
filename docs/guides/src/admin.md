@@ -131,6 +131,8 @@ Sales see a seller's number in full only on a lead they hold. When a salesperson
 | A check stays red on **Site health** | Fix the cause, then press **Check now**. If it is a bug, press **Report a bug** at the top of the page. |
 | Emails stop going out | Look at Scheduled jobs on **Site health** and the email settings. Sale emails never wait for quiet hours. |
 | A staff member is locked out | Their access comes from the hub. Restore it there, then ask them to sign in again. |
+| Somebody lost their authenticator | The owner opens the hub, **Staff**, and presses **Reset authenticator** beside the person. They set up a new one at the next sign-in. |
+| You are the owner and lost yours | Type a recovery code at the hub's code step. The other ways are in the go-live document, under Lost authenticator. |
 
 ## Growth {#growth}
 > blurb: The prize game, partners, campaigns and the assistant.

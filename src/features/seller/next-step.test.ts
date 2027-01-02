@@ -46,3 +46,14 @@ test('a request says when we reply and how long the quote is held', () => {
 test('a declined final offer is told to the seller about themselves, not about "the seller"', () => {
   for (const status of ['return_due', 'returned']) assert.match(nextStep(sale({ status, return_reason: 'The seller declined the final offer' }), { account: true }).we ?? '', /^You declined the final offer/);
 });
+test('a new signature that is asked for comes first, and the other steps stay', () => {
+  const s = sale({ id: 's1', status: 'label_sent', signed: null, sign_again: { reason: 'The name is wrong' } });
+  const a = nextStep(s, { account: true }), b = nextStep(s, { account: false });
+  assert.equal(a.title, 'Sign the bill of sale again');
+  assert.equal(a.you[0]!.text, 'We need a new signature: The name is wrong.');
+  assert.equal(a.you[0]!.link?.to, '#sign');
+  assert.equal(b.you[0]!.link?.to, '/account/sales/s1', 'only the signed-in seller signs again');
+  assert.ok(a.you.some((t) => t.link?.to === '#your-id') && a.you.length > 2 && !a.you.some((t) => t.text === 'Nothing right now.'));
+  assert.equal(readySteps(s)?.length, 5);
+  assert.notEqual(nextStep({ ...s, status: 'cancelled' }, { account: true }).title, a.title);
+});
